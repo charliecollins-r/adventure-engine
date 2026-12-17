@@ -6,8 +6,8 @@ Run from anywhere (make.py art runs it after build_room.py):
 
   the hearth's fire   advkit.sprites.flicker: the banked flames under the kettle stutter in the draught
   the embers          advkit.sprites.pulse: the bed of coals breathing
-  Mister Hob's legs   a knitted lap blanket over his knees, draped down the front of the armchair, with his slipper
-                      toes under its fringe (owner, Dec 17 2026: his sheet ends at the hips, so he sat in the chair
+  Mister Hob's legs   a knitted lap blanket over his knees, draped down the front of the armchair, with his shins,
+                      socks and felt slippers below its fringe (owner, Dec 17 2026: his sheet ends at the hips, so he sat in the chair
                       with no legs). Drawn here pixel by pixel on the game's grid, in the room's own light: the fire's
                       side warmer. A still, one frame.
 
@@ -51,50 +51,62 @@ save('hearth_flames', 'Hearth fire', sprites.flicker(LOW, FLAMES, pattern='mmnmm
 save('hearth_coals', 'Embers', sprites.pulse(LOW, COALS, frames=8, amount=0.3, tint=(255, 150, 80), threshold=90),
      COALS, 3)
 def hob_blanket():
-    """Mister Hob's lap blanket and slipper toes, on the 480x270 grid: (frame, box). His sheet (miller*.png, bottom
-    centre 282, 490) ends at his hips at y ~180; the chair's seat front edge is at y ~189 and its front legs stand on
-    the floor at y ~218, between the arms (left arm's front at x <= 106, the right arm's roll at x >= 140)."""
+    """Mister Hob's lap blanket, his shins and his slippers, on the 480x270 grid: (frame, box). His sheet (miller*.png,
+    bottom centre 282, 490) ends at his hips at y ~180; the chair's seat front edge is at y ~189 and its front legs stand
+    on the floor at y ~218, between the arms (left arm's front at x <= 106, the right arm's roll at x >= 140).
+    A knitted check over two knees, draped to mid-shin with a fringe; his trouser cuffs and wool socks below it, and a
+    pair of felt slippers on the floor (owner, Dec 17 2026: a seated man must have legs)."""
     from PIL import Image, ImageDraw
     import numpy as np
-    X0, Y0, X1, Y1 = 104, 172, 148, 220
+    X0, Y0, X1, Y1 = 102, 172, 150, 220
     im = Image.new('RGBA', (X1 - X0, Y1 - Y0), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     o = lambda pts: [(x - X0, y - Y0) for x, y in pts]
-    INK, DARK, BASE, LIGHT, CREAM = (34, 24, 22, 255), (52, 66, 44, 255), (80, 102, 62, 255), (112, 136, 80, 255), (186, 168, 120, 255)
-    SLIP, SLIP_D = (164, 78, 52, 255), (112, 52, 38, 255)
-    # slipper toes first: under the fringe, on the floor in front of the chair
-    for sx in (110, 126):
-        d.polygon(o([(sx, 213), (sx + 8, 213), (sx + 9, 218), (sx - 1, 218)]), fill=SLIP, outline=INK)
-        d.line(o([(sx, 217), (sx + 8, 217)]), fill=SLIP_D)
-        d.point(o([(sx + 2, 215)]), fill=(196, 112, 72, 255))
-    # the lap (thighs going forward over the cushion) and the drape down the seat's front
-    lap = [(111, 178), (124, 176), (144, 175), (146, 178), (140, 183), (140, 190)]
-    drape = [(140, 190), (141, 212), (138, 214), (134, 213), (130, 214), (126, 213), (122, 214), (118, 213),
-             (114, 214), (110, 213), (106, 214), (106, 190), (108, 186)]
-    d.polygon(o(lap + drape), fill=BASE, outline=INK)
+    INK = (34, 24, 22, 255)
+    TROU, TROU_D = (84, 62, 46, 255), (58, 42, 34, 255)
+    SOCK, SOCK_D = (150, 140, 128, 255), (112, 104, 96, 255)
+    SLIP, SLIP_L, SLIP_D = (150, 62, 44, 255), (190, 96, 62, 255), (98, 40, 32, 255)
+    # shins: two legs coming down from under the drape, a little apart, then the slippers on the floor
+    for lx in (111, 126):
+        d.rectangle(o([(lx, 203), (lx + 6, 209)]), fill=TROU, outline=INK)
+        d.line(o([(lx + 5, 204), (lx + 5, 208)]), fill=TROU_D)
+        d.rectangle(o([(lx, 209), (lx + 6, 212)]), fill=SOCK, outline=INK)
+        d.line(o([(lx + 5, 210), (lx + 5, 211)]), fill=SOCK_D)
+        # the slipper: a rounded felt toe pointing at us, wider than the ankle
+        d.polygon(o([(lx - 2, 212), (lx + 8, 212), (lx + 10, 215), (lx + 9, 218), (lx - 3, 218), (lx - 4, 215)]),
+                  fill=SLIP, outline=INK)
+        d.line(o([(lx - 2, 213), (lx + 7, 213)]), fill=SLIP_L)
+        d.line(o([(lx - 3, 217), (lx + 8, 217)]), fill=SLIP_D)
+        d.point(o([(lx + 1, 214), (lx + 2, 214)]), fill=SLIP_L)
+    # the blanket: over the thighs (two knee bumps on top) and hanging straight down the seat's front
+    top = [(108, 186), (109, 181), (112, 178), (116, 177), (119, 179), (122, 178), (126, 176), (131, 176), (135, 178),
+           (140, 177), (145, 177), (147, 180), (143, 186)]
+    drape = [(143, 186), (144, 196), (142, 204), (138, 205), (133, 204), (128, 205), (123, 204), (118, 205),
+             (113, 204), (108, 205), (105, 204), (106, 195)]
+    d.polygon(o(top + drape), fill=(1, 1, 1, 255), outline=INK)
     a = np.array(im)
-    inside = a[..., 3] > 0
+    body = (a[..., 3] > 0) & np.all(a[..., :3] == 1, axis=2)
     yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
     gx, gy = xx + X0, yy + Y0
-    body = inside & np.all(a[..., :3] == BASE[:3], axis=2)
-    # the lap's top faces up into the lamp and fire light; the drape faces us, a step darker
-    a[body & (gy < 188)] = LIGHT
-    a[body & (gy < 188) & (gx > 137)] = BASE
-    a[body & (gy >= 188)] = BASE
-    # the knees: the edge where it turns over the seat's front, lit, with a shadow fold under it
-    a[body & (gy == 188)] = LIGHT
-    a[body & (gy == 190)] = DARK
-    for kx in (114, 129):                       # two knees, a little rounder
-        for dx in range(-3, 4):
-            if inside[188 - Y0 - 1, kx + dx - X0]:
-                a[188 - Y0 - 1, kx + dx - X0] = LIGHT
-    # the drape: soft vertical folds where it hangs between the shins
-    for fx, top in ((111, 193), (121, 192), (125, 195), (134, 193)):
-        a[body & (gx == fx) & (gy >= top) & (gy < 211)] = DARK
-    a[body & (gx >= 137) & (gy >= 191)] = DARK  # the side away from the fire
-    # a cream border along the hem, then the fringe
-    a[body & (gy == 209)] = CREAM
-    a[body & (gy == 210) & (gx % 2 == 0)] = CREAM
+    # a two-green knitted check with cream lines, lit from the fire on the left
+    G1, G2, G3, G4, CREAM = (60, 84, 50), (86, 112, 66), (112, 140, 82), (44, 62, 40), (196, 178, 128)
+    check = ((gx // 5) + (gy // 5)) % 2
+    shade = np.where(gy < 187, 2, np.where(gx > 136, 0, 1))      # lap top lit, drape mid, far side darker
+    pal = np.array([[G4, G1], [G1, G2], [G2, G3]], dtype=np.uint8)
+    col = pal[shade, check]
+    a[body, :3] = col[body]
+    lines = body & (((gx % 10) == 3) | ((gy % 10) == 1))
+    a[lines & (shade > 0), :3] = CREAM if False else (168, 154, 112)
+    a[lines & (shade == 0), :3] = (120, 112, 84)
+    # the fold where it turns over the knees, and two soft folds down the drape
+    a[body & (gy == 187), :3] = G4
+    for fx in (115, 124, 133):
+        a[body & (gx == fx) & (gy > 189) & (gy < 203), :3] = G4
+    # a cream hem and a fringe of tassels under it
+    a[body & (gy == 203), :3] = CREAM
+    for tx in range(106, 143, 2):
+        a[205 - Y0, tx - X0] = (*CREAM, 255)
+        a[206 - Y0, tx - X0] = (150, 136, 98, 255)
     return a, (X0, Y0, X1, Y1)
 
 

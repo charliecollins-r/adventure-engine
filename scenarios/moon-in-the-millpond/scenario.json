@@ -841,7 +841,6 @@
       "background_file": "backgrounds/mill.webp",
       "objects": [
         "hearth",
-        "grater",
         "window",
         "miller",
         "cap_flight",
@@ -854,6 +853,7 @@
         "mirror",
         "table",
         "loaf",
+        "grater",
         "mill_exit",
         "hearth_crouch",
         "hearth_crouch_cap",
@@ -5213,70 +5213,6 @@
       }
     },
     {
-      "id": "grater",
-      "name": "Nutmeg Grater",
-      "description": "A little tin grater on the hearth hook.",
-      "position": {
-        "x": 178,
-        "y": 474
-      },
-      "size": {
-        "width": 30,
-        "height": 34
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Nutmeg Grater"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Mister Hob's nutmeg grater, on its hook by the fire."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "add_item",
-              "item": "grater"
-            },
-            {
-              "type": "hide_object",
-              "object": "grater"
-            },
-            {
-              "type": "message",
-              "text": "The nutmeg grater. Small, sharp and smelling of Christmas."
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 191,
-        "y": 643,
-        "facing": "left"
-      },
-      "sprite": {
-        "file": "sprites/prop_grater.png",
-        "frame_width": 16,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0
-      },
-      "look_range": 160
-    },
-    {
       "id": "window",
       "name": "Window",
       "description": "The window.",
@@ -6418,6 +6354,70 @@
       "look_range": 160
     },
     {
+      "id": "grater",
+      "name": "Nutmeg Grater",
+      "description": "A little tin grater on the table, by the loaf.",
+      "position": {
+        "x": 664,
+        "y": 404
+      },
+      "size": {
+        "width": 30,
+        "height": 24
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Nutmeg Grater"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mister Hob's nutmeg grater, left out on the table by the loaf. Nutmeg on his cocoa, every night."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "grater"
+            },
+            {
+              "type": "hide_object",
+              "object": "grater"
+            },
+            {
+              "type": "message",
+              "text": "The nutmeg grater. Small, sharp and smelling of Christmas."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 690,
+        "y": 600,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_grater.png",
+        "frame_width": 16,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0
+      },
+      "look_range": 160
+    },
+    {
       "id": "mill_exit",
       "name": "Door",
       "description": "The door out to the pond.",
@@ -6777,7 +6777,7 @@
       },
       "sprite": {
         "file": "sprites/idle/hob_blanket.png",
-        "frame_width": 44,
+        "frame_width": 48,
         "frame_height": 48,
         "columns": 1,
         "rows": 1,

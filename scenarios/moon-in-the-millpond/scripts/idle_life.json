@@ -40,7 +40,7 @@
     "view": "mill",
     "sprite": {
       "file": "sprites/idle/hob_blanket.png",
-      "frame_width": 44,
+      "frame_width": 48,
       "frame_height": 48,
       "columns": 1,
       "rows": 1,

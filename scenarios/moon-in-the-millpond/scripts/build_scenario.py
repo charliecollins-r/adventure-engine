@@ -613,10 +613,6 @@ mill_objects = [
         U('stale_loaf', SAY("Toast it? It's past toasting. It's past everything but grating.")),
         U('nightcap', SAY("Warm it? It's warm already. It's been on Mister Hob's head.")),
     ], walk_to=(*HEARTH_SPOT, 'left')),
-    obj('grater', 'Nutmeg Grater', 'A little tin grater on the hearth hook.', 178, 474, 30, 34, [
-        I('look', SAY("Mister Hob's nutmeg grater, on its hook by the fire.")),
-        I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
-    ], sprite=S('prop_grater'), walk_to=(*HEARTH_SPOT, 'left'), look_range=160),
     obj('window', 'Window', 'The window.', 209, 94, 101, 126, [
         I('look', SAY("No moon at the window. Just the dark, and my own face looking worried."), [NF('moon_up')]),
         I('look', SAY("Moonlight at the window again.")),
@@ -693,6 +689,10 @@ mill_objects = [
         I('look', SAY("Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.")),
         I('hand', [ADD('stale_loaf'), HIDE('loaf'), SAY("The stale loaf. I knock on it. It knocks back.")]),
     ], sprite=S('prop_loaf'), walk_to=(712, 600, 'up'), look_range=160),
+    obj('grater', 'Nutmeg Grater', 'A little tin grater on the table, by the loaf.', 664, 404, 30, 24, [
+        I('look', SAY("Mister Hob's nutmeg grater, left out on the table by the loaf. Nutmeg on his cocoa, every night.")),
+        I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
+    ], sprite=S('prop_grater'), walk_to=(690, 600, 'up'), look_range=160),
     obj('mill_exit', 'Door', 'The door out to the pond.', 809, 169, 133, 337, [
         I('look', SAY("The door out to the pond, and the Moon.")),
         *same_as(I('move', [VIEW('pond', at=(800, 668))]), 'hand'),
