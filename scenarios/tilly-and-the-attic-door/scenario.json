@@ -3099,6 +3099,7 @@
         "window_rain",
         "yoyo_on_horse",
         "door_open",
+        "top_spin",
         "magnet_on_shelf",
         "key_glint",
         "chest_open",
@@ -4441,6 +4442,20 @@
             {
               "type": "play_sound",
               "sound": "audio/sfx/top_spin.mp3"
+            },
+            {
+              "type": "show_object",
+              "object": "top_spin"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.6,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "top_spin"
+                }
+              ]
             }
           ]
         },
@@ -6874,6 +6889,37 @@
       "initial_state": "default",
       "initially_visible": false,
       "layer": "front"
+    },
+    {
+      "id": "top_spin",
+      "name": "The spinning top, spinning",
+      "description": "The spinning top, spinning.",
+      "position": {
+        "x": 182.1,
+        "y": 245.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/top_spin.png",
+        "frame_width": 66,
+        "frame_height": 62,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 0.6977,
+        "pass_through": true,
+        "loop": false,
+        "grain": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "magnet_on_shelf",
