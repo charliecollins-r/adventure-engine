@@ -495,6 +495,9 @@ for (const o of scenario.objects) if (scopeObjs.has(o.id)) {
   for (const [k, list] of Object.entries(byKey)) addGroup(o.id + '|' + k, list, ['vis:' + o.id, ...(list[0].item ? ['item:' + list[0].item] : [])]);
 }
 for (const it of scenario.items) if (it.examine?.length) addGroup('#' + it.id, it.examine, ['item:' + it.id]);
+// the verbs an item answers in the satchel (a Hand that twists a cap off is a move of its own, not only a Look)
+const EXAMINE_VERBS = new Map((scenario.items || []).filter((it) => it.examine?.length)
+  .map((it) => [it.id, [...new Set(['look', ...it.examine.map((x) => x.verb).filter((v) => ['hand', 'talk', 'move'].includes(v))])]]));
 if (ZONE_FLAGS.size) {
   const zoneW = [...ZONE_FLAGS.keys()].map((f) => 'flag:' + f);
   const inZoneView = new Set((scenario.views || []).filter((v) => ZONE_VIEWS.has(v.id)).flatMap((v) => v.objects || []));
@@ -1259,7 +1262,8 @@ function actions(e) {
   const inv = [...e.inventory];   // (a copy: the moves below must not read this engine's inventory when they run)
   for (let i = 0; i < inv.length; i++) {
     const a = inv[i];
-    if (relevant.has('#' + a)) out.push([`EXAMINE ${a}`, x => x.examineItem(a, 'look')]);
+    if (relevant.has('#' + a)) for (const v of EXAMINE_VERBS.get(a) || ['look'])
+      out.push([v === 'look' ? `EXAMINE ${a}` : `EXAMINE ${a} ${v.toUpperCase()}`, x => x.examineItem(a, v)]);
     for (let j = i + 1; j < inv.length; j++) { const b = inv[j]; if (COMBOS.has(a + '+' + b)) out.push([`COMBINE ${a} + ${b}`, x => x.combineItems(a, b)]); }
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
@@ -1533,7 +1537,7 @@ function routeSteps(labels) {
     if ((m = l.match(/^(LOOK|MOVE|HAND|TALK) (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: m[1].toLowerCase() });
     else if ((m = l.match(/^USE (\S+) ON (\S+)$/))) steps.push({ do: 'interact', obj: m[2], verb: 'use_item', item: m[1] });
     else if ((m = l.match(/^COMBINE (\S+) \+ (\S+)$/))) steps.push({ do: 'combine', a: m[1], b: m[2] });
-    else if ((m = l.match(/^EXAMINE (\S+)$/))) steps.push({ do: 'examine', item: m[1] });
+    else if ((m = l.match(/^EXAMINE (\S+)(?: (HAND|TALK|MOVE))?$/))) steps.push({ do: 'examine', item: m[1], ...(m[2] ? { verb: m[2].toLowerCase() } : {}) });
     else if (l === 'BACK') steps.push({ do: 'back' });
     else if ((m = l.match(/^CHOOSE "(.*)"$/s))) steps.push({ do: 'choose', label: m[1] });
     else if ((m = l.match(/^ENTER (\S+) = /)) && !l.endsWith('(wrong)') && WIDGETS[m[1]]) steps.push({ do: 'keypad', keys: widgetSolution(WIDGETS[m[1]]) });

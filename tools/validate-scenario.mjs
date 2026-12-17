@@ -584,6 +584,8 @@ for (const p of s.patrols || []) {
     for (const q of st.path || []) if (!Array.isArray(q) || q.length !== 2) errors.push(`${sc}: path points must be [x, y]`);
   });
 }
+for (const v of s.views || []) for (const wa of [v.walk_area, ...(v.walk_area_variants || []).map(x => x.walk_area)])
+  for (const z of wa?.zones || []) if (typeof z.flag === 'string') flagsSet.add(z.flag);   // a floor zone sets its flag
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
 // declared flags nothing reads (dead weight), anywhere in the file: one warning listing them
 {
