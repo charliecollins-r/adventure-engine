@@ -90,6 +90,7 @@ character = {
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
+    'walk_in': True,                # she walks in from the edge she came through (owner, Dec 17 2026)
     'lip_sync': 'always',
     'talk_facing': 'camera',
     **({'footsteps': {'sounds': STEPS, 'volume': 0.35}} if all(have(s) for s in STEPS) else {}),
@@ -724,7 +725,7 @@ SNAKE_WARN = [SF('snake_warned'),
               SAY("I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm "
                   "gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
 SHOO = [SF('snake_gone'), HIDE('snake'), SHOW('snake_slide'), SCORE('snake', 1),
-        MOVE_OBJ('snake_slide', [(690, 452), (712, 438)], 2.4, facing='right', hide_at_end=True, fade_out=0.4),
+        MOVE_OBJ('snake_slide', [(706, 470), (734, 448)], 2.4, facing='right', hide_at_end=True, fade_out=0.4),
         *SFX('chop'),
         SAY("From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The "
             "snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute "
@@ -746,7 +747,7 @@ river_objs = [
         U('mirror', SAY("A flash in its eyes. It doesn't even blink. Snakes can't.")),
     ], walk_to=(365, 555, 'right'), look_range=False, sprite=S('snake', pass_through=False),
         fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
-    prop('snake_slide', 'Snake', 660, 470, S('snake_slide', pass_through=True), visible=False),
+    prop('snake_slide', 'Snake', 684, 486, S('snake_slide', pass_through=True), visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
         I('look', SAY("My signal fire, burning high on the open bar."), [drift_lit]),
         I('look', SAY("Termite crumbs under the driftwood, ready for a spark."), [drift_laid]),
@@ -825,7 +826,7 @@ river_objs = [
 ]
 for o in river_objs:
     if o['id'] == 'snake':
-        o['position'] = {'x': 660, 'y': 470}
+        o['position'] = {'x': 684, 'y': 486}     # on the pale gravel, where its dark back reads
     if o['id'] in ('launch', 'launch_look'):
         o['position'] = {'x': 220 if o['id'] == 'launch' else 505, 'y': 435}
 
@@ -1002,16 +1003,18 @@ meters = [
                       SAY("The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all "
                           "of it. Better. The tube's empty again.")],
                      [IF([F('collapsed')],
-                         [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
+                         # the meter runs dry as she arrives: the fall waits out her walk in (a walk cuts a pose)
+                         [DELAY(2.4, [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
                                 "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before "
                                 "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim',
-                                fall=True)],
+                                fall=True)])],
                          # she drops where she is, the screen goes black on her lying there, and she is up again
                          [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 4},
-                          FALL(3.6, at_frame=6, effects=[CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)],
-                               then=[SAY("I came to where I fell, mouth like sand. I'd walked till I dropped. Next "
-                                         "time I won't get up. Drink first, then walk: boiled water, or the vine at "
-                                         "the fig.")])])])]},
+                          DELAY(2.4, [FALL(3.6, at_frame=6,
+                                           effects=[CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)],
+                                           then=[SAY("I came to where I fell, mouth like sand. I'd walked till I "
+                                                     "dropped. Next time I won't get up. Drink first, then walk: "
+                                                     "boiled water, or the vine at the fig.")])])])])]},
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 4, 'color': '#e6b85a',
      'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
@@ -1169,8 +1172,9 @@ views = [
     view('river', 'The River', river_objs, (220, 540, 'right'),
          [{'kind': 'twinkle', 'region': {'x': 170, 'y': 300, 'width': 600, 'height': 150}, 'anchor': 'bright',
            'threshold': 160, 'count': 14, 'color': [255, 250, 220], 'opacity': 0.8},
-          {'kind': 'drift', 'region': {'x': 495, 'y': 40, 'width': 75, 'height': 470}, 'count': 150, 'angle': -88,
-           'spread': 6, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [6, 16], 'opacity': 0.6,
+          # the white smoke: many small puffs in a column that widens as it climbs (big squares read as blocks)
+          {'kind': 'drift', 'region': [[478, 40], [598, 40], [568, 510], [502, 510]], 'count': 260, 'angle': -88,
+           'spread': 6, 'speed': 30, 'sway': 12, 'period': [6, 10], 'size': [4, 10], 'opacity': 0.5,
            'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
           {'kind': 'drift', 'region': {'x': 495, 'y': 330, 'width': 80, 'height': 190}, 'count': 8, 'angle': -90,
            'spread': 10, 'speed': 16, 'sway': 4, 'period': [3, 5], 'size': [2, 4], 'opacity': 0.35,

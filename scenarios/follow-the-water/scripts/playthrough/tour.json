@@ -746,7 +746,7 @@
         "verb": "move"
       }
     ],
-    "wait": 1700,
+    "wait": 3700,
     "expect": {
       "heroes": 1
     }

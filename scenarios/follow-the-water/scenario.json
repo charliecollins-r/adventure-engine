@@ -404,18 +404,18 @@
       },
       "walk_area": {
         "floor": [
-          [762, 568],
-          [750, 541],
-          [695, 521],
-          [584, 514],
-          [575, 509],
-          [541, 471],
-          [513, 461],
-          [462, 465],
-          [435, 508],
-          [421, 519],
-          [312, 534],
-          [186, 558],
+          [760, 570],
+          [749, 556],
+          [689, 539],
+          [591, 520],
+          [580, 514],
+          [558, 494],
+          [513, 479],
+          [485, 482],
+          [440, 524],
+          [431, 529],
+          [300, 538],
+          [187, 558],
           [150, 595],
           [163, 607],
           [225, 609],
@@ -1323,18 +1323,15 @@
           [888, 672],
           [879, 650],
           [792, 616],
-          [703, 571],
-          [696, 564],
-          [673, 523],
-          [624, 523],
-          [624, 530],
-          [616, 540],
-          [597, 546],
-          [462, 546],
-          [450, 544],
-          [437, 534],
-          [435, 480],
-          [418, 476],
+          [704, 572],
+          [665, 541],
+          [655, 537],
+          [643, 547],
+          [627, 551],
+          [422, 551],
+          [406, 547],
+          [395, 535],
+          [395, 474],
           [238, 463]
         ]
       },
@@ -1675,20 +1672,20 @@
         },
         {
           "kind": "drift",
-          "region": {
-            "x": 495,
-            "y": 40,
-            "width": 75,
-            "height": 470
-          },
-          "count": 150,
+          "region": [
+            [478, 40],
+            [598, 40],
+            [568, 510],
+            [502, 510]
+          ],
+          "count": 260,
           "angle": -88,
           "spread": 6,
           "speed": 30,
-          "sway": 10,
+          "sway": 12,
           "period": [6, 10],
-          "size": [6, 16],
-          "opacity": 0.6,
+          "size": [4, 10],
+          "opacity": 0.5,
           "color": [
             238,
             238,
@@ -2563,7 +2560,7 @@
       ],
       "walk_to": {
         "x": 340,
-        "y": 542,
+        "y": 546,
         "facing": "left"
       }
     },
@@ -2955,7 +2952,7 @@
         }
       ],
       "walk_to": {
-        "x": 563,
+        "x": 559,
         "y": 507,
         "facing": "right"
       },
@@ -3281,8 +3278,8 @@
         }
       ],
       "walk_to": {
-        "x": 750,
-        "y": 564,
+        "x": 746,
+        "y": 568,
         "facing": "right"
       }
     },
@@ -3345,8 +3342,8 @@
         }
       ],
       "walk_to": {
-        "x": 465,
-        "y": 465,
+        "x": 485,
+        "y": 493,
         "facing": "up"
       }
     },
@@ -6982,8 +6979,8 @@
               "type": "set_view",
               "view": "crash",
               "at": {
-                "x": 465,
-                "y": 470
+                "x": 485,
+                "y": 494
               }
             }
           ]
@@ -6996,8 +6993,8 @@
               "type": "set_view",
               "view": "crash",
               "at": {
-                "x": 465,
-                "y": 470
+                "x": 485,
+                "y": 494
               }
             }
           ]
@@ -7206,8 +7203,8 @@
         }
       ],
       "walk_to": {
-        "x": 640,
-        "y": 525,
+        "x": 656,
+        "y": 549,
         "facing": "left"
       }
     },
@@ -8409,8 +8406,8 @@
       "name": "Snake",
       "description": "A thick brown snake, coiled on the gravel behind the driftwood.",
       "position": {
-        "x": 660,
-        "y": 470
+        "x": 684,
+        "y": 486
       },
       "size": {
         "width": 70,
@@ -8540,8 +8537,8 @@
               "type": "move_object",
               "object": "snake_slide",
               "path": [
-                [690, 452],
-                [712, 438]
+                [706, 470],
+                [734, 448]
               ],
               "seconds": 2.4,
               "facing": "right",
@@ -8619,8 +8616,8 @@
       "name": "Snake",
       "description": "Snake.",
       "position": {
-        "x": 660,
-        "y": 470
+        "x": 684,
+        "y": 486
       },
       "size": {
         "width": 10,
@@ -9209,8 +9206,8 @@
                       "type": "move_object",
                       "object": "snake_slide",
                       "path": [
-                        [690, 452],
-                        [712, 438]
+                        [706, 470],
+                        [734, 448]
                       ],
                       "seconds": 2.4,
                       "facing": "right",
@@ -10430,7 +10427,7 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 563,
+        "x": 559,
         "y": 507
       },
       "size": {
@@ -10749,8 +10746,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 640,
-        "y": 525
+        "x": 656,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -10778,8 +10775,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 640,
-        "y": 525
+        "x": 656,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -11106,6 +11103,7 @@
       "offset_y": -2
     },
     "walk_speed": 137,
+    "walk_in": true,
     "lip_sync": "always",
     "talk_facing": "camera",
     "footsteps": {
@@ -11178,41 +11176,47 @@
               ],
               "then": [
                 {
-                  "type": "sequence",
-                  "beats": [
+                  "type": "delay_then",
+                  "seconds": 2.4,
+                  "effects": [
                     {
-                      "effects": [
+                      "type": "sequence",
+                      "beats": [
                         {
-                          "type": "message",
-                          "text": "My knees go again, and this time the ground comes up and stays."
-                        },
-                        {
-                          "type": "visual_cue",
-                          "cue": "dim",
-                          "seconds": 1.2
-                        },
-                        {
-                          "type": "play_pose",
-                          "steps": [
+                          "effects": [
                             {
-                              "sprite_set": "collapse",
-                              "seconds": 3.9
-                            }
-                          ],
-                          "then": [
+                              "type": "message",
+                              "text": "My knees go again, and this time the ground comes up and stays."
+                            },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Dry Season",
-                              "reason": "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
-                              "sound": "audio/death.mp3"
+                              "type": "visual_cue",
+                              "cue": "dim",
+                              "seconds": 1.2
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "collapse",
+                                  "seconds": 3.9
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Dry Season",
+                                  "reason": "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "in_view": false
                     }
-                  ],
-                  "in_view": false
+                  ]
                 }
               ],
               "else": [
@@ -11227,27 +11231,33 @@
                   "amount": 4
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "delay_then",
+                  "seconds": 2.4,
+                  "effects": [
                     {
-                      "sprite_set": "collapse",
-                      "seconds": 3.6,
-                      "at_frame": 6,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
                         {
-                          "type": "visual_cue",
-                          "cue": "fade_to_black",
-                          "seconds": 0.8,
-                          "hold": 1.6,
-                          "fade_back": 1.4
+                          "sprite_set": "collapse",
+                          "seconds": 3.6,
+                          "at_frame": 6,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 0.8,
+                              "hold": 1.6,
+                              "fade_back": 1.4
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
                         }
                       ]
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
                     }
                   ]
                 }
