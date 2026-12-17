@@ -370,7 +370,7 @@ TOUR = [
          expect={'game_over': 'lose', 'reason': 'grouper'}),
     dict(name='death-out-of-air', kind='death', at=('after', 'hatch', 'move'),
          extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
-         steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait=1500,
+         steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
          expect={'game_over': 'lose', 'reason': 'hand pump'}),
     dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,

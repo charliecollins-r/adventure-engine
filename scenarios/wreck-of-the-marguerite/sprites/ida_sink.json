@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ida_sink.png",
+  "frame_width": 150,
+  "frame_height": 107,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 2.5,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "loop": false
+}

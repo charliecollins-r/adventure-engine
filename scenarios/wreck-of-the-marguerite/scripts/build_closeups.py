@@ -40,8 +40,9 @@ def font(size):
 
 def backdrop(room, box):
     """A crop (x0, y0 in game pixels, 240x135) of the room, doubled and dimmed: where the thing is."""
-    x0, y0 = box
-    im = Image.open(f'backgrounds/source/{room}_low.png').convert('RGB').crop((x0, y0, x0 + 240, y0 + 135))
+    src = Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')
+    x0, y0 = min(box[0], src.width - 240), min(box[1], src.height - 135)     # never past the room's edge (black)
+    im = src.crop((x0, y0, x0 + 240, y0 + 135))
     im = im.resize((W, H), Image.NEAREST)
     return ImageEnhance.Brightness(im).enhance(0.45)
 
@@ -109,7 +110,7 @@ ROOMS = [((152, 86, 220, 118), "BRIDGE"), ((222, 86, 298, 118), "WIRELESS"), ((3
 for (x0, y0, x1, y1), name in ROOMS:
     d.rectangle((x0, y0, x1, y1), outline=(120, 104, 80))
     text(d, ((x0 + x1) // 2, (y0 + y1) // 2), name, 9, INK, 'mm')
-d.line((243, 118, 243, 86), fill=(150, 40, 30))                                 # the shaft, in red
+d.line((226, 120, 226, 88), fill=(150, 40, 30))    # the shaft, in red: STAIRS up to WIRELESS, clear of the words
 text(d, (250, 228), "Ventilator from STAIRS to WIRELESS.  Provisions hatch, GALLEY to HOLD.", 9, (120, 40, 30), 'mm')
 save(im, 'closeup_deck_plan')
 

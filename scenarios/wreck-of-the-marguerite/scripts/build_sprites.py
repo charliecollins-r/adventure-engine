@@ -166,6 +166,13 @@ save([[fcells[2], fcells[2]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], '
 save([[fcells[2], fcells[3]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], 'ida_swim', frame_rate=2.5,
      directions=['right', 'down', 'up'])
 
+# collapsing where she stands (the deaths, play_pose sprite_set): standing, to her knees, face down on the bottom;
+# afloat, she sinks from the float straight to lying. Read from frames already drawn (no new picture); one cell
+# size for all, feet at the bottom centre, so the lying body spreads both ways from where she stood.
+ccells, CW, CH = S.cells([idle_side, pose['kneel'], pose['swim_a'], fl], anchor='feet', pad=1)
+save([[ccells[0], ccells[1], ccells[2]]], 'ida_collapse', frame_rate=3, directions=['right'], loop=False)
+save([[ccells[3], ccells[1], ccells[2]]], 'ida_sink', frame_rate=2.5, directions=['right'], loop=False)
+
 POSES = {}
 for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)

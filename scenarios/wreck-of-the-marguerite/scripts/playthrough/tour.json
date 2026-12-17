@@ -10133,6 +10133,7 @@
       }
     ],
     "wait_for": "game_over",
+    "wait_for_ms": 20000,
     "wait": 1500,
     "expect": {
       "game_over": "lose",

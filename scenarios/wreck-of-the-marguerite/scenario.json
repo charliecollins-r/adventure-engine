@@ -1701,6 +1701,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.55,
+                "y": 0.5,
+                "radius": 1.6,
+                "color": [
+                  40,
+                  24,
+                  70
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.42
+              },
+              {
+                "x": 0.12,
+                "y": 0.3,
+                "radius": 0.8,
+                "color": [
+                  255,
+                  140,
+                  60
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.32
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
@@ -1738,12 +1779,15 @@
       },
       "walk_area": {
         "floor": [
-          [838, 632],
-          [825, 538],
-          [688, 521],
-          [456, 531],
-          [322, 576],
-          [290, 639],
+          [838, 634],
+          [827, 564],
+          [823, 562],
+          [740, 567],
+          [725, 596],
+          [707, 607],
+          [422, 608],
+          [316, 615],
+          [292, 641],
           [317, 674],
           [770, 674]
         ]
@@ -2270,7 +2314,7 @@
       ],
       "character": {
         "x": 230,
-        "y": 620,
+        "y": 624,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -2289,9 +2333,12 @@
       "walk_area": {
         "floor": [
           [196, 266],
-          [191, 598],
-          [225, 674],
-          [763, 674],
+          [192, 619],
+          [224, 674],
+          [767, 673],
+          [796, 622],
+          [786, 609],
+          [786, 598],
           [799, 558],
           [775, 266]
         ],
@@ -2309,12 +2356,12 @@
           ],
           "walk_area": {
             "floor": [
-              [191, 598],
-              [225, 674],
-              [763, 674],
-              [798, 559],
-              [778, 494],
-              [195, 494]
+              [192, 616],
+              [224, 674],
+              [766, 674],
+              [796, 622],
+              [785, 611],
+              [193, 611]
             ]
           }
         }
@@ -2592,7 +2639,7 @@
         "funnel_obj_hammer"
       ],
       "character": {
-        "x": 208,
+        "x": 200,
         "y": 636,
         "facing": "right",
         "sprite_set": "idle",
@@ -2611,13 +2658,15 @@
       },
       "walk_area": {
         "floor": [
-          [167, 495],
-          [171, 596],
-          [223, 674],
-          [760, 674],
-          [813, 560],
-          [798, 499],
-          [611, 508]
+          [171, 582],
+          [171, 616],
+          [221, 674],
+          [767, 674],
+          [810, 638],
+          [803, 628],
+          [612, 630],
+          [599, 625],
+          [549, 591]
         ]
       },
       "particles": [
@@ -2868,25 +2917,21 @@
       },
       "walk_area": {
         "floor": [
-          [806, 591],
-          [737, 591],
-          [724, 589],
-          [714, 583],
-          [708, 575],
-          [708, 492],
-          [609, 486],
-          [434, 490],
-          [434, 535],
-          [424, 546],
-          [405, 551],
-          [324, 551],
-          [305, 546],
-          [295, 535],
-          [295, 494],
-          [176, 497],
+          [176, 536],
           [176, 597],
           [223, 674],
-          [761, 674]
+          [763, 674],
+          [801, 626],
+          [722, 626],
+          [703, 621],
+          [693, 610],
+          [693, 566],
+          [402, 566],
+          [389, 564],
+          [372, 551],
+          [311, 549],
+          [301, 543],
+          [296, 536]
         ]
       },
       "particles": [
@@ -3488,10 +3533,10 @@
           ],
           "walk_area": {
             "floor": [
-              [275, 536],
+              [275, 586],
               [267, 690],
-              [912, 690],
-              [895, 536]
+              [911, 690],
+              [896, 586]
             ]
           }
         }
@@ -3850,12 +3895,12 @@
           ],
           "walk_area": {
             "floor": [
-              [175, 498],
-              [166, 598],
+              [174, 551],
+              [167, 602],
               [192, 690],
-              [716, 690],
-              [733, 563],
-              [683, 498]
+              [708, 690],
+              [679, 604],
+              [675, 551]
             ]
           }
         }
@@ -4131,7 +4176,10 @@
           [206, 316],
           [206, 599],
           [224, 690],
-          [738, 690],
+          [739, 690],
+          [772, 603],
+          [767, 592],
+          [767, 581],
           [773, 562],
           [745, 316]
         ],
@@ -4149,12 +4197,12 @@
           ],
           "walk_area": {
             "floor": [
-              [206, 468],
+              [206, 571],
               [206, 599],
               [224, 690],
-              [738, 690],
-              [773, 562],
-              [748, 468]
+              [739, 690],
+              [772, 603],
+              [752, 571]
             ]
           }
         }
@@ -4409,8 +4457,8 @@
         "ida"
       ],
       "character": {
-        "x": 240,
-        "y": 600,
+        "x": 330,
+        "y": 650,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -4457,16 +4505,27 @@
           ],
           "walk_area": {
             "floor": [
-              [185, 438],
-              [176, 560],
-              [194, 690],
-              [858, 690],
-              [885, 589],
-              [617, 589],
-              [604, 587],
-              [594, 581],
-              [588, 573],
-              [588, 438]
+              [195, 676],
+              [198, 690],
+              [846, 690],
+              [848, 686],
+              [599, 684],
+              [589, 678],
+              [583, 670],
+              [583, 616],
+              [451, 616],
+              [451, 638],
+              [448, 643],
+              [435, 652],
+              [422, 654],
+              [364, 652],
+              [354, 646],
+              [348, 638],
+              [348, 616],
+              [316, 616],
+              [316, 660],
+              [310, 668],
+              [300, 674]
             ]
           }
         }
@@ -4741,7 +4800,9 @@
       "walk_area": {
         "floor": [
           [277, 610],
-          [287, 690],
+          [280, 640],
+          [277, 645],
+          [286, 690],
           [893, 690],
           [875, 346],
           [492, 346],
@@ -4763,12 +4824,15 @@
           ],
           "walk_area": {
             "floor": [
-              [876, 521],
-              [836, 519],
-              [482, 528],
-              [411, 577],
-              [277, 610],
-              [286, 689],
+              [876, 530],
+              [494, 554],
+              [491, 556],
+              [468, 623],
+              [457, 636],
+              [433, 642],
+              [282, 653],
+              [279, 656],
+              [285, 689],
               [892, 690]
             ]
           }
@@ -5023,7 +5087,7 @@
         "ida"
       ],
       "character": {
-        "x": 240,
+        "x": 476,
         "y": 620,
         "facing": "right",
         "sprite_set": "idle",
@@ -5043,9 +5107,7 @@
       "walk_area": {
         "floor": [
           [177, 346],
-          [180, 482],
-          [176, 490],
-          [185, 690],
+          [186, 690],
           [853, 690],
           [835, 346]
         ],
@@ -5063,10 +5125,13 @@
           ],
           "walk_area": {
             "floor": [
-              [177, 498],
-              [185, 690],
-              [852, 690],
-              [835, 498]
+              [186, 688],
+              [851, 690],
+              [836, 606],
+              [466, 606],
+              [466, 672],
+              [460, 680],
+              [450, 686]
             ]
           }
         }
@@ -5321,7 +5386,7 @@
         "ida"
       ],
       "character": {
-        "x": 380,
+        "x": 408,
         "y": 640,
         "facing": "right",
         "sprite_set": "idle",
@@ -5340,15 +5405,10 @@
       },
       "walk_area": {
         "floor": [
-          [71, 608],
+          [71, 346],
           [71, 690],
           [887, 690],
-          [855, 346],
-          [351, 346],
-          [351, 592],
-          [345, 600],
-          [335, 606],
-          [322, 608]
+          [855, 346]
         ],
         "motion": "smooth",
         "footsteps": false
@@ -5364,14 +5424,10 @@
           ],
           "walk_area": {
             "floor": [
-              [71, 608],
-              [71, 690],
-              [887, 690],
-              [856, 438],
-              [351, 438],
-              [351, 592],
-              [341, 603],
-              [322, 608]
+              [396, 616],
+              [396, 690],
+              [883, 690],
+              [858, 616]
             ]
           }
         }
@@ -5675,10 +5731,10 @@
           ],
           "walk_area": {
             "floor": [
-              [111, 682],
-              [844, 684],
-              [781, 558],
-              [143, 558]
+              [113, 683],
+              [840, 684],
+              [783, 606],
+              [141, 606]
             ]
           }
         }
@@ -5975,22 +6031,13 @@
           ],
           "walk_area": {
             "floor": [
-              [178, 602],
-              [220, 690],
               [763, 690],
               [763, 587],
-              [769, 579],
-              [779, 573],
-              [816, 570],
-              [781, 508],
-              [404, 508],
-              [403, 546],
-              [394, 555],
-              [375, 560],
-              [251, 558],
-              [241, 552],
-              [235, 544],
-              [235, 518]
+              [766, 582],
+              [403, 596],
+              [229, 596],
+              [182, 609],
+              [220, 690]
             ]
           }
         }
@@ -6251,7 +6298,7 @@
       ],
       "character": {
         "x": 220,
-        "y": 600,
+        "y": 652,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -6271,6 +6318,9 @@
         "floor": [
           [196, 346],
           [196, 598],
+          [202, 617],
+          [201, 638],
+          [216, 669],
           [222, 690],
           [757, 690],
           [783, 564],
@@ -6291,12 +6341,11 @@
           ],
           "walk_area": {
             "floor": [
-              [196, 458],
-              [196, 598],
-              [222, 690],
-              [757, 690],
-              [783, 564],
-              [757, 458]
+              [203, 641],
+              [225, 690],
+              [748, 690],
+              [762, 645],
+              [758, 641]
             ]
           }
         }
@@ -9196,7 +9245,8 @@
               "at": {
                 "x": 492,
                 "y": 660
-              }
+              },
+              "walk_in": false
             },
             {
               "type": "traverse",
@@ -9219,7 +9269,8 @@
               "at": {
                 "x": 492,
                 "y": 660
-              }
+              },
+              "walk_in": false
             },
             {
               "type": "traverse",
@@ -9743,7 +9794,8 @@
                   "at": {
                     "x": 760,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 },
                 {
                   "type": "meter_set",
@@ -9772,7 +9824,8 @@
                   "at": {
                     "x": 760,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 },
                 {
                   "type": "meter_set",
@@ -9887,23 +9940,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Cut Line",
-                      "reason": "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cut Line",
+                          "reason": "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cut Line",
+                          "reason": "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9973,8 +10059,8 @@
         }
       ],
       "walk_to": {
-        "x": 820,
-        "y": 632,
+        "x": 816,
+        "y": 636,
         "facing": "right"
       },
       "look_range": false
@@ -10714,7 +10800,7 @@
               "view": "promenade",
               "at": {
                 "x": 230,
-                "y": 620
+                "y": 624
               }
             }
           ]
@@ -10728,7 +10814,7 @@
               "view": "promenade",
               "at": {
                 "x": 230,
-                "y": 620
+                "y": 624
               }
             }
           ]
@@ -10859,23 +10945,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Fouled",
-                      "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10924,23 +11043,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Fouled",
-                      "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10965,7 +11117,8 @@
                   "at": {
                     "x": 480,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -10988,7 +11141,8 @@
                   "at": {
                     "x": 480,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -10996,9 +11150,9 @@
         }
       ],
       "walk_to": {
-        "x": 470,
+        "x": 370,
         "y": 300,
-        "facing": "up"
+        "facing": "right"
       },
       "look_range": false
     },
@@ -11276,7 +11430,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 520,
+        "y": 624,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -11374,7 +11528,7 @@
       ],
       "walk_to": {
         "x": 740,
-        "y": 520,
+        "y": 624,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -11471,8 +11625,8 @@
         }
       ],
       "walk_to": {
-        "x": 216,
-        "y": 628,
+        "x": 212,
+        "y": 632,
         "facing": "left"
       },
       "look_range": false
@@ -11546,7 +11700,7 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 208,
+                "x": 200,
                 "y": 636
               }
             }
@@ -11560,7 +11714,7 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 208,
+                "x": 200,
                 "y": 636
               }
             }
@@ -11568,8 +11722,8 @@
         }
       ],
       "walk_to": {
-        "x": 766,
-        "y": 628,
+        "x": 778,
+        "y": 632,
         "facing": "right"
       },
       "look_range": false
@@ -11748,7 +11902,7 @@
       ],
       "walk_to": {
         "x": 400,
-        "y": 520,
+        "y": 600,
         "facing": "up"
       },
       "look_range": false
@@ -11812,8 +11966,8 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 520,
+        "x": 552,
+        "y": 604,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -11917,7 +12071,7 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 764,
+                "x": 776,
                 "y": 636
               }
             }
@@ -11931,7 +12085,7 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 764,
+                "x": 776,
                 "y": 636
               }
             }
@@ -11939,7 +12093,7 @@
         }
       ],
       "walk_to": {
-        "x": 208,
+        "x": 200,
         "y": 636,
         "facing": "left"
       },
@@ -12004,8 +12158,8 @@
         }
       ],
       "walk_to": {
-        "x": 772,
-        "y": 624,
+        "x": 792,
+        "y": 640,
         "facing": "right"
       },
       "look_range": false
@@ -12310,7 +12464,7 @@
       ],
       "walk_to": {
         "x": 480,
-        "y": 560,
+        "y": 576,
         "facing": "up"
       },
       "look_range": false
@@ -12375,7 +12529,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 560,
+        "y": 576,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -12493,23 +12647,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "A Second Sinking",
-                      "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "A Second Sinking",
+                          "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "A Second Sinking",
+                          "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -12548,23 +12735,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "A Second Sinking",
-                      "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "A Second Sinking",
+                          "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "A Second Sinking",
+                          "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -12699,8 +12919,8 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 770,
-                "y": 628
+                "x": 790,
+                "y": 640
               }
             }
           ]
@@ -12713,8 +12933,8 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 770,
-                "y": 628
+                "x": 790,
+                "y": 640
               }
             }
           ]
@@ -12854,9 +13074,10 @@
                   "type": "set_view",
                   "view": "wireless",
                   "at": {
-                    "x": 380,
+                    "x": 408,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -12877,9 +13098,10 @@
                   "type": "set_view",
                   "view": "wireless",
                   "at": {
-                    "x": 380,
+                    "x": 408,
                     "y": 640
-                  }
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -12970,8 +13192,9 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 504
-                  }
+                    "y": 300
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -12993,8 +13216,9 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 504
-                  }
+                    "y": 300
+                  },
+                  "walk_in": false
                 }
               ]
             }
@@ -13076,23 +13300,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Gilt Edge",
-                      "reason": "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Gilt Edge",
+                          "reason": "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Gilt Edge",
+                          "reason": "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13275,8 +13532,8 @@
               "type": "set_view",
               "view": "music",
               "at": {
-                "x": 520,
-                "y": 620
+                "x": 320,
+                "y": 662
               }
             }
           ]
@@ -13289,8 +13546,8 @@
               "type": "set_view",
               "view": "music",
               "at": {
-                "x": 520,
-                "y": 620
+                "x": 320,
+                "y": 662
               }
             }
           ]
@@ -13396,23 +13653,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13461,23 +13751,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13636,23 +13959,56 @@
                   "cue": "shake"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "dim"
-                },
-                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 1.4,
-                  "effects": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3"
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14077,7 +14433,7 @@
       ],
       "walk_to": {
         "x": 620,
-        "y": 560,
+        "y": 596,
         "facing": "up"
       },
       "look_range": false
@@ -14636,8 +14992,8 @@
               "type": "set_view",
               "view": "galley",
               "at": {
-                "x": 240,
-                "y": 600
+                "x": 330,
+                "y": 650
               }
             }
           ]
@@ -14650,8 +15006,8 @@
               "type": "set_view",
               "view": "galley",
               "at": {
-                "x": 240,
-                "y": 600
+                "x": 330,
+                "y": 650
               }
             }
           ]
@@ -14659,7 +15015,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 520,
+        "y": 584,
         "facing": "right"
       },
       "look_range": false
@@ -14724,7 +15080,7 @@
       ],
       "walk_to": {
         "x": 218,
-        "y": 520,
+        "y": 584,
         "facing": "left"
       },
       "look_range": false
@@ -14803,8 +15159,8 @@
         }
       ],
       "walk_to": {
-        "x": 420,
-        "y": 470,
+        "x": 464,
+        "y": 626,
         "facing": "left"
       }
     },
@@ -15045,7 +15401,8 @@
               "at": {
                 "x": 260,
                 "y": 620
-              }
+              },
+              "walk_in": false
             }
           ]
         },
@@ -15059,14 +15416,15 @@
               "at": {
                 "x": 260,
                 "y": 620
-              }
+              },
+              "walk_in": false
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 600,
-        "y": 600,
+        "x": 572,
+        "y": 628,
         "facing": "right"
       },
       "look_range": false
@@ -15109,7 +15467,7 @@
               "view": "dining",
               "at": {
                 "x": 640,
-                "y": 560
+                "y": 584
               }
             }
           ]
@@ -15123,15 +15481,15 @@
               "view": "dining",
               "at": {
                 "x": 640,
-                "y": 560
+                "y": 584
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 210,
-        "y": 520,
+        "x": 326,
+        "y": 628,
         "facing": "left"
       },
       "look_range": false
@@ -15182,8 +15540,8 @@
         }
       ],
       "walk_to": {
-        "x": 440,
-        "y": 568,
+        "x": 492,
+        "y": 584,
         "facing": "up"
       }
     },
@@ -15229,7 +15587,7 @@
       ],
       "walk_to": {
         "x": 520,
-        "y": 560,
+        "y": 564,
         "facing": "up"
       }
     },
@@ -15278,8 +15636,8 @@
         }
       ],
       "walk_to": {
-        "x": 480,
-        "y": 560,
+        "x": 496,
+        "y": 572,
         "facing": "left"
       },
       "look_range": false
@@ -15321,7 +15679,7 @@
               "type": "set_view",
               "view": "purser",
               "at": {
-                "x": 240,
+                "x": 476,
                 "y": 620
               }
             }
@@ -15335,7 +15693,7 @@
               "type": "set_view",
               "view": "purser",
               "at": {
-                "x": 240,
+                "x": 476,
                 "y": 620
               }
             }
@@ -15344,7 +15702,7 @@
       ],
       "walk_to": {
         "x": 660,
-        "y": 536,
+        "y": 556,
         "facing": "right"
       },
       "look_range": false
@@ -15409,7 +15767,7 @@
       ],
       "walk_to": {
         "x": 300,
-        "y": 660,
+        "y": 664,
         "facing": "left"
       },
       "look_range": false
@@ -15484,8 +15842,8 @@
         }
       ],
       "walk_to": {
-        "x": 260,
-        "y": 560,
+        "x": 476,
+        "y": 616,
         "facing": "up"
       }
     },
@@ -15646,7 +16004,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 600,
+        "y": 616,
         "facing": "up"
       }
     },
@@ -15772,7 +16130,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 600,
+        "y": 616,
         "facing": "up"
       },
       "sprite": {
@@ -15890,6 +16248,27 @@
           "when": [
             {
               "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "card_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'd have to float up to it. Boots off."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
               "flag": "card_taken",
               "value": "true"
             }
@@ -15931,7 +16310,7 @@
       ],
       "walk_to": {
         "x": 200,
-        "y": 620,
+        "y": 360,
         "facing": "left"
       },
       "look_range": false
@@ -16020,7 +16399,7 @@
       ],
       "walk_to": {
         "x": 820,
-        "y": 520,
+        "y": 628,
         "facing": "up"
       }
     },
@@ -16066,7 +16445,7 @@
       ],
       "walk_to": {
         "x": 560,
-        "y": 520,
+        "y": 628,
         "facing": "up"
       },
       "look_range": false
@@ -16110,7 +16489,8 @@
               "at": {
                 "x": 485,
                 "y": 650
-              }
+              },
+              "walk_in": false
             }
           ]
         },
@@ -16124,13 +16504,14 @@
               "at": {
                 "x": 485,
                 "y": 650
-              }
+              },
+              "walk_in": false
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 300,
+        "x": 408,
         "y": 630,
         "facing": "left"
       },
@@ -16196,7 +16577,7 @@
       ],
       "walk_to": {
         "x": 840,
-        "y": 560,
+        "y": 628,
         "facing": "right"
       },
       "look_range": false
@@ -16532,7 +16913,7 @@
               "view": "wireless",
               "at": {
                 "x": 800,
-                "y": 600
+                "y": 628
               }
             }
           ]
@@ -16546,7 +16927,7 @@
               "view": "wireless",
               "at": {
                 "x": 800,
-                "y": 600
+                "y": 628
               }
             }
           ]
@@ -16659,7 +17040,7 @@
       ],
       "walk_to": {
         "x": 560,
-        "y": 560,
+        "y": 600,
         "facing": "up"
       }
     },
@@ -16732,9 +17113,10 @@
               "type": "set_view",
               "view": "galley",
               "at": {
-                "x": 600,
-                "y": 600
-              }
+                "x": 572,
+                "y": 628
+              },
+              "walk_in": false
             }
           ]
         },
@@ -16746,16 +17128,17 @@
               "type": "set_view",
               "view": "galley",
               "at": {
-                "x": 600,
-                "y": 600
-              }
+                "x": 572,
+                "y": 628
+              },
+              "walk_in": false
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 220,
-        "y": 560,
+        "x": 224,
+        "y": 608,
         "facing": "up"
       },
       "look_range": false
@@ -16798,7 +17181,7 @@
               "view": "engine",
               "at": {
                 "x": 220,
-                "y": 600
+                "y": 652
               }
             }
           ]
@@ -16812,15 +17195,15 @@
               "view": "engine",
               "at": {
                 "x": 220,
-                "y": 600
+                "y": 652
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 780,
-        "y": 560,
+        "x": 752,
+        "y": 596,
         "facing": "right"
       },
       "look_range": false
@@ -16988,7 +17371,7 @@
       ],
       "walk_to": {
         "x": 620,
-        "y": 560,
+        "y": 652,
         "facing": "up"
       }
     },
@@ -17100,7 +17483,7 @@
       ],
       "walk_to": {
         "x": 300,
-        "y": 560,
+        "y": 652,
         "facing": "up"
       },
       "look_range": false
@@ -17378,8 +17761,8 @@
         }
       ],
       "walk_to": {
-        "x": 760,
-        "y": 560,
+        "x": 748,
+        "y": 652,
         "facing": "right"
       },
       "look_range": false
@@ -17480,8 +17863,8 @@
         }
       ],
       "walk_to": {
-        "x": 208,
-        "y": 560,
+        "x": 220,
+        "y": 652,
         "facing": "left"
       },
       "look_range": false
@@ -17766,9 +18149,9 @@
         }
       ],
       "walk_to": {
-        "x": 540,
+        "x": 380,
         "y": 316,
-        "facing": "up"
+        "facing": "right"
       },
       "look_range": false
     },
@@ -17972,9 +18355,9 @@
         }
       ],
       "walk_to": {
-        "x": 540,
+        "x": 400,
         "y": 316,
-        "facing": "up"
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_tin.png",
@@ -18057,7 +18440,7 @@
               "view": "engine",
               "at": {
                 "x": 720,
-                "y": 600
+                "y": 652
               }
             }
           ]
@@ -18071,7 +18454,7 @@
               "view": "engine",
               "at": {
                 "x": 720,
-                "y": 600
+                "y": 652
               }
             }
           ]
@@ -19300,7 +19683,7 @@
       "description": "Ida.",
       "position": {
         "x": 400,
-        "y": 520
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -19329,7 +19712,7 @@
       "description": "Ida.",
       "position": {
         "x": 480,
-        "y": 560
+        "y": 576
       },
       "size": {
         "width": 10,
@@ -19357,8 +19740,8 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 760,
-        "y": 560
+        "x": 748,
+        "y": 652
       },
       "size": {
         "width": 10,
@@ -19386,8 +19769,8 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 760,
-        "y": 560
+        "x": 748,
+        "y": 652
       },
       "size": {
         "width": 10,
@@ -19416,7 +19799,7 @@
       "description": "Ida.",
       "position": {
         "x": 620,
-        "y": 560
+        "y": 652
       },
       "size": {
         "width": 10,
@@ -19445,7 +19828,7 @@
       "description": "Ida.",
       "position": {
         "x": 560,
-        "y": 560
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -19473,7 +19856,7 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 540,
+        "x": 380,
         "y": 316
       },
       "size": {
@@ -19650,6 +20033,32 @@
           "right"
         ],
         "anchor": "top"
+      },
+      "collapse": {
+        "file": "sprites/ida_collapse.png",
+        "frame_width": 150,
+        "frame_height": 107,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false
+      },
+      "sink": {
+        "file": "sprites/ida_sink.png",
+        "frame_width": 150,
+        "frame_height": 107,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false
       }
     },
     "frame_width": 51,
@@ -19664,6 +20073,7 @@
     },
     "walk_speed": 101,
     "talk_facing": "camera",
+    "walk_in": 100,
     "footsteps": {
       "sounds": [
         "audio/steps/boot_1.mp3",
@@ -19798,11 +20208,60 @@
           ],
           "else": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Out of Air",
-              "reason": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and I've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
-              "sound": "audio/death.mp3"
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 2.0
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Out of Air",
+                          "reason": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and I've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 2.0
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Out of Air",
+                          "reason": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and I've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -20438,10 +20897,34 @@
       ],
       "on_enter": [
         {
-          "type": "message",
-          "text": "Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
-          "speaker": "teo",
-          "style": "radio"
+          "type": "delay_then",
+          "seconds": 0.3,
+          "effects": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "launch"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Afternoon already. Look there: Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
+                  "speaker": "teo"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
+                  "speaker": "teo",
+                  "style": "radio"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "set_checkpoint",
@@ -20470,43 +20953,90 @@
           "object": "sully_charge"
         },
         {
-          "type": "sequence",
-          "beats": [
+          "type": "delay_then",
+          "seconds": 0.3,
+          "effects": [
             {
-              "effects": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "type": "message",
-                  "text": "Ida, listen. It's slack water, and the light's going. The Corbetts have their charge on her stern, and they're tapping 'all clear to fire' on the hull.",
-                  "speaker": "teo",
-                  "style": "radio"
+                  "type": "view_is",
+                  "view": "launch"
                 }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
+              ],
+              "then": [
                 {
-                  "type": "message",
-                  "text": "They can't hear you shout. Iron, they can hear.",
-                  "speaker": "teo",
-                  "style": "radio"
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Slack water, Ida, and the light's going. The Corbetts have their charge on her stern, and they're tapping 'all clear to fire' on the hull.",
+                          "speaker": "teo"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "sealed_said",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
                 }
-              ]
-            },
-            {
-              "wait": 0.4,
-              "after_voice": true,
-              "effects": [
+              ],
+              "else": [
                 {
-                  "type": "set_flag",
-                  "flag": "sealed_said",
-                  "value": "true"
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Ida, listen. It's slack water, and the light's going. The Corbetts have their charge on her stern, and they're tapping 'all clear to fire' on the hull.",
+                          "speaker": "teo",
+                          "style": "radio",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "They can't hear you shout. Iron, they can hear.",
+                          "speaker": "teo",
+                          "style": "radio",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "sealed_said",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
                 }
               ]
             }
-          ],
-          "in_view": false
+          ]
         },
         {
           "type": "set_checkpoint",

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The card's cover: the descent: Ida in her brass helmet on the shot line, the launch's hull above and the wreck below, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
-so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
+"""The card's cover: the music salon, a mid-game room: Ida, her boots off, swimming over the drowned grand piano
+towards the gramophone, the sun coming down through the open deck, with every sprite that shows as she first sees the
+room (advkit.cover.room_as_played), so it gives away no pickup, no late room and nothing of the ending. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
 hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
@@ -25,9 +26,10 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "descent", "centre": 1000, "hero": True}],
-    # Ida in her brass helmet going down the shot line under the launch's hull, the wreck lying on the sand below
-    # (owner, Dec 17 2026: a hero only where the hero is the hook, and then mid-action, not standing on a deck)
+    "panels": [{"view": "music", "centre": 880, "state": {"flags": {"afloat": "true"}},
+                "hero": {"at": [440, 340], "sprite_set": "swim", "facing": "right", "frame": 0, "shadow": False}}],
+    # the owner (Dec 17 2026): the bow or the music salon, and Ida swimming, "a preview image of her swimming", in an
+    # early-to-mid room with no spoilers; a hero only where the hero is the hook, and then mid-action
 }
 
 if __name__ == '__main__':
