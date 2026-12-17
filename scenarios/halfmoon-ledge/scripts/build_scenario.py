@@ -632,7 +632,8 @@ def intro_scenes():
            'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.3, 'volume': 0.8},
                       {'file': 'audio/intro_thunder.mp3', 'delay': 7.7}],
            'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 3,
-                        'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520}],
+                        'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520},
+                       {'type': 'shake', 'amount': 4, 'delay': 7.7, 'until': 8.1}],
            'lines': [{'text': 'The coast of Maine, November 1891.', 'pause': 0.6},
                      {'text': 'Halfmoon Ledge Light, dark for the first time in nineteen years.', 'pause': 0.3}],
            'hold': 8.0, 'tail': 0.1, 'transition': 'flash'}
@@ -649,13 +650,13 @@ INTRO = intro_scenes()
 def payoff_cutscene():
     """setting.cutscenes.lamp_lit: the opening's shot answered. The lamp lit and its beam on the water
     (backgrounds/intro_sea_lit.webp), the schooner full size in it, gold in the light, going about and running off to
-    the right, her bell; the finale under it."""
+    the right until she is gone into the rain (so the win card's closer picture is a new beat), her bell; the finale under it."""
     if 'schooner_lit' not in INTRO_ART or not have('backgrounds/intro_sea_lit.webp'):
         return {}
     a = INTRO_ART['schooner_lit']
     ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
             'frame_rate': 0, 'scale': 3.0, 'at': a['at'], 'bob': {'amount': 3, 'period': 2.4},
-            'move': {'to': [a['at'][0] + 230, a['at'][1] + 6], 'seconds': 6.0, 'delay': 0.6}, 'until': 5.4, 'fade': 1.0}
+            'move': {'to': [a['at'][0] + 420, a['at'][1] + 10], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship],
                           **({'music': 'audio/music_finale.mp3', 'music_loop': False, 'music_volume': 0.35}
@@ -663,7 +664,7 @@ def payoff_cutscene():
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
                           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
                                        'size': 3, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
-                          'hold': 6.2, 'tail': 0, 'transition': 'fade'}]}
+                          'hold': 7.0, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}

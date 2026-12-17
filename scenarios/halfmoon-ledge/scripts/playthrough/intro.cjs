@@ -41,7 +41,7 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
       if (wait > 0) await p.waitForTimeout(wait);
       if (OUT) await p.screenshot({ path: `${OUT}/${name}.png` });
       if (name === 'intro_2_schooner') check(/coast of Maine, November 1891/.test(await text(p)), 'the place and year are on screen');
-      if (name === 'intro_3_nearer') check(/Halfmoon Ledge has gone out/.test(await text(p)), 'the dark light is named');
+      if (name === 'intro_3_nearer') check(/dark for the first time/.test(await text(p)), 'the dark light is named');
     }
     // the game begins as the last scene cuts (about 0.2 s before the intro unmounts): that is the landing, not "under"
     await p.evaluate(() => { const iv = setInterval(() => { if (!document.querySelector('[data-intro-cinematic]')) { window.__introEnd = performance.now(); clearInterval(iv); } }, 20); });

@@ -147,6 +147,12 @@
             ],
             "alpha": 0.4,
             "speed": 520
+          },
+          {
+            "type": "shake",
+            "amount": 4,
+            "delay": 7.7,
+            "until": 8.1
           }
         ],
         "lines": [
@@ -300,12 +306,12 @@
                 "period": 2.4
               },
               "move": {
-                "to": [972, 546],
-                "seconds": 6.0,
+                "to": [1162, 550],
+                "seconds": 7.0,
                 "delay": 0.6
               },
-              "until": 5.4,
-              "fade": 1.0
+              "until": 6.4,
+              "fade": 1.2
             }
           ],
           "music": "audio/music_finale.mp3",
@@ -338,7 +344,7 @@
               "speed": 520
             }
           ],
-          "hold": 6.2,
+          "hold": 7.0,
           "tail": 0,
           "transition": "fade"
         }
