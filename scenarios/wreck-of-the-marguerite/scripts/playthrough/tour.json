@@ -1,0 +1,9754 @@
+[
+  {
+    "name": "launch-morning",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "teo",
+        "odile"
+      ]
+    }
+  },
+  {
+    "name": "launch-talk-teo",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      }
+    ],
+    "wait_for": "dialogue",
+    "wait": 600
+  },
+  {
+    "name": "launch-pomme-home",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "odile_doll"
+      ]
+    }
+  },
+  {
+    "name": "launch-dusk",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "morse_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_point"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "stop",
+        "points": 5
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "descent",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "descent"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "bow-leak",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "bow"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "bow-basket-down",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "bow"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "basket_line",
+        "verb": "hand"
+      }
+    ],
+    "wait": 4000
+  },
+  {
+    "name": "bow-plate-closeup",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "bow"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bow_plate",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "promenade-net",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "promenade"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "ghost_net"
+      ]
+    }
+  },
+  {
+    "name": "promenade-afloat",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "promenade"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "net_cleared"
+      ]
+    }
+  },
+  {
+    "name": "promenade-net-cut",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "promenade"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ghost_net",
+        "verb": "use_item",
+        "item": "knife"
+      }
+    ],
+    "wait": 2000,
+    "expect": {
+      "visible": [
+        "net_cleared"
+      ]
+    }
+  },
+  {
+    "name": "funnel",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "funnel"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "pose-funnel-hammer",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "funnel"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "funnel_obj",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "funnel_obj_hammer",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "funnel-grouper-out",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "funnel"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "funnel_obj",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "stern-afternoon",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "stern-dusk-charge",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "charge",
+        "sully_charge"
+      ]
+    }
+  },
+  {
+    "name": "pose-stern-hammer",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stern_hull",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "stern_hull_hammer",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "stern-morse-widget",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stern_hull",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "wait_for": "widget",
+    "wait_for_ms": 15000,
+    "wait": 600
+  },
+  {
+    "name": "stern-charge-lifted",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "morse_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_point"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "stop",
+        "points": 5
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "wait": 3000
+  },
+  {
+    "name": "staircase-afloat",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "staircase"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "staircase-deck-plan",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "staircase"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "deck_plan",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "ballroom-grouper",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "grouper"
+      ]
+    }
+  },
+  {
+    "name": "ballroom-roost",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "grouper_roost"
+      ]
+    }
+  },
+  {
+    "name": "cabin14-pomme",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "pomme_doll"
+      ]
+    }
+  },
+  {
+    "name": "cabin14-photo",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "anton_photo",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "cabin14-empty",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "pomme"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "hidden": [
+        "pomme_doll"
+      ]
+    }
+  },
+  {
+    "name": "dining",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "pomme"
+      },
+      {
+        "type": "set_view",
+        "view": "dining"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "galley-hatch",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "pomme"
+      },
+      {
+        "type": "set_view",
+        "view": "galley"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "music",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "music"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "music-tag",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "music"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dictating",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "purser",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "purser"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "purser-ledger",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "purser"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ledger",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "purser-safe-lock",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "set_view",
+        "view": "purser"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "safe",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "widget",
+    "wait": 600
+  },
+  {
+    "name": "purser-safe-open",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "set_view",
+        "view": "purser"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "safe_open"
+      ]
+    }
+  },
+  {
+    "name": "wireless",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "set_view",
+        "view": "wireless"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "wireless-card-gone",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "wireless"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "card_gone"
+      ]
+    }
+  },
+  {
+    "name": "bridge",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "bridge-door-plate",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "master_door",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "bridge-log",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "log",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "hold",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "set_view",
+        "view": "hold"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "pose-hold-kneel",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "set_view",
+        "view": "hold"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "motor_car",
+        "verb": "hand"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "motor_car_kneel",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "engine",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "set_view",
+        "view": "engine"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "pose-engine-store",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "set_view",
+        "view": "engine"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "store",
+        "verb": "use_item",
+        "item": "store_key"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "store_reach",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "pose-engine-grease",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "engine"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "boiler_hatch",
+        "verb": "use_item",
+        "item": "lard"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "boiler_hatch_kneel",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "pose-engine-spanner",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "greased"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "engine"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "boiler_hatch",
+        "verb": "use_item",
+        "item": "spanner"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "boiler_hatch_spanner",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "engine-hatch-open",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "engine"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "store_open",
+        "hatch_open"
+      ]
+    }
+  },
+  {
+    "name": "boiler",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "boiler"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "pose-boiler-pry",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "boiler"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "grating",
+        "verb": "use_item",
+        "item": "crowbar"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "grating_pry",
+      "heroes": 1
+    }
+  },
+  {
+    "name": "boiler-tin",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "set_view",
+        "view": "boiler"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "tin_obj"
+      ]
+    }
+  },
+  {
+    "name": "caught-hauled-up",
+    "kind": "death",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sully_grace",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "patrols": true,
+    "advance": 45,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Sully Corbett"
+    }
+  },
+  {
+    "name": "win-sunset",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "morse_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "show_object",
+        "object": "net_cleared"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_point"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "stop",
+        "points": 5
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "descent"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shot_line",
+        "verb": "move"
+      }
+    ],
+    "until_end_card": 150,
+    "expect": {
+      "game_over": "win"
+    }
+  }
+]
