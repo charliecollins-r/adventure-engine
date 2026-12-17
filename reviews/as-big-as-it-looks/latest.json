@@ -2,20 +2,20 @@
   "scenario": "as-big-as-it-looks",
   "title": "As Big as It Looks",
   "date": "2026-12-17",
-  "commit": "40f2121",
-  "round": 6,
+  "commit": "0d5f067",
+  "round": 7,
   "status": "yellow",
   "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
-  "reviewers": "one reviewer playing the eleven personas in turn on a fresh tour (31 stops), a real-time film of the climax, a play.cjs win (25 steps), the floors' ghosts and stand spots, and the checks",
-  "average": 8.51,
-  "why": "Average 8.51 (8 of 11 ready), up from 8.15: the round 5 fixes are in (clean cut-outs, the sheep on the ground, shadows, the kite's tail, the plume, floors from the painted sand, poses as play_pose) and a real-time recording of the climax found and fixed beats running ahead of their words. Left: voices and a theme (the owner's), Dot's doubled village size (a picture), one second solution (design), and two shared tools.",
+  "reviewers": "one reviewer playing the eleven personas in turn on a fresh tour (31 stops), before/after screenshots of Mrs. Quill and the village at 100% and 200%, a play.cjs win (25 steps), the floors' ghosts, and the checks",
+  "average": 8.63,
+  "why": "Average 8.63 (9 of 11 ready), up from 8.51: Mrs. Quill is read at twice the pixel density (the owner's ask: readable as a little mouse), Dot at size 2 is read from her raw sheets instead of doubled, and doorstep lines keep to two lines so the talk box never touches the letterbox. Left: voices and a theme (the owner's), one second solution (design), and two shared tools (the after_voice lint, fine sprites in check-pixel-art) plus the item strip.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.5,
+      "score": 8.6,
       "potential": 9.0,
       "ready": true,
-      "verdict": "The climax now plays in order: he reads the letter on his doorstep, she runs back, and only then does he come down the lane growing. It lands. Still silent.",
+      "verdict": "Dot among the mice is now drawn, not blown up, and Mrs. Quill is a character instead of a smudge. The writing still carries it in silence.",
       "improvements": [
         {
           "title": "Voice it",
@@ -34,7 +34,7 @@
       "score": 8.7,
       "potential": 9.1,
       "ready": true,
-      "verdict": "Clean cut-outs, a sheep that goes where the apple goes and keeps answering, seven fair deaths. One puzzle with a second way in would make it sing.",
+      "verdict": "Same fair game, sharper. One puzzle with a second way in is still what would make it sing.",
       "improvements": [
         {
           "title": "One puzzle with a second solution",
@@ -50,10 +50,10 @@
     },
     {
       "persona": "casual",
-      "score": 8.7,
+      "score": 8.8,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Nothing floats any more and nothing talks over anything; the hedge line is said before she crawls, so I knew what she was doing.",
+      "verdict": "I can see Mrs. Quill's glasses and her little bag now, so I knew who I was talking to. Nothing covers the letterbox.",
       "improvements": [
         {
           "title": "Voice it",
@@ -72,7 +72,7 @@
       "score": 8.6,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Poses are play_pose sprite_set with deeds in then; the floors come from the painted sand and prove clean. The one wart: thirty accepted after_voice warnings, which is the lint's fault, not the game's.",
+      "verdict": "Size 2 is read from the raw like every other size and the pinch spot is measured on it. New wart: fine_sprites is declared but no tool reads it yet; the after_voice accept is up to 32.",
       "improvements": [
         {
           "title": "The after_voice lint is out of step with the engine",
@@ -83,26 +83,26 @@
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false
+        },
+        {
+          "title": "check-pixel-art doesn't read fine_sprites yet",
+          "summary": "Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel and declared in metadata.lint.fine_sprites; check-pixel-art still judges them on 2x2 blocks, so the --showcase pass shows 3 errors.",
+          "where": "tools/check-pixel-art.py (shared; the exact patch is filed)",
+          "fix": "Judge a declared fine sheet at its own pixel (p divided by its density).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Judge a declared fine sheet at its own pixel (p divided by its density); docs: one or two small characters, never the hero or a room."
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 8.5,
-      "potential": 9.0,
+      "score": 8.8,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Shadows under everyone, no fringe, a kite with a real tail, no smoke from a corked chimney. Dot's doubled size in the village is the last visible seam.",
+      "verdict": "The village's last seam is gone: Dot at size 2 is her own drawing, and the postmistress reads as a mouse in an apron at 100%. What's left is a recorded theme.",
       "improvements": [
-        {
-          "title": "Size 2 is size 1 doubled",
-          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
-          "where": "sprites/dot_*.png sizes",
-          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true
-        },
         {
           "title": "A recorded theme",
           "summary": "The chiptune stand-in carries the valley, not a storybook's warmth.",
@@ -117,10 +117,10 @@
     },
     {
       "persona": "agent",
-      "score": 8.5,
+      "score": 8.6,
       "potential": 9.0,
       "ready": true,
-      "verdict": "What tripped this game is now a lesson: beats with no voices still need after_voice, and a move_object must end on painted ground. Both belong in the First-Try Checklist.",
+      "verdict": "Two lessons for the checklist: measure the raw sheet's block size before doubling a size (Dot's sheets were drawn 240 blocks tall, plenty for size 2), and a small character can be read finer than the grid when the grid can't hold her face.",
       "improvements": [
         {
           "title": "The after_voice lint is out of step with the engine",
@@ -136,10 +136,10 @@
     },
     {
       "persona": "skeptic",
-      "score": 8.1,
+      "score": 8.3,
       "potential": 8.8,
       "ready": false,
-      "verdict": "The tells I'd have screenshotted are gone. What's left is silence: a storybook with no voice reads like a demo.",
+      "verdict": "The two things I'd have pointed at, chunky Dot and the blob of a mouse, are fixed. Silence is still the tell.",
       "improvements": [
         {
           "title": "Voice it",
@@ -150,16 +150,6 @@
           "effort": "M",
           "needs_owner": true,
           "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
-        },
-        {
-          "title": "Size 2 is size 1 doubled",
-          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
-          "where": "sprites/dot_*.png sizes",
-          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true
         }
       ]
     },
@@ -168,7 +158,7 @@
       "score": 8.7,
       "potential": 9.1,
       "ready": true,
-      "verdict": "The apple now pays off on screen and the path is visibly hers. The structure is still one answer per lock.",
+      "verdict": "Clearer staging on the doorstep: the lines keep to the top and never touch the letterbox. Still one answer per lock.",
       "improvements": [
         {
           "title": "One puzzle with a second solution",
@@ -184,10 +174,10 @@
     },
     {
       "persona": "director",
-      "score": 8.8,
+      "score": 8.9,
       "potential": 9.2,
       "ready": true,
-      "verdict": "The climax is the best shot in the game and now it's staged right: letter, run, then the walk that grows. The falls are seen, not told.",
+      "verdict": "The pinch at the letterbox is now the best still in the game: a crisp giant postwoman, finger and thumb on the brass. The climax holds.",
       "improvements": [
         {
           "title": "Voice it",
@@ -203,21 +193,11 @@
     },
     {
       "persona": "polish",
-      "score": 8.3,
+      "score": 8.6,
       "potential": 9.0,
-      "ready": false,
-      "verdict": "Frame by frame it's clean: no fringe, every person grounded, the sheep on the grass. The doubled pixels in the village and the item strip over the far house are what's left.",
+      "ready": true,
+      "verdict": "At 200% the village is clean: no doubled blocks on Dot, a readable Mrs. Quill, the talk box clear of the letterbox. Left: the item strip over the far house and the pixel check's fine sheets (both shared).",
       "improvements": [
-        {
-          "title": "Size 2 is size 1 doubled",
-          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
-          "where": "sprites/dot_*.png sizes",
-          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true
-        },
         {
           "title": "The item strip covers the far house",
           "summary": "On the far side the item strip at the right edge sits over Mr. Little's house, the game's destination.",
@@ -227,15 +207,25 @@
           "gain": 0.1,
           "effort": "S",
           "needs_owner": false
+        },
+        {
+          "title": "check-pixel-art doesn't read fine_sprites yet",
+          "summary": "Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel and declared in metadata.lint.fine_sprites; check-pixel-art still judges them on 2x2 blocks, so the --showcase pass shows 3 errors.",
+          "where": "tools/check-pixel-art.py (shared; the exact patch is filed)",
+          "fix": "Judge a declared fine sheet at its own pixel (p divided by its density).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Judge a declared fine sheet at its own pixel (p divided by its density); docs: one or two small characters, never the hero or a room."
         }
       ]
     },
     {
       "persona": "streamer",
-      "score": 8.2,
+      "score": 8.3,
       "potential": 8.9,
       "ready": false,
-      "verdict": "Chat gets the gags in order now. A voice for Mr. Little would make the ending a clip.",
+      "verdict": "Chat clocked Mrs. Quill as a mouse this time. A voice for Mr. Little would still make the ending a clip.",
       "improvements": [
         {
           "title": "Voice it",
@@ -253,8 +243,7 @@
   "next": [
     "Agent (optional): a second solution to one puzzle",
     "Owner: a voice batch, the route first (about 1,700 credits)",
-    "Owner: a finer sheet for Dot at the village's size",
-    "Shared: the after_voice lint, the item strip"
+    "Shared: the after_voice lint, check-pixel-art's fine_sprites, the item strip"
   ],
   "owner_asks": [
     "A voice batch (ElevenLabs, Eleven v4, one take per line): Dot (bright, warm, a young postwoman, English), Mrs. Quill (an elderly mouse postmistress, quick and fond, a little breathless), Mr. Little (a shy, slow, deep-voiced giant, kind). The route's lines first, about 1,700 credits; the whole game about 7,700. Put the takes in scripts/voice_takes.json and run make.py audio.",

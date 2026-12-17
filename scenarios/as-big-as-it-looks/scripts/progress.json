@@ -1,5 +1,5 @@
 {
-  "phase": "Ready for the owner's second look (8.29)",
+  "phase": "Panel round 7: 8.63, 9 of 11 ready",
   "steps": [
     {
       "name": "Design",
@@ -19,7 +19,7 @@
     {
       "name": "Sprites, floors, sound",
       "state": "done",
-      "note": "Dot at 14 drawn sizes; stand-in music and sounds"
+      "note": "Dot at 16 drawn sizes (size 2 read from the raw); Mrs. Quill at 2x density; stand-in music and sounds"
     },
     {
       "name": "Generator",
@@ -39,7 +39,7 @@
     {
       "name": "Card: cover and hover loop",
       "state": "done",
-      "note": "covers/cover.webp, cover_live.mp4/.webm"
+      "note": "covers/cover.webp, cover_live.mp4/.webm (re-filmed with the new sheets)"
     },
     {
       "name": "Owner's first play",
@@ -49,19 +49,19 @@
     {
       "name": "Panel rounds",
       "state": "done",
-      "note": "7.91, 8.01; after the owner's play 8.27, 8.29 (7 of 9 ready)"
+      "note": "7.91, 8.01, 8.27, 8.29; then 8.15, 8.51, 8.63 on the eleven-persona bar (9 of 11 ready)"
     }
   ],
   "checks": {
-    "validator": "0 errors; --showcase --strict clean",
-    "proof": "945 states, exhaustive, 0 soft-locked",
-    "route-check": "wins, 10 of 10",
-    "browser": "play, tour (31), real-mouse letterbox"
+    "validator": "0 errors; --strict: every warning accepted",
+    "proof": "exhaustive, 0 soft-locked",
+    "route-check": "wins (25 steps)",
+    "browser": "play.cjs wins; tour 31 stops"
   },
   "issues": [
     "No voices yet (owner): subtitles only",
     "A recorded valley theme (owner)",
-    "Shared: covered-hotspot lint; WARNED/FADE/LINE_UP into advkit"
+    "Shared: check-pixel-art to read metadata.lint.fine_sprites (Mrs. Quill); the cover still to draw sprite-set sizes; the after_voice lint; the item strip over the far house"
   ],
   "spend": {
     "gemini_usd": 0.8,
@@ -94,6 +94,18 @@
     {
       "round": 4,
       "average": 8.29
+    },
+    {
+      "round": 5,
+      "average": 8.15
+    },
+    {
+      "round": 6,
+      "average": 8.51
+    },
+    {
+      "round": 7,
+      "average": 8.63
     }
   ]
 }
