@@ -47,7 +47,12 @@
     "made_by": "an AI agent",
     "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code.",
     "rooms": 18,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ]
   },
   "setting": {
     "initial_view": "launch",
@@ -1451,6 +1456,8 @@
       "background_key": "launch",
       "background_file": "backgrounds/launch.webp",
       "objects": [
+        "launch_gull_1",
+        "launch_gull_0",
         "teo",
         "odile",
         "odile_doll",
@@ -6102,9 +6109,13 @@
       "id": "sunset",
       "name": "Sunset",
       "background_key": "sunset",
-      "background_file": "backgrounds/launch.webp",
-      "objects": [],
+      "background_file": "backgrounds/win.webp",
+      "objects": [
+        "teo_sunset",
+        "odile_sunset"
+      ],
       "hints": [],
+      "sprite_filter": "sepia(0.25) saturate(1.1) brightness(0.92)",
       "on_enter": [
         {
           "type": "sequence",
@@ -6233,6 +6244,7 @@
                   "result": "win",
                   "title": "The Wreck of the Marguerite",
                   "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
+                  "image": "backgrounds/win.webp",
                   "celebrate": false,
                   "epilogue": [
                     {
@@ -6271,87 +6283,6 @@
         }
       ],
       "ambient_audio": "audio/ambient_launch.mp3"
-    },
-    {
-      "id": "closeup_bow_plate",
-      "name": "Builder's plate",
-      "background_key": "closeup_bow_plate",
-      "background_file": "closeups/closeup_bow_plate.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_deck_plan",
-      "name": "Deck plan",
-      "background_key": "closeup_deck_plan",
-      "background_file": "closeups/closeup_deck_plan.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_tag",
-      "name": "The purser's tag",
-      "background_key": "closeup_tag",
-      "background_file": "closeups/closeup_tag.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_ledger",
-      "name": "The purser's ledger",
-      "background_key": "closeup_ledger",
-      "background_file": "closeups/closeup_ledger.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_morse",
-      "name": "Morse card",
-      "background_key": "closeup_morse",
-      "background_file": "closeups/closeup_morse.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_spike",
-      "name": "Message spike",
-      "background_key": "closeup_spike",
-      "background_file": "closeups/closeup_spike.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_log",
-      "name": "The bridge log",
-      "background_key": "closeup_log",
-      "background_file": "closeups/closeup_log.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_door_plate",
-      "name": "The Master's door",
-      "background_key": "closeup_door_plate",
-      "background_file": "closeups/closeup_door_plate.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
-    },
-    {
-      "id": "closeup_photo",
-      "name": "Odile's photograph",
-      "background_key": "closeup_photo",
-      "background_file": "closeups/closeup_photo.webp",
-      "back_label": "Back",
-      "objects": [],
-      "hints": []
     }
   ],
   "items": [
@@ -6408,8 +6339,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_photo"
+              "type": "show_closeup",
+              "image": "closeups/closeup_photo.webp"
             }
           ]
         }
@@ -6585,8 +6516,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_ledger"
+              "type": "show_closeup",
+              "image": "closeups/closeup_ledger.webp"
             }
           ]
         }
@@ -6648,8 +6579,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_morse"
+              "type": "show_closeup",
+              "image": "closeups/closeup_morse.webp"
             }
           ]
         }
@@ -6732,8 +6663,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_log"
+              "type": "show_closeup",
+              "image": "closeups/closeup_log.webp"
             }
           ]
         }
@@ -8611,10 +8542,12 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250]
+                [492, 250],
+                [492, -40]
               ],
-              "seconds": 3.0,
+              "seconds": 3.6,
               "sprite_set": "rope",
+              "hide_at_end": true,
               "then": [
                 {
                   "type": "set_view",
@@ -8646,10 +8579,12 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250]
+                [492, 250],
+                [492, -40]
               ],
-              "seconds": 3.0,
+              "seconds": 3.6,
               "sprite_set": "rope",
+              "hide_at_end": true,
               "then": [
                 {
                   "type": "set_view",
@@ -8893,6 +8828,64 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "teo_sunset",
+      "name": "Teo",
+      "description": "Teo.",
+      "position": {
+        "x": 400,
+        "y": 650
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/teo.png",
+        "frame_width": 51,
+        "frame_height": 75,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "odile_sunset",
+      "name": "Odile",
+      "description": "Odile.",
+      "position": {
+        "x": 560,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/odile.png",
+        "frame_width": 32,
+        "frame_height": 56,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     },
     {
       "id": "basket_line",
@@ -9246,8 +9239,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_bow_plate"
+              "type": "show_closeup",
+              "image": "closeups/closeup_bow_plate.webp"
             },
             {
               "type": "set_flag",
@@ -9722,11 +9715,6 @@
                     "x": 480,
                     "y": 640
                   }
-                },
-                {
-                  "type": "add_score",
-                  "id": "inside",
-                  "points": 2
                 }
               ]
             }
@@ -9750,11 +9738,6 @@
                     "x": 480,
                     "y": 640
                   }
-                },
-                {
-                  "type": "add_score",
-                  "id": "inside",
-                  "points": 2
                 }
               ]
             }
@@ -9934,7 +9917,13 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -9965,7 +9954,13 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -11216,7 +11211,10 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "left"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -11369,8 +11367,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_deck_plan"
+              "type": "show_closeup",
+              "image": "closeups/closeup_deck_plan.webp"
             },
             {
               "type": "set_flag",
@@ -12039,6 +12037,10 @@
             }
           ],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/grouper.mp3"
+            },
             {
               "type": "message",
               "text": "I'd have to float up to it. Boots off."
@@ -13445,11 +13447,6 @@
                 "x": 260,
                 "y": 620
               }
-            },
-            {
-              "type": "set_checkpoint",
-              "id": "deep",
-              "text": "the hold"
             }
           ]
         },
@@ -13464,11 +13461,6 @@
                 "x": 260,
                 "y": 620
               }
-            },
-            {
-              "type": "set_checkpoint",
-              "id": "deep",
-              "text": "the hold"
             }
           ]
         }
@@ -13569,8 +13561,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_tag"
+              "type": "show_closeup",
+              "image": "closeups/closeup_tag.webp"
             },
             {
               "type": "set_flag",
@@ -13847,8 +13839,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_ledger"
+              "type": "show_closeup",
+              "image": "closeups/closeup_ledger.webp"
             }
           ]
         },
@@ -14284,8 +14276,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_morse"
+              "type": "show_closeup",
+              "image": "closeups/closeup_morse.webp"
             }
           ]
         },
@@ -14365,7 +14357,13 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -14395,8 +14393,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_spike"
+              "type": "show_closeup",
+              "image": "closeups/closeup_spike.webp"
             },
             {
               "type": "set_flag",
@@ -14684,8 +14682,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_log"
+              "type": "show_closeup",
+              "image": "closeups/closeup_log.webp"
             }
           ]
         },
@@ -14765,8 +14763,8 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "closeup_door_plate"
+              "type": "show_closeup",
+              "image": "closeups/closeup_door_plate.webp"
             },
             {
               "type": "set_flag",
@@ -15415,7 +15413,13 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -15801,7 +15805,13 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -16327,7 +16337,10 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0
+        "scale": 2.0,
+        "edge_ok": [
+          "left"
+        ]
       },
       "look_range": false
     },
@@ -16466,6 +16479,65 @@
         "facing": "left"
       },
       "look_range": false
+    },
+    {
+      "id": "launch_gull_0",
+      "name": "Gull",
+      "description": "Gull.",
+      "position": {
+        "x": 170,
+        "y": 120
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/gull.png",
+        "frame_width": 12,
+        "frame_height": 7,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.2,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "launch_gull_1",
+      "name": "Gull",
+      "description": "Gull.",
+      "position": {
+        "x": 700,
+        "y": 90
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/gull.png",
+        "frame_width": 12,
+        "frame_height": 7,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.2,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     },
     {
       "id": "descent_turtle_0",
@@ -18182,8 +18254,7 @@
         },
         {
           "views": [
-            "bow",
-            "closeup_bow_plate"
+            "bow"
           ],
           "enter": 30,
           "leave": 40,
@@ -18510,6 +18581,11 @@
       "one_shot": true,
       "effects": [
         {
+          "type": "add_score",
+          "id": "inside",
+          "points": 2
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -18606,6 +18682,11 @@
       },
       "one_shot": true,
       "effects": [
+        {
+          "type": "set_checkpoint",
+          "id": "deep",
+          "text": "the hold"
+        },
         {
           "type": "message",
           "text": "The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. Down here every room costs me air."

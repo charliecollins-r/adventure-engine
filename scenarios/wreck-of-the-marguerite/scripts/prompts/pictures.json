@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.004,
- "count": 32,
+ "total_usd_est": 2.043,
+ "count": 33,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -391,6 +391,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "edit: the purser's safe open (safe_open)"
+  },
+  {
+   "at": "2026-12-17T01:56:36Z",
+   "out": "backgrounds/raw/backgrounds/raw/win.png",
+   "prompt": "scripts/prompts/win.txt",
+   "refs": [
+    "backgrounds/raw/launch.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the ending: the launch at sunset"
   }
  ]
 }

@@ -65,9 +65,6 @@
     "verb": "look"
   },
   {
-    "do": "back"
-  },
-  {
     "do": "interact",
     "obj": "bow_to_promenade",
     "verb": "move"
@@ -276,9 +273,6 @@
     "verb": "look"
   },
   {
-    "do": "back"
-  },
-  {
     "do": "interact",
     "obj": "bridge_to_wireless",
     "verb": "move"
@@ -306,9 +300,6 @@
     "do": "interact",
     "obj": "ledger",
     "verb": "look"
-  },
-  {
-    "do": "back"
   },
   {
     "do": "interact",

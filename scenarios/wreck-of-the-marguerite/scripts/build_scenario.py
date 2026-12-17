@@ -53,7 +53,8 @@ def S(name, **kw):
 def PATCH(id, name, sprite_name, visible=False, **kw):
     """A changed piece of a room (build_overlays.py cut it from an edit, read on the room's grid), standing on
     the anchor its sidecar gives, so it lands exactly over the painting."""
-    block, at = S(sprite_name, pass_through=True, filter='none', at=True)
+    block, at = S(sprite_name, pass_through=True, filter='none', at=True,
+                  edge_ok=['top', 'bottom', 'left', 'right'])   # cut from the painting: its edges are the room's
     return prop(id, name, at['x'], at['y'], block, visible=visible, **kw)
 
 
@@ -242,7 +243,9 @@ def closeup_view(id, name, back='Back'):
 
 
 def CLOSE(view_id):
-    return VIEW(view_id)
+    # a framed picture over the room (show_closeup), not a sub-view: an item looked at from inside another close-up
+    # stacked views the soft-lock search could not climb back out of, and none of these pictures has a hotspot
+    return {'type': 'show_closeup', 'image': f'closeups/{view_id}.webp'}
 
 
 OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a cork. Boots on.")]
@@ -337,7 +340,7 @@ launch_objs = [
 
 # ── the descent: the shot line comes down on the reef beside the wreck ──────────────────────────────────────────
 UP_TO_LAUNCH = [TRAVERSE([(492, 250)], 3.0, 'rope', then=[VIEW('launch', at=(760, 640)), MSET('air', 10)])]
-ENDING_UP = [SF('climax'), TRAVERSE([(492, 250)], 3.0, 'rope', then=[VIEW('sunset')])]
+ENDING_UP = [SF('climax'), TRAVERSE([(492, 250), (492, -40)], 3.6, 'rope', hide_at_end=True, then=[VIEW('sunset')])]
 descent_objs = [
     obj('shot_line', 'Shot line', 'The shot line, up to the launch.', 470, 40, 45, 620, [
         I('look', SAY("Teo's shot line, straight up to the launch. My way down, and my way home.")),
@@ -424,7 +427,7 @@ bow_objs = [
 ]
 
 # ── the promenade: the porthole and the ghost net; the first boots-off ──────────────────────────────────────────
-INTO_SHIP = [TRAVERSE([(470, 260)], 1.6, then=[VIEW('staircase', at=(480, 640)), SCORE('inside', 2)])]
+INTO_SHIP = [TRAVERSE([(470, 260)], 1.6, then=[VIEW('staircase', at=(480, 640))])]   # scored on arrival (inside_first)
 promenade_objs = [
     obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 430, 95, 90, 80, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
@@ -555,7 +558,7 @@ stern_objs = [
         I('hand', SAY("Not my line, and not my business to cut it.")),
         U('knife', SAY("Cut a diver's line? That's murder in any language.")),
     ], look_range=False),
-    prop('charge', 'Charge', 700, 470, S('prop_charge', pass_through=True), visible=False),
+    prop('charge', 'Charge', 700, 470, S('prop_charge', pass_through=True, edge_ok=['left']), visible=False),
     prop('sully_charge', 'Sully Corbett', 640, 600, S('sully_charge', pass_through=True), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
@@ -622,7 +625,7 @@ ballroom_objs = [
                       "him: anything that glitters, tucked in the crystals.")),
         I('talk', [*SFX('grouper'), SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
                                          "back.")]),
-        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', [*SFX('grouper'), SAY(NEED_FLOAT)], [BOOTED]),
         I('hand', [*SFX('grouper'), SAY("He snaps at my glove. Not when he's guarding his treasure.")]),
         U('spoon', SPOON_TOSS),
     ], sprite=S('grouper'), visible=False, look_range=False),
@@ -704,7 +707,7 @@ dining_objs = [
 ]
 
 # ── the galley: the lard, the biscuit tins, the hatch down ──────────────────────────────────────────────────────
-HATCH_DOWN = [VIEW('hold', at=(260, 620)), CHECKPOINT('deep', text='the hold')]
+HATCH_DOWN = [VIEW('hold', at=(260, 620))]   # the checkpoint is set on arrival (deep_first)
 galley_objs = [
     obj('crock', 'Crock', 'A big stoneware crock.', 270, 250, 125, 155, [
         I('look', SAY("A stoneware crock, its lid still on. Inside, a lard that the sea has kept cold for "
@@ -976,7 +979,7 @@ boiler_objs = [
                       SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
                           "and hold it against my chest."), PHASE_TO('dusk')], [ST(TIN, 'open')]),
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
-    ], sprite=S('prop_tin'), visible=False, walk_to=(540, 300, 'up'), look_range=False),
+    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(540, 300, 'up'), look_range=False),
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
     obj('boilers', 'Boilers', 'Two great Scotch boilers.', 230, 150, 700, 340, [
         I('look', SAY("Two Scotch boilers, each as big as a cottage, their round furnace doors shut. The "
@@ -1024,7 +1027,9 @@ FINALE = SEQ(
          after_voice=True, wait=0.8),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=1.4),
     BEAT(WIN_CARD, after_voice=True, wait=2.0), in_view='sunset')
-sunset_objs = []
+# Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
+sunset_objs = [prop('teo_sunset', 'Teo', 400, 650, S('teo', pass_through=True)),
+               prop('odile_sunset', 'Odile', 560, 560, S('odile', pass_through=True))]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name):
@@ -1258,19 +1263,11 @@ views = [
          {**lights(light(0.22, 0.25, 0.14, [255, 200, 120], 0.6, 0.2, 0.15),
                    light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)'},
          hose_from=(100, 200)),
-    view('sunset', 'Sunset', sunset_objs, None, [], walking=False),
-    closeup_view('closeup_bow_plate', "Builder's plate"),
-    closeup_view('closeup_deck_plan', 'Deck plan'),
-    closeup_view('closeup_tag', "The purser's tag"),
-    closeup_view('closeup_ledger', "The purser's ledger"),
-    closeup_view('closeup_morse', 'Morse card'),
-    closeup_view('closeup_spike', 'Message spike'),
-    closeup_view('closeup_log', 'The bridge log'),
-    closeup_view('closeup_door_plate', "The Master's door"),
-    closeup_view('closeup_photo', "Odile's photograph"),
+    view('sunset', 'Sunset', sunset_objs, None, [], {'sprite_filter': 'sepia(0.25) saturate(1.1) brightness(0.92)'}, walking=False),
 ]
 # the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
 LIFE = {
+    'launch': [('gull', 170, 120, False), ('gull', 700, 90, True)],
     'descent': [('turtle', 770, 250, True), ('fish', 300, 200, False), ('fish', 326, 214, False)],
     'bow': [('ray', 690, 170, False), ('fish', 210, 250, True), ('fish', 236, 240, True)],
     'promenade': [('fish', 110, 210, False), ('fish', 860, 330, True), ('fish', 884, 344, True)],
@@ -1292,7 +1289,7 @@ LIFE = {
 LIFE_OBJS = []
 for v in views:
     for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
-        o = prop(f'{v["id"]}_{spr}_{n}', {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray'}[spr], x, y,
+        o = prop(f'{v["id"]}_{spr}_{n}', {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull'}[spr], x, y,
                  S(spr, pass_through=True, **({'flip': True} if flip else {})))
         LIFE_OBJS.append(o)
         v['objects'].insert(0, o['id'])
@@ -1418,7 +1415,7 @@ SULLY_PATROL = {
         {'views': ['stern'], 'enter': 0, 'leave': 10, 'path': [[900, 600], [500, 600], [60, 620]], 'flip': True},
         {'views': ['funnel'], 'enter': 10, 'leave': 20, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
         {'views': ['promenade'], 'enter': 20, 'leave': 30, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
-        {'views': ['bow', 'closeup_bow_plate'], 'enter': 30, 'leave': 40, 'path': [[900, 640], [700, 620]],
+        {'views': ['bow'], 'enter': 30, 'leave': 40, 'path': [[900, 640], [700, 620]],
          'flip': True, 'fade_out': True},
     ],
     'on_caught': [IF([NF('sully_grace')],
@@ -1547,7 +1544,7 @@ EVENTS = [
                      BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
                               "line: give it a tug."), after_voice=True, wait=0.4))]},
     {'id': 'inside_first', 'trigger': INV('staircase'), 'one_shot': True,
-     'effects': [SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
+     'effects': [SCORE('inside', 2), SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
                               "Teo's pump in my helmet.")),
                      BEAT(TEO("You're in? Good girl. Mind your hose on the door frames."), after_voice=True, wait=0.4),
                      BEAT(SF('inside_said'), after_voice=True, wait=0.3), in_view=False)]},
@@ -1558,7 +1555,7 @@ EVENTS = [
     {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
      'effects': [SF('saw_hatch')]},
     {'id': 'deep_first', 'trigger': INV('hold'), 'one_shot': True,
-     'effects': [SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
+     'effects': [CHECKPOINT('deep', text='the hold'), SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
                      "Down here every room costs me air.")]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'), {'type': 'noise_below', 'threshold': 1},
@@ -1657,7 +1654,7 @@ scenario = {
     'views': views,
     'items': items,
     'combinations': COMBOS,
-    'objects': [ida, *launch_objs, *descent_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
+    'objects': [ida, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
                 *staircase_objs, *ballroom_objs, *cabin14_objs, *dining_objs, *galley_objs, *music_objs,
                 *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs, *LIFE_OBJS],
     'character': character,

@@ -34,9 +34,14 @@ for room in ROOMS:
         print(f'{room}: no picture yet'); continue
     raw = P.load(os.path.join(SCN, f'backgrounds/raw/{room}.png'))
     grid = P.grid_of(raw)
-    if abs(raw.shape[1] / grid[0] - 480) > 3 and room != 'intro_sea':   # the opening's sea is drawn on its own grid (464 cells): a cinematic, cover-fitted
+    if abs(raw.shape[1] / grid[0] - 480) > 3 and room not in ('intro_sea', 'win'):   # the opening's sea is drawn on its own grid (464 cells): a cinematic, cover-fitted
         sys.exit(f'{room}: drawn on a {grid[0]:.3f}-pixel grid, not 480 across: re-prompt it')
     low = P.sample(raw, *grid)
+    if room == 'win' and low.shape[1] < GAME[0]:
+        # the win card came back 1344 wide (469 cells): its edge cells mirrored, half each side, a rail and the sea, never a resample
+        import numpy as np
+        n = GAME[0] - low.shape[1]
+        low = np.pad(low, ((0, 0), (n // 2, n - n // 2)) + ((0, 0),) * (low.ndim - 2), mode='reflect')
     low = P.fit(low, GAME) if room != 'intro_sea' else low
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
