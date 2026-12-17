@@ -25,7 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "pond", "centre": 700, "hero": True}],   # the millpond: the Moon in the water and the heron
+    # the millpond: the Moon in the water and the heron, Tamsin on the tan sand between them (owner, Dec 17 2026: every
+    # other card shows its hero; her spot in the view is off this slice, so the cover names one on the sand)
+    "panels": [{"view": "pond", "centre": 700, "hero": {"at": [400, 684], "facing": "down"}}],
 }
 
 if __name__ == '__main__':
