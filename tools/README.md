@@ -40,11 +40,11 @@ node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win
 
 Explores every reachable game state with the real engine and reports soft-locks (states the game can no longer be won from, with the move that caused them), deaths and the shortest win. Tests: `node --test tools/test/softlock-search*.test.mjs`.
 
-- **Where to start and stop:** `--from-dev-skip` starts from a `setting.dev_skip` shortcut; `--goal skip:N` is a shortcut's state.
+- **Where to start and stop:** `--from-dev-skip` starts from a `setting.dev_skip` shortcut; `--goal skip:N` is a shortcut's state; `--then '<effects JSON>'` runs effects after any start (with `--milestones`, after every segment's).
 - **Big games:** `--milestones` proves the game segment by segment from the shortcuts in one command (one table, exit 1 on a soft-lock or an unreachable goal; `--order`, `--jobs`).
 - **Hints:** `--hint-trail [file]` prints the hint the engine shows before each step of the shortest win and warns on off-route, stale and missing hints.
 - **Exact reductions, on by default** (each gives the same answers and shortest win with fewer states or less time):
-  - First-time flags (warnings, first lines) are folded (`--no-fold`).
+  - First-time flags (warnings, first lines) are folded (`--no-fold`). So are "warn, then kill" hazards: the first try only warns and sets the flag, the second plays the death (a pose or traverse ending in the lose card), in an interaction, a player action or a dialogue choice; the move may also set a flag an unconditional answer of the same object sets. The search starts with the warning heard and the death stays an edge, reachable and reported (`--no-fold-warn` leaves these to the older rules, to cross-check).
   - Open dialogues and keypads are inlined, not kept as states (`--no-inline`).
   - Retired variables are fixed to one value: a flag, object state or item whose every read that counts sits behind a guard that can't come back, or that comes back only after a move sets it again (`--no-retire`).
   - Partial-order reduction: a move that commutes with the move that reached the state is not run again (the engine's reads and writes are recorded). The output is the same line for line, with about half the moves skipped and a quarter less time (`--no-por` turns it off, `--check-por` runs the skipped moves too as a self-test).
