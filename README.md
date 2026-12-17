@@ -14,7 +14,7 @@ An adventure is a folder: a `scenario.json`, the room paintings, the sprite shee
 scenario.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). The first step is in: a desktop app (`desktop/`) that plays the showcases and any adventure folder dropped beside it; Steam itself is not wired in yet.
+The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). A desktop app (`desktop/`) plays the showcases, any adventure folder dropped beside it and the adventures you subscribe to on Steam Workshop; builders publish with `node tools/publish-workshop.mjs scenarios/<id>` (validated, proven finishable and packed first). Both wait for a first test against Steam itself.
 
 ## How this was made
 
@@ -238,7 +238,7 @@ One interaction from Tilly's attic, a verb with its conditions and effects:
 
 ### Packaging and sharing
 
-A package is one `.zip`: the scenario, every file it uses, its design doc and credits. The game opens it in the browser and plays it from memory. Steam Workshop items will use the same format.
+A package is one `.zip`: the scenario, every file it uses, its design doc and credits. The game opens it in the browser and plays it from memory. A Steam Workshop item is the same package, unzipped (`tools/publish-workshop.mjs`).
 
 ```bash
 node tools/pack-scenario.mjs scenarios/my-adventure                # → packages/my-adventure.zip (refuses if the validator finds an error)

@@ -234,7 +234,7 @@ async function desktop(browser) {
   await page.click('[data-workshop-browse]');
   await page.waitForTimeout(300);
   const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
-  check(/coming soon/i.test(toast), 'Browse the Workshop says what is coming (no dead click)', toast);
+  check(/desktop app/i.test(toast), 'Browse the Workshop says where the Workshop is (no dead click)', toast);
   await page.click('[data-lobby-toast] button').catch(() => {});
   // the seat bar: you, and three empty seats that say co-op needs the desktop app (a browser has no Steam)
   const seats = await page.$$eval('[data-lobby-seats] [role="listitem"], [data-lobby-seats] button', (els) => els.map((e) => e.getAttribute('data-seat-empty') ?? (e.hasAttribute('data-seat-you') ? 'you' : 'seat')));
