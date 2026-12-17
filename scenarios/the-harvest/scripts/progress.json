@@ -1,101 +1,101 @@
 {
-  "phase": "Maze switched in (1374f34); next: first-floor re-proof, browser tour, panel round 16",
-  "steps": [
-    {
-      "name": "Panel round 15 (whole game)",
-      "state": "done",
-      "note": "red, 6.89"
-    },
-    {
-      "name": "REVAMP.md and the maze kit",
-      "state": "done",
-      "note": "8ee01b2"
-    },
-    {
-      "name": "Stand-in sounds",
-      "state": "done",
-      "note": "audio/maze/"
-    },
-    {
-      "name": "Pictures",
-      "state": "done",
-      "note": "224913c, $0.34 for 5 calls"
-    },
-    {
-      "name": "The Outer Ducts",
-      "state": "done",
-      "note": "b599994"
-    },
-    {
-      "name": "The Gut",
-      "state": "done",
-      "note": "ad5ace9"
-    },
-    {
-      "name": "The Purge Core",
-      "state": "done",
-      "note": "a865e09"
-    },
-    {
-      "name": "The ending",
-      "state": "done",
-      "note": "scripts/maze/airlock.py, waits on the switch"
-    },
-    {
-      "name": "Tally and the escape (first floor)",
-      "state": "done",
-      "note": "f566e88"
-    },
-    {
-      "name": "Switch in, prove, route",
-      "state": "doing",
-      "note": "1374f34: maze proved, route wins; first floor re-proof next"
-    },
-    {
-      "name": "Floor pass (owner, Dec 17)",
-      "state": "done",
-      "note": "e87539a: open floor only, lab screens from under them, arrivals by side"
-    },
-    {
-      "name": "Card cover reframed (owner, Dec 17)",
-      "state": "done",
-      "note": "pilot just below-left of the satellite"
-    },
-    {
-      "name": "Panel rounds 16+",
-      "state": "todo"
-    }
-  ],
-  "checks": {
-    "validator": "whole game --showcase: 0 errors, 5 warnings",
-    "proof": "maze: 601 + 97 + 28 + 322 states, 0 soft-locked",
-    "route": "91 steps, wins (Home Is Down There); play.cjs wins in the browser"
+ "phase": "Maze switched in (1374f34); next: first-floor re-proof, browser tour, panel round 16",
+ "steps": [
+  {
+   "name": "Panel round 15 (whole game)",
+   "state": "done",
+   "note": "red, 6.89"
   },
-  "issues": [
-    "The first floor needs re-proving (Tally added state)",
-    "No maze or ending line is voiced yet (ElevenLabs at zero this run)",
-    "The win's line has no voice (showcase checklist)"
-  ],
-  "spend": {
-    "gemini_usd": 0.34,
-    "gemini_cap_usd": 5,
-    "gemini_calls": 5,
-    "voice_credits": 0,
-    "voice_cap_credits": 0
+  {
+   "name": "REVAMP.md and the maze kit",
+   "state": "done",
+   "note": "8ee01b2"
   },
-  "grid": "painted 1376x768",
-  "panel": [
-    {
-      "round": 13,
-      "average": 8.21
-    },
-    {
-      "round": 14,
-      "average": 8.41
-    },
-    {
-      "round": 15,
-      "average": 6.89
-    }
-  ]
+  {
+   "name": "Stand-in sounds",
+   "state": "done",
+   "note": "audio/maze/"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "224913c, $0.34 for 5 calls"
+  },
+  {
+   "name": "The Outer Ducts",
+   "state": "done",
+   "note": "b599994"
+  },
+  {
+   "name": "The Gut",
+   "state": "done",
+   "note": "ad5ace9"
+  },
+  {
+   "name": "The Purge Core",
+   "state": "done",
+   "note": "a865e09"
+  },
+  {
+   "name": "The ending",
+   "state": "done",
+   "note": "scripts/maze/airlock.py, waits on the switch"
+  },
+  {
+   "name": "Tally and the escape (first floor)",
+   "state": "done",
+   "note": "f566e88"
+  },
+  {
+   "name": "Switch in, prove, route",
+   "state": "doing",
+   "note": "1374f34: maze proved, route wins; first floor re-proof next"
+  },
+  {
+   "name": "Floor pass (owner, Dec 17)",
+   "state": "done",
+   "note": "e87539a: open floor only, lab screens from under them, arrivals by side"
+  },
+  {
+   "name": "Card cover reframed (owner, Dec 17)",
+   "state": "done",
+   "note": "pilot just below-left of the satellite"
+  },
+  {
+   "name": "Panel rounds 16+",
+   "state": "todo"
+  }
+ ],
+ "checks": {
+  "validator": "whole game --showcase: 0 errors, 5 warnings",
+  "proof": "maze: 601 + 97 + 28 + 322 states, 0 soft-locked",
+  "route": "91 steps, wins (Home Is Down There); play.cjs wins in the browser"
+ },
+ "issues": [
+  "The first floor needs re-proving (Tally added state)",
+  "No maze or ending line is voiced yet (ElevenLabs at zero this run)",
+  "The win's line has no voice (showcase checklist)"
+ ],
+ "spend": {
+  "gemini_usd": 0.34,
+  "gemini_cap_usd": 5,
+  "gemini_calls": 5,
+  "voice_credits": 0,
+  "voice_cap_credits": 0
+ },
+ "grid": "painted 1376x768",
+ "panel": [
+  {
+   "round": 13,
+   "average": 8.21
+  },
+  {
+   "round": 14,
+   "average": 8.41
+  },
+  {
+   "round": 15,
+   "average": 6.89
+  }
+ ]
 }
