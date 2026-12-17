@@ -1,0 +1,91 @@
+{
+ "phase": "Round 7: 8.52, red (7 of 9 ready); KQ5-style deaths on the jetty and pond; voices and a lullaby are the owner's",
+ "grid": "480x270",
+ "steps": [
+  {
+   "name": "Design and generator",
+   "state": "done",
+   "note": "built one-shot in 50 minutes (Dec 16)"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "16 Gemini calls, $1.07 (redrawn at 480x270)"
+  },
+  {
+   "name": "Opening cinematic",
+   "state": "done",
+   "note": "the Moon tumbles into the pond"
+  },
+  {
+   "name": "Payoff voices",
+   "state": "done",
+   "note": "5 lines, 292 credits"
+  },
+  {
+   "name": "Deaths (KQ5 style)",
+   "state": "done",
+   "note": "the jetty and the pond play on screen"
+  },
+  {
+   "name": "Proof and route",
+   "state": "done",
+   "note": "exhaustive, 0 soft-locked; route wins (41 steps)"
+  },
+  {
+   "name": "Panel rounds 1-7",
+   "state": "done",
+   "note": "8.52 (7 of 9 ready)"
+  },
+  {
+   "name": "Owner: voices and lullaby",
+   "state": "blocked",
+   "note": "the Moon's and heron's lines first; Tamsin recast younger"
+  }
+ ],
+ "issues": [
+  "Tamsin's voice sounds about 14, old for ten: recast (3 lines re-recorded)",
+  "Only five lines voiced",
+  "Keep, reword or drop the card's 'Made entirely by AI' highlight"
+ ],
+ "spend": {
+  "gemini_usd": 1.07,
+  "gemini_cap_usd": null,
+  "gemini_calls": 16,
+  "voice_credits": 292
+ },
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "finish_extra": [
+  {
+   "part": "Re-record Tamsin's three lines in a younger voice",
+   "lines": 3,
+   "chars": 0
+  }
+ ],
+ "other_cost": [
+  {
+   "item": "Pictures: optional death pictures: the fall, the splash, Mister Hob rising",
+   "count": 3,
+   "usd": 0.2,
+   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
+  },
+  {
+   "item": "Music: a lullaby (harp and low flute, 3/4)",
+   "count": 1,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "pond": "/_blob/b7c2904cf42f9f265b4983b8aabf558c",
+  "mill": "/_blob/62a606507d7d31806d225e7a549b5354"
+ },
+ "checks": {
+  "validator": "0 errors, 0 warnings (Dec 17)",
+  "proof": "605 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 41 steps, 22 points (Dec 17)"
+ }
+}

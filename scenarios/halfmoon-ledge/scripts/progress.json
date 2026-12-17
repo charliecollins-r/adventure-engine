@@ -1,0 +1,77 @@
+{
+ "phase": "Round 7: 8.74, red (8 of 9 ready); the gale death and a kipper step added; a recorded theme and voices are the owner's",
+ "grid": "320x180",
+ "steps": [
+  {
+   "name": "Design and generator",
+   "state": "done",
+   "note": "scripts/build_scenario.py"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "14 Gemini calls, $0.91 (the first agent-made pictures)"
+  },
+  {
+   "name": "Opening and payoff cutscenes",
+   "state": "done",
+   "note": "made in code from the sea shot"
+  },
+  {
+   "name": "Payoff voices",
+   "state": "done",
+   "note": "7 lines, 382 credits (\"McGrodes - Gentle\")"
+  },
+  {
+   "name": "Deaths (KQ5 style)",
+   "state": "done",
+   "note": "warned once, then fatal"
+  },
+  {
+   "name": "Proof and route",
+   "state": "done",
+   "note": "exhaustive, 0 soft-locked; route wins (22 steps)"
+  },
+  {
+   "name": "Panel rounds 1-7",
+   "state": "done",
+   "note": "8.74 (8 of 9 ready; the AI Skeptic 8.5)"
+  },
+  {
+   "name": "Owner: theme, finale cue, voices",
+   "state": "blocked",
+   "note": "RUNBOOK 1: the warnings and stair lines first"
+  }
+ ],
+ "issues": [
+  "The AI Skeptic (8.5) is the one persona not ready",
+  "Only seven lines voiced",
+  "Stand-in chiptune until a recorded room theme"
+ ],
+ "spend": {
+  "gemini_usd": 0.91,
+  "gemini_cap_usd": null,
+  "gemini_calls": 14,
+  "voice_credits": 382
+ },
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "other_cost": [
+  {
+   "item": "Music: a room theme and a finale cue",
+   "count": 2,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "room": "/_blob/f5fca92ede314ceb51ad73f5ba69e4e3"
+ },
+ "checks": {
+  "validator": "0 errors, 0 warnings (Dec 17)",
+  "proof": "136 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 22 steps, 20 points (Dec 17)"
+ }
+}

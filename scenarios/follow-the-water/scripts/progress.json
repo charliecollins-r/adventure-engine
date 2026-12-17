@@ -1,0 +1,114 @@
+{
+ "phase": "Panel round 5: 8.48 (red). Nine fair King's Quest V deaths added on the owner's direction; what is left is the owner's voices and score",
+ "grid": "480x270: owner raised it from 320x180; a fresh crash room from text came back on a true 480 grid (2.865 px, 1376/2.865=480.3) and every room drawn with it followed",
+ "steps": [
+  {
+   "name": "Design",
+   "state": "done",
+   "note": "design.md, real technique per puzzle"
+  },
+  {
+   "name": "Generator",
+   "state": "done",
+   "note": "build_scenario.py, 9 screens"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "all 10 rooms re-made on a true 480 grid"
+  },
+  {
+   "name": "Floors",
+   "state": "done",
+   "note": "8 floors re-laid, all proved"
+  },
+  {
+   "name": "Sprites & walk",
+   "state": "done",
+   "note": "sheets re-read at 480; 33 of 33 steps planted"
+  },
+  {
+   "name": "Voices",
+   "state": "done",
+   "note": "18 clips, 1,238 credits"
+  },
+  {
+   "name": "Music & sound",
+   "state": "done",
+   "note": "code-made music, beds, effects"
+  },
+  {
+   "name": "Checks",
+   "state": "done",
+   "note": "showcase 19 pass/0 fail, --strict clean, docs ok"
+  },
+  {
+   "name": "Proof",
+   "state": "done",
+   "note": "465,459 states, 0 soft-locked, final file"
+  },
+  {
+   "name": "Playthrough",
+   "state": "done",
+   "note": "browser route wins, 0 errors"
+  },
+  {
+   "name": "Tour",
+   "state": "done",
+   "note": "23 stops, 0 errors"
+  },
+  {
+   "name": "Shared docs & push",
+   "state": "done",
+   "note": "manifest, CLAUDE.md, README, HISTORY, CI; checks green (menu.cjs 163/0); pushed 4f6a381"
+  },
+  {
+   "name": "Panel rounds",
+   "state": "done",
+   "note": "R1 7.63 -> R2 8.02 -> R3 8.11 -> R4 8.32 -> R5 8.48"
+  },
+  {
+   "name": "Fair deaths (owner)",
+   "state": "done",
+   "note": "9 warned deaths, a barba amarilla at the river, Tito's warning; difficulty 5"
+  }
+ ],
+ "checks": {
+  "Validator": "0 errors, 0 warnings (Dec 17)",
+  "Soft-lock proof": "1,378,372 states exhaustive, 0 soft-locked (deaths reachable, by design)",
+  "Winning route": "wins in 87 steps, 21 points (Dec 17)",
+  "Tour screenshots": "32 stops (7 death cards, the snake), 0 page errors, 0 step errors",
+  "Footsteps on plant frames": "33 of 33 on a plant frame"
+ },
+ "issues": [
+  "engine (shared ask): a pose at the hero's spot, so collapses and falls can show her crumple",
+  "owner: voice the route and the death lines (about 5,500 credits) and a recorded score"
+ ],
+ "spend": {
+  "gemini_usd": null,
+  "gemini_cap_usd": null,
+  "gemini_calls": null,
+  "voice_credits": 1238,
+  "voice_cap_credits": 1313
+ },
+ "images": {},
+ "voice_rate": {
+  "likely": 0.6,
+  "cautious": 2.2,
+  "note": "this game's own takes: 1,143 credits for 1,897 characters (Eleven v4, library voices); cautious is the older 2.2 a library character"
+ },
+ "other_cost": [
+  {
+   "item": "Pictures",
+   "count": 0,
+   "usd": 0,
+   "note": "all in"
+  },
+  {
+   "item": "Music: a recorded score",
+   "count": 1,
+   "cost": "owner's recording"
+  }
+ ],
+ "credits_per_char": 0.6
+}
