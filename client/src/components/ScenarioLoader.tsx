@@ -4,7 +4,7 @@ import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
 import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { AdventureCarousel } from './AdventureCarousel';
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
 import { lobbyTogether } from './lobbyView';
 import { MENU_CSS, UI } from './menuStyle';
@@ -23,6 +23,7 @@ import { openAdventureFile } from '../packageLoader';
 import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
+import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
 
 interface ScenarioLoaderProps {
@@ -547,7 +548,9 @@ function useDemoLobby(): LobbyView | null {
 const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
-  screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'hidden', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
+  // clip, not hidden: the blurred painting reaches 5% past the edges, and a hidden overflow can still be scrolled by
+  // focus() (a page's first control) so the whole menu sat 44 px left and 52 px up of the window
+  screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'clip', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
   // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height
   title: { margin: 0, fontSize: 'clamp(40px, min(7.2vw, 13vh), 136px)', lineHeight: 1, color: '#f8f1e3', whiteSpace: 'nowrap', textShadow: '0 0.04em 0.4em rgba(0,0,0,0.65), 0 0 0.9em rgba(255,214,140,0.28)' },
   tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
@@ -910,6 +913,9 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   }, [soundOff]);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const closeCredits = () => { playUiSound('back'); setCreditsOpen(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-menu-credits]')?.focus()); };
+  // Cursors (CursorPanel.tsx): the cursor sets, from the foot's pill and the Supporter Pack banner on the Play page
+  const [cursorsOpen, setCursorsOpen] = useState(false);
+  const closeCursors = useCallback(() => { playUiSound('back'); setCursorsOpen(false); }, []);
   useEffect(() => {
     let menuVolume = MENU_MUSIC_VOLUME, live = true;
     const a = new Audio(MENU_MUSIC);
@@ -981,7 +987,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
     openPlayDone = openPlay;
     // a Steam invite landed, or a game came back to the lobby: straight to the Play page, whatever was open
     splashSeen = true;
-    setSplash('gone'); setNotice(null); setCodeFor(null); setCreditsOpen(false); setPromptOpen(false);
+    setSplash('gone'); setNotice(null); setCodeFor(null); setCreditsOpen(false); setCursorsOpen(false); setPromptOpen(false);
     openSection('community');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openPlay]);
@@ -1054,7 +1060,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (notice || codeFor) return;   // the under-construction notice and the password screen have the keys
+      if (notice || codeFor || cursorsOpen) return;   // the under-construction notice, the password screen and Cursors have the keys
       if (creditsOpen) { if (e.key === 'Escape') { e.preventDefault(); closeCredits(); } return; }
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
@@ -1135,7 +1141,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
     <div style={styles.screen} data-title-screen {...uiHandlers}>
-      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS}</style>
+      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS + SUPPORTER_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -1154,6 +1160,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
         <div className="ae-display ae-brand">Adventure Engine</div>
         <div data-menu-foot className="ae-menu-pills">
           <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
+          <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => setCursorsOpen(true)} title="Your pointer's look">Cursors</button>
           <button data-menu-credits className="ae-pill" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>Credits</button>
           <button data-menu-exit className="ae-pill" onClick={exitApp} title="Leave Adventure Engine">Exit</button>
         </div>
@@ -1181,6 +1188,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
         </button>
       </div>
       {creditsOpen && <MenuCredits onClose={closeCredits} />}
+      {cursorsOpen && <CursorPanel onClose={closeCursors} />}
 
       {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.splash)} onClick={leaveSplash} onTyped={onTyped} />}
 
@@ -1193,6 +1201,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
               <span style={{ flex: 1 }} />
               <LobbySeats lobby={lobby} />
             </div>
+            <SupporterBanner onCursors={() => setCursorsOpen(true)} />
             <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
