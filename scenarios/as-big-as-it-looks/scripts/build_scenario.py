@@ -294,6 +294,16 @@ village_objs = [
 # ── the far side (Dot tiny) ───────────────────────────────────────────────────────────────────────────────────────
 SHEEP_AT = (548, 372)
 SHEEP_OFF = (468, 322)
+
+
+def whistle(line):
+    """Waking the sheep: the whistle pose, her sheet swapped, then her answer."""
+    return [*POSE('whistle', 'right', 1.6), SF('sheep_awake'), HIDE('sheep_asleep'), SHOW('sheep_up'),
+            SCORE('whistle', 1), *SFX('whistle'),
+            SEQ(BEAT(SAY(line)),
+                BEAT([*SFX('baa'), SAY("She's up! All four legs at once. And not one step out of my way.")], wait=1.4))]
+
+
 APPLE_ROLL_FROM = (524, 402)   # from Dot's hand at the sheep's stand spot
 APPLE_ROLL_END = (452, 318)    # up the bank, just ahead of where the sheep stops
 valley_objs = [
@@ -306,13 +316,12 @@ valley_objs = [
         I('talk', [*SFX('baa'), SAY("She says baa. I think it's rude.")]),
         I('hand', SAY("I push. It's like pushing a warm cloud that snores."), [NF('sheep_awake')]),
         I('hand', SAY("She leans on me. I give up first.")),
-        U('acorn_cap', [*POSE('whistle', 'right', 1.6), SF('sheep_awake'), HIDE('sheep_asleep'), SHOW('sheep_up'),
-                        SCORE('whistle', 1), *SFX('whistle'),
-                        SEQ(BEAT(SAY("I blow across the acorn cap as hard as I can.")),
-                            BEAT([*SFX('baa'), SAY("She's up! All four legs at once. And not one step out of my way.")],
-                                 wait=1.4))], [NF('sheep_awake')]),
+        U('acorn_cap', whistle("I blow across the acorn cap as hard as I can."), [NF('sheep_awake')]),
         U('acorn_cap', SAY("She's awake. Now she wants a reason to move.")),
-        U('acorn', SAY("The cap's the whistle. I'd have to twist it off first.")),
+        # the acorn itself does it too: she twists the cap off first (no dead end for a player who never looked at it)
+        U('acorn', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
+                    *whistle("I twist the cap off the acorn and blow across it as hard as I can.")], [NF('sheep_awake')]),
+        U('acorn', SAY("She's awake. Now she wants a reason to move.")),
         U('apple', SAY("You can't bribe a sheep in her sleep."), [NF('sheep_awake')]),
         U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), SHOW('sheep_eat'), SCORE('sheep', 1),
                     SHOW('apple_roll'), MOVE_OBJ('apple_roll', [APPLE_ROLL_END], seconds=1.1, hide_at_end=True),
@@ -418,10 +427,10 @@ items = [
          "because I'm me-sized again.", icon_file='items/apple.png'),
     {**item('acorn', 'Acorn', 'A fat acorn with its cap on.', "A fat acorn from the mice's chimney. Its cap is "
             "loose: I could twist it off.", icon_file='items/acorn.png'),
-     'examine': [I('look', SAY("A fat acorn from the mice's chimney. Its cap is loose: I could twist it off.")),
-                 I('hand', [REM('acorn'), ADD('acorn_cap'),
-                            SAY("I twist the cap off. A neat little cup, with a lip to blow across. The nut I leave "
-                                "under the hedge for a squirrel.")])]},
+     # a player examines an item only with Look (a click on it in Items), so the look twists the cap off
+     'examine': [I('look', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
+                            SAY("A fat acorn from the mice's chimney, with a loose cap. I twist it off: a neat little "
+                                "cup, with a lip to blow across. The nut can go to a squirrel.")])]},
     item('acorn_cap', 'Acorn cap', 'Blow across its lip and it shrieks like a kettle.', "An acorn cap. Hold it between your thumbs, blow "
          "across the lip, and it shrieks like a kettle.", icon_file='items/acorn_cap.png'),
     item('walnut_shell', 'Walnut shell', "The mice's parcel boat.", "Half a walnut shell: the mice's parcel boat. "
@@ -479,7 +488,7 @@ hints = {
         H_GOAL,
         H("The sheep is asleep across the path. I need to be loud. Mrs. Quill said the acorn's cap makes a whistle.",
           [NF('sheep_awake')], nudge="How does someone my size wake a sheep?"),
-        H("I'll twist the cap off the acorn, then blow it at the sheep.", [NF('sheep_awake'), HAS('acorn')],
+        H("I'll blow across the acorn's cap at the sheep: use the acorn on her.", [NF('sheep_awake'), HAS('acorn')],
           nudge="The acorn's cap is loose."),
         H("She's awake but won't budge. Something to eat would move her. The apple in the lane, from the front.",
           [F('sheep_awake'), NF('sheep_moved'), NHAS('apple')], nudge="What does a sheep want more than a nap?"),

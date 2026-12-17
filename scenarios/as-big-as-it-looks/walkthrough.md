@@ -13,7 +13,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Talk to the **Mrs. Quill**. *Good morning! Are you all right down there?*
 - Use your hand on the **Chimney**. *From up here it's easy: finger, thumb, and pop. Out comes the acorn.*
 - Combine the **Walnut shell** with the **Pencil**. *I lay the pencil across the shell: an oar. Wider than the boat, but so is everything I own.*
-- Look at the **Acorn** in your items. *A fat acorn from the mice's chimney. Its cap is loose: I could twist it off.*
+- Look at the **Acorn** in your items. *A fat acorn from the mice's chimney, with a loose cap. I twist it off: a neat little cup, with a lip to blow across. The nut can go to a squirrel.*
 - Walk to the **Back through the hedge**.
 
 ## From the front of the lane the apple looks small enough to pinch
@@ -30,7 +30,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 ## The giant's door: too small at the step, big enough from the path
 
-- Use the **Letter for Mr. Little** on the **Letterbox**. *I stretch. I hop. The letterbox is still ten of me up the door. Up close it isn't in reach, and up close it doesn't look it either.*
+- Use the **Letter for Mr. Little** on the **Letterbox**. *I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks it, too.*
 - Use the **Letter for Mr. Little** on the **Letterbox**. *One eye shut, finger and thumb. The letterbox is right there. In it goes.*
 
 ## Mr. Little comes down the lane

@@ -859,7 +859,7 @@
           "nudge": "How does someone my size wake a sheep?"
         },
         {
-          "text": "I'll twist the cap off the acorn, then blow it at the sheep.",
+          "text": "I'll blow across the acorn's cap at the sheep: use the acorn on her.",
           "when": [
             {
               "type": "flag_not",
@@ -1199,16 +1199,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "A fat acorn from the mice's chimney. Its cap is loose: I could twist it off."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
               "type": "remove_item",
               "item": "acorn"
             },
@@ -1217,8 +1207,12 @@
               "item": "acorn_cap"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/acorn_pop.mp3"
+            },
+            {
               "type": "message",
-              "text": "I twist the cap off. A neat little cup, with a lip to blow across. The nut I leave under the hedge for a squirrel."
+              "text": "A fat acorn from the mice's chimney, with a loose cap. I twist it off: a neat little cup, with a lip to blow across. The nut can go to a squirrel."
             }
           ]
         }
@@ -3318,11 +3312,101 @@
         {
           "verb": "use_item",
           "item": "acorn",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "sheep_awake",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "acorn"
+            },
+            {
+              "type": "add_item",
+              "item": "acorn_cap"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/acorn_pop.mp3"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "whistle",
+              "facing": "right"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.6,
+              "effects": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "right"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "sheep_awake",
+              "value": "true"
+            },
+            {
+              "type": "hide_object",
+              "object": "sheep_asleep"
+            },
+            {
+              "type": "show_object",
+              "object": "sheep_up"
+            },
+            {
+              "type": "add_score",
+              "id": "whistle",
+              "points": 1
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/whistle.mp3"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I twist the cap off the acorn and blow across it as hard as I can."
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.4,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/baa.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "She's up! All four legs at once. And not one step out of my way."
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "The cap's the whistle. I'd have to twist it off first."
+              "text": "She's awake. Now she wants a reason to move."
             }
           ]
         },
