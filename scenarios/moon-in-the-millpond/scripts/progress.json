@@ -1,5 +1,5 @@
 {
- "phase": "Four rooms (the bee garden and the mill race added Dec 17); round 7: 8.52 on two rooms; voices and a lullaby are the owner's",
+ "phase": "Four rooms; Tamsin redressed for the village (Dec 17); round 8: 8.68, 10 of 11 ready; voices, a lullaby and the badge are the owner's",
  "grid": "480x270",
  "steps": [
   {
@@ -10,7 +10,7 @@
   {
    "name": "Pictures",
    "state": "done",
-   "note": "19 Gemini calls, $1.27 (redrawn at 480x270; the garden, the race and the owl and hedgehog $0.20)"
+   "note": "41 Gemini calls in all, $2.35 (the 480x270 redraw, two rooms, Tamsin's redress $0.43, Hob's roar $0.04)"
   },
   {
    "name": "Opening cinematic",
@@ -25,7 +25,7 @@
   {
    "name": "Deaths (KQ5 style)",
    "state": "done",
-   "note": "six; the jetty, pond, heron, wheel and footbridge play on screen"
+   "note": "six, each warned first and each shown on screen before its card (Hob's roar added Dec 17)"
   },
   {
    "name": "Two more rooms",
@@ -33,14 +33,19 @@
    "note": "the bee garden (the ladle) and the mill race (the sieve), Dec 17"
   },
   {
+   "name": "Tamsin redressed",
+   "state": "done",
+   "note": "cream nightgown and plum shawl, every sheet redrawn (11 calls, $0.43)"
+  },
+  {
    "name": "Proof and route",
    "state": "done",
    "note": "exhaustive, 0 soft-locked; route wins (52 steps)"
   },
   {
-   "name": "Panel rounds 1-7",
+   "name": "Panel rounds 1-8",
    "state": "done",
-   "note": "8.52 (7 of 9 ready)"
+   "note": "8.68 (10 of 11 ready; round 8 the first with the Polish Lead and the Streamer)"
   },
   {
    "name": "Owner: voices and lullaby",
@@ -54,9 +59,9 @@
   "Keep, reword or drop the card's 'Made entirely by AI' highlight"
  ],
  "spend": {
-  "gemini_usd": 1.27,
+  "gemini_usd": 2.35,
   "gemini_cap_usd": null,
-  "gemini_calls": 19,
+  "gemini_calls": 41,
   "voice_credits": 292
  },
  "voice_rate": {
@@ -73,12 +78,6 @@
  ],
  "other_cost": [
   {
-   "item": "Pictures: optional death pictures: the fall, the splash, Mister Hob rising",
-   "count": 3,
-   "usd": 0.2,
-   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
-  },
-  {
    "item": "Music: a lullaby (harp and low flute, 3/4)",
    "count": 1,
    "cost": "owner's recording"
@@ -92,9 +91,11 @@
  },
  "checks": {
   "validator": "0 errors, 0 warnings, showcase bar 20 pass (Dec 17)",
-  "proof": "1,209 states, exhaustive, 0 soft-locked (Dec 17)",
+  "proof": "2,417 states, exhaustive, 0 soft-locked (Dec 17)",
   "route-check": "wins in 52 steps, 22 points (Dec 17)",
   "play.cjs": "wins in the browser, 52 steps, 0 errors (Dec 17)",
-  "hint trail": "0 warnings on the shortest win (Dec 17)"
+  "hint trail": "0 warnings on the shortest win (Dec 17)",
+  "footsteps": "12 of 12 on a plant frame (Dec 17)",
+  "tour": "25 stops, 0 errors (Dec 17)"
  }
 }
