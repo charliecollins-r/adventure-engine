@@ -218,7 +218,7 @@ poses_at('crouch', 'left', SHALLOWS_SPOT)
 MOON_HANDS = (300, 455)                                  # the Moon's lower lip, over the water
 MOON_SPOT = spot(MOON_HANDS, 'reach', 'left')
 poses_at('reach', 'left', MOON_SPOT)
-HERON_HANDS = (470, 420)                                 # the heron's beak, low over the post
+HERON_HANDS = (470, 432)                                 # under the heron's beak, low over the post (her reach is chin-high)
 HERON_SPOT = spot(HERON_HANDS, 'reach', 'right')
 poses_at('reach', 'right', HERON_SPOT)
 POSE_OBJECTS.append(prop('pose_sing', 'Tamsin singing', *MOON_SPOT, S('tamsin_sing_cap', pass_through=True), visible=False))
@@ -578,7 +578,7 @@ INTRO_SCENES = [{
 # ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
 HEARTH_HANDS = (120, 540)                               # the coals, from the hearthstone's front (clear of the chair)
 HEARTH_SPOT = spot(HEARTH_HANDS, 'crouch', 'left')
-HOB_HANDS = (296, 384)                                  # Mister Hob's nose
+HOB_HANDS = (296, 408)                                  # Mister Hob's beard: the feather she holds reaches his nose
 HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
@@ -672,7 +672,7 @@ mill_objects = [
     ], sprite=S('prop_honey'), walk_to=(760, 600, 'up'), look_range=160),
     obj('mirror', 'Mirror', 'A round mirror.', 645, 230, 95, 122, [
         I('look', SAY("Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."), [cap_on]),
-        I('look', [SAY("Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me."),
+        I('look', [SAY("Curls like a thundercloud, a red bow holding them down, and Gran's plum shawl knotted twice so it stays put. Good evening, me."),
                    SCORE('b_mirror', 1, bonus=True)]),
         I('hand', SAY("Cold glass. My breath fogs it, then it clears.")),
         U('nightcap', [EQUIP('nightcap'), SF('cap_on'), SCORE('cap_on', 1),
@@ -758,7 +758,7 @@ garden_objects = [
                       "Nobody knows the Moon's in our pond but me.")),
         I('hand', SAY("Not at midnight. By the time I'd knocked anyone awake they'd say I dreamed it, and send me "
                       "back to bed.")),
-        I('move', SAY("Up to the village in my nightshirt? The Moon needs me here.")),
+        I('move', SAY("Up to the village in my nightgown? The Moon needs me here.")),
     ], walk_to=(660, 540, 'up')),
     obj('village', 'Village', 'The village on the hill, asleep.', 400, 120, 420, 170, [
         I('look', SAY("The village, fast asleep. The church spire is black against the sky, right where the Moon "
@@ -1101,8 +1101,8 @@ scenario = {
         "made_by": "an AI agent",
         "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
-                      "It drew every picture by writing prompts for Google Gemini (29 calls in all, about $1.89, with the "
-                      "redraw on a finer grid, Tamsin's new look and two more screens), cast and "
+                      "It drew every picture by writing prompts for Google Gemini (40 calls in all, about $2.32, with the "
+                      "redraw on a finer grid, Tamsin's two new looks and two more screens), cast and "
                       "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
                       "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
                       "50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee "
@@ -1111,7 +1111,7 @@ scenario = {
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (29 calls, about $1.89); the voices of Tamsin, the Moon and Sir Gideon "
+                    "Gemini through the agent (40 calls, about $2.32); the voices of Tamsin, the Moon and Sir Gideon "
                     "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),

@@ -7,11 +7,13 @@ figure the size it is in the game, one value per cell at the cell's centre (advk
 resampled), so one sprite pixel is one room pixel at `scale: 2.0`.
 
     sprites/raw/tamsin_model.png       her model sheet (front, side, back), the identity every sheet below attaches
-    sprites/raw/tamsin_side.png        idle (front) + four side walk frames     (scripts/prompts/tamsin_side.txt)
+    sprites/raw/tamsin_side.png        idle (front) + three side walk frames    (scripts/prompts/tamsin_side.txt)
     sprites/raw/tamsin_front_back.png  walking toward us (four) and away (four)  (scripts/prompts/tamsin_front_back.txt)
     sprites/raw/tamsin_poses.png       a low crouching reach, a standing reach (not used), singing (mouth open, shut)
-    sprites/raw/tamsin_reach.png       the standing reach used: her arm up, the hand as high as her head (the middle figure)
-    (Tamsin was redrawn Dec 17 2026 so she no longer reads as Wren; the first sheets are in sprites/raw/source/v1/)
+    sprites/raw/tamsin_reach.png       the standing reach used: her arm out, the hand about as high as her chin (one figure)
+    (Tamsin was redrawn Dec 17 2026 so she no longer reads as Wren, sheets in sprites/raw/source/v1/; then dressed again
+    the same day for the owner, "she doesn't look like she belongs": a cream linen nightgown and a knitted plum shawl
+    instead of a striped nightshirt and a mustard cardigan; the striped sheets are in sprites/raw/source/v2/)
     sprites/raw/moon_frog.png          the Moon's four faces, the frog sitting and croaking
     sprites/raw/heron_miller.png       Sir Gideon the heron (still, talking, preening), Hob asleep (two snores, the
                                        sneeze with his nightcap flying, asleep without it)
@@ -128,11 +130,13 @@ def head_anchors(name):
 # ── Tamsin ──────────────────────────────────────────────────────────────────────────────────────────────────────
 side_rgb, side = figures('sprites/raw/tamsin_side.png')
 fb_rgb, fb = figures('sprites/raw/tamsin_front_back.png', row_height=300)
-assert len(side) == 5 and len(fb) == 8, (len(side), len(fb))
+assert len(side) == 4 and len(fb) == 8, (len(side), len(fb))
 k_side = h(side[0]) / HERO_H
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
 idle_front = read(side_rgb, side[0], k_side, edge_only=True)
-walk_r = [read(side_rgb, side[i], k_side, edge_only=True) for i in (1, 2, 3, 4)]   # near stride, pass, far stride, pass
+# the side sheet came back with three walking frames, not four: two strides and a step with the back clog lifted
+# (the long nightgown hides the knees, so the cycle reads by the clogs): stride, lift, the other stride, lift
+walk_r = [read(side_rgb, side[i], k_side, edge_only=True) for i in (1, 3, 2, 3)]
 # the sheet came back with four walking toward us (a step, the pass, the other step, the pass) and four walking away
 walk_d = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (0, 1, 2, 3)]          # toward us
 walk_u = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (4, 5, 6, 7)]          # away
@@ -145,7 +149,7 @@ walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
 
 
 def skin_of(cell):
-    """Her brown skin: warm, mid-dark, neither the black hair, the red bow nor the mustard cardigan."""
+    """Her brown skin: warm, mid-dark, neither the black hair, the red bow, the cream nightgown nor the plum shawl."""
     rgb = cell[..., :3].astype(int)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     return (cell[..., 3] > 0) & (r > 55) & (r < 190) & (r > g + 12) & (g > b - 5) & (g > 0.38 * r) & (r - b < 110)
@@ -153,7 +157,7 @@ def skin_of(cell):
 
 def mouth_at(cell):
     """The middle of her mouth on the front idle frame: the skin rows of her face (inside the cloud of hair, above
-    the cardigan's collar), 80% of the way down them, at the face's middle."""
+    the shawl), 80% of the way down them, at the face's middle."""
     skin = skin_of(cell)
     al = cell[..., 3] > 0
     ys = np.nonzero(al.any(1))[0]
@@ -181,7 +185,8 @@ for n in ('tamsin_idle', 'tamsin_walk', 'tamsin_talk'):
     head_anchors(n)
 
 from advkit import walk as walkkit
-stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
+# the clogs only (the bottom 6%): above them the nightgown's hem joins the two legs into one blob
+stride_px = round(walkkit.footfall(walkkit.measure(walk[0], foot_band=0.06), plants=(0, 2), scale=1.0), 1)
 
 
 # poses (sprites/raw/tamsin_poses.png): a low crouching reach (the pond's edge), a standing reach (a hand held out),
@@ -200,11 +205,11 @@ k_ps = head_width(S.rgba(ps_rgb, *ps[1])) / side_head
 crouch, _, sing_open, sing_shut = [read(ps_rgb, p, k_ps, edge_only=True) for p in ps]
 # the reach: the poses sheet's arm reached out at her shoulder, too low for a girl this size to touch the Moon's lip
 # or the heron's beak from the bank, so it came again reaching up (sprites/raw/tamsin_reach.png: the model sheet with
-# its side figure's arm raised, the middle of three figures), read at the step that makes her hair its walking width
+# its side figure's arm raised, one figure), read at the step that makes her hair its walking width
 rc_rgb, rc = figures('sprites/raw/tamsin_reach.png')
-assert len(rc) == 3, len(rc)
-k_rc = head_width(S.rgba(rc_rgb, *rc[1])) / side_head
-reach = read(rc_rgb, rc[1], k_rc, edge_only=True)
+assert len(rc) == 1, len(rc)
+k_rc = head_width(S.rgba(rc_rgb, *rc[0])) / side_head
+reach = read(rc_rgb, rc[0], k_rc, edge_only=True)
 HANDS, POSE_CELLS = {}, {}
 for name, cell in (('crouch', crouch), ('reach', reach)):
     kc, KW, KH = S.cells([cell], anchor='feet', pad=1)

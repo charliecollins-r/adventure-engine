@@ -1,23 +1,23 @@
 {
-  "frame_width": 66,
+  "frame_width": 51,
   "frame_height": 122,
-  "stride_px": 33.0,
+  "stride_px": 26.5,
   "mouth": [
-    32,
-    37
+    21,
+    33
   ],
   "hands": {
     "crouch": {
-      "frame_width": 76,
-      "frame_height": 96,
-      "hand_dx": 71,
-      "hand_dy": 103
+      "frame_width": 85,
+      "frame_height": 92,
+      "hand_dx": 80,
+      "hand_dy": 96
     },
     "reach": {
-      "frame_width": 64,
-      "frame_height": 118,
-      "hand_dx": 59,
-      "hand_dy": 264
+      "frame_width": 79,
+      "frame_height": 119,
+      "hand_dx": 74,
+      "hand_dy": 218
     }
   },
   "cap": [

@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2 Tamsin was redrawn on Dec 17 2026 (six pictures, $0.40): her first sheets are in sprites/raw/source/v1/, their prompts in scripts/prompts/v1/.",
-  "total_usd_est": 1.273,
+  "total_usd_est": 1.702,
   "pictures": [
     {
       "out": "backgrounds/raw/pond.png",
@@ -217,6 +217,137 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the owl on the garden's apple branch (open, blinking, shut, looking away) and the hedgehog by the race (sniffing down, up), the garden attached"
+    },
+    {
+      "out": "(discarded) sprites/raw/source/v2/tamsin_model_try1.png",
+      "prompt": "scripts/prompts/tamsin_model.txt",
+      "refs": [
+        "backgrounds/raw/pond.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "Tamsin dressed for the village (owner: she didn't belong): came back on a dull blue with ground shadows, unkeyable"
+    },
+    {
+      "out": "(discarded) sprites/raw/source/v2/tamsin_model_try2.png",
+      "prompt": "scripts/prompts/tamsin_model.txt",
+      "refs": [
+        "backgrounds/raw/pond.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "second try, same dull blue"
+    },
+    {
+      "out": "sprites/raw/tamsin_model.png",
+      "prompt": "scripts/prompts/tamsin_model.txt",
+      "refs": [
+        "sprites/raw/source/v2/tamsin_model.png",
+        "backgrounds/raw/pond.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "her new model sheet: a cream linen nightgown, a knitted plum shawl, the red bow kept; an edit of the old sheet so it keeps its pure blue"
+    },
+    {
+      "out": "(discarded) sprites/raw/source/v2/tamsin_side_try1.png",
+      "prompt": "scripts/prompts/tamsin_side.txt",
+      "refs": [
+        "sprites/raw/source/v2/tamsin_side.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the side walk as an edit of the old sheet: four identical frames, no walk"
+    },
+    {
+      "out": "sprites/raw/tamsin_front_back.png",
+      "prompt": "scripts/prompts/tamsin_front_back.txt",
+      "refs": [
+        "sprites/raw/source/v2/tamsin_front_back.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "walking toward us and away, in the new clothes"
+    },
+    {
+      "out": "(discarded) sprites/raw/source/v2/tamsin_poses_try1.png",
+      "prompt": "scripts/prompts/tamsin_poses.txt",
+      "refs": [
+        "sprites/raw/source/v2/tamsin_poses.png",
+        "sprites/raw/tamsin_model.png",
+        "sprites/raw/source/v2/tamsin_reach.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "poses as an edit: two frames kept the old clothes"
+    },
+    {
+      "out": "sprites/raw/tamsin_poses.png",
+      "prompt": "scripts/prompts/tamsin_poses.txt",
+      "refs": [
+        "sprites/raw/tamsin_model.png",
+        "sprites/raw/source/v2/tamsin_poses.png",
+        "sprites/raw/source/v2/tamsin_reach.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the crouch and the two singing frames (its frame 2 is not used)"
+    },
+    {
+      "out": "sprites/raw/tamsin_reach.png",
+      "prompt": "scripts/prompts/tamsin_reach.txt",
+      "refs": [
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the standing reach (the heron, the Moon, Mister Hob)"
+    },
+    {
+      "out": "sprites/raw/tamsin_side.png",
+      "prompt": "scripts/prompts/tamsin_side.txt",
+      "refs": [
+        "sprites/raw/tamsin_model.png",
+        "sprites/raw/refs/walk_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the front idle and three side walk frames (stride, lift, stride)"
+    },
+    {
+      "out": "(discarded) sprites/raw/source/v2/ending_tamsin_try1.png",
+      "prompt": "scripts/prompts/ending_tamsin.txt",
+      "refs": [
+        "backgrounds/raw/edits/ending_tamsin_mask.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the win picture's girl: came back huge, the scene redrawn"
+    },
+    {
+      "out": "backgrounds/raw/edits/ending_tamsin.png",
+      "prompt": "scripts/prompts/ending_tamsin.txt",
+      "refs": [
+        "backgrounds/raw/edits/ending_tamsin_mask.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "the win picture's girl in the new clothes, small on the jetty (build_room.py merges her box only)"
     }
   ]
 }
