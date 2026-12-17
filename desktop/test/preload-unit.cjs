@@ -61,7 +61,7 @@ const H = HOST.toString();
     const p = loadPreload();
     check(Object.keys(p.exposed).join() === 'adventureSteam', 'exactly one global is exposed: adventureSteam');
     const keys = Object.keys(p.api).sort().join(',');
-    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
+    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,storeBuy,storeOwned,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
     check(Object.values(p.api).every((f) => typeof f === 'function'), 'every member is a function (no ipcRenderer, no objects)');
     check(JSON.stringify(Object.keys(p.on).sort()) === JSON.stringify(['steam:join-request', 'steam:members', 'steam:message']), 'it listens on exactly three event channels');
     check(p.invoked.length === 0 && p.sent.length === 0, 'loading it calls nothing in main');
@@ -326,6 +326,36 @@ const H = HOST.toString();
     check(await q.api.workshopUnsubscribe('1') === false && await q.api.workshopOpen(null, 'steam') === false, 'unsubscribe and open never reject');
     const z = loadPreload(() => ({ ok: true, items: 'nope' }));
     check((await z.api.workshopList()).ok === false, 'a list answer without an items array is not ok');
+  }
+
+  // ---- the store (store.cjs) ----
+  {
+    const p = loadPreload((channel, args) => {
+      if (channel === 'store:owned') return { ok: true, owned: ['supporter-pack', 'Bad Name', 5, '../x', 'x'.repeat(40)], forSale: ['supporter-pack', null], extra: 'dropped' };
+      if (channel === 'store:buy') return args[0] === 'supporter-pack' && args[1] === 'overlay' ? true : 'yes';
+      return undefined;
+    });
+    const r = await p.api.storeOwned();
+    check(r.ok === true && JSON.stringify(r.owned) === '["supporter-pack"]' && JSON.stringify(r.forSale) === '["supporter-pack"]' && !('extra' in r),
+      `storeOwned keeps only product ids (${JSON.stringify(r)})`);
+    check(await p.api.storeBuy('supporter-pack', 'overlay') === true, 'storeBuy answers main’s true');
+    check(await p.api.storeBuy('supporter-pack', 'steam') === false, 'storeBuy answers false unless main says exactly true');
+    p.invoked.length = 0;
+    for (const [a, b] of [['supporter-pack', 'web'], [5, 'overlay'], ['Supporter', 'overlay'], ['../x', 'steam'], [undefined, 'overlay'], ['x'.repeat(40), 'overlay'], [{ toString: () => 'supporter-pack' }, 'overlay']]) {
+      check(await p.api.storeBuy(a, b) === false, `storeBuy(${JSON.stringify(a)}, ${JSON.stringify(b)}) is refused in the preload`);
+    }
+    check(p.invoked.length === 0, 'no bad store call reaches main');
+    const q = loadPreload(() => { throw new Error('main gone'); });
+    const qr = await q.api.storeOwned();
+    check(qr.ok === false && typeof qr.reason === 'string' && await q.api.storeBuy('supporter-pack', 'overlay') === false, 'storeOwned and storeBuy never reject (main failed)');
+    for (const bad of [null, 5, { ok: 'yes' }, { ok: false, reason: 'r'.repeat(500) }]) {
+      const z = loadPreload(() => bad);
+      const zr = await z.api.storeOwned();
+      check(zr.ok === false && zr.reason.length <= 200, `a bad owned answer (${JSON.stringify(bad).slice(0, 40)}) is not ok`);
+    }
+    const w = loadPreload(() => ({ ok: true, owned: 'supporter-pack', forSale: {} }));
+    const wr = await w.api.storeOwned();
+    check(wr.ok === true && wr.owned.length === 0 && wr.forSale.length === 0, 'owned lists that aren’t arrays count as empty');
   }
 
   t.done();

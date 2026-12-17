@@ -14,7 +14,8 @@
  * only with a picture, sound, video, font or text type, from inside the folder's real path, and under a sandboxing CSP.
  *
  * Steam (steam.cjs) is optional: lobbies and peer-to-peer messages for co-op, given to the game through preload.cjs
- * as window.adventureSteam. ADVENTURE_STEAM=0 leaves it off.
+ * as window.adventureSteam. ADVENTURE_STEAM=0 leaves it off. The store (store.cjs) answers which DLC the player owns
+ * (cursor sets, cosmetic only) and opens a DLC's store page; ADVENTURE_STEAM_FAKE_DLC stands in for Steam's answer.
  *
  * Security: context isolation and the renderer sandbox on, no Node in the page, a strict Content-Security-Policy on
  * every app://game response (no remote origins at all), every permission request denied, no <webview>, no navigation
@@ -26,6 +27,7 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { createSteam, connectLobbyArg } = require('./steam.cjs');
 const { createWorkshop, fileType, realFileInside } = require('./workshop.cjs');
+const { createStore } = require('./store.cjs');
 
 const repo = path.resolve(__dirname, '..');
 // A packaged app (scripts/package-win.cjs) ships the client build and the showcases as extra resources.
@@ -191,6 +193,15 @@ const workshop = createWorkshop({
   log: (m) => console.log(m),
   fakeDir: process.env.ADVENTURE_WORKSHOP_FAKE || null,
 });
+// The store (store.cjs): which DLC this account owns (cursor sets: cosmetic only) and the way to buy one
+const store = createStore({
+  getClient: () => steam.client(),
+  getWindow: () => mainWindow,
+  // only steam://store/<app id> links built by store.cjs reach here
+  openExternal: (url) => { if (/^steam:\/\/store\/\d{1,10}$/.test(url)) shell.openExternal(url); else throw new Error('not a store link'); },
+  log: (m) => console.log(m),
+  fakeDlc: process.env.ADVENTURE_STEAM_FAKE_DLC || null,
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -257,6 +268,7 @@ if (steamUp && !app.requestSingleInstanceLock()) {
     lockDownSession();
     steam.listen();
     workshop.listen(ipcMain);
+    store.listen(ipcMain);
     serve();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

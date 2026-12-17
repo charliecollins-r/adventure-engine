@@ -5,7 +5,9 @@
  *  3. a local adventure folder dropped into the adventures folder is in the menu's manifest and plays,
  *  4. the Workshop (a stand-in folder, ADVENTURE_WORKSHOP_FAKE): a good item is listed as ws-<item>, served with its
  *     id pinned and a sandboxing CSP, shows a card with a Workshop badge, and plays; an item holding a script is
- *     refused; files of other types are never served.
+ *     refused; files of other types are never served,
+ *  5. the store (store.cjs, ADVENTURE_STEAM_FAKE_DLC standing in for Steam): the Supporter Pack's banner before and
+ *     after buying, the Cursors panel, and the set worn in a game; with no stand-in and no Steam nothing is owned.
  * Run: npm run smoke   (exit 1 on a failure)
  */
 const { _electron: electron } = require('playwright');
@@ -48,11 +50,11 @@ const WORKSHOP = workshopDir();
 // One profile folder for this run's launches: a restart must keep localStorage, and no other run may share it.
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'adventure-profile-'));
 
-async function launch(dir, query) {
+async function launch(dir, query, extraEnv = {}) {
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--no-sandbox'],
-    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '', ADVENTURE_USER_DATA: userData, ADVENTURE_WORKSHOP_FAKE: WORKSHOP, ADVENTURE_STEAM: '0' },
+    env: { ...process.env, ADVENTURE_DIR: dir, ADVENTURE_QUERY: query || '', ADVENTURE_USER_DATA: userData, ADVENTURE_WORKSHOP_FAKE: WORKSHOP, ADVENTURE_STEAM: '0', ADVENTURE_STEAM_FAKE_DLC: '', ...extraEnv },
   });
   const page = await app.firstWindow();
   const bad = [];
@@ -71,6 +73,17 @@ async function launch(dir, query) {
     return bad;
   };
   return { app, page, bad, settle };
+}
+
+/** Past the splash to the Play page (a click that lands on the Play door after the splash has gone counts too). */
+async function toPlayPage(page) {
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 8; i++) {
+    if (await page.$('[data-menu-page="community"]')) return;
+    if (await page.$('[data-door="community"]:not([inert] *)')) await page.click('[data-door="community"]').catch(() => {});
+    else await page.mouse.click(400, 300);
+    await page.waitForTimeout(900);
+  }
 }
 
 (async () => {
@@ -166,6 +179,55 @@ async function launch(dir, query) {
     const started = await page.waitForFunction(() => document.body.innerText.includes('Workshop Observatory') || !!document.querySelector('[data-game-root], canvas'), null, { timeout: 15000 }).then(() => true, () => false);
     check(started, 'the Workshop adventure plays');
     await app.close();
+  }
+
+  // the store: no Steam and no stand-in, nothing owned; the stand-in not owned, then owned
+  {
+    const { app, page } = await launch(dir, '');
+    await page.waitForLoadState('load');
+    const r = await page.evaluate(() => window.adventureSteam.storeOwned());
+    check(r.ok === false && typeof r.reason === 'string', `no Steam: storeOwned answers not ok, with a reason (${r.reason})`);
+    check(await page.evaluate(() => window.adventureSteam.storeBuy('supporter-pack', 'overlay')) === false, 'no Steam: Buy opens nothing');
+    await app.close();
+  }
+  {
+    const { app, page } = await launch(dir, '', { ADVENTURE_STEAM_FAKE_DLC: 'none' });
+    await page.waitForLoadState('load');
+    const r = await page.evaluate(() => window.adventureSteam.storeOwned());
+    check(r.ok && r.owned.length === 0 && r.forSale.includes('supporter-pack'), `the stand-in, not owned: on sale (${JSON.stringify(r)})`);
+    await toPlayPage(page);
+    const banner = await page.waitForSelector('[data-supporter-banner="for-sale"]', { timeout: 10000 }).then(() => true, () => false);
+    check(banner, 'the Play page’s banner offers Get the Supporter Pack');
+    await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-for-sale.png') });
+    check(await page.evaluate(() => window.adventureSteam.storeBuy('supporter-pack', 'overlay')) === true, 'Buy answers (the stand-in opens nothing)');
+    await app.close();
+  }
+  {
+    const { app, page } = await launch(dir, '', { ADVENTURE_STEAM_FAKE_DLC: 'supporter-pack' });
+    await page.waitForLoadState('load');
+    await toPlayPage(page);
+    const owned = await page.waitForSelector('[data-supporter-banner="owned"]', { timeout: 10000 }).then(() => true, () => false);
+    check(owned, 'owned: the banner is a small thanks');
+    if (!owned) await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-owned-FAIL.png') });
+    await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-owned.png') });
+    await page.click('[data-supporter-cursors]', { timeout: 5000 }).catch(() => {});
+    await page.click('[data-cursor-wear="moonsilver"]', { timeout: 5000 }).catch(() => {});
+    check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')).catch(() => false), 'the Cursors panel puts Moonsilver on');
+    await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-cursors-panel.png') });
+    await app.evaluate(({ session }) => session.defaultSession.flushStorageData());
+    await app.close();
+    const g = await launch(dir, 'play=tilly-and-the-attic-door&skipIntro', { ADVENTURE_STEAM_FAKE_DLC: 'supporter-pack' });
+    await g.page.waitForLoadState('load');
+    await g.page.waitForTimeout(4000);
+    const cur = await g.page.evaluate(() => decodeURIComponent([...document.querySelectorAll('*')].map((e) => getComputedStyle(e).cursor).find((c) => /svg/.test(c)) || ''));
+    check(/0d1018/i.test(cur), 'after a restart the game wears Moonsilver (the choice kept, ownership asked again)');
+    await g.app.close();
+    const n = await launch(dir, 'play=tilly-and-the-attic-door&skipIntro', { ADVENTURE_STEAM_FAKE_DLC: 'none' });
+    await n.page.waitForLoadState('load');
+    await n.page.waitForTimeout(4000);
+    const cur2 = await n.page.evaluate(() => decodeURIComponent([...document.querySelectorAll('*')].map((e) => getComputedStyle(e).cursor).find((c) => /svg/.test(c)) || ''));
+    check(!/0d1018/i.test(cur2) && /e0b440/i.test(cur2), 'not owned any more (a refund): the next launch wears the default');
+    await n.app.close();
   }
 
   fs.rmSync(WORKSHOP, { recursive: true, force: true });

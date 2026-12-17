@@ -106,6 +106,19 @@ function workshopList(r) {
   } catch { return { ok: false, reason: NO_STEAM }; }
 }
 
+// ---- the store (store.cjs): which products (DLC: cursor sets, cosmetic only) this account owns ----
+const PRODUCT_ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
+const isProduct = (v) => typeof v === 'string' && PRODUCT_ID.test(v);
+const products = (v) => (Array.isArray(v) ? v.slice(0, 32).filter(isProduct) : []);
+
+/** main's answer to storeOwned(): { ok: true, owned, forSale } with product ids only, else { ok: false, reason }. */
+function storeOwned(r) {
+  try {
+    if (!r || typeof r !== 'object' || r.ok !== true) return { ok: false, reason: text(r && r.reason, NO_STEAM) };
+    return { ok: true, owned: products(r.owned), forSale: products(r.forSale) };
+  } catch { return { ok: false, reason: NO_STEAM }; }
+}
+
 contextBridge.exposeInMainWorld('adventureSteam', {
   available: () => ask('steam:available', null).then(availableAnswer),
   hostLobby: (info) => {
@@ -137,6 +150,12 @@ contextBridge.exposeInMainWorld('adventureSteam', {
   workshopOpen: (item, how) => {
     if ((item !== null && !isItem(item)) || (how !== 'overlay' && how !== 'steam')) return Promise.resolve(false);
     return ask('workshop:open', false, item, how).then((r) => r === true);
+  },
+  // the store: what this account owns, and a product's store page in the Steam overlay ('overlay') or Steam ('steam')
+  storeOwned: () => ask('store:owned', null).then(storeOwned),
+  storeBuy: (product, how) => {
+    if (!isProduct(product) || (how !== 'overlay' && how !== 'steam')) return Promise.resolve(false);
+    return ask('store:buy', false, product, how).then((r) => r === true);
   },
   onMessage: (cb) => onMessage(cb),
   onMembers: (cb) => onMembers(cb),
