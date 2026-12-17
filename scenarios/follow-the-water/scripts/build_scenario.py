@@ -1125,7 +1125,8 @@ scenario = {
     'objects': objects,
     'character': character,
     'meters': meters,
-    'events': [{'id': 'through_the_cave', 'trigger': {'type': 'condition', 'conditions': [{'type': 'view_is', 'view': 'river'}]},
+    # an event's trigger is ONE condition (all_of for several): an unknown type is true at once
+    'events': [{'id': 'through_the_cave', 'trigger': {'type': 'view_is', 'view': 'river'},
                 'one_shot': True, 'effects': [SCORE('cave', 2)]}],
     'phases': [{'id': 'start', 'name': 'The crash', 'on_enter': [ADD('lighter'), opening]}],
 }

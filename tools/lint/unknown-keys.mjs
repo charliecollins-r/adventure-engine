@@ -103,6 +103,8 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
       return;
     }
     if (!x || typeof x !== 'object') return;
+    // an event's trigger is one condition, not a list: an unknown type there is true at once (the engine's default)
+    if (key === 'trigger') { conds([x], where); return; }
     for (const [k, v] of Object.entries(x)) {
       if (k === 'intro_scenes' || k === 'cutscenes') continue;   // cinematic scenes: their own effect format
       if (k === 'views' || k === 'objects') continue;            // walked above (scoped by --views)
@@ -118,7 +120,7 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
     if (note === 'type') {
       const pool = kind === 'effect' ? effectTypes : condTypes;
       const dym = didYouMean(key, pool);
-      out.push(`unknown ${kind} type "${key}": the engine has no such ${kind}, so it ${kind === 'effect' ? 'does nothing' : 'is never true'}${dym ? ` (did you mean "${dym}"?)` : ''} (${at})`);
+      out.push(`unknown ${kind} type "${key}": the engine has no such ${kind}, so it ${kind === 'effect' ? 'does nothing' : 'is always true (the engine passes a condition it doesn\'t know: an event with it fires on the first action)'}${dym ? ` (did you mean "${dym}"?)` : ''} (${at})`);
       continue;
     }
     const dym = didYouMean(key, known[kind]);

@@ -9601,13 +9601,8 @@
     {
       "id": "through_the_cave",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "river"
-          }
-        ]
+        "type": "view_is",
+        "view": "river"
       },
       "one_shot": true,
       "effects": [

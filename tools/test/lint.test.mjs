@@ -76,6 +76,15 @@ test('unknown keys: typos, keys of another node, unread keys and unknown types, 
   assert.deepEqual(unknownKeys.check(clone(BASE)), []);
 });
 
+test('unknown keys: an event trigger is one condition, and an unknown type there is caught (it fires at once)', () => {
+  const s = clone(BASE);
+  s.events = [{ id: 'cave', trigger: { type: 'condition', conditions: [{ type: 'view_is', view: 'yard' }] }, one_shot: true, effects: [] },
+              { id: 'ok', trigger: { type: 'all_of', conditions: [{ type: 'view_is', view: 'yard' }] }, effects: [] }];
+  const w = unknownKeys.check(s);
+  assert.ok(has(w, /unknown condition type "condition".*always true.*cave/), w.join('\n'));
+  assert.equal(w.length, 1, w.join('\n'));
+});
+
 test('unknown keys: --views scope leaves other views alone', () => {
   const s = clone(BASE);
   s.views[1].walkarea = {};

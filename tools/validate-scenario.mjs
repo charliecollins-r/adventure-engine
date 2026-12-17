@@ -67,6 +67,7 @@ import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
 import * as accept from './lint/accept.mjs';
+import { loadSchemaKeys } from './lint/schema-keys.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -531,6 +532,17 @@ for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interacti
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
+// an event's trigger is ONE condition (all_of for several); the engine passes a type it doesn't know, so a trigger
+// such as {"type": "condition", "conditions": [...]} fires the event on the first action
+{
+  const condTypes = new Set(loadSchemaKeys()?.kinds?.condition?.types || []);
+  const walk = (c, ctx) => {
+    if (!c || typeof c !== 'object') return;
+    if (c.type !== 'timer' && condTypes.size && !condTypes.has(c.type)) errors.push(`${ctx}: trigger has unknown condition type "${c.type}", which the engine treats as always true, so the event fires on the first action (a trigger is one condition: use all_of for several)`);
+    for (const x of c.conditions || []) walk(x, ctx);
+  };
+  for (const ev of s.events || []) if (ev.trigger) walk(ev.trigger, `event ${ev.id}`);
+}
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
 // passwords (setting.passwords): their states and reveal conditions name real things; the codes can be typed and told
 // apart (tools/lint/passwords.mjs); the warnings are in the lint pass below
