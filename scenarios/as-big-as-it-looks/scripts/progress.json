@@ -1,0 +1,71 @@
+{
+  "phase": "Browser playthrough",
+  "steps": [
+    {
+      "name": "Design",
+      "state": "done",
+      "note": "design.md: four screens, size drives every puzzle"
+    },
+    {
+      "name": "Engine: drawn sizes",
+      "state": "done",
+      "note": "sprite sizes, floor zones, in_place anywhere"
+    },
+    {
+      "name": "Pictures",
+      "state": "done",
+      "note": "11 Gemini calls, all on the 480x270 grid"
+    },
+    {
+      "name": "Sprites, floors, sound",
+      "state": "done",
+      "note": "Dot at 14 drawn sizes; stand-in music and sounds"
+    },
+    {
+      "name": "Generator",
+      "state": "done",
+      "note": "scripts/build_scenario.py"
+    },
+    {
+      "name": "Validator and proof",
+      "state": "done",
+      "note": "0 errors; exhaustive, 0 soft-locked"
+    },
+    {
+      "name": "Browser playthrough",
+      "state": "doing",
+      "note": "play.cjs, tour.cjs, footsteps"
+    },
+    {
+      "name": "Card: cover and hover loop",
+      "state": "todo"
+    },
+    {
+      "name": "Panel rounds",
+      "state": "todo",
+      "note": "to an 8.0 average"
+    }
+  ],
+  "checks": {
+    "validator": "0 errors",
+    "proof": "85 states, exhaustive, 0 soft-locked",
+    "route-check": "wins, 10 of 10"
+  },
+  "issues": [],
+  "spend": {
+    "gemini_usd": 0.74,
+    "gemini_cap_usd": 3.0,
+    "gemini_calls": 11,
+    "voice_credits": 0,
+    "voice_cap_credits": 0
+  },
+  "credits_per_char": 0.6,
+  "grid": "480x270",
+  "images": {
+    "lane": "/_blob/34f1be1b3715a7583636ea1377eac2c1",
+    "village": "/_blob/ac31f9bdf846019cb4e72c25630d3cb1",
+    "valley": "/_blob/40fca6673d4c3c8743a66cbd4fa09850",
+    "doorstep": "/_blob/865c328057521d1c83ef969641017d18"
+  },
+  "panel": []
+}

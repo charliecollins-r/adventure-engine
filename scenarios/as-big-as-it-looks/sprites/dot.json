@@ -1,0 +1,91 @@
+{
+  "sizes": {
+    "_141": {
+      "size": 1.4142,
+      "frame_width": 66,
+      "frame_height": 137
+    },
+    "_119": {
+      "size": 1.1892,
+      "frame_width": 55,
+      "frame_height": 116
+    },
+    "_100": {
+      "size": 1.0,
+      "frame_width": 48,
+      "frame_height": 97
+    },
+    "_84": {
+      "size": 0.8409,
+      "frame_width": 39,
+      "frame_height": 82
+    },
+    "_71": {
+      "size": 0.7071,
+      "frame_width": 34,
+      "frame_height": 69
+    },
+    "_59": {
+      "size": 0.5946,
+      "frame_width": 29,
+      "frame_height": 58
+    },
+    "_50": {
+      "size": 0.5,
+      "frame_width": 24,
+      "frame_height": 49
+    },
+    "_42": {
+      "size": 0.4204,
+      "frame_width": 21,
+      "frame_height": 41
+    },
+    "_35": {
+      "size": 0.3536,
+      "frame_width": 18,
+      "frame_height": 35
+    },
+    "_30": {
+      "size": 0.2973,
+      "frame_width": 15,
+      "frame_height": 30
+    },
+    "_25": {
+      "size": 0.25,
+      "frame_width": 13,
+      "frame_height": 25
+    },
+    "_21": {
+      "size": 0.2102,
+      "frame_width": 13,
+      "frame_height": 21
+    },
+    "_18": {
+      "size": 0.1768,
+      "frame_width": 11,
+      "frame_height": 18
+    },
+    "_15": {
+      "size": 0.1487,
+      "frame_width": 8,
+      "frame_height": 15
+    },
+    "_12": {
+      "size": 0.125,
+      "frame_width": 9,
+      "frame_height": 13
+    }
+  },
+  "pinch_hand": [
+    60,
+    16,
+    62,
+    95
+  ],
+  "little_reach_hand": [
+    72,
+    1,
+    92,
+    243
+  ]
+}
