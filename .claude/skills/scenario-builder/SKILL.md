@@ -113,6 +113,11 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - (The Marguerite) Warm things in a cool room keep their own drawn colours: a hue `sprite_filter` turned the copper helmet teal; accept the sprite-light warning with a reason instead.
 - (The Millpond) A sleeping or mumbling NPC whose lines name the solution ("unless he sneezes...", "warm it by the fire") solves the puzzle before the player thinks; let him flavour the world and leave answers to the hint ladder (round 6).
 - (The Millpond) A death needs its moment: the deed's own sound and a jolt (`visual_cue` shake), then the card a beat later, not a card on the click (round 6). The soft-lock search won't list a death whose move changes nothing relevant; prove each with a tour stop (`expect.game_over: "lose"`).
+- (As Big as It Looks) List small hotspots AFTER the big thing they sit on (a letterbox after its door): a later object is on top, and a covered one can't be clicked. Test the key clicks with the real mouse, not by id (owner's first play).
+- (As Big as It Looks) `traverse` `hide_at_end: true` keeps the hero hidden across a following `set_view`: leave it off a traverse that ends in a room change (the row across the brook hid Dot in the valley).
+- (As Big as It Looks) A floor mark the player must find (a chalk cross) can't sit under the bottom subtitle box: put that room's lines at the top (`message.position: 'top'`, `setting.subtitle_avoid`).
+- (As Big as It Looks) When a puzzle needs one spot, show the spot in the world (a mark on the floor), walk the hero there after one missed try, and name the place in the second hint.
+- (As Big as It Looks) Every room change is played, never a cut: crawl through the hedge, row the boat, climb the stair (the owner on As Big as It Looks: "some of the transitions just seem not thought out all the way").
 
 **Honest card**
 - Numbers counted from the scenario and the logs (rooms, voiced lines, pictures and their cost from `imagegen.py spent`), never typed; the design doc, the card and CLAUDE.md say the same.
