@@ -54,6 +54,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Show the stakes in the first shot: what the ending changes (a dark lamp, the ship's light, the locked door) is in frame from the start, so the end card rhymes with it.
 - The win card shows the moment, never a summary; its picture agrees with its words (the ship sailing away, the same tower); a quiet ending takes `celebrate: false`; the last lines finish before the card (`sequence` beats, `after_voice`).
 - Every physical action has a pose, and every reaction a line tells (it nods, creaks, jumps, steams) is shown or heard (`play_animation`, a state sprite, `move_object`, `play_sound`; the `reactions` and `words-picture` lints).
+- A boat's hull sits IN the water: cut the sprite at its waterline (about a third up the hull) on the painting's sea line, never above the horizon; a sinking ship goes down through that line, never slides in front of the sea; a hull seen from below touches the surface. Check every surface shot at its first, middle and last frame.
 - Redraw a character's clothes as an EDIT of the old pure-blue sheet (the new model sheet as the second reference), but draw walk and pose sheets fresh with the model sheet and a walk guide attached: a walk sheet edited from the old one copies its poses too closely.
 - A long gown merges the legs in the foot band, so the stride measures near zero: measure it lower (`foot_band=0.06`).
 - A small figure in a masked edit of a big picture needs an explicit size clause ("she is SMALL, exactly the size of the magenta area").
