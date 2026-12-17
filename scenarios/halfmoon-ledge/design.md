@@ -57,7 +57,7 @@ The owner's direction (Dec 17 2026): King's Quest V danger, every death fair. Ea
 | Regulation Fifteen | a dry match at the oil butt or its tap | the stencil, and the first match stopped |
 | Flash Point | the full oil can on the hot stove | "Kerosene on hot iron" |
 | Topped Up | the full oil can on the lit reading lamp | "that's how keepers' widows get their pensions" |
-| Nor'easter | Hand the window (open it to hail her) | the gale nearly takes the sash and the lamp jumps |
+| Nor'easter | Hand the window (open it to hail her) | the gale nearly takes the sash and throws spray across the floor |
 
 **Regulation Fifteen.** Strike a dry match at the oil butt (or its open tap). He is warned twice: Regulation Fifteen is stenciled on the butt (its Look reads it out), and the first try with a dry match there only stops his hand (`fire_warned`). The second try kills him: an orange flash and the room shaking with the boom on it, then the card a second later, reading Regulation Fifteen back at him; Undo brings him straight back. The stencil (REG over 15) is painted on the butt's head in code, on the room's grid (`build_room.py` `stencil()`). It is never on the way to winning.
 

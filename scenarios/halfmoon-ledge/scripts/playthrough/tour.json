@@ -524,12 +524,14 @@
         "item": "oil_can_full"
       }
     ],
-    "wait": 5000,
     "expect": {
       "game_over": "lose",
       "reason": "Flash Point"
     },
-    "dark": true
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
   },
   {
     "name": "death-topped-up",
@@ -552,12 +554,14 @@
         "item": "oil_can_full"
       }
     ],
-    "wait": 5000,
     "expect": {
       "game_over": "lose",
       "reason": "Topped Up"
     },
-    "dark": true
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
   },
   {
     "name": "death-noreaster",
@@ -575,12 +579,14 @@
         "verb": "hand"
       }
     ],
-    "wait": 5000,
     "expect": {
       "game_over": "lose",
       "reason": "Nor'easter"
     },
-    "dark": true
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
   },
   {
     "name": "window-warning",

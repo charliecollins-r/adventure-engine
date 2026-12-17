@@ -230,16 +230,16 @@ LAMP_OIL = WARNED('lamp_oil_warned', "I have the cap off before I see the flame 
                         "and I never cut page nine either. The full can is for the lamp up top.",
                         "I top up the little lamp while it burns. The kerosene finds the flame first."),
                   item='oil_can_full')
-WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale nearly takes it out of my hands. My "
-                     "letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way "
-                     "open, in this, and that lamp goes over.",
-                     SEQ(BEAT(SAY("I throw the sash up to hail her. The gale comes in like a wall, and takes the "
-                                  "reading lamp off the table with it."), CUE('shake', shake=9, seconds=1.0),
+WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale nearly takes it out of my hands. Spray "
+                     "comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the "
+                     "next sea comes in with it.",
+                     SEQ(BEAT(SAY("I throw the sash up to hail her. The gale tears it out of my hands, and the next "
+                                  "sea comes in through it, green and solid."), CUE('shake', shake=9, seconds=1.2),
                               *SFX('intro_thunder')),
-                         BEAT(CUE('flash', seconds=0.8, color=[255, 168, 72]), *SFX('boom'), wait=4.4),
-                         BEAT(DIE("Nor'easter", "Nineteen years on this rock and I opened a window in a November gale. "
-                                  "Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper "
-                                  "shouts."), wait=1.1), in_view=False),
+                         BEAT(CUE('flash', seconds=0.9, color=[200, 230, 240]), wait=4.6),
+                         BEAT(DIE("Nor'easter", "Nineteen years on this rock and I opened a window to a November sea. "
+                                  "Nobody out there could have heard me anyway. Light the lamp up top: that's how a "
+                                  "keeper shouts."), wait=1.1), in_view=False),
                      verb='hand')
 # no glow on things he can take (owner, Dec 16 2026): a pickup reads by its size, its contrast and a Look line
 

@@ -49,9 +49,9 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 34. [dry, unhurried] Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.
 35. [dry, unhurried] Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.
 36. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.
-37. [dry, unhurried] I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over.
-38. [dry, unhurried] I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it.
-39. [dry, unhurried] Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts.
+37. [dry, unhurried] I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.
+38. [dry, unhurried] I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.
+39. [dry, unhurried] Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts.
 40. [dry, unhurried] I could shout. She'd hear the sea and nothing else.
 41. [dry, unhurried] Hold them out in the rain? They're wet enough already.
 42. [dry, unhurried] Signal her with a match? She'd need a spyglass and a miracle.
@@ -390,17 +390,17 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/i_get_the_sash.mp3",
   "clip": "i_get_the_sash",
-  "text": "I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over."
+  "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it."
  },
  {
   "take": "audio/voice/source/hero_v2/i_throw_the_sash.mp3",
   "clip": "i_throw_the_sash",
-  "text": "I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it."
+  "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid."
  },
  {
   "take": "audio/voice/source/hero_v2/nineteen_years_on_this.mp3",
   "clip": "nineteen_years_on_this",
-  "text": "Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts."
+  "text": "Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts."
  },
  {
   "take": "audio/voice/source/hero_v2/i_could_shout_she.mp3",

@@ -1175,7 +1175,7 @@
             },
             {
               "type": "message",
-              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over."
+              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it."
             }
           ]
         },
@@ -1196,13 +1196,13 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it."
+                      "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid."
                     },
                     {
                       "type": "visual_cue",
                       "cue": "shake",
                       "shake": 9,
-                      "seconds": 1.0
+                      "seconds": 1.2
                     },
                     {
                       "type": "play_sound",
@@ -1211,21 +1211,17 @@
                   ]
                 },
                 {
-                  "wait": 4.4,
+                  "wait": 4.6,
                   "effects": [
                     {
                       "type": "visual_cue",
                       "cue": "flash",
-                      "seconds": 0.8,
+                      "seconds": 0.9,
                       "color": [
-                        255,
-                        168,
-                        72
+                        200,
+                        230,
+                        240
                       ]
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boom.mp3"
                     }
                   ]
                 },
@@ -1236,7 +1232,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Nor'easter",
-                      "reason": "Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts."
+                      "reason": "Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts."
                     }
                   ]
                 }
