@@ -4,55 +4,7 @@
 
 Everything below needs a person: voices and pictures. Each step has its pictures in the order to attach them, one prompt to copy, and what to do with the result. Built by `python3 scripts/make.py runbook` from scripts/runbook.json (tools/advkit/runbook.py); a step drops out once its result is in the folder, and `make.py check --strict` fails when RUNBOOK.md no longer matches this file.
 
-## 1. Grandpa's drawing: make its little door round, like the attic's
-
-The clue of the whole game draws the door as a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and every line says 'Grandpa drew our round door'. A child comparing them (and any skeptic with a screenshot) sees the words and the picture disagree.
-
-**Attach, in this order (Gemini, a Nano Banana edit):**
-
-1. The close-up with the drawing's little door masked in magenta (`backgrounds/edit_masks/chest_closeup_round_door_masked.png`)
-
-   ![The close-up with the drawing's little door masked in magenta](backgrounds/edit_masks/chest_closeup_round_door_masked.png)
-
-2. The attic painting (the real round door, for its shape) (`backgrounds/attic.webp`)
-
-   ![The attic painting (the real round door, for its shape)](backgrounds/attic.webp)
-
-3. The close-up painting as it is (for style) (`backgrounds/chest_closeup.webp`)
-
-   ![The close-up painting as it is (for style)](backgrounds/chest_closeup.webp)
-
-**Prompt (Gemini, a Nano Banana edit):**
-
-```text
-Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.
-```
-
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.
-
-## 2. The toy-chest close-up without the hanging lantern
-
-A big brass lantern hangs over the open chest in the close-up, right above the clue drawing, but in the attic the chest stands in the left corner under the toy shelf and the only lantern hangs from the ridge in the middle of the room. It is in every screenshot of the puzzle's key moment and reads as a generator's literal 'warm lantern light' (round 18, the AI Skeptic).
-
-**Attach, in this order (Gemini, a Nano Banana edit):**
-
-1. The close-up with the lantern masked in magenta (`backgrounds/edit_masks/chest_closeup_lantern_masked.png`)
-
-   ![The close-up with the lantern masked in magenta](backgrounds/edit_masks/chest_closeup_lantern_masked.png)
-
-2. The attic painting (where the chest really stands: under the shelf, no lantern above it) (`backgrounds/attic.webp`)
-
-   ![The attic painting (where the chest really stands: under the shelf, no lantern above it)](backgrounds/attic.webp)
-
-**Prompt (Gemini, a Nano Banana edit):**
-
-```text
-Edit the first picture. Repaint ONLY the solid magenta area at the top centre; keep every other pixel exactly as it is (the blue starry lid, the pinned drawing, the teddy bear, the sailboat, the toys). In the magenta area continue the dark, warm reddish-brown attic wall and the shadowed wooden rafter boards that frame the top corners of the picture, painted in the same loose gouache brushstrokes and warm-brown ink outlines. There is NO lantern, no lamp, no hanging object and no light source in the picture: the warm golden light on the lid simply comes from above, off the top edge of the frame. Keep the soft glow on the top edge of the lid exactly as it is. No people, no living creatures. No text, no numbers or labels.
-```
-
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_no_lantern.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the drawing item (scripts/build_drawing_item.py) and re-shoots the close-up in the game.
-
-## 3. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
+## 1. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
 
 Every sound at a reward is a synthesised stand-in (scripts/make_ambience.py, make_sfx.py): the door's creak at the DING, the chest pop, the key's CLINK, Biscuit's mrrp as she follows Tilly out, her snore, Grandpa's kettle. Fake cat sounds are the easiest of all for a listener to catch (round 19, Art and Sound).
 
@@ -70,7 +22,7 @@ Make six separate short sound effects for a cozy children's adventure set in a w
 
 **Then:** Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims and masters each (advkit.audio TARGETS: effects about -18 LUFS), installs them over the stand-ins, updates audio/CREDITS.md, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.
 
-## 4. Tilly climbs onto the toy chest before the shelf reach
+## 2. Tilly climbs onto the toy chest before the shelf reach
 
 She appears on top of a chest as tall as her shoulders with no climb (round 16: Art and Sound, Casual).
 
@@ -96,51 +48,7 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 **Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 5. The round door's knob on its left edge (it is hinged on the right)
-
-Shut, the door's brass knob is on the right edge of the disc; open, the leaf hangs from the ring's right edge, so the door is hinged on its own knob side, which no door is. A hostile reviewer spots it in two side-by-side shots (round 19, the AI Skeptic). Do this before the half-open frame, so that frame is painted against the corrected door.
-
-**Attach, in this order (Gemini, a Nano Banana edit):**
-
-1. The attic with the closed door's wooden disc masked in magenta (`backgrounds/edit_masks/attic_door_masked.png`)
-
-   ![The attic with the closed door's wooden disc masked in magenta](backgrounds/edit_masks/attic_door_masked.png)
-
-2. The door open: it hangs from the ring's right edge (`sprites/door_open.png`)
-
-   ![The door open: it hangs from the ring's right edge](sprites/door_open.png)
-
-**Prompt (Gemini, a Nano Banana edit):**
-
-```text
-Edit the first picture. Repaint ONLY the solid magenta disc inside the brass ring; keep every other pixel exactly as it is (the brass ring and its rivets, the panel of eight coloured buttons, the wall, the toys, the lantern, the floor). In the magenta disc paint the same small round wooden door as before: plain vertical wooden planks with dark ink lines between them, a little worn, filling the whole disc, with ONE small round brass knob on its LEFT edge, about halfway up. The door is hinged on the right side of the ring, as in the second picture where it hangs open from the ring's right edge, so the knob belongs on the left. Same gouache storybook style, ink line weight, warm lantern light and palette as the rest of the painting, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.
-```
-
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_knob_left.webp, merges only the disc into the room (advkit.edits.merge, align=True, match_sharpness, in build_paint_edits.py), and re-shoots the door shut and open side by side.
-
-## 6. The round door half open, for a real swing
-
-When the code is right the open door appears in a quick 0.25 s cut under the DING; one half-open frame between shut and open makes it swing, the game's biggest moment (round 18, Art and Sound).
-
-**Attach, in this order (Gemini, a Nano Banana edit):**
-
-1. The attic with the door and the wall to its right masked in magenta (`backgrounds/edit_masks/attic_door_swing_masked.png`)
-
-   ![The attic with the door and the wall to its right masked in magenta](backgrounds/edit_masks/attic_door_swing_masked.png)
-
-2. The door fully open, as it ends up (hinged on the ring's right edge) (`sprites/door_open.png`)
-
-   ![The door fully open, as it ends up (hinged on the ring's right edge)](sprites/door_open.png)
-
-**Prompt (Gemini, a Nano Banana edit):**
-
-```text
-Edit the first picture. Repaint ONLY the two magenta areas; keep every other pixel exactly as it is, the brass ring with its rivets included. The small round wooden attic door is half open, swung about 45 degrees toward us on hinges at the right edge of the brass ring, like the second picture but only halfway: inside the ring, the left part shows a warm golden glow from a twisting wooden staircase going down (as in the second picture), and the door's planks, now a narrower upright oval seen at an angle with its thick plank edge toward us, fill the right part of the ring and stick out a little over the wall to its right. Where the door doesn't cover it, the magenta area right of the ring is the same plain cream-pink plastered wall with the small panel of eight coloured round buttons exactly as it is in the first picture. Same gouache storybook style, ink line weight, lantern light and palette as the rest of the painting. No people, no living creatures. No text, no numbers or labels.
-```
-
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_door_half_open.webp, merges only the masked areas (advkit.edits.merge, align=True, match_sharpness), cuts a door_swing sheet (shut, half open, open) and shows it on the solve before door_open.
-
-## 7. The win painting: a chair under Tilly
+## 3. The win painting: a chair under Tilly
 
 In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).
 
@@ -162,7 +70,7 @@ Edit the first picture. Repaint ONLY the solid magenta area under the little red
 
 **Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
 
-## 8. A half-open lid frame for the chest opening
+## 4. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -184,7 +92,7 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
 
-## 9. A real purr for Biscuit
+## 5. A real purr for Biscuit
 
 Biscuit's purr when she's petted is an oscillator stand-in (scripts/make_sfx.py).
 
@@ -202,7 +110,7 @@ A contented domestic house cat purring softly and steadily while being scratched
 
 **Then:** Drop the clip into the chat as audio/source/purr_real.mp3. The agent trims and masters it into audio/sfx/purr.mp3, marks it real in make_sfx.py and audio/CREDITS.md, and plays the pet pose to check it lines up with her fingers on Biscuit's ear.
 
-## 10. Say the one-time item tip in her voice
+## 6. Say the one-time item tip in her voice
 
 The tip that shows when the first thing lands in Items is the one line a pre-reader can't hear.
 
@@ -228,7 +136,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
 
-## 11. Her catch-all lines, in one take
+## 7. Her catch-all lines, in one take
 
 Every thing in the attic answers with its own voiced line, but the catch-alls (a Hand or Talk on something with nothing special to say, a wrong item, a click on nothing or on Tilly herself) are the only silent lines a child hears often. They name nothing now, so the engine can voice each one ({text, voice} in setting.fallbacks) once it is recorded (round 18, the AI Agent and the Casual player).
 
@@ -416,7 +324,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_scenario.py's setting.fallbacks.
 
-## 12. Her remaining silent lines, in one batch
+## 8. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 

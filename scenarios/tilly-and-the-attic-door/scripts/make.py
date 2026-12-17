@@ -40,7 +40,8 @@ def run(cmd, cwd=ROOT):
     print(f'  done in {time.time() - t:.0f} s', flush=True)
 
 # The order matters: each script reads what the ones before it write (README.md has the table).
-ART = ['build_paint_edits.py', 'build_floor.py', 'build_chest_lift.py', 'build_door_rim.py', 'build_lid_lining.py',
+ART = ['build_paint_edits.py', 'build_closeup_edits.py', 'build_floor.py', 'build_chest_lift.py', 'build_door_rim.py',
+       'build_lid_lining.py',
        'build_drawing_item.py', 'build_sprites.py', 'build_walkout_poses.py', 'draw_window_rain.py',
        'build_win_cocoa.py', 'build_cover.py']
 AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_music.py']

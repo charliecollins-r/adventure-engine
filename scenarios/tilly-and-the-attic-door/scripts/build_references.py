@@ -9,7 +9,7 @@ The references for asks still open (the petting and shelf-reach poses) are decla
 from PIL import Image
 
 room = Image.open('backgrounds/attic.webp').convert('RGBA')
-room.alpha_composite(Image.open('sprites/door_open.png').convert('RGBA'), (451, 285))
+room.alpha_composite(Image.open('sprites/raw/door_open.png').convert('RGBA'), (356, 285))
 room.alpha_composite(Image.open('sprites/chest_open.png').convert('RGBA'), (61, 314))
 W, H = room.size
 PX, PY = W / 960, H / 720                      # painting pixels per 960x720 unit

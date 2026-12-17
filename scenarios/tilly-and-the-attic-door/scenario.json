@@ -43,7 +43,7 @@
         "label": "voices: Tilly and Grandpa"
       },
       {
-        "n": "23",
+        "n": "24",
         "label": "pictures a person made in Gemini"
       },
       {
@@ -569,12 +569,13 @@
             "columns": 6,
             "frame_rate": 7.5,
             "scale": 0.39,
-            "at": [100, 640],
+            "at": [705, 624],
             "move": {
               "to": [488, 640],
-              "seconds": 3.0
+              "seconds": 1.67
             },
-            "until": 3.0,
+            "flip": true,
+            "until": 1.67,
             "fade": 0.05
           },
           {
@@ -588,7 +589,7 @@
             "frame_rate": 0,
             "scale": 0.293,
             "at": [488, 640],
-            "delay": 3.0,
+            "delay": 1.67,
             "fade": 0.05
           }
         ],
@@ -616,21 +617,6 @@
           {
             "file": "audio/steps/wood_step_4.mp3",
             "delay": 1.35,
-            "volume": 0.8
-          },
-          {
-            "file": "audio/steps/wood_step_5.mp3",
-            "delay": 1.75,
-            "volume": 0.8
-          },
-          {
-            "file": "audio/steps/wood_step_6.mp3",
-            "delay": 2.15,
-            "volume": 0.8
-          },
-          {
-            "file": "audio/steps/wood_step_1.mp3",
-            "delay": 2.55,
             "volume": 0.8
           }
         ],
@@ -4623,7 +4609,7 @@
       "name": "The round door, open",
       "description": "The round door, open.",
       "position": {
-        "x": 422.1,
+        "x": 355.8,
         "y": 478.1
       },
       "size": {
@@ -4635,15 +4621,16 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/door_open.png",
+        "file": "sprites/door_swing.png",
         "frame_width": 308,
         "frame_height": 225,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 5,
         "scale": 0.6977,
         "pass_through": true,
-        "fade_in": 0.25
+        "fade_in": 0.1,
+        "loop": false
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -4654,7 +4641,7 @@
       "name": "The round door's brass rim, in front of Tilly as she steps through",
       "description": "The round door's brass rim, in front of Tilly as she steps through.",
       "position": {
-        "x": 422.1,
+        "x": 355.8,
         "y": 478.1
       },
       "size": {

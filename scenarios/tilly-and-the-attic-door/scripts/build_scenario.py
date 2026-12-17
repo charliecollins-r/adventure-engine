@@ -468,11 +468,11 @@ attic_art = [
     prop("window_rain", "Rain on the window", 834, 253, desc="Raindrops racing down the glass.",
          spr=art("window_rain", 140, 140, 8, 8, scale=1)),
     prop("yoyo_on_horse", "The yo-yo on Pepper's nose strap", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
-    prop("door_open", "The round door, open", 422.1, 478.1, visible=False,
-         spr=art("door_open", 308, 225, fade_in=0.25), layer="floor"),   # under Tilly as she walks into the doorway
-    # round 18 (Art and Sound): a quick 0.25 s cut under the DING, not a 1.2 s crossfade (it double-exposed the leaf
-    # over the closed planks); a mid-swing frame is the owner's (RUNBOOK)
-    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 422.1, 478.1,
+    # round 21: the door swings: a half-open frame, then open, played once (door_swing.png, build_paint_edits.py),
+    # hinged on the ring's LEFT edge, away from its knob (it used to open on its own knob side over the lock panel)
+    prop("door_open", "The round door, open", 355.8, 478.1, visible=False,
+         spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False), layer="floor"),   # under Tilly in the doorway
+    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 355.8, 478.1,
          visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
@@ -800,15 +800,27 @@ attic = {
 
 def _gemini_pictures():
     """The pictures a person made in Gemini, counted from the folders that keep them: every raw
-    generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted),
-    plus the painting installed as it came, which has no raw copy (closeups/grandpas_drawing.webp is cut from the
-    close-up by build_drawing_item.py, so it isn't counted: round 16, the builder)."""
+    generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted, and neither are the
+    agent's own Gemini API edits, listed in an imagegen-log.jsonl beside them: round 21). The close-up painting as it
+    came is kept in backgrounds/source/ (closeups/grandpas_drawing.webp is cut from the close-up by
+    build_drawing_item.py, so it isn't counted: round 16, the builder)."""
     root = os.path.dirname(HERE)
     raw = ["backgrounds/source", "backgrounds/edit_raw", "sprites/raw", "closeups/raw"]
-    n = sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
-            if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_"))
-    as_made = ["backgrounds/chest_closeup.webp"]
-    return n + sum(os.path.exists(os.path.join(root, f)) for f in as_made)
+    return sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
+               if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_")
+               and f"{d}/{f}" not in _agent_pictures())
+
+
+def _agent_pictures():
+    """The pictures the agent made itself through the Gemini API (tools/advkit/imagegen.py logs each one)."""
+    root = os.path.dirname(HERE)
+    out = set()
+    for d, _, fs in os.walk(root):
+        if "imagegen-log.jsonl" in fs:
+            for line in open(os.path.join(d, "imagegen-log.jsonl")):
+                if line.strip():
+                    out.add(json.loads(line)["out"])   # relative to the scenario folder
+    return out
 
 
 chest_closeup = {
@@ -1013,8 +1025,8 @@ character = {
 # Gentle, for a young child: no Gemini picture, only the attic painting and the room's own sprites. Shot 1 starts on
 # the round window, rain falling outside, and pans down to the round door as Grandpa's lock clicks shut (a tiny shake,
 # a twinkle on the colour buttons) and his steps creak off down the stairs. Shot 2 continues from that framing (a cut
-# on the same picture): the camera pulls back to the whole attic as Tilly walks in from the stairs on the left, at her
-# own pace and step sounds, and stops where play starts her (attic's character spot), facing us. It lands on the
+# on the same picture): the camera pulls back to the whole attic as Tilly walks over from the window (she was up here
+# all along), at her own pace and step sounds, and stops where play starts her (attic's character spot), facing us. It lands on the
 # attic with transition "cut", so the room and her spoken opening start from the same picture. Sounds: the attic's
 # rain, lock_click and the stair creak (make_sfx.py), the sparkle, her wood steps. The card already named the game,
 # so no title card. Her lines say the premise (the puzzle, the cocoa): the intro only shows the door being locked.
@@ -1034,7 +1046,11 @@ _DOOR_SHOT = {"zoom": 1.8, "x": -64, "y": 10}            # the round door and it
 _WALK = character["sprite_sets"]["walk"]
 _IDLE = character["sprite_sets"]["idle"]
 _START = (488, 640)                                      # the attic's character spot
-_WALK_FROM, _WALK_S = 100, 3.0                           # 388 units in 3 s: her walk_speed (130), so the feet hold
+# round 21 (the critic): she used to walk in from the left edge, as if up some stairs there, which left a child
+# asking why she can't go back down them. She has been up here all along, watching the rain at the round window
+# (shot 1 starts there): she walks over from the window side, out of frame until the camera pulls back
+_WALK_FROM = (705, 624)
+_WALK_S = round(((_WALK_FROM[0] - 488) ** 2 + (_WALK_FROM[1] - 640) ** 2) ** 0.5 / 130, 2)   # her walk_speed (130)
 _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
 # The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
 # intro mixer's 0.7, about -23.5 LUFS as heard: too hot for a bed, whose range is -40 to -28). 0.3 lands it near -31.
@@ -1066,7 +1082,7 @@ INTRO = [{
     "sprites": _ROOM_SPRITES + [
         {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
          "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
-         "at": [_WALK_FROM, _START[1]], "move": {"to": list(_START), "seconds": _WALK_S},
+         "at": list(_WALK_FROM), "move": {"to": list(_START), "seconds": _WALK_S}, "flip": True,
          "until": _WALK_S, "fade": 0.05},
         {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
          "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
