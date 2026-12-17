@@ -268,7 +268,7 @@ assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
 # one step for the whole sheet (Gemini drew the nine at one scale): her standing height in the three upright poses
 k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
-USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror'}
+USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror', 'torch', 'drink'}
 POSES = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
@@ -279,10 +279,74 @@ for name, piece in zip(POSE_NAMES, ps):
         cell = S.crop_to_content(cell)
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_scenario.py POSED)
-        save([cr], f'nell_{name}_r', frame_rate=0)
-        if name in ('chop_up', 'chop_down'):
+        if name != 'drink':                   # she drinks from the vine facing left only
+            save([cr], f'nell_{name}_r', frame_rate=0)
+        if name in ('chop_up', 'chop_down', 'drink'):
             save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
+
+
+# ── the torch in her hand: one picture cut from the torch pose, worn on the idle, walk and talk sets' `hand` points ───
+# (a wearable, SCENARIO_SCHEMA → Wearables; build_scenario.py gives the torch item `wearable` with `auto_equip`). Round
+# 2's panel: she talked about the flame in the cave and at the river with nothing in her hands.
+def skin(cell):
+    rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return a & (r > 120) & (r - g >= 45) & (r - g <= 110) & (g - b > 5) & (g > 60)
+
+
+def hand_point(cell, pick):
+    """The grip of one hand: the skin blobs between the belt and the thighs; `pick` chooses one (her right hand)."""
+    H = cell.shape[0]
+    sk = skin(cell)
+    sk[: int(H * 0.40)] = False
+    sk[int(H * 0.66):] = False
+    lab, n = ndimage.label(sk)
+    blobs = []
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i)
+        if len(xs) >= 3:
+            blobs.append((float(xs.mean()), float(ys.mean()), float(lum(cell[ys, xs, :3].astype(float)).mean()), len(xs)))
+    assert blobs, 'no hand found'
+    x, y, _, _ = pick(blobs)
+    return [round(x, 1), round(y + 1, 1)]
+
+
+RIGHT_HAND = {'down': lambda bs: min(bs, key=lambda b: b[0]),           # her right hand is on our left
+              'up': lambda bs: max(bs, key=lambda b: b[0]),             # from behind, on our right
+              'right': lambda bs: max(bs, key=lambda b: b[2] * b[3])}   # side-on: the near (lit) hand
+
+
+def hand_points(rows, directions):
+    return [[hand_point(c, RIGHT_HAND[d]) for c in row] for row, d in zip(rows, directions)]
+
+
+torch_pose = np.asarray(Image.open('sprites/nell_torch_r.png').convert('RGBA')).copy()
+tw = torch_pose.shape[1]
+x_cut = int(tw * 0.78)                                     # the torch and her fist: the cell's right fifth
+part = torch_pose[:, x_cut:].copy()
+prgb = part[..., :3].astype(int)
+warm = (part[..., 3] > 0) & (prgb[..., 0] > 180) & (prgb[..., 0] - prgb[..., 2] > 80)
+lab, n = ndimage.label(ndimage.binary_closing(warm, iterations=1))
+flame_id = min(range(1, n + 1), key=lambda i: np.nonzero(lab == i)[0].min())    # the topmost warm blob
+flame_bottom = int(np.nonzero(lab == flame_id)[0].max())
+fist = skin(part)
+fist[: flame_bottom + 2] = False                           # her fist on the stick, under the flame: the grip
+gy, gx = np.nonzero(fist)
+part[fist] = 0
+below = part[flame_bottom + 1: flame_bottom + 6, :, 3] > 0
+stick_x = float(np.median(np.nonzero(below)[1]))           # the stick's column under the flame
+xs_ = np.arange(part.shape[1])
+part[flame_bottom + 1:, np.abs(xs_ - stick_x) > 1.5] = 0   # under the flame: the stick alone (no sleeve, no fingers)
+part[int(gy.max()) + 3:] = 0                               # and nothing below her fist
+rows_ = np.nonzero((part[..., 3] > 0).any(1))[0]
+cols_ = np.nonzero((part[..., 3] > 0).any(0))[0]
+torch = part[rows_[0]:rows_[-1] + 1, cols_[0]:cols_[-1] + 1]
+TORCH_PIVOT = [round(stick_x - float(cols_[0]) + 0.5, 1), round(float(gy.mean()) - float(rows_[0]) + 0.5, 1)]
+Image.fromarray(torch).save('sprites/torch_held.png')         # in frame pixels: the engine scales it with her
+TORCH = {'frame_width': int(torch.shape[1]), 'frame_height': int(torch.shape[0]), 'pivot': TORCH_PIVOT}
+HANDS = {'nell_idle': hand_points(idle, ['down', 'right', 'up']), 'nell_walk': hand_points(walk, ['right', 'down', 'up']),
+         'nell_talk': hand_points(talk, ['down'])}
 
 # ── Don Tito ────────────────────────────────────────────────────────────────────────────────────────────────────
 tt_rgb, tt_mask = key_gradient('sprites/raw/tito.png')
@@ -453,6 +517,7 @@ FROG_PIX = {'k': OUTLINE, 'R': (226, 44, 30), 'G': (92, 192, 64), 'g': (44, 122,
 save([pix(FROG[0], FROG_PIX)] * 7 + [pix(FROG[1], FROG_PIX)], 'frog', frame_rate=3)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
+        'hands': HANDS, 'torch': TORCH,
         'tito': [TW, TH], 'capuchin': [CW, CH], 'launch': [LW, LH]}
 json.dump(meta, open('sprites/nell.json', 'w'), indent=2)
 print(f'nell {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px}, mouth {MOUTH}; tito {TW}x{TH}; '

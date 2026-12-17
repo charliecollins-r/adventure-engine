@@ -75,13 +75,14 @@ NELL = json.load(open(os.path.join(SCN, 'sprites', 'nell.json'), encoding='utf-8
 STRIDE = NELL['stride_px'] * json.load(open(os.path.join(SCN, 'sprites', 'nell_walk.json')))['scale']   # sheet px x the set's scale
 PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.0)
 STEPS = [f'audio/steps/leaf_step_{i}.mp3' for i in range(1, 7)]
-IDLE = S('nell_idle', talk='talk')
+HANDS = NELL['hands']          # her right hand on every idle, walk and talk frame (build_sprites.py): the torch's grip
+IDLE = S('nell_idle', talk='talk', anchors={'hand': HANDS['nell_idle']})
 character = {
     'name': 'Nell',
     'sprite_sets': {
         'idle': IDLE,
-        'walk': S('nell_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
-        'talk': S('nell_talk'),
+        'walk': S('nell_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE, anchors={'hand': HANDS['nell_walk']}),
+        'talk': S('nell_talk', anchors={'hand': HANDS['nell_talk']}),
         'rope': S('nell_rope_r', directions=['right']),
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
@@ -259,7 +260,7 @@ creek_objs = [
         U('tube_creek', SAY("It's full.")),
         U('tube_boiled', SAY("That's boiled. I'm not mixing it with raw.")),
         U('lighter', SAY("Sparks over water. Useful as a joke.")),
-    ], walk_to=(480, 570, 'up')),
+    ], walk_to=(470, 550, 'right')),
     obj('bamboo', 'Green bamboo', 'A clump of thick green bamboo.', 400, 0, 170, 390, [
         I('look', SAY("Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and "
                       "it's a pot. Green, it won't burn through while the water in it boils.")),
@@ -269,7 +270,7 @@ creek_objs = [
                       SAY("Two cuts: one below a node, one a joint above it. A green bamboo pot with its own "
                           "bottom.")]),
         U('lighter', SAY("Green bamboo burns with a bang when the air in the joints heats up. Not that.")),
-    ], walk_to=(470, 560, 'up')),
+    ], walk_to=(390, 550, 'right')),
     obj('bananas_plant', 'Wild bananas', 'Wild banana plants with a bunch of small fruit.', 740, 260, 80, 100, [
         I('look', SAY("Wild bananas, small and freckled. Food I can name. The bunch is barely touched.")),
         I('hand', SAY("The stalk's as tough as rope. I'd need the machete."), [NHAS('machete')]),
@@ -277,7 +278,7 @@ creek_objs = [
         U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
         U('machete', [ADD('bananas'), *SFX('chop'),
                       SAY("One swipe and a hand of bananas drops into my arm.")]),
-    ], walk_to=(700, 570, 'up')),
+    ], walk_to=(700, 560, 'right')),
     obj('banana_leaves', 'Banana leaves', 'Huge torn banana leaves.', 780, 20, 180, 360, [
         I('look', SAY("Leaves big enough to sleep under. If it rains tonight, I'll be glad of them.")),
         I('hand', SAY("Not tonight's problem.")),
@@ -350,7 +351,7 @@ fig_objs = [
         U('machete', [ADD('liana'), *SFX('chop'),
                       SAY("I cut one as high as I can reach and pull. Thirty feet of tough, springy vine comes down "
                           "in loops. I coil it over my shoulder.")]),
-    ], walk_to=(700, 580, 'up')),
+    ], walk_to=(640, 560, 'right')),
     obj('water_vine', 'Thick vine', 'A thick climbing vine coiled up a small tree.', 90, 100, 80, 340, [
         I('look', SAY("A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong "
                       "and it all drains back up.")),
@@ -361,7 +362,7 @@ fig_objs = [
           [NF('vine_drunk')]),
         U('machete', [WATER(4), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
         U('bamboo_tube', SAY("It drips slow. I'll drink it straight from the cut and save the tube for the creek.")),
-    ], walk_to=(190, 590, 'left')),
+    ], walk_to=(200, 580, 'left')),
     obj('branch', 'Low branch', 'A low branch of the fig, in the sun.', 260, 250, 200, 50, [
         I('look', SAY("A low branch of the fig, in a shaft of sun.")),
         I('hand', SAY("Out of my reach, and the monkey likes it that way.")),
@@ -573,7 +574,7 @@ ridge_objs = [
 # ── the cave: light, water, and the draft ────────────────────────────────────────────────────────────────────────
 def _through(line, first):
     return [*([SF('cave_known')] if first else []),
-            TRAVERSE([(420, 505), (415, 480)], 1.2, 'walk', hide_at_end=True,
+            TRAVERSE([(352, 512), (420, 505), (415, 480)], 1.8, 'walk', hide_at_end=True,
                      then=[CUE('fade_to_black', seconds=1.0, hold=2.4, fade_back=1.0),
                            DELAY(1.2, [VIEW('river', at=(220, 540))])]),
             SAY(line)]
@@ -585,6 +586,8 @@ INTO_CAVE = _through("Into the dark with the stream at my feet. The flame leans 
                  "water talks to itself. Then daylight, and a sound like wind: a big river.", True)
 cave_objs = [
     obj('passage', 'Stream passage', 'A wide, low black opening that the stream runs into.', 340, 355, 140, 110, [
+        I('look', SAY("The way I know now, and no need to carry water for it: the river's at the other end. The "
+                      "flame still leans in, hard."), [HAS('torch'), F('cave_known')]),
         I('look', SAY("Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air "
                       "is going somewhere, and so is the water."), [HAS('torch')]),
         I('look', SAY("The stream runs into a low black opening. Black as the inside of a boot.")),
@@ -598,7 +601,7 @@ cave_objs = [
         I('move', INTO_CAVE), I('hand', INTO_CAVE),
         U('torch', SAY("I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: "
                        "there's another way out at the other end.")),
-    ], walk_to=(420, 505, 'up'), look_range=False, color=NAV_COLOR),
+    ], walk_to=(352, 512, 'right'), color=NAV_COLOR),
     obj('crack', 'Narrow crack', 'A narrow, tall, dry crack in the rock.', 575, 250, 50, 200, [
         I('look', SAY("A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead "
                       "end."), [HAS('torch')]),
@@ -608,7 +611,7 @@ cave_objs = [
         I('move', SAY("Into a crack in the dark? Not without a light.")),
         I('hand', SAY("Dry rock, cool and still.")),
         U('torch', SAY("The flame stands straight up. No draft: it goes nowhere.")),
-    ], walk_to=(590, 520, 'up'), look_range=170),
+    ], walk_to=(528, 522, 'right'), look_range=12),
     obj('cave_stream', 'The stream', 'The stream running into the cave.', 600, 530, 200, 85, [
         I('look', SAY("My creek, or its cousin, running into the hill. Follow the water.")),
         I('hand', SAY("Cold. Not raw, Nell.")),
@@ -656,7 +659,7 @@ river_objs = [
                       "a fire would be seen from the river.")),
         I('hand', SAY("Hot. I keep my distance."), [drift_lit]),
         I('hand', SAY("Dry as old bones. One flame and it'll go up.")),
-        U('torch', [SS('driftwood', 'lit'), SHOW('signal_fire'), SCORE('signal_fire', 2), *SFX('fire_catch'),
+        U('torch', [SS('driftwood', 'lit'), REM('torch'), SHOW('signal_fire'), SCORE('signal_fire', 2), *SFX('fire_catch'),
                     SAY("I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.")],
           [ANY(drift_bare, drift_laid)]),
         U('tinder', [REM('tinder'), SS('driftwood', 'laid'),
@@ -681,7 +684,7 @@ river_objs = [
         U('machete', SAY("The smoke's going up. I don't need more."), [F('smoke')]),
         U('machete', [ADD('green_leaves'), *SFX('chop'),
                       SAY("I cut an armful of the green leaves. They're heavy with sap.")]),
-    ], walk_to=(760, 580, 'right'), look_range=False),
+    ], walk_to=(720, 560, 'right'), look_range=False),
     obj('river_water', 'The river', 'A wide, brown, slow river.', 170, 300, 600, 150, [
         I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
           [F('launch_here'), NF('flashed')]),
@@ -701,7 +704,7 @@ river_objs = [
         U('mirror', FLASH, [NF('flashed')]),
         U('torch', SAY("I wave the torch. In daylight it's a smudge.")),
         U('lighter', SAY("A spark, at three hundred yards. Even I'm laughing.")),
-    ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False)),
+    ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False), walk_to=(330, 600, 'right')),
     prop('launch_wave', 'Launch', 505, 435, S('launch_wave', pass_through=True), visible=False),
     obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
         I('look', SAY("Where the stream and I came out of the hill.")),
@@ -774,7 +777,14 @@ items = [
     pocket('green_leaves', 'Green leaves', 'An armful of green cane leaves.', 'green_leaves',
            "Green leaves, heavy with sap. On a hot fire they'll smoke white."),
 ]
+# the lit torch is in her hand from the fire to the river (a wearable on the sets' `hand` points; it goes into the
+# signal fire with `remove_item`). Panel round 2: she talked about the flame with nothing in her hands.
+TORCH_HELD = {'slot': 'hand', 'sprite_file': 'sprites/torch_held.png', 'frame_width': NELL['torch']['frame_width'],
+              'frame_height': NELL['torch']['frame_height'], 'anchor': 'hand', 'pivot': NELL['torch']['pivot'],
+              'auto_equip': True}
 for it in items:
+    if it['id'] == 'torch':
+        it['wearable'] = TORCH_HELD
     it['icon_file'] = f'items/{it["id"]}.png'
     it.pop('icon', None)
     it['fallback'] = [ITEM_FALLBACK[it['id']]]
@@ -1127,7 +1137,13 @@ scenario = {
     'meters': meters,
     # an event's trigger is ONE condition (all_of for several): an unknown type is true at once
     'events': [{'id': 'through_the_cave', 'trigger': {'type': 'view_is', 'view': 'river'},
-                'one_shot': True, 'effects': [SCORE('cave', 2)]}],
+                'one_shot': True, 'effects': [SCORE('cave', 2)]},
+               # Tito sees her pass with the torch: he hasn't left the story after the gully (round 2, Critic and Game
+               # Designer), and he sets up the cave's test (the flame shows where the air goes)
+               {'id': 'tito_sees_torch', 'one_shot': True,
+                'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'trail'}, HAS('torch')]},
+                'effects': [TITO("¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where "
+                                 "it leans, the air goes, and the air knows the way out.")]}],
     'phases': [{'id': 'start', 'name': 'The crash', 'on_enter': [ADD('lighter'), opening]}],
 }
 
@@ -1214,7 +1230,13 @@ POSED = {
     'cane': ('chop', (720, 560, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),
+    # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the
+    # torch plays it, the flame at the crack or the opening (the pose holds it out at arm's length, to her right)
+    'crack': ('torch', (528, 522, 'right')),
+    'passage': ('torch', (352, 512, 'right')),
 }
+# after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
+THEN_POSE = {'water_vine': 'drink'}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
 
@@ -1226,7 +1248,7 @@ def pose_props(scenario):
     for oid, (kind, _) in POSED.items():
         o = next(x for x in scenario['objects'] if x['id'] == oid)
         side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
-        names = ['chop_up', 'chop_down'] if kind == 'chop' else [kind]
+        names = (['chop_up', 'chop_down'] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else [])
         for n in names:
             pid = f'{oid}_{n}'
             out.append(pid)
@@ -1235,6 +1257,17 @@ def pose_props(scenario):
             views_of[oid]['objects'].append(pid)
         for it in o['interactions']:
             then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            if kind == 'torch':        # no deed: the flame held out while she says what it does
+                torch_look = it.get('verb') == 'look' and {'type': 'has_item', 'item': 'torch'} in it.get('when', [])
+                if torch_look or (it.get('verb') == 'use_item' and it.get('item') == 'torch'):
+                    pose = play_pose(steps=[pose_step(f'{oid}_torch', 2.4)])
+                    wt = o['walk_to']
+                    if torch_look and o.get('look_range') is None:   # an exit: a Look never walks him, so this one does
+                        it['then'] = [TRAVERSE([(wt['x'], wt['y'])], from_here=True, facing=wt['facing'],
+                                               then=[pose, *then])]
+                    else:
+                        it['then'] = [pose, *then]
+                continue
             if it.get('verb') != 'use_item' or not any(e.get('type') in DEEDS for e in then):
                 continue
             words = [e for e in then if e.get('type') in WORDS]
@@ -1243,7 +1276,10 @@ def pose_props(scenario):
             snd = sounds[0] if sounds else None
             if kind == 'chop':
                 steps = [pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.35, sound=snd),
-                         pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.45, sound=snd, effects=deeds)]
+                         pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.45, sound=snd,
+                                                                    effects=[] if oid in THEN_POSE else deeds)]
+                if oid in THEN_POSE:   # the deed lands on the finishing pose (the water is drunk as she drinks)
+                    steps.append(pose_step(f'{oid}_{THEN_POSE[oid]}', 1.8, effects=deeds))
             else:
                 steps = [pose_step(f'{oid}_{kind}', 2.6 if kind == 'mirror' else 1.6, sound=snd, effects=deeds)]
             it['then'] = [play_pose(steps=steps), *words]
@@ -1251,8 +1287,11 @@ def pose_props(scenario):
 
 
 if __name__ == '__main__':
+    # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
+    # undid a stand-spot fix; panel round 2, Builder)
     for oid, (_, (x, y, facing)) in POSED.items():
-        next(o for o in objects if o['id'] == oid)['walk_to'] = {'x': x, 'y': y, 'facing': facing}
+        wt = next(o for o in objects if o['id'] == oid)['walk_to']
+        assert (wt['x'], wt['y'], wt.get('facing')) == (x, y, facing), f'{oid}: walk_to {wt} is not its pose spot'
     snap_to_floors(scenario)
     pose_props(scenario)
     check_score(scenario)

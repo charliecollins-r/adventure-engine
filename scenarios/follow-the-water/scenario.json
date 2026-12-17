@@ -897,7 +897,8 @@
         "lianas_chop_up",
         "lianas_chop_down",
         "water_vine_chop_up",
-        "water_vine_chop_down"
+        "water_vine_chop_down",
+        "water_vine_drink"
       ],
       "character": {
         "x": 150,
@@ -1422,7 +1423,9 @@
         "cave_to_ridge",
         "cave_frog",
         "cave_morpho",
-        "nell"
+        "nell",
+        "crack_torch",
+        "passage_torch"
       ],
       "character": {
         "x": 306,
@@ -2083,6 +2086,15 @@
           ]
         }
       ],
+      "wearable": {
+        "slot": "hand",
+        "sprite_file": "sprites/torch_held.png",
+        "frame_width": 10,
+        "frame_height": 30,
+        "anchor": "hand",
+        "pivot": [4.5, 26.2],
+        "auto_equip": true
+      },
       "fallback": [
         "The torch is for lighting the way, or lighting a fire."
       ]
@@ -4573,7 +4585,11 @@
                 },
                 {
                   "object": "water_vine_chop_down",
-                  "seconds": 0.45,
+                  "seconds": 0.45
+                },
+                {
+                  "object": "water_vine_drink",
+                  "seconds": 1.8,
                   "effects": [
                     {
                       "type": "add_score",
@@ -4627,7 +4643,11 @@
                 },
                 {
                   "object": "water_vine_chop_down",
-                  "seconds": 0.45,
+                  "seconds": 0.45
+                },
+                {
+                  "object": "water_vine_drink",
+                  "seconds": 1.8,
                   "effects": [
                     {
                       "type": "meter_add",
@@ -7208,12 +7228,70 @@
             {
               "type": "has_item",
               "item": "torch"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cave_known",
+              "value": "true"
             }
           ],
           "then": [
             {
-              "type": "message",
-              "text": "Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air is going somewhere, and so is the water."
+              "type": "traverse",
+              "path": [
+                [352, 512]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "passage_torch",
+                      "seconds": 2.4
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "The way I know now, and no need to carry water for it: the river's at the other end. The flame still leans in, hard."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "torch"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [352, 512]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "passage_torch",
+                      "seconds": 2.4
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air is going somewhere, and so is the water."
+                }
+              ]
             }
           ]
         },
@@ -7310,10 +7388,11 @@
             {
               "type": "traverse",
               "path": [
+                [352, 512],
                 [420, 505],
                 [415, 480]
               ],
-              "seconds": 1.2,
+              "seconds": 1.8,
               "sprite_set": "walk",
               "hide_at_end": true,
               "then": [
@@ -7359,10 +7438,11 @@
             {
               "type": "traverse",
               "path": [
+                [352, 512],
                 [420, 505],
                 [415, 480]
               ],
-              "seconds": 1.2,
+              "seconds": 1.8,
               "sprite_set": "walk",
               "hide_at_end": true,
               "then": [
@@ -7407,10 +7487,11 @@
             {
               "type": "traverse",
               "path": [
+                [352, 512],
                 [420, 505],
                 [415, 480]
               ],
-              "seconds": 1.2,
+              "seconds": 1.8,
               "sprite_set": "walk",
               "hide_at_end": true,
               "then": [
@@ -7455,10 +7536,11 @@
             {
               "type": "traverse",
               "path": [
+                [352, 512],
                 [420, 505],
                 [415, 480]
               ],
-              "seconds": 1.2,
+              "seconds": 1.8,
               "sprite_set": "walk",
               "hide_at_end": true,
               "then": [
@@ -7497,6 +7579,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "passage_torch",
+                  "seconds": 2.4
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: there's another way out at the other end."
             }
@@ -7504,11 +7595,10 @@
         }
       ],
       "walk_to": {
-        "x": 420,
-        "y": 517,
-        "facing": "up"
-      },
-      "look_range": false
+        "x": 352,
+        "y": 512,
+        "facing": "right"
+      }
     },
     {
       "id": "crack",
@@ -7538,6 +7628,15 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "crack_torch",
+                  "seconds": 2.4
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end."
@@ -7595,6 +7694,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "crack_torch",
+                  "seconds": 2.4
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "The flame stands straight up. No draft: it goes nowhere."
             }
@@ -7602,11 +7710,11 @@
         }
       ],
       "walk_to": {
-        "x": 590,
-        "y": 520,
-        "facing": "up"
+        "x": 528,
+        "y": 522,
+        "facing": "right"
       },
-      "look_range": 170
+      "look_range": 12
     },
     {
       "id": "cave_stream",
@@ -7952,6 +8060,10 @@
                       "type": "set_state",
                       "object": "driftwood",
                       "state": "lit"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "torch"
                     },
                     {
                       "type": "show_object",
@@ -8775,6 +8887,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 330,
+        "y": 600,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/launch_look.png",
         "frame_width": 100,
@@ -8785,12 +8902,7 @@
         "scale": 2.0,
         "pass_through": false
       },
-      "look_range": false,
-      "walk_to": {
-        "x": 330,
-        "y": 600,
-        "facing": "right"
-      }
+      "look_range": false
     },
     {
       "id": "launch_wave",
@@ -9243,6 +9355,35 @@
       "initially_visible": false
     },
     {
+      "id": "water_vine_drink",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 200,
+        "y": 580
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_drink_l.png",
+        "frame_width": 37,
+        "frame_height": 88,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "stump_chop_up",
       "name": "Nell",
       "description": "Nell.",
@@ -9415,6 +9556,64 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "crack_torch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 528,
+        "y": 522
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_torch_r.png",
+        "frame_width": 74,
+        "frame_height": 87,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "passage_torch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 352,
+        "y": 512
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_torch_r.png",
+        "frame_width": 74,
+        "frame_height": 87,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     }
   ],
   "character": {
@@ -9433,7 +9632,23 @@
           "right",
           "up"
         ],
-        "talk": "talk"
+        "talk": "talk",
+        "anchors": {
+          "hand": [
+            [
+              [10.1, 45.5],
+              [10.1, 45.0]
+            ],
+            [
+              [21.4, 46.1],
+              [21.4, 45.6]
+            ],
+            [
+              [33.5, 44.3],
+              [33.5, 43.9]
+            ]
+          ]
+        }
       },
       "walk": {
         "file": "sprites/nell_walk.png",
@@ -9448,7 +9663,29 @@
           "down",
           "up"
         ],
-        "walk_stride": 47.0
+        "walk_stride": 47.0,
+        "anchors": {
+          "hand": [
+            [
+              [10.2, 45.5],
+              [19.9, 46.9],
+              [10.9, 41.7],
+              [17.3, 45.7]
+            ],
+            [
+              [9.8, 44.9],
+              [9.7, 44.1],
+              [10.7, 44.1],
+              [11.2, 44.4]
+            ],
+            [
+              [33.2, 46.0],
+              [33.4, 44.0],
+              [33.3, 46.2],
+              [33.4, 44.0]
+            ]
+          ]
+        }
       },
       "talk": {
         "file": "sprites/nell_talk.png",
@@ -9460,7 +9697,16 @@
         "scale": 2.0,
         "directions": [
           "down"
-        ]
+        ],
+        "anchors": {
+          "hand": [
+            [
+              [10.1, 45.5],
+              [10.1, 45.5],
+              [10.1, 45.5]
+            ]
+          ]
+        }
       },
       "rope": {
         "file": "sprites/nell_rope_r.png",
@@ -9610,6 +9856,30 @@
           "type": "add_score",
           "id": "cave",
           "points": 2
+        }
+      ]
+    },
+    {
+      "id": "tito_sees_torch",
+      "one_shot": true,
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "trail"
+          },
+          {
+            "type": "has_item",
+            "item": "torch"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "message",
+          "text": "¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.",
+          "speaker": "tito"
         }
       ]
     }

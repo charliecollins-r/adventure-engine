@@ -2,37 +2,37 @@
  "scenario": "follow-the-water",
  "title": "Follow the Water",
  "date": "2026-12-16",
- "commit": "00323b6",
- "round": 2,
+ "commit": "08b1816",
+ "round": 3,
  "status": "red",
  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
- "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on fresh play.cjs and tour.cjs screenshots, the script dump, the audio facts and design.md of 00323b6",
- "average": 8.02,
- "why": "Average 8.02 (6 of 9 ready): the first-look gate (8.0) is met. Round 1's fixes landed, and the owner's cave bug is fixed at the root (the Water collapse no longer moves her; the cave asks for boiled water once; the route crosses the cave twice more in CI). Held under 9 by the owner's side: voices for the route (about 4,700 credits; the whole game about 21,000), a torch-holding idle, the canopy smoke, recorded music.",
+ "reviewers": "one reviewer playing the nine personas in turn, each fresh, on play.cjs, tour.cjs and intro.cjs screenshots, the script dump, the audio facts and design.md",
+ "average": 8.11,
+ "why": "Average 8.11 (6 of 9 ready), up from 8.02: the animated intro sets up the crash. Agent-doable this round: the torch (cut from her own pose sheet, worn and posed), the drink at the vine, the canopy's smoke, Tito after the gully, the passage once known, one source for pose spots. Owner: voices and a recorded score.",
  "personas": [
   {
    "persona": "critic",
-   "score": 8.1,
-   "potential": 8.7,
+   "score": 8.2,
+   "potential": 8.8,
    "ready": true,
-   "verdict": "Yes, for a first look: a specific, researched survival story with Pruitt's rules as its spine and Don Tito as its heart; the tics are gone and the hints sound like Nell. The ending still tells its best beat (Tito's hand) on a card.",
+   "verdict": "The new opening does what the card couldn't: a yellow Cub, an engine that coughs, a valley, and a name. The story is specific and researched; Tito still vanishes after the gully, and Nell's discoveries are still silent.",
    "improvements": [
     {
      "title": "Voice the route",
-     "summary": "Only the opening, Tito and the climax speak; Nell's discoveries are subtitles.",
-     "where": "41 unvoiced route lines (4,649 characters)",
-     "fix": "A voice batch of about 4,700 credits when there is budget.",
-     "detail": "A voice batch of about 4,700 credits when there is budget.",
+     "summary": "Nell's discoveries along the route are subtitles; only the opening, Tito and the climax speak.",
+     "where": "41 unvoiced route lines (about 4,700 characters)",
+     "fix": "A voice batch of about 4,700 credits when the owner has budget.",
+     "detail": "A voice batch of about 4,700 credits when the owner has budget.",
      "gain": 0.3,
      "effort": "M",
      "needs_owner": true
     },
     {
-     "title": "One more beat with Tito after the cave",
-     "summary": "Tito disappears from the story after the gully; the card brings him back.",
-     "where": "trail, after ocote",
-     "fix": "A line from him as she passes with the torch (unvoiced, cheap).",
-     "detail": "A line from him as she passes with the torch (unvoiced, cheap).",
+     "title": "Tito after the gully",
+     "summary": "He drops out of the story until the card names him.",
+     "where": "trail, with the torch",
+     "fix": "A line as she passes with the torch (unvoiced).",
+     "detail": "A line as she passes with the torch (unvoiced).",
      "gain": 0.15,
      "effort": "S",
      "needs_owner": false
@@ -44,14 +44,14 @@
    "score": 8.3,
    "potential": 8.7,
    "ready": true,
-   "verdict": "Fair and grounded; the second-crossing bug is gone (she drinks where she stands, never carried off) and the compass now agrees with the picture.",
+   "verdict": "Fair, grounded, never cheap; the intro adds context without costing a click. The cave's Look still talks as if she'd never been through.",
    "improvements": [
     {
-     "title": "The cave asks for water once",
-     "summary": "Good change; say so in the passage Look once she knows the way.",
+     "title": "The passage once she knows it",
+     "summary": "After the first crossing the Look should know the way.",
      "where": "cave passage.look",
-     "fix": "Optional line variant on cave_known.",
-     "detail": "Optional line variant on cave_known.",
+     "fix": "A line variant on cave_known (unvoiced).",
+     "detail": "A line variant on cave_known (unvoiced).",
      "gain": 0.1,
      "effort": "S",
      "needs_owner": false
@@ -60,17 +60,17 @@
   },
   {
    "persona": "casual",
-   "score": 8.2,
+   "score": 8.3,
    "potential": 8.6,
    "ready": true,
-   "verdict": "I'd come back: the meters scare without punishing, the hints read like her thinking, and running dry no longer throws me across the map.",
+   "verdict": "The plane going down told me why I'm here before I clicked anything; the meters scare without punishing.",
    "improvements": [
     {
-     "title": "Say what the meters do the first time",
-     "summary": "The Water bar's first warning comes before a player knows a collapse is harmless.",
+     "title": "What a collapse costs",
+     "summary": "The first Water warning comes before I know a collapse is harmless.",
      "where": "water meter warnings",
-     "fix": "Fine as is; a one-line item tip could say 'drink boiled water or the vine'. Low gain.",
-     "detail": "Fine as is; a one-line item tip could say 'drink boiled water or the vine'. Low gain.",
+     "fix": "Fine as is; an item tip later. Low gain.",
+     "detail": "Fine as is; an item tip later. Low gain.",
      "gain": 0.1,
      "effort": "S",
      "needs_owner": false
@@ -82,14 +82,14 @@
    "score": 8.3,
    "potential": 8.7,
    "ready": true,
-   "verdict": "A clean package to learn from: one generator, a route that now guards the owner's bug in CI, a proof under a minute, every stand spot snapped to the floor.",
+   "verdict": "One generator, the intro generated by one function, a route in CI. POSED still silently overrides walk_to, and nine poses on Nell's sheet are cut but four never shipped.",
    "improvements": [
     {
      "title": "Pose spots override walk_to",
-     "summary": "POSED silently wins over an object's walk_to, which undid a stand-spot fix once.",
+     "summary": "Two sources for one spot.",
      "where": "build_scenario.py POSED",
-     "fix": "Assert they agree, or read one from the other.",
-     "detail": "Assert they agree, or read one from the other.",
+     "fix": "Make walk_to the pose spot and assert they agree.",
+     "detail": "Make walk_to the pose spot and assert they agree.",
      "gain": 0.1,
      "effort": "S",
      "needs_owner": false
@@ -98,44 +98,44 @@
   },
   {
    "persona": "art_sound",
-   "score": 7.7,
-   "potential": 8.5,
+   "score": 7.8,
+   "potential": 8.6,
    "ready": false,
-   "verdict": "The look holds across nine rooms and the climax is now a clean two-shot with a smoke column that reads; held back by stand-in music, a torch she never holds, and the canopy's blue zigzag of smoke.",
+   "verdict": "The intro's Cub reads well and the rooms hold together, but her pose sheet has a torch, a drink and a sit she never shows; she still describes a flame with empty hands, and the canopy's smoke is a blue zigzag.",
    "improvements": [
     {
-     "title": "No torch in her hand",
-     "summary": "In the cave and at the river she talks about the flame while holding nothing.",
-     "where": "sprites/nell_idle.png",
-     "fix": "A torch-holding idle; one Gemini edit (about $0.07).",
-     "detail": "A torch-holding idle; one Gemini edit (about $0.07).",
+     "title": "Show the torch",
+     "summary": "The torch pose is drawn on her sheet and never played; she has nothing in her hands from the fire to the river.",
+     "where": "sprites/raw/nell_poses.png (torch), the cave",
+     "fix": "Cut the torch from the pose sheet, wear it on her hand points (a wearable), and play the torch pose at the crack and the opening. No new picture.",
+     "detail": "Cut the torch from the pose sheet, wear it on her hand points (a wearable), and play the torch pose at the crack and the opening. No new picture.",
      "gain": 0.3,
-     "effort": "M",
-     "needs_owner": true,
-     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical (the woman, her clothes, her pose, the size, the pixel grid, the pure #0000FF background) and change ONLY: in her right hand she now holds a short burning stick of resinous pine at shoulder height, a small orange-yellow flame on top, drawn in the same hard-edged pixel art at the same pixel size. No glow, no smoke cloud, no cast shadow, no text, no numbers or labels.",
-     "prompt_label": "Prompt (Gemini edit)",
-     "attach": [
-      {
-       "label": "Nell standing (the idle sheet)",
-       "path": "sprites/nell_idle.png",
-       "role": "attach"
-      }
-     ],
-     "result": "Drop the sheet in the chat; the agent keys it, reads it on the game's grid and swaps Nell's idle set while she holds the torch."
+     "effort": "S",
+     "needs_owner": false
     },
     {
      "title": "The canopy's smoke is a blue zigzag",
-     "summary": "Tito's camp smoke in the canopy painting is a thin blue lightning-like line to the top of the frame.",
-     "where": "backgrounds/canopy (painted)",
-     "fix": "Re-prompt the canopy with a soft grey thread of smoke, merged by mask (about $0.07), or draw a smoke particle over a masked patch.",
-     "detail": "Re-prompt the canopy with a soft grey thread of smoke, merged by mask (about $0.07), or draw a smoke particle over a masked patch.",
+     "summary": "Tito's camp smoke reads as a blue line.",
+     "where": "backgrounds/canopy",
+     "fix": "A masked Gemini edit of the smoke (about $0.07), merged with advkit.edits.",
+     "detail": "A masked Gemini edit of the smoke (about $0.07), merged with advkit.edits.",
      "gain": 0.2,
      "effort": "S",
-     "needs_owner": true
+     "needs_owner": false
     },
     {
-     "title": "Stand-in music",
-     "summary": "Code-made loops; the finale would gain most from a real cue.",
+     "title": "Drink, shown",
+     "summary": "'I hold the cut end over my mouth and drink' with her standing still.",
+     "where": "fig water_vine",
+     "fix": "The drink pose after the strokes.",
+     "detail": "The drink pose after the strokes.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
      "where": "audio/music_*.mp3",
      "fix": "A recorded jungle theme and a finale cue (owner).",
      "detail": "A recorded jungle theme and a finale cue (owner).",
@@ -147,66 +147,46 @@
   },
   {
    "persona": "agent",
-   "score": 8.0,
+   "score": 8.1,
    "potential": 8.5,
    "ready": true,
-   "verdict": "A fresh agent would get here with the guide; this round's lessons (a meter's collapse must not set_view, a pose table that overrides walk_to) are the kind the tools could catch.",
+   "verdict": "A fresh agent gets here from the guide. Two lessons the tools could catch: a pose sheet whose cells were cut and never wired, and a collapse line ('I sit down where I am') with no way to draw a pose where the hero stands.",
    "improvements": [
     {
-     "title": "Lint: a meter on_empty that changes room",
-     "summary": "A collapse that set_views from anywhere teleported the hero across the map.",
-     "where": "tools/lint (report; tools are off limits to this lane)",
-     "fix": "Warn on set_view in meters[].on_empty unless the builder accepts it.",
-     "detail": "Warn on set_view in meters[].on_empty unless the builder accepts it.",
+     "title": "Engine: a pose where the hero stands",
+     "summary": "Meter collapses happen anywhere, so a sit or drink pose can't be placed.",
+     "where": "engine (report)",
+     "fix": "play_pose with at: 'hero' (drawn at his feet, his facing).",
+     "detail": "play_pose with at: 'hero' (drawn at his feet, his facing).",
      "gain": 0.2,
-     "effort": "S",
-     "needs_owner": false
-    },
-    {
-     "title": "Checklist line",
-     "summary": "Write the cave lesson down.",
-     "where": "SKILL.md First-Try Checklist",
-     "fix": "Added this round.",
-     "detail": "Added this round.",
-     "gain": 0.1,
-     "effort": "S",
+     "effort": "M",
      "needs_owner": false
     }
    ]
   },
   {
    "persona": "skeptic",
-   "score": 7.6,
+   "score": 7.7,
    "potential": 8.4,
    "ready": false,
-   "verdict": "It has a point of view and real knowledge, and the obvious tics are gone. What I'd still screenshot: a heroine holding no torch while describing its flame, and the canopy's blue squiggle of smoke.",
+   "verdict": "The intro is competent and the writing has a point of view. What I'd screenshot: a woman describing her torch flame with empty hands, a drink line over a figure standing still, a blue squiggle for smoke.",
    "improvements": [
     {
      "title": "The torch",
-     "summary": "See art_sound.",
-     "where": "sprites/nell_idle.png",
-     "fix": "Owner art ask.",
-     "detail": "Owner art ask.",
+     "summary": "See Art and Sound.",
+     "where": "the cave",
+     "fix": "Wear and pose the torch.",
+     "detail": "Wear and pose the torch.",
      "gain": 0.3,
-     "effort": "M",
-     "needs_owner": true,
-     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical (the woman, her clothes, her pose, the size, the pixel grid, the pure #0000FF background) and change ONLY: in her right hand she now holds a short burning stick of resinous pine at shoulder height, a small orange-yellow flame on top, drawn in the same hard-edged pixel art at the same pixel size. No glow, no smoke cloud, no cast shadow, no text, no numbers or labels.",
-     "prompt_label": "Prompt (Gemini edit)",
-     "attach": [
-      {
-       "label": "Nell standing (the idle sheet)",
-       "path": "sprites/nell_idle.png",
-       "role": "attach"
-      }
-     ],
-     "result": "Drop the sheet in the chat; the agent keys it, reads it on the game's grid and swaps Nell's idle set while she holds the torch."
+     "effort": "S",
+     "needs_owner": false
     },
     {
      "title": "Mostly silent heroine",
-     "summary": "With the opening voiced and the middle silent, the voice feels bolted on.",
+     "summary": "See Critic.",
      "where": "route lines",
-     "fix": "Voice the route (about 4,700 credits).",
-     "detail": "Voice the route (about 4,700 credits).",
+     "fix": "Voice batch (owner).",
+     "detail": "Voice batch (owner).",
      "gain": 0.3,
      "effort": "M",
      "needs_owner": true
@@ -215,18 +195,18 @@
   },
   {
    "persona": "designer",
-   "score": 8.1,
-   "potential": 8.6,
+   "score": 8.2,
+   "potential": 8.7,
    "ready": true,
-   "verdict": "A good designed journey: hub and spokes, a mentor at the midpoint, a climax that uses every tool. The fix to the collapse keeps the tension without the punishment.",
+   "verdict": "Hub and spokes, a mentor at the midpoint and a climax that uses every tool; the intro now sets up the crash. The cave's flame test isn't set up by anyone first.",
    "improvements": [
     {
-     "title": "Reward the walk back",
-     "summary": "The ridge → fire → ridge trip is the longest dead stretch.",
-     "where": "trail on the way back",
-     "fix": "A Tito line as she passes with the ocote (cheap, unvoiced).",
-     "detail": "A Tito line as she passes with the ocote (cheap, unvoiced).",
-     "gain": 0.2,
+     "title": "Set up the flame test",
+     "summary": "The crack-versus-passage test lands best if someone tells her what the flame means.",
+     "where": "trail, with the torch",
+     "fix": "Tito as she passes with the torch: watch which way it leans (unvoiced).",
+     "detail": "Tito as she passes with the torch: watch which way it leans (unvoiced).",
+     "gain": 0.15,
      "effort": "S",
      "needs_owner": false
     }
@@ -234,38 +214,28 @@
   },
   {
    "persona": "director",
-   "score": 7.9,
-   "potential": 8.6,
+   "score": 8.1,
+   "potential": 8.7,
    "ready": false,
-   "verdict": "The payoff is now staged cleanly (Nell, fire, smoke, launch in one line of action) and the cave test is played at the crack; I'd still want her holding the flame she talks about, and a real score under the rescue.",
+   "verdict": "The opening is a real shot list: wide valley, the Cub, the cough, the dive, the crash room. The crash beat itself is small on screen. Inside the game she still talks about a flame she isn't holding.",
    "improvements": [
     {
      "title": "Hold the torch",
-     "summary": "See art_sound.",
-     "where": "sprites/nell_idle.png",
-     "fix": "Owner art ask.",
-     "detail": "Owner art ask.",
+     "summary": "See Art and Sound.",
+     "where": "the cave",
+     "fix": "The torch worn and posed.",
+     "detail": "The torch worn and posed.",
      "gain": 0.3,
-     "effort": "M",
-     "needs_owner": true,
-     "prompt": "Edit the attached sprite sheet. Keep EVERYTHING identical (the woman, her clothes, her pose, the size, the pixel grid, the pure #0000FF background) and change ONLY: in her right hand she now holds a short burning stick of resinous pine at shoulder height, a small orange-yellow flame on top, drawn in the same hard-edged pixel art at the same pixel size. No glow, no smoke cloud, no cast shadow, no text, no numbers or labels.",
-     "prompt_label": "Prompt (Gemini edit)",
-     "attach": [
-      {
-       "label": "Nell standing (the idle sheet)",
-       "path": "sprites/nell_idle.png",
-       "role": "attach"
-      }
-     ],
-     "result": "Drop the sheet in the chat; the agent keys it, reads it on the game's grid and swaps Nell's idle set while she holds the torch."
+     "effort": "S",
+     "needs_owner": false
     },
     {
-     "title": "Score the rescue",
-     "summary": "The finale cue is a stand-in.",
-     "where": "audio/music_finale.mp3",
-     "fix": "Owner recording.",
-     "detail": "Owner recording.",
-     "gain": 0.2,
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and a finale cue (owner).",
+     "detail": "A recorded jungle theme and a finale cue (owner).",
+     "gain": 0.3,
      "effort": "L",
      "needs_owner": true
     }
@@ -273,14 +243,10 @@
   }
  ],
  "next": [
-  "Owner: a voice batch for the route's 41 silent lines (about 4,700 credits)",
-  "Owner: a torch-holding idle for Nell (one Gemini edit, about $0.07)",
-  "Agent: a Tito line on the walk back with the ocote"
+  "Agent: wear and pose the torch, the drink pose, the canopy smoke edit (about $0.07), Tito's torch line, the passage variant, POSED = walk_to"
  ],
  "owner_asks": [
-  "A voice batch: the route's 41 silent lines, 4,649 characters, about 4,700 credits (the whole game's 280 silent lines, about 21,000)",
-  "A torch-holding idle for Nell: one Gemini edit of sprites/nell_idle.png (art_sound's card has the prompt), about $0.07",
-  "The canopy's camp smoke re-prompted as a soft grey thread, about $0.07",
+  "A voice batch: the route's 41 silent lines, about 4,700 credits (the whole game about 21,000)",
   "A recorded jungle theme and finale cue, when there is one"
  ]
 }

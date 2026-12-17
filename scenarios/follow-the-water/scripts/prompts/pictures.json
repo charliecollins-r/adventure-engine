@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 1.937,
+ "total_usd_est": 2.004,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -356,6 +356,17 @@
    "aspect": "16:9",
    "usd_est": 0.039,
    "use": "the Cub in flight for the intro cinematic: propeller blurred, then stopped (Dec 16 2026, the owner's animated-opening ask)"
+  },
+  {
+   "out": "backgrounds/edit_raw/canopy_smoke_edit.png",
+   "prompt": "scripts/prompts/canopy_smoke_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/canopy_smoke_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 3: Tito's camp smoke in the canopy repainted (it was a thin blue zigzag); a masked edit, merged into backgrounds/raw/canopy.png by build_rooms.py (advkit.edits), every pixel outside the smoke kept"
   }
  ]
 }
