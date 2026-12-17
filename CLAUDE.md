@@ -47,7 +47,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
 │   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
 │   │   │   ├── passwords.ts      ←   setting.passwords helpers (code matching, a password's effects, the reached list in localStorage)
-│   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, v6route, cutscene, clock, pose, hiding, journal, exits, …)
+│   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
 │   │   │   ├── ScenarioPlayer.tsx   ← Game orchestrator: verbs, items, subtitles, HUD, sound, end screen timing
 │   │   │   ├── ScenarioLoader.tsx   ← Splash (the title glowing on the painting, click to begin), then the main menu: two doors (Play an adventure → the lobby; Build your own → Build page), Sound / Credits / Exit pills; the Play page is the lobby (LobbySeats: the seat bar and Invite; LobbyDock: the pick and Begin for everyone, or Waiting / Rejoin; a card's Choose or Suggest with friends in, Play alone), the adventures in one row, then a Steam Workshop placeholder tile (WorkshopCard) at the far right; `?lobbyDemo=host|guest|rejoin` shows a sample lobby on the dev server; styles in menuStyle.ts (glass, gold, Fraunces and Inter from @fontsource); the Play door's painting is cut from the splash by tools/make-menu-door.py

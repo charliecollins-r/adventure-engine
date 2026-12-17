@@ -308,8 +308,7 @@
   "verb": "hand"
  },
  {
-  "do": "keypad",
-  "keys": []
+  "do": "rhythm"
  },
  {
   "do": "interact",
