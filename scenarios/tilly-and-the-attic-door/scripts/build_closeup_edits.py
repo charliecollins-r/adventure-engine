@@ -20,5 +20,19 @@ mask = cv2.imread('backgrounds/edit_masks/chest_closeup_door_lantern_masked.png'
 region = magenta(mask)
 out, info = merge(orig, edit, region, feather=3.0, grow=4, sharpen=0.35)
 print('merged: inliers', info.get('inliers'), 'resid', round(float(info.get('resid', 0)), 2))
+
+# round 22: where the lantern hung, the edit painted the lid's top board a little warm (a brown lens where the lamp's
+# base was); its low-frequency colour is matched to the same board's blue left and right of it, row by row, so the
+# brushwork stays and the tint goes (between the two stars, which it doesn't reach).
+X0, X1, Y0, Y1, F = 632, 806, 86, 136, 20          # the board under the old lantern, and the fade at its sides
+f = out.astype(np.float32)
+ref_l = f[Y0:Y1, 520:590].mean(axis=1)              # per row, BGR
+ref_r = f[Y0:Y1, 850:910].mean(axis=1)
+xs = np.linspace(0, 1, X1 - X0)[None, :, None]
+target = ref_l[:, None, :] * (1 - xs) + ref_r[:, None, :] * xs
+cur = cv2.GaussianBlur(f[Y0:Y1, X0:X1], (0, 0), sigmaX=14, sigmaY=2)
+w = np.minimum(np.minimum(np.arange(X1 - X0), np.arange(X1 - X0)[::-1]) / F, 1)[None, :, None]
+f[Y0:Y1, X0:X1] += (target - cur) * w
+out = np.clip(f, 0, 255).astype(np.uint8)
 cv2.imwrite('backgrounds/chest_closeup.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 96])
 print('backgrounds/chest_closeup.webp', out.shape[1], 'x', out.shape[0])
