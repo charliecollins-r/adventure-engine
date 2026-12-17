@@ -187,17 +187,17 @@ function floorRows(area) {
     const plants = [0, Math.round(walkSet.columns / 2)];
     while (Date.now() < until && shots.length < 4) {
       // wait in the page for the walk to change onto a plant frame, then shoot at once (a frame lasts 1/frame_rate s)
-      const r = await page.evaluate(({ file, plants, ms }) => new Promise((done) => {
+      const r = await page.evaluate(({ files, plants, ms }) => new Promise((done) => {
         const t0 = performance.now(); let last = window.__fsRead();
         const look = () => {
           const r = window.__fsRead();
-          if (r && r.file === file && plants.includes(r.frame) && (!last || last.frame !== r.frame || last.file !== r.file)) { window.__fsFrozen = true; return done(r); }
+          if (r && files.includes(r.file) && plants.includes(r.frame) && (!last || last.frame !== r.frame || last.file !== r.file)) { window.__fsFrozen = true; return done(r); }
           last = r;
           if (performance.now() - t0 > ms) return done(null);
           requestAnimationFrame(look);
         };
         requestAnimationFrame(look);
-      }), { file: path.basename(walkSet.file), plants, ms: Math.max(0, until - Date.now()) });
+      }), { files: [walkSet.file, ...(walkSet.sizes || []).map((z) => z.file)].filter(Boolean).map((f) => path.basename(f)), plants, ms: Math.max(0, until - Date.now()) });
       if (!r) break;
       if ((seen[r.frame] || 0) >= 2) { await page.evaluate(() => window.__fsThaw()); continue; }   // held on a frame already shot: let it go
       const b = await page.locator('[data-character]').boundingBox();
@@ -229,7 +229,9 @@ function floorRows(area) {
   let bad = 0, prev = null;
   for (const s of log) {
     const f = s.after || s.before;
-    const set = f && Object.values(sets).find((x) => path.basename(x.file) === f.file);
+    // a set's drawn sizes (`sizes`: the same frames drawn at another size, in their own files) are the set too
+    const set = f && Object.values(sets).find((x) => [x.file, ...(x.sizes || []).map((z) => z.file)]
+      .some((file) => file && path.basename(file) === f.file));
     const plants = set ? [0, Math.round(set.columns / 2)] : [];
     const ok = !!set && plants.includes(f.frame);
     if (!ok) bad++;
