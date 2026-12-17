@@ -181,6 +181,7 @@ const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
 const fromPassword = arg('--from-password', '');
 const fromDevSkip = args.includes('--from-dev-skip') || !!fromPassword;
+if (args.includes('--then') && !fromDevSkip && !args.includes('--milestones')) { console.error('--then runs only on a --from-dev-skip or --from-password start; without one it would be ignored and the search would start from the game\'s own start'); process.exit(1); }
 const ignoreMeters = args.includes('--ignore-meters');
 const milestonesMode = args.includes('--milestones');
 const hintTrailAt = args.indexOf('--hint-trail');
