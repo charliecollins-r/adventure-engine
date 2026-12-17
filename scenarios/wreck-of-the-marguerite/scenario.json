@@ -30,12 +30,8 @@
       ],
       "accept": {
         "other": {
-          "count": 33,
+          "count": 2,
           "why": "sequence beats with after_voice after an unvoiced line: the engine waits the line's reading time (ScenarioEngine, forReading), the lint does not know it yet; kept so the takes slot in when recorded"
-        },
-        "widget-morse": {
-          "count": 5,
-          "why": "the same after_voice beats, in the Morse widget's on_solve"
         },
         "sprite-not-lit-like-its-room": {
           "count": 3,
@@ -214,9 +210,9 @@
             "motion": "rise",
             "area": [
               380,
-              320,
-              260,
-              200
+              368,
+              220,
+              60
             ],
             "count": 30,
             "color": [
@@ -235,13 +231,13 @@
           {
             "file": "sprites/liner_lit.png",
             "frame_width": 153,
-            "frame_height": 62,
+            "frame_height": 58,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [-200, 330],
+            "at": [-200, 428],
             "move": {
-              "to": [470, 330],
+              "to": [470, 428],
               "seconds": 4.6
             },
             "until": 4.7,
@@ -249,21 +245,37 @@
           },
           {
             "file": "sprites/liner_dark.png",
-            "frame_width": 153,
-            "frame_height": 62,
-            "columns": 1,
-            "frame_rate": 0,
+            "frame_width": 201,
+            "frame_height": 82,
+            "columns": 18,
+            "frame_rate": 6,
             "scale": 2.0,
-            "at": [470, 330],
-            "move": {
-              "to": [500, 520],
-              "seconds": 3.0,
-              "delay": 0.3
-            },
-            "rotate": 14,
+            "at": [470, 428],
+            "frames": [
+              0,
+              0,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "loop": false,
             "delay": 4.7,
-            "fade": 0.05,
-            "opacity": 0.9
+            "fade": 0.05
           }
         ],
         "sounds": [
@@ -9849,12 +9861,12 @@
       "name": "Teo's launch",
       "description": "The launch's keel, far above.",
       "position": {
-        "x": 640,
+        "x": 355,
         "y": 0
       },
       "size": {
-        "width": 240,
-        "height": 90
+        "width": 275,
+        "height": 110
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",

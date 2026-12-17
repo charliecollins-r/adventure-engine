@@ -1,9 +1,9 @@
 {
   "file": "sprites/liner_dark.png",
-  "frame_width": 153,
-  "frame_height": 62,
-  "columns": 1,
+  "frame_width": 201,
+  "frame_height": 82,
+  "columns": 18,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 6,
   "scale": 2.0
 }

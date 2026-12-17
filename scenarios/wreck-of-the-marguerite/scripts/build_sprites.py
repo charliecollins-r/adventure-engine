@@ -239,9 +239,60 @@ rgb = dark[..., :3].astype(int)
 lit = (dark[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 1] > 130) & (rgb[..., 2] < 140)
 dark[lit, :3] = (34, 38, 52)                   # every window put out: the same ship after the strike
 lc, _, _ = S.cells([liner, dark], anchor='feet', pad=1)
-save([lc[0]], 'liner_lit', frame_rate=0)
-save([lc[1]], 'liner_dark', frame_rate=0)
+# A ship sits IN the sea, never on top of it (the owner, Dec 17 2026): the hull is cut at its waterline, a third of the
+# way up from the keel, so the sea painted behind it shows where the bottom of the hull would be.
+lit_cell = lc[0]
+ys = np.nonzero((lit_cell[..., 3] > 0).any(1))[0]
+deck = 48                                        # the main deck's rail, in the sheet's rows (the hull runs 48..keel)
+WATERLINE = ys[-1] - (ys[-1] - deck + 1) // 3    # the last row above the sea: the keel, the red boot-top and the bottom
+afloat = lit_cell[:WATERLINE + 1].copy()         # third of the hull go under
 
+
+def wash(cell, row, colour=(150, 172, 204)):
+    """The sea lapping at the hull along the waterline: every other hull pixel on the last row goes pale."""
+    c = cell.copy()
+    xs = np.nonzero(c[row, :, 3] > 0)[0]
+    for x in xs[::2]:
+        c[row, x, :3] = colour
+    if len(xs):
+        c[row, xs[-1], :3] = colour              # the bow's own little wave
+    return c
+
+
+save([wash(afloat, WATERLINE)], 'liner_lit', frame_rate=0)
+# the same ship struck: every window put out, the smoke gone, sinking bow first THROUGH the surface. Each frame is
+# tilted and lowered in code (nearest pixels) and cut at the same waterline, so the sea swallows the hull instead of the
+# hull sliding down in front of the sea; the intro plays the frames in place.
+struck = lit_cell.copy()
+rgb = struck[..., :3].astype(int)
+windows = (struck[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 1] > 130) & (rgb[..., 2] < 180)
+struck[windows, :3] = (34, 38, 52)
+struck[:27, :90] = 0                              # the smoke trail (the mast, right of it, stays)
+struck[:32, :58] = 0
+SINK_FRAMES, TILT, M = 18, 14.0, 24
+tall = np.zeros((struck.shape[0] + 2 * M, struck.shape[1] + 2 * M, 4), np.uint8)
+tall[M:M + struck.shape[0], M:M + struck.shape[1]] = struck
+wl = M + WATERLINE                                # the waterline row in the padded frame
+top = M + int(np.nonzero((struck[..., 3] > 0).any(1))[0][0])
+frames = []
+for k in range(SINK_FRAMES):
+    t = k / (SINK_FRAMES - 1)
+    ang = TILT * min(1.0, t / 0.55)
+    down = int(round((wl - top + 14) * t * t))    # slow at first, then gone (the mast's tip under by the last frame)
+    turned = np.stack([ndimage.rotate(tall[..., c], -ang, reshape=False, order=0, mode='constant', cval=0)
+                       for c in range(4)], -1)
+    sunk = np.zeros_like(turned)
+    sunk[down:] = turned[:turned.shape[0] - down]
+    cell = sunk[:wl + 1].copy()
+    cell[..., 3] = np.where(cell[..., 3] > 0, 255, 0)
+    if (cell[wl, :, 3] > 0).any():                # foam where the hull breaks the surface
+        xs = np.nonzero(cell[wl, :, 3] > 0)[0]
+        for x in range(max(0, xs[0] - 2), min(cell.shape[1], xs[-1] + 3)):
+            if (x + k) % 3:
+                cell[wl, x] = (186, 204, 226, 255)
+        cell[wl - 1, xs[::3], :3] = (150, 172, 204)
+    frames.append(cell)
+save(frames, 'liner_dark', frame_rate=6)
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
            'spanner', 'lard', 'ledger_page', 'oilskin']

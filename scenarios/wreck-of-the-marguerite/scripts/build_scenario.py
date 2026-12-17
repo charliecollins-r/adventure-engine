@@ -406,7 +406,7 @@ descent_objs = [
           [PHASE('dusk')]),
         I('hand', UP_TO_LAUNCH), I('move', UP_TO_LAUNCH),
     ], walk_to=(500, 668, 'up'), color=NAV_COLOR, look_range=False),
-    obj('launch_hull', "Teo's launch", 'The launch\'s keel, far above.', 640, 0, 240, 90, [
+    obj('launch_hull', "Teo's launch", 'The launch\'s keel, far above.', 355, 0, 275, 110, [
         I('look', SAY("The launch, from underneath: a dark leaf on a ceiling of light.")),
     ], look_range=False),
     obj('old_wreck', 'Wreckage', 'Plates torn off the hull when she struck.', 60, 230, 380, 330, [
@@ -1579,6 +1579,7 @@ meters = [
 
 # ── the intro (setting.intro_scenes, about 13 s): 1901, the liner on the reef; 1922, the launch ─────────────────
 LINER_L, LINER_D = S('liner_lit'), S('liner_dark')
+WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
 INTRO = [
     {'background': 'backgrounds/intro_sea.webp', 'fade_in': 1.5,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
@@ -1587,14 +1588,17 @@ INTRO = [
                  {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
                  {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
-                 {'type': 'particles', 'motion': 'rise', 'area': [380, 320, 260, 200], 'count': 30,
+                 {'type': 'particles', 'motion': 'rise', 'area': [380, WATERLINE_Y - 60, 220, 60], 'count': 30,
                   'color': [220, 240, 255], 'size': 3, 'alpha': 0.7, 'speed': 60, 'delay': 5.0, 'grow': 1.0}],
+     # the liner's feet are its waterline (build_sprites.py cuts the hull there), set on the reef's breaker line in the
+     # painting (picture row 640 of 1072): she steams in through the sea, never above it, and her sinking frames go
+     # down through the same line in place, the sea swallowing her bow first
      'sprites': [
          {**{k: LINER_L[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
-          'at': [-200, 330], 'move': {'to': [470, 330], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
-         {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0, 'at': [470, 330],
-          'move': {'to': [500, 520], 'seconds': 3.0, 'delay': 0.3}, 'rotate': 14, 'delay': 4.7, 'fade': 0.05,
-          'opacity': 0.9},
+          'at': [-200, WATERLINE_Y], 'move': {'to': [470, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
+         {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
+          'at': [470, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
+          'delay': 4.7, 'fade': 0.05},
      ],
      'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
      'lines': [{'text': "The Lantern Reef, 1901.", 'pause': 1.6},
@@ -1736,10 +1740,9 @@ scenario = {
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
                  'accept': {
-                     'other': {'count': 33, 'why': "sequence beats with after_voice after an unvoiced line: the engine "
+                     'other': {'count': 2, 'why': "sequence beats with after_voice after an unvoiced line: the engine "
                                                    "waits the line's reading time (ScenarioEngine, forReading), the lint "
                                                    "does not know it yet; kept so the takes slot in when recorded"},
-                     'widget-morse': {'count': 5, 'why': 'the same after_voice beats, in the Morse widget\'s on_solve'},
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
                                                       "in cool water on purpose; a hue filter turns the copper teal"},
                      'showcase': {'count': 1, 'why': 'the win line waits for its take (voice_pending: no ElevenLabs budget)'},
