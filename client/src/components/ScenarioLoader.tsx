@@ -16,7 +16,7 @@ import type { LobbyMode } from '../coop/lobby';
 import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM } from './WorkshopCard';
 import { isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
 import type { CardWorkshop } from './AdventureCard';
-import { hasSave } from '../saves';
+import { hasSave, lastFinish } from '../saves';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
@@ -1214,6 +1214,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
                     copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
                     onCode={!together && m.passwords?.length ? () => setCodeFor(m.id) : undefined}
                     onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
+                    finished={lastFinish(m.id) ?? undefined}
                     workshop={ws ? cardWorkshop(ws) : undefined}
                     {...lobbyCard(m)} />
                 );

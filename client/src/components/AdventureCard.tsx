@@ -291,7 +291,7 @@ export interface CardWorkshop {
 /** The button a lobby puts on a card in place of Play (Choose, ✓ Chosen, Suggest …). */
 export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean }
 
-export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, badge = true, action, selected, tag, haveIt, workshop }: {
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
   /** unused since the Showcase badge was dropped (Dec 17 2026); kept so callers need no change */
   badge?: boolean;
@@ -300,6 +300,8 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   onCode?: () => void;
   /** Continue from the newest save (saves.ts): shown when there is one; Play then reads "New game" */
   onContinue?: () => void;
+  /** the player has won it (saves.lastFinish): the button says Play again and Points shows the best score */
+  finished?: { best: number; max?: number };
   /** the lobby's button in place of Play (Choose, Suggest …); the cover then does it too */
   action?: CardAction;
   /** the lobby's pick: a gold ring and a lift */
@@ -345,11 +347,13 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
       value: rating != null ? <span style={{ display: 'grid', gap: '3px' }}><span style={s.hot}>{rating}<span style={s.hotOf}>/10</span></span><Stars rating={rating} size={10} /></span> : '—' },
     { key: 'time', label: 'Play time', value: a.playTime ?? '—', title: 'How long a first play takes' },
-    { key: 'points', label: 'Points', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
+    finished
+      ? { key: 'points', label: 'Your best', value: a.points || finished.max ? `${finished.best}/${a.points || finished.max}` : '✓', title: 'You finished it: your best score' }
+      : { key: 'points', label: 'Points', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
   const waiting = workshop && workshop.state !== 'installed';
   const playLabel = loading ? 'Loading…' : waiting ? (workshop.state === 'invalid' ? 'Unavailable' : 'Downloading…')
-    : a.error ? 'Unavailable' : a.loading ? '…' : onContinue ? '▶ Continue' : '▶ Play';
+    : a.error ? 'Unavailable' : a.loading ? '…' : onContinue ? '▶ Continue' : finished ? '▶ Play again' : '▶ Play';
 
   return (
     <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined}
@@ -411,7 +415,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           </button>
         ) : (<>
           <button data-play-community={a.id} data-play={a.showcase ? '' : undefined} data-continue={onContinue ? '' : undefined} disabled={disabled}
-            onClick={onContinue ?? onPlay} className="ae-cta" style={s.grow} title={onContinue ? 'Carry on from your last save' : undefined}>
+            onClick={onContinue ?? onPlay} className="ae-cta" style={s.grow} title={onContinue ? 'Carry on from your last save' : finished ? `You finished it${finished.max ? ` · best score ${finished.best} of ${finished.max}` : ''}. Start a new game` : undefined}>
             {playLabel}
           </button>
           {onContinue && !unavailable && (

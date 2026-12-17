@@ -34,7 +34,7 @@ import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startin
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { endBonusLine } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
@@ -2487,6 +2487,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   // the game ends, the end screen comes once there has been time to read it and the voice is done (or on a click or
   // key), so the ending's last words are never dimmed behind the card. The framed (?dev) layout shows it at once.
   const endSig = gameOverResult ? `${gameOverResult.won}|${gameOverResult.title ?? ''}|${gameOverResult.text}` : '';
+  // A win ends the adventure on the menu: no Continue, the card says Play again with the best score (saves.ts)
+  const wonNow = !!gameOverResult?.won;
+  useEffect(() => {
+    if (!wonNow || dev.isDev) return;
+    recordFinish(scenario.metadata.id, engineRef.current.getScore(), scenario.setting.max_score);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wonNow]);
   const [endShown, setEndShown] = useState('');
   useEffect(() => {
     if (!endSig) { setEndShown(''); return; }

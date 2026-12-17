@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteSave, hasSave, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
+import { deleteSave, hasSave, lastFinish, recordFinish, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
 import type { Scenario } from './engine/types';
 
 const store = new Map<string, string>();
@@ -36,6 +36,18 @@ describe('saves', () => {
     expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['key']) })).toBe(true);
     expect(saveFits(s, { ...entry(1, ''), snap: snap('cellar') })).toBe(false);
     expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['gone']) })).toBe(false);
+  });
+  it('a win ends Continue: the autosave goes, older slots stay but are not continued, the best score is kept', () => {
+    writeSave('t', entry('auto', '2026-12-11T10:00:00Z'));
+    writeSave('t', entry(1, '2026-12-11T09:00:00Z'));
+    recordFinish('t', 18, 20, '2026-12-11T11:00:00Z');
+    expect(hasSave('t')).toBe(false);
+    expect(listSaves('t').map((e) => e.slot)).toEqual([1]);
+    expect(lastFinish('t')).toEqual({ at: '2026-12-11T11:00:00Z', score: 18, best: 18, max: 20 });
+    recordFinish('t', 12, 20, '2026-12-11T12:00:00Z');
+    expect(lastFinish('t')?.best).toBe(18);
+    writeSave('t', entry('auto', '2026-12-11T13:00:00Z'));
+    expect(hasSave('t')).toBe(true);
   });
   it('says when, in plain words', () => {
     const now = Date.parse('2026-12-11T12:00:00Z');
