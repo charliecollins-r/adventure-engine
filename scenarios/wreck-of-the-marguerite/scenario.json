@@ -28,6 +28,11 @@
         "anton",
         "sully"
       ],
+      "pose_fit": {
+        "motor_car_kneel": "a kneel, cropped to the figure",
+        "boiler_hatch_kneel": "a kneel, cropped to the figure"
+      },
+      "hero_talk": "Her face is behind a brass faceplate: she speaks through the helmet and the speaking line, so no mouth moves (talk_facing camera turns her to us).",
       "voice_pending": {
         "hero": "Ida's lines are written for takes and shown as subtitles; the ElevenLabs budget was spent elsewhere",
         "teo": "Teo's lines wait for takes",
@@ -126,6 +131,7 @@
       {
         "background": "backgrounds/intro_sea.webp",
         "fade_in": 1.5,
+        "sound": "audio/intro_night.mp3",
         "camera": {
           "from": {
             "zoom": 1.15,
@@ -233,7 +239,13 @@
             "opacity": 0.9
           }
         ],
-        "sounds": [],
+        "sounds": [
+          {
+            "file": "audio/intro_crash.mp3",
+            "delay": 4.55,
+            "volume": 0.5
+          }
+        ],
         "lines": [
           {
             "text": "The Lantern Reef, 1901.",
@@ -244,19 +256,21 @@
             "pause": 1.8
           }
         ],
-        "hold": 8.0,
-        "tail": 0.4
+        "hold": 6.6,
+        "tail": 0.3
       },
       {
         "background": "backgrounds/launch.webp",
+        "sound": "audio/intro_splash.mp3",
+        "loop": "audio/ambient_launch.mp3",
         "lines": [
           {
-            "text": "Saint Ilse, 1922. Twenty-one years later, somebody finally went down to ask.",
-            "pause": 0.6
+            "text": "Saint Ilse, 1922. Someone finally goes down to ask.",
+            "pause": 0.4
           }
         ],
-        "hold": 3.6,
-        "tail": 0.3,
+        "hold": 2.6,
+        "tail": 0.2,
         "transition": "cut"
       }
     ],
@@ -346,6 +360,10 @@
             "sprite_set": "float"
           },
           {
+            "type": "play_sound",
+            "sound": "audio/boots_off.mp3"
+          },
+          {
             "type": "conditional_effect",
             "when": [
               {
@@ -405,6 +423,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -435,6 +457,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -465,6 +491,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -495,6 +525,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -525,6 +559,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -555,6 +593,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -585,6 +627,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -615,6 +661,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -645,6 +695,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -675,6 +729,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -705,6 +763,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -735,6 +797,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -765,6 +831,10 @@
                   {
                     "type": "set_character",
                     "sprite_set": "idle"
+                  },
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -943,6 +1013,10 @@
             "value": "true"
           },
           {
+            "type": "advance_phase",
+            "phase": "afternoon"
+          },
+          {
             "type": "add_score",
             "id": "leak_fixed",
             "points": 2
@@ -1062,6 +1136,10 @@
             "type": "set_flag",
             "flag": "key_found",
             "value": "true"
+          },
+          {
+            "type": "advance_phase",
+            "phase": "afternoon"
           },
           {
             "type": "set_flag",
@@ -1313,6 +1391,57 @@
           }
         ]
       }
+    ],
+    "sounds": {
+      "item_pickup": "audio/item_pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "score": "audio/score.mp3",
+      "win": "audio/win.mp3",
+      "death": "audio/death.mp3"
+    },
+    "music": "audio/music_reef.mp3",
+    "music_volume": 0.26,
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "phase_is",
+            "phase": "dusk"
+          }
+        ],
+        "music": "audio/music_dusk.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "hold"
+              },
+              {
+                "type": "view_is",
+                "view": "engine"
+              },
+              {
+                "type": "view_is",
+                "view": "boiler"
+              }
+            ]
+          }
+        ],
+        "music": "audio/music_deep.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "launch"
+          }
+        ],
+        "music": "audio/music_launch.mp3"
+      }
     ]
   },
   "views": [
@@ -1324,6 +1453,7 @@
       "objects": [
         "teo",
         "odile",
+        "odile_doll",
         "pump",
         "phonograph",
         "wheelhouse",
@@ -1437,7 +1567,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
       "id": "descent",
@@ -1445,6 +1576,9 @@
       "background_key": "descent",
       "background_file": "backgrounds/descent.webp",
       "objects": [
+        "descent_fish_2",
+        "descent_fish_1",
+        "descent_turtle_0",
         "shot_line",
         "launch_hull",
         "old_wreck",
@@ -1600,7 +1734,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
       "id": "bow",
@@ -1608,6 +1743,9 @@
       "background_key": "bow",
       "background_file": "backgrounds/bow.webp",
       "objects": [
+        "bow_fish_2",
+        "bow_fish_1",
+        "bow_ray_0",
         "basket_line",
         "basket",
         "bow_plate",
@@ -1823,7 +1961,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
       "id": "promenade",
@@ -1831,6 +1970,9 @@
       "background_key": "promenade",
       "background_file": "backgrounds/promenade.webp",
       "objects": [
+        "promenade_fish_2",
+        "promenade_fish_1",
+        "promenade_fish_0",
         "porthole",
         "ghost_net",
         "net_cleared",
@@ -2054,7 +2196,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
       "id": "funnel",
@@ -2062,6 +2205,9 @@
       "background_key": "funnel",
       "background_file": "backgrounds/funnel.webp",
       "objects": [
+        "funnel_fish_2",
+        "funnel_fish_1",
+        "funnel_fish_0",
         "funnel_obj",
         "funnel_mouth",
         "grouper_out",
@@ -2245,7 +2391,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
       "id": "stern",
@@ -2253,6 +2400,9 @@
       "background_key": "stern",
       "background_file": "backgrounds/stern.webp",
       "objects": [
+        "stern_fish_2",
+        "stern_fish_1",
+        "stern_turtle_0",
         "stern_hull",
         "screws",
         "corbett_line",
@@ -2433,7 +2583,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
       "id": "staircase",
@@ -2441,6 +2592,8 @@
       "background_key": "staircase",
       "background_file": "backgrounds/staircase.webp",
       "objects": [
+        "staircase_fish_1",
+        "staircase_fish_0",
         "deck_plan",
         "shaft",
         "skylight",
@@ -2729,7 +2882,8 @@
             "alpha": 0.14
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "ballroom",
@@ -2737,6 +2891,8 @@
       "background_key": "ballroom",
       "background_file": "backgrounds/ballroom.webp",
       "objects": [
+        "ballroom_fish_1",
+        "ballroom_fish_0",
         "grouper",
         "grouper_roost",
         "grouper_lunge",
@@ -3041,7 +3197,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "cabin14",
@@ -3049,6 +3206,8 @@
       "background_key": "cabin14",
       "background_file": "backgrounds/cabin14.webp",
       "objects": [
+        "cabin14_fish_1",
+        "cabin14_fish_0",
         "bunk",
         "pomme_doll",
         "anton_photo",
@@ -3317,7 +3476,8 @@
             "alpha": 0.16
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "dining",
@@ -3325,6 +3485,8 @@
       "background_key": "dining",
       "background_file": "backgrounds/dining.webp",
       "objects": [
+        "dining_fish_1",
+        "dining_fish_0",
         "cutlery",
         "tables",
         "dining_portholes",
@@ -3593,7 +3755,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "galley",
@@ -3601,6 +3764,8 @@
       "background_key": "galley",
       "background_file": "backgrounds/galley.webp",
       "objects": [
+        "galley_fish_1",
+        "galley_fish_0",
         "crock",
         "biscuit_tins",
         "pans",
@@ -3882,7 +4047,9 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "sprite_filter": "brightness(0.85) saturate(0.85)",
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "music",
@@ -3890,6 +4057,8 @@
       "background_key": "music",
       "background_file": "backgrounds/music.webp",
       "objects": [
+        "music_fish_1",
+        "music_fish_0",
         "dictating",
         "cylinder_rack",
         "piano",
@@ -4161,7 +4330,8 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "purser",
@@ -4169,6 +4339,8 @@
       "background_key": "purser",
       "background_file": "backgrounds/purser.webp",
       "objects": [
+        "purser_fish_1",
+        "purser_fish_0",
         "ledger",
         "pigeonholes",
         "safe",
@@ -4435,7 +4607,8 @@
             "alpha": 0.14
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "wireless",
@@ -4443,6 +4616,8 @@
       "background_key": "wireless",
       "background_file": "backgrounds/wireless.webp",
       "objects": [
+        "wireless_fish_1",
+        "wireless_fish_0",
         "morse_chart",
         "card_gone",
         "spike",
@@ -4728,7 +4903,8 @@
             "alpha": 0.14
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "bridge",
@@ -4736,6 +4912,8 @@
       "background_key": "bridge",
       "background_file": "backgrounds/bridge.webp",
       "objects": [
+        "bridge_fish_1",
+        "bridge_fish_0",
         "telegraph",
         "log",
         "master_door",
@@ -5001,7 +5179,8 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "hold",
@@ -5009,11 +5188,14 @@
       "background_key": "hold",
       "background_file": "backgrounds/hold.webp",
       "objects": [
+        "hold_fish_1",
+        "hold_fish_0",
         "motor_car",
         "hold_crates",
         "hold_ladder",
         "hold_to_engine",
-        "ida"
+        "ida",
+        "motor_car_kneel"
       ],
       "character": {
         "x": 260,
@@ -5290,7 +5472,8 @@
           }
         ]
       },
-      "sprite_filter": "brightness(0.8)"
+      "sprite_filter": "brightness(0.85) saturate(0.85)",
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "engine",
@@ -5298,6 +5481,8 @@
       "background_key": "engine",
       "background_file": "backgrounds/engine.webp",
       "objects": [
+        "engine_fish_1",
+        "engine_fish_0",
         "store",
         "store_open",
         "spanner_hung",
@@ -5307,6 +5492,7 @@
         "engine_to_hold",
         "ida",
         "boiler_hatch_spanner",
+        "boiler_hatch_kneel",
         "store_reach"
       ],
       "character": {
@@ -5572,7 +5758,8 @@
           }
         ]
       },
-      "sprite_filter": "brightness(0.8)"
+      "sprite_filter": "brightness(0.55) saturate(0.85)",
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "boiler",
@@ -5580,13 +5767,16 @@
       "background_key": "boiler",
       "background_file": "backgrounds/boiler.webp",
       "objects": [
+        "boiler_fish_1",
+        "boiler_fish_0",
         "air_pocket",
         "grating",
         "tin_obj",
         "tin_lid",
         "boilers",
         "boiler_to_engine",
-        "ida"
+        "ida",
+        "grating_pry"
       ],
       "character": {
         "x": 300,
@@ -5905,7 +6095,8 @@
           }
         ]
       },
-      "sprite_filter": "brightness(0.8)"
+      "sprite_filter": "brightness(0.65) saturate(0.85)",
+      "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
       "id": "sunset",
@@ -5959,6 +6150,10 @@
               "wait": 1.2,
               "after_voice": true,
               "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/crackle.mp3"
+                },
                 {
                   "type": "message",
                   "text": "This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.",
@@ -6074,7 +6269,8 @@
           ],
           "in_view": "sunset"
         }
-      ]
+      ],
+      "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
       "id": "closeup_bow_plate",
@@ -6162,7 +6358,7 @@
     {
       "id": "hammer",
       "name": "Signal hammer",
-      "description": "Teo's signal hammer.",
+      "description": "Two taps, all's well; three, haul me up.",
       "icon_file": "items/hammer.png",
       "examine": [
         {
@@ -6176,7 +6372,9 @@
           ]
         }
       ],
-      "fallback": "Hitting that won't say anything useful."
+      "fallback": [
+        "Hitting that won't say anything useful."
+      ]
     },
     {
       "id": "knife",
@@ -6195,7 +6393,9 @@
           ]
         }
       ],
-      "fallback": "Nothing there that needs cutting."
+      "fallback": [
+        "Nothing there that needs cutting."
+      ]
     },
     {
       "id": "photograph",
@@ -6214,7 +6414,9 @@
           ]
         }
       ],
-      "fallback": "The photograph's for finding her cabin."
+      "fallback": [
+        "The photograph's for finding her cabin."
+      ]
     },
     {
       "id": "clamp",
@@ -6233,7 +6435,9 @@
           ]
         }
       ],
-      "fallback": "The clamp is for my own hose."
+      "fallback": [
+        "The clamp is for my own hose."
+      ]
     },
     {
       "id": "lamp",
@@ -6261,12 +6465,14 @@
         "anchor": "chest",
         "pivot": [3, 3]
       },
-      "fallback": "It's clipped on already."
+      "fallback": [
+        "It's clipped on already."
+      ]
     },
     {
       "id": "pomme",
       "name": "Pomme",
-      "description": "Odile's rag doll.",
+      "description": "Odile's rag doll, heavy in the middle.",
       "icon_file": "items/pomme.png",
       "examine": [
         {
@@ -6280,7 +6486,9 @@
           ]
         }
       ],
-      "fallback": "Pomme goes home to Odile."
+      "fallback": [
+        "Pomme goes home to Odile."
+      ]
     },
     {
       "id": "store_key",
@@ -6299,7 +6507,9 @@
           ]
         }
       ],
-      "fallback": "It's for the engine room's store."
+      "fallback": [
+        "It's for the engine room's store."
+      ]
     },
     {
       "id": "crowbar",
@@ -6318,7 +6528,9 @@
           ]
         }
       ],
-      "fallback": "Nothing there to lever."
+      "fallback": [
+        "Nothing there to lever."
+      ]
     },
     {
       "id": "spanner",
@@ -6337,7 +6549,9 @@
           ]
         }
       ],
-      "fallback": "No bolts on that."
+      "fallback": [
+        "No bolts on that."
+      ]
     },
     {
       "id": "lard",
@@ -6356,7 +6570,9 @@
           ]
         }
       ],
-      "fallback": "No reason to grease that."
+      "fallback": [
+        "No reason to grease that."
+      ]
     },
     {
       "id": "ledger_page",
@@ -6375,7 +6591,9 @@
           ]
         }
       ],
-      "fallback": "The page is a riddle for the safe."
+      "fallback": [
+        "The page is a riddle for the safe."
+      ]
     },
     {
       "id": "oilskin",
@@ -6394,7 +6612,9 @@
           ]
         }
       ],
-      "fallback": "The pouch is for keeping something dry."
+      "fallback": [
+        "The pouch is for keeping something dry."
+      ]
     },
     {
       "id": "sealed_cylinder",
@@ -6413,7 +6633,9 @@
           ]
         }
       ],
-      "fallback": "That stays wrapped, against my chest."
+      "fallback": [
+        "That stays wrapped, against my chest."
+      ]
     },
     {
       "id": "morse_card",
@@ -6432,7 +6654,9 @@
           ]
         }
       ],
-      "fallback": "The card's for reading, not using."
+      "fallback": [
+        "The card's for reading, not using."
+      ]
     },
     {
       "id": "spoon",
@@ -6451,12 +6675,14 @@
           ]
         }
       ],
-      "fallback": "A spoon. Something down here likes shiny things."
+      "fallback": [
+        "A spoon. Something down here likes shiny things."
+      ]
     },
     {
       "id": "pocket_watch",
       "name": "Gold watch",
-      "description": "Anton's pocket watch.",
+      "description": "Anton's watch, stopped at eleven fifty-two.",
       "icon_file": "items/pocket_watch.png",
       "examine": [
         {
@@ -6470,12 +6696,14 @@
           ]
         }
       ],
-      "fallback": "That's for Odile."
+      "fallback": [
+        "That's for Odile."
+      ]
     },
     {
       "id": "locket",
       "name": "Locket",
-      "description": "A silver locket.",
+      "description": "Her mother's, kept in the purser's safe since 1901.",
       "icon_file": "items/locket.png",
       "examine": [
         {
@@ -6489,7 +6717,9 @@
           ]
         }
       ],
-      "fallback": "That's for Odile."
+      "fallback": [
+        "That's for Odile."
+      ]
     },
     {
       "id": "log_page",
@@ -6508,7 +6738,9 @@
           ]
         }
       ],
-      "fallback": "That's evidence. It stays dry in my bag."
+      "fallback": [
+        "That's evidence. It stays dry in my bag."
+      ]
     }
   ],
   "combinations": [
@@ -6699,6 +6931,11 @@
               "text": "You'll be wanting a crane next. Bring it all up and we'll sort it on deck.",
               "speaker": "teo",
               "style": "radio"
+            },
+            {
+              "type": "set_flag",
+              "flag": "heavy_said",
+              "value": "true"
             }
           ]
         },
@@ -6829,7 +7066,7 @@
             },
             {
               "type": "message",
-              "text": "Sully. You'll hear his helmet hiss before you see him. Keep out of his way: hide, or go inside.",
+              "text": "Sully. Listen for a valve hissing that isn't yours. Keep out of his way: hide, or go inside.",
               "speaker": "teo",
               "style": "radio"
             }
@@ -6877,8 +7114,574 @@
               "points": 2
             },
             {
+              "type": "play_sound",
+              "sound": "audio/clamp.mp3"
+            },
+            {
               "type": "message",
               "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                },
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                },
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                },
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                },
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                },
+                {
+                  "type": "view_is",
+                  "view": "music"
+                },
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                },
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                },
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                },
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                },
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                },
+                {
+                  "type": "view_is",
+                  "view": "boiler"
+                },
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "climax",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "float"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/boots_off.mp3"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "floated_once",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "floated_once",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 650]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [560, 620]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [420, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [420, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [640, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [600, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 620]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 600]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "boiler"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [560, 620]
+                  ],
+                  "seconds": 1.4,
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -6996,6 +7799,10 @@
                       "value": "true"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/item_pickup.mp3"
+                    },
+                    {
                       "type": "message",
                       "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
                       "speaker": "teo"
@@ -7065,6 +7872,14 @@
               "type": "set_flag",
               "flag": "key_found",
               "value": "true"
+            },
+            {
+              "type": "advance_phase",
+              "phase": "afternoon"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
             },
             {
               "type": "message",
@@ -7198,6 +8013,10 @@
                       "value": "true"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/item_pickup.mp3"
+                    },
+                    {
                       "type": "message",
                       "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
                       "speaker": "odile"
@@ -7266,6 +8085,14 @@
               "type": "set_flag",
               "flag": "key_found",
               "value": "true"
+            },
+            {
+              "type": "advance_phase",
+              "phase": "afternoon"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
             },
             {
               "type": "message",
@@ -7338,6 +8165,42 @@
         "scale": 2.0
       },
       "look_range": false
+    },
+    {
+      "id": "odile_doll",
+      "name": "Odile Marchand",
+      "description": "Odile Marchand.",
+      "position": {
+        "x": 600,
+        "y": 501
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/odile_doll.png",
+        "frame_width": 32,
+        "frame_height": 56,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "pomme_home",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "pump",
@@ -7438,9 +8301,9 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 520,
-        "facing": "right"
+        "x": 520,
+        "y": 600,
+        "facing": "up"
       },
       "look_range": false
     },
@@ -8091,6 +8954,10 @@
               "item": "clamp"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/basket.mp3"
+            },
+            {
               "type": "message",
               "text": "Clamp coming down. Screw it over the coupling behind your helmet.",
               "speaker": "teo",
@@ -8127,6 +8994,10 @@
             {
               "type": "add_item",
               "item": "lamp"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/basket.mp3"
             },
             {
               "type": "equip_item",
@@ -8198,6 +9069,10 @@
               "seconds": 2.6
             },
             {
+              "type": "play_sound",
+              "sound": "audio/basket.mp3"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -8266,6 +9141,10 @@
                       "type": "set_flag",
                       "flag": "key_found",
                       "value": "true"
+                    },
+                    {
+                      "type": "advance_phase",
+                      "phase": "afternoon"
                     }
                   ]
                 },
@@ -8280,7 +9159,7 @@
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -8503,6 +9382,10 @@
           "item": "hammer",
           "when": [],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/tap.mp3"
+            },
             {
               "type": "message",
               "text": "Two taps: all's well."
@@ -8987,6 +9870,10 @@
               "points": 2
             },
             {
+              "type": "play_sound",
+              "sound": "audio/cut.mp3"
+            },
+            {
               "type": "move_object",
               "object": "net_drift",
               "path": [
@@ -9046,7 +9933,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -9076,7 +9964,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -9507,8 +10396,12 @@
           ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/funnel_bell.mp3"
+            },
+            {
               "type": "message",
-              "text": "BONNNG. It rings like a church bell. Small fish scatter. Something big inside the ship must have heard that."
+              "text": "BONNNG. Again it hums through the sand into my boots. Small fish scatter. Something big inside the ship must have heard that."
             }
           ]
         },
@@ -9529,6 +10422,7 @@
                 {
                   "object": "funnel_obj_hammer",
                   "seconds": 1.4,
+                  "sound": "audio/funnel_bell.mp3",
                   "effects": [
                     {
                       "type": "set_flag",
@@ -9590,7 +10484,7 @@
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -9600,8 +10494,12 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/funnel_bell.mp3"
+            },
+            {
               "type": "message",
-              "text": "BONNNG. It rings like a church bell, long and low. The fish scatter, then come back to see what made it."
+              "text": "BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, then come back to see what made it."
             }
           ]
         }
@@ -9977,8 +10875,24 @@
           ],
           "then": [
             {
-              "type": "open_widget",
-              "widget": "morse"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "stern_hull_hammer",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "morse_tried",
+                      "value": "true"
+                    },
+                    {
+                      "type": "open_widget",
+                      "widget": "morse"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -9988,6 +10902,10 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/tap.mp3"
+            },
+            {
               "type": "message",
               "text": "Two taps on her plates: all's well."
             },
@@ -9996,6 +10914,138 @@
               "text": "Heard you.",
               "speaker": "teo",
               "style": "radio"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "morse_card",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "hammer"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Slow, Ida. Card up to your glass, and I'll count you in. One letter at a time.",
+              "speaker": "teo",
+              "style": "radio"
+            },
+            {
+              "type": "message",
+              "text": "Dot. Dot. Dot. Dash. Dash, dash, dash. Dot, dash, dash, dot. Slow as a funeral bell, but every one of them true."
+            },
+            {
+              "type": "set_flag",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "stop",
+              "points": 5
+            },
+            {
+              "type": "hide_object",
+              "object": "charge"
+            },
+            {
+              "type": "hide_object",
+              "object": "sully_charge"
+            },
+            {
+              "type": "show_object",
+              "object": "sully_point"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.8,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tap_who.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.8,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tap_name.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.0,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl."
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                      "speaker": "teo",
+                      "style": "radio"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "His name. Teo, I'm coming up. The shot line."
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -10474,7 +11524,7 @@
         "height": 200
       },
       "visual": {
-        "color": "rgba(180,160,120,0.35)",
+        "color": "rgba(100,150,255,0.30)",
         "label": "Dome"
       },
       "initial_state": "default",
@@ -10486,11 +11536,94 @@
           "then": [
             {
               "type": "message",
-              "text": "A dome of glass panes, every one cracked and every one still in place. The light comes through it green."
+              "text": "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to the promenade deck, for a diver who can float."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Up through the dome's missing pane is the way out, but I'd have to float up to it. Boots off."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Up through the dome's missing pane is the way out, but I'd have to float up to it. Boots off."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [220, 200]
+              ],
+              "seconds": 1.6,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "promenade",
+                  "at": {
+                    "x": 470,
+                    "y": 504
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [220, 200]
+              ],
+              "seconds": 1.6,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "promenade",
+                  "at": {
+                    "x": 470,
+                    "y": 504
+                  }
+                }
+              ]
             }
           ]
         }
       ],
+      "walk_to": {
+        "x": 240,
+        "y": 300,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -10779,6 +11912,10 @@
               "value": "true"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/grouper.mp3"
+            },
+            {
               "type": "message",
               "text": "I push his flank. It's like pushing a sofa. He snaps, lazily, an inch from my glove."
             }
@@ -10883,8 +12020,12 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/grouper.mp3"
+            },
+            {
               "type": "message",
-              "text": "He opens one eye at me, and shuts it."
+              "text": "He gulps at me, a sound like a boot pulled out of mud, and turns his back."
             }
           ]
         },
@@ -10908,6 +12049,10 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/grouper.mp3"
+            },
             {
               "type": "message",
               "text": "He snaps at my glove. Not when he's guarding his treasure."
@@ -10935,6 +12080,10 @@
             {
               "type": "show_object",
               "object": "grouper_lunge"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/whoosh.mp3"
             },
             {
               "type": "sequence",
@@ -10988,7 +12137,7 @@
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         }
@@ -11110,6 +12259,10 @@
               "bonus": true
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "A gold hunter. Inside the lid: 'A.M., from his shipmates, 1899.' Anton's. It stopped at eleven fifty-two."
             }
@@ -11117,7 +12270,7 @@
         }
       ],
       "walk_to": {
-        "x": 720,
+        "x": 650,
         "y": 640,
         "facing": "right"
       },
@@ -11480,6 +12633,10 @@
               "points": 3
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "I take her up as gently as I can. She's light as a sponge, and her button eyes are both still on."
             }
@@ -11751,6 +12908,10 @@
               "value": "true"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "I take the bright spoon. Bellweather Line crest on the handle. Somebody will miss it in twenty-one years."
             }
@@ -12018,6 +13179,10 @@
               "type": "set_flag",
               "flag": "lard_taken",
               "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
             },
             {
               "type": "message",
@@ -12511,6 +13676,10 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/piano.mp3"
+            },
+            {
               "type": "message",
               "text": "One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry."
             }
@@ -12701,6 +13870,10 @@
               "type": "set_flag",
               "flag": "page_taken",
               "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/paper.mp3"
             },
             {
               "type": "message",
@@ -12951,6 +14124,10 @@
               "value": "true"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers in the boats. Dry inside. Dry, after twenty-one years."
             }
@@ -12980,6 +14157,10 @@
               "id": "locket",
               "points": 1,
               "bonus": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
             },
             {
               "type": "message",
@@ -13132,6 +14313,10 @@
               "value": "true"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/paper.mp3"
+            },
+            {
               "type": "message",
               "text": "The operator's Morse card, in a celluloid sleeve. It comes off its pin in one piece."
             }
@@ -13179,7 +14364,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -13529,6 +14715,10 @@
               "bonus": true
             },
             {
+              "type": "play_sound",
+              "sound": "audio/paper.mp3"
+            },
+            {
               "type": "message",
               "text": "I ease the loose page out of the log. The ink is a different ink. The inquiry never looked."
             }
@@ -13823,18 +15013,30 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "crowbar"
-            },
-            {
-              "type": "set_flag",
-              "flag": "crowbar_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "crowbar",
-              "points": 1
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "motor_car_kneel",
+                  "seconds": 1.4,
+                  "sound": "audio/item_pickup.mp3",
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "crowbar"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "crowbar_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "crowbar",
+                      "points": 1
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -14099,6 +15301,7 @@
                 {
                   "object": "store_reach",
                   "seconds": 1.4,
+                  "sound": "audio/unlock.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -14161,6 +15364,10 @@
               "object": "spanner_hung"
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "The spanner. Two feet of forged steel, his initials stamped on the handle."
             }
@@ -14207,7 +15414,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -14420,18 +15628,29 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "lard"
-            },
-            {
-              "type": "set_state",
-              "object": "boiler_hatch",
-              "state": "greased"
-            },
-            {
-              "type": "set_flag",
-              "flag": "hatch_greased",
-              "value": "true"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "boiler_hatch_kneel",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "lard"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "boiler_hatch",
+                      "state": "greased"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "hatch_greased",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -14495,6 +15714,7 @@
                 {
                   "object": "boiler_hatch_spanner",
                   "seconds": 1.4,
+                  "sound": "audio/hatch_open.mp3",
                   "effects": [
                     {
                       "type": "set_state",
@@ -14580,7 +15800,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -14709,6 +15930,10 @@
               "type": "set_flag",
               "flag": "breathed",
               "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/breath.mp3"
             },
             {
               "type": "message",
@@ -14852,18 +16077,30 @@
           ],
           "then": [
             {
-              "type": "set_state",
-              "object": "grating",
-              "state": "off"
-            },
-            {
-              "type": "show_object",
-              "object": "tin_obj"
-            },
-            {
-              "type": "add_score",
-              "id": "grating",
-              "points": 2
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "grating_pry",
+                  "seconds": 1.4,
+                  "sound": "audio/clang.mp3",
+                  "effects": [
+                    {
+                      "type": "set_state",
+                      "object": "grating",
+                      "state": "off"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "tin_obj"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "grating",
+                      "points": 2
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -15003,6 +16240,10 @@
               "points": 3
             },
             {
+              "type": "play_sound",
+              "sound": "audio/cut.mp3"
+            },
+            {
               "type": "message",
               "text": "I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a note: 'For my Odile.' He spoke it here. In the dark, with the water rising."
             }
@@ -15043,8 +16284,16 @@
               "points": 3
             },
             {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
               "type": "message",
               "text": "Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, and hold it against my chest."
+            },
+            {
+              "type": "advance_phase",
+              "phase": "dusk"
             }
           ]
         },
@@ -15219,6 +16468,1157 @@
       "look_range": false
     },
     {
+      "id": "descent_turtle_0",
+      "name": "Turtle",
+      "description": "Turtle.",
+      "position": {
+        "x": 770,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/turtle.png",
+        "frame_width": 32,
+        "frame_height": 34,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "descent_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "descent_fish_2",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 326,
+        "y": 214
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bow_ray_0",
+      "name": "Ray",
+      "description": "Ray.",
+      "position": {
+        "x": 690,
+        "y": 170
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ray.png",
+        "frame_width": 40,
+        "frame_height": 35,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bow_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 210,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bow_fish_2",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 236,
+        "y": 240
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "promenade_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 110,
+        "y": 210
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "promenade_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 860,
+        "y": 330
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "promenade_fish_2",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 884,
+        "y": 344
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "funnel_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 700,
+        "y": 150
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "funnel_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 724,
+        "y": 166
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "funnel_fish_2",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 300,
+        "y": 170
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "stern_turtle_0",
+      "name": "Turtle",
+      "description": "Turtle.",
+      "position": {
+        "x": 880,
+        "y": 150
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/turtle.png",
+        "frame_width": 32,
+        "frame_height": 34,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "stern_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 160,
+        "y": 200
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "stern_fish_2",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 184,
+        "y": 214
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "staircase_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 620,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "staircase_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 300,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "ballroom_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 560,
+        "y": 160
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "ballroom_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 340,
+        "y": 330
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "cabin14_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 600,
+        "y": 260
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "cabin14_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 480,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "dining_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 450,
+        "y": 200
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "dining_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 700,
+        "y": 400
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "galley_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 500,
+        "y": 230
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "galley_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 260,
+        "y": 160
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "music_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "music_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 820,
+        "y": 160
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "purser_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 500,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "purser_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 820,
+        "y": 140
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "wireless_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 560,
+        "y": 140
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "wireless_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 740,
+        "y": 230
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bridge_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 300,
+        "y": 330
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bridge_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 640,
+        "y": 120
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hold_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 520,
+        "y": 220
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hold_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 700,
+        "y": 300
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "engine_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 360,
+        "y": 120
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "engine_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 620,
+        "y": 160
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "boiler_fish_0",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 420,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "boiler_fish_1",
+      "name": "Fish",
+      "description": "Fish.",
+      "position": {
+        "x": 700,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/fish.png",
+        "frame_width": 7,
+        "frame_height": 5,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
       "id": "funnel_obj_hammer",
       "name": "Ida",
       "description": "Ida.",
@@ -15306,6 +17706,35 @@
       "initially_visible": false
     },
     {
+      "id": "boiler_hatch_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 760,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 83,
+        "frame_height": 69,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "store_reach",
       "name": "Ida",
       "description": "Ida.",
@@ -15325,6 +17754,64 @@
         "file": "sprites/ida_reach.png",
         "frame_width": 64,
         "frame_height": 100,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "motor_car_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 560,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 83,
+        "frame_height": 69,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "grating_pry",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 540,
+        "y": 316
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_pry.png",
+        "frame_width": 96,
+        "frame_height": 90,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -15499,7 +17986,16 @@
       "offset_y": -2
     },
     "walk_speed": 101,
-    "object_id": "ida"
+    "talk_facing": "camera",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/boot_1.mp3",
+        "audio/steps/boot_2.mp3",
+        "audio/steps/boot_3.mp3",
+        "audio/steps/boot_4.mp3"
+      ],
+      "volume": 0.4
+    }
   },
   "meters": [
     {
@@ -15575,7 +18071,8 @@
       "warnings": [
         {
           "at": 3,
-          "message": "My breath is short and the helmet glass fogs. I want air: the shot line up, or the trapped air in the boiler room."
+          "message": "My breath is short and the helmet glass fogs. I want air: the shot line up, or the trapped air in the boiler room.",
+          "sound": "audio/gasp.mp3"
         }
       ],
       "on_empty": [
@@ -15616,6 +18113,8 @@
       "period": 75,
       "first_after": 25,
       "warn_seconds": 7,
+      "warn_sound": "audio/helmet_hiss.mp3",
+      "enter_sound": "audio/helmet_hiss.mp3",
       "notice_seconds": 1.0,
       "warn_cue": {
         "shake": 1,
@@ -15727,7 +18226,8 @@
               "type": "game_over",
               "result": "lose",
               "title": "Hauled Up",
-              "reason": "Sully Corbett knots my hose to his own line and signals Teo three times. By the time I'm down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed."
+              "reason": "Sully Corbett knots my hose to his own line and signals Teo three times. By the time I'm down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed.",
+              "sound": "audio/death.mp3"
             }
           ]
         }
@@ -15763,6 +18263,7 @@
           "Nothing. The tumblers sit tight.",
           "Wrong. The purser's riddle has the number."
         ],
+        "press_sound": "audio/dial.mp3",
         "reference": {
           "image": "closeups/ledger_ref.png",
           "when": [
@@ -15787,6 +18288,10 @@
           "type": "add_score",
           "id": "safe",
           "points": 3
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/safe_open.mp3"
         },
         {
           "type": "message",
@@ -15825,6 +18330,8 @@
             "item": "morse_card"
           }
         ],
+        "long_sound": "audio/tap_long.mp3",
+        "short_sound": "audio/tap_short.mp3",
         "lines": {
           "start": "Tap",
           "call": "The card says...",
@@ -15876,6 +18383,10 @@
               "after_voice": true,
               "effects": [
                 {
+                  "type": "play_sound",
+                  "sound": "audio/tap_who.mp3"
+                },
+                {
                   "type": "message",
                   "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O."
                 }
@@ -15885,6 +18396,10 @@
               "wait": 0.8,
               "after_voice": true,
               "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/tap_name.mp3"
+                },
                 {
                   "type": "message",
                   "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."
@@ -15939,13 +18454,8 @@
     {
       "id": "leak_starts",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "bow"
-          }
-        ]
+        "type": "view_is",
+        "view": "bow"
       },
       "one_shot": true,
       "effects": [
@@ -15958,6 +18468,10 @@
           "type": "set_flag",
           "flag": "leak_seen",
           "value": "true"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/hiss.mp3"
         },
         {
           "type": "sequence",
@@ -15990,13 +18504,8 @@
     {
       "id": "inside_first",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "staircase"
-          }
-        ]
+        "type": "view_is",
+        "view": "staircase"
       },
       "one_shot": true,
       "effects": [
@@ -16035,7 +18544,7 @@
               ]
             }
           ],
-          "in_view": true
+          "in_view": false
         }
       ]
     },
@@ -16056,13 +18565,8 @@
     {
       "id": "key_story",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "has_item",
-            "item": "store_key"
-          }
-        ]
+        "type": "has_item",
+        "item": "store_key"
       },
       "one_shot": true,
       "effects": [
@@ -16082,13 +18586,8 @@
     {
       "id": "saw_hatch",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "engine"
-          }
-        ]
+        "type": "view_is",
+        "view": "engine"
       },
       "one_shot": true,
       "effects": [
@@ -16102,13 +18601,8 @@
     {
       "id": "deep_first",
       "trigger": {
-        "type": "condition",
-        "conditions": [
-          {
-            "type": "view_is",
-            "view": "hold"
-          }
-        ]
+        "type": "view_is",
+        "view": "hold"
       },
       "one_shot": true,
       "effects": [
@@ -16121,7 +18615,7 @@
     {
       "id": "grouper_quiet",
       "trigger": {
-        "type": "condition",
+        "type": "all_of",
         "conditions": [
           {
             "type": "view_is",

@@ -1,0 +1,540 @@
+[
+  {
+    "do": "note",
+    "text": "The launch: tools from Teo, a word with Odile"
+  },
+  {
+    "do": "wait",
+    "ms": 12000
+  },
+  {
+    "do": "interact",
+    "obj": "teo",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "Give me the tools."
+  },
+  {
+    "do": "interact",
+    "obj": "odile",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "What did your mother remember?"
+  },
+  {
+    "do": "interact",
+    "obj": "odile",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "Can I take the photograph?"
+  },
+  {
+    "do": "interact",
+    "obj": "ladder",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The reef and the bow: the leaking hose, the builder's plate"
+  },
+  {
+    "do": "interact",
+    "obj": "descent_to_bow",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "basket_line",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "use_item",
+    "item": "clamp"
+  },
+  {
+    "do": "interact",
+    "obj": "bow_plate",
+    "verb": "look"
+  },
+  {
+    "do": "back"
+  },
+  {
+    "do": "interact",
+    "obj": "bow_to_promenade",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The promenade: boots off, the ghost net, the porthole"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "ghost_net",
+    "verb": "use_item",
+    "item": "knife"
+  },
+  {
+    "do": "interact",
+    "obj": "porthole",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "The ballroom: Bartholomew in the doorway; back out to ring the funnel"
+  },
+  {
+    "do": "interact",
+    "obj": "to_ballroom",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "grouper",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "ballroom_to_staircase",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "skylight",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "promenade_to_funnel",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "funnel_obj",
+    "verb": "use_item",
+    "item": "hammer"
+  },
+  {
+    "do": "interact",
+    "obj": "funnel_to_promenade",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "porthole",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "Cabin 14: Pomme on the top bunk; the galley's black hatch"
+  },
+  {
+    "do": "interact",
+    "obj": "to_ballroom",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "to_cabin14",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "bunk",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "cabin14_out",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ballroom_to_staircase",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "to_dining",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "dining_to_galley",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "hatch",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "crock",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "galley_to_dining",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "dining_to_staircase",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The bow: Pomme goes up the basket line, a key and the lamp come down"
+  },
+  {
+    "do": "interact",
+    "obj": "skylight",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "promenade_to_bow",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "basket_line",
+    "verb": "use_item",
+    "item": "pomme"
+  },
+  {
+    "do": "interact",
+    "obj": "basket_line",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "bow_to_promenade",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "porthole",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "Up the ventilator: the wireless room's Morse card, the Master's door"
+  },
+  {
+    "do": "interact",
+    "obj": "shaft",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "morse_chart",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "to_bridge",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "master_door",
+    "verb": "look"
+  },
+  {
+    "do": "back"
+  },
+  {
+    "do": "interact",
+    "obj": "bridge_to_wireless",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "down_shaft",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The purser's office: the ledger's note, the safe"
+  },
+  {
+    "do": "interact",
+    "obj": "to_music",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "music_to_purser",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ledger",
+    "verb": "look"
+  },
+  {
+    "do": "back"
+  },
+  {
+    "do": "interact",
+    "obj": "ledger",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "safe",
+    "verb": "hand"
+  },
+  {
+    "do": "keypad",
+    "keys": [
+      "7",
+      "1",
+      "8",
+      "8",
+      "8"
+    ]
+  },
+  {
+    "do": "interact",
+    "obj": "safe_open",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "purser_to_music",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "music_to_staircase",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "Down the provisions hatch: the hold, the engine room"
+  },
+  {
+    "do": "interact",
+    "obj": "to_dining",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "dining_to_galley",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "hatch",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "motor_car",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "hold_to_engine",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "store",
+    "verb": "use_item",
+    "item": "store_key"
+  },
+  {
+    "do": "interact",
+    "obj": "store",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "boiler_hatch",
+    "verb": "use_item",
+    "item": "lard"
+  },
+  {
+    "do": "interact",
+    "obj": "boiler_hatch",
+    "verb": "use_item",
+    "item": "spanner"
+  },
+  {
+    "do": "interact",
+    "obj": "boiler_hatch",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The boiler room: where the fire lived and the sea couldn't reach"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "air_pocket",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "grating",
+    "verb": "use_item",
+    "item": "crowbar"
+  },
+  {
+    "do": "interact",
+    "obj": "tin_obj",
+    "verb": "use_item",
+    "item": "knife"
+  },
+  {
+    "do": "interact",
+    "obj": "tin_obj",
+    "verb": "use_item",
+    "item": "oilskin"
+  },
+  {
+    "do": "note",
+    "text": "Dusk: out of the ship, to the stern and the Corbetts' charge"
+  },
+  {
+    "do": "interact",
+    "obj": "boiler_to_engine",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "engine_to_hold",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "hold_ladder",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "galley_to_dining",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "dining_to_staircase",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "skylight",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "promenade_to_funnel",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "funnel_to_stern",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "stern_hull",
+    "verb": "use_item",
+    "item": "hammer"
+  },
+  {
+    "do": "closewidget",
+    "within": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "stern_hull",
+    "verb": "use_item",
+    "item": "morse_card"
+  },
+  {
+    "do": "note",
+    "text": "Up the shot line, into the gold"
+  },
+  {
+    "do": "interact",
+    "obj": "stern_to_funnel",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "funnel_to_promenade",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "promenade_to_bow",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "bow_to_descent",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "shot_line",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 60000
+  }
+]

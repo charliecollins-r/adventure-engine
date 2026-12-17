@@ -53,7 +53,7 @@ def S(name, **kw):
 def PATCH(id, name, sprite_name, visible=False, **kw):
     """A changed piece of a room (build_overlays.py cut it from an edit, read on the room's grid), standing on
     the anchor its sidecar gives, so it lands exactly over the painting."""
-    block, at = S(sprite_name, pass_through=True, at=True)
+    block, at = S(sprite_name, pass_through=True, filter='none', at=True)
     return prop(id, name, at['x'], at['y'], block, visible=visible, **kw)
 
 
@@ -154,7 +154,7 @@ character = {
     'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
     'shadow': {'width': 54, 'height': 9, 'color': 'rgba(10,30,50,0.55)', 'opacity': 0.55, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
-    'object_id': 'ida',
+    'talk_facing': 'camera',
     **({'footsteps': {'sounds': STEPS, 'volume': 0.4}} if all(have(s) for s in STEPS) else {}),
 }
 
@@ -200,7 +200,7 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
                TEO("You've got the hammer and the card, haven't you? Talk to him the only way he can hear. "
                    "On the hull, by the charge.")], [PHASE('dusk'), NF('charge_lifted')]),
     I('talk', [SAY("Teo, the bag's getting heavy."),
-               TEO("You'll be wanting a crane next. Bring it all up and we'll sort it on deck.")],
+               TEO("You'll be wanting a crane next. Bring it all up and we'll sort it on deck."), SF('heavy_said')],
       [COUNT(9), NF('heavy_said')], ),
     I('talk', [SAY("Teo, there's a grouper in the forward doorway the size of a piano."),
                TEO("Bartholomew! The Corbetts named him. Groupers come to a knock, curious. Bang on something big "
@@ -214,12 +214,14 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     I('talk', [SAY("Teo, I've found it. A cylinder, in a tin, dry."),
                TEO("Then for God's sake keep it that way. Bring it up.")], [HAS('sealed_cylinder')]),
     I('talk', [SAY("Teo, the Corbett man is out on the decks."),
-               TEO("Sully. You'll hear his helmet hiss before you see him. Keep out of his way: hide, or go inside.")],
+               TEO("Sully. Listen for a valve hissing that isn't yours. Keep out of his way: hide, or go inside.")],
       [PHASE('afternoon')]),
     I('talk', [SAY("Teo? Are you there?"), TEO("Always. Mind your hose round corners.")]),
     U('clamp', [REM('clamp'), SF('leak', 'false'), SCORE('leak_fixed', 2), *SFX('clamp'),
                 SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
                     "Air comes clean and cool again.")], [F('leak')]),
+    I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')]),
+    I('hand', BOOTS_ON, [AFLOAT]),
     U('photograph', SAY("Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.")),
     U('lamp', SAY("It's clipped to my breastplate already, shining on whatever I look at.")),
 ], color='transparent', label='', walk_to=False, look_range=False)
@@ -283,7 +285,7 @@ launch_objs = [
         U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3),
                     TEO_HERE("That's for Odile, not me. Here."), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
-                    ADD('store_key'), SF('key_found'), *SFX('item_pickup'),
+                    ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
         U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
         U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
@@ -294,13 +296,16 @@ launch_objs = [
         I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
         U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
-                    ADD('store_key'), SF('key_found'), *SFX('item_pickup'),
+                    ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
         U('photograph', ODILE("Keep it. You'll know the cabin when you see it.")),
         U('pocket_watch', ODILE("Not yet. Bring me what he said first.")),
         U('locket', ODILE("Not yet. When it's over.")),
         U('sealed_cylinder', ODILE("Not here, in the wind. When we're ready.")),
     ], walk_to=(520, 560, 'right'), sprite=S('odile'), look_range=False),
+    # once Pomme is home, Odile sits with her in her lap
+    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True), visible=False,
+         visible_when=[F('pomme_home')]),
     obj('pump', 'Air pump', 'A brass two-wheel air pump on a crate.', 120, 240, 175, 330, [
         I('look', SAY("Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.")),
         I('hand', SAY("That's Teo's job. Mine is to breathe what he sends.")),
@@ -310,7 +315,7 @@ launch_objs = [
                       "for luck, and because nobody on shore will listen to it.")),
         I('hand', SAY("Wound and ready. Teo's only cylinder is 'Daisy Bell', and we've all heard it enough.")),
         U('sealed_cylinder', SAY("Not yet. The Corbetts first; then all of us, together.")),
-    ], walk_to=(560, 520, 'right'), look_range=False),
+    ], walk_to=(520, 600, 'up'), look_range=False),
     obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 380, [
         I('look', SAY("The wheelhouse, which Teo calls the bridge to annoy me.")),
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
@@ -385,9 +390,9 @@ bow_objs = [
                         BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of the "
                                  "dark. She's opening the seam."), after_voice=True, wait=1.0),
                         BEAT(BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
-                             ADD('store_key'), SF('key_found'), after_voice=True, wait=1.5),
+                             ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=1.5),
                         BEAT(SAY("'Eng. Store.' The chief engineer's store, in the engine room."),
-                             after_voice=True, wait=1.2))]),
+                             after_voice=True, wait=1.2), in_view=False)]),
         U('sealed_cylinder', SAY("Not in a wire basket. This goes up in my own hands.")),
         U('photograph', SAY("Teo has seen it. It stays with me.")),
     ], walk_to=(730, 640, 'right'), color=NAV_COLOR, look_range=False),
@@ -477,7 +482,8 @@ RING = [SF('funnel_rung'), NOISE(70), SCORE('funnel', 2), PHASE_TO('noon'), *SFX
             BEAT(MOVE_OBJ('grouper_out', [(620, 420), (1060, 300)], 4.0, facing='right', hide_at_end=True,
                           fade_out=0.6),
                  SAY("And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks "
-                     "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6))]
+                     "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
+            in_view=False)]
 funnel_objs = [
     obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 170, 250, 440, 200, [
         I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand like a dropped telescope. "
@@ -485,10 +491,10 @@ funnel_objs = [
         I('hand', SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
         U('hammer', [*SFX('funnel_bell'),
-                     SAY("BONNNG. It rings like a church bell. Small fish scatter. Something big inside the ship "
+                     SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. Something big inside the ship "
                          "must have heard that.")], [F('funnel_rung')]),
         U('hammer', RING, [F('met_grouper')]),
-        U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. It rings like a church bell, long and low. The fish scatter, "
+        U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, "
                                                "then come back to see what made it.")]),
     ], walk_to=(400, 520, 'up'), look_range=False),
     obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 460, 260, 150, 200, [
@@ -527,8 +533,13 @@ stern_objs = [
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
         U('hammer', SAY("Morse. I know S-O-S and not much else. There must be a Morse card in the wireless "
                         "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
-        U('hammer', WIDGET('morse'), [PHASE('dusk'), NF('charge_lifted')]),
+        U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
         U('hammer', [*SFX('tap'), SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
+        # a second way for a player whose hands won't keep the beat: the card held up, Teo counting on the line
+        U('morse_card', [TEO("Slow, Ida. Card up to your glass, and I'll count you in. One letter at a time."),
+                         SAY("Dot. Dot. Dot. Dash. Dash, dash, dash. Dot, dash, dash, dot. Slow as a funeral bell, "
+                             "but every one of them true."), *MORSE_SEQ],
+          [PHASE('dusk'), NF('charge_lifted'), F('morse_tried'), HAS('hammer')]),
         U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
     ], walk_to=(480, 560, 'up'), look_range=False),
     obj('screws', 'Screws', 'The two bronze screws.', 600, 80, 220, 390, [
@@ -564,10 +575,12 @@ staircase_objs = [
     exit_obj('shaft', 'Shaft', 'A ventilation shaft in the ceiling.', (390, 0, 190, 130), (485, 300, 'up'),
              UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
              blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
-    obj('skylight', 'Dome', 'The glass dome over the stair hall.', 70, 0, 300, 200, [
-        I('look', SAY("A dome of glass panes, every one cracked and every one still in place. The light comes "
-                      "through it green.")),
-    ], look_range=False),
+    exit_obj('skylight', 'Dome', 'The glass dome over the stair hall.', (70, 0, 300, 200), (240, 300, 'up'),
+             [TRAVERSE([(220, 200)], 1.6, then=[VIEW('promenade', at=(470, 300))])],
+             "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to "
+             "the promenade deck, for a diver who can float.",
+             blocked=[([BOOTED], "Up through the dome's missing pane is the way out, but I'd have to float up "
+                                 "to it. Boots off.")]),
     obj('balustrade', 'Broken rail', 'A gilt stair rail, snapped and hanging.', 520, 270, 250, 140, [
         I('look', SAY("The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still "
                       "hangs from the gallery like a dropped necklace.")),
@@ -587,7 +600,7 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
                        MOVE_OBJ('watch_fall', [(760, 640)], 1.6),
                        SAY("Bartholomew goes for it like a cannon. His hoard spills out of the crystals, and "
                            "something gold drops turning to the floor."), after_voice=True, wait=0.4),
-                  BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True))]
+                  BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
 ballroom_objs = [
     obj('grouper', 'Bartholomew', 'A giant grouper, filling the forward doorway.', 0, 0, 1, 1, [
         I('look', [SF('met_grouper'),
@@ -607,9 +620,10 @@ ballroom_objs = [
     obj('grouper_roost', 'Bartholomew', 'Bartholomew, settled in the great chandelier.', 0, 0, 1, 1, [
         I('look', SAY("Bartholomew, back from his walk, roosting in the great chandelier with his hoard round "
                       "him: anything that glitters, tucked in the crystals.")),
-        I('talk', SAY("He opens one eye at me, and shuts it.")),
+        I('talk', [*SFX('grouper'), SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
+                                         "back.")]),
         I('hand', SAY(NEED_FLOAT), [BOOTED]),
-        I('hand', SAY("He snaps at my glove. Not when he's guarding his treasure.")),
+        I('hand', [*SFX('grouper'), SAY("He snaps at my glove. Not when he's guarding his treasure.")]),
         U('spoon', SPOON_TOSS),
     ], sprite=S('grouper'), visible=False, look_range=False),
     prop('grouper_lunge', 'Bartholomew', 790, 330, S('grouper_gape', pass_through=True), visible=False),
@@ -619,7 +633,7 @@ ballroom_objs = [
         I('hand', [ADD('pocket_watch'), HIDE('watch'), SCORE('watch', 1, bonus=True), *SFX('item_pickup'),
                    SAY("A gold hunter. Inside the lid: 'A.M., from his shipmates, 1899.' Anton's. It stopped at "
                        "eleven fifty-two.")]),
-    ], sprite=S('prop_pocket_watch'), visible=False, walk_to=(720, 640, 'right'), look_range=False),
+    ], sprite=S('prop_pocket_watch'), visible=False, walk_to=(650, 640, 'right'), look_range=False),
     obj('chandelier', 'Chandelier', 'A great crystal chandelier.', 650, 40, 290, 270, [
         I('look', SAY("The great chandelier, crusted with coral and still sparkling. Something big has made a "
                       "nest of it."), [SHOWN('grouper_roost')]),
@@ -960,7 +974,7 @@ boiler_objs = [
         U('oilskin', [REM('oilskin'), SS(TIN, 'empty'), ADD('sealed_cylinder'), SF('cylinder_sealed'),
                       SCORE('sealed', 3), *SFX('item_pickup'),
                       SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
-                          "and hold it against my chest.")], [ST(TIN, 'open')]),
+                          "and hold it against my chest."), PHASE_TO('dusk')], [ST(TIN, 'open')]),
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
     ], sprite=S('prop_tin'), visible=False, walk_to=(540, 300, 'up'), look_range=False),
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
@@ -1216,7 +1230,7 @@ views = [
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], lights(BEAM(0.4, 0.2, 0.3)),
          hose_from=(40, 200)),
     view('galley', 'The Galley', galley_objs, (240, 600, 'right'),
-         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], lights(BEAM(0.35, 0.1, 0.25)),
+         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**lights(BEAM(0.35, 0.1, 0.25)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
          hose_from=(80, 200)),
     view('music', 'The Music Salon', music_objs, (520, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 12, (220, 250, 255), 0.35)],
@@ -1232,17 +1246,17 @@ views = [
          hose_from=(0, 250)),
     view('hold', 'The Hold', hold_objs, (260, 620, 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
-         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.8)'},
+         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
          hose_from=(190, 0)),
     view('engine', 'The Engine Room', engine_objs, (220, 600, 'right'),
          [bubbles({'x': 200, 'y': 40, 'width': 500, 'height': 380}, 5)],
-         {**lights(light(0.17, 0.04, 0.16, [255, 220, 140], 0.4, 0.15, 0.16)), 'sprite_filter': 'brightness(0.8)'},
+         {**lights(light(0.17, 0.04, 0.16, [255, 220, 140], 0.4, 0.15, 0.16)), 'sprite_filter': 'brightness(0.55) saturate(0.85)'},
          hose_from=(100, 150)),
     view('boiler', 'The Boiler Room', boiler_objs, (300, 640, 'right'),
          [twinkle({'x': 200, 'y': 340, 'width': 760, 'height': 30}, 16, (240, 255, 255), 150),
           bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8)],
          {**lights(light(0.22, 0.25, 0.14, [255, 200, 120], 0.6, 0.2, 0.15),
-                   light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.8)'},
+                   light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)'},
          hose_from=(100, 200)),
     view('sunset', 'Sunset', sunset_objs, None, [], walking=False),
     closeup_view('closeup_bow_plate', "Builder's plate"),
@@ -1255,6 +1269,33 @@ views = [
     closeup_view('closeup_door_plate', "The Master's door"),
     closeup_view('closeup_photo', "Odile's photograph"),
 ]
+# the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
+LIFE = {
+    'descent': [('turtle', 770, 250, True), ('fish', 300, 200, False), ('fish', 326, 214, False)],
+    'bow': [('ray', 690, 170, False), ('fish', 210, 250, True), ('fish', 236, 240, True)],
+    'promenade': [('fish', 110, 210, False), ('fish', 860, 330, True), ('fish', 884, 344, True)],
+    'funnel': [('fish', 700, 150, True), ('fish', 724, 166, True), ('fish', 300, 170, False)],
+    'stern': [('turtle', 880, 150, True), ('fish', 160, 200, False), ('fish', 184, 214, False)],
+    'staircase': [('fish', 620, 250, True), ('fish', 300, 420, False)],
+    'ballroom': [('fish', 560, 160, True), ('fish', 340, 330, False)],
+    'cabin14': [('fish', 600, 260, True), ('fish', 480, 420, False)],
+    'dining': [('fish', 450, 200, False), ('fish', 700, 400, True)],
+    'galley': [('fish', 500, 230, True), ('fish', 260, 160, False)],
+    'music': [('fish', 380, 200, False), ('fish', 820, 160, True)],
+    'purser': [('fish', 500, 250, True), ('fish', 820, 140, False)],
+    'wireless': [('fish', 560, 140, False), ('fish', 740, 230, True)],
+    'bridge': [('fish', 300, 330, False), ('fish', 640, 120, True)],
+    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False)],
+    'engine': [('fish', 360, 120, False), ('fish', 620, 160, True)],
+    'boiler': [('fish', 420, 560, True), ('fish', 700, 600, False)],
+}
+LIFE_OBJS = []
+for v in views:
+    for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
+        o = prop(f'{v["id"]}_{spr}_{n}', {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray'}[spr], x, y,
+                 S(spr, pass_through=True, **({'flip': True} if flip else {})))
+        LIFE_OBJS.append(o)
+        v['objects'].insert(0, o['id'])
 for v in views:
     if v['id'] == 'sunset':
         v['background_file'] = 'backgrounds/win.webp' if have('backgrounds/win.webp') else 'backgrounds/launch.webp'
@@ -1268,7 +1309,7 @@ def it(id, name, desc, look, **kw):
 
 
 items = [
-    it('hammer', 'Signal hammer', "Teo's signal hammer.",
+    it('hammer', 'Signal hammer', "Two taps, all's well; three, haul me up.",
        "A brass-headed signal hammer. Two taps, all's well; three, haul me up. Iron carries sound for miles."),
     it('knife', 'Diving knife', "Teo's father's diving knife.", "A diver's knife, heavy and sharp. Teo's father's."),
     it('photograph', "Odile's photograph", 'Odile at seven, in the door of cabin 14.', [CLOSE('closeup_photo')]),
@@ -1278,7 +1319,7 @@ items = [
           "A Davis electric lamp on a cable, clipped to my breastplate. It makes the dark a little smaller."),
      'wearable': {'slot': 'chest', 'sprite_file': 'sprites/lamp_on.png', 'frame_width': 6, 'frame_height': 10,
                   'scale': 2.0, 'anchor': 'chest', 'pivot': [3, 3]}},
-    it('pomme', 'Pomme', "Odile's rag doll.", "A rag doll with a red bow and button eyes. Heavier than a doll "
+    it('pomme', 'Pomme', "Odile's rag doll, heavy in the middle.", "A rag doll with a red bow and button eyes. Heavier than a doll "
                                               "should be, in the middle."),
     it('store_key', 'Store key', 'A brass key on a tag.', "A brass key on a tag: 'Eng. Store'. Sewn into a doll "
                                                           "for twenty-one years."),
@@ -1296,9 +1337,9 @@ items = [
     it('morse_card', 'Morse card', "The wireless operator's Morse card.", [CLOSE('closeup_morse')]),
     it('spoon', 'Silver spoon', 'A bright silver spoon.', "A silver spoon with the Line's crest, polished bright "
                                                           "by the sand. It flashes when it turns."),
-    it('pocket_watch', 'Gold watch', "Anton's pocket watch.", "'A.M., from his shipmates, 1899.' Stopped at "
+    it('pocket_watch', 'Gold watch', "Anton's watch, stopped at eleven fifty-two.", "'A.M., from his shipmates, 1899.' Stopped at "
                                                               "eleven fifty-two."),
-    it('locket', 'Locket', 'A silver locket.', "A silver locket: a woman's photograph, and a curl of a child's "
+    it('locket', 'Locket', "Her mother's, kept in the purser's safe since 1901.", "A silver locket: a woman's photograph, and a curl of a child's "
                                                "hair. The envelope said 'Cabin 14'."),
     it('log_page', 'Log page', 'A loose page from the bridge log.', [CLOSE('closeup_log')]),
 ]
@@ -1324,7 +1365,8 @@ ITEM_FALLBACK = {
 }
 for i_ in items:
     if i_['id'] in ITEM_FALLBACK:
-        i_['fallback'] = ITEM_FALLBACK[i_['id']]
+        fb = ITEM_FALLBACK[i_['id']]
+        i_['fallback'] = [fb] if isinstance(fb, str) else list(fb)
 
 COMBOS = [
     combo('morse_card', 'hammer', 'hammer', "S is three dots, T one dash, O three dashes, P dot dash dash dot. I "
@@ -1424,16 +1466,15 @@ INTRO = [
           'move': {'to': [500, 520], 'seconds': 3.0, 'delay': 0.3}, 'rotate': 14, 'delay': 4.7, 'fade': 0.05,
           'opacity': 0.9},
      ],
-     'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55}] if have('audio/intro_crash.mp3') else [],
+     'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
      'lines': [{'text': "The Lantern Reef, 1901.", 'pause': 1.6},
                {'text': "Thirty-one lives. One man blamed.", 'pause': 1.8}],
-     'hold': 8.0, 'tail': 0.4},
+     'hold': 6.6, 'tail': 0.3},
     {'background': 'backgrounds/launch.webp',
      **({'sound': 'audio/intro_splash.mp3'} if have('audio/intro_splash.mp3') else {}),
      **({'loop': 'audio/ambient_launch.mp3'} if have('audio/ambient_launch.mp3') else {}),
-     'lines': [{'text': "Saint Ilse, 1922. Twenty-one years later, somebody finally went down to ask.",
-                'pause': 0.6}],
-     'hold': 3.6, 'tail': 0.3, 'transition': 'cut'},
+     'lines': [{'text': "Saint Ilse, 1922. Someone finally goes down to ask.", 'pause': 0.4}],
+     'hold': 2.6, 'tail': 0.2, 'transition': 'cut'},
 ]
 
 opening = SEQ(
@@ -1455,14 +1496,14 @@ DEV_SKIP = [
                  SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
                  SF('met_grouper'), SF('funnel_rung'), PHASE_TO('noon'),
                  HIDE('grouper'), SHOW('grouper_roost'), HIDE('pomme_doll'), SF('pomme_home'), ADD('store_key'),
-                 SF('key_found'),
+                 SF('key_found'), PHASE_TO('afternoon'),
                  SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), SCORE('funnel', 2),
                  SCORE('pomme_found', 3), SCORE('pomme', 3), VIEW('staircase', at=(480, 650))]},
     {'label': 'Skip: the cylinder sealed',
      'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
                  SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
                  SF('met_grouper'), SF('funnel_rung'), HIDE('grouper'), SHOW('grouper_roost'),
-                 HIDE('pomme_doll'), SF('pomme_home'), SF('key_found'), SF('need_lamp'), ADD('lamp'),
+                 HIDE('pomme_doll'), SF('pomme_home'), SF('key_found'), PHASE_TO('afternoon'), SF('need_lamp'), ADD('lamp'),
                  EQUIP('lamp'), SF('lamp_on'), ADD('crowbar'), SF('crowbar_taken'), SS('store', 'open'),
                  SHOW('store_open'), ADD('spanner'), SF('spanner_taken'), SS(HATCH, 'open'),
                  SHOW('hatch_open'), SF('hatch_greased'), SF('lard_taken'), SS('grating', 'off'), SHOW(TIN),
@@ -1484,6 +1525,8 @@ PASSWORDS = [
 ]
 
 PHASES = [
+    # each phase is entered by an advance_phase where its event happens (the engine doesn't read starts_when; it
+    # says here what starts each one)
     {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': [opening]},
     {'id': 'noon', 'name': 'Noon', 'starts_when': [F('funnel_rung')],
      'on_enter': [HIDE('grouper'), SHOW('grouper_roost')]},
@@ -1498,26 +1541,26 @@ PHASES = [
                       BEAT(SF('sealed_said'), after_voice=True, wait=0.4), in_view=False)]},
 ]
 EVENTS = [
-    {'id': 'leak_starts', 'trigger': {'type': 'condition', 'conditions': [INV('bow')]}, 'one_shot': True,
+    {'id': 'leak_starts', 'trigger': INV('bow'), 'one_shot': True,
      'effects': [SF('leak'), SF('leak_seen'), *SFX('hiss'),
                  SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
                      BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
                               "line: give it a tug."), after_voice=True, wait=0.4))]},
-    {'id': 'inside_first', 'trigger': {'type': 'condition', 'conditions': [INV('staircase')]}, 'one_shot': True,
+    {'id': 'inside_first', 'trigger': INV('staircase'), 'one_shot': True,
      'effects': [SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
                               "Teo's pump in my helmet.")),
                      BEAT(TEO("You're in? Good girl. Mind your hose on the door frames."), after_voice=True, wait=0.4),
-                     BEAT(SF('inside_said'), after_voice=True, wait=0.3))]},
+                     BEAT(SF('inside_said'), after_voice=True, wait=0.3), in_view=False)]},
     {'id': 'noise_heard', 'trigger': {'type': 'noise_above', 'threshold': 49}, 'one_shot': False,
      'effects': [SAY("Deep in the hull, something big turns toward the sound.")]},
-    {'id': 'key_story', 'trigger': {'type': 'condition', 'conditions': [HAS('store_key')]}, 'one_shot': True,
+    {'id': 'key_story', 'trigger': HAS('store_key'), 'one_shot': True,
      'effects': [DELAY(0.5, [SF('key_said')])]},
-    {'id': 'saw_hatch', 'trigger': {'type': 'condition', 'conditions': [INV('engine')]}, 'one_shot': True,
+    {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
      'effects': [SF('saw_hatch')]},
-    {'id': 'deep_first', 'trigger': {'type': 'condition', 'conditions': [INV('hold')]}, 'one_shot': True,
+    {'id': 'deep_first', 'trigger': INV('hold'), 'one_shot': True,
      'effects': [SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
                      "Down here every room costs me air.")]},
-    {'id': 'grouper_quiet', 'trigger': {'type': 'condition',
+    {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'), {'type': 'noise_below', 'threshold': 1},
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},
      'one_shot': True,
@@ -1545,6 +1588,10 @@ scenario = {
                  'feature: patrol', 'mystery', 'cozy'],
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
+                 'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
+                              'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
+                 'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
+                              "speaking line, so no mouth moves (talk_facing camera turns her to us).",
                  'voice_pending': {'hero': "Ida's lines are written for takes and shown as subtitles; the "
                                            "ElevenLabs budget was spent elsewhere",
                                    'teo': "Teo's lines wait for takes", 'odile': "Odile's lines wait for takes",
@@ -1612,7 +1659,7 @@ scenario = {
     'combinations': COMBOS,
     'objects': [ida, *launch_objs, *descent_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
                 *staircase_objs, *ballroom_objs, *cabin14_objs, *dining_objs, *galley_objs, *music_objs,
-                *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs],
+                *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs, *LIFE_OBJS],
     'character': character,
     'meters': meters,
     'patrols': [SULLY_PATROL],
@@ -1628,6 +1675,8 @@ for v in views:
     bed = f'audio/ambient_{v["id"]}.mp3'
     if have(bed):
         v['ambient_audio'] = bed
+    elif v['id'] == 'sunset' and have('audio/ambient_launch.mp3'):
+        v['ambient_audio'] = 'audio/ambient_launch.mp3'
     elif v['id'] in OUTSIDE and have('audio/ambient_reef.mp3'):
         v['ambient_audio'] = 'audio/ambient_reef.mp3'
     elif v['id'] in INSIDE and have('audio/ambient_hull.mp3'):
@@ -1659,7 +1708,7 @@ def _snap(poly, x, y, margin=10):
     return (best[1], best[2]) if best else (x, y)
 
 
-FLOAT_SPOTS = {'porthole', 'ghost_net', 'bunk', 'shaft', 'air_pocket', 'grating', TIN, 'grouper_roost'}
+FLOAT_SPOTS = {'skylight', 'porthole', 'ghost_net', 'bunk', 'shaft', 'air_pocket', 'grating', TIN, 'grouper_roost'}
 
 
 def snap_to_floors(scenario):
@@ -1708,12 +1757,15 @@ def snap_to_floors(scenario):
 
 
 # ── poses: the deed on her own body (a kneel, a pry, the hammer, the spanner) ──────────────────────────────────
-POSED = {   # object: (pose, item that triggers it)
-    'funnel_obj': ('hammer', 'hammer'),
-    'stern_hull': ('hammer', 'hammer'),
-    'boiler_hatch': ('spanner', 'spanner'),
-    'store': ('reach', 'store_key'),
-}
+POSED = [   # (object, pose, item that triggers it; None = a bare Hand)
+    ('funnel_obj', 'hammer', 'hammer'),
+    ('stern_hull', 'hammer', 'hammer'),
+    ('boiler_hatch', 'spanner', 'spanner'),
+    ('boiler_hatch', 'kneel', 'lard'),
+    ('store', 'reach', 'store_key'),
+    ('motor_car', 'kneel', None),
+    ('grating', 'pry', 'crowbar'),
+]
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object',
          'advance_phase', 'add_noise'}
@@ -1721,7 +1773,7 @@ DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter
 
 def pose_props(scenario):
     views_of = {oid: v for v in scenario['views'] for oid in v['objects']}
-    for oid, (kind, item_id) in POSED.items():
+    for oid, kind, item_id in POSED:
         o = next(x for x in scenario['objects'] if x['id'] == oid)
         pid = f'{oid}_{kind}'
         flip = o['walk_to'].get('facing') == 'left'
@@ -1731,7 +1783,7 @@ def pose_props(scenario):
         scenario['objects'].append(prop(pid, 'Ida', o['walk_to']['x'], o['walk_to']['y'], spr, visible=False))
         views_of[oid]['objects'].append(pid)
         for it_ in o['interactions']:
-            if it_.get('verb') != 'use_item' or it_.get('item') != item_id:
+            if (it_.get('verb'), it_.get('item')) != (('use_item', item_id) if item_id else ('hand', None)):
                 continue
             then = it_['then'] if isinstance(it_['then'], list) else [it_['then']]
             if not any(e.get('type') in DEEDS for e in then):

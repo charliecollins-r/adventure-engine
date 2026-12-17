@@ -24,9 +24,9 @@ by their distance from the blue around each pixel, and blue-dominant pixels are 
 Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_scenario.py:
     sprites/ida_idle.png (2 cols: still, breath; rows down, right, up), ida_walk.png (4 cols; right, down, up),
     ida_float.png and ida_swim.png (2 cols; right, down, up), ida_<pose>.png, sprites/ida.json (stride, chest points)
-    sprites/teo.png, teo_talk.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
+    sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
     sprites/sully.png (walk), sully_charge.png, sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
-    sprites/liner_lit.png, liner_dark.png, launch_boat.png, corbett_boat.png, lamp_on.png (the worn lamp)
+    sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
     sprites/prop_<name>.png   props read small from the icons' art (the basket, Pomme in the bunk, the tin, ...)
     sprites/bubbles.png, fish.png   small life drawn here pixel by pixel
     items/<item>.png          inventory icons
@@ -190,7 +190,6 @@ k_teo = h(lp[2]) / TEO_H
 teo = [read(lp_rgb, lp[i], k_teo) for i in (0, 1, 2)]
 tc, _, _ = S.cells(teo, anchor='feet', pad=1)
 save([tc[0], tc[1]], 'teo', frame_rate=1.4)
-save([tc[2]], 'teo_talk', frame_rate=0)
 ODILE_H = 60                                  # sitting, hat to heel
 k_od = h(lp[4]) / ODILE_H
 oc, _, _ = S.cells([read(lp_rgb, lp[i], k_od) for i in (4, 5)], anchor='feet', pad=1)
@@ -235,8 +234,6 @@ dark[lit, :3] = (34, 38, 52)                   # every window put out: the same 
 lc, _, _ = S.cells([liner, dark], anchor='feet', pad=1)
 save([lc[0]], 'liner_lit', frame_rate=0)
 save([lc[1]], 'liner_dark', frame_rate=0)
-save([read(bt_rgb, bt[2], w(bt[2]) / 64)], 'launch_boat', frame_rate=0)
-save([read(bt_rgb, bt[3], w(bt[3]) / 44)], 'corbett_boat', frame_rate=0)
 
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
@@ -244,6 +241,7 @@ NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key
 NAMES_B = ['sealed_cylinder', 'morse_card', 'spoon', 'locket', 'pocket_watch', 'log_page', 'boots', 'tin',
            'tin_open', 'basket', 'charge']
 ICON_CELLS = 30
+SHEET_ONLY = {'boots', 'tin', 'tin_open', 'basket', 'charge'}
 art = {}
 for path, names, rh in (('items/raw/items_a.png', NAMES_A, 280), ('items/raw/items_b.png', NAMES_B, 250)):
     rgb, its = figures(path, 1000, row_height=rh, group=6)
@@ -258,7 +256,8 @@ for path, names, rh in (('items/raw/items_a.png', NAMES_A, 280), ('items/raw/ite
         sq = np.zeros((side_, side_, 4), np.uint8)
         S.paste(sq, cell, (side_ - cell.shape[1]) // 2, (side_ - cell.shape[0]) // 2)
         k = max(1, 200 // side_)
-        Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
+        if name not in SHEET_ONLY:    # drawn on the sheets for the props only: no item of that name
+            Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
 
 
 def small(name, cells_wide):
@@ -270,9 +269,7 @@ def small(name, cells_wide):
 
 
 # props: things lying in the rooms, read small from their icons' art (one picture, two sizes)
-PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'charge': 14, 'clamp': 7, 'lamp': 8,
-         'store_key': 7, 'spoon': 8, 'pocket_watch': 6, 'morse_card': 7, 'ledger_page': 8, 'log_page': 8,
-         'crowbar': 14, 'oilskin': 9}
+PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'charge': 14, 'pocket_watch': 6}
 for name, cw in PROPS.items():
     save([small(name, cw)], f'prop_{name}', frame_rate=0)
 
