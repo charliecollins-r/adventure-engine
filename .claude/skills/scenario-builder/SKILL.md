@@ -119,6 +119,8 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - (As Big as It Looks) A floor mark the player must find (a chalk cross) can't sit under the bottom subtitle box: put that room's lines at the top (`message.position: 'top'`, `setting.subtitle_avoid`).
 - (As Big as It Looks) When a puzzle needs one spot, show the spot in the world (a mark on the floor), walk the hero there after one missed try, and name the place in the second hint.
 - (As Big as It Looks) Every room change is played, never a cut: crawl through the hedge, row the boat, climb the stair (the owner on As Big as It Looks: "some of the transitions just seem not thought out all the way").
+- (Follow the Water, Halfmoon) Deaths are warned once, then kill (a WARNED(flag, warn, death) helper in the generator); each gets a tour stop with `wait_for: "game_over"` and an expect, never a fixed wait. A death line must not say a painted thing changes (a lamp going over) when the room can't show it: describe what comes in, a sound, or the hero.
+- (Follow the Water) A pose shorter than about 1.5 s gets `capture: "on_expect"` in its tour stop, or a busy machine misses it.
 
 **Honest card**
 - Numbers counted from the scenario and the logs (rooms, voiced lines, pictures and their cost from `imagegen.py spent`), never typed; the design doc, the card and CLAUDE.md say the same.

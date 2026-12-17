@@ -10,6 +10,7 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Follow the Water and Halfmoon Ledge get fair King's Quest V deaths (Dec 17 2026, owner: a grown-up audience).** Both generators gained DEATH()/BLAST() and WARNED(flag, warn, death) helpers: the first careless try sets a flag and warns, the second kills. Follow the Water: nine deaths, a code-drawn barba amarilla and its slide away (build_sprites.py), Tito's new warning choice, proof 1.38 M states, 0 soft-locked, route 87 steps, 21 points; panel round 5 8.48. Halfmoon: four deaths and the warm-kipper step, proof 136 states, route 22 steps; panel round 7 8.74 (f43ef6d..e96bc5d).
 - **Nine covers, nine different shots (Dec 17 2026).** The owner found the Play page's row "the same template over and over": every card was its first room with the hero standing front and centre. Each `scripts/build_cover.py` now frames its own subject (table below), `advkit.cover`'s card layout honours `middle` when zoomed (a close shot of a door, a window), and every hover loop was re-filmed with `tools/cover-video.mjs` to match. No new pictures, nothing spent. (cbce3eb)
 
 | Adventure | Subject and framing | Hero | Why it gives nothing away |
