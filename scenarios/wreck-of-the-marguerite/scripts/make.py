@@ -191,15 +191,70 @@ def check(strict=False):
     floors()
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
     # the proof's status, no search: each segment proven (date) or STALE (what changed)
-    run(['node', 'tools/softlock-search.mjs', JSON, '--milestones', '--ignore-meters', '--cache', CACHE, '--cache-status'])
+    with proof_json() as pj:
+        run(['node', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters', '--cache', CACHE, '--cache-status'])
+
+
+def hazard_flags(s):
+    """The warning flags of the game's hazards (build_scenario.py HAZARD): a conditional_effect that reads
+    `flag_not F` and sets F in its `then` (the first careless try, a warning) and ends the game lost in its `else`."""
+    out = set()
+
+    def loses(x):
+        # a lose card anywhere in the else, staged behind a delay, a pose or a traverse included
+        if isinstance(x, list):
+            return any(loses(y) for y in x)
+        if isinstance(x, dict):
+            if x.get('type') == 'game_over' and x.get('result') == 'lose':
+                return True
+            return any(loses(y) for y in x.values())
+        return False
+
+    def walk(x):
+        if isinstance(x, list):
+            for y in x:
+                walk(y)
+        elif isinstance(x, dict):
+            if x.get('type') == 'conditional_effect' and len(x.get('when') or []) == 1:
+                c = x['when'][0]
+                sets = [e for e in x.get('then') or [] if e.get('type') == 'set_flag' and e.get('flag') == c.get('flag')]
+                dies = loses(x.get('else') or [])
+                if c.get('type') == 'flag_not' and sets and dies:
+                    out.add(c['flag'])
+            for y in x.values():
+                walk(y)
+    walk(s)
+    return sorted(out)
+
+
+class proof_json:
+    """scenario.json as the proof reads it: every hazard's warning already heard (its flag set at the start). Exact:
+    a warning only says a line and sets its flag (a stutter), so a state where it has been heard can win exactly when
+    the same state where it hasn't can; the second try, the death, stays reachable and is reported. Without this each
+    warning doubles the states (seven of them: 128 times), and the proof would not fit in a run."""
+    def __enter__(self):
+        s = json.load(open(JSON, encoding='utf-8'))
+        flags = hazard_flags(s)
+        s['flags'] = {**(s.get('flags') or {}), **{f: 'true' for f in flags}}
+        self.tmp = tempfile.TemporaryDirectory()
+        path = os.path.join(self.tmp.name, 'scenario.json')
+        json.dump(s, open(path, 'w', encoding='utf-8'), indent=2)
+        print(f'proof: hazard warnings heard at the start ({len(flags)}): {", ".join(flags)}')
+        return path
+
+    def __exit__(self, *a):
+        self.tmp.cleanup()
 
 
 def prove():
     # every setting.dev_skip segment, start → the next milestone → the win, exhaustive; two segments at a time.
-    # --ignore-meters is sound here: an empty Air meter never kills (Teo pumps her back to 4). A segment whose logic is
+    # --ignore-meters is sound here: an empty Air meter only ends the game or revives her in place (Teo pumps her
+    # back once, then it kills); it gates nothing. A segment whose logic is
     # unchanged since its last exhaustive pass is skipped (--cache); rewording, voices and art re-prove nothing.
-    run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, '--milestones', '--ignore-meters',
-         '--max', '6000000', '--jobs', '2', '--cache', CACHE])
+    # The hazards' warnings are heard at the start (proof_json: exact, see there).
+    with proof_json() as pj:
+        run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters',
+             '--max', '6000000', '--jobs', '2', '--cache', CACHE])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -296,6 +351,30 @@ TOUR = [
     dict(name='caught-hauled-up', kind='death', at=('after', 'motor_car', 'hand'), go='stern',
          extra=[{'type': 'set_flag', 'flag': 'sully_grace', 'value': 'true'}], patrols=True, advance=45,
          wait_for='game_over', wait=1500, expect={'game_over': 'lose', 'reason': 'Sully Corbett'}),
+    # the deaths (the owner's King's Quest V danger): each hazard warns on the first careless try and kills on the
+    # second, so each stop makes the try twice
+    dict(name='death-cut-line', kind='death', clicks=True, at=('after', 'descent_to_bow', 'move'), go='descent',
+         steps=[I('old_wreck', 'hand'), I('old_wreck', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'hose like a letter'}),
+    dict(name='death-up-like-a-cork', kind='death', clicks=True, at=('after', 'descent_to_bow', 'move'),
+         steps=[I('ida', 'hand'), I('ida', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'Fifteen fathoms'}),
+    dict(name='death-fouled', kind='death', clicks=True, at=('after', 'ida', 'hand'),
+         steps=[I('porthole', 'move'), I('porthole', 'move')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'ghost net'}),
+    dict(name='death-gilt-edge', kind='death', clicks=True, at=('after', 'porthole', 'hand'),
+         steps=[I('balustrade', 'hand'), I('balustrade', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'bracket'}),
+    dict(name='death-grouper', kind='death', clicks=True, at=('after', 'to_ballroom', 'move'),
+         steps=[I('grouper', 'hand'), I('grouper', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'grouper'}),
+    dict(name='death-out-of-air', kind='death', at=('after', 'hatch', 'move'),
+         extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
+         steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'hand pump'}),
+    dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
+         steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'firing wire'}),
     # the win: up the shot line with the cylinder, into the gold
     dict(name='win-sunset', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
          until_end_card=150, expect={'game_over': 'win'}),   # ten unvoiced lines: over 90 s before the card
@@ -347,7 +426,8 @@ def tourjson():
         if t.get('go'):
             eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': t['go']}]
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
-        for k in ('steps', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card', 'expect'):
+        for k in ('steps', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
+                  'expect'):
             if k in t:
                 stop[k] = t[k]
         stops.append(stop)

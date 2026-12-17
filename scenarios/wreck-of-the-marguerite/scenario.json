@@ -3,11 +3,11 @@
   "metadata": {
     "id": "wreck-of-the-marguerite",
     "title": "The Wreck of the Marguerite",
-    "description": "1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted boots, take them off to float, and find what the chief engineer left where the fire lived and the sea couldn't reach.",
+    "description": "1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted boots, take them off to float, and find what the chief engineer left where the fire lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people in it can all kill a careless diver.",
     "tagline": "Fifteen fathoms down, a drowned liner keeps one man's last words dry.",
     "difficulty": "medium",
     "estimated_minutes": 50,
-    "difficulty_rating": 5,
+    "difficulty_rating": 6,
     "play_time": "45-60 min",
     "tags": [
       "theme: shipwreck",
@@ -19,7 +19,7 @@
       "feature: safe combination",
       "feature: patrol",
       "mystery",
-      "cozy"
+      "danger"
     ],
     "version": "1.0",
     "lint": {
@@ -408,6 +408,109 @@
               {
                 "type": "message",
                 "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boots_off_open",
+        "label": "Boots off",
+        "title": "Unclip the weighted boots and float",
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "afloat",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "descent"
+              },
+              {
+                "type": "view_is",
+                "view": "bow"
+              },
+              {
+                "type": "view_is",
+                "view": "funnel"
+              },
+              {
+                "type": "view_is",
+                "view": "stern"
+              }
+            ]
+          },
+          {
+            "type": "flag_not",
+            "flag": "climax",
+            "value": "true"
+          }
+        ],
+        "effects": [
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "flag_not",
+                "flag": "corked",
+                "value": "true"
+              }
+            ],
+            "then": [
+              {
+                "type": "set_flag",
+                "flag": "corked",
+                "value": "true"
+              },
+              {
+                "type": "play_sound",
+                "sound": "audio/boots_off.mp3"
+              },
+              {
+                "type": "message",
+                "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast."
+              },
+              {
+                "type": "message",
+                "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
+                "speaker": "teo",
+                "style": "radio"
+              },
+              {
+                "type": "message",
+                "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here."
+              }
+            ],
+            "else": [
+              {
+                "type": "play_sound",
+                "sound": "audio/boots_off.mp3"
+              },
+              {
+                "type": "set_character",
+                "sprite_set": "float"
+              },
+              {
+                "type": "traverse",
+                "path": [
+                  [480, -120]
+                ],
+                "seconds": 1.6,
+                "sprite_set": "float",
+                "hide_at_end": true,
+                "then": [
+                  {
+                    "type": "game_over",
+                    "result": "lose",
+                    "title": "Up Like a Cork",
+                    "reason": "Fifteen fathoms in fifteen seconds. I break the surface beside the Corbetts' launch, and the air in my own blood comes up with me. Teo did warn me. In open water the boots stay on: float only under the ship's iron.",
+                    "sound": "audio/death.mp3"
+                  }
+                ]
               }
             ]
           }
@@ -1689,6 +1792,35 @@
             255,
             245
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 120,
+            "y": 120,
+            "width": 320,
+            "height": 480
+          },
+          "count": 50,
+          "angle": -88,
+          "spread": 18,
+          "speed": 110,
+          "sway": 8,
+          "period": [1, 2],
+          "size": [1, 3],
+          "opacity": 0.9,
+          "color": [
+            230,
+            250,
+            255
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hose_cut",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -1721,6 +1853,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -1765,6 +1917,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.55,
+                "radius": 1.6,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.5
+              },
+              {
+                "x": 0.3,
+                "y": 0.0,
+                "radius": 0.7,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.22
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -1778,9 +1971,9 @@
         "bow_ray_0",
         "basket_line",
         "basket",
+        "bow_hull",
         "bow_plate",
         "anchor",
-        "bow_hull",
         "bow_to_descent",
         "bow_to_promenade",
         "ida"
@@ -1940,6 +2133,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -1992,6 +2205,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.55,
+                "radius": 1.6,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.5
+              },
+              {
+                "x": 0.3,
+                "y": 0.0,
+                "radius": 0.7,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.22
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -2109,6 +2363,35 @@
             240,
             235
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 420,
+            "y": 20,
+            "width": 240,
+            "height": 220
+          },
+          "count": 50,
+          "angle": -88,
+          "spread": 18,
+          "speed": 110,
+          "sway": 8,
+          "period": [1, 2],
+          "size": [1, 3],
+          "opacity": 0.9,
+          "color": [
+            230,
+            250,
+            255
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "net_fouled",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -2175,6 +2458,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -2227,6 +2530,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.55,
+                "radius": 1.6,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.5
+              },
+              {
+                "x": 0.3,
+                "y": 0.0,
+                "radius": 0.7,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.22
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -2370,6 +2714,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -2422,6 +2786,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.55,
+                "radius": 1.6,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.5
+              },
+              {
+                "x": 0.3,
+                "y": 0.0,
+                "radius": 0.7,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.22
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -2562,6 +2967,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -2614,6 +3039,47 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.55,
+                "radius": 1.6,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.5
+              },
+              {
+                "x": 0.3,
+                "y": 0.0,
+                "radius": 0.7,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.22
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -2723,6 +3189,35 @@
             220,
             245,
             255
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 480,
+            "y": 260,
+            "width": 320,
+            "height": 420
+          },
+          "count": 60,
+          "angle": 92,
+          "spread": 20,
+          "speed": 70,
+          "sway": 4,
+          "period": [1, 2],
+          "size": [1, 3],
+          "opacity": 0.8,
+          "color": [
+            190,
+            170,
+            130
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rail_down",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -2872,6 +3367,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -3039,6 +3554,35 @@
             240,
             200
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 380,
+            "y": 200,
+            "width": 340,
+            "height": 440
+          },
+          "count": 50,
+          "angle": -88,
+          "spread": 18,
+          "speed": 110,
+          "sway": 8,
+          "period": [1, 2],
+          "size": [1, 3],
+          "opacity": 0.9,
+          "color": [
+            230,
+            250,
+            255
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "grouper_bit",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -3187,6 +3731,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -3468,6 +4032,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -3745,6 +4329,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -4039,6 +4643,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -4322,6 +4946,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -4597,6 +5241,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -4895,6 +5559,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -5169,6 +5853,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -5463,6 +6167,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -5749,6 +6473,26 @@
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
         },
         {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
+        },
+        {
           "text": "I should go up the shot line at the reef with the cylinder.",
           "when": [
             {
@@ -5799,11 +6543,11 @@
       "objects": [
         "boiler_fish_1",
         "boiler_fish_0",
+        "boilers",
         "air_pocket",
         "grating",
         "tin_obj",
         "tin_lid",
-        "boilers",
         "boiler_to_engine",
         "ida",
         "grating_pry"
@@ -6071,6 +6815,26 @@
             }
           ],
           "nudge": "The Corbetts can't hear me shout. They can hear iron."
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count."
         },
         {
           "text": "I should go up the shot line at the reef with the cylinder.",
@@ -7014,6 +7778,107 @@
                 {
                   "type": "message",
                   "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "view_is",
+                  "view": "descent"
+                },
+                {
+                  "type": "view_is",
+                  "view": "bow"
+                },
+                {
+                  "type": "view_is",
+                  "view": "funnel"
+                },
+                {
+                  "type": "view_is",
+                  "view": "stern"
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "climax",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "corked",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "corked",
+                  "value": "true"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_off.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast."
+                },
+                {
+                  "type": "message",
+                  "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
+                  "speaker": "teo",
+                  "style": "radio"
+                },
+                {
+                  "type": "message",
+                  "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here."
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_off.mp3"
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "float"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, -120]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "float",
+                  "hide_at_end": true,
+                  "then": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Up Like a Cork",
+                      "reason": "Fifteen fathoms in fifteen seconds. I break the surface beside the Corbetts' launch, and the air in my own blood comes up with me. Teo did warn me. In open water the boots stay on: float only under the ship's iron.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -8992,8 +9857,57 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Sharp as razors under the weed. Not with this hose."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "plates_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "plates_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I put a glove on the plates. The weed hides the edges, and one of them opens the glove's leather to my palm. I take my hand back, slowly."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "hose_cut",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Cut Line",
+                      "reason": "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -9455,6 +10369,69 @@
       "initially_visible": false
     },
     {
+      "id": "bow_hull",
+      "name": "The bow",
+      "description": "The Marguerite's bow, sitting on the sand.",
+      "position": {
+        "x": 40,
+        "y": 20
+      },
+      "size": {
+        "width": 470,
+        "height": 420
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The bow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The Marguerite. She sits up on the sand as if she meant to sail again, bow first, with the coral climbing her. Somewhere aft is a hole the size of a tram where the reef opened her."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Riveted iron under a fur of weed. Cold even through the gloves."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/tap.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Two taps: all's well."
+            },
+            {
+              "type": "message",
+              "text": "Heard you. All's well up here too.",
+              "speaker": "teo",
+              "style": "radio"
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
       "id": "bow_plate",
       "name": "Builder's plate",
       "description": "A brass plate on the bow.",
@@ -9569,69 +10546,6 @@
         "facing": "left"
       },
       "hiding_spot": true
-    },
-    {
-      "id": "bow_hull",
-      "name": "The bow",
-      "description": "The Marguerite's bow, sitting on the sand.",
-      "position": {
-        "x": 40,
-        "y": 20
-      },
-      "size": {
-        "width": 470,
-        "height": 420
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "The bow"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The Marguerite. She sits up on the sand as if she meant to sail again, bow first, with the coral climbing her. Somewhere aft is a hole the size of a tram where the reef opened her."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Riveted iron under a fur of weed. Cold even through the gloves."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "hammer",
-          "when": [],
-          "then": [
-            {
-              "type": "play_sound",
-              "sound": "audio/tap.mp3"
-            },
-            {
-              "type": "message",
-              "text": "Two taps: all's well."
-            },
-            {
-              "type": "message",
-              "text": "Heard you. All's well up here too.",
-              "speaker": "teo",
-              "style": "radio"
-            }
-          ]
-        }
-      ],
-      "look_range": false
     },
     {
       "id": "bow_to_descent",
@@ -9915,8 +10829,57 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The net's across it. I'd tangle my hose and hang there like a fish."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "net_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "net_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I push my helmet into the net to see if I'll fit through. The cords catch the rim, and it's a long, slow minute working free. Not through it. It needs cutting."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "net_fouled",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Fouled",
+                      "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -9931,8 +10894,57 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The net's across it. I'd tangle my hose and hang there like a fish."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "net_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "net_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I push my helmet into the net to see if I'll fit through. The cords catch the rim, and it's a long, slow minute working free. Not through it. It needs cutting."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "net_fouled",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Fouled",
+                      "reason": "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -11043,7 +12055,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Her counter, curved like a cello. You could play it, if you had something to say."
+              "text": "Her counter, iron under the weed, ringing faintly when the swell knocks the rudder. You could play it, if you had something to say."
             }
           ]
         },
@@ -11425,18 +12437,157 @@
     {
       "id": "charge",
       "name": "Charge",
-      "description": "Charge.",
+      "description": "The Corbetts' charge, lashed under the screws.",
       "position": {
         "x": 700,
         "y": 470
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 1,
+        "height": 1
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Charge"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A crate of gelignite lashed under her screws, its firing wire running up the Corbetts' line to their launch. Sully's hand is on it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "charge_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "charge_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, and jabs a finger at the charge, then at me. Touch that, and we all go."
+                }
+              ],
+              "else": [
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "A Second Sinking",
+                      "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "charge_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "charge_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, and jabs a finger at the charge, then at me. Touch that, and we all go."
+                }
+              ],
+              "else": [
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "A Second Sinking",
+                      "reason": "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not on the gelignite! On the hull plates beside it, where he'll hear."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 600,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_charge.png",
@@ -11446,13 +12597,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true,
         "edge_ok": [
           "left"
         ]
       },
-      "initial_state": "default",
-      "initially_visible": false
+      "look_range": false
     },
     {
       "id": "sully_charge",
@@ -11884,11 +13033,79 @@
           "then": [
             {
               "type": "message",
-              "text": "The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still hangs from the gallery like a dropped necklace."
+              "text": "The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still hangs from the gallery like a dropped necklace, by one bracket, and it groans when the swell moves it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "rail_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "rail_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "I give the rail a tug. It drops a foot with a shriek of brass, and a cloud of silt comes down on my helmet. I let go and back off."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "rail_down",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Gilt Edge",
+                      "reason": "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
+      "walk_to": {
+        "x": 620,
+        "y": 650,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -12149,8 +13366,57 @@
               "sound": "audio/grouper.mp3"
             },
             {
-              "type": "message",
-              "text": "I push his flank. It's like pushing a sofa. He snaps, lazily, an inch from my glove."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I push his flank. It's like pushing a sofa. He snaps, an inch from my glove, and his gills flare wide as doors. That was a warning."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_bit",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Bartholomew Keeps It",
+                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -12165,8 +13431,57 @@
               "value": "true"
             },
             {
-              "type": "message",
-              "text": "He snaps at the blade, quick as a trap. He's not afraid of my knife. I'm afraid of his mouth."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "He snaps at the blade, quick as a trap, and the knife nearly goes with it. He's not afraid of my knife. I'm afraid of his mouth."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_bit",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Bartholomew Keeps It",
+                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -12291,8 +13606,57 @@
               "sound": "audio/grouper.mp3"
             },
             {
-              "type": "message",
-              "text": "He snaps at my glove. Not when he's guarding his treasure."
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "He snaps at my glove and misses by a finger. Not when he's guarding his treasure."
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "grouper_bit",
+                  "value": "true"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "dim"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Bartholomew Keeps It",
+                      "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -12614,7 +13978,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A gilt mirror, a little foxed. A diver looks back at me, shining like a kettle."
+              "text": "A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either."
             }
           ]
         }
@@ -16123,6 +17487,48 @@
       "look_range": false
     },
     {
+      "id": "boilers",
+      "name": "Boilers",
+      "description": "Two great Scotch boilers.",
+      "position": {
+        "x": 230,
+        "y": 150
+      },
+      "size": {
+        "width": 700,
+        "height": 340
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Boilers"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two Scotch boilers on their sides, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold iron. The fire's been out a long while."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
       "id": "air_pocket",
       "name": "Silver ceiling",
       "description": "The trapped air, shining like a silver ceiling.",
@@ -16612,48 +18018,6 @@
       },
       "initial_state": "default",
       "initially_visible": false
-    },
-    {
-      "id": "boilers",
-      "name": "Boilers",
-      "description": "Two great Scotch boilers.",
-      "position": {
-        "x": 230,
-        "y": 150
-      },
-      "size": {
-        "width": 700,
-        "height": 340
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Boilers"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Two Scotch boilers, each as big as a cottage, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Cold iron. The fire's been out a long while."
-            }
-          ]
-        }
-      ],
-      "look_range": false
     },
     {
       "id": "boiler_to_engine",
@@ -18386,30 +19750,61 @@
           "at": 3,
           "message": "My breath is short and the helmet glass fogs. I want air: the shot line up, or the trapped air in the boiler room.",
           "sound": "audio/gasp.mp3"
+        },
+        {
+          "at": 1,
+          "message": "One breath left in the helmet, and it tastes of rubber. Air. Now.",
+          "sound": "audio/gasp.mp3"
         }
       ],
       "on_empty": [
         {
-          "type": "visual_cue",
-          "cue": "fade_to_black",
-          "seconds": 0.8,
-          "hold": 1.4,
-          "fade_back": 1.2
-        },
-        {
-          "type": "meter_set",
-          "meter": "air",
-          "value": 4
-        },
-        {
-          "type": "message",
-          "text": "Ida! IDA! I'm pumping, girl, breathe!",
-          "speaker": "teo",
-          "style": "radio"
-        },
-        {
-          "type": "message",
-          "text": "I come to on my knees, gulping. Teo has pumped himself purple. Air, then: the shot line, or the bubble in the boiler room."
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "air_grace",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "air_grace",
+              "value": "true"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.8,
+              "hold": 1.4,
+              "fade_back": 1.2
+            },
+            {
+              "type": "meter_set",
+              "meter": "air",
+              "value": 4
+            },
+            {
+              "type": "message",
+              "text": "Ida! IDA! I'm pumping, girl, breathe!",
+              "speaker": "teo",
+              "style": "radio"
+            },
+            {
+              "type": "message",
+              "text": "I come to on my knees, gulping. Teo has pumped himself purple, and he can't do that twice. Air, now: the shot line, or the bubble in the boiler room."
+            }
+          ],
+          "else": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Out of Air",
+              "reason": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and I've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
+              "sound": "audio/death.mp3"
+            }
+          ]
         }
       ]
     }
@@ -18862,6 +20257,11 @@
             }
           ],
           "in_view": false
+        },
+        {
+          "type": "set_checkpoint",
+          "id": "inside",
+          "text": "the stair hall"
         }
       ]
     },
@@ -18910,13 +20310,22 @@
       "one_shot": true,
       "effects": [
         {
+          "type": "message",
+          "text": "The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. Down here every room costs me air."
+        }
+      ]
+    },
+    {
+      "id": "deep_checkpoint",
+      "trigger": {
+        "type": "view_is",
+        "view": "hold"
+      },
+      "effects": [
+        {
           "type": "set_checkpoint",
           "id": "deep",
           "text": "the hold"
-        },
-        {
-          "type": "message",
-          "text": "The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. Down here every room costs me air."
         }
       ]
     },
@@ -19033,6 +20442,11 @@
           "text": "Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
           "speaker": "teo",
           "style": "radio"
+        },
+        {
+          "type": "set_checkpoint",
+          "id": "afternoon",
+          "text": "the afternoon"
         }
       ]
     },
@@ -19093,6 +20507,11 @@
             }
           ],
           "in_view": false
+        },
+        {
+          "type": "set_checkpoint",
+          "id": "dusk",
+          "text": "dusk, the cylinder sealed"
         }
       ]
     }

@@ -1,6 +1,13 @@
 # The Wreck of the Marguerite — design
 
-**Audience:** all (no deaths: being caught by the rival diver or running out of air ends in a rescue, never a body).
+**Audience:** grown-up adventure players, King's Quest V level (the owner, Dec 17 2026: tone, difficulty and danger,
+never adult themes or gore). **Danger:** seven ways to die, each fair: the hazard is seen or said first, and the first
+careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card in Ida's voice that ends on
+what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
+ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
+Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
+(A Second Sinking); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
+stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
 (`tools/advkit/imagegen.py`, cap US$5.00 for the whole game, every call in `scripts/prompts/pictures.json`).
