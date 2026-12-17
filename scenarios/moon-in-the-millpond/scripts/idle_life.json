@@ -34,5 +34,23 @@
       84.0,
       536.0
     ]
+  },
+  "hob_blanket": {
+    "name": "Mister Hob's lap blanket",
+    "view": "mill",
+    "sprite": {
+      "file": "sprites/idle/hob_blanket.png",
+      "frame_width": 44,
+      "frame_height": 48,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      252.0,
+      586.7
+    ]
   }
 }

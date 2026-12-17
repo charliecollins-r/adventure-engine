@@ -844,7 +844,8 @@
         "prop_honey_mill",
         "held_feather_mill",
         "hearth_flames",
-        "hearth_coals"
+        "hearth_coals",
+        "hob_blanket"
       ],
       "character": {
         "x": 840,
@@ -5932,6 +5933,42 @@
         "columns": 8,
         "rows": 1,
         "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hob_blanket",
+      "name": "Mister Hob's lap blanket",
+      "description": "Mister Hob's lap blanket.",
+      "position": {
+        "x": 252.0,
+        "y": 586.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/hob_blanket.png",
+        "frame_width": 44,
+        "frame_height": 48,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
