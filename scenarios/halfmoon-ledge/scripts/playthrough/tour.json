@@ -224,6 +224,68 @@
     "wait": 2000
   },
   {
+    "name": "kipper-cold",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "cold herring"
+    }
+  },
+  {
+    "name": "kipper-warming",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "kipper_prop"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "spits"
+    }
+  },
+  {
     "name": "kneel-dish",
     "effects": [
       {
@@ -238,6 +300,11 @@
       {
         "type": "hide_object",
         "object": "kipper_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
       }
     ],
     "steps": [
@@ -268,6 +335,11 @@
       {
         "type": "hide_object",
         "object": "kipper_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
       }
     ],
     "steps": [
@@ -295,6 +367,11 @@
       {
         "type": "hide_object",
         "object": "kipper_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
       }
     ],
     "steps": [
@@ -425,6 +502,101 @@
       "game_over": "lose"
     },
     "dark": true
+  },
+  {
+    "name": "death-flash-point",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "set_flag",
+        "flag": "stove_oil_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Flash Point"
+    },
+    "dark": true
+  },
+  {
+    "name": "death-topped-up",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_oil_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "reading_lamp",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Topped Up"
+    },
+    "dark": true
+  },
+  {
+    "name": "death-noreaster",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "window_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Nor'easter"
+    },
+    "dark": true
+  },
+  {
+    "name": "window-warning",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "gale"
+    }
   },
   {
     "name": "climb-behind-rail",

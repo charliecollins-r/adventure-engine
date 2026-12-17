@@ -209,6 +209,38 @@ FIRE_DEATH = SEQ(
     BEAT(DIE("Regulation Fifteen",
              "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell "
              "slept on, proved right."), wait=1.1), in_view=False)
+# more ways to die (owner, Dec 17 2026: King's Quest V danger, every one fair): each is said or seen first, the first
+# careless try only warns (a flag), the second is the card. Unvoiced.
+def BLAST(title, reason, line=None):
+    return SEQ(BEAT(*([SAY(line)] if line else []), CUE('flash', seconds=0.7, color=[255, 168, 72]),
+                    CUE('shake', shake=7, seconds=0.9), *SFX('boom')),
+               BEAT(DIE(title, reason), wait=max(1.1, round(len(line) / 16, 1)) if line else 1.1), in_view=False)
+def WARNED(flag, warn, death, verb='use_item', item=None):
+    mk = (lambda then, when: U(item, then, when)) if verb == 'use_item' else (lambda then, when: I(verb, then, when))
+    return [mk([SF(flag), SAY(warn)], [NF(flag)]), mk(death, [F(flag)])]
+STOVE_OIL = WARNED('stove_oil_warned', "I have the can over the stove top before my arm stops me. Kerosene on hot "
+                   "iron. That's a bonfire with a lighthouse round it.",
+                   BLAST("Flash Point", "I warmed the oil to make it burn better. It burned better. Kerosene and a hot "
+                         "stove don't mix: the can goes up the stairs, cold.",
+                         "I tip the can to warm the oil a little. A little runs down the side and finds the iron."),
+                   item='oil_can_full')
+LAMP_OIL = WARNED('lamp_oil_warned', "I have the cap off before I see the flame under my hand. Filling a lit lamp: "
+                  "that's how keepers' widows get their pensions.",
+                  BLAST("Topped Up", "Never fill a lamp that's burning. The Board's book says so on page nine, "
+                        "and I never cut page nine either. The full can is for the lamp up top.",
+                        "I top up the little lamp while it burns. The kerosene finds the flame first."),
+                  item='oil_can_full')
+WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale nearly takes it out of my hands. My "
+                     "letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way "
+                     "open, in this, and that lamp goes over.",
+                     SEQ(BEAT(SAY("I throw the sash up to hail her. The gale comes in like a wall, and takes the "
+                                  "reading lamp off the table with it."), CUE('shake', shake=9, seconds=1.0),
+                              *SFX('intro_thunder')),
+                         BEAT(CUE('flash', seconds=0.8, color=[255, 168, 72]), *SFX('boom'), wait=4.4),
+                         BEAT(DIE("Nor'easter", "Nineteen years on this rock and I opened a window in a November gale. "
+                                  "Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper "
+                                  "shouts."), wait=1.1), in_view=False),
+                     verb='hand')
 # no glow on things he can take (owner, Dec 16 2026): a pickup reads by its size, its contrast and a Look line
 
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)
@@ -231,7 +263,7 @@ objects = [
           [F('schooner_1')]),
         I('look', SAY("She's still coming. A schooner's lantern, past the ledge, holding course for my light. "
                       "From out there this tower is a rock with no light on it, same as the ledge.")),
-        I('hand', SAY("Rain on the glass, cold enough to ache. Opening it won't light anything.")),
+        *WINDOW_GALE,
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
     ], walk_to=(*BESIDE_WINDOW, 'up'), look_range=40),
     obj('stove', 'Stove', 'The cast-iron stove.', 48, 384, 190, 260, [
@@ -244,7 +276,12 @@ objects = [
                           SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."),
                           DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'), *SFX('hiss'),
                                      SAY("The matchbox on the stove has stopped steaming.")])]),
-        U('kipper', SAY("Warming it would only make him wait longer, and he's waited since six o'clock.")),
+        U('kipper', SAY("It's warm. Any warmer and it's his breakfast too."), [F('kipper_warm')]),
+        U('kipper', [SF('kipper_warm'), *SFX('hiss'),
+                     SAY("I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick "
+                         "box comes a long, interested rumble."),
+                     DELAY(1.2, [*SFX('cat_grumble')])]),
+        *STOVE_OIL,
         U('lamp_wick', SAY("A wick on a hot stove is a short wick.")),
         U('dry_matches', SAY("They're dry. Back on the stove they'd only light themselves.")),
     ], walk_to=(*STOVE_FLANK, 'left')),
@@ -259,6 +296,9 @@ objects = [
         I('look', SAY("Commodore, eating my supper with his eyes shut.")),
         I('hand', SAY("Empty. He'll want something in it before he takes an interest."), [cat_on_box]),
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
+        U('kipper', [*SFX('cat_grumble'),
+                     SAY("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it "
+                         "again. On the Mary Pell the cook warmed his.")], [NF('kipper_warm')]),
         U('kipper', [REM('kipper'), SF('cat_fed'), SCORE('cat', 2),
                      KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish'), STEP_ASIDE])]),
     ], walk_to=(*DISH_SPOT, 'left')),
@@ -274,7 +314,7 @@ objects = [
                       "drinks a gallon a night.")),
         I('hand', SAY("It's the only light down here. It stays where it is.")),
         U('dry_matches', SAY("It's lit already. The one up top isn't.")),
-        U('oil_can_full', SAY("It's full. This one I never let run dry.")),
+        *LAMP_OIL,
     ], walk_to=(430, 682, 'up')),
     obj('ledger', 'Letter', 'An unfinished letter to the Lighthouse Board.', 450, 436, 78, 32, [
         I('look', SAY("My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best "
@@ -338,7 +378,8 @@ objects = [
     ], walk_to=(*BOX_SPOT, 'right')),
     obj('cat', 'Commodore', 'Commodore, the cat.', 641, 530, 75, 56, [
         I('look', SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on "
-                      "the wick box, and he knows exactly which box it is.")),
+                      "the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for "
+                      "him; I serve mine cold, and he's never forgiven me.")),
         I('talk', [*SFX('cat_grumble'), *ASIDE("'Commodore. Shift.' One ear moves. The rest of him declines.", 'b_cat')]),
         I('hand', [*SFX('cat_grumble'),
                    SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")]),
@@ -453,7 +494,6 @@ TRIES = {
         'window': "Catch rainwater for the lamp? Even the Board knows water won't burn.",
     },
     'oil_can_full': {
-        'stove': "Kerosene and a hot stove. I'd rather not find out how that goes.",
         'window': "Pour it out the window and the sea gets a lamp's worth of nothing.",
         'dish': "Commodore drinks rainwater and grudges. Not kerosene.",
         'barrel': "It's full. The butt can keep the rest.",
@@ -675,6 +715,8 @@ hints = [
       nudge="The light up top wants three things before it'll burn."),
     H("Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
       [cat_on_box], nudge="Commodore doesn't move for words. He moves for supper."),
+    H("He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
+      [cat_on_box, HAS('kipper'), NF('kipper_warm')], nudge="On the Mary Pell the cook warmed his kippers."),
     H("He's off the box. Take a wick.", [F('cat_fed'), NHAS('lamp_wick')],
       nudge="The wick box is free."),
     H("Haskell's notice, under the shelf, says where he keeps the oil key.", [tap_locked, NF('read_notice')],
@@ -700,14 +742,15 @@ scenario = {
         "title": "The Light at Halfmoon Ledge",
         "description": ("Maine, November 1891. Keeper Amos Pell nods off over a complaint to the Lighthouse Board and "
                         "wakes to find the light out and a schooner steering for the ledge. He needs a new wick, a "
-                        "full can of oil and a dry match, and the Board's inspector has padlocked the oil."),
+                        "full can of oil and a dry match, and the Board's inspector has padlocked the oil. Forty gallons of "
+                        "kerosene, a hot stove and a November gale: a careless keeper won't see morning."),
         "tagline": "The light is out, a schooner is coming, and the oil is padlocked.",
-        "difficulty": "easy",
-        "estimated_minutes": 8,
-        "difficulty_rating": 3,
-        "play_time": "5-10 min",
+        "difficulty": "medium",
+        "estimated_minutes": 10,
+        "difficulty_rating": 4,
+        "play_time": "8-12 min",
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: one room",
-                 "feature: voiced moments", "cozy"],
+                 "feature: voiced moments", "feature: fair deaths"],
         "version": "1.0",
         "lint": {"locale": "en-US", "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
         "generated_by": "scripts/build_scenario.py",

@@ -8,7 +8,7 @@ Nothing is waiting on the owner: every picture in this game was made by the agen
 
 Only the opening, the key, the cat and the win are voiced (a budget of about 500 credits); every other line is read on screen. Voicing them would make the whole room speak.
 
-**178 lines, one take each. Prompt:**
+**188 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his sixties: gravelly, dry, unhurried, a Down East drawl, wry under pressure (the voice of the recorded lines, scripts/voice_takes.json). One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -18,179 +18,189 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 3. [dry, unhurried] The light up top wants three things before it'll burn.
 4. [dry, unhurried] Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.
 5. [dry, unhurried] Commodore doesn't move for words. He moves for supper.
-6. [dry, unhurried] He's off the box. Take a wick.
-7. [dry, unhurried] The wick box is free.
-8. [dry, unhurried] Haskell's notice, under the shelf, says where he keeps the oil key.
-9. [dry, unhurried] The oil butt is padlocked. Haskell left word about it somewhere on the wall.
-10. [dry, unhurried] The tall green book at the end of the shelf is the Instructions. One fold is pasted shut: the wick scissors on the table will open page fourteen.
-11. [dry, unhurried] Haskell's book has never been opened. Something on my table cuts.
-12. [dry, unhurried] Use the brass key on the padlock on the oil butt's tap.
-13. [dry, unhurried] A brass key, and a padlock on the tap.
-14. [dry, unhurried] The empty oil can is under the table. Fill it at the tap.
-15. [dry, unhurried] The tap's open. Now I need something to fill.
-16. [dry, unhurried] The matches on the stove are dry. Take them.
-17. [dry, unhurried] The matchbox on the stove has stopped steaming.
-18. [dry, unhurried] Set the wet matches on the hot stove to dry.
-19. [dry, unhurried] Wet matches want heat, and I know what's hot in here.
-20. [dry, unhurried] Up the stairs, and light it.
-21. [dry, unhurried] Wick, oil, match. That's everything.
-22. [dry, unhurried] Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.
-23. [dry, unhurried] Dry, and warm from the stove. Not near the oil, mind.
-24. [dry, unhurried] They've trimmed every wick on this rock. Tonight they cut paper.
-25. [dry, unhurried] A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book.
-26. [dry, unhurried] Empty. It holds a night's burning, give or take a squall.
-27. [dry, unhurried] Full to the brim, and twice the weight it was.
-28. [dry, unhurried] My supper, a kippered herring. Commodore has strong views on who should eat it.
-29. [dry, unhurried] Flat cotton wick, a hand's width, and warm, because a cat slept on it.
-30. [dry, unhurried] The beam is on the water. Out on the swell, her lantern is swinging away to port.
-31. [dry, unhurried] I can count her sails now. She can't see the rock under her, and she can't see me.
-32. [dry, unhurried] Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.
-33. [dry, unhurried] Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.
-34. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.
-35. [dry, unhurried] Rain on the glass, cold enough to ache. Opening it won't light anything.
-36. [dry, unhurried] I could shout. She'd hear the sea and nothing else.
-37. [dry, unhurried] Hold them out in the rain? They're wet enough already.
-38. [dry, unhurried] Signal her with a match? She'd need a spyglass and a miracle.
-39. [dry, unhurried] Cut the storm out of the window? I wish.
-40. [dry, unhurried] Catch rainwater for the lamp? Even the Board knows water won't burn.
-41. [dry, unhurried] Pour it out the window and the sea gets a lamp's worth of nothing.
-42. [dry, unhurried] Wave a herring at a schooner? They have their own.
-43. [dry, unhurried] The wick's for the light up top, not for waving at her.
-44. [dry, unhurried] The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has never let me down.
-45. [dry, unhurried] Not yet. They're still steaming.
-46. [dry, unhurried] Dry matches. One strike's all I'll need, and I've got a dozen.
-47. [dry, unhurried] Hot. I knew it was hot. I touched it anyway.
-48. [dry, unhurried] I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.
-49. [dry, unhurried] Warming it would only make him wait longer, and he's waited since six o'clock.
-50. [dry, unhurried] A wick on a hot stove is a short wick.
-51. [dry, unhurried] They're dry. Back on the stove they'd only light themselves.
-52. [dry, unhurried] Scissors on a hot stove. I'll want to hold them again.
-53. [dry, unhurried] Melt the key? Then the oil stays shut for good.
-54. [dry, unhurried] Warming an empty can only gets me a warm empty can.
-55. [dry, unhurried] Kerosene and a hot stove. I'd rather not find out how that goes.
-56. [dry, unhurried] Still steaming. Wet matches only crumble when you strike them.
-57. [dry, unhurried] Dry. The box is warm, the heads are hard.
-58. [dry, unhurried] Not yet. They're still damp, and a damp match just smears.
-59. [dry, unhurried] Commodore's dish. Licked clean, then licked again on principle.
-60. [dry, unhurried] Commodore, eating my supper with his eyes shut.
-61. [dry, unhurried] Empty. He'll want something in it before he takes an interest.
-62. [dry, unhurried] Leave him be. A cat over his dinner bites.
-63. [dry, unhurried] Cooking for the cat now? He'd only want it served cold.
-64. [dry, unhurried] Commodore drinks rainwater and grudges. Not kerosene.
-65. [dry, unhurried] Commodore would only try to eat that too.
-66. [dry, unhurried] My table. Lamp, letter, ink, the wick scissors, supper. And under it, where it rolled, the oil can.
-67. [dry, unhurried] Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.
-68. [dry, unhurried] That's one of my asides. This room has five, if you poke at the right things.
-69. [dry, unhurried] It's stood in that spot since '74. So has the dent.
-70. [dry, unhurried] Not near my letter. Not yet, anyway.
-71. [dry, unhurried] Set it down and I'll forget it's there. It comes with me.
-72. [dry, unhurried] Back on the table, it stays my supper, and he stays on the box.
-73. [dry, unhurried] My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night.
-74. [dry, unhurried] It's the only light down here. It stays where it is.
-75. [dry, unhurried] It's lit already. The one up top isn't.
-76. [dry, unhurried] It's full. This one I never let run dry.
-77. [dry, unhurried] The little lamp would dry them by Easter. The stove's ten times hotter.
-78. [dry, unhurried] Its wick's trimmed. I trimmed it at supper, before I nodded off.
-79. [dry, unhurried] An empty can and a full little lamp. I won't rob it; it's all the light I've got.
-80. [dry, unhurried] This one's for the big light. Mine's fine.
-81. [dry, unhurried] My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March.
-82. [dry, unhurried] My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.
-83. [dry, unhurried] I'll finish it in the morning. If there's a morning worth reporting.
-84. [dry, unhurried] I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'
-85. [dry, unhurried] Burn the letter? Tempting. Then the Board would never know what I think of Haskell.
-86. [dry, unhurried] The letter's fine. It's Haskell that wants trimming.
-87. [dry, unhurried] My wick scissors, for trimming the lamp. Sharp enough to part a hair, or a page.
-88. [dry, unhurried] The wick scissors. I'll want them handy.
-89. [dry, unhurried] My supper. A kippered herring, cold. Commodore has been watching it since six o'clock.
-90. [dry, unhurried] An empty plate and a smell of herring. Commodore's two favorite things.
-91. [dry, unhurried] I take the kipper. Supper can wait. The ship can't.
-92. [dry, unhurried] Nothing left on it but the smell.
-93. [dry, unhurried] I'll not fillet a kipper with wick scissors.
-94. [dry, unhurried] It was there before. He's not fooled by that twice.
-95. [dry, unhurried] 'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'
-96. [dry, unhurried] He nailed it up himself. It's the only nail in this house he's ever driven.
-97. [dry, unhurried] Burning Haskell's notice would be the happiest minute of my year. Later.
-98. [dry, unhurried] Cut his notice down? It would only come back, in triplicate.
-99. [dry, unhurried] I'd like to show it to him. He's in Portland, asleep, with a fire going.
-100. [dry, unhurried] Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.
-101. [dry, unhurried] Nothing up there is going to fill a lamp.
-102. [dry, unhurried] Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.
-103. [dry, unhurried] Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.
-104. [dry, unhurried] I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard.
-105. [dry, unhurried] I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.
-106. [dry, unhurried] Burn the Board's own book? Page fifteen would have something to say about that.
-107. [dry, unhurried] It's been in there long enough.
-108. [dry, unhurried] The pages would smell of herring till Easter.
-109. [dry, unhurried] The lamp's oil can, under the table where it rolled. Empty, and the oil is behind Haskell's padlock.
-110. [dry, unhurried] The oil can. It rattles: one dead moth, no oil.
-111. [dry, unhurried] The wick box. New wicks in there, a hundred of them. And on top, Commodore.
-112. [dry, unhurried] The wick box, free of cats for the first time since September.
-113. [dry, unhurried] Not while he's on it. He'd take my thumb for the trouble.
-114. [dry, unhurried] Not with a whole tom on the lid.
-115. [dry, unhurried] A new wick, still warm from the cat. Fair trade for a kipper.
-116. [dry, unhurried] One wick will do. The Board counts them.
-117. [dry, unhurried] The wicks are dry. I'd like them to stay that way.
-118. [dry, unhurried] The wicks are for up top. Lit down here they're just a fire.
-119. [dry, unhurried] The new ones come trimmed from the works. The Board saw to that much.
-120. [dry, unhurried] The wick box has no lock. Commodore is the lock.
-121. [dry, unhurried] Bait the box? He's already on it, and he's not getting up for a smell.
-122. [dry, unhurried] One's enough. Back in the box it lights nothing.
-123. [dry, unhurried] Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is.
-124. [dry, unhurried] 'Commodore. Shift.' One ear moves. The rest of him declines.
-125. [dry, unhurried] He growls before my hand gets there. I need both thumbs to light a lamp.
-126. [dry, unhurried] I put a hand under him to shift him. He becomes heavier. He can do that.
-127. [dry, unhurried] He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.
-128. [dry, unhurried] I'm desperate, not foolish.
-129. [dry, unhurried] He doesn't dry things. He doesn't do things.
-130. [dry, unhurried] Singe the cat? He'd never let me forget it, and he has a long memory.
-131. [dry, unhurried] Commodore has never once been unlocked.
-132. [dry, unhurried] He's had my supper. He's not having the lamp oil.
-133. [dry, unhurried] He's done his part. He kept it warm.
-134. [dry, unhurried] The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree.
-135. [dry, unhurried] Full, by the sound of it. Getting it out is Haskell's department.
-136. [dry, unhurried] Forty gallons of kerosene doesn't shift for anyone, me included.
-137. [dry, unhurried] I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.
-138. [dry, unhurried] I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right.
-139. [dry, unhurried] Wet matches next to forty gallons of kerosene. Two good reasons not to.
-140. [dry, unhurried] The padlock's on the tap, down at the front.
-141. [dry, unhurried] It fills at the tap, not through the bung.
-142. [dry, unhurried] It's full. The butt can keep the rest.
-143. [dry, unhurried] Kipper in kerosene. Commodore would never forgive me.
-144. [dry, unhurried] Soak it now and I'll leave a trail of kerosene the whole way up.
-145. [dry, unhurried] The tap, with Haskell's padlock through the handle. Board property, Board padlock.
-146. [dry, unhurried] The tap, unlocked. The padlock hangs open on its hasp.
-147. [dry, unhurried] Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently.
-148. [dry, unhurried] Kerosene all over the floor won't light anything. It wants the can under it.
-149. [dry, unhurried] The key turns. The padlock drops open. Haskell would be appalled.
-150. [dry, unhurried] Padlocked. The can stays as empty as the lamp.
-151. [dry, unhurried] A full can. Enough to burn till sunrise.
-152. [dry, unhurried] It's full. Any more and I'd be carrying it in my boots.
-153. [dry, unhurried] Scissors against Haskell's padlock. The padlock wins.
-154. [dry, unhurried] Soak it now and I'll drip kerosene up every step. It goes in dry.
-155. [dry, unhurried] Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some nights they count back.
-156. [dry, unhurried] No wick, no light. I'm not climbing up there to look at a burnt stub.
-157. [dry, unhurried] And fill the lamp with what? The can's under the table, empty.
-158. [dry, unhurried] Wick and oil, and nothing to light them with. Dry matches first.
-159. [dry, unhurried] Ninety-one steps, and she's nearer with every one.
-160. [dry, unhurried] Up I go. I stop at the fortieth step to let my knees catch up.
-161. [dry, unhurried] Cold iron. It'll be colder at the top.
-162. [dry, unhurried] Not down here. The match is for the lamp.
-163. [dry, unhurried] Wet at the bottom, wet at the top. The stairs don't dry anything.
-164. [dry, unhurried] The tower's never had a lock. Nobody's ever wanted in.
-165. [dry, unhurried] An empty can up those stairs is just exercise.
-166. [dry, unhurried] Up there is where it goes. With a wick and a match.
-167. [dry, unhurried] He'd follow it up. I'd rather he followed it to his dish.
-168. [dry, unhurried] Up there is where it goes, with oil and a match.
-169. [dry, unhurried] My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.
-170. [dry, unhurried] Nothing on it. Everything that hangs there ends up wet.
-171. [dry, unhurried] Back under the leak? That's how they got this way.
-172. [dry, unhurried] The schooner's lantern is nearer. She hasn't turned.
-173. [dry, unhurried] Closer. I can see her hull now, and her lantern swinging as she rolls.
-174. [dry, unhurried] Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.
-175. [dry, unhurried] I can see her sails now. The can's still empty, and she's still coming.
-176. [dry, unhurried] Near enough to hit the ledge before I've a dry match to strike.
-177. [dry, unhurried] She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.
-178. [dry, unhurried] The matches first. Soaked through, the lot of them.
+6. [dry, unhurried] He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.
+7. [dry, unhurried] On the Mary Pell the cook warmed his kippers.
+8. [dry, unhurried] He's off the box. Take a wick.
+9. [dry, unhurried] The wick box is free.
+10. [dry, unhurried] Haskell's notice, under the shelf, says where he keeps the oil key.
+11. [dry, unhurried] The oil butt is padlocked. Haskell left word about it somewhere on the wall.
+12. [dry, unhurried] The tall green book at the end of the shelf is the Instructions. One fold is pasted shut: the wick scissors on the table will open page fourteen.
+13. [dry, unhurried] Haskell's book has never been opened. Something on my table cuts.
+14. [dry, unhurried] Use the brass key on the padlock on the oil butt's tap.
+15. [dry, unhurried] A brass key, and a padlock on the tap.
+16. [dry, unhurried] The empty oil can is under the table. Fill it at the tap.
+17. [dry, unhurried] The tap's open. Now I need something to fill.
+18. [dry, unhurried] The matches on the stove are dry. Take them.
+19. [dry, unhurried] The matchbox on the stove has stopped steaming.
+20. [dry, unhurried] Set the wet matches on the hot stove to dry.
+21. [dry, unhurried] Wet matches want heat, and I know what's hot in here.
+22. [dry, unhurried] Up the stairs, and light it.
+23. [dry, unhurried] Wick, oil, match. That's everything.
+24. [dry, unhurried] Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.
+25. [dry, unhurried] Dry, and warm from the stove. Not near the oil, mind.
+26. [dry, unhurried] They've trimmed every wick on this rock. Tonight they cut paper.
+27. [dry, unhurried] A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book.
+28. [dry, unhurried] Empty. It holds a night's burning, give or take a squall.
+29. [dry, unhurried] Full to the brim, and twice the weight it was.
+30. [dry, unhurried] My supper, a kippered herring. Commodore has strong views on who should eat it.
+31. [dry, unhurried] Flat cotton wick, a hand's width, and warm, because a cat slept on it.
+32. [dry, unhurried] The beam is on the water. Out on the swell, her lantern is swinging away to port.
+33. [dry, unhurried] I can count her sails now. She can't see the rock under her, and she can't see me.
+34. [dry, unhurried] Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.
+35. [dry, unhurried] Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.
+36. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.
+37. [dry, unhurried] I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over.
+38. [dry, unhurried] I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it.
+39. [dry, unhurried] Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts.
+40. [dry, unhurried] I could shout. She'd hear the sea and nothing else.
+41. [dry, unhurried] Hold them out in the rain? They're wet enough already.
+42. [dry, unhurried] Signal her with a match? She'd need a spyglass and a miracle.
+43. [dry, unhurried] Cut the storm out of the window? I wish.
+44. [dry, unhurried] Catch rainwater for the lamp? Even the Board knows water won't burn.
+45. [dry, unhurried] Pour it out the window and the sea gets a lamp's worth of nothing.
+46. [dry, unhurried] Wave a herring at a schooner? They have their own.
+47. [dry, unhurried] The wick's for the light up top, not for waving at her.
+48. [dry, unhurried] The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has never let me down.
+49. [dry, unhurried] Not yet. They're still steaming.
+50. [dry, unhurried] Dry matches. One strike's all I'll need, and I've got a dozen.
+51. [dry, unhurried] Hot. I knew it was hot. I touched it anyway.
+52. [dry, unhurried] I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.
+53. [dry, unhurried] It's warm. Any warmer and it's his breakfast too.
+54. [dry, unhurried] I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.
+55. [dry, unhurried] I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it.
+56. [dry, unhurried] I tip the can to warm the oil a little. A little runs down the side and finds the iron.
+57. [dry, unhurried] I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.
+58. [dry, unhurried] A wick on a hot stove is a short wick.
+59. [dry, unhurried] They're dry. Back on the stove they'd only light themselves.
+60. [dry, unhurried] Scissors on a hot stove. I'll want to hold them again.
+61. [dry, unhurried] Melt the key? Then the oil stays shut for good.
+62. [dry, unhurried] Warming an empty can only gets me a warm empty can.
+63. [dry, unhurried] Still steaming. Wet matches only crumble when you strike them.
+64. [dry, unhurried] Dry. The box is warm, the heads are hard.
+65. [dry, unhurried] Not yet. They're still damp, and a damp match just smears.
+66. [dry, unhurried] Commodore's dish. Licked clean, then licked again on principle.
+67. [dry, unhurried] Commodore, eating my supper with his eyes shut.
+68. [dry, unhurried] Empty. He'll want something in it before he takes an interest.
+69. [dry, unhurried] Leave him be. A cat over his dinner bites.
+70. [dry, unhurried] I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his.
+71. [dry, unhurried] Cooking for the cat now? He'd only want it served cold.
+72. [dry, unhurried] Commodore drinks rainwater and grudges. Not kerosene.
+73. [dry, unhurried] Commodore would only try to eat that too.
+74. [dry, unhurried] My table. Lamp, letter, ink, the wick scissors, supper. And under it, where it rolled, the oil can.
+75. [dry, unhurried] Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.
+76. [dry, unhurried] That's one of my asides. This room has five, if you poke at the right things.
+77. [dry, unhurried] It's stood in that spot since '74. So has the dent.
+78. [dry, unhurried] Not near my letter. Not yet, anyway.
+79. [dry, unhurried] Set it down and I'll forget it's there. It comes with me.
+80. [dry, unhurried] Back on the table, it stays my supper, and he stays on the box.
+81. [dry, unhurried] My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night.
+82. [dry, unhurried] It's the only light down here. It stays where it is.
+83. [dry, unhurried] It's lit already. The one up top isn't.
+84. [dry, unhurried] I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions.
+85. [dry, unhurried] I top up the little lamp while it burns. The kerosene finds the flame first.
+86. [dry, unhurried] Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top.
+87. [dry, unhurried] The little lamp would dry them by Easter. The stove's ten times hotter.
+88. [dry, unhurried] Its wick's trimmed. I trimmed it at supper, before I nodded off.
+89. [dry, unhurried] An empty can and a full little lamp. I won't rob it; it's all the light I've got.
+90. [dry, unhurried] This one's for the big light. Mine's fine.
+91. [dry, unhurried] My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March.
+92. [dry, unhurried] My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.
+93. [dry, unhurried] I'll finish it in the morning. If there's a morning worth reporting.
+94. [dry, unhurried] I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'
+95. [dry, unhurried] Burn the letter? Tempting. Then the Board would never know what I think of Haskell.
+96. [dry, unhurried] The letter's fine. It's Haskell that wants trimming.
+97. [dry, unhurried] My wick scissors, for trimming the lamp. Sharp enough to part a hair, or a page.
+98. [dry, unhurried] The wick scissors. I'll want them handy.
+99. [dry, unhurried] My supper. A kippered herring, cold. Commodore has been watching it since six o'clock.
+100. [dry, unhurried] An empty plate and a smell of herring. Commodore's two favorite things.
+101. [dry, unhurried] I take the kipper. Supper can wait. The ship can't.
+102. [dry, unhurried] Nothing left on it but the smell.
+103. [dry, unhurried] I'll not fillet a kipper with wick scissors.
+104. [dry, unhurried] It was there before. He's not fooled by that twice.
+105. [dry, unhurried] 'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'
+106. [dry, unhurried] He nailed it up himself. It's the only nail in this house he's ever driven.
+107. [dry, unhurried] Burning Haskell's notice would be the happiest minute of my year. Later.
+108. [dry, unhurried] Cut his notice down? It would only come back, in triplicate.
+109. [dry, unhurried] I'd like to show it to him. He's in Portland, asleep, with a fire going.
+110. [dry, unhurried] Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.
+111. [dry, unhurried] Nothing up there is going to fill a lamp.
+112. [dry, unhurried] Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.
+113. [dry, unhurried] Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.
+114. [dry, unhurried] I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard.
+115. [dry, unhurried] I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.
+116. [dry, unhurried] Burn the Board's own book? Page fifteen would have something to say about that.
+117. [dry, unhurried] It's been in there long enough.
+118. [dry, unhurried] The pages would smell of herring till Easter.
+119. [dry, unhurried] The lamp's oil can, under the table where it rolled. Empty, and the oil is behind Haskell's padlock.
+120. [dry, unhurried] The oil can. It rattles: one dead moth, no oil.
+121. [dry, unhurried] The wick box. New wicks in there, a hundred of them. And on top, Commodore.
+122. [dry, unhurried] The wick box, free of cats for the first time since September.
+123. [dry, unhurried] Not while he's on it. He'd take my thumb for the trouble.
+124. [dry, unhurried] Not with a whole tom on the lid.
+125. [dry, unhurried] A new wick, still warm from the cat. Fair trade for a kipper.
+126. [dry, unhurried] One wick will do. The Board counts them.
+127. [dry, unhurried] The wicks are dry. I'd like them to stay that way.
+128. [dry, unhurried] The wicks are for up top. Lit down here they're just a fire.
+129. [dry, unhurried] The new ones come trimmed from the works. The Board saw to that much.
+130. [dry, unhurried] The wick box has no lock. Commodore is the lock.
+131. [dry, unhurried] Bait the box? He's already on it, and he's not getting up for a smell.
+132. [dry, unhurried] One's enough. Back in the box it lights nothing.
+133. [dry, unhurried] Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.
+134. [dry, unhurried] 'Commodore. Shift.' One ear moves. The rest of him declines.
+135. [dry, unhurried] He growls before my hand gets there. I need both thumbs to light a lamp.
+136. [dry, unhurried] I put a hand under him to shift him. He becomes heavier. He can do that.
+137. [dry, unhurried] He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.
+138. [dry, unhurried] I'm desperate, not foolish.
+139. [dry, unhurried] He doesn't dry things. He doesn't do things.
+140. [dry, unhurried] Singe the cat? He'd never let me forget it, and he has a long memory.
+141. [dry, unhurried] Commodore has never once been unlocked.
+142. [dry, unhurried] He's had my supper. He's not having the lamp oil.
+143. [dry, unhurried] He's done his part. He kept it warm.
+144. [dry, unhurried] The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree.
+145. [dry, unhurried] Full, by the sound of it. Getting it out is Haskell's department.
+146. [dry, unhurried] Forty gallons of kerosene doesn't shift for anyone, me included.
+147. [dry, unhurried] I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.
+148. [dry, unhurried] I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right.
+149. [dry, unhurried] Wet matches next to forty gallons of kerosene. Two good reasons not to.
+150. [dry, unhurried] The padlock's on the tap, down at the front.
+151. [dry, unhurried] It fills at the tap, not through the bung.
+152. [dry, unhurried] It's full. The butt can keep the rest.
+153. [dry, unhurried] Kipper in kerosene. Commodore would never forgive me.
+154. [dry, unhurried] Soak it now and I'll leave a trail of kerosene the whole way up.
+155. [dry, unhurried] The tap, with Haskell's padlock through the handle. Board property, Board padlock.
+156. [dry, unhurried] The tap, unlocked. The padlock hangs open on its hasp.
+157. [dry, unhurried] Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently.
+158. [dry, unhurried] Kerosene all over the floor won't light anything. It wants the can under it.
+159. [dry, unhurried] The key turns. The padlock drops open. Haskell would be appalled.
+160. [dry, unhurried] Padlocked. The can stays as empty as the lamp.
+161. [dry, unhurried] A full can. Enough to burn till sunrise.
+162. [dry, unhurried] It's full. Any more and I'd be carrying it in my boots.
+163. [dry, unhurried] Scissors against Haskell's padlock. The padlock wins.
+164. [dry, unhurried] Soak it now and I'll drip kerosene up every step. It goes in dry.
+165. [dry, unhurried] Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some nights they count back.
+166. [dry, unhurried] No wick, no light. I'm not climbing up there to look at a burnt stub.
+167. [dry, unhurried] And fill the lamp with what? The can's under the table, empty.
+168. [dry, unhurried] Wick and oil, and nothing to light them with. Dry matches first.
+169. [dry, unhurried] Ninety-one steps, and she's nearer with every one.
+170. [dry, unhurried] Up I go. I stop at the fortieth step to let my knees catch up.
+171. [dry, unhurried] Cold iron. It'll be colder at the top.
+172. [dry, unhurried] Not down here. The match is for the lamp.
+173. [dry, unhurried] Wet at the bottom, wet at the top. The stairs don't dry anything.
+174. [dry, unhurried] The tower's never had a lock. Nobody's ever wanted in.
+175. [dry, unhurried] An empty can up those stairs is just exercise.
+176. [dry, unhurried] Up there is where it goes. With a wick and a match.
+177. [dry, unhurried] He'd follow it up. I'd rather he followed it to his dish.
+178. [dry, unhurried] Up there is where it goes, with oil and a match.
+179. [dry, unhurried] My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.
+180. [dry, unhurried] Nothing on it. Everything that hangs there ends up wet.
+181. [dry, unhurried] Back under the leak? That's how they got this way.
+182. [dry, unhurried] The schooner's lantern is nearer. She hasn't turned.
+183. [dry, unhurried] Closer. I can see her hull now, and her lantern swinging as she rolls.
+184. [dry, unhurried] Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.
+185. [dry, unhurried] I can see her sails now. The can's still empty, and she's still coming.
+186. [dry, unhurried] Near enough to hit the ledge before I've a dry match to strike.
+187. [dry, unhurried] She's right on the ledge's edge. Wick, oil, match: up the stairs, Amos.
+188. [dry, unhurried] The matches first. Soaked through, the lot of them.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -221,6 +231,16 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "take": "audio/voice/source/hero_v2/commodore_doesn_t_move.mp3",
   "clip": "commodore_doesn_t_move",
   "text": "Commodore doesn't move for words. He moves for supper."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/he_turns_his_nose.mp3",
+  "clip": "he_turns_his_nose",
+  "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/on_the_mary_pell.mp3",
+  "clip": "on_the_mary_pell",
+  "text": "On the Mary Pell the cook warmed his kippers."
  },
  {
   "take": "audio/voice/source/hero_v2/he_s_off_the.mp3",
@@ -368,9 +388,19 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge."
  },
  {
-  "take": "audio/voice/source/hero_v2/rain_on_the_glass.mp3",
-  "clip": "rain_on_the_glass",
-  "text": "Rain on the glass, cold enough to ache. Opening it won't light anything."
+  "take": "audio/voice/source/hero_v2/i_get_the_sash.mp3",
+  "clip": "i_get_the_sash",
+  "text": "I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_throw_the_sash.mp3",
+  "clip": "i_throw_the_sash",
+  "text": "I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/nineteen_years_on_this.mp3",
+  "clip": "nineteen_years_on_this",
+  "text": "Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts."
  },
  {
   "take": "audio/voice/source/hero_v2/i_could_shout_she.mp3",
@@ -438,9 +468,29 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
  },
  {
-  "take": "audio/voice/source/hero_v2/warming_it_would_only.mp3",
-  "clip": "warming_it_would_only",
-  "text": "Warming it would only make him wait longer, and he's waited since six o'clock."
+  "take": "audio/voice/source/hero_v2/it_s_warm_any.mp3",
+  "clip": "it_s_warm_any",
+  "text": "It's warm. Any warmer and it's his breakfast too."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_lay_the_kipper.mp3",
+  "clip": "i_lay_the_kipper",
+  "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_have_the_can.mp3",
+  "clip": "i_have_the_can",
+  "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_tip_the_can.mp3",
+  "clip": "i_tip_the_can",
+  "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_warmed_the_oil.mp3",
+  "clip": "i_warmed_the_oil",
+  "text": "I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
  },
  {
   "take": "audio/voice/source/hero_v2/a_wick_on_a.mp3",
@@ -466,11 +516,6 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "take": "audio/voice/source/hero_v2/warming_an_empty_can.mp3",
   "clip": "warming_an_empty_can",
   "text": "Warming an empty can only gets me a warm empty can."
- },
- {
-  "take": "audio/voice/source/hero_v2/kerosene_and_a_hot.mp3",
-  "clip": "kerosene_and_a_hot",
-  "text": "Kerosene and a hot stove. I'd rather not find out how that goes."
  },
  {
   "take": "audio/voice/source/hero_v2/still_steaming_wet_matches.mp3",
@@ -506,6 +551,11 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "take": "audio/voice/source/hero_v2/leave_him_be_a.mp3",
   "clip": "leave_him_be_a",
   "text": "Leave him be. A cat over his dinner bites."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_hold_it_over.mp3",
+  "clip": "i_hold_it_over",
+  "text": "I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his."
  },
  {
   "take": "audio/voice/source/hero_v2/cooking_for_the_cat.mp3",
@@ -573,9 +623,19 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "text": "It's lit already. The one up top isn't."
  },
  {
-  "take": "audio/voice/source/hero_v2/it_s_full_this.mp3",
-  "clip": "it_s_full_this",
-  "text": "It's full. This one I never let run dry."
+  "take": "audio/voice/source/hero_v2/i_have_the_cap.mp3",
+  "clip": "i_have_the_cap",
+  "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_top_up_the.mp3",
+  "clip": "i_top_up_the",
+  "text": "I top up the little lamp while it burns. The kerosene finds the flame first."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/never_fill_a_lamp.mp3",
+  "clip": "never_fill_a_lamp",
+  "text": "Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top."
  },
  {
   "take": "audio/voice/source/hero_v2/the_little_lamp_would.mp3",
@@ -810,7 +870,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/commodore_ship_s_cat.mp3",
   "clip": "commodore_ship_s_cat",
-  "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is."
+  "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me."
  },
  {
   "take": "audio/voice/source/hero_v2/commodore_shift_one_ear.mp3",

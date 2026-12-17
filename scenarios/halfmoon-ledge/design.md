@@ -1,6 +1,6 @@
 # The Light at Halfmoon Ledge: design
 
-**Audience:** all (one fair, warned death). **Art:** 1990 VGA pixel art, `setting.pixel_art` 320x180, sprites at `scale: 3.0`. **Length:** 5-10 minutes, one room.
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): four fair, warned deaths, no gore. **Art:** 1990 VGA pixel art, `setting.pixel_art` 320x180, sprites at `scale: 3.0`. **Length:** 8-12 minutes, one room.
 
 ## Pitch
 
@@ -26,7 +26,7 @@ The ending answers it (`setting.cutscenes.lamp_lit`, played 1.4 s after the lamp
 2. **The notice.** Look at **Haskell's notice**: the oil key is kept "per Regulation 14, Instructions to Light-Keepers".
 3. **The book.** The green *Instructions* on the shelf came from the Board uncut, so nobody has read it; Hand it and he finds one fold near the front slit and pasted shut again over something flat and hard. Use the **wick scissors** from the table on it: the **brass key** Haskell sealed inside page fourteen.
 4. **The oil.** The **brass key** opens the padlock on the oil butt's tap. Use the empty **oil can** (by the table) on the open tap: the **full oil can**.
-5. **The wick.** **Commodore**, the ship's cat off the *Mary Pell*, sleeps on the wick box and takes nothing from a hand. Take the **kipper** from the supper plate and put it in his **dish** by the stove: Amos steps back and the cat leaps off the box (a sprite run with a thump) to eat. Hand the **wick box**: the **lamp wick**.
+5. **The wick.** **Commodore**, the ship's cat off the *Mary Pell*, sleeps on the wick box and takes nothing from a hand, and nothing cold either (his Look: the *Mary Pell*'s cook warmed his kippers). Take the **kipper** from the supper plate, warm it on the **stove** (it spits, and two yellow eyes open on the box; a cold one in the dish gets one eye and a sniff), and put it in his **dish** by the stove: Amos steps back and the cat leaps off the box (a sprite run with a thump) to eat. Hand the **wick box**: the **lamp wick**.
 6. **The stair.** With the wick, the full can and dry matches, Move on the stair: the music drops away and he climbs the spiral's treads behind its near rail (the rail's pixels cut from the painting and drawn in front of him while he climbs) and out of sight. The lamp catches with a flash, the D-major finale swells in, a narrow pale wedge of light sweeps the sea in the window (crests lit as it passes), and the schooner, lit gold, goes about and runs off to the left, fading. About 3 s later, the win card (no confetti) shows her sailing clear. If she was at her last stage, his first line on the stair counts the steps against her.
 
 Steps 1, 2-4 and 5 can be done in any order. 20 points: notice 2, key 4, oil 4, cat 2, wick 2, matches 3, lamp 3. Five bonus "keeper's asides" (`setting.max_bonus`, left out of the 20): the table's history, the letter, the whale book, talking to Commodore and an off-path try at the notice. The first one heard adds a line saying there are five, so a player can go looking; the card counts them (with none, a kind line: Amos had five more things to say).
@@ -48,7 +48,16 @@ Steps 1, 2-4 and 5 can be done in any order. 20 points: notice 2, key 4, oil 4, 
 
 About 45 extra item-on-thing answers (`TRIES` in the generator) and an `item.fallback` for each item, so wrong tries are answered in his voice.
 
-## Death
+## Deaths
+
+The owner's direction (Dec 17 2026): King's Quest V danger, every death fair. Each is said or seen first, the first careless try only warns (a flag), the second is the card (`WARNED()`/`BLAST()` in the generator):
+
+| Death | The try | The warning |
+| --- | --- | --- |
+| Regulation Fifteen | a dry match at the oil butt or its tap | the stencil, and the first match stopped |
+| Flash Point | the full oil can on the hot stove | "Kerosene on hot iron" |
+| Topped Up | the full oil can on the lit reading lamp | "that's how keepers' widows get their pensions" |
+| Nor'easter | Hand the window (open it to hail her) | the gale nearly takes the sash and the lamp jumps |
 
 **Regulation Fifteen.** Strike a dry match at the oil butt (or its open tap). He is warned twice: Regulation Fifteen is stenciled on the butt (its Look reads it out), and the first try with a dry match there only stops his hand (`fire_warned`). The second try kills him: an orange flash and the room shaking with the boom on it, then the card a second later, reading Regulation Fifteen back at him; Undo brings him straight back. The stencil (REG over 15) is painted on the butt's head in code, on the room's grid (`build_room.py` `stencil()`). It is never on the way to winning.
 

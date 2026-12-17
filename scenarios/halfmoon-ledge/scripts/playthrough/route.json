@@ -87,6 +87,18 @@
     "do": "interact",
     "obj": "dish",
     "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "stove",
+    "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "dish",
+    "verb": "use_item",
     "item": "kipper",
     "wait": 5000
   },

@@ -3,19 +3,19 @@
   "metadata": {
     "id": "halfmoon-ledge",
     "title": "The Light at Halfmoon Ledge",
-    "description": "Maine, November 1891. Keeper Amos Pell nods off over a complaint to the Lighthouse Board and wakes to find the light out and a schooner steering for the ledge. He needs a new wick, a full can of oil and a dry match, and the Board's inspector has padlocked the oil.",
+    "description": "Maine, November 1891. Keeper Amos Pell nods off over a complaint to the Lighthouse Board and wakes to find the light out and a schooner steering for the ledge. He needs a new wick, a full can of oil and a dry match, and the Board's inspector has padlocked the oil. Forty gallons of kerosene, a hot stove and a November gale: a careless keeper won't see morning.",
     "tagline": "The light is out, a schooner is coming, and the oil is padlocked.",
-    "difficulty": "easy",
-    "estimated_minutes": 8,
-    "difficulty_rating": 3,
-    "play_time": "5-10 min",
+    "difficulty": "medium",
+    "estimated_minutes": 10,
+    "difficulty_rating": 4,
+    "play_time": "8-12 min",
     "tags": [
       "theme: lighthouse",
       "theme: 1890s Maine",
       "style: pixel art",
       "feature: one room",
       "feature: voiced moments",
-      "cozy"
+      "feature: fair deaths"
     ],
     "version": "1.0",
     "lint": {
@@ -697,6 +697,26 @@
           "nudge": "Commodore doesn't move for words. He moves for supper."
         },
         {
+          "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "cat_fed",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "kipper"
+            },
+            {
+              "type": "flag_not",
+              "flag": "kipper_warm",
+              "value": "true"
+            }
+          ],
+          "nudge": "On the Mary Pell the cook warmed his kippers."
+        },
+        {
           "text": "He's off the box. Take a wick.",
           "when": [
             {
@@ -1140,11 +1160,88 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "window_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "window_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "Rain on the glass, cold enough to ache. Opening it won't light anything."
+              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. My letter's on the floor and the reading lamp jumps on the table. I slam it shut. All the way open, in this, and that lamp goes over."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "window_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I throw the sash up to hail her. The gale comes in like a wall, and takes the reading lamp off the table with it."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 9,
+                      "seconds": 1.0
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/intro_thunder.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.4,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "seconds": 0.8,
+                      "color": [
+                        255,
+                        168,
+                        72
+                      ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boom.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Nor'easter",
+                      "reason": "Nineteen years on this rock and I opened a window in a November gale. Nobody out there could hear me anyway. Light the lamp up top: that's how a keeper shouts."
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -1408,11 +1505,127 @@
         {
           "verb": "use_item",
           "item": "kipper",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "kipper_warm",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "Warming it would only make him wait longer, and he's waited since six o'clock."
+              "text": "It's warm. Any warmer and it's his breakfast too."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "kipper_warm",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/hiss.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/cat_grumble.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "oil_can_full",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "stove_oil_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "stove_oil_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "oil_can_full",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_oil_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "seconds": 0.7,
+                      "color": [
+                        255,
+                        168,
+                        72
+                      ]
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 7,
+                      "seconds": 0.9
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boom.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 5.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Flash Point",
+                      "reason": "I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -1468,17 +1681,6 @@
             {
               "type": "message",
               "text": "Warming an empty can only gets me a warm empty can."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "oil_can_full",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Kerosene and a hot stove. I'd rather not find out how that goes."
             }
           ]
         }
@@ -1658,6 +1860,27 @@
             {
               "type": "message",
               "text": "Leave him be. A cat over his dinner bites."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kipper",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "kipper_warm",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/cat_grumble.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his."
             }
           ]
         },
@@ -1973,11 +2196,80 @@
         {
           "verb": "use_item",
           "item": "oil_can_full",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lamp_oil_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "lamp_oil_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "It's full. This one I never let run dry."
+              "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "oil_can_full",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_oil_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I top up the little lamp while it burns. The kerosene finds the flame first."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "seconds": 0.7,
+                      "color": [
+                        255,
+                        168,
+                        72
+                      ]
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 7,
+                      "seconds": 0.9
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boom.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.8,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Topped Up",
+                      "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top."
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -2999,7 +3291,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is."
+              "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me."
             }
           ]
         },
