@@ -293,7 +293,7 @@ launch_objs = [
         U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
         U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
     ], walk_to=(400, 600, 'left'), sprite=S('teo'), look_range=False),
-    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on her suitcase.', 0, 0, 1, 1, [
+    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on her suitcase.', 568, 388, 64, 112, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
         I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
@@ -305,9 +305,11 @@ launch_objs = [
         U('pocket_watch', ODILE("Not yet. Bring me what he said first.")),
         U('locket', ODILE("Not yet. When it's over.")),
         U('sealed_cylinder', ODILE("Not here, in the wind. When we're ready.")),
-    ], walk_to=(520, 560, 'right'), sprite=S('odile'), look_range=False),
+    ], walk_to=(520, 560, 'right'), look_range=False),
+    # her picture: on her own, then (once Pomme is home) with the doll in her lap; the hotspot above answers clicks
+    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile', pass_through=True), visible_when=[NF('pomme_home')]),
     # once Pomme is home, Odile sits with her in her lap
-    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True), visible=False,
+    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True),
          visible_when=[F('pomme_home')]),
     obj('pump', 'Air pump', 'A brass two-wheel air pump on a crate.', 120, 240, 175, 330, [
         I('look', SAY("Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.")),
@@ -478,7 +480,7 @@ promenade_objs = [
 ]
 
 # ── the funnel: the bell that calls Bartholomew out ─────────────────────────────────────────────────────────────
-RING = [SF('funnel_rung'), NOISE(70), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_bell'),
+RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_bell'),
         SHOW('grouper_out'),
         SEQ(BEAT(SAY("I swing the hammer into the funnel's side. It rings like a church bell, long and low, and "
                      "the whole reef goes still.")),
@@ -530,7 +532,7 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5), HIDE('charge'), HIDE('sully_
                  BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6))]
 stern_objs = [
     obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
-        I('look', SAY("Her counter, curved like a cello, plated in iron. The Corbetts' charge is lashed to it, "
+        I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
                       "under the screws."), [PHASE('dusk'), NF('charge_lifted')]),
         I('look', SAY("Her counter, curved like a cello. You could play it, if you had something to say.")),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
@@ -806,7 +808,7 @@ purser_objs = [
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
-    ], sprite=S('safe_open'), visible=False, walk_to=(640, 600, 'up'), look_range=False),
+    ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False),
     exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
              (200, 620, 'left'), [VIEW('music', at=(660, 560))], "Back to the music salon."),
 ]
@@ -1008,27 +1010,25 @@ if WIN_CARD.get('image') is None:
     WIN_CARD.pop('image')
 ANTON = lambda t, **kw: SAY(t, speaker='anton', style='radio', **kw)
 FINALE = SEQ(
-    BEAT(SAY("Up the line, into the gold. Teo hauls me over the side and unscrews the helmet, and the air smells "
-             "of salt and coal smoke and evening.", lock=True), MSET('air', 10)),
-    BEAT(ODILE("Is that him?", lock=True), after_voice=True, wait=0.8),
-    BEAT(SAY("I put the oilskin in her hands. She unties it on the deck, and Teo fits the cylinder to his old "
-             "Edison and winds it, slowly, the way you'd wind a clock in a sickroom.", lock=True),
-         after_voice=True, wait=0.6),
+    BEAT(SAY("Up the line, into the gold. Teo unscrews my helmet, and the air smells of salt and evening.",
+             lock=True), MSET('air', 10)),
+    BEAT(SAY("Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a "
+             "sickroom.", lock=True), after_voice=True, wait=0.3),
     BEAT({'type': 'camera_zoom', 'focus': [630, 330], 'zoom': 1.6, 'seconds': 2.4}, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
-                                "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=1.2),
+                                "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=0.5),
     BEAT(ANTON("The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking "
                "tube and he overruled me. Whatever the log says, write that down.", lock=True),
          after_voice=True, wait=0.6),
     BEAT(ANTON("I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on "
                "purpose. Tell her Pomme has a secret.", lock=True), after_voice=True, wait=0.6),
-    BEAT({'type': 'camera_zoom', 'focus': [800, 220], 'zoom': 1.5, 'seconds': 2.0}, SAY("Across the water, the Corbetts' launch has come close with its engine off. Sully Corbett takes off "
-             "his cap.", lock=True), after_voice=True, wait=1.6),
+    BEAT({'type': 'camera_zoom', 'focus': [800, 220], 'zoom': 1.5, 'seconds': 2.0}, SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True), after_voice=True, wait=0.6),
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
          after_voice=True, wait=0.8),
-    BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=1.4),
+    BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=0.6),
     BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
-    BEAT(WIN_CARD, after_voice=True, wait=2.0), in_view='sunset')
+    BEAT(WIN_CARD, after_voice=True, wait=1.0), in_view='sunset')
 # Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
+ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 sunset_objs = [prop('teo_sunset', 'Teo', 560, 580, {**S('teo', pass_through=True), 'sequence': [0]}),   # bent over the Edison
                prop('odile_sunset', 'Odile', 450, 610, S('odile', pass_through=True))]
 
@@ -1297,7 +1297,6 @@ for v in views:
 for v in views:
     if v['id'] == 'sunset':
         v['background_file'] = 'backgrounds/win.webp' if have('backgrounds/win.webp') else 'backgrounds/launch.webp'
-        v['on_enter'] = [FINALE]
     if v['id'].startswith('closeup_'):
         v['hints'] = []
 
@@ -1549,8 +1548,6 @@ EVENTS = [
                               "Teo's pump in my helmet.")),
                      BEAT(TEO("You're in? Good girl. Mind your hose on the door frames."), after_voice=True, wait=0.4),
                      BEAT(SF('inside_said'), after_voice=True, wait=0.3), in_view=False)]},
-    {'id': 'noise_heard', 'trigger': {'type': 'noise_above', 'threshold': 49}, 'one_shot': False,
-     'effects': [SAY("Deep in the hull, something big turns toward the sound.")]},
     {'id': 'key_story', 'trigger': HAS('store_key'), 'one_shot': True,
      'effects': [DELAY(0.5, [SF('key_said')])]},
     {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
@@ -1559,7 +1556,7 @@ EVENTS = [
      'effects': [CHECKPOINT('deep', text='the hold'), SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
                      "Down here every room costs me air.")]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
-                                        'conditions': [INV('ballroom'), {'type': 'noise_below', 'threshold': 1},
+                                        'conditions': [INV('ballroom'),
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},
      'one_shot': True,
      'effects': [SAY("The doorway's clear. Bartholomew came back from his walk and settled up in the great "
@@ -1586,6 +1583,15 @@ scenario = {
                  'feature: patrol', 'mystery', 'cozy'],
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
+                 'accept': {
+                     'other': {'count': 33, 'why': "sequence beats with after_voice after an unvoiced line: the engine "
+                                                   "waits the line's reading time (ScenarioEngine, forReading), the lint "
+                                                   "does not know it yet; kept so the takes slot in when recorded"},
+                     'widget-morse': {'count': 5, 'why': 'the same after_voice beats, in the Morse widget\'s on_solve'},
+                     'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
+                                                      "in cool water on purpose; a hue filter turns the copper teal"},
+                     'showcase': {'count': 1, 'why': 'the win line waits for its take (voice_pending: no ElevenLabs budget)'},
+                     'showcase-checklist': {'count': 1, 'why': 'the voiced win waits for its take (voice_pending)'}},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
@@ -1681,7 +1687,7 @@ for v in views:
         v['ambient_audio'] = 'audio/ambient_hull.mp3'
 
 # sprite objects stand on their feet: (x, y) of each one's bottom-centre
-FEET = {'teo': (300, 560), 'odile': (600, 500), 'grouper': (620, 480), 'grouper_roost': (790, 330),
+FEET = {'teo': (300, 560), 'grouper': (620, 480), 'grouper_roost': (790, 330),
         'watch': (760, 640), 'safe_open': ANCHOR('safe_open'), TIN: (540, 262)}
 for o in scenario['objects']:
     if o['id'] in FEET:

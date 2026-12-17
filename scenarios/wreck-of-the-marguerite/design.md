@@ -221,3 +221,12 @@ comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the j
   condition reads it, so the game keeps a flag (`afloat`) beside it.
 - A wearable's overlay is drawn only on sets with its anchor: the lamp has `chest` points on every set; a single
   picture can't light up, so the lit lamp is a room light in `lighting_variants`, not on her.
+- `phases[].starts_when` is in the schema but the engine never reads it: a phase only changes with `advance_phase`.
+  The game advances `afternoon` after the key and `dusk` after the cylinder is sealed, explicitly.
+- `tools/playthrough/route-check.mjs` has no step for `setting.actions` or a rhythm widget, so the boots also toggle
+  with a Hand on Ida, and the Morse card used on the hull is a second way to tap STOP.
+- The validator's "sequence beat waits for a voice, but the beat before has no voiced line" warning ignores that the
+  engine waits an unvoiced line's reading time; the game accepts 40 of them (`metadata.lint.accept`) so the takes
+  slot in when recorded.
+- The soft-lock search could not leave a close-up sub-view opened (an item's examine) from inside another close-up:
+  every close-up here is a `show_closeup` picture instead.

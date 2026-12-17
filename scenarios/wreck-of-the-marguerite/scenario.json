@@ -28,6 +28,28 @@
         "anton",
         "sully"
       ],
+      "accept": {
+        "other": {
+          "count": 33,
+          "why": "sequence beats with after_voice after an unvoiced line: the engine waits the line's reading time (ScenarioEngine, forReading), the lint does not know it yet; kept so the takes slot in when recorded"
+        },
+        "widget-morse": {
+          "count": 5,
+          "why": "the same after_voice beats, in the Morse widget's on_solve"
+        },
+        "sprite-not-lit-like-its-room": {
+          "count": 3,
+          "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal"
+        },
+        "showcase": {
+          "count": 1,
+          "why": "the win line waits for its take (voice_pending: no ElevenLabs budget)"
+        },
+        "showcase-checklist": {
+          "count": 1,
+          "why": "the voiced win waits for its take (voice_pending)"
+        }
+      },
       "pose_fit": {
         "motor_car_kneel": "a kneel, cropped to the figure",
         "boiler_hatch_kneel": "a kneel, cropped to the figure"
@@ -1460,6 +1482,7 @@
         "launch_gull_0",
         "teo",
         "odile",
+        "odile_plain",
         "odile_doll",
         "pump",
         "phonograph",
@@ -6116,196 +6139,6 @@
       ],
       "hints": [],
       "sprite_filter": "sepia(0.25) saturate(1.1) brightness(0.92)",
-      "on_enter": [
-        {
-          "type": "sequence",
-          "beats": [
-            {
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Up the line, into the gold. Teo hauls me over the side and unscrews the helmet, and the air smells of salt and coal smoke and evening.",
-                  "lock_input": true
-                },
-                {
-                  "type": "meter_set",
-                  "meter": "air",
-                  "value": 10
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Is that him?",
-                  "speaker": "odile",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "I put the oilskin in her hands. She unties it on the deck, and Teo fits the cylinder to his old Edison and winds it, slowly, the way you'd wind a clock in a sickroom.",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 1.2,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "camera_zoom",
-                  "focus": [630, 330],
-                  "zoom": 1.6,
-                  "seconds": 2.4
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/crackle.mp3"
-                },
-                {
-                  "type": "message",
-                  "text": "This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.",
-                  "speaker": "anton",
-                  "style": "radio",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking tube and he overruled me. Whatever the log says, write that down.",
-                  "speaker": "anton",
-                  "style": "radio",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on purpose. Tell her Pomme has a secret.",
-                  "speaker": "anton",
-                  "style": "radio",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 1.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "camera_zoom",
-                  "focus": [800, 220],
-                  "zoom": 1.5,
-                  "seconds": 2.0
-                },
-                {
-                  "type": "message",
-                  "text": "Across the water, the Corbetts' launch has come close with its engine off. Sully Corbett takes off his cap.",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.",
-                  "speaker": "sully",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 1.4,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "For you, Mr Corbett. And for the rest of them.",
-                  "speaker": "odile",
-                  "lock_input": true
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "camera_zoom",
-                  "focus": [480, 360],
-                  "zoom": 1,
-                  "seconds": 1.6
-                }
-              ]
-            },
-            {
-              "wait": 2.0,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "The Wreck of the Marguerite",
-                  "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
-                  "image": "backgrounds/win.webp",
-                  "celebrate": false,
-                  "epilogue": [
-                    {
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "pocket_watch"
-                        }
-                      ],
-                      "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means."
-                    },
-                    {
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "locket"
-                        }
-                      ],
-                      "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe."
-                    },
-                    {
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "log_page"
-                        }
-                      ],
-                      "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "in_view": "sunset"
-        }
-      ],
       "ambient_audio": "audio/ambient_launch.mp3"
     }
   ],
@@ -7889,12 +7722,12 @@
       "name": "Odile Marchand",
       "description": "Odile Marchand, sitting on her suitcase.",
       "position": {
-        "x": 600,
-        "y": 500
+        "x": 568,
+        "y": 388
       },
       "size": {
-        "width": 1,
-        "height": 1
+        "width": 64,
+        "height": 112
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8110,6 +7943,24 @@
         "y": 560,
         "facing": "right"
       },
+      "look_range": false
+    },
+    {
+      "id": "odile_plain",
+      "name": "Odile Marchand",
+      "description": "Odile Marchand.",
+      "position": {
+        "x": 600,
+        "y": 500
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
       "sprite": {
         "file": "sprites/odile.png",
         "frame_width": 32,
@@ -8117,9 +7968,18 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0
+        "scale": 2.0,
+        "pass_through": true
       },
-      "look_range": false
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "pomme_home",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "odile_doll",
@@ -8148,7 +8008,7 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "visible_when": [
         {
           "type": "flag_is",
@@ -8576,6 +8436,182 @@
                 {
                   "type": "set_view",
                   "view": "sunset"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Up the line, into the gold. Teo unscrews my helmet, and the air smells of salt and evening.",
+                          "lock_input": true
+                        },
+                        {
+                          "type": "meter_set",
+                          "meter": "air",
+                          "value": 10
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a sickroom.",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [630, 330],
+                          "zoom": 1.6,
+                          "seconds": 2.4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/crackle.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking tube and he overruled me. Whatever the log says, write that down.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on purpose. Tell her Pomme has a secret.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [800, 220],
+                          "zoom": 1.5,
+                          "seconds": 2.0
+                        },
+                        {
+                          "type": "message",
+                          "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.",
+                          "speaker": "sully",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "For you, Mr Corbett. And for the rest of them.",
+                          "speaker": "odile",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 1.6
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.0,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "The Wreck of the Marguerite",
+                          "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
+                          "image": "backgrounds/win.webp",
+                          "celebrate": false,
+                          "epilogue": [
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "pocket_watch"
+                                }
+                              ],
+                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "locket"
+                                }
+                              ],
+                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "log_page"
+                                }
+                              ],
+                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": "sunset"
                 }
               ]
             }
@@ -8613,6 +8649,182 @@
                 {
                   "type": "set_view",
                   "view": "sunset"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Up the line, into the gold. Teo unscrews my helmet, and the air smells of salt and evening.",
+                          "lock_input": true
+                        },
+                        {
+                          "type": "meter_set",
+                          "meter": "air",
+                          "value": 10
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a sickroom.",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [630, 330],
+                          "zoom": 1.6,
+                          "seconds": 2.4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/crackle.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking tube and he overruled me. Whatever the log says, write that down.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on purpose. Tell her Pomme has a secret.",
+                          "speaker": "anton",
+                          "style": "radio",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [800, 220],
+                          "zoom": 1.5,
+                          "seconds": 2.0
+                        },
+                        {
+                          "type": "message",
+                          "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.",
+                          "speaker": "sully",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "For you, Mr Corbett. And for the rest of them.",
+                          "speaker": "odile",
+                          "lock_input": true
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 1.6
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.0,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "The Wreck of the Marguerite",
+                          "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
+                          "image": "backgrounds/win.webp",
+                          "celebrate": false,
+                          "epilogue": [
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "pocket_watch"
+                                }
+                              ],
+                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "locket"
+                                }
+                              ],
+                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "log_page"
+                                }
+                              ],
+                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": "sunset"
                 }
               ]
             }
@@ -10452,10 +10664,6 @@
                       "value": "true"
                     },
                     {
-                      "type": "add_noise",
-                      "amount": 70
-                    },
-                    {
                       "type": "add_score",
                       "id": "funnel",
                       "points": 2
@@ -10825,7 +11033,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Her counter, curved like a cello, plated in iron. The Corbetts' charge is lashed to it, under the screws."
+              "text": "Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, under the screws."
             }
           ]
         },
@@ -14210,7 +14418,12 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0
+        "scale": 2.0,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
       },
       "look_range": false
     },
@@ -18653,20 +18866,6 @@
       ]
     },
     {
-      "id": "noise_heard",
-      "trigger": {
-        "type": "noise_above",
-        "threshold": 49
-      },
-      "one_shot": false,
-      "effects": [
-        {
-          "type": "message",
-          "text": "Deep in the hull, something big turns toward the sound."
-        }
-      ]
-    },
-    {
       "id": "key_story",
       "trigger": {
         "type": "has_item",
@@ -18729,10 +18928,6 @@
           {
             "type": "view_is",
             "view": "ballroom"
-          },
-          {
-            "type": "noise_below",
-            "threshold": 1
           },
           {
             "type": "flag_is",
