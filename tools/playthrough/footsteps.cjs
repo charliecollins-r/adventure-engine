@@ -134,7 +134,7 @@ function floorRows(area) {
   // tips off (they cover the picture), then load at full screen and skip the opening's timed lines
   await page.goto(o.base);
   await page.evaluate((k) => { try { localStorage.setItem(k, '1'); } catch { /* */ } }, `kq-tips-off:${id}`);
-  await load(page, o.base, id, false, o.settle);
+  await load(page, o.base, id, false, o.settle, 'skipIntro');
   await page.evaluate((viewId) => {
     const e = window.__engine;
     e.cancelDelays(); e.dismissMessages();
