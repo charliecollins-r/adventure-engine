@@ -19,7 +19,7 @@ add(obj("shower_bars", "Bars", "The stall's barred door, and the guards outside.
     I("look", M("\"You look rested, Dunleavy. Pay somebody off?\"", speaker="Kroll"), [F("bribed")]),
     I("look", M("Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.")),
     *same_as(I("hand", DLG("\"Done, Mulvaney? Or are you growing gills?\"", [
-        CH("Done. Take me back.", [M("Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *TO_EVENING, ARRIVE("cell", AT_DOOR, **DOOR)]),
+        CH("Done. Take me back.", [M("Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR)]),
         CH("Not yet.", [M("\"Two minutes. Wash, don't talk.\"", speaker="Kroll")]),
     ])), "talk", "move"),
     *[I("use_item", M("With Kroll standing right beside him? Not a chance."), item=x) for x in ("stamp_book", "ruiz_marker")],
@@ -91,7 +91,7 @@ add(obj("mop_cart", "Mop Bucket", "Shoes's mop bucket on wheels.", 150, 262, 153
     I("look", M("Shoes's mop bucket, with a mop that has seen things. The water's gray and has seen things too.")),
     I("hand", M("I give it a push. It squeaks across the tiles and bumps the wall. Kroll looks round. I look innocent. I'm very good at looking innocent; I had a whole trial's practice.", sfx="cart_squeak")),
     I("talk", M("\"Long day?\" The mop drips. Yes.")),
-]))
+], walk_to=(380, 672, "left")))   # beside the cart, not the floor's front corner
 
 add(obj("shower_fan", "Extractor Fan", "A fan behind bars, high on the wall.", 61, 28, 101, 158, [
     I("look", M("A barred window with an extractor fan, turning slow, sucking steam out into the sky. Even the steam gets out of here before I do.")),

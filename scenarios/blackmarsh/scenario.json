@@ -8116,6 +8116,7 @@
     "frame_height": 124,
     "scale": 2.0,
     "walk_speed": 130,
+    "walk_in": true,
     "shadow": {
       "width": 52,
       "height": 10,
@@ -10327,7 +10328,7 @@
       },
       "character": {
         "x": 230,
-        "y": 650,
+        "y": 666,
         "facing": "right",
         "sprite_set": "idle"
       },
@@ -10879,7 +10880,7 @@
       },
       "character": {
         "x": 230,
-        "y": 650,
+        "y": 666,
         "facing": "right",
         "sprite_set": "idle"
       },
@@ -11078,6 +11079,58 @@
                 "pulse_amount": 0.3,
                 "phase": 1.1
               }
+            ]
+          }
+        }
+      ],
+      "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "object_state",
+              "object": "left_gate",
+              "state": "open"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [112, 719],
+              [813, 719],
+              [813, 715],
+              [807, 707],
+              [789, 702],
+              [779, 692],
+              [779, 616],
+              [758, 589],
+              [746, 597],
+              [721, 604],
+              [640, 608],
+              [571, 602],
+              [547, 597],
+              [519, 600],
+              [445, 599],
+              [420, 590],
+              [412, 581],
+              [410, 574],
+              [338, 576],
+              [310, 573],
+              [288, 576],
+              [257, 574],
+              [262, 583],
+              [262, 592],
+              [251, 606],
+              [231, 615],
+              [205, 620]
+            ],
+            "blocked": [
+              [
+                [140, 560],
+                [225, 572],
+                [430, 646],
+                [474, 646],
+                [474, 664],
+                [140, 664]
+              ]
             ]
           }
         }
@@ -14343,8 +14396,8 @@
                                               "type": "set_view",
                                               "view": "chow_hall",
                                               "at": {
-                                                "x": 620,
-                                                "y": 680,
+                                                "x": 655,
+                                                "y": 560,
                                                 "facing": "left"
                                               },
                                               "sound": "door_clunk"
@@ -14370,8 +14423,8 @@
                                       "type": "set_view",
                                       "view": "chow_hall",
                                       "at": {
-                                        "x": 620,
-                                        "y": 680,
+                                        "x": 655,
+                                        "y": 560,
                                         "facing": "left"
                                       },
                                       "sound": "door_clunk"
@@ -14638,8 +14691,8 @@
                                               "type": "set_view",
                                               "view": "chow_hall",
                                               "at": {
-                                                "x": 620,
-                                                "y": 680,
+                                                "x": 655,
+                                                "y": 560,
                                                 "facing": "left"
                                               },
                                               "sound": "door_clunk"
@@ -14665,8 +14718,8 @@
                                       "type": "set_view",
                                       "view": "chow_hall",
                                       "at": {
-                                        "x": 620,
-                                        "y": 680,
+                                        "x": 655,
+                                        "y": 560,
                                         "facing": "left"
                                       },
                                       "sound": "door_clunk"
@@ -14933,8 +14986,8 @@
                                               "type": "set_view",
                                               "view": "chow_hall",
                                               "at": {
-                                                "x": 620,
-                                                "y": 680,
+                                                "x": 655,
+                                                "y": 560,
                                                 "facing": "left"
                                               },
                                               "sound": "door_clunk"
@@ -14960,8 +15013,8 @@
                                       "type": "set_view",
                                       "view": "chow_hall",
                                       "at": {
-                                        "x": 620,
-                                        "y": 680,
+                                        "x": 655,
+                                        "y": 560,
                                         "facing": "left"
                                       },
                                       "sound": "door_clunk"
@@ -19203,8 +19256,8 @@
                                               "type": "set_view",
                                               "view": "chow_hall",
                                               "at": {
-                                                "x": 620,
-                                                "y": 680,
+                                                "x": 655,
+                                                "y": 560,
                                                 "facing": "left"
                                               },
                                               "sound": "door_clunk"
@@ -19230,8 +19283,8 @@
                                       "type": "set_view",
                                       "view": "chow_hall",
                                       "at": {
-                                        "x": 620,
-                                        "y": 680,
+                                        "x": 655,
+                                        "y": 560,
                                         "facing": "left"
                                       },
                                       "sound": "door_clunk"
@@ -37923,7 +37976,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -38072,7 +38125,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -38221,7 +38274,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -38363,7 +38416,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 235,
+        "y": 645,
+        "facing": "left"
+      }
     },
     {
       "id": "yard_camera",
@@ -39948,6 +40006,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 805,
+        "y": 640,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/preacher.png",
         "frame_width": 41,
@@ -40390,7 +40453,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -40516,7 +40579,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -40642,7 +40705,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -40773,7 +40836,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 705,
+        "y": 690,
+        "facing": "right"
+      }
     },
     {
       "id": "shower_head",
@@ -41568,7 +41636,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 380,
+        "y": 672,
+        "facing": "left"
+      }
     },
     {
       "id": "shower_fan",
@@ -42016,7 +42089,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 190,
+        "y": 672,
+        "facing": "left"
+      }
     },
     {
       "id": "left_gate",
@@ -43696,7 +43774,7 @@
       ],
       "walk_to": {
         "x": 235,
-        "y": 648,
+        "y": 670,
         "facing": "left"
       },
       "look_range": 160
@@ -44053,7 +44131,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -44225,7 +44303,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -44397,7 +44475,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -44524,7 +44602,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 660,
+        "y": 560,
+        "facing": "right"
+      }
     },
     {
       "id": "serving_line",
@@ -45026,6 +45109,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 380,
+        "y": 590,
+        "facing": "left"
+      },
       "look_range": 140
     },
     {
@@ -45375,6 +45463,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 380,
+        "y": 556,
+        "facing": "left"
+      },
       "sprite": {
         "file": "sprites/chow_tank.png",
         "frame_width": 81,
@@ -45749,6 +45842,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 380,
+        "y": 556,
+        "facing": "left"
+      },
       "sprite": {
         "file": "sprites/chow_tank_stand.png",
         "frame_width": 75,
@@ -46644,6 +46742,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 380,
+        "y": 556,
+        "facing": "left"
+      },
       "sprite": {
         "file": "sprites/chow_tank_legs.png",
         "frame_width": 37,
@@ -49969,7 +50072,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -50118,7 +50221,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -50267,7 +50370,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -50432,6 +50535,11 @@
         ]
       },
       "talk_range": 60,
+      "walk_to": {
+        "x": 235,
+        "y": 645,
+        "facing": "left"
+      },
       "fallbacks": {
         "use_item": [
           "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
@@ -51155,7 +51263,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -51327,7 +51435,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -51499,7 +51607,7 @@
                                   "at": {
                                     "x": 750,
                                     "y": 645,
-                                    "facing": "right"
+                                    "facing": "left"
                                   },
                                   "sound": "door_clunk"
                                 }
@@ -51643,6 +51751,11 @@
         "offset_y": -2
       },
       "talk_range": 60,
+      "walk_to": {
+        "x": 660,
+        "y": 560,
+        "facing": "right"
+      },
       "fallbacks": {
         "use_item": [
           "The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\""
@@ -51997,7 +52110,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -52123,7 +52236,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -52249,7 +52362,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -52395,6 +52508,11 @@
         ]
       },
       "talk_range": 60,
+      "walk_to": {
+        "x": 705,
+        "y": 690,
+        "facing": "right"
+      },
       "fallbacks": {
         "use_item": [
           "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
@@ -52712,7 +52830,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -52838,7 +52956,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -52964,7 +53082,7 @@
                               "at": {
                                 "x": 750,
                                 "y": 645,
-                                "facing": "right"
+                                "facing": "left"
                               },
                               "sound": "door_clunk"
                             },
@@ -53075,6 +53193,11 @@
         ]
       },
       "talk_range": 60,
+      "walk_to": {
+        "x": 705,
+        "y": 690,
+        "facing": "right"
+      },
       "fallbacks": {
         "use_item": [
           "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
@@ -53485,8 +53608,8 @@
                                   "type": "set_view",
                                   "view": "chow_hall",
                                   "at": {
-                                    "x": 620,
-                                    "y": 680,
+                                    "x": 655,
+                                    "y": 560,
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
@@ -53512,8 +53635,8 @@
                           "type": "set_view",
                           "view": "chow_hall",
                           "at": {
-                            "x": 620,
-                            "y": 680,
+                            "x": 655,
+                            "y": 560,
                             "facing": "left"
                           },
                           "sound": "door_clunk"

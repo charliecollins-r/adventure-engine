@@ -23,6 +23,26 @@ for vid, wa in FLOORS.items():
         if wa.get("blocked"):
             V[vid]["walk_area"]["blocked"] = wa["blocked"]
 assert all(v["walk_area"]["floor"] for v in V.values() if "walk_area" in v), "a room has no floor in floors.json"
+# The open gate's leaf (sprites/gate_open.png) swings toward us from its hinge at (225, 580) to its free end at (425, 650)
+# and is depth-sorted by its base (y 653), so he is drawn behind it anywhere above that line. Behind the leaf (the
+# arch, where he goes out) that is right; in front of it, between the leaf's foot and y 653, the bars drew over him
+# (the tour's chase-gate-open stop). So while it stands open he never stands there: the floor in front of the leaf is
+# blocked, and he reaches the arch round its free end. The chase's start spot is below the line (y 664).
+GATE_SWEEP = [[140, 560], [225, 572], [430, 646], [474, 646], [474, 664], [140, 664]]
+V["chase"]["walk_area_variants"] = [{"when": [ST("left_gate", "open")],
+                                     "walk_area": {**copy.deepcopy(V["chase"]["walk_area"]), "blocked": [GATE_SWEEP]}}]
+# Where he stands to use a way out (a door, a gate, the guard at it): inside the room, beside it, facing it. Without a
+# walk_to he took the floor point nearest the thing's anchor, which for a guard outside a gate or the bars is the guard's
+# own feet: in the yard he stood on Dunleavy, in the chow hall on the CO (Dec 17 2026: `exits` audit of every Move)
+EXIT_STANDS = {
+    "yard_gate": (235, 645, "left"), "dunleavy_smoke": (235, 645, "left"),          # inside the gate; Dunleavy x 46-171
+    "shower_bars": (705, 690, "right"), "shower_dunleavy": (705, 690, "right"),    # inside the bars; the guards x 788 on
+    "shower_kroll": (705, 690, "right"),
+    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 705-823)
+    "chase_hole": (190, 672, "left"),                                              # below the open gate's sweep
+}
+for _oid, (_x, _y, _f) in EXIT_STANDS.items():
+    the(_oid)["walk_to"] = {"x": _x, "y": _y, "facing": _f}
 scenario["character"]["footsteps"] = steps("sandal")
 for v in views:
     bed, music = ROOM_SOUND[v["id"]]

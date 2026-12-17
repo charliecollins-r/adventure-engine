@@ -207,6 +207,9 @@ scenario = {
             "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
         },
         "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+        # he walks in from the door he came through (the set_view's "at", IN_* in _kit.py) instead of appearing mid-room
+        # (owner, Dec 17 2026: "render the character as if he's coming from that direction")
+        "walk_in": True,
         "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the

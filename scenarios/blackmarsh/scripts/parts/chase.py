@@ -134,7 +134,7 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),
     I("talk", M("\"Got any noise in you?\" The pipe ticks, which is a yes.")),
     I("use_item", M("It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."), item="wrapped_blade"),
-], color=NAV, walk_to=(235, 648, "left")))
+], color=NAV, walk_to=(235, 670, "left")))   # below the open gate's sweep (GATE_SWEEP in sound.py)
 
 # the swung-open gate stays behind Gus (it anchors lower than his start spot and drew over him)
 add(obj("gate_open", "Open Gate", "The gate, swung open.", 341, 653.3, 267, 410, [], visible=False,
@@ -158,10 +158,10 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
     I("talk", M("\"Thank you, Preacher.\" The pipes gurgle. Close enough.")),
 ]))
 
-V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 650), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
+V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 650), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],

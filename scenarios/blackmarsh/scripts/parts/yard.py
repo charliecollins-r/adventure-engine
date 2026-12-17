@@ -11,7 +11,7 @@ add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 3
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
         CH("Done. Take me back in.", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
                                          [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
-                                      *TO_EVENING, ARRIVE("cell", AT_DOOR, **DOOR)]),
+                                      *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR)]),
         CH("Not yet.", [M("\"Clock's running.\"", speaker="Dunleavy")]),
     ])), "talk", "move"),
     *[I("use_item", M("Not out here, with the camera on us. Mornings, through the slot."), item=x) for x in ("stamp_book", "ruiz_marker")],
@@ -124,7 +124,8 @@ add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 881, 586.7,
     *[I("use_item", M("\"Not in front of that camera. Down your leg, and keep it there.\"", speaker="Preacher"), item=x) for x in ("hacksaw_blade", "penlight", "wrapped_blade")],
     I("use_item", M("\"Birdie drew that from the county records. Left. Always left.\"", speaker="Preacher"), item="tunnel_map"),
     I("use_item", M("\"Those are for a scared man. I'm past scared.\"", speaker="Preacher"), item="stamp_book"),
-], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5)))
+], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5),
+   walk_to=(805, 640, "right")))   # at the right fence, side-on to him (was the floor's edge, facing up)
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
     I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),

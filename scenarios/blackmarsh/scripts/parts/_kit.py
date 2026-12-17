@@ -114,7 +114,8 @@ AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the
 # `node tools/preview-hotspots.mjs scenarios/blackmarsh/scenario.json <view> --stands`.
 IN_YARD = (240, 680, "right")       # inside the gate, right of Dunleavy outside it (his sprite spans x 46-171)
 IN_SHOWERS = (680, 700, "left")     # inside the bars, left of the two guards outside them (x 788 on)
-IN_CHOW = (620, 680, "left")        # in from the detector door, left of the CO (his sprite spans x 705-823)
+IN_CHOW = (655, 560, "left")        # in from the detector door at the back right, left of the CO (his sprite spans x 705-823)
+IN_CELL = (750, 645, "left")        # back through the cell door on the right, facing into the cell (AT_DOOR faces the door)
 def ARRIVE(view_id, spot, **kw):
     """set_view with an arrival spot (x, y, facing)."""
     return VIEW(view_id, at={"x": spot[0], "y": spot[1], "facing": spot[2]}, **kw)

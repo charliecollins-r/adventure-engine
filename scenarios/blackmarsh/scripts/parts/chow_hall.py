@@ -12,7 +12,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         CH("Done. Walk me back.", [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
-            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), SF("tank_standing", "false"), ARRIVE("cell", AT_DOOR, **DOOR)])]),
+            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR)])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
     # the obvious tries on the CO at the arch (round 14 Veteran): his wand is for exactly these
@@ -53,6 +53,10 @@ add(obj("dish_cart", "Dish Cart", "A cart of stacked aluminum pie tins.", 209, 3
     I("use_item", [M("I slide the tin back onto the stack. The CO's still watching the clock. I think."), REM("pie_tin")], item="pie_tin"),
 ]))
 
+# Where he stands for the left table and Tank: the floor's left edge, as near the table end as the floor goes, side-on
+# (owner, Dec 17 2026: use things from a spot near them; the floor's corner (370, 712) was the nearest point to the box)
+AT_TABLE = (380, 590, "left")
+AT_TANK = (380, 556, "left")    # the back of the floor, level with Tank's end of the table
 add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 511, 328, 201, [
     I("look", M("A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery."), [NHAS("steel_spoon"), NF("spoon_gone")]),
     I("look", M("A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.")),
@@ -62,7 +66,7 @@ add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 51
     I("hand", M("I wipe the table. Old habits.")),
     I("talk", M("I say grace. Tank stares. I add a line about Tank.")),
     I("use_item", [M("I set the spoon back on the table, casual, like I was admiring the craftsmanship."), REM("steel_spoon"), SF("spoon_gone", "false"), SHOW("spoon_on_table")], item="steel_spoon"),
-]))
+], walk_to=AT_TABLE))
 
 # Tank: cornbread first, then he talks. On the first meal (chow_left "2": the first visit, the only one Dunleavy
 # makes him take) the one free seat is across from Tank, and Tank opens the conversation (FIRST_MEAL, below). The
@@ -101,11 +105,11 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")]))
+], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
 # Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
 # the same table edge under him, the same answers while he stands; he sits again by the next meal
 add(obj("tank_stand", "Tank", "A very large man, standing.", 130, 510.7, 150, 216, copy.deepcopy(the("tank")["interactions"]),
-        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")]))
+        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -144,7 +148,7 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
 for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
     add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
             copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
-            visible_with=_who, **({"walk_to": AT_RUIZ} if _who == "ruiz" else {})))
+            visible_with=_who, walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
     I("look", M("A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.")),
