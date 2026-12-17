@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "644",
-        "label": "of 802 different lines voiced (1,475 of 1,690 counting repeats)"
+        "n": "645",
+        "label": "of 805 different lines voiced (1,495 of 1,712 counting repeats)"
       },
       {
         "n": "11",
@@ -8327,6 +8327,27 @@
           "nudge": "Nothing that comes through the slot is only what it looks like."
         },
         {
+          "text": "There's another cell on the other side of the left wall. Knock.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "knocked",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "toilet",
+              "state": "full"
+            },
+            {
+              "type": "flag_not",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "nudge": "That left wall is all there is between you and the next cell."
+        },
+        {
           "text": "Somebody's coughing through the left wall. Knock.",
           "when": [
             {
@@ -8342,6 +8363,11 @@
             {
               "type": "flag_not",
               "flag": "met_preacher",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cough_heard",
               "value": "true"
             }
           ],
@@ -11211,6 +11237,7 @@
     "cam_warned": "false",
     "goodbye_said": "false",
     "dummy_made": "false",
+    "cough_heard": "false",
     "kroll_jab_warned": "false",
     "reply_book": "false",
     "padlock_warned": "false",
@@ -37981,6 +38008,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
                               "speaker": "Gus",
@@ -38130,6 +38223,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
                               "speaker": "Gus",
@@ -38277,6 +38436,72 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -40458,6 +40683,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -40584,6 +40875,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -40708,6 +41065,72 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -44134,6 +44557,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -44306,6 +44795,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -44478,6 +45033,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -50077,6 +50698,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
                               "speaker": "Gus",
@@ -50226,6 +50913,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
                               "speaker": "Gus",
@@ -50373,6 +51126,72 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -51266,6 +52085,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -51438,6 +52323,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -51610,6 +52561,72 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "any_of",
+                                      "conditions": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_privilege",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "chow_left",
+                                          "value": "3"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ate_chow",
+                                          "value": "true"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "cough_heard",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "met_preacher",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                          "voice": "audio/voice/intro_3.mp3"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "delay_then",
+                                          "seconds": 3,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "cough_pipe"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -52115,6 +53132,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -52241,6 +53324,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -52365,6 +53514,72 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -52835,6 +54050,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -52961,6 +54242,72 @@
                               "sound": "door_clunk"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
                               "speaker": "Gus",
@@ -53085,6 +54432,72 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "ate_chow",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "cough_heard",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "met_preacher",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
+                                      "voice": "audio/voice/intro_3.mp3"
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 3,
+                                      "effects": [
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "cough_pipe"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -53774,28 +55187,6 @@
                 {
                   "type": "play_sound",
                   "sound": "slot_clank"
-                }
-              ]
-            },
-            {
-              "wait": 10,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "cell"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "Somebody on the other side of my left wall is coughing, slow and patient.",
-                      "voice": "audio/voice/intro_3.mp3"
-                    }
-                  ]
                 }
               ]
             }

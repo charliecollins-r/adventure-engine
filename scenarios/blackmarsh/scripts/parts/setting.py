@@ -246,7 +246,7 @@ scenario = {
                 "effects": forced_chow()}],
     # The opening: he lies on the bunk, staring at the light; he gets up during the second line (GETUP, below)
     # (lying there: the lights, then Danny; up off the bunk; then the room and breakfast through the slot. The cough
-    # comes on its own, ten seconds later: see OPENING below)
+    # through the wall comes later, on his first walk back in: BACK_IN, shared.py)
     "phases": [{"id": "hole", "on_enter": [M(INTRO_LIGHTS), M(INTRO_DANNY), M(INTRO_DAY, sfx="slot_clank")]}],
     # Kroll walks the tier at night: be in the bunk (or leave the dummy there) when his light comes by (the bunk's first Hand)
     "patrols": [{

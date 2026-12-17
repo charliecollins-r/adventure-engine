@@ -126,15 +126,12 @@ scenario["phases"][0]["on_enter"] = []   # the opening is staged by hand below
 voicekit.chain_all(scenario, gap=GAP)
 assert not voicekit.unmarked(scenario), f"pause_before() on a line that isn't voiced: {voicekit.unmarked(scenario)}"
 # OPENING: he lies on the bunk staring at the light (the lying pose; start_hiding's object and at) through the first
-# two lines, gets up off it and walks to the middle as the third starts, and ten seconds after it a cough comes
-# through the wall, on its own. One sequence, each beat waiting for the line before it (no clip lengths in here).
+# two lines, gets up off it and walks to the middle as the third starts. One sequence, each beat waiting for the line before it (no clip lengths in here).
 # (only if he's still lying there: a click to walk gets him up sooner, and then this does nothing)
 # getting up goes through the bunk poses (BED_UP), he stands a moment where he sat, then walks off
 # he turns to us at the end of the walk: the third line has started by then, and his talking frames face the camera
 GETUP = get_up([{"type": "traverse", "path": [[BED_SPOT["x"], BED_SPOT["y"]], [430, 662], [510, 660]], "seconds": 1.5,
                  "sprite_set": "walk", "facing": "right", "then": [{"type": "set_character", "facing": "down"}]}])
-_cough = M(INTRO_COUGH)
-if INTRO_COUGH in VOICES: _cough["voice"] = VOICES[INTRO_COUGH]
 _lights, _danny, *_day = _OPENING
 assert _lights["text"] == INTRO_LIGHTS and _danny["text"] == INTRO_DANNY and _day[0]["text"] == INTRO_DAY
 # all three opening lines lock input, from the first moment of the wake (the picture fades up under the first line),
@@ -146,8 +143,7 @@ scenario["phases"][0]["on_enter"] = [SEQ(
     # (Danny's line is no longer here: it is said to Preacher, "What are you in for?", where his answer pays it off;
     # the round 16 panel heard it twice in ten minutes)
     BEAT_(GETUP, after_voice=True, wait=GAP),        # up off the bunk as the third line comes
-    BEAT_(_day, wait=0.4),
-    BEAT_(IF([INV("cell")], [_cough]), after_voice=True, wait=10))]
+    BEAT_(_day, wait=0.4))]   # the cough is no longer here: it comes on his first walk back in (BACK_IN, shared.py)
 scenario["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
                                     " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
                                     " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by"

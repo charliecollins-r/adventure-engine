@@ -11,7 +11,7 @@ add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 3
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
         CH("Done. Take me back in.", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
                                          [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
-                                      *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR)]),
+                                      *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR), *BACK_IN]),
         CH("Not yet.", [M("\"Clock's running.\"", speaker="Dunleavy")]),
     ])), "talk", "move"),
     *[I("use_item", M("Not out here, with the camera on us. Mornings, through the slot."), item=x) for x in ("stamp_book", "ruiz_marker")],

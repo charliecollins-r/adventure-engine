@@ -130,6 +130,13 @@ def fall_asleep(then, lying=False, morning=False):
     asleep = [DELAY(1.2, [SF("eyes_shut")]), DELAY(2.0, [FADE]), DELAY(3.6, [*then, LIE, DELAY(2.5, awake)])]
     return [SF("eyes_shut", "false"), *(asleep if lying else lie_in_bunk(asleep))]
 TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
+# The neighbour's cough (owner, Dec 17 2026: in the opening it came ten seconds after breakfast and landed on Shoes's
+# first answer at the slot). Now it comes once, as he is walked back into the cell after his first hour out: evenings
+# only (Shoes works the slot in the mornings), never on the evening Dunleavy comes for the first chow, and as the last
+# effect of the walk back, so no dialogue is open. Before he has met Preacher it is the line (a clue to knock); after,
+# only the cough through the wall a moment later.
+NO_CHOW_DUE = [ANY(NF("chow_privilege"), NF("chow_left", "3"), F("ate_chow"))]
+BACK_IN = [IF([NF("cough_heard"), *NO_CHOW_DUE], [SF("cough_heard"), IF([NF("met_preacher")], [M(INTRO_COUGH)], [DELAY(3, [SOUND("cough_pipe")])])])]
 DOOR = {"sound": "door_clunk"}    # set_view through the cell door, either way: it clunks
 def walk_out(then):
     """He walks to the door from wherever he stands (traverse from_here: the floor's own path at his walk pace, no walk

@@ -74,7 +74,7 @@ flags = {f: "false" for f in ["eyes_shut", "shoes_paying", "went_out", "cover", 
 flags.update(DAY.flags())   # time and sched (went_out and cover are already in, false)
 flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "shoes_heard", "shoes_bye")})
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "marker_given": "false"})
-flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made")})
+flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made", "cough_heard")})
 flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_warned", "chase_cover", "called_abel")})
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
