@@ -97,7 +97,7 @@ def ladder(*last):
         H("The woman who came before me wrote the colony's greeting down. Her camp is east of the sinew bridge.",
           when=[F("gut_asks_known"), NF("gut_greeting_known")], nudge="Someone else got this far. Her camp's off the bridge."),
         H("Long, short, long. The guards in the brood chamber want it, then the Queen: I knock it on her shell.",
-          when=[GREETING_KNOWN, NF("gut_queen_greeted")], nudge="I know their greeting now. Time someone heard it."),
+          when=[GREETING_KNOWN, NF("gut_queen_greeted")], nudge="I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."),
         H("She heard me. Now the Choir's mark: I give her my specimen tag.",
           when=[GREETED, NF("gut_tag_hollowed")], nudge="She keeps sniffing at my wrist."),
         H("Two asks done. The last is a promise: I talk to her.",

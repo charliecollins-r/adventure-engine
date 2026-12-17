@@ -7203,6 +7203,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."
@@ -8421,7 +8425,8 @@
       ],
       "hints": [
         {
-          "text": "Home. The beams are out. Now I just have to get down there."
+          "text": "Home. The beams are out. Back in the bay, the suit locker and the drop pod: that's my way down.",
+          "nudge": "Home. Now I just have to get down there."
         }
       ]
     },
@@ -9553,7 +9558,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -9754,7 +9759,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -9954,7 +9959,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10163,7 +10168,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10338,7 +10343,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10467,7 +10472,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10638,7 +10643,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10768,7 +10773,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -10946,7 +10951,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -11148,7 +11153,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -11333,7 +11338,7 @@
               "value": "true"
             }
           ],
-          "nudge": "I know their greeting now. Time someone heard it."
+          "nudge": "I know their greeting now. Back over the bridge and past the egg sacs, someone should hear it."
         },
         {
           "text": "She heard me. Now the Choir's mark: I give her my specimen tag.",
@@ -11581,6 +11586,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."
@@ -11765,6 +11774,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."
@@ -11952,6 +11965,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."
@@ -12236,6 +12253,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."
@@ -12476,6 +12497,10 @@
               "type": "pursuer_near",
               "pursuer": "core_curator",
               "threshold": 1
+            },
+            {
+              "type": "view_is",
+              "view": "act1_core_office"
             }
           ],
           "nudge": "Something's under the grate."

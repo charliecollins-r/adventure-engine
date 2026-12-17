@@ -244,7 +244,7 @@ act1_earth_closeup = {
              wait=_read("Then the nearest beam stutters. Goes thin. Goes out. Then the next, and the next, all down the coast.")),
         in_view=False,
     )])],
-    "hints": [H("Home. The beams are out. Now I just have to get down there.")],
+    "hints": [H("Home. The beams are out. Back in the bay, the suit locker and the drop pod: that's my way down.", nudge="Home. Now I just have to get down there.")],
 }
 
 # ── the launch: the pod falls toward home, then the card ─────────────────────────────────────────────────────────

@@ -110,7 +110,7 @@ def core_hints(*own):
         H("I'm nearly out of air. Squeeze the lung-sac (the button by my items), or find the cold leak by the Root.",
           nudge="My chest is burning.", when=[IN_CORE, BELOW(BREATH, 3)]),
         H("That hum under the grate: it's right below me. I get out now, or knock the call-stone on the bars.",
-          nudge="Something's under the grate.", when=[HUM]),
+          nudge="Something's under the grate.", when=[HUM, {"type": "view_is", "view": OFFICE}]),   # it strikes only through the office grate
     ]
 
 
