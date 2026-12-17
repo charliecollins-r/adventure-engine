@@ -58,6 +58,46 @@ class Progress(unittest.TestCase):
         self.assertEqual(s["checks"][1], {"check": "proof", "result": "not run yet"})
         self.assertEqual(s["issues"], [{"issue": "one"}])
 
+    def test_old_notes_keep_working(self):
+        s = progress.status(scenario(), {"credits_per_char": 1}, now="x")
+        self.assertNotIn("credits_high", s["finish"][0])
+        self.assertEqual(s["finish"][0]["credits"], 10)              # 9 characters at 1, rounded to 10
+        self.assertEqual((s["other_cost"], s["panel_now"], s["panel_latest"], s["panel"]), ([], None, [], []))
+        self.assertIn("Payoff first", s["finish_note"])
+
+    def test_voice_rate_extra_rows_and_other_cost(self):
+        notes = {"voice_rate": {"likely": 1, "cautious": 3, "note": "measured"},
+                 "finish_extra": [{"part": "Re-records", "lines": 2, "chars": 100}, {"part": "Fixed", "credits": 70}],
+                 "other_cost": [{"what": "Pictures: two", "count": 2, "usd": 0.13}, {"item": "Music", "count": 1}],
+                 "spend_note": "made in the app"}
+        s = progress.status(scenario(), notes, now="x")
+        rows = {r["part"]: r for r in s["finish"]}
+        self.assertEqual((rows["Re-records"]["credits"], rows["Re-records"]["credits_high"]), (100, 300))
+        self.assertEqual(rows["Fixed"]["credits"], 70)
+        pay = rows["Payoff lines (scores, deaths, the win)"]
+        self.assertEqual((pay["credits"], pay["credits_high"]), (10, 30))
+        self.assertEqual([x["item"] for x in s["other_cost"]], ["Pictures: two", "Music"])
+        self.assertNotIn("what", s["other_cost"][0])
+        self.assertEqual(s["issues"][-1], {"issue": "Spend on record: made in the app"})
+        self.assertIn("1 credits a character likely, 3 cautious (measured)", s["finish_note"])
+
+    def test_panel_from_reviews(self):
+        latest = {"round": 2, "date": "2026-12-17", "status": "red",
+                  "personas": [{"persona": "critic", "score": 8, "ready": True}, {"persona": "ai_skeptic", "score": 7}]}
+        rounds = {1: {"average": 6.5}, 2: {"average": 9.9}, 3: {"personas": []}}
+        s = progress.status(scenario(), {}, now="x", latest=latest, rounds=rounds)
+        self.assertEqual(s["panel_now"], {"round": 2, "date": "2026-12-17", "status": "red", "average": 7.5,
+                                          "ready": 1, "personas": 2})
+        self.assertEqual(s["panel_latest"][1], {"persona": "AI skeptic", "score": 7, "ready": False})
+        self.assertEqual(s["panel"], [{"round": 1, "average": 6.5}, {"round": 2, "average": 7.5}])
+        self.assertEqual(progress.status(scenario(), {"panel": [{"round": 9, "average": 1}]}, now="x",
+                                         latest=latest, rounds=rounds)["panel"], [{"round": 9, "average": 1}])
+
+    def test_route_batch_in_the_note(self):
+        route = [{"text": "It opens!"}, {"text": "It opens!"}, {"text": "A gate.", "voice": "v.mp3"}, {"text": "Hi {item}"}]
+        s = progress.status(scenario(), {"credits_per_char": 2}, now="x", route_lines=route)
+        self.assertIn("Route only (the silent lines on the winning path): 1 lines, ~20 credits.", s["finish_note"])
+
 
 if __name__ == "__main__":
     unittest.main()
