@@ -438,7 +438,7 @@ def empty_plate():
         out[int(cy) + dy, int(cx) + dx] = (120, 84, 40, 255)
     return out
 
-can = small('oil_can', cells_high=16)
+can = small('oil_can', cells_high=24)     # a gallon can at his shin's height, not a toy
 PROPS = {'prop_scissors': pix(SCISSORS),                                # lying on the table in the keeper's room
          'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
          'prop_padlock': small('padlock', cells_wide=7), 'prop_padlock_open': small('padlock_open', cells_wide=7),

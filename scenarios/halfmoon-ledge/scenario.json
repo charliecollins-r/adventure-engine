@@ -20,10 +20,6 @@
     "version": "2.1",
     "lint": {
       "locale": "en-US",
-      "stand_spot": {
-        "arrive:lamp_room:320,700": "the hatch glow is the stove's light on the floor round the hatch, not a thing he stands on",
-        "look:logbook": "he stops on the hatch's glow, light on the floor, on his way to the shelf"
-      },
       "voice_pending": {
         "hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step",
         "catch-alls": "the catch-alls are subtitles"
@@ -1272,8 +1268,8 @@
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 320,
-        "y": 700,
+        "x": 470,
+        "y": 692,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -6600,7 +6596,7 @@
         "y": 676,
         "facing": "up"
       },
-      "look_range": 120
+      "look_range": 60
     },
     {
       "id": "hook",
@@ -6966,7 +6962,7 @@
             {
               "type": "traverse",
               "path": [
-                [320, 700]
+                [470, 692]
               ],
               "from_here": true,
               "then": [
@@ -6982,7 +6978,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [320, 700],
+                    [470, 692],
                     [304, 684],
                     [304, 900]
                   ],
@@ -7078,8 +7074,8 @@
         }
       ],
       "walk_to": {
-        "x": 320,
-        "y": 700,
+        "x": 470,
+        "y": 692,
         "facing": "up"
       }
     },
@@ -7502,8 +7498,8 @@
       },
       "sprite": {
         "file": "sprites/prop_oil_can.png",
-        "frame_width": 16,
-        "frame_height": 9,
+        "frame_width": 24,
+        "frame_height": 13,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7597,8 +7593,8 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 320,
-                        "y": 700
+                        "x": 470,
+                        "y": 692
                       },
                       "walk_in": false
                     },
@@ -7620,7 +7616,7 @@
                           "type": "traverse",
                           "path": [
                             [304, 684],
-                            [320, 700]
+                            [470, 692]
                           ],
                           "seconds": 0.5,
                           "sprite_set": "walk",

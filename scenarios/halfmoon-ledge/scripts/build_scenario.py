@@ -183,7 +183,7 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
 BY_WINDOW = (300, 630)          # under the window, clear of the stove and the dish
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
-HATCH_FRONT = (320, 700)        # the lamp room: in front of the hatch, on the floor
+HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
 LAMP_SPOT = (634, 592)          # right of the lens's open door, facing the burner
 GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
@@ -603,7 +603,7 @@ up = [
         I('hand', ASIDE("Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the "
                         "Board wrote back to ask what sort.", 'b_log')),
         U('dry_matches', SAY("Not the log. The Board would want to know who burned it, and I'd have to write it in.")),
-    ], walk_to=(*SHELF_SPOT, 'up'), look_range=120),
+    ], walk_to=(*SHELF_SPOT, 'up'), look_range=60),    # read at the shelf, never stopped over the hatch
     obj('hook', 'Hook', 'An iron hook on the window frame.', *U2(20, 70), 44, 36, [
         I('look', ASIDE("The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them "
                         "down. Tonight that was my supper table.", 'b_hook')),
@@ -1103,8 +1103,7 @@ scenario = {
                  "feature: voiced moments", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"locale": "en-US",
-                 "stand_spot": {"arrive:lamp_room:320,700": "the hatch glow is the stove's light on the floor round the hatch, not a thing he stands on",
-                                "look:logbook": "he stops on the hatch's glow, light on the floor, on his way to the shelf"}, "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
+                 "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
         "generated_by": "scripts/build_scenario.py",
         "audience": "all",
         "made_by": "an AI agent",
