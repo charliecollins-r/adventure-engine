@@ -35,6 +35,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/nell_sit.png, nell_getup.png  sitting by the wreck, then getting up (the poses sheet's sit + the faint's first
+                                two frames backwards; hero sprite sets for the opening)
     sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
                                 she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
@@ -275,8 +277,10 @@ POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', '
 k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
 USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror', 'torch', 'drink'}
 POSES = {}
+POSE_CELLS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
+    POSE_CELLS[name] = cell
     if name == 'rope':                       # the rope's loose tail behind her: the gully's line is drawn by the engine
         al = cell[..., 3] > 0
         xs = np.nonzero(al[: int(cell.shape[0] * 0.3)].any(0))[0]
@@ -317,6 +321,32 @@ fall_cells = [np.pad(c, ((0, 0), (half - int(round(fax)), half - (FW - int(round
 FW = fall_cells[0].shape[1]
 save([fall_cells], 'nell_collapse', frame_rate=3, loop=False, directions=['right'])
 POSES['collapse'] = {'frame_width': FW, 'frame_height': FH}
+
+
+# ── waking by the wreck (owner, Dec 17 2026: she used to pop in standing mid-frame): the game opens on her sitting
+# against the Cub, propped on one arm (the poses sheet's unused `sit`), and when her opening lines are done she gets up
+# onto her knees and stands swaying, a hand to her head (the faint's first two frames, played backwards). Two hero sprite
+# sets on the same aligned frames, so the seated still and the get-up's first frame are the same picture: `nell_sit`
+# (held while she talks) and `nell_getup` (sit, kneel, sway). Every frame stands on her spot: the seat of her trousers
+# sitting, her knees kneeling, her boots standing.
+def seat_x(cell):
+    """Where she sits: the middle of her lowest rows between the hand that props her (left) and her knees (right)."""
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    band = al[ys[-1] - max(1, (ys[-1] - ys[0]) // 5) + 1:]
+    xs = np.nonzero(band.any(0))[0]
+    return xs[0] + SEAT_FRAC * (xs[-1] - xs[0]), ys[-1] + 1
+
+
+SEAT_FRAC = 0.36
+up = [POSE_CELLS['sit'], fall[1], fall[0]]
+up_cells, UW, UH, (uax, _) = S.align(up, [seat_x(up[0]), ground_x(up[1], 0.62), ground_x(up[2], 0.5)], pad=1)
+half = int(np.ceil(max(uax, UW - uax)))
+up_cells = [np.pad(c, ((0, 0), (half - int(round(uax)), half - (UW - int(round(uax)))), (0, 0))) for c in up_cells]
+UW = up_cells[0].shape[1]
+save([[up_cells[0]]], 'nell_sit', frame_rate=0, directions=['right'])
+save([up_cells], 'nell_getup', frame_rate=2.5, loop=False, directions=['right'])
+POSES['sit'] = POSES['getup'] = {'frame_width': UW, 'frame_height': UH}
 
 
 # ── the torch in her hand: one picture cut from the torch pose, worn on the idle, walk and talk sets' `hand` points ───

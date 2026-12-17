@@ -36,8 +36,8 @@
       "frame_height": 88
     },
     "sit": {
-      "frame_width": 75,
-      "frame_height": 56
+      "frame_width": 98,
+      "frame_height": 87
     },
     "torch": {
       "frame_width": 74,
@@ -45,6 +45,10 @@
     },
     "collapse": {
       "frame_width": 106,
+      "frame_height": 87
+    },
+    "getup": {
+      "frame_width": 98,
       "frame_height": 87
     }
   },

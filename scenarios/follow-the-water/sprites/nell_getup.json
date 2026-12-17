@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_getup.png",
+  "frame_width": 98,
+  "frame_height": 87,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 2.5,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

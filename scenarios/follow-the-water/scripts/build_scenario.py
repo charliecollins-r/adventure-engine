@@ -86,6 +86,8 @@ character = {
         'talk': S('nell_talk', anchors={'hand': HANDS['nell_talk']}),
         'rope': S('nell_rope_r', directions=['right']),
         'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
+        'sit': S('nell_sit'),                    # the opening: sitting against the Cub while she gets her breath
+        'getup': S('nell_getup'),                # ... then onto her knees and up, a hand to her head (GET_UP below)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -217,6 +219,11 @@ nell = obj('nell', 'Nell', 'Me.', 0, 0, 1, 1, [
 
 # ── the crash (the hub): left to the creek, right to the fig, up to the trail ───────────────────────────────────────
 CRASH_START = (470, 560)
+# the opening (owner, Dec 17 2026: she used to pop in standing mid-frame): she sits under the Cub's wing, propped on one
+# arm by the broken propeller, says her opening lines there, gets up and walks out to the middle to face us. The
+# intro's last scene shows her sitting on the same spot, so the cut into the game changes nothing on screen.
+SIT_AT = (400, 565)
+CENTRE_AT = (480, 588)
 FIRE_SPOT = (575, 495)          # kneeling left of the ring, her hands on its stones
 crash_objs = [
     obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
@@ -977,6 +984,8 @@ INTRO = [
      **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
      'effects': [{'type': 'particles', 'motion': 'rise', 'area': [325, 280, 80, 190], 'count': 30,
                   'color': [176, 172, 160], 'size': 12, 'speed': 22, 'alpha': 0.5}],
+     'sprites': [{**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
+                  'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)}],
      'lines': [{'text': "The pilot, Nell Ferris, walked away from it. Just.", 'pause': 0.3}],
      'hold': 2.6, 'tail': 0.3, 'transition': 'cut'},
 ]
@@ -985,7 +994,14 @@ INTRO = [
 opening = SEQ(
     BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.2),
     *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.4) for c, t in OPENING[1:]],
-    BEAT(SAY("First things first: the machete behind my seat."), after_voice=True, wait=0.5))
+    # she gets up (her own `getup` set where she sits), is herself again (`idle` from here on, in every room: the
+    # crash room's placement is the sitting one), walks out to the middle and turns to us before the last line
+    BEAT({'type': 'play_pose', 'steps': [{'sprite_set': 'getup', 'seconds': 1.7}],
+          'then': [{'type': 'set_character', 'sprite_set': 'idle'},
+                   TRAVERSE([CENTRE_AT], from_here=True, facing='down',
+                            then=[{'type': 'set_character', 'facing': 'down'},
+                                  SAY("First things first: the machete behind my seat.")])]},
+         after_voice=True, wait=0.5))
 
 # ── meters: water (a collapse, then a death on the second) and energy (a collapse) ─────────────────────────────────────────────────────────────────────
 meters = [
@@ -1112,8 +1128,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
     v = {'id': id, 'name': name, 'background_key': id, 'background_file': f'backgrounds/{id}.webp',
          'objects': [o['id'] for o in objs] + (['nell'] if walking else [])}
     if walking:
-        v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2], 'sprite_set': 'idle',
-                          'object_id': 'nell'}
+        v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2],
+                          'sprite_set': char_at[3] if len(char_at) > 3 else 'idle', 'object_id': 'nell'}
         v['walk_area'] = area(id)
     if particles:
         v['particles'] = list(particles)
@@ -1126,7 +1142,7 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
 
 SHAFT = [[330, 0], [560, 0], [520, 400], [400, 400]]
 views = [
-    view('crash', 'The Crash', crash_objs, (*CRASH_START, 'right'), [motes(SHAFT, 10, opacity=0.4)],
+    view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4)],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12)]},
           'lighting_variants': [{'when': [pit_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),

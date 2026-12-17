@@ -330,6 +330,20 @@
             "alpha": 0.5
           }
         ],
+        "sprites": [
+          {
+            "file": "sprites/nell_sit.png",
+            "frame_width": 98,
+            "frame_height": 87,
+            "columns": 1,
+            "frame_rate": 0,
+            "frames": [
+              0
+            ],
+            "scale": 2.0,
+            "at": [400, 565]
+          }
+        ],
         "lines": [
           {
             "text": "The pilot, Nell Ferris, walked away from it. Just.",
@@ -396,10 +410,10 @@
         "fire_pit_kneel"
       ],
       "character": {
-        "x": 470,
-        "y": 560,
+        "x": 400,
+        "y": 565,
         "facing": "right",
-        "sprite_set": "idle",
+        "sprite_set": "sit",
         "object_id": "nell"
       },
       "walk_area": {
@@ -11096,6 +11110,31 @@
         "directions": [
           "right"
         ]
+      },
+      "sit": {
+        "file": "sprites/nell_sit.png",
+        "frame_width": 98,
+        "frame_height": 87,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "getup": {
+        "file": "sprites/nell_getup.png",
+        "frame_width": 98,
+        "frame_height": 87,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
       }
     },
     "frame_width": 45,
@@ -11396,8 +11435,37 @@
               "after_voice": true,
               "effects": [
                 {
-                  "type": "message",
-                  "text": "First things first: the machete behind my seat."
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "getup",
+                      "seconds": 1.7
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 588]
+                      ],
+                      "from_here": true,
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "down"
+                        },
+                        {
+                          "type": "message",
+                          "text": "First things first: the machete behind my seat."
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

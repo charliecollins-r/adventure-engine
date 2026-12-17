@@ -53,6 +53,11 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
     check(await p.evaluate(() => window.__engine.currentViewId) === 'crash', 'the game starts in the crash room');
     check(await waitFor(p, () => /Still here/.test(document.body.innerText), 9000), 'her first line follows the wake-up');
     if (OUT) await p.screenshot({ path: `${OUT}/intro_6_game.png` });
+    const hero = () => p.evaluate(() => { const c = window.__engine.getCharacterPlacement(); return `${c.sprite_set}:${c.facing}`; });
+    check(await hero() === 'sit:right', 'she opens sitting against the Cub, as the intro left her (no pop at the cut)');
+    check(await waitFor(p, () => { const c = window.__engine.getCharacterPlacement(); return c.sprite_set === 'idle' && c.facing === 'down'; }, 40000),
+      'after her lines she gets up, walks out to the middle and faces us');
+    if (OUT) await p.screenshot({ path: `${OUT}/intro_7_up.png` });
     const after = await plays(p);
     check(after.includes('intro_1.mp3'), 'her first line is voiced after the intro');
     void t0;
