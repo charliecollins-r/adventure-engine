@@ -164,6 +164,2213 @@
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
     "max_bonus": 6,
+    "status_line": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 6 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 5 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 4 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 3 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 2 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_not",
+            "flag": "giggle_ride",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_chair",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_raisin",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_pet",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "text": "Secret giggles: 1 of 6"
+      }
+    ],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
     "bonus_none": "Secret giggles: none found. Six are still hiding in the attic.",
     "item_tab_pulse": "every",

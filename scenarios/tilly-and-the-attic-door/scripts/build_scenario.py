@@ -28,6 +28,7 @@ OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SE
 that wait for the voice (after_voice) or land at a mark inside it (at_voice, audio/voice/marks.json): no delay here is
 timed to a recording.
 """
+import itertools
 import json
 import os
 import sys
@@ -954,6 +955,12 @@ setting = {
     "max_score": 20,   # the stars on the way out; the six secret giggles are bonus points, on their own line
     "score_format": "{score} of {max} stars!",
     "max_bonus": len(GIGGLES),
+    # round 21 (the Game Designer): the giggles are found during play, not only on the end card: the chip at the top
+    # left counts them from the first one found. One entry per set of giggles found, read off the giggle flags
+    # themselves (a counter flag would be one more thing for a password to carry)
+    "status_line": [{"when": [F(f"giggle_{g}") if g in found else NF(f"giggle_{g}") for g in GIGGLES],
+                     "text": f"Secret giggles: {len(found)} of {len(GIGGLES)}"}
+                    for k in range(len(GIGGLES), 0, -1) for found in itertools.combinations(GIGGLES, k)],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
     # none found: an invitation, never "0 of 6" (round 13's panel)
     # round 18 (the skeptic): the card shows once she is downstairs, so no "yet" and no "up here"
