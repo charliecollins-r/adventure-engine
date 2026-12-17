@@ -442,7 +442,7 @@ Inventory items the player can collect, examine, use, and combine.
 | `description` | string | yes | Short description shown on hover. |
 | `icon` | string | no | Built-in SVG icon keyword (`ItemIcon.tsx`: `vial`, `shard`, `probe`, `card`, `crystal`, `key`, `map`, `helmet`, `note`, …). Unknown keys render a ◆ glyph. |
 | `icon_file` | string | no | Path to an inventory icon image, relative to the scenario folder (e.g. `"items/carcass_hook.png"`). Overrides `icon`. Convention: 326×273 transparent PNG, object centered; rendered 28px tall. See [ART_GUIDE.md](ART_GUIDE.md#inventory-icons). |
-| `examine` | interaction[] | no | Interactions when examining this item in inventory. Same format as object interactions. |
+| `examine` | interaction[] | no | Interactions when examining this item in inventory. Same format as object interactions, but only `verb: "look"` is ever run: the player examines an item with Look alone (the validator warns on any other verb). |
 
 An item ID is **not** an object ID. When a world object yields an item, they are separate records: `neural_tendril_sample` (the thing lying in the morgue) gives `severed_neural_tendril` (the thing in your pocket). `use_item` interactions, `has_item` conditions, and `combinations` must always reference the **item** ID. Mixing them up fails silently (the interaction just never matches).
 

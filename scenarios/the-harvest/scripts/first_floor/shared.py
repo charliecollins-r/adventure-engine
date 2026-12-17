@@ -23,7 +23,6 @@ ITEMS = [
         icon="jar",
         examine=[
             I("look", M("A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid.")),
-            I("hand", M("Lighter than glass and slightly warm. It still smells of formaldehyde, or the alien equivalent.")),
         ],
     ),
     item(
@@ -35,7 +34,6 @@ ITEMS = [
         icon_file="items/stasis_fluid_vial.png",
         examine=[
             I("look", M("Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive.")),
-            I("hand", M("I swirl it. It moves like honey and clings to the glass.")),
         ],
     ),
     item(
@@ -47,7 +45,6 @@ ITEMS = [
         icon_file="items/pod_glass_shard.png",
         examine=[
             I("look", M("Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass.")),
-            I("hand", M("I test the edge on my thumb. Blood, immediately. Careful with this.")),
         ],
     ),
     item(

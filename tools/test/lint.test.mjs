@@ -1367,6 +1367,18 @@ test('widget verb: a Look or Talk that opens a widget; widget_verb accepts one',
   assert.deepEqual(find(s), ['door.look']);
 });
 
+test('item examine verb: an item examine on a verb no player can use on an item', async () => {
+  const { find, check } = await import('../lint/item-examine-verb.mjs');
+  const m = (text) => [{ type: 'message', text }];
+  const s = { items: [
+    { id: 'acorn', examine: [{ verb: 'look', then: m('An acorn.') }, { verb: 'hand', then: [{ type: 'add_item', item: 'cap' }] }] },
+    { id: 'jar', examine: [{ verb: 'look', then: m('A jar.') }] }] };
+  assert.deepEqual(find(s), ['acorn.hand']);
+  assert.match(check(s)[0], /only Look examines one/);
+  s.items[0].examine.pop();
+  assert.deepEqual(check(s), []);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });
