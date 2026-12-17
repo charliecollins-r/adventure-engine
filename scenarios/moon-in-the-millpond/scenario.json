@@ -2256,11 +2256,37 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Deeper Than It Looks",
-              "reason": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me.",
-              "sound": "audio/sploosh.mp3"
+              "type": "traverse",
+              "path": [
+                [551, 643],
+                [490, 570]
+              ],
+              "seconds": 1.4,
+              "sprite_set": "walk",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sploosh.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.4
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Deeper Than It Looks",
+                      "reason": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3445,23 +3471,36 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/planks.mp3"
-            },
-            {
-              "type": "visual_cue",
-              "cue": "shake",
-              "seconds": 0.5
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
+              "type": "traverse",
+              "path": [
+                [404, 664],
+                [402, 600],
+                [400, 556]
+              ],
+              "seconds": 1.8,
+              "sprite_set": "walk",
+              "hide_at_end": true,
+              "then": [
                 {
-                  "type": "game_over",
-                  "result": "lose",
-                  "title": "Safe as Houses",
-                  "reason": "I walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither was I. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down."
+                  "type": "play_sound",
+                  "sound": "audio/planks.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Safe as Houses",
+                      "reason": "I walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither was I. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down."
+                    }
+                  ]
                 }
               ]
             }

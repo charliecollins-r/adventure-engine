@@ -228,7 +228,7 @@ WADE_WARNING = [SF('wade_warned'),
                     "bottom of the world in the middle. I'm not finding out tonight.")]
 WADE_DEATH = DIE("Deeper Than It Looks",
                  "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
-                 "keep my clogs for me.", **({'sound': 'audio/sploosh.mp3'} if have('audio/sploosh.mp3') else {}))
+                 "keep my clogs for me.")
 
 
 def STAGED(sound, death):
@@ -364,7 +364,9 @@ pond_objects = [
                       "out of his reach. Not that he'd stoop.")),
         I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
         I('move', WADE_WARNING, [NF('wade_warned')]),
-        I('move', WADE_DEATH, [F('wade_warned')]),
+        I('move', [TRAVERSE([SHALLOWS_SPOT, (SHALLOWS_HANDS[0] + 10, SHALLOWS_HANDS[1] + 30)], 1.4, 'walk', hide_at_end=True,
+                             then=[*SFX('sploosh'), CUE('shake', seconds=0.4), DELAY(1.0, [WADE_DEATH])])],
+          [F('wade_warned')]),
         U('bucket', [POSE('crouch', 'left', 1.4, also=[held('held_bucket', SHALLOWS_HANDS, 'pond')], sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
                           then=[TRANSFORM('bucket', 'water_bucket'), SCORE('water', 1),
                                 SAY("A bucket of pond water, full of moonlight.")])]),
@@ -444,7 +446,8 @@ pond_objects = [
         I('look', SAY("The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that "
                       "didn't fall down.")),
         I('move', JETTY_WARNING, [NF('jetty_warned')]),
-        I('move', STAGED('planks', JETTY_DEATH), [F('jetty_warned')]),
+        I('move', [TRAVERSE([(404, 664), (402, 600), (400, 556)], 1.8, 'walk', hide_at_end=True,
+                             then=STAGED('planks', JETTY_DEATH))], [F('jetty_warned')]),
         I('hand', SAY("Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake.")),
     ], walk_to=(404, 664, 'up')),
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
