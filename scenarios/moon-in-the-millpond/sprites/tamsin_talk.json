@@ -1,7 +1,7 @@
 {
   "file": "sprites/tamsin_talk.png",
-  "frame_width": 62,
-  "frame_height": 124,
+  "frame_width": 66,
+  "frame_height": 122,
   "columns": 3,
   "rows": 1,
   "frame_rate": 0,
@@ -13,16 +13,16 @@
     "head": [
       [
         [
-          31.0,
-          4
+          32.5,
+          2
         ],
         [
-          31.0,
-          4
+          32.5,
+          2
         ],
         [
-          31.0,
-          4
+          32.5,
+          2
         ]
       ]
     ]

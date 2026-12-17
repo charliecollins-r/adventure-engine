@@ -1,7 +1,8 @@
 # The Moon Fell in the Millpond: design
 
-**Premise.** Midnight at Hob's watermill, in a storybook English village. Tamsin Reed, the miller's fourteen-year-old
-apprentice, goes out for kettle water and finds the Moon sitting in the millpond up to her chins: she leaned down for a
+**Premise.** Midnight at Hob's watermill, in a storybook English village. Tamsin Reed, the miller's ten-year-old
+apprentice (dark brown skin, a big cloud of black curls tied up with a red ribbon, a striped nightshirt under a
+mustard cardigan three sizes too big, wooden clogs: redrawn Dec 17 2026 so she no longer looks like Wren), goes out for kettle water and finds the Moon sitting in the millpond up to her chins: she leaned down for a
 sip, slipped, and now she has the hiccups and can't get up. Sir Gideon, the heron on the post, claims her as salvage
 until his toll is paid. Mister Hob sleeps through all of it, holding his nightcap on with both hands.
 

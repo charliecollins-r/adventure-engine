@@ -222,11 +222,11 @@ READY = [paid, cap_on, cured]
 
 # Wading in: the first try only warns; the second is the card (Ground Rule 7)
 WADE_WARNING = [SF('wade_warned'),
-                SAY("One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the "
+                SAY("One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the "
                     "bottom of the world in the middle. I'm not finding out tonight.")]
 WADE_DEATH = DIE("Deeper Than It Looks",
                  "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
-                 "keep my boots for me.", **({'sound': 'audio/sploosh.mp3'} if have('audio/sploosh.mp3') else {}))
+                 "keep my clogs for me.", **({'sound': 'audio/sploosh.mp3'} if have('audio/sploosh.mp3') else {}))
 
 # ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
 WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
@@ -505,7 +505,7 @@ HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
 CAP_THROWN = (238, 318)                                 # the cap in the sneeze frame, above his head (feet anchor)
-CAP_H = json.load(open(os.path.join(SCN, 'sprites', 'nightcap_worn.json'), encoding='utf-8'))['frame_height']
+CAP_H = json.load(open(os.path.join(SCN, 'sprites', 'nightcap_hob.json'), encoding='utf-8'))['frame_height']
 CAP_HELD = (HOB_HANDS[0] + 24, HOB_HANDS[1])           # held by the brim, hanging toward her, clear of his face
 CAP_CAUGHT = (CAP_HELD[0], round(CAP_HELD[1] + CAP_H * UY / 2))     # into her hands as she reaches (feet anchor)
 # no glow on pickups (owner, Dec 16 2026): a pickup reads by its size, contrast and its Look line
@@ -518,8 +518,8 @@ SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sn
                       MOVE_OBJ('cap_flight', [CAP_THROWN, (300, 262), CAP_CAUGHT], 0.7, hide_at_end=True),
                       DELAY(0.35, [play_pose(steps=[pose_step('hob_reach', 0.35),
                                                     pose_step('hob_reach', 0.6,
-                                                              effects=[SHOW(held('nightcap_worn', CAP_HELD, 'mill'))])],
-                                             then=[HIDE('nightcap_worn_mill'), ADD('nightcap'),
+                                                              effects=[SHOW(held('nightcap_hob', CAP_HELD, 'mill'))])],
+                                             then=[HIDE('nightcap_hob_mill'), ADD('nightcap'),
                                                    SAY("Off flies the nightcap, and I catch it. He snores on, bald as "
                                                        "an egg.")])])])]
 
@@ -557,7 +557,7 @@ mill_objects = [
         U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
     ], sprite=S('miller', filter=HOB_LIT, **({'frame_sounds': {'2': 'audio/snore.mp3'}} if have('audio/snore.mp3') else {})),
         walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
-    prop('cap_flight', 'Nightcap', *CAP_THROWN, S('nightcap_worn', pass_through=True, filter=HOB_LIT), visible=False),
+    prop('cap_flight', 'Nightcap', *CAP_THROWN, S('nightcap_hob', pass_through=True, filter=HOB_LIT), visible=False),
     prop('miller_sneeze', 'Mister Hob sneezing', 282, 490, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
     obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.")),
@@ -576,7 +576,7 @@ mill_objects = [
     ], walk_to=(480, 600, 'up')),
     obj('sieve', 'Flour Sieve', 'A flour sieve on the sacks.', 584, 432, 40, 22, [
         I('look', SAY("A flour sieve, on the sacks. The mesh is fine as cobweb.")),
-        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all over my apron.")]),
+        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all down my cardigan.")]),
     ], sprite=S('prop_sieve'), walk_to=(590, 600, 'up'), look_range=160),
     obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 400, 98, 133, [
         I('look', SAY("Flour sacks, fat as sleeping pigs.")),
@@ -593,14 +593,14 @@ mill_objects = [
     ], sprite=S('prop_honey'), walk_to=(760, 600, 'up'), look_range=160),
     obj('mirror', 'Mirror', 'A round mirror.', 645, 230, 95, 122, [
         I('look', SAY("Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."), [cap_on]),
-        I('look', [SAY("Freckles, flour, and hair like a bird built it. Good evening, me."),
+        I('look', [SAY("Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me."),
                    SCORE('b_mirror', 1, bonus=True)]),
         I('hand', SAY("Cold glass. My breath fogs it, then it clears.")),
         U('nightcap', [EQUIP('nightcap'), SF('cap_on'), SCORE('cap_on', 1),
                        SAY("I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look "
                            "fast asleep.")], [NF('cap_on')]),
         U('nightcap', [UNEQUIP('nightcap'), SF('cap_on', 'false'),
-                       SAY("I take the nightcap off. My hair crackles.")]),
+                       SAY("I take the nightcap off. My curls spring straight back up.")]),
     ], walk_to=(*MIRROR_SPOT, 'up')),
     obj('table', 'Table', 'A little table.', 631, 394, 161, 136, [
         I('look', SAY("Mister Hob's little table, where he eats his supper and loses at cards to himself.")),
@@ -834,7 +834,8 @@ scenario = {
         "made_by": "an AI agent",
         "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
-                      "It drew every picture by writing prompts for Google Gemini (10 pictures, $0.61), cast and "
+                      "It drew every picture by writing prompts for Google Gemini (26 calls in all, about $1.69, with the "
+                      "redraw on a finer grid and Tamsin's new look), cast and "
                       "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
                       "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
                       "50 minutes, timed, from the request to the finished, proved and committed game."),
@@ -842,7 +843,7 @@ scenario = {
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 2,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (10 calls, about $0.61); the voices of Tamsin, the Moon and Sir Gideon "
+                    "Gemini through the agent (26 calls, about $1.69); the voices of Tamsin, the Moon and Sir Gideon "
                     "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -872,7 +873,7 @@ scenario = {
             "use_item": ["The {item} won't help there.", "That's no place for the {item}."],
             "combine": ["Those two have nothing to do with each other."],
             "empty": {"look": ["Night, and more night."], "hand": ["Nothing there but air."]},
-            "self": {"look": ["Tamsin Reed, the miller's apprentice. Fourteen, flour to the elbows, and up far past "
+            "self": {"look": ["Tamsin Reed, the miller's apprentice. Ten years old, flour to the elbows, and up far past "
                               "my bedtime."]},
         },
         'max_score': 22,

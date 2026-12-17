@@ -8,33 +8,33 @@ Nothing is waiting on the owner: every picture in this game was made by the agen
 
 Only the opening, the receipt, the cure and the win are voiced (a budget under 500 credits); every other line is read on screen. Voicing Tamsin's would make the whole millpond speak.
 
-**137 lines, one take each. Prompt:**
+**140 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprentice in a storybook English village: bright, quick, wry and warm, a clear young British voice (the voice of the recorded lines, scripts/voice_takes.json). One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
 1. [bright, wry] My pockets are on the right: click an item, then the thing to use it on.
-2. [bright, wry] The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up.
+2. [bright, wry] The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.
 3. [bright, wry] I should talk to the Moon and ask how to get her up.
-4. [bright, wry] The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in.
+4. [bright, wry] I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.
 5. [bright, wry] Sir Gideon wants a fish. There are minnows in the shallows.
-6. [bright, wry] Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows.
+6. [bright, wry] I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.
 7. [bright, wry] Minnows like crumbs. Mister Hob has bread.
-8. [bright, wry] Scatter the breadcrumbs in the shallows.
+8. [bright, wry] I'll scatter the breadcrumbs in the shallows under the heron's post.
 9. [bright, wry] I've crumbs. The minnows are in the shallows.
-10. [bright, wry] Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill.
+10. [bright, wry] I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.
 11. [bright, wry] The minnows are up. I need a net, and somewhere to put one.
-12. [bright, wry] Give the minnow in the bucket to Sir Gideon.
+12. [bright, wry] I'll hand Sir Gideon the minnow in my bucket.
 13. [bright, wry] Sir Gideon's toll is swimming in my bucket.
-14. [bright, wry] The heron's feather would make anyone sneeze. Mister Hob, for instance.
+14. [bright, wry] That feather would make anyone sneeze. Mister Hob, for instance.
 15. [bright, wry] A dreamer wears a nightcap. Mister Hob won't let go of his.
-16. [bright, wry] Put the nightcap on at the mirror in the mill.
+16. [bright, wry] I'll put the nightcap on at the mirror in the mill.
 17. [bright, wry] I've the nightcap. I should put it on.
-18. [bright, wry] Warm the set honey by the hearth's embers, then pour it into the ladle from the bank.
+18. [bright, wry] Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.
 19. [bright, wry] Something sweet, slowly, on a spoon, the Moon said.
-20. [bright, wry] Give the ladle of honey to the Moon.
+20. [bright, wry] I'll give the Moon her spoonful of honey.
 21. [bright, wry] The honey's on the spoon.
-22. [bright, wry] The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing.
+22. [bright, wry] The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.
 23. [bright, wry] Toll paid, hiccups gone, nightcap on. Time to sing.
 24. [bright, wry] Mister Hob's bucket. I came out to fill it for the kettle. That feels like a long time ago.
 25. [bright, wry] Pond water, cold and silver. Something for a fish to ride in.
@@ -51,19 +51,19 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 36. [bright, wry] A big spoonful of warm honey, dripping. Hiccup medicine, for a Moon.
 37. [bright, wry] The Moon, sitting in our millpond up to her chins. Her hiccups have stopped. She's humming.
 38. [bright, wry] The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends a ring of silver across the water.
-39. [bright, wry] I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, breeeek. The Moon hums along, and I hum with her.
+39. [bright, wry] I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her.
 40. [bright, wry] She's up. Over the mill, where she belongs.
-41. [bright, wry] I put a hand on her. She's cool and smooth, like the inside of a shell, and she weighs more than the mill.
+41. [bright, wry] I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my palm.
 42. [bright, wry] Push the Moon? She's bigger than the mill, and she's sitting down.
 43. [bright, wry] She's had quite enough pond for one night.
 44. [bright, wry] Sieve the Moon? She'd only come through in pieces.
 45. [bright, wry] Crumbs, on the hiccups? She'd only choke.
 46. [bright, wry] Tickling never cured a hiccup. Something sweet, she said.
 47. [bright, wry] Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch them in...
-48. [bright, wry] The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark under the bank.
+48. [bright, wry] The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well out of his reach. Not that he'd stoop.
 49. [bright, wry] Cold as anything. The minnows dart away from my fingers.
-50. [bright, wry] One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight.
-51. [bright, wry] I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my boots for me.
+50. [bright, wry] One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight.
+51. [bright, wry] I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me.
 52. [bright, wry] A bucket of pond water, full of moonlight.
 53. [bright, wry] I scatter the crumbs on the water. Up come the minnows, flick, flick, flick.
 54. [bright, wry] I sweep the sieve through the water. Nothing. The minnows stay down in the dark.
@@ -72,14 +72,14 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 57. [bright, wry] It's already full.
 58. [bright, wry] Let him go? Not before the heron's had his toll.
 59. [bright, wry] I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring.
-60. [bright, wry] Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, being in charge.
+60. [bright, wry] Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it.
 61. [bright, wry] He swallows the minnow, plucks a grey feather from his own chest and hands it down to me.
 62. [bright, wry] He'd only look at it, and then at me, and then write something down.
 63. [bright, wry] He's not a ladle sort of bird.
 64. [bright, wry] He doesn't take honey. Only fish, and offence.
 65. [bright, wry] A fat green frog on the lily pad, singing to himself.
 66. [bright, wry] He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise.
-67. [bright, wry] Frogs don't care to be handled. I leave him to his pad.
+67. [bright, wry] He croaks at my hand, very rudely. I leave him to his pad.
 68. [bright, wry] Frogs don't eat crumbs. He gives me a look that says so.
 69. [bright, wry] He's not having my minnow. That's the heron's toll.
 70. [bright, wry] He's not getting in a bucket. He has a lily pad.
@@ -124,32 +124,35 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 109. [bright, wry] Off flies the nightcap, and I catch it. He snores on, bald as an egg.
 110. [bright, wry] He'd only snore crumbs at me.
 111. [bright, wry] Spoon-feed him in his sleep? He'd sleep through that too.
-112. [bright, wry] Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap.
-113. [bright, wry] I tuck his blanket up. He smacks his lips.
-114. [bright, wry] I'll give it back in the morning. He won't wake for it now.
-115. [bright, wry] The millstones, still for the night. Two tons of stone, and they grind like a cat purring.
-116. [bright, wry] Cold, and dusted with flour. My job tomorrow is sweeping that up.
-117. [bright, wry] The stones are stopped. And that loaf would stop them anyway.
-118. [bright, wry] A flour sieve, on the sacks. The mesh is fine as cobweb.
-119. [bright, wry] The flour sieve. It sheds flour all over my apron.
-120. [bright, wry] Flour sacks, fat as sleeping pigs.
-121. [bright, wry] Heavy. Mister Hob carries two at once and complains about his back for a week.
-122. [bright, wry] Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.
-123. [bright, wry] Nothing up there for the Moon. Unless she likes pickles.
-124. [bright, wry] A jar of honey at the end of the shelf.
-125. [bright, wry] The honey jar. It's set solid in the cold, hard as a candle.
-126. [bright, wry] Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea.
-127. [bright, wry] Freckles, flour, and hair like a haystack in a gale. Good evening, me.
-128. [bright, wry] Cold glass. My breath fogs it, then it clears.
-129. [bright, wry] I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look fast asleep.
-130. [bright, wry] I take the nightcap off. My hair crackles.
-131. [bright, wry] Mister Hob's little table, where he eats his supper and loses at cards to himself.
-132. [bright, wry] Mister Hob's table, with Tuesday's crumbs still on it.
-133. [bright, wry] Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.
-134. [bright, wry] The stale loaf. I knock on it. It knocks back.
-135. [bright, wry] The door out to the pond, and the Moon.
-136. [bright, wry] Every note, long and short, and the Moon's voice under mine like a cello.
-137. [bright, wry] She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. I'll have to talk to her.
+112. [bright, wry] Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.
+113. [bright, wry] Mm... cold head... mm...
+114. [bright, wry] Who's had my cap... the heron, I'll be bound... thieving bird...
+115. [bright, wry] Sing up, Tam... can't hear you... sing up...
+116. [bright, wry] I pat his bald head. He snores on, smacking his lips.
+117. [bright, wry] I'll give it back in the morning. He won't wake for it now.
+118. [bright, wry] The millstones, still for the night. Two tons of stone, and they grind like a cat purring.
+119. [bright, wry] Cold, and dusted with flour. My job tomorrow is sweeping that up.
+120. [bright, wry] The stones are stopped. And that loaf would stop them anyway.
+121. [bright, wry] A flour sieve, on the sacks. The mesh is fine as cobweb.
+122. [bright, wry] The flour sieve. It sheds flour all down my cardigan.
+123. [bright, wry] Flour sacks, fat as sleeping pigs.
+124. [bright, wry] Heavy. Mister Hob carries two at once and complains about his back for a week.
+125. [bright, wry] Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.
+126. [bright, wry] Nothing up there for the Moon. Unless she likes pickles.
+127. [bright, wry] A jar of honey at the end of the shelf.
+128. [bright, wry] The honey jar. It's set solid in the cold, hard as a candle.
+129. [bright, wry] Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea.
+130. [bright, wry] Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me.
+131. [bright, wry] Cold glass. My breath fogs it, then it clears.
+132. [bright, wry] I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look fast asleep.
+133. [bright, wry] I take the nightcap off. My curls spring straight back up.
+134. [bright, wry] Mister Hob's little table, where he eats his supper and loses at cards to himself.
+135. [bright, wry] Mister Hob's table, with Tuesday's crumbs still on it.
+136. [bright, wry] Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.
+137. [bright, wry] The stale loaf. I knock on it. It knocks back.
+138. [bright, wry] The door out to the pond, and the Moon.
+139. [bright, wry] Every note, long and short, and the Moon's voice under mine like a cello.
+140. [bright, wry] She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. I'll have to talk to her.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -162,9 +165,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "My pockets are on the right: click an item, then the thing to use it on."
  },
  {
-  "take": "audio/voice/source/hero_v2/the_moon_needs_three.mp3",
-  "clip": "the_moon_needs_three",
-  "text": "The Moon needs three things: the heron's toll paid, her hiccups cured, and a dreamer to sing her up."
+  "take": "audio/voice/source/hero_v2/the_moon_told_me.mp3",
+  "clip": "the_moon_told_me",
+  "text": "The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up."
  },
  {
   "take": "audio/voice/source/hero_v2/i_should_talk_to.mp3",
@@ -172,9 +175,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I should talk to the Moon and ask how to get her up."
  },
  {
-  "take": "audio/voice/source/hero_v2/the_heron_wants_one.mp3",
-  "clip": "the_heron_wants_one",
-  "text": "The heron wants one fish. The minnows only come up for crumbs, and a fish needs water to ride in."
+  "take": "audio/voice/source/hero_v2/i_need_one_fish.mp3",
+  "clip": "i_need_one_fish",
+  "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in."
  },
  {
   "take": "audio/voice/source/hero_v2/sir_gideon_wants_a.mp3",
@@ -182,9 +185,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Sir Gideon wants a fish. There are minnows in the shallows."
  },
  {
-  "take": "audio/voice/source/hero_v2/grate_the_stale_loaf.mp3",
-  "clip": "grate_the_stale_loaf",
-  "text": "Grate the stale loaf in the mill with the nutmeg grater, then scatter the crumbs in the shallows."
+  "take": "audio/voice/source/hero_v2/i_could_grate_mister.mp3",
+  "clip": "i_could_grate_mister",
+  "text": "I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows."
  },
  {
   "take": "audio/voice/source/hero_v2/minnows_like_crumbs_mister.mp3",
@@ -192,9 +195,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Minnows like crumbs. Mister Hob has bread."
  },
  {
-  "take": "audio/voice/source/hero_v2/scatter_the_breadcrumbs_in.mp3",
-  "clip": "scatter_the_breadcrumbs_in",
-  "text": "Scatter the breadcrumbs in the shallows."
+  "take": "audio/voice/source/hero_v2/i_ll_scatter_the.mp3",
+  "clip": "i_ll_scatter_the",
+  "text": "I'll scatter the breadcrumbs in the shallows under the heron's post."
  },
  {
   "take": "audio/voice/source/hero_v2/i_ve_crumbs_the.mp3",
@@ -202,9 +205,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I've crumbs. The minnows are in the shallows."
  },
  {
-  "take": "audio/voice/source/hero_v2/fill_the_bucket_at.mp3",
-  "clip": "fill_the_bucket_at",
-  "text": "Fill the bucket at the shallows, then catch a minnow with the flour sieve from the mill."
+  "take": "audio/voice/source/hero_v2/i_ll_fill_my.mp3",
+  "clip": "i_ll_fill_my",
+  "text": "I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill."
  },
  {
   "take": "audio/voice/source/hero_v2/the_minnows_are_up.mp3",
@@ -212,9 +215,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "The minnows are up. I need a net, and somewhere to put one."
  },
  {
-  "take": "audio/voice/source/hero_v2/give_the_minnow_in.mp3",
-  "clip": "give_the_minnow_in",
-  "text": "Give the minnow in the bucket to Sir Gideon."
+  "take": "audio/voice/source/hero_v2/i_ll_hand_sir.mp3",
+  "clip": "i_ll_hand_sir",
+  "text": "I'll hand Sir Gideon the minnow in my bucket."
  },
  {
   "take": "audio/voice/source/hero_v2/sir_gideon_s_toll.mp3",
@@ -222,9 +225,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Sir Gideon's toll is swimming in my bucket."
  },
  {
-  "take": "audio/voice/source/hero_v2/the_heron_s_feather.mp3",
-  "clip": "the_heron_s_feather",
-  "text": "The heron's feather would make anyone sneeze. Mister Hob, for instance."
+  "take": "audio/voice/source/hero_v2/that_feather_would_make.mp3",
+  "clip": "that_feather_would_make",
+  "text": "That feather would make anyone sneeze. Mister Hob, for instance."
  },
  {
   "take": "audio/voice/source/hero_v2/a_dreamer_wears_a.mp3",
@@ -232,9 +235,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "A dreamer wears a nightcap. Mister Hob won't let go of his."
  },
  {
-  "take": "audio/voice/source/hero_v2/put_the_nightcap_on.mp3",
-  "clip": "put_the_nightcap_on",
-  "text": "Put the nightcap on at the mirror in the mill."
+  "take": "audio/voice/source/hero_v2/i_ll_put_the.mp3",
+  "clip": "i_ll_put_the",
+  "text": "I'll put the nightcap on at the mirror in the mill."
  },
  {
   "take": "audio/voice/source/hero_v2/i_ve_the_nightcap.mp3",
@@ -242,9 +245,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I've the nightcap. I should put it on."
  },
  {
-  "take": "audio/voice/source/hero_v2/warm_the_set_honey.mp3",
-  "clip": "warm_the_set_honey",
-  "text": "Warm the set honey by the hearth's embers, then pour it into the ladle from the bank."
+  "take": "audio/voice/source/hero_v2/mister_hob_warms_his.mp3",
+  "clip": "mister_hob_warms_his",
+  "text": "Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path."
  },
  {
   "take": "audio/voice/source/hero_v2/something_sweet_slowly_on.mp3",
@@ -252,9 +255,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Something sweet, slowly, on a spoon, the Moon said."
  },
  {
-  "take": "audio/voice/source/hero_v2/give_the_ladle_of.mp3",
-  "clip": "give_the_ladle_of",
-  "text": "Give the ladle of honey to the Moon."
+  "take": "audio/voice/source/hero_v2/i_ll_give_the.mp3",
+  "clip": "i_ll_give_the",
+  "text": "I'll give the Moon her spoonful of honey."
  },
  {
   "take": "audio/voice/source/hero_v2/the_honey_s_on.mp3",
@@ -264,7 +267,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/the_frog_on_the.mp3",
   "clip": "the_frog_on_the",
-  "text": "The frog on the lily pad knows the Rising Song: talk to him, then talk to the Moon and sing."
+  "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing."
  },
  {
   "take": "audio/voice/source/hero_v2/toll_paid_hiccups_gone.mp3",
@@ -349,7 +352,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/i_nod_to_the.mp3",
   "clip": "i_nod_to_the",
-  "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breek, brek-brek, breeeek. The Moon hums along, and I hum with her."
+  "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her."
  },
  {
   "take": "audio/voice/source/hero_v2/she_s_up_over.mp3",
@@ -359,7 +362,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/i_put_a_hand.mp3",
   "clip": "i_put_a_hand",
-  "text": "I put a hand on her. She's cool and smooth, like the inside of a shell, and she weighs more than the mill."
+  "text": "I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my palm."
  },
  {
   "take": "audio/voice/source/hero_v2/push_the_moon_she.mp3",
@@ -392,9 +395,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch them in..."
  },
  {
-  "take": "audio/voice/source/hero_v2/the_shallows_bright_with.mp3",
-  "clip": "the_shallows_bright_with",
-  "text": "The shallows, bright with moonlight. I can see minnows down there, but they keep to the dark under the bank."
+  "take": "audio/voice/source/hero_v2/the_shallows_under_sir.mp3",
+  "clip": "the_shallows_under_sir",
+  "text": "The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well out of his reach. Not that he'd stoop."
  },
  {
   "take": "audio/voice/source/hero_v2/cold_as_anything_the.mp3",
@@ -402,14 +405,14 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Cold as anything. The minnows dart away from my fingers."
  },
  {
-  "take": "audio/voice/source/hero_v2/one_boot_in_and.mp3",
-  "clip": "one_boot_in_and",
-  "text": "One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
+  "take": "audio/voice/source/hero_v2/one_clog_in_and.mp3",
+  "clip": "one_clog_in_and",
+  "text": "One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
  },
  {
   "take": "audio/voice/source/hero_v2/i_waded_out_to.mp3",
   "clip": "i_waded_out_to",
-  "text": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my boots for me."
+  "text": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me."
  },
  {
   "take": "audio/voice/source/hero_v2/a_bucket_of_pond.mp3",
@@ -454,7 +457,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/sir_gideon_the_heron.mp3",
   "clip": "sir_gideon_the_heron",
-  "text": "Sir Gideon, the heron. He's stood on that post since before I was born, in his spectacles, being in charge."
+  "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it."
  },
  {
   "take": "audio/voice/source/hero_v2/he_swallows_the_minnow.mp3",
@@ -487,9 +490,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."
  },
  {
-  "take": "audio/voice/source/hero_v2/frogs_don_t_care.mp3",
-  "clip": "frogs_don_t_care",
-  "text": "Frogs don't care to be handled. I leave him to his pad."
+  "take": "audio/voice/source/hero_v2/he_croaks_at_my.mp3",
+  "clip": "he_croaks_at_my",
+  "text": "He croaks at my hand, very rudely. I leave him to his pad."
  },
  {
   "take": "audio/voice/source/hero_v2/frogs_don_t_eat.mp3",
@@ -714,12 +717,27 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/mister_hob_bald_as.mp3",
   "clip": "mister_hob_bald_as",
-  "text": "Mister Hob, bald as an egg and snoring like a millstone. He'll never miss the cap."
+  "text": "Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap."
  },
  {
-  "take": "audio/voice/source/hero_v2/i_tuck_his_blanket.mp3",
-  "clip": "i_tuck_his_blanket",
-  "text": "I tuck his blanket up. He smacks his lips."
+  "take": "audio/voice/source/hero_v2/mm_cold_head_mm.mp3",
+  "clip": "mm_cold_head_mm",
+  "text": "Mm... cold head... mm..."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/who_s_had_my.mp3",
+  "clip": "who_s_had_my",
+  "text": "Who's had my cap... the heron, I'll be bound... thieving bird..."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/sing_up_tam_can.mp3",
+  "clip": "sing_up_tam_can",
+  "text": "Sing up, Tam... can't hear you... sing up..."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_pat_his_bald.mp3",
+  "clip": "i_pat_his_bald",
+  "text": "I pat his bald head. He snores on, smacking his lips."
  },
  {
   "take": "audio/voice/source/hero_v2/i_ll_give_it.mp3",
@@ -749,7 +767,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/the_flour_sieve_it.mp3",
   "clip": "the_flour_sieve_it",
-  "text": "The flour sieve. It sheds flour all over my apron."
+  "text": "The flour sieve. It sheds flour all down my cardigan."
  },
  {
   "take": "audio/voice/source/hero_v2/flour_sacks_fat_as.mp3",
@@ -787,9 +805,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."
  },
  {
-  "take": "audio/voice/source/hero_v2/freckles_flour_and_hair.mp3",
-  "clip": "freckles_flour_and_hair",
-  "text": "Freckles, flour, and hair like a haystack in a gale. Good evening, me."
+  "take": "audio/voice/source/hero_v2/curls_like_a_thundercloud.mp3",
+  "clip": "curls_like_a_thundercloud",
+  "text": "Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me."
  },
  {
   "take": "audio/voice/source/hero_v2/cold_glass_my_breath.mp3",
@@ -804,7 +822,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/i_take_the_nightcap.mp3",
   "clip": "i_take_the_nightcap",
-  "text": "I take the nightcap off. My hair crackles."
+  "text": "I take the nightcap off. My curls spring straight back up."
  },
  {
   "take": "audio/voice/source/hero_v2/mister_hob_s_little.mp3",
@@ -839,7 +857,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/she_can_t_stay.mp3",
   "clip": "she_can_t_stay",
-  "text": "She can't stay down here. Without her up there, there's no tide, no morning, and no light to work by. I'll have to talk to her."
+  "text": "She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. I'll have to talk to her."
  }
 ]
 ```

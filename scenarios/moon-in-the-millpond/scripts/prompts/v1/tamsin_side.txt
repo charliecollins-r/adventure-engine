@@ -1,0 +1,13 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click fantasy adventure game, drawn with the same small, hard square pixels as the FIRST attached room picture (a game drawn at 480x270 pixels: every game pixel one clearly visible square block, exactly as fine as the blocks in that room): visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: Tamsin, a miller's apprentice girl of about fourteen, full body from head to boots: a long copper-red braid over one shoulder, a freckled face, a moss-green wool tunic with rolled sleeves, a cream apron dusted with flour, dark brown leggings and short tan leather boots.
+
+Layout: one horizontal row of 5 frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 45% of the image height (as tall as a girl standing on the near bank of the attached room), with wide clear blue gaps between the figures. Frame 1: standing still, facing the viewer, arms relaxed.
+Frames 2 to 5 are a walk cycle seen exactly from the side, facing RIGHT, drawn as the SECOND attached picture, a stick-figure guide, shows, frame for frame. Her two legs are told apart by depth: the NEAR leg (the one nearer to us) is lit, its legging lighter brown and its boot lighter tan; the FAR leg (the one further from us) is in shadow, darker brown and a darker boot, and is partly hidden behind the near leg where they cross.
+Frame 2: a long stride with the NEAR leg in front, its heel touching down ahead of her, and the FAR leg behind, its toe pushing off; heels well apart.
+Frame 3: the legs passing under her: she stands on the NEAR leg, straight below her hips, and the FAR leg swings forward past it with its knee bent and its foot lifted.
+Frame 4: a long stride with the FAR leg in front, its heel touching down ahead of her, and the NEAR leg behind, its toe pushing off; heels well apart. This frame is NOT a copy of frame 2: here the darker far leg is the one in front.
+Frame 5: the legs passing under her: she stands on the FAR leg, and the NEAR leg swings forward past it with its knee bent and its foot lifted.
+Her arms swing opposite her legs.
+
+She is lit like the attached room at night: cool silver moonlight from the left, violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the girl, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.

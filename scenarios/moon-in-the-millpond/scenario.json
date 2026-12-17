@@ -44,10 +44,10 @@
     "audience": "all",
     "made_by": "an AI agent",
     "highlight": "Made entirely by AI",
-    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (10 pictures, $0.61), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed game.",
+    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (26 calls in all, about $1.69, with the redraw on a finer grid and Tamsin's new look), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed game.",
     "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
     "rooms": 2,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (10 calls, about $0.61); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (26 calls, about $1.69); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -150,7 +150,7 @@
       },
       "self": {
         "look": [
-          "Tamsin Reed, the miller's apprentice. Fourteen, flour to the elbows, and up far past my bedtime."
+          "Tamsin Reed, the miller's apprentice. Ten years old, flour to the elbows, and up far past my bedtime."
         ]
       }
     },
@@ -840,7 +840,7 @@
         "hearth_crouch_cap",
         "hob_reach",
         "hob_reach_cap",
-        "nightcap_worn_mill",
+        "nightcap_hob_mill",
         "prop_honey_mill",
         "held_feather_mill",
         "hearth_flames",
@@ -1306,15 +1306,15 @@
       "wearable": {
         "slot": "head",
         "sprite_file": "sprites/nightcap_worn.png",
-        "frame_width": 27,
-        "frame_height": 11,
+        "frame_width": 40,
+        "frame_height": 16,
         "anchor": "head",
-        "pivot": [13.5, 4.0],
+        "pivot": [20.0, 3.0],
         "back": {
           "sprite_file": "sprites/nightcap_worn.png",
-          "frame_width": 27,
-          "frame_height": 11,
-          "pivot": [13.5, 4.0]
+          "frame_width": 40,
+          "frame_height": 16,
+          "pivot": [20.0, 3.0]
         }
       },
       "fallback": [
@@ -1766,8 +1766,8 @@
                             },
                             {
                               "type": "set_character",
-                              "x": 374,
-                              "y": 700,
+                              "x": 359,
+                              "y": 719,
                               "facing": "down"
                             },
                             {
@@ -2108,8 +2108,8 @@
         }
       ],
       "walk_to": {
-        "x": 374,
-        "y": 700,
+        "x": 359,
+        "y": 719,
         "facing": "left"
       },
       "sprite": {
@@ -2241,7 +2241,7 @@
             },
             {
               "type": "message",
-              "text": "One boot in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
+              "text": "One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
             }
           ]
         },
@@ -2253,7 +2253,7 @@
               "type": "game_over",
               "result": "lose",
               "title": "Deeper Than It Looks",
-              "reason": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my boots for me.",
+              "reason": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me.",
               "sound": "audio/sploosh.mp3"
             }
           ]
@@ -2542,8 +2542,8 @@
         }
       ],
       "walk_to": {
-        "x": 562,
-        "y": 681,
+        "x": 551,
+        "y": 643,
         "facing": "left"
       },
       "look_range": false
@@ -2876,8 +2876,8 @@
         }
       ],
       "walk_to": {
-        "x": 396,
-        "y": 665,
+        "x": 411,
+        "y": 684,
         "facing": "right"
       },
       "sprite": {
@@ -3603,8 +3603,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 562,
-        "y": 681
+        "x": 551,
+        "y": 643
       },
       "size": {
         "width": 10,
@@ -3616,7 +3616,7 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_l.png",
-        "frame_width": 87,
+        "frame_width": 76,
         "frame_height": 96,
         "columns": 1,
         "rows": 1,
@@ -3632,8 +3632,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 562,
-        "y": 681
+        "x": 551,
+        "y": 643
       },
       "size": {
         "width": 10,
@@ -3645,8 +3645,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_cap_l.png",
-        "frame_width": 87,
-        "frame_height": 102,
+        "frame_width": 76,
+        "frame_height": 101,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -3661,8 +3661,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 374,
-        "y": 700
+        "x": 359,
+        "y": 719
       },
       "size": {
         "width": 10,
@@ -3674,8 +3674,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_l.png",
-        "frame_width": 79,
-        "frame_height": 120,
+        "frame_width": 64,
+        "frame_height": 118,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -3690,8 +3690,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 374,
-        "y": 700
+        "x": 359,
+        "y": 719
       },
       "size": {
         "width": 10,
@@ -3703,8 +3703,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_l.png",
-        "frame_width": 79,
-        "frame_height": 126,
+        "frame_width": 64,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -3719,8 +3719,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 396,
-        "y": 665
+        "x": 411,
+        "y": 684
       },
       "size": {
         "width": 10,
@@ -3732,8 +3732,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_r.png",
-        "frame_width": 79,
-        "frame_height": 120,
+        "frame_width": 64,
+        "frame_height": 118,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -3748,8 +3748,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 396,
-        "y": 665
+        "x": 411,
+        "y": 684
       },
       "size": {
         "width": 10,
@@ -3761,8 +3761,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_r.png",
-        "frame_width": 79,
-        "frame_height": 126,
+        "frame_width": 64,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -3777,8 +3777,8 @@
       "name": "Tamsin singing",
       "description": "Tamsin singing.",
       "position": {
-        "x": 374,
-        "y": 700
+        "x": 359,
+        "y": 719
       },
       "size": {
         "width": 10,
@@ -3790,8 +3790,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_sing_cap.png",
-        "frame_width": 36,
-        "frame_height": 127,
+        "frame_width": 47,
+        "frame_height": 123,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -4080,8 +4080,8 @@
         }
       ],
       "walk_to": {
-        "x": 202,
-        "y": 681,
+        "x": 191,
+        "y": 643,
         "facing": "left"
       }
     },
@@ -4134,8 +4134,8 @@
         }
       ],
       "walk_to": {
-        "x": 202,
-        "y": 681,
+        "x": 191,
+        "y": 643,
         "facing": "left"
       },
       "sprite": {
@@ -4367,7 +4367,7 @@
                                   "effects": [
                                     {
                                       "type": "show_object",
-                                      "object": "nightcap_worn_mill"
+                                      "object": "nightcap_hob_mill"
                                     }
                                   ]
                                 }
@@ -4375,7 +4375,7 @@
                               "then": [
                                 {
                                   "type": "hide_object",
-                                  "object": "nightcap_worn_mill"
+                                  "object": "nightcap_hob_mill"
                                 },
                                 {
                                   "type": "add_item",
@@ -4478,7 +4478,7 @@
                                   "effects": [
                                     {
                                       "type": "show_object",
-                                      "object": "nightcap_worn_mill"
+                                      "object": "nightcap_hob_mill"
                                     }
                                   ]
                                 }
@@ -4486,7 +4486,7 @@
                               "then": [
                                 {
                                   "type": "hide_object",
-                                  "object": "nightcap_worn_mill"
+                                  "object": "nightcap_hob_mill"
                                 },
                                 {
                                   "type": "add_item",
@@ -4532,8 +4532,8 @@
         }
       ],
       "walk_to": {
-        "x": 370,
-        "y": 629,
+        "x": 355,
+        "y": 648,
         "facing": "left"
       },
       "sprite": {
@@ -4570,7 +4570,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nightcap_worn.png",
+        "file": "sprites/nightcap_hob.png",
         "frame_width": 27,
         "frame_height": 11,
         "columns": 1,
@@ -4684,8 +4684,8 @@
         }
       ],
       "walk_to": {
-        "x": 370,
-        "y": 629,
+        "x": 355,
+        "y": 648,
         "facing": "left"
       },
       "sprite": {
@@ -4802,7 +4802,7 @@
             },
             {
               "type": "message",
-              "text": "The flour sieve. It sheds flour all over my apron."
+              "text": "The flour sieve. It sheds flour all down my cardigan."
             }
           ]
         }
@@ -5020,7 +5020,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Freckles, flour, and hair like a bird built it. Good evening, me."
+              "text": "Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me."
             },
             {
               "type": "add_score",
@@ -5087,7 +5087,7 @@
             },
             {
               "type": "message",
-              "text": "I take the nightcap off. My hair crackles."
+              "text": "I take the nightcap off. My curls spring straight back up."
             }
           ]
         }
@@ -5277,8 +5277,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 202,
-        "y": 681
+        "x": 191,
+        "y": 643
       },
       "size": {
         "width": 10,
@@ -5290,7 +5290,7 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_l.png",
-        "frame_width": 87,
+        "frame_width": 76,
         "frame_height": 96,
         "columns": 1,
         "rows": 1,
@@ -5306,8 +5306,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 202,
-        "y": 681
+        "x": 191,
+        "y": 643
       },
       "size": {
         "width": 10,
@@ -5319,8 +5319,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_cap_l.png",
-        "frame_width": 87,
-        "frame_height": 102,
+        "frame_width": 76,
+        "frame_height": 101,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5335,8 +5335,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 370,
-        "y": 629
+        "x": 355,
+        "y": 648
       },
       "size": {
         "width": 10,
@@ -5348,8 +5348,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_l.png",
-        "frame_width": 79,
-        "frame_height": 120,
+        "frame_width": 64,
+        "frame_height": 118,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5364,8 +5364,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 370,
-        "y": 629
+        "x": 355,
+        "y": 648
       },
       "size": {
         "width": 10,
@@ -5377,8 +5377,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_l.png",
-        "frame_width": 79,
-        "frame_height": 126,
+        "frame_width": 64,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5389,7 +5389,7 @@
       "initially_visible": false
     },
     {
-      "id": "nightcap_worn_mill",
+      "id": "nightcap_hob_mill",
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
@@ -5405,7 +5405,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nightcap_worn.png",
+        "file": "sprites/nightcap_hob.png",
         "frame_width": 27,
         "frame_height": 11,
         "columns": 1,
@@ -5656,8 +5656,8 @@
                 },
                 {
                   "type": "set_character",
-                  "x": 374,
-                  "y": 700,
+                  "x": 359,
+                  "y": 719,
                   "facing": "down"
                 },
                 {
@@ -5757,8 +5757,8 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/tamsin_idle.png",
-        "frame_width": 62,
-        "frame_height": 124,
+        "frame_width": 66,
+        "frame_height": 122,
         "columns": 2,
         "rows": 3,
         "frame_rate": 2,
@@ -5771,16 +5771,16 @@
         "anchors": {
           "head": [
             [
-              [31.0, 4],
-              [31.0, 3]
+              [32.5, 2],
+              [32.5, 1]
             ],
             [
-              [29.5, 4],
-              [29.5, 3]
+              [32.2, 2],
+              [32.2, 1]
             ],
             [
-              [31.2, 5],
-              [31.2, 4]
+              [33.0, 2],
+              [33.0, 1]
             ]
           ]
         },
@@ -5788,11 +5788,11 @@
       },
       "walk": {
         "file": "sprites/tamsin_walk.png",
-        "frame_width": 62,
-        "frame_height": 124,
+        "frame_width": 66,
+        "frame_height": 122,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 3.0,
+        "frame_rate": 3.4,
         "scale": 2.0,
         "directions": [
           "right",
@@ -5802,31 +5802,31 @@
         "anchors": {
           "head": [
             [
-              [30.2, 5],
-              [29.5, 4],
-              [30.2, 5],
-              [30.2, 4]
+              [31.2, 2],
+              [32.2, 2],
+              [31.8, 2],
+              [32.2, 2]
             ],
             [
-              [30.8, 1],
-              [30.8, 1],
-              [30.8, 1],
-              [30.8, 1]
+              [32.8, 2],
+              [33.0, 2],
+              [32.5, 3],
+              [32.5, 2]
             ],
             [
-              [30.5, 3],
-              [31.2, 5],
-              [30.8, 5],
-              [30.0, 5]
+              [32.0, 2],
+              [33.0, 2],
+              [31.5, 2],
+              [33.0, 2]
             ]
           ]
         },
-        "walk_stride": 75.0
+        "walk_stride": 66.0
       },
       "talk": {
         "file": "sprites/tamsin_talk.png",
-        "frame_width": 62,
-        "frame_height": 124,
+        "frame_width": 66,
+        "frame_height": 122,
         "columns": 3,
         "rows": 1,
         "frame_rate": 0,
@@ -5837,16 +5837,16 @@
         "anchors": {
           "head": [
             [
-              [31.0, 4],
-              [31.0, 4],
-              [31.0, 4]
+              [32.5, 2],
+              [32.5, 2],
+              [32.5, 2]
             ]
           ]
         }
       }
     },
-    "frame_width": 62,
-    "frame_height": 124,
+    "frame_width": 66,
+    "frame_height": 122,
     "scale": 2.0,
     "shadow": {
       "width": 60,
