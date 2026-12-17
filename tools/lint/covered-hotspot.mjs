@@ -76,7 +76,8 @@ export function check(s, ctx = {}) {
         if (!ub || overlap(box, ub) < SHARE * box.w * box.h) continue;
         if (JSON.stringify(u.interactions || []) === JSON.stringify(o.interactions)) continue;   // an alias: the same answers
         const how = u.sprite ? 'its sprite is drawn over it' : ui > li ? 'listed after it' : 'a nav_ box, a layer up';
-        out.push(`covered hotspot: \`${id}\` can't be clicked in ${v.id}: \`${u.id}\` (${how}) covers ${Math.round(100 * overlap(box, ub) / (box.w * box.h))}% of it. ` +
+        const pc = Math.round(100 * overlap(box, ub) / (box.w * box.h));
+        out.push(`covered hotspot: \`${id}\` ${pc >= 100 ? "can't be clicked" : 'is all but covered'} in ${v.id}: \`${u.id}\` (${how}) covers ${pc}% of it${pc >= 100 ? '' : ', so only a click at its very edge reaches it'}. ` +
           (u.sprite ? 'Move or shrink one, or make the sprite pass_through.' : 'List the small thing last (or shrink the big box).'));
         break;
       }

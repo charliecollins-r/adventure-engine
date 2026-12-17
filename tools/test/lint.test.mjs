@@ -1558,6 +1558,9 @@ test('covered hotspot: a small thing listed before the big thing on it, a nav_ b
   assert.ok(ws.some((w) => /`letterbox` can't be clicked in doorstep: `door` \(listed after it\) covers 100%/.test(w)), ws.join('\n'));
   assert.ok(ws.some((w) => /`step` .*`nav_back` \(a nav_ box/.test(w)), ws.join('\n'));
   assert.ok(!ws.some((w) => /`knocker`/.test(w)), 'listed after the door: on top');
+  sc.objects[0].position.x = 290;   // the letterbox pokes out past the door's edge: 90% covered, a click at the edge reaches it
+  assert.ok(check(sc).some((w) => /`letterbox` is all but covered in doorstep: `door` \(listed after it\) covers 89% of it, so only a click at its very edge/.test(w)), check(sc).join('\n'));
+  sc.objects[0].position.x = 432;
   assert.ok(!ws.some((w) => /`guard_spot`/.test(w)), 'the sprite answers the same: an alias');
   assert.ok(!ws.some((w) => /`flap`/.test(w)), 'never shown: no show_object');
   sc.objects[5].interactions = say('The spot he stands on.');

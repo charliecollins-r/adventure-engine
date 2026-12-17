@@ -111,22 +111,28 @@ function reachPoint(obj) {
   const els = [...document.querySelectorAll('[data-object-hotspot]')].filter((el) => el.dataset.objectId === obj);
   if (!els.length) return { none: true };
   const owner = (el) => { const h = el && el.closest('[data-object-hotspot]'); return h ? h.dataset.objectId : null; };
+  const isHero = (el) => !!(el && el.closest('[data-character]'));
+  // what a click here would hit if the hero weren't standing on it
+  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el)) || null;
   const name = (el) => !el ? 'nothing' : owner(el) ? `\`${owner(el)}\`` : `<${el.tagName.toLowerCase()}${[...el.attributes].filter((a) => a.name.startsWith('data-')).map((a) => ' ' + a.name).join('')}>`;
-  let middle = null;
+  let middle = null, underHero = false;
   for (const el of els) {
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (!middle) middle = name(document.elementFromPoint(cx, cy));
+    if (!middle) middle = name(beneath(cx, cy));
     const pts = [];
     for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) pts.push([r.left + r.width * (i + 0.5) / 9, r.top + r.height * (j + 0.5) / 9]);
     pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
     for (const [x, y] of pts) {
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-      if (owner(document.elementFromPoint(x, y)) === obj) return { x, y };
+      const top = document.elementFromPoint(x, y);
+      if (owner(top) === obj && !isHero(top)) return { x, y };
+      if (isHero(top) && owner(beneath(x, y)) === obj) underHero = true;
     }
   }
-  return { blocked: middle || 'nothing (it has no size on screen)' };
+  // only the hero is in the way (he stands on it): a player walks aside first; anything else covers it for good
+  return { blocked: underHero ? 'hero' : (middle || 'nothing (it has no size on screen)') };
 }
 
 async function main(argv) {
@@ -344,11 +350,15 @@ async function main(argv) {
     }
     // --mouse: an interact step is a real click where a player would click (see reachPoint); a covered hotspot fails
     let mouseResult = null;
+    const mouseNotes = [];   // logged under the step's heading
     if (mouse && step.do === 'interact') {
       const at = await page.evaluate(reachPoint, step.obj);
-      if (at.blocked) {
+      if (at.blocked === 'hero') {
+        // he stands over it (where the last step left him): a player clicks the floor beside it first
+        mouseNotes.push(`> ROUTE WARNING: a real click can't reach \`${step.obj}\` while the hero stands over it (a player has to walk aside first; acted on by id)`);
+      } else if (at.blocked) {
         failures += 1;
-        log.push(`> ROUTE ERROR: a real click can't reach \`${step.obj}\`: ${at.blocked} takes the clicks on it (acted on by id below)`);
+        mouseNotes.push(`> ROUTE ERROR: a real click can't reach \`${step.obj}\`: ${at.blocked} takes the clicks on it (acted on by id)`);
       } else if (at.x !== undefined && !step.item) {
         // turn the cursor to the step's verb with right-clicks, as a player does (the verb chip reads it)
         const want = step.verb === 'auto' ? '' : step.verb.charAt(0).toUpperCase() + step.verb.slice(1);
@@ -361,7 +371,7 @@ async function main(argv) {
             await page.mouse.click(at.x, at.y);
             mouseResult = await page.evaluate(() => { window.__bump && window.__bump(); return { ok: true, said: window.__engine.getMessages() }; });
           }
-        } else log.push(`> ROUTE WARNING: the cursor never turned to ${step.verb} (acted on by id)`);
+        } else mouseNotes.push(`> ROUTE WARNING: the cursor never turned to ${step.verb} (acted on by id)`);
       }
     }
     const result = mouseResult || await page.evaluate(([s, direct]) => {
@@ -423,6 +433,7 @@ async function main(argv) {
       : step.do === 'combine' ? `combine ${step.a} + ${step.b}` : step.do === 'examine' ? `look at ${step.item}`
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
+    log.push(...mouseNotes);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
