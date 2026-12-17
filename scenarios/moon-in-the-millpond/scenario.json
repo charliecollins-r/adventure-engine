@@ -440,6 +440,10 @@
         "pose_reach_right",
         "pose_reach_cap_right",
         "pose_sing",
+        "splash_shallows",
+        "splash_jetty",
+        "splash_heron",
+        "splash_wheel",
         "held_ladle_pond",
         "held_bucket_pond",
         "prop_sieve_pond",
@@ -2267,6 +2271,10 @@
               "hide_at_end": true,
               "then": [
                 {
+                  "type": "play_animation",
+                  "object": "splash_shallows"
+                },
+                {
                   "type": "play_sound",
                   "sound": "audio/sploosh.mp3"
                 },
@@ -2277,7 +2285,7 @@
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 1.0,
+                  "seconds": 1.3,
                   "effects": [
                     {
                       "type": "game_over",
@@ -2694,18 +2702,32 @@
                       "speaker": "Sir Gideon"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "audio/heron_strike.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 0.5
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.2,
-                      "effects": [
+                      "type": "play_pose",
+                      "facing": "left",
+                      "steps": [
+                        {
+                          "sprite_set": "tumble",
+                          "seconds": 2.0,
+                          "sound": "audio/heron_strike.mp3",
+                          "at_frame": 3,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "splash_heron"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sploosh.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.4
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
@@ -2786,18 +2808,32 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/heron_strike.mp3"
-            },
-            {
-              "type": "visual_cue",
-              "cue": "shake",
-              "seconds": 0.5
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "tumble",
+                  "seconds": 2.0,
+                  "sound": "audio/heron_strike.mp3",
+                  "at_frame": 3,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "splash_heron"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sploosh.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.4
+                    }
+                  ]
+                }
+              ],
+              "then": [
                 {
                   "type": "game_over",
                   "result": "lose",
@@ -3487,13 +3523,21 @@
                   "sound": "audio/planks.mp3"
                 },
                 {
+                  "type": "play_animation",
+                  "object": "splash_jetty"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sploosh.mp3"
+                },
+                {
                   "type": "visual_cue",
                   "cue": "shake",
-                  "seconds": 0.5
+                  "seconds": 0.4
                 },
                 {
                   "type": "delay_then",
-                  "seconds": 1.2,
+                  "seconds": 1.3,
                   "effects": [
                     {
                       "type": "game_over",
@@ -3663,18 +3707,32 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/wheel_turn.mp3"
-            },
-            {
-              "type": "visual_cue",
-              "cue": "shake",
-              "seconds": 0.5
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "tumble",
+                  "seconds": 2.0,
+                  "sound": "audio/wheel_turn.mp3",
+                  "at_frame": 3,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "splash_wheel"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sploosh.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.4
+                    }
+                  ]
+                }
+              ],
+              "then": [
                 {
                   "type": "game_over",
                   "result": "lose",
@@ -4056,6 +4114,126 @@
           1,
           0
         ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "splash_shallows",
+      "name": "Splash",
+      "description": "Splash.",
+      "position": {
+        "x": 490,
+        "y": 572
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/splash.png",
+        "frame_width": 48,
+        "frame_height": 40,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "splash_jetty",
+      "name": "Splash",
+      "description": "Splash.",
+      "position": {
+        "x": 400,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/splash.png",
+        "frame_width": 48,
+        "frame_height": 40,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "splash_heron",
+      "name": "Splash",
+      "description": "Splash.",
+      "position": {
+        "x": 478,
+        "y": 572
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/splash.png",
+        "frame_width": 48,
+        "frame_height": 40,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "splash_wheel",
+      "name": "Splash",
+      "description": "Splash.",
+      "position": {
+        "x": 628,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/splash.png",
+        "frame_width": 48,
+        "frame_height": 40,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 2.0,
+        "loop": false,
         "pass_through": true
       },
       "initial_state": "default",
@@ -6275,6 +6453,19 @@
             ]
           ]
         }
+      },
+      "tumble": {
+        "file": "sprites/tamsin_tumble.png",
+        "frame_width": 144,
+        "frame_height": 122,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false
       }
     },
     "frame_width": 66,

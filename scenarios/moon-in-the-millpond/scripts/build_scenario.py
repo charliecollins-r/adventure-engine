@@ -142,6 +142,7 @@ character = {
         'idle': IDLE,
         'walk': SET('tamsin_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
         'talk': SET('tamsin_talk'),
+        'tumble': S('tamsin_tumble'),          # a death: pitched over and gone under (build_deaths.py)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 60, 'height': 10, 'color': 'rgba(16,14,40,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -234,6 +235,26 @@ WADE_DEATH = DIE("Deeper Than It Looks",
 def STAGED(sound, death):
     """A death seen before its card: the deed's own sound and a jolt at once, then the card (with the death chime)."""
     return [*SFX(sound), CUE('shake', seconds=0.5), DELAY(1.2, [death])]
+
+
+# Where she goes under: a splash (build_deaths.py, a one-shot) at each place the pond takes her, played as she vanishes
+SPLASH_AT = {'shallows': (490, 572), 'jetty': (400, 560), 'heron': (478, 572), 'wheel': (628, 560)}
+SPLASHES = [prop(f'splash_{k}', 'Splash', *xy, S('splash', pass_through=True), visible=False) for k, xy in SPLASH_AT.items()]
+
+
+def GONE_UNDER(where, death, sound='sploosh'):
+    """The pond closing over her where she went in (she is already out of sight), then the card."""
+    return [PLAY_ANIM(f'splash_{where}'), *SFX(sound), CUE('shake', seconds=0.4), DELAY(1.3, [death])]
+
+
+def TUMBLE(facing, where, sound, death):
+    """Thrown or carried off her feet where she stands: her tumble set (pitched over, flat, gone) with the deed's sound,
+    the splash as she goes under, and the card; she stays gone under it (play_pose: a death holds the last frame)."""
+    return [{'type': 'play_pose', 'facing': facing,
+             'steps': [{'sprite_set': 'tumble', 'seconds': 2.0, **({'sound': f'audio/{sound}.mp3'} if have(f'audio/{sound}.mp3') else {}),
+                        'at_frame': 3, 'effects': [PLAY_ANIM(f'splash_{where}'), *SFX('sploosh'),
+                                                   CUE('shake', seconds=0.4)]}],
+             'then': [death]}]
 
 
 # The jetty: the Look warns, the first step only creaks, the second goes through
@@ -365,7 +386,7 @@ pond_objects = [
         I('hand', SAY("Cold as anything. The minnows dart away from my fingers.")),
         I('move', WADE_WARNING, [NF('wade_warned')]),
         I('move', [TRAVERSE([SHALLOWS_SPOT, (SHALLOWS_HANDS[0] + 10, SHALLOWS_HANDS[1] + 30)], 1.4, 'walk', hide_at_end=True,
-                             then=[*SFX('sploosh'), CUE('shake', seconds=0.4), DELAY(1.0, [WADE_DEATH])])],
+                             then=GONE_UNDER('shallows', WADE_DEATH))],
           [F('wade_warned')]),
         U('bucket', [POSE('crouch', 'left', 1.4, also=[held('held_bucket', SHALLOWS_HANDS, 'pond')], sound='audio/fill.mp3' if have('audio/fill.mp3') else None,
                           then=[TRANSFORM('bucket', 'water_bucket'), SCORE('water', 1),
@@ -396,12 +417,12 @@ pond_objects = [
                                     SF('toll_known')]),
             CH("Why don't you catch your own fish?", [HERON("Madam. I am a magistrate. I do not catch. I collect.")]),
             CH("She's not yours. I'm taking her back.", HERON_WARNING, when=[NF('heron_warned')]),
-            CH("She's not yours. I'm taking her back.", [HERON("Then the bench rules, madam."), *STAGED('heron_strike', HERON_DEATH)], when=[F('heron_warned')]),
+            CH("She's not yours. I'm taking her back.", [HERON("Then the bench rules, madam."), *TUMBLE('left', 'heron', 'heron_strike', HERON_DEATH)], when=[F('heron_warned')]),
             CH("Never mind.", [HERON("Good evening.")]),
         ], speaker='Sir Gideon'), [NF('toll_paid')]),
         I('talk', HERON("The account is settled, madam. Good evening.")),
         I('hand', HERON_WARNING, [NF('heron_warned')]),
-        I('hand', STAGED('heron_strike', HERON_DEATH), [F('heron_warned')]),
+        I('hand', TUMBLE('left', 'heron', 'heron_strike', HERON_DEATH), [F('heron_warned')]),
         U('minnow_bucket', [TRANSFORM('minnow_bucket', 'bucket'), ADD('heron_feather'), SF('toll_paid'),
                             SCORE('toll', 3), *SFX('gulp'),
                             POSE('reach', 'right', 1.2, also=[held('held_minnow_bucket', HERON_HANDS, 'pond')],
@@ -447,7 +468,7 @@ pond_objects = [
                       "didn't fall down.")),
         I('move', JETTY_WARNING, [NF('jetty_warned')]),
         I('move', [TRAVERSE([(404, 664), (402, 600), (400, 556)], 1.8, 'walk', hide_at_end=True,
-                             then=STAGED('planks', JETTY_DEATH))], [F('jetty_warned')]),
+                             then=[*SFX('planks'), *GONE_UNDER('jetty', JETTY_DEATH)])], [F('jetty_warned')]),
         I('hand', SAY("Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake.")),
     ], walk_to=(404, 664, 'up')),
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
@@ -459,7 +480,7 @@ pond_objects = [
                       "says never to climb it: it's balanced so fine a heron landing on it would set it going.")),
         I('hand', SAY("Slimy, cold, and it gives a little under my hand. It's built to be turned by a river.")),
         I('move', WHEEL_WARNING, [NF('wheel_warned')]),
-        I('move', STAGED('wheel_turn', WHEEL_DEATH), [F('wheel_warned')]),
+        I('move', TUMBLE('right', 'wheel', 'wheel_turn', WHEEL_DEATH), [F('wheel_warned')]),
     ], walk_to=(620, 640, 'up')),
     obj('mill_door', 'Mill Door', 'The door into the mill.', 795, 350, 80, 170, [
         I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
@@ -686,6 +707,7 @@ _capped_local(None)
 
 # the singing pose at the pond: she sings with her eyes shut while the widget is open
 pond_objects += POSE_OBJECTS
+pond_objects += SPLASHES
 # what she holds in her poses: drawn over her only while the pose plays
 pond_objects += [h for h in HELD if h['id'].endswith('_pond')]
 mill_objects += [h for h in HELD if h['id'].endswith('_mill')]

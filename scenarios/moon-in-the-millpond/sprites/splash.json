@@ -1,0 +1,10 @@
+{
+  "file": "sprites/splash.png",
+  "frame_width": 48,
+  "frame_height": 40,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 9,
+  "scale": 2.0,
+  "loop": false
+}
