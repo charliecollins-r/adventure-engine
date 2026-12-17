@@ -447,14 +447,14 @@ promenade_objs = [
         U('knife', SAY(NEED_FLOAT), [BOOTED]),
         U('knife', [SS('ghost_net', 'cut'), SHOW('net_cleared'), SHOW('net_drift'), SCORE('net', 2), *SFX('cut'),
                     MOVE_OBJ('net_drift', [(700, 120), (1000, 60)], 5.0, hide_at_end=True, fade_out=1.5),
-                    SAY("I saw through the cords one by one. The net sags, lets go, and drifts off along the hull "
-                        "like a tired ghost.")], [ST('ghost_net', 'default')]),
+                    SAY("I saw through the cords one by one. The net sags, lets go, and drifts off along the hull."
+                        "")], [ST('ghost_net', 'default')]),
         U('knife', SAY("The net's gone. Nothing else here needs cutting.")),
     ], walk_to=(560, 300, 'up'), look_range=False),
     PATCH('net_cleared', 'Porthole', 'net_cleared', layer='floor'),
     PATCH('net_drift', 'Ghost net', 'net_drift'),
     obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 620, 140, 85, 280, [
-        I('look', SAY("A davit, bent like a question mark. Its lifeboat got away. Odile and her mother were in "
+        I('look', SAY("A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in "
                       "one of the boats that did.")),
         I('hand', [SAY("I tuck myself in behind the davit's foot, in the dark of the hull, and hold my breath."),
                    {'type': 'start_hiding'}], [NEAR('sully')]),
@@ -489,7 +489,7 @@ RING = [SF('funnel_rung'), NOISE(70), SCORE('funnel', 2), PHASE_TO('noon'), *SFX
             in_view=False)]
 funnel_objs = [
     obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 170, 250, 440, 200, [
-        I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand like a dropped telescope. "
+        I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
                       "The reef has moved into it.")),
         I('hand', SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
@@ -601,7 +601,7 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
               SEQ(BEAT(SAY("I flick the silver spoon out across the room, flashing as it turns.")),
                   BEAT(MOVE_OBJ('grouper_lunge', [(560, 520)], 0.9, facing='left'),
                        MOVE_OBJ('watch_fall', [(760, 640)], 1.6),
-                       SAY("Bartholomew goes for it like a cannon. His hoard spills out of the crystals, and "
+                       SAY("Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and "
                            "something gold drops turning to the floor."), after_voice=True, wait=0.4),
                   BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
 ballroom_objs = [
@@ -617,7 +617,7 @@ ballroom_objs = [
                                            "knife. I'm afraid of his mouth.")]),
         U('hammer', [SF('met_grouper'), SAY("Hit a fish the size of a cow? I need him curious, not cross. "
                                             "Something that rings, outside.")]),
-        U('spoon', [SF('met_grouper'), SAY("He eyes the spoon, but he's wedged in the doorway like a cork. "
+        U('spoon', [SF('met_grouper'), SAY("He eyes the spoon, but he's wedged tight in the doorway. "
                                            "He'd have to come out first.")]),
     ], sprite=S('grouper'), walk_to=(470, 620, 'right'), look_range=False),
     obj('grouper_roost', 'Bartholomew', 'Bartholomew, settled in the great chandelier.', 0, 0, 1, 1, [
@@ -689,8 +689,8 @@ dining_objs = [
                       "polished bright by the sand."), [NF('spoon_taken')]),
         I('look', SAY("Silver, everywhere, all of it dull now.")),
         I('hand', [ADD('spoon'), SF('spoon_taken'), *SFX('item_pickup'),
-                   SAY("I take the bright spoon. Bellweather Line crest on the handle. Somebody will miss it in "
-                       "twenty-one years.")], [NF('spoon_taken')]),
+                   SAY("I take the bright spoon. Bellweather Line crest on the handle. Ladies ate ices "
+                       "with this.")], [NF('spoon_taken')]),
         I('hand', SAY("I've taken the shiny one. The rest are black.")),
     ], walk_to=(420, 600, 'up')),
     obj('tables', 'Tables', 'Long tables, chairs fallen against them.', 130, 270, 450, 130, [
@@ -710,8 +710,8 @@ dining_objs = [
 HATCH_DOWN = [VIEW('hold', at=(260, 620))]   # the checkpoint is set on arrival (deep_first)
 galley_objs = [
     obj('crock', 'Crock', 'A big stoneware crock.', 270, 250, 125, 155, [
-        I('look', SAY("A stoneware crock, its lid still on. Inside, a lard that the sea has kept cold for "
-                      "twenty-one years. Grease is grease.")),
+        I('look', SAY("A stoneware crock, its lid still on. Inside, lard, kept cold and "
+                      "white by the sea. Grease is grease.")),
         I('hand', [ADD('lard'), SF('lard_taken'), *SFX('item_pickup'),
                    SAY("I scoop out a fistful of lard and pack it in a mess tin from the rack. A cook's "
                        "crock: there's plenty left.")], [NHAS('lard'), NF('hatch_greased')]),
@@ -758,7 +758,7 @@ music_objs = [
     obj('cylinder_rack', 'Cylinder rack', 'A rack of wax cylinders in tubes.', 490, 250, 60, 110, [
         I('look', SAY("Wax cylinders in cardboard tubes, labelled in the purser's hand. All drowned and furred. "
                       "One tube is missing from the end of the row.")),
-        I('hand', SAY("Swollen and soft. Wax and seawater don't mix for twenty-one years.")),
+        I('hand', SAY("Swollen and soft. Wax and seawater don't keep company.")),
     ], walk_to=(520, 560, 'up')),
     obj('piano', 'Piano', 'A grand piano, its lid open.', 170, 110, 290, 380, [
         I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.")),
@@ -801,7 +801,7 @@ purser_objs = [
         I('look', SAY("Gold, and a bracelet. They can stay.")),
         I('hand', [ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup'),
                    SAY("The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers "
-                       "in the boats. Dry inside. Dry, after twenty-one years.")], [NF('oilskin_taken')]),
+                       "in the boats. Dry inside. Bone dry.")], [NF('oilskin_taken')]),
         I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *SFX('item_pickup'),
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
@@ -852,8 +852,8 @@ bridge_objs = [
     ], walk_to=(600, 620, 'up')),
     obj('master_door', "Master's door", "A door with a brass plate.", 780, 50, 130, 420, [
         I('look', [CLOSE('closeup_door_plate'), SF('read_7')]),
-        I('hand', SAY("Jammed shut. Twenty-one years of silt behind it, and a captain who isn't receiving.")),
-        I('move', SAY("Jammed shut. Twenty-one years of silt behind it, and a captain who isn't receiving.")),
+        I('hand', SAY("Jammed shut. A bank of silt behind it, and a captain who isn't receiving.")),
+        I('move', SAY("Jammed shut. A bank of silt behind it, and a captain who isn't receiving.")),
         U('crowbar', SAY("Whatever's in there, it isn't what Odile needs. I'll leave him be.")),
     ], walk_to=(780, 620, 'up')),
     obj('wheel', 'Wheel', "The ship's wheel.", 230, 230, 180, 210, [
@@ -945,7 +945,7 @@ boiler_objs = [
         I('hand', SAY(NEED_FLOAT), [BOOTED]),
         I('hand', [MADD('air', 3), SF('breathed'), *SFX('breath'),
                    SAY("I come up through the silver into the dark and crack my faceplate. Old air, stale and "
-                       "iron-tasting. Twenty-one years old. Three breaths, and I close it again.")]),
+                       "iron-tasting: the last breath the stokers left behind. Three breaths, and I close it again.")]),
     ], look_range=False, walk_to=(560, 300, 'up')),
     obj('grating', 'Fallen grating', 'A grating fallen across the ledge above the water.', 420, 180, 230, 110, [
         I('look', SAY("A catwalk grating, fallen across the ledge between the boiler crowns, up in the dry. "
@@ -968,7 +968,7 @@ boiler_objs = [
                       "Odile.'"), [ST(TIN, 'open')]),
         I('look', SAY("The empty tin. I've kept the note with the cylinder.")),
         I('hand', SAY("Wedged into the ledge, and sealed. The wax needs cutting."), [ST(TIN, 'default')]),
-        I('hand', SAY("Wax that has been dry for twenty-one years cracks in seawater. I won't carry it down "
+        I('hand', SAY("Wax kept dry this long would crack in seawater. I won't carry it down "
                       "through the water bare. It needs something waterproof."), [ST(TIN, 'open')]),
         U('knife', [SS(TIN, 'open'), SF('tin_open'), SHOW('tin_lid'), SCORE('tin', 3), *SFX('cut'),
                     SAY("I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a "
@@ -1014,22 +1014,23 @@ FINALE = SEQ(
     BEAT(SAY("I put the oilskin in her hands. She unties it on the deck, and Teo fits the cylinder to his old "
              "Edison and winds it, slowly, the way you'd wind a clock in a sickroom.", lock=True),
          after_voice=True, wait=0.6),
-    BEAT(*SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
+    BEAT({'type': 'camera_zoom', 'focus': [630, 330], 'zoom': 1.6, 'seconds': 2.4}, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
                                 "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=1.2),
     BEAT(ANTON("The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking "
                "tube and he overruled me. Whatever the log says, write that down.", lock=True),
          after_voice=True, wait=0.6),
     BEAT(ANTON("I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on "
                "purpose. Tell her Pomme has a secret.", lock=True), after_voice=True, wait=0.6),
-    BEAT(SAY("Across the water, the Corbetts' launch has come close with its engine off. Sully Corbett takes off "
+    BEAT({'type': 'camera_zoom', 'focus': [800, 220], 'zoom': 1.5, 'seconds': 2.0}, SAY("Across the water, the Corbetts' launch has come close with its engine off. Sully Corbett takes off "
              "his cap.", lock=True), after_voice=True, wait=1.6),
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
          after_voice=True, wait=0.8),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=1.4),
+    BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
     BEAT(WIN_CARD, after_voice=True, wait=2.0), in_view='sunset')
 # Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
-sunset_objs = [prop('teo_sunset', 'Teo', 400, 650, S('teo', pass_through=True)),
-               prop('odile_sunset', 'Odile', 560, 560, S('odile', pass_through=True))]
+sunset_objs = [prop('teo_sunset', 'Teo', 560, 580, {**S('teo', pass_through=True), 'sequence': [0]}),   # bent over the Edison
+               prop('odile_sunset', 'Odile', 450, 610, S('odile', pass_through=True))]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name):
@@ -1120,7 +1121,7 @@ H_DUSK = H("The charge is at the stern. I should tap STOP on the hull there with
            nudge="The Corbetts can't hear me shout. They can hear iron.")
 H_HOME = H("I should go up the shot line at the reef with the cylinder.", [F('charge_lifted')],
            nudge="Odile is waiting up top.")
-H_AIR = H("My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+H_AIR = H("My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           [AIR_BELOW(3)], nudge="I'm short of breath.")
 H_INSIDE_GENERAL = [
     H("The deck plan in the stair hall shows where everything is. 'Where the fire lives' is the boiler room.",
@@ -1129,15 +1130,15 @@ H_INSIDE_GENERAL = [
       "that rings.", [F('met_grouper'), NF('funnel_rung')], nudge="That fish wants a reason to move."),
     H("Pomme is on the top bunk in cabin 14, beyond the ballroom. I'll have to float up to her.",
       [F('funnel_rung'), SHOWN('pomme_doll')], nudge="Odile's doll is in cabin 14."),
-    H("Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+    H("Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
       [HAS('pomme')], nudge="Pomme belongs to Odile."),
-    H("The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+    H("I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
       [HAS('store_key')], nudge="An engine store, below."),
-    H("The deep is black: Teo will send the lamp down the basket line at the bow.", [F('need_lamp'), NHAS('lamp')],
+    H("The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.", [F('need_lamp'), NHAS('lamp')],
       nudge="I need light."),
-    H("The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+    H("The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
       [ST(HATCH, 'default'), F('saw_hatch')], nudge="Rusted bolts want grease and a lever."),
-    H("The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+    H("I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
       [F('tin_open'), NHAS('oilskin'), NHAS('sealed_cylinder')], nudge="Wax cracks in seawater."),
     H("The purser's ledger names the safe's combination: the Master's door on the bridge (up the shaft in the "
       "stair hall), then the year on the builder's plate at the bow.", [HAS('ledger_page'), ST('safe', 'default')],
@@ -1149,21 +1150,21 @@ HINTS = {
         H("I should talk to Teo for my tools and to Odile, then go down the ladder.",
           nudge="Teo and Odile both have something for me."),
         H("I should go down the ladder.", [F('tools'), F('riddle')], nudge="Fifteen fathoms down, she's waiting."),
-        H("Pomme belongs to Odile. I should give her the doll.", [HAS('pomme')], nudge="Odile's been waiting "
-                                                                                      "twenty-one years."),
-        H("Time to go back down the ladder.", [PHASE('dusk')], nudge="The charge."),
+        H("Pomme belongs to Odile. I should give her the doll.", [HAS('pomme')], nudge="Odile left her on a bunk "
+                                                                                      "when she was seven."),
+        H("I should go back down the ladder, now, before dusk.", [PHASE('dusk')], nudge="The charge."),
     ],
     'descent': [
-        H("The wreck is to the right, along the reef.", nudge="Her bow is close."),
+        H("I should follow the reef to the right, to the wreck.", nudge="Her bow is close."),
         H_AIR, H_DUSK, H_HOME,
     ],
     'bow': [
-        H("The way into the ship is aft, along her side.", nudge="Promenade deck, aft."),
-        H("My hose is leaking: tug the basket line for a clamp, then use it on myself.", [F('leak')],
+        H("I should look for a way in aft, along her side.", nudge="Promenade deck, aft."),
+        H("My hose is leaking. I should tug the basket line for a clamp, then use it on myself.", [F('leak')],
           nudge="That hiss is my air."),
         H("I should use the clamp on myself: on the hose coupling.", [HAS('clamp')], nudge="The clamp is in my bag."),
         H("I can put Pomme in Teo's basket and send her up.", [HAS('pomme')], nudge="The basket goes up too."),
-        H("Teo will send the lamp: tug the basket line.", [F('need_lamp'), NHAS('lamp')], nudge="I need light."),
+        H("I should tug the basket line: Teo will send the lamp.", [F('need_lamp'), NHAS('lamp')], nudge="I need light."),
         H_AIR, H_DUSK, H_HOME, H_PATROL,
     ],
     'promenade': [
@@ -1171,18 +1172,18 @@ HINTS = {
           "my knife.", nudge="Up there: a way in."),
         H("I should cut the ghost net with my knife, floating.", [AFLOAT, ST('ghost_net', 'default')],
           nudge="Tarred cord. A blade."),
-        H("Now float through the porthole.", [AFLOAT, ST('ghost_net', 'cut')], nudge="The way's open."),
+        H("I should float through the porthole now.", [AFLOAT, ST('ghost_net', 'cut')], nudge="The way's open."),
         H_AIR, H_DUSK, H_HOME, H_PATROL,
     ],
     'funnel': [
-        H("The funnel rings like a bell.", nudge="Hollow steel, fifty feet of it."),
-        H("Hammer on the funnel: a big ringing noise will draw Bartholomew out.", [F('met_grouper'),
+        H("I could make the funnel ring, if I wanted something to come and look.", nudge="Hollow steel, fifty feet of it."),
+        H("I should ring the funnel with my hammer: a big noise will draw Bartholomew out.", [F('met_grouper'),
                                                                                     NF('funnel_rung')],
           nudge="Groupers come to a knock."),
         H_AIR, H_DUSK, H_HOME, H_PATROL,
     ],
     'stern': [
-        H("The Corbetts' line is here. They blast at dusk.", nudge="Slack water, this evening."),
+        H("The Corbetts' line comes down here. I should be done before dusk.", nudge="Slack water, this evening."),
         H_AIR, H_DUSK, H_HOME, H_PATROL,
     ],
     'sunset': [],
@@ -1308,37 +1309,37 @@ def it(id, name, desc, look, **kw):
 items = [
     it('hammer', 'Signal hammer', "Two taps, all's well; three, haul me up.",
        "A brass-headed signal hammer. Two taps, all's well; three, haul me up. Iron carries sound for miles."),
-    it('knife', 'Diving knife', "Teo's father's diving knife.", "A diver's knife, heavy and sharp. Teo's father's."),
+    it('knife', 'Diving knife', "Teo's father's, and sharper than it looks.", "A diver's knife, heavy and sharp. Teo's father's."),
     it('photograph', "Odile's photograph", 'Odile at seven, in the door of cabin 14.', [CLOSE('closeup_photo')]),
-    it('clamp', 'Hose clamp', 'A brass hose clamp.', "A brass clamp to screw over a weeping coupling. "
+    it('clamp', 'Hose clamp', 'For a weeping coupling.', "A brass clamp to screw over a weeping coupling. "
                                                      "The coupling's behind my helmet: use it on myself."),
-    {**it('lamp', 'Electric lamp', 'The electric diving lamp.',
+    {**it('lamp', 'Electric lamp', 'A white circle on a cable.',
           "A Davis electric lamp on a cable, clipped to my breastplate. It makes the dark a little smaller."),
      'wearable': {'slot': 'chest', 'sprite_file': 'sprites/lamp_on.png', 'frame_width': 6, 'frame_height': 10,
                   'scale': 2.0, 'anchor': 'chest', 'pivot': [3, 3]}},
     it('pomme', 'Pomme', "Odile's rag doll, heavy in the middle.", "A rag doll with a red bow and button eyes. Heavier than a doll "
                                               "should be, in the middle."),
-    it('store_key', 'Store key', 'A brass key on a tag.', "A brass key on a tag: 'Eng. Store'. Sewn into a doll "
-                                                          "for twenty-one years."),
-    it('crowbar', 'Tyre lever', 'A long steel tyre lever.', "A tyre lever from the Daimler's tool roll. As good "
+    it('store_key', 'Store key', "'Eng. Store', on a brass tag.", "A brass key on a tag: 'Eng. Store'. Sewn into a doll "
+                                                          "by her father."),
+    it('crowbar', 'Tyre lever', "Long, flat, and as good as a crowbar.", "A tyre lever from the Daimler's tool roll. As good "
                                                             "as a crowbar."),
-    it('spanner', 'Spanner', "The chief engineer's spanner.", "Two feet of forged steel, 'A.M.' stamped on the "
+    it('spanner', 'Spanner', "Anton's, made for big bolts.", "Two feet of forged steel, 'A.M.' stamped on the "
                                                               "handle. Made for big bolts."),
-    it('lard', 'Lard', 'A mess tin of lard from the galley.', "Lard from the galley crock, packed in a mess tin. "
-                                                              "Grease is grease."),
-    it('ledger_page', 'Ledger page', "A page from the purser's ledger.", [CLOSE('closeup_ledger')]),
-    it('oilskin', 'Oilskin pouch', "The purser's oilskin pouch.", "Tarred silk, waterproof. For ship's papers "
+    it('lard', 'Lard', 'A mess tin of galley grease.', "Lard from the galley crock, packed in a mess tin. "
+                                                              "It should loosen anything rusted."),
+    it('ledger_page', 'Ledger page', "The purser's note on how he set the safe.", [CLOSE('closeup_ledger')]),
+    it('oilskin', 'Oilskin pouch', "Tarred silk, dry inside.", "Tarred silk, waterproof. For ship's papers "
                                                                   "in the boats. Dry inside."),
-    it('sealed_cylinder', 'The cylinder', 'The wax cylinder, sealed in oilskin.',
+    it('sealed_cylinder', 'The cylinder', "Anton's last words, dry in oilskin.",
        "Anton Marchand's cylinder and his note, 'For my Odile', folded dry in the purser's oilskin."),
-    it('morse_card', 'Morse card', "The wireless operator's Morse card.", [CLOSE('closeup_morse')]),
-    it('spoon', 'Silver spoon', 'A bright silver spoon.', "A silver spoon with the Line's crest, polished bright "
+    it('morse_card', 'Morse card', "Every letter in dots and dashes.", [CLOSE('closeup_morse')]),
+    it('spoon', 'Silver spoon', 'It flashes when it turns.', "A silver spoon with the Line's crest, polished bright "
                                                           "by the sand. It flashes when it turns."),
     it('pocket_watch', 'Gold watch', "Anton's watch, stopped at eleven fifty-two.", "'A.M., from his shipmates, 1899.' Stopped at "
                                                               "eleven fifty-two."),
     it('locket', 'Locket', "Her mother's, kept in the purser's safe since 1901.", "A silver locket: a woman's photograph, and a curl of a child's "
                                                "hair. The envelope said 'Cabin 14'."),
-    it('log_page', 'Log page', 'A loose page from the bridge log.', [CLOSE('closeup_log')]),
+    it('log_page', 'Log page', 'The bridge log, in a different ink.', [CLOSE('closeup_log')]),
 ]
 ITEM_FALLBACK = {
     'hammer': "Hitting that won't say anything useful.",
@@ -1617,7 +1618,7 @@ scenario = {
                      'anton': {'name': 'Anton Marchand'}, 'sully': {'name': 'Sully Corbett'}},
         'fallbacks': {
             'look': ["Coral, weed and iron, and the light moving over all of it.",
-                     "Twenty-one years of sea, settled on everything."],
+                     "A fur of silt, settled on everything."],
             'hand': ["Better not. Things down here have teeth, or edges.",
                      "I'll leave that to the fish."],
             'talk': ["My voice just rattles round inside the helmet."],
@@ -1777,6 +1778,8 @@ def pose_props(scenario):
         spr = S(f'ida_{kind}', pass_through=True)
         if flip:
             spr['flip'] = True
+        if oid == 'grating':   # up on the boiler crowns, in the dark beside the air pocket's glow
+            spr['filter'] = 'brightness(0.5) saturate(0.85)'
         scenario['objects'].append(prop(pid, 'Ida', o['walk_to']['x'], o['walk_to']['y'], spr, visible=False))
         views_of[oid]['objects'].append(pid)
         for it_ in o['interactions']:

@@ -88,7 +88,7 @@
     "fallbacks": {
       "look": [
         "Coral, weed and iron, and the light moving over all of it.",
-        "Twenty-one years of sea, settled on everything."
+        "A fur of silt, settled on everything."
       ],
       "hand": [
         "Better not. Things down here have teeth, or edges.",
@@ -1544,10 +1544,10 @@
               "item": "pomme"
             }
           ],
-          "nudge": "Odile's been waiting twenty-one years."
+          "nudge": "Odile left her on a bunk when she was seven."
         },
         {
-          "text": "Time to go back down the ladder.",
+          "text": "I should go back down the ladder, now, before dusk.",
           "when": [
             {
               "type": "phase_is",
@@ -1670,11 +1670,11 @@
       ],
       "hints": [
         {
-          "text": "The wreck is to the right, along the reef.",
+          "text": "I should follow the reef to the right, to the wreck.",
           "nudge": "Her bow is close."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -1841,11 +1841,11 @@
       ],
       "hints": [
         {
-          "text": "The way into the ship is aft, along her side.",
+          "text": "I should look for a way in aft, along her side.",
           "nudge": "Promenade deck, aft."
         },
         {
-          "text": "My hose is leaking: tug the basket line for a clamp, then use it on myself.",
+          "text": "My hose is leaking. I should tug the basket line for a clamp, then use it on myself.",
           "when": [
             {
               "type": "flag_is",
@@ -1876,7 +1876,7 @@
           "nudge": "The basket goes up too."
         },
         {
-          "text": "Teo will send the lamp: tug the basket line.",
+          "text": "I should tug the basket line: Teo will send the lamp.",
           "when": [
             {
               "type": "flag_is",
@@ -1891,7 +1891,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -2110,7 +2110,7 @@
           "nudge": "Tarred cord. A blade."
         },
         {
-          "text": "Now float through the porthole.",
+          "text": "I should float through the porthole now.",
           "when": [
             {
               "type": "flag_is",
@@ -2126,7 +2126,7 @@
           "nudge": "The way's open."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -2301,11 +2301,11 @@
       ],
       "hints": [
         {
-          "text": "The funnel rings like a bell.",
+          "text": "I could make the funnel ring, if I wanted something to come and look.",
           "nudge": "Hollow steel, fifty feet of it."
         },
         {
-          "text": "Hammer on the funnel: a big ringing noise will draw Bartholomew out.",
+          "text": "I should ring the funnel with my hammer: a big noise will draw Bartholomew out.",
           "when": [
             {
               "type": "flag_is",
@@ -2321,7 +2321,7 @@
           "nudge": "Groupers come to a knock."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -2509,11 +2509,11 @@
       ],
       "hints": [
         {
-          "text": "The Corbetts' line is here. They blast at dusk.",
+          "text": "The Corbetts' line comes down here. I should be done before dusk.",
           "nudge": "Slack water, this evening."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -2740,7 +2740,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -2750,7 +2750,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -2760,7 +2760,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -2775,7 +2775,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -2791,7 +2791,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -2825,7 +2825,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -3055,7 +3055,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -3065,7 +3065,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -3075,7 +3075,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -3090,7 +3090,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -3106,7 +3106,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -3140,7 +3140,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -3334,7 +3334,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -3344,7 +3344,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -3354,7 +3354,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -3369,7 +3369,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -3385,7 +3385,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -3419,7 +3419,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -3613,7 +3613,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -3623,7 +3623,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -3633,7 +3633,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -3648,7 +3648,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -3664,7 +3664,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -3698,7 +3698,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -3905,7 +3905,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -3915,7 +3915,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -3925,7 +3925,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -3940,7 +3940,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -3956,7 +3956,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -3990,7 +3990,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -4188,7 +4188,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -4198,7 +4198,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -4208,7 +4208,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -4223,7 +4223,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -4239,7 +4239,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -4273,7 +4273,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -4465,7 +4465,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -4475,7 +4475,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -4485,7 +4485,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -4500,7 +4500,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -4516,7 +4516,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -4550,7 +4550,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -4761,7 +4761,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -4771,7 +4771,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -4781,7 +4781,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -4796,7 +4796,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -4812,7 +4812,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -4846,7 +4846,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -5037,7 +5037,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -5047,7 +5047,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -5057,7 +5057,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -5072,7 +5072,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -5088,7 +5088,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -5122,7 +5122,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -5329,7 +5329,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -5339,7 +5339,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -5349,7 +5349,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -5364,7 +5364,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -5380,7 +5380,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -5414,7 +5414,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -5615,7 +5615,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -5625,7 +5625,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -5635,7 +5635,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -5650,7 +5650,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -5666,7 +5666,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -5700,7 +5700,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -5939,7 +5939,7 @@
           "nudge": "Odile's doll is in cabin 14."
         },
         {
-          "text": "Odile should have Pomme: send her up in the basket at the bow, or take her up the shot line.",
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
           "when": [
             {
               "type": "has_item",
@@ -5949,7 +5949,7 @@
           "nudge": "Pomme belongs to Odile."
         },
         {
-          "text": "The store key fits the engineer's store in the engine room. The way down is the galley's hatch.",
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
           "when": [
             {
               "type": "has_item",
@@ -5959,7 +5959,7 @@
           "nudge": "An engine store, below."
         },
         {
-          "text": "The deep is black: Teo will send the lamp down the basket line at the bow.",
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
           "when": [
             {
               "type": "flag_is",
@@ -5974,7 +5974,7 @@
           "nudge": "I need light."
         },
         {
-          "text": "The boiler-room hatch is seized. Lard from the galley's crock on the bolts, then a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
           "when": [
             {
               "type": "object_state",
@@ -5990,7 +5990,7 @@
           "nudge": "Rusted bolts want grease and a lever."
         },
         {
-          "text": "The tin wants a waterproof wrapping before the cylinder leaves the dry. The purser's safe, perhaps.",
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
           "when": [
             {
               "type": "flag_is",
@@ -6024,7 +6024,7 @@
           "nudge": "The ledger's riddle has two halves."
         },
         {
-          "text": "My air's low. Back up the shot line, or breathe the trapped air in the boiler room.",
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
               "type": "meter_below",
@@ -6162,6 +6162,12 @@
               "after_voice": true,
               "effects": [
                 {
+                  "type": "camera_zoom",
+                  "focus": [630, 330],
+                  "zoom": 1.6,
+                  "seconds": 2.4
+                },
+                {
                   "type": "play_sound",
                   "sound": "audio/crackle.mp3"
                 },
@@ -6205,6 +6211,12 @@
               "after_voice": true,
               "effects": [
                 {
+                  "type": "camera_zoom",
+                  "focus": [800, 220],
+                  "zoom": 1.5,
+                  "seconds": 2.0
+                },
+                {
                   "type": "message",
                   "text": "Across the water, the Corbetts' launch has come close with its engine off. Sully Corbett takes off his cap.",
                   "lock_input": true
@@ -6232,6 +6244,18 @@
                   "text": "For you, Mr Corbett. And for the rest of them.",
                   "speaker": "odile",
                   "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.6,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "camera_zoom",
+                  "focus": [480, 360],
+                  "zoom": 1,
+                  "seconds": 1.6
                 }
               ]
             },
@@ -6310,7 +6334,7 @@
     {
       "id": "knife",
       "name": "Diving knife",
-      "description": "Teo's father's diving knife.",
+      "description": "Teo's father's, and sharper than it looks.",
       "icon_file": "items/knife.png",
       "examine": [
         {
@@ -6352,7 +6376,7 @@
     {
       "id": "clamp",
       "name": "Hose clamp",
-      "description": "A brass hose clamp.",
+      "description": "For a weeping coupling.",
       "icon_file": "items/clamp.png",
       "examine": [
         {
@@ -6373,7 +6397,7 @@
     {
       "id": "lamp",
       "name": "Electric lamp",
-      "description": "The electric diving lamp.",
+      "description": "A white circle on a cable.",
       "icon_file": "items/lamp.png",
       "examine": [
         {
@@ -6424,7 +6448,7 @@
     {
       "id": "store_key",
       "name": "Store key",
-      "description": "A brass key on a tag.",
+      "description": "'Eng. Store', on a brass tag.",
       "icon_file": "items/store_key.png",
       "examine": [
         {
@@ -6433,7 +6457,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A brass key on a tag: 'Eng. Store'. Sewn into a doll for twenty-one years."
+              "text": "A brass key on a tag: 'Eng. Store'. Sewn into a doll by her father."
             }
           ]
         }
@@ -6445,7 +6469,7 @@
     {
       "id": "crowbar",
       "name": "Tyre lever",
-      "description": "A long steel tyre lever.",
+      "description": "Long, flat, and as good as a crowbar.",
       "icon_file": "items/crowbar.png",
       "examine": [
         {
@@ -6466,7 +6490,7 @@
     {
       "id": "spanner",
       "name": "Spanner",
-      "description": "The chief engineer's spanner.",
+      "description": "Anton's, made for big bolts.",
       "icon_file": "items/spanner.png",
       "examine": [
         {
@@ -6487,7 +6511,7 @@
     {
       "id": "lard",
       "name": "Lard",
-      "description": "A mess tin of lard from the galley.",
+      "description": "A mess tin of galley grease.",
       "icon_file": "items/lard.png",
       "examine": [
         {
@@ -6496,7 +6520,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Lard from the galley crock, packed in a mess tin. Grease is grease."
+              "text": "Lard from the galley crock, packed in a mess tin. It should loosen anything rusted."
             }
           ]
         }
@@ -6508,7 +6532,7 @@
     {
       "id": "ledger_page",
       "name": "Ledger page",
-      "description": "A page from the purser's ledger.",
+      "description": "The purser's note on how he set the safe.",
       "icon_file": "items/ledger_page.png",
       "examine": [
         {
@@ -6529,7 +6553,7 @@
     {
       "id": "oilskin",
       "name": "Oilskin pouch",
-      "description": "The purser's oilskin pouch.",
+      "description": "Tarred silk, dry inside.",
       "icon_file": "items/oilskin.png",
       "examine": [
         {
@@ -6550,7 +6574,7 @@
     {
       "id": "sealed_cylinder",
       "name": "The cylinder",
-      "description": "The wax cylinder, sealed in oilskin.",
+      "description": "Anton's last words, dry in oilskin.",
       "icon_file": "items/sealed_cylinder.png",
       "examine": [
         {
@@ -6571,7 +6595,7 @@
     {
       "id": "morse_card",
       "name": "Morse card",
-      "description": "The wireless operator's Morse card.",
+      "description": "Every letter in dots and dashes.",
       "icon_file": "items/morse_card.png",
       "examine": [
         {
@@ -6592,7 +6616,7 @@
     {
       "id": "spoon",
       "name": "Silver spoon",
-      "description": "A bright silver spoon.",
+      "description": "It flashes when it turns.",
       "icon_file": "items/spoon.png",
       "examine": [
         {
@@ -6655,7 +6679,7 @@
     {
       "id": "log_page",
       "name": "Log page",
-      "description": "A loose page from the bridge log.",
+      "description": "The bridge log, in a different ink.",
       "icon_file": "items/log_page.png",
       "examine": [
         {
@@ -8834,8 +8858,8 @@
       "name": "Teo",
       "description": "Teo.",
       "position": {
-        "x": 400,
-        "y": 650
+        "x": 560,
+        "y": 580
       },
       "size": {
         "width": 10,
@@ -8853,7 +8877,10 @@
         "rows": 1,
         "frame_rate": 1.4,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "sequence": [
+          0
+        ]
       },
       "initial_state": "default",
       "initially_visible": true
@@ -8863,8 +8890,8 @@
       "name": "Odile",
       "description": "Odile.",
       "position": {
-        "x": 560,
-        "y": 560
+        "x": 450,
+        "y": 610
       },
       "size": {
         "width": 10,
@@ -9869,7 +9896,7 @@
             },
             {
               "type": "message",
-              "text": "I saw through the cords one by one. The net sags, lets go, and drifts off along the hull like a tired ghost."
+              "text": "I saw through the cords one by one. The net sags, lets go, and drifts off along the hull."
             }
           ]
         },
@@ -9990,7 +10017,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A davit, bent like a question mark. Its lifeboat got away. Odile and her mother were in one of the boats that did."
+              "text": "A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in one of the boats that did."
             }
           ]
         },
@@ -10348,7 +10375,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Her forward funnel, broken off at the deck and lying on the sand like a dropped telescope. The reef has moved into it."
+              "text": "Her forward funnel, broken off at the deck and lying on the sand. The reef has moved into it."
             }
           ]
         },
@@ -11963,7 +11990,7 @@
             },
             {
               "type": "message",
-              "text": "He eyes the spoon, but he's wedged in the doorway like a cork. He'd have to come out first."
+              "text": "He eyes the spoon, but he's wedged tight in the doorway. He'd have to come out first."
             }
           ]
         }
@@ -12121,7 +12148,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Bartholomew goes for it like a cannon. His hoard spills out of the crystals, and something gold drops turning to the floor."
+                      "text": "Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and something gold drops turning to the floor."
                     }
                   ]
                 },
@@ -12915,7 +12942,7 @@
             },
             {
               "type": "message",
-              "text": "I take the bright spoon. Bellweather Line crest on the handle. Somebody will miss it in twenty-one years."
+              "text": "I take the bright spoon. Bellweather Line crest on the handle. Ladies ate ices with this."
             }
           ]
         },
@@ -13155,7 +13182,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A stoneware crock, its lid still on. Inside, a lard that the sea has kept cold for twenty-one years. Grease is grease."
+              "text": "A stoneware crock, its lid still on. Inside, lard, kept cold and white by the sea. Grease is grease."
             }
           ]
         },
@@ -13623,7 +13650,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Swollen and soft. Wax and seawater don't mix for twenty-one years."
+              "text": "Swollen and soft. Wax and seawater don't keep company."
             }
           ]
         }
@@ -14121,7 +14148,7 @@
             },
             {
               "type": "message",
-              "text": "The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers in the boats. Dry inside. Dry, after twenty-one years."
+              "text": "The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers in the boats. Dry inside. Bone dry."
             }
           ]
         },
@@ -14779,7 +14806,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Jammed shut. Twenty-one years of silt behind it, and a captain who isn't receiving."
+              "text": "Jammed shut. A bank of silt behind it, and a captain who isn't receiving."
             }
           ]
         },
@@ -14789,7 +14816,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Jammed shut. Twenty-one years of silt behind it, and a captain who isn't receiving."
+              "text": "Jammed shut. A bank of silt behind it, and a captain who isn't receiving."
             }
           ]
         },
@@ -15947,7 +15974,7 @@
             },
             {
               "type": "message",
-              "text": "I come up through the silver into the dark and crack my faceplate. Old air, stale and iron-tasting. Twenty-one years old. Three breaths, and I close it again."
+              "text": "I come up through the silver into the dark and crack my faceplate. Old air, stale and iron-tasting: the last breath the stokers left behind. Three breaths, and I close it again."
             }
           ]
         }
@@ -16215,7 +16242,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Wax that has been dry for twenty-one years cracks in seawater. I won't carry it down through the water bare. It needs something waterproof."
+              "text": "Wax kept dry this long would crack in seawater. I won't carry it down through the water bare. It needs something waterproof."
             }
           ]
         },
@@ -17888,7 +17915,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "brightness(0.5) saturate(0.85)"
       },
       "initial_state": "default",
       "initially_visible": false
