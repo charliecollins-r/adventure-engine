@@ -1,579 +1,327 @@
 {
- "scenario": "the-harvest",
- "title": "The Harvest",
- "date": "2026-12-16",
- "commit": "da52887",
- "round": 15,
- "status": "red",
- "average": 6.89,
- "why": "The whole game this time, opening to ending. The opening and first floor hold at the round 14 level; the 180-screen generated maze and the placeholder ending pull every persona down. The fix is structural: a hand-shaped three-zone maze and a staged ending (REVAMP.md).",
- "personas": [
-  {
-   "persona": "critic",
-   "score": 7.4,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "The opening and the first floor read like a confident, handsome Sierra game. The second half does not: 180 screens of ducts where nothing is said that hasn't been said three screens back, and an ending that apologises for not existing. The best writing in the maze (Vera, the Penitent, the Queen's three asks) is buried.",
-   "improvements": [
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-17",
+  "commit": "3bbff75",
+  "round": 16,
+  "status": "red",
+  "average": 7.8,
+  "why": "The revamp is in: a hand-shaped three-zone maze (the Outer Ducts, the Gut, the Purge Core) and a staged ending, proved and played to the win in the browser. The average rose from 6.89 to 7.80. What holds it under 8 is the silence past the first floor (no credits were to be spent) and a route that wins with 85 of 141 points.",
+  "personas": [
     {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
+      "persona": "critic",
+      "score": 7.9,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "A real game now. The maze is a place with people in it (Vera, the Queen, the Archivist), and the ending pays off the beams. It falls silent the moment you leave the first floor.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
     },
     {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
+      "persona": "veteran",
+      "score": 8.1,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Three zones with a cycle crossing, a greeting learnt and used, a lure and a jam, and a pod launch: honest Sierra puzzles. Every hazard warns first. I want the full score to be reachable and seen.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Doors that answer Hand as well as Move",
+          "summary": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "detail": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "where": "the first floor's nav_* objects",
+          "fix": "Agent decision: keep the voiced Hand lines (they are voiced takes) and accept the lint, or make Hand go through after the line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
     },
     {
-     "title": "Voice the new maze and the ending once the words settle",
-     "summary": "The maze and the ending are silent captions; the first room is fully voiced and the first floor's main path is voiced.",
-     "detail": "The maze and the ending are silent captions; the first room is fully voiced and the first floor's main path is voiced.",
-     "where": "the maze's lines, the ending",
-     "fix": "Owner: a voice batch after the panel signs off on the words (cost-to-finish in REVAMP.md).",
-     "gain": 0.3,
-     "effort": "M",
-     "needs_owner": true,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
+      "persona": "casual",
+      "score": 7.7,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "I never got lost: about 25 rooms, hints that point the right way, deaths that warn. The knocking song with the Queen was the highlight. I missed the voice I had upstairs.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "One generator per zone in the first floor's style, a proof in four milestones, passwords with the route's points, and the CI route to the win. The maze is now something a builder can read and copy.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Doors that answer Hand as well as Move",
+          "summary": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "detail": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "where": "the first floor's nav_* objects",
+          "fix": "Agent decision: keep the voiced Hand lines (they are voiced takes) and accept the lint, or make Hand go through after the line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The new maze paintings hold one style and the pod falling across Earth lands. Sound is stand-in beds under silent captions, and a few rooms read dim.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "The Siphon Root and the Gut's darker corners",
+          "summary": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "detail": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "where": "act1_core_root, act1_gut_queen, audio/maze/",
+          "fix": "Owner: a recorded score cue for the Gut and the Core (optional); agent: lift the court's sprite filter a step.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "Stand-in beds stay until the owner records a cue."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.0,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The maze kit (zone modules, route-neutral shortcuts, hint ladders proven by --hint-trail) is the model a next agent should copy. Lessons: shortcuts must be route-neutral; after_voice needs a voiced line.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.3,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Less generated-looking than the 180 cells were, and the people have points of view. Captions-only past the first floor still reads as unfinished, and a few lines still lean on lists.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 7.9,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The middle now has a structure: learn the greeting, earn the colony's trust, use it in the Core. Setup and payoff connect. The score gap and the silence soften the last act.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 7.7,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The ending is staged on screen (beams dark, the pod's fall, then the card). The Queen's scene wants a voice and a closer shot; the court is dim on arrival.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "The Siphon Root and the Gut's darker corners",
+          "summary": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "detail": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "where": "act1_core_root, act1_gut_queen, audio/maze/",
+          "fix": "Owner: a recorded score cue for the Gut and the Core (optional); agent: lift the court's sprite filter a step.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "Stand-in beds stay until the owner records a cue."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "persona": "veteran",
-   "score": 7.2,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "I liked the KQ desert once, in 1984. A fixed-compass grid with a scratched map is a museum piece; the painted rooms between the cells are where the game is. The breath meter and the call-stone are good ideas used everywhere instead of somewhere.",
-   "improvements": [
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Make the maze's dangers fair",
-     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
-     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "casual",
-   "score": 6.6,
-   "potential": 8.8,
-   "ready": false,
-   "verdict": "I was lost in five minutes and stayed lost. The duct screens all look alike, the hints say 'count your turns', and the patrols killed me before I knew what a Warden was.",
-   "improvements": [
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Make the maze's dangers fair",
-     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
-     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "builder",
-   "score": 6.8,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "The first floor is now a clean generator (scripts/first_floor/), but the maze is still a 580-line grid builder plus a 700-line story patch that reaches into views it doesn't own, with a design search, an augment pass and a grid file. Nobody could rebuild a moment of it from the docs.",
-   "improvements": [
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "One generator per zone, in the first floor's style",
-     "summary": "build_vent_maze_v6.py + vent_story_v6.py patch views in place and own the maze-era rooms by mutation.",
-     "detail": "build_vent_maze_v6.py + vent_story_v6.py patch views in place and own the maze-era rooms by mutation.",
-     "where": "scripts/",
-     "fix": "scripts/maze/<zone>.py modules on advkit helpers, written by build_maze.py exactly like build_first_floor.py.",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "art_sound",
-   "score": 7.2,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "The maze paintings are lovely one by one (the Warren, the Queen, the Cache vault), but the hero changes suit, scale and light between screens, 176 walking views have no floor mask, and the duct frames repeat until they stop being seen.",
-   "improvements": [
-    {
-     "title": "One hero, one size, one light, everywhere in the vents",
-     "summary": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
-     "detail": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
-     "where": "act1_v6_warren_*, act1_vent_fan_room, act1_v6_hollow",
-     "fix": "New maze rooms: floors from masks, depth scale fitted to the painting, view sprite_filter per zone.",
-     "gain": 0.3,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Warren",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/warren.png",
-       "role": "now"
-      },
-      {
-       "label": "The Purge Heart",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/fan.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "agent",
-   "score": 7.0,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "As my next job: an agent could rebuild the first floor from the docs. The maze it could not: the v6 builder's design search, augment pass and story patch are bespoke. The new maze should be the reference for 'a hand-shaped multi-zone section' in the agent guide.",
-   "improvements": [
-    {
-     "title": "Write the maze as the agent guide's model of a zoned section",
-     "summary": "No doc shows how to build zones with one pressure system each, checkpoints, passwords and a map that says where you are.",
-     "detail": "No doc shows how to build zones with one pressure system each, checkpoints, passwords and a map that says where you are.",
-     "where": "agent guide",
-     "fix": "After the build, a short section in the agent guide pointing at scripts/maze/.",
-     "gain": 0.3,
-     "effort": "S",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "skeptic",
-   "score": 6.8,
-   "potential": 8.8,
-   "ready": false,
-   "verdict": "The first floor survives a hostile read. The maze is the tell: generated filler, templated lines on 160 near-identical screens, numbers in view ids. Exactly what an anti-AI reviewer screenshots.",
-   "improvements": [
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "designer",
-   "score": 6.4,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "The engagement curve collapses after the vent. The first floor sets up the Choir, the Keth-Vari and Earth; the maze answers none of it until the very end, and the colony's three asks don't pay off in anything the player sees. Each zone needs one new idea, taught and then tested.",
-   "improvements": [
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Make the maze's dangers fair",
-     "summary": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "detail": "Six patrols kill on the first catch, two warn under 6 s, 45 swept rooms have no hint when a patrol is near, and the surge sweeps three rooms with no hiding spot.",
-     "where": "patrols v6_warden_*, v6_surge, v6_warren_warden_*",
-     "fix": "One danger per zone, each taught before it can kill: a scald cycle with a warning hiss, a Warden patrol with hiding places and a first-catch grace, the Curator as a pursuer the call-stone diverts.",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  },
-  {
-   "persona": "director",
-   "score": 6.6,
-   "potential": 9.0,
-   "ready": false,
-   "verdict": "The first floor has staging now; the maze has none. The eye in the grate is the last composed shot, and the climax (the Purge Heart jammed) and the ending are captions over still paintings.",
-   "improvements": [
-    {
-     "title": "Give the game a real ending at the Airlock Bay",
-     "summary": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "detail": "The win is a Look at Earth and a card that says \"The way off this ship is still being built: this is as far as The Harvest goes for now.\" No title in the hero's voice, he never leaves, and the help given to the colony changes nothing on screen.",
-     "where": "act1_airlock_bay, act1_earth_closeup (earth_closeup_window)",
-     "fix": "The colony's help pays off on screen (the siphon beams going dark over Earth) and he leaves the ship in a harvest drop pod: a staged launch and a titled, first-person win.",
-     "gain": 0.6,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Airlock Bay now",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/airlock.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "Replace the 180 generated duct cells with a hand-shaped maze of about 20 screens",
-     "summary": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "detail": "Past the shaft the game turns into a KQ1-desert grid: 180 screens, about 160 of them the same three duct frames with a fold, a lip or a grate. Nothing on most of them is worth a click, the same lines repeat (\"a cold draught brushes your face from the east\" four times), and a player can wander for twenty minutes without learning anything. The painted rooms (Vera, the Queen, the Archivist, the Cache, the Purge Heart) are good and are drowned by the filler.",
-     "where": "act1_v6_* (180 views), scripts/build_vent_maze_v6.py, vent_story_v6.py, vent_maze_v6_grid.json",
-     "fix": "REVAMP.md: three zones of hand-placed screens, each teaching one pressure system, every screen earning its place.",
-     "gain": 0.8,
-     "effort": "L",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "A generic duct cell",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/duct_cell.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    },
-    {
-     "title": "One hero, one size, one light, everywhere in the vents",
-     "summary": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
-     "detail": "In the Warren the pilot is a 40-px figure in a green jumpsuit on a ledge, by the Purge Heart he is in the jumpsuit at another scale, in the Junction he is in the white EVA suit. The validator lists the hero brighter than the room in 16 duct views and warm in a cool room in the Hollow.",
-     "where": "act1_v6_warren_*, act1_vent_fan_room, act1_v6_hollow",
-     "fix": "New maze rooms: floors from masks, depth scale fitted to the painting, view sprite_filter per zone.",
-     "gain": 0.3,
-     "effort": "M",
-     "needs_owner": false,
-     "prompt": "",
-     "prompt_label": "",
-     "attach": [
-      {
-       "label": "The Warren",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/warren.png",
-       "role": "now"
-      },
-      {
-       "label": "The Purge Heart",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/hv/shots/fan.png",
-       "role": "now"
-      }
-     ],
-     "result": "The agent builds it (REVAMP.md)."
-    }
-   ]
-  }
- ],
- "next": [
-  "Build the hand-shaped maze (REVAMP.md): the Outer Ducts, the Gut, the Purge Core",
-  "Stage the ending: the beams go dark, the drop pod launches",
-  "First floor: a living NPC and one set piece",
-  "Prove each zone in milestones, passwords, the CI route to the win",
-  "Panel round 16"
- ],
- "owner_asks": [
-  "Later, once the words are settled: a voice batch for the maze and the ending (REVAMP.md, cost to finish)."
- ],
- "scope": "The whole game: the playable opening, the first floor, the v6 vent maze (180 views) and the Airlock Bay ending.",
- "method": "One agent playing the nine personas in turn (the coordinator runs the build's helpers as separate agents). Material: validator --showcase on act1 (0 errors, 33 warnings, 4 checklist FAILs, nearly all in the maze), a tour of the shaft, junction, a duct cell, the Warren, the Queen, the Purge Heart and the Airlock Bay on a private dev server, the round 14 reviews of the first floor, the maze generators read through."
+  ],
+  "next": [
+    "A full-score route (agent)",
+    "Voice batch for the maze and the ending on the owner's go (payoff lines first)",
+    "Panel round 17 after the voices"
+  ],
+  "owner_asks": [
+    "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits."
+  ],
+  "scope": "The whole game: the opening, the first floor with Tally and the Keth-Vari's escape, the three-zone maze (25 rooms) and the Airlock Bay ending.",
+  "method": "One agent playing the nine personas in turn. Material: play.cjs through route.json in the browser (88 steps, a win, 0 route errors), the ending filmed, validator --showcase (0 errors; one checklist FAIL: the win's voice), the maze proof (4 milestones, 1,145 states, 0 soft-locked), --hint-trail on the maze (fixed to 0 warnings in this round), voice.py --report."
 }
