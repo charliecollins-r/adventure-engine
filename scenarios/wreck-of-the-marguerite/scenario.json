@@ -1717,18 +1717,18 @@
                 "y": 0.5,
                 "radius": 1.6,
                 "color": [
-                  40,
-                  24,
-                  70
+                  34,
+                  18,
+                  66
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.42
+                "alpha": 0.62
               },
               {
                 "x": 0.12,
                 "y": 0.3,
-                "radius": 0.8,
+                "radius": 0.9,
                 "color": [
                   255,
                   140,
@@ -1736,7 +1736,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.32
+                "alpha": 0.45
               }
             ]
           }
@@ -13680,7 +13680,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }
@@ -13700,7 +13701,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }
@@ -13778,7 +13780,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }
@@ -13798,7 +13801,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }
@@ -13986,7 +13990,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }
@@ -14006,7 +14011,8 @@
                           "result": "lose",
                           "title": "Bartholomew Keeps It",
                           "reason": "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                          "sound": "audio/death.mp3"
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp"
                         }
                       ]
                     }

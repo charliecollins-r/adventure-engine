@@ -130,9 +130,10 @@ def SOLVED(widget):
 DEATH_SOUND = {'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {}
 
 
-def DEATH(title, reason):
-    """A death, King's Quest style: dry, in her own words, and ending on what to do instead."""
-    return DIE(title, reason, **DEATH_SOUND)
+def DEATH(title, reason, image=None):
+    """A death, King's Quest style: dry, in her own words, and ending on what to do instead (`image`: the card's
+    own picture, when it has one)."""
+    return DIE(title, reason, **DEATH_SOUND, **({'image': image} if image and have(image) else {}))
 
 
 def GO_DOWN(card, seconds=1.4):
@@ -143,11 +144,11 @@ def GO_DOWN(card, seconds=1.4):
     return IF([BOOTED], [pose('collapse')], [pose('sink')])
 
 
-def HAZARD(flag, warn, title, reason, staging=None, burst=None):
+def HAZARD(flag, warn, title, reason, staging=None, burst=None, image=None):
     """The first careless try warns (and sets `flag`); the second kills. Every hazard is seen or said first. The death
     is seen in the room before its card: `staging` (effects ending in the card, `CARD` standing for it), else the
     room shakes and dims and the card follows."""
-    card = DEATH(title, reason)
+    card = DEATH(title, reason, image)
     if staging:
         died = staging(card)
     else:
@@ -696,7 +697,8 @@ def GROUPER_BITE(warn):
     return HAZARD('grouper_warned', [SAY(warn)], "Bartholomew Keeps It",
                   "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles "
                   "back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish "
-                  "the size of a piano: make him curious, and let him leave on his own.", burst='grouper_bit')
+                  "the size of a piano: make him curious, and let him leave on his own.", burst='grouper_bit',
+                  image='backgrounds/death_grouper.webp')
 
 
 ballroom_objs = [
@@ -1323,8 +1325,8 @@ views = [
          lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
                 # at dusk the noon sea goes violet and the sun low and gold behind the island
                 variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
-                    light(0.55, 0.5, 1.6, [40, 24, 70], 0.05, 0.02, 0.42),
-                    light(0.12, 0.3, 0.8, [255, 140, 60], 0.1, 0.1, 0.32)]}}])),
+                    light(0.55, 0.5, 1.6, [34, 18, 66], 0.05, 0.02, 0.62),
+                    light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}])),
     view('descent', 'The Reef', descent_objs, (492, 668, 'right'),
          [bubbles({'x': 470, 'y': 60, 'width': 50, 'height': 600}, 8), SURFACE,
           BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=(490, 0)),
