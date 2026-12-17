@@ -7,6 +7,7 @@
  * Every message from another computer is untrusted: parse() accepts only the shapes below, with lengths and numbers
  * bounded, and drops anything else. The host also checks each command against the game (coop/validate.ts).
  */
+import { DEFAULT_CURSOR_SET, isCursorSetId } from '../cursorSets';
 
 export const PROTOCOL_VERSION = 5;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode;
 // 5: the host's game keeps time for everyone (`beat`, `tick`, and the host's view of each command, `st`)
@@ -95,7 +96,8 @@ export type Msg =
   | { t: 'hash'; seq: number; h: string }
   | { t: 'needsync'; seq: number }
   | { t: 'players'; players: Player[] }
-  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; slot?: number }
+  // cs: the cursor set the player wears (cursorSets.ts), cosmetic only: drawn on the others' screens, never played
+  | { t: 'cursor'; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; slot?: number; cs?: string }
   | { t: 'ping'; at: number }
   // driver mode: the host says who drives; a suggestion (a non-driver's click, played by no one) goes to everyone;
   // the driver (or the host) passes the wheel; a player asks the driver for it
@@ -253,7 +255,9 @@ export function parse(raw: string): Msg | null {
       if (m.obj !== undefined && !str(m.obj)) return null;
       if (m.key !== undefined && !int(m.key, 0, 63)) return null;
       if (m.slot !== undefined && !int(m.slot, 0, MAX_PLAYERS - 1)) return null;
-      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.key !== undefined ? { key: m.key as number } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}) };
+      // a cursor set is kept only when it is one in the catalog (anything else is drawn as the default: the field is
+      // dropped, the cursor kept). A peer's ownership can't be checked: showing a set it doesn't own is cosmetic.
+      return { t: 'cursor', x: m.x, y: m.y, verb: m.verb, ...(m.item !== undefined ? { item: m.item as string } : {}), ...(m.obj !== undefined ? { obj: m.obj as string } : {}), ...(m.key !== undefined ? { key: m.key as number } : {}), ...(m.slot !== undefined ? { slot: m.slot as number } : {}), ...(isCursorSetId(m.cs) && m.cs !== DEFAULT_CURSOR_SET ? { cs: m.cs } : {}) };
     case 'ping': return num(m.at, 0, Number.MAX_SAFE_INTEGER) ? { t: 'ping', at: m.at } : null;
     case 'bye': return { t: 'bye' };
     case 'control': { const c = parseControl(m); return c ? { t: 'control', ...c } : null; }

@@ -20,6 +20,7 @@
  */
 import { HOST_ONLY, MAX_PLAYERS, MAX_TICK_STEP, MAX_TICK_STEPS, OPENING, PROTOCOL_VERSION, SUGGESTABLE, encode, parse, type Cmd, type Control, type Mode, type Msg, type OpenState, type PadState, type Player, type Stamp } from './protocol';
 import type { Transport } from './transport';
+import { DEFAULT_CURSOR_SET, isCursorSetId } from '../cursorSets';
 
 export interface GameHooks {
   scenarioId: string;
@@ -50,7 +51,8 @@ export interface GameHooks {
 
 export interface SessionEvents {
   players?(players: Player[]): void;
-  cursor?(slot: number, x: number, y: number, verb: string, item?: string, obj?: string, key?: number): void;
+  /** cs: the cursor set that player wears (cursorSets.ts; only catalog ids reach here), undefined for the default */
+  cursor?(slot: number, x: number, y: number, verb: string, item?: string, obj?: string, key?: number, cs?: string): void;
   status?(text: string, ok: boolean): void;
   /** The session is over for this player (refused, host gone, kicked off by a bad state). */
   ended?(reason: string): void;
@@ -221,13 +223,13 @@ export class CoopSession {
     }
   }
 
-  /** Where this player's pointer is (960x720), sent at most ~15 times a second. */
-  cursor(x: number, y: number, verb: string, item?: string, obj?: string, key?: number): void {
+  /** Where this player's pointer is (960x720), sent at most ~15 times a second, with the cursor set it wears (cs). */
+  cursor(x: number, y: number, verb: string, item?: string, obj?: string, key?: number, cs?: string): void {
     if (this.closed || !this.joined) return;
     const now = Date.now();
     if (now - this.lastCursorSent < 66) return;
     this.lastCursorSent = now;
-    const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), ...(obj ? { obj } : {}), ...(key !== undefined ? { key } : {}), slot: this.mySlot };
+    const m: Msg = { t: 'cursor', x: Math.round(x), y: Math.round(y), verb, ...(item ? { item } : {}), ...(obj ? { obj } : {}), ...(key !== undefined ? { key } : {}), slot: this.mySlot, ...(cs && isCursorSetId(cs) && cs !== DEFAULT_CURSOR_SET ? { cs } : {}) };
     if (this.role === 'host') { this.cursorAt.set(0, { x, y }); for (const p of this.peers.values()) this.sendTo(p.id, m, false); }
     else this.sendTo(this.hostId!, m, false);
   }
@@ -450,7 +452,7 @@ export class CoopSession {
         this.cursorAt.set(peer.slot, { x: m.x, y: m.y });
         const out: Msg = { ...m, slot: peer.slot };
         for (const p of this.peers.values()) if (p.id !== from) this.sendTo(p.id, out, false);
-        this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item, m.obj, m.key);
+        this.events.cursor?.(peer.slot, m.x, m.y, m.verb, m.item, m.obj, m.key, m.cs);
         return;
       }
       case 'bye':
@@ -535,7 +537,7 @@ export class CoopSession {
       case 'control': this.takeControl(m); return;
       case 'suggestion': this.events.suggestion?.({ id: m.id, by: m.by, cmd: m.cmd, x: m.x, y: m.y }); return;
       case 'asks': if (this.canDrive) this.events.asks?.(m.by); return;
-      case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item, m.obj, m.key); return;
+      case 'cursor': if (m.slot !== undefined && m.slot !== this.mySlot) this.events.cursor?.(m.slot, m.x, m.y, m.verb, m.item, m.obj, m.key, m.cs); return;
       default: return;
     }
   }

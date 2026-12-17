@@ -4,16 +4,15 @@
  */
 import { memo, useState } from 'react';
 import { PLAYER_COLOURS, type Cmd, type Control, type Mode, type Player } from './protocol';
-import { CURSOR_SVGS, VERB_ICONS } from '../cursors';
-
-const CURSOR_DATA = { use: `data:image/svg+xml,${encodeURIComponent(CURSOR_SVGS.use)}` };
+import { cursorSet } from '../cursors';
 
 /** A thing under a cursor, as this screen sees it: its name mid-sentence, and what one smart click on it means. */
 export interface Thing { name: string; smart: 'hand' | 'move' | 'look' }
 
 const VERB_WORD: Record<string, string> = { look: 'Look', move: 'Walk', hand: 'Hand', talk: 'Talk', auto: '' };
 
-export interface RemoteCursor { slot: number; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; at: number }
+/** cs: the cursor set the player wears (cursorSets.ts), cosmetic only; anything not in the catalog draws the default. */
+export interface RemoteCursor { slot: number; x: number; y: number; verb: string; item?: string; obj?: string; key?: number; cs?: string; at: number }
 
 /** What a player is about to do with the thing under their cursor, in words ("Look at the toy chest"). */
 export function cursorAction(c: Pick<RemoteCursor, 'verb' | 'item' | 'obj'>, itemName: (id: string) => string,
@@ -114,15 +113,16 @@ export const RemoteCursors = memo(function RemoteCursors({ cursors, players, ite
         const icon = c.item ? (itemIcon?.(c.item) ?? null) : null;
         // simple verbs: the icon of what the one smart click does on the thing under it (else the hand)
         const verb = c.verb === 'auto' && c.obj ? (thing?.(c.obj)?.smart ?? 'hand') : c.verb;
-        const verbIcon = VERB_ICONS[verb] ?? VERB_ICONS.hand;
+        const set = cursorSet(c.cs); // their own set: the same shapes and click points as the default, never their meaning
+        const verbIcon = set.icons[verb] ?? set.icons.hand;
         const [hx, hy] = c.item ? [22, 22] : (HOT[verb] ?? HOT.hand);
         return (
-          <div key={c.slot} data-coop-cursor={c.slot} data-coop-verb={c.item ? 'item' : verb}
+          <div key={c.slot} data-coop-cursor={c.slot} data-coop-verb={c.item ? 'item' : verb} data-coop-cursor-set={set.id}
             style={{ position: 'absolute', left: `${(c.x / 960) * 100}%`, top: `${(c.y / 720) * 100}%`, opacity: REMOTE_CURSOR_OPACITY, transition: 'left 80ms linear, top 80ms linear' }}>
             {c.item ? (
               <div style={{ position: 'absolute', left: -hx, top: -hy, width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center',
                 background: 'rgba(10,8,5,0.55)', boxShadow: `0 0 0 3px ${colour}` }}>
-                <img src={icon ?? CURSOR_DATA.use} alt="" style={{ width: icon ? 34 : 30, height: icon ? 34 : 30, objectFit: 'contain', imageRendering: icon ? 'auto' : 'pixelated' }} />
+                <img src={icon ?? set.icons.use} alt="" style={{ width: icon ? 34 : 30, height: icon ? 34 : 30, objectFit: 'contain', imageRendering: icon ? 'auto' : 'pixelated' }} />
               </div>
             ) : (
               <img src={verbIcon} alt="" width={34} height={34} style={{ position: 'absolute', left: -hx, top: -hy, display: 'block',

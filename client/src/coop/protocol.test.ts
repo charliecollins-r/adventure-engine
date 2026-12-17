@@ -216,6 +216,16 @@ describe('cleanName', () => {
   });
 });
 
+describe('protocol: cursor sets (cosmetic)', () => {
+  const P = (o: unknown) => parse(JSON.stringify(o));
+  it('keeps a cursor set id only when it is in the catalog, and the cursor either way', () => {
+    expect(P({ t: 'cursor', x: 1, y: 2, verb: 'look', cs: 'moonsilver' })).toEqual({ t: 'cursor', x: 1, y: 2, verb: 'look', cs: 'moonsilver' });
+    for (const cs of ['classic', 'golden', '', 'x'.repeat(500), 5, null, {}, ['moonsilver'], '__proto__', 'Moonsilver']) {
+      expect(P({ t: 'cursor', x: 1, y: 2, verb: 'look', cs })).toEqual({ t: 'cursor', x: 1, y: 2, verb: 'look' });
+    }
+  });
+});
+
 describe('protocol: the shared keypad and action cursors (version 3)', () => {
   it('a key press carries its key index; Clear has no payload', () => {
     expect(parseCmd({ k: 'wkey', i: 3 })).toEqual({ k: 'wkey', i: 3 });

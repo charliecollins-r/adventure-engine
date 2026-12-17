@@ -95,7 +95,7 @@ class Recorder implements SessionEvents {
   statuses: { text: string; ok: boolean }[] = [];
   endedWith: string[] = [];
   players(p: Player[]) { this.playerLists.push(p); }
-  cursor(slot: number, x: number, y: number, verb: string, item?: string) { this.cursors.push({ slot, x, y, verb, ...(item ? { item } : {}) }); }
+  cursor(slot: number, x: number, y: number, verb: string, item?: string, _obj?: string, _key?: number, cs?: string) { this.cursors.push({ slot, x, y, verb, ...(item ? { item } : {}), ...(cs ? { cs } : {}) }); }
   status(text: string, ok: boolean) { this.statuses.push({ text, ok }); }
   ended(reason: string) { this.endedWith.push(reason); }
   startedWith: boolean[] = [];
@@ -463,6 +463,32 @@ describe('CoopSession: cursors', () => {
     bus.flush();
     expect(h.ev.cursors.at(-1)).toMatchObject({ slot: 2 });
     expect(g1.ev.cursors.at(-1)).toMatchObject({ slot: 2 });
+  });
+
+  it('a cursor carries the set its player wears to everyone, and nothing that isn\'t in the catalog', () => {
+    const bus = new Bus();
+    const h = hostOn(bus);
+    const g1 = guestOn(bus, 'G1');
+    const g2 = guestOn(bus, 'G2');
+    bus.flush();
+    g1.s.cursor(10, 10, 'look', undefined, undefined, undefined, 'moonsilver');
+    bus.flush();
+    expect(h.ev.cursors.at(-1)).toMatchObject({ slot: 1, cs: 'moonsilver' });
+    expect(g2.ev.cursors.at(-1)).toMatchObject({ slot: 1, cs: 'moonsilver' });
+    vi.advanceTimersByTime(70);
+    h.s.cursor(20, 20, 'hand', undefined, undefined, undefined, 'moonsilver');
+    bus.flush();
+    expect(g1.ev.cursors.at(-1)).toMatchObject({ slot: 0, cs: 'moonsilver' });
+    // the default and unknown sets are never sent; a peer naming one is drawn as the default
+    vi.advanceTimersByTime(70);
+    g1.s.cursor(11, 11, 'look', undefined, undefined, undefined, 'classic');
+    bus.flush();
+    expect(h.ev.cursors.at(-1)).not.toHaveProperty('cs');
+    bus.inject('G2', 'H', { t: 'cursor', x: 5, y: 5, verb: 'look', cs: 'golden-hacks' }, false);
+    bus.flush();
+    expect(h.ev.cursors.at(-1)).toMatchObject({ slot: 2 });
+    expect(h.ev.cursors.at(-1)).not.toHaveProperty('cs');
+    expect(g1.ev.cursors.at(-1)).not.toHaveProperty('cs');
   });
 
   it('a player\'s own cursor is sent at most ~15 times a second', () => {
