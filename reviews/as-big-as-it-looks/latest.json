@@ -2,46 +2,46 @@
   "scenario": "as-big-as-it-looks",
   "title": "As Big as It Looks",
   "date": "2026-12-17",
-  "commit": "cea6429",
-  "round": 4,
+  "commit": "40f2121",
+  "round": 6,
   "status": "yellow",
-  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
-  "reviewers": "one reviewer playing the nine personas in turn, re-reviewing round 3's agent fixes on a real-mouse film of the Pinned death, a fresh play.cjs win (25 steps) and the checks",
-  "average": 8.29,
-  "why": "Average 8.29 (7 of 9 ready), a re-review: the Home Guard now run in on the Pinned death and every death holds a beat before its card. Gain under 0.1 with every remaining item the owner's (voices, a recorded theme) or a shared tool (a covered-hotspot lint, helpers into advkit), so the loop stops here.",
+  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the eleven personas in turn on a fresh tour (31 stops), a real-time film of the climax, a play.cjs win (25 steps), the floors' ghosts and stand spots, and the checks",
+  "average": 8.51,
+  "why": "Average 8.51 (8 of 11 ready), up from 8.15: the round 5 fixes are in (clean cut-outs, the sheep on the ground, shadows, the kite's tail, the plume, floors from the painted sand, poses as play_pose) and a real-time recording of the climax found and fixed beats running ahead of their words. Left: voices and a theme (the owner's), Dot's doubled village size (a picture), one second solution (design), and two shared tools.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.3,
-      "potential": 8.9,
+      "score": 8.5,
+      "potential": 9.0,
       "ready": true,
-      "verdict": "Yes. It is a proper adventure now, not a picture book: the danger has teeth and the death cards are the best writing in it. Still silent.",
+      "verdict": "The climax now plays in order: he reads the letter on his doorstep, she runs back, and only then does he come down the lane growing. It lands. Still silent.",
       "improvements": [
         {
           "title": "Voice it",
           "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
-          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
           "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
-          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
           "gain": 0.4,
           "effort": "M",
-          "needs_owner": true
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 8.6,
-      "potential": 9.0,
+      "score": 8.7,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Yes. Seven fair deaths, every one warned first, Undo on each: this is the KQ5 contract kept. The letterbox now tells you where to stand.",
+      "verdict": "Clean cut-outs, a sheep that goes where the apple goes and keeps answering, seven fair deaths. One puzzle with a second way in would make it sing.",
       "improvements": [
         {
-          "title": "One more puzzle with a second solution",
-          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep and the apple on the mice and gets a good line, but never a second way.",
+          "title": "One puzzle with a second solution",
+          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep or the apple on the mice and gets a good line, never a second way.",
           "where": "scripts/build_scenario.py",
-          "fix": "Optional: let the frogs or the mice carry one thing across, a second route to one item.",
-          "detail": "Optional: let the frogs or the mice carry one thing across, a second route to one item.",
+          "fix": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "detail": "Optional: a second route to one item (the frogs or the mice carry something across).",
           "gain": 0.2,
           "effort": "M",
           "needs_owner": false
@@ -50,65 +50,65 @@
     },
     {
       "persona": "casual",
-      "score": 8.5,
+      "score": 8.7,
       "potential": 9.0,
       "ready": true,
-      "verdict": "Yes. The chalk cross and the walk up to it after a missed try mean I can't get stuck where the owner did; the hints name the place by the second press.",
+      "verdict": "Nothing floats any more and nothing talks over anything; the hedge line is said before she crawls, so I knew what she was doing.",
       "improvements": [
         {
           "title": "Voice it",
           "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
-          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
           "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
-          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
           "gain": 0.4,
           "effort": "M",
-          "needs_owner": true
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 8.2,
-      "potential": 8.8,
+      "score": 8.6,
+      "potential": 9.0,
       "ready": true,
-      "verdict": "Yes. One generator, every death declared beside its warning (WARNED), transitions as four small helpers. Those helpers belong in advkit.",
+      "verdict": "Poses are play_pose sprite_set with deeds in then; the floors come from the painted sand and prove clean. The one wart: thirty accepted after_voice warnings, which is the lint's fault, not the game's.",
       "improvements": [
         {
-          "title": "WARNED, FADE and LINE_UP into advkit",
-          "summary": "The first-try-warns pattern, the fade-and-change-room beat and the line-up walk live only in this generator.",
-          "where": "scripts/build_scenario.py → tools/advkit/scenario.py",
-          "fix": "Move them into advkit.scenario with tests (filed in the shared-edits note).",
-          "detail": "Move them into advkit.scenario with tests (filed in the shared-edits note).",
-          "gain": 0.3,
-          "effort": "M",
+          "title": "The after_voice lint is out of step with the engine",
+          "summary": "The validator warns on every after_voice beat whose line has no clip, though the engine waits the line's reading time (SCENARIO_SCHEMA): an unvoiced game has to accept 30 warnings to stage its beats properly.",
+          "where": "tools/validate-scenario.mjs (shared)",
+          "fix": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "detail": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "gain": 0.15,
+          "effort": "S",
           "needs_owner": false
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 8.2,
-      "potential": 8.9,
-      "ready": false,
-      "verdict": "Close. The Home Guard now run in with their pins and thimbles before the Pinned card; every pose sits on the grid. Silence and the stand-in theme are what's left, both the owner's.",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Shadows under everyone, no fringe, a kite with a real tail, no smoke from a corked chimney. Dot's doubled size in the village is the last visible seam.",
       "improvements": [
         {
-          "title": "Voice it",
-          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
-          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
-          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
-          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
-          "gain": 0.4,
+          "title": "Size 2 is size 1 doubled",
+          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
+          "where": "sprites/dot_*.png sizes",
+          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
+          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
+          "gain": 0.2,
           "effort": "M",
           "needs_owner": true
         },
         {
           "title": "A recorded theme",
-          "summary": "The valley's music is the chiptune stand-in; it does its job but the size play deserves a tune of its own.",
-          "where": "audio/music/",
-          "fix": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
-          "detail": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "summary": "The chiptune stand-in carries the valley, not a storybook's warmth.",
+          "where": "audio/",
+          "fix": "The owner's recorded theme when there is one.",
+          "detail": "The owner's recorded theme when there is one.",
           "gain": 0.2,
           "effort": "M",
           "needs_owner": true
@@ -117,18 +117,18 @@
     },
     {
       "persona": "agent",
-      "score": 8.1,
-      "potential": 8.8,
+      "score": 8.5,
+      "potential": 9.0,
       "ready": true,
-      "verdict": "Yes, narrowly. The owner's letterbox failure was a hotspot under a later hotspot, and nothing in the tools would have caught it: play.cjs clicks by id.",
+      "verdict": "What tripped this game is now a lesson: beats with no voices still need after_voice, and a move_object must end on painted ground. Both belong in the First-Try Checklist.",
       "improvements": [
         {
-          "title": "Lint covered hotspots",
-          "summary": "A hotspot wholly inside a later (on-top) hotspot can't be clicked; the validator and play.cjs both missed the letterbox under the door.",
-          "where": "tools/lint/ (filed)",
-          "fix": "A validator lint: an object fully covered by one listed after it in the same view; and a real-mouse click mode in play.cjs.",
-          "detail": "A validator lint: an object fully covered by one listed after it in the same view; and a real-mouse click mode in play.cjs.",
-          "gain": 0.3,
+          "title": "The after_voice lint is out of step with the engine",
+          "summary": "The validator warns on every after_voice beat whose line has no clip, though the engine waits the line's reading time (SCENARIO_SCHEMA): an unvoiced game has to accept 30 warnings to stage its beats properly.",
+          "where": "tools/validate-scenario.mjs (shared)",
+          "fix": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "detail": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": false
         }
@@ -136,27 +136,27 @@
     },
     {
       "persona": "skeptic",
-      "score": 7.7,
-      "potential": 8.6,
+      "score": 8.1,
+      "potential": 8.8,
       "ready": false,
-      "verdict": "Not yet. The writing has a voice of its own now (the cards' last lines are dry, not moral), but a silent game with stand-in music still reads as generated.",
+      "verdict": "The tells I'd have screenshotted are gone. What's left is silence: a storybook with no voice reads like a demo.",
       "improvements": [
         {
           "title": "Voice it",
           "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
-          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
           "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
-          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
           "gain": 0.4,
           "effort": "M",
-          "needs_owner": true
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
         },
         {
-          "title": "A recorded theme",
-          "summary": "The valley's music is the chiptune stand-in; it does its job but the size play deserves a tune of its own.",
-          "where": "audio/music/",
-          "fix": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
-          "detail": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "title": "Size 2 is size 1 doubled",
+          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
+          "where": "sprites/dot_*.png sizes",
+          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
+          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
           "gain": 0.2,
           "effort": "M",
           "needs_owner": true
@@ -165,50 +165,99 @@
     },
     {
       "persona": "designer",
-      "score": 8.5,
-      "potential": 9.0,
+      "score": 8.7,
+      "potential": 9.1,
       "ready": true,
-      "verdict": "Yes. Every try at the letterbox teaches something; the warnings set up the deaths and the deaths set up the rules of the valley. Good curve for 20-30 minutes.",
+      "verdict": "The apple now pays off on screen and the path is visibly hers. The structure is still one answer per lock.",
       "improvements": [
         {
-          "title": "Teach the chalk earlier",
-          "summary": "The chalk cross is the first floor mark in the game; a small chalk mark by the far apple tree would teach the idea before the doorstep.",
-          "where": "lane",
-          "fix": "Optional: a faint mark where the apple pinch works, named in the lane's look.",
-          "detail": "Optional: a faint mark where the apple pinch works, named in the lane's look.",
-          "gain": 0.15,
-          "effort": "S",
+          "title": "One puzzle with a second solution",
+          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep or the apple on the mice and gets a good line, never a second way.",
+          "where": "scripts/build_scenario.py",
+          "fix": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "detail": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "gain": 0.2,
+          "effort": "M",
           "needs_owner": false
         }
       ]
     },
     {
       "persona": "director",
-      "score": 8.5,
-      "potential": 9.0,
+      "score": 8.8,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "Yes. Each death now lands on screen and holds before the card (the guard's march, the bee chase, the fall). What's left is sound: the deaths play to stand-in effects and no voices.",
+      "verdict": "The climax is the best shot in the game and now it's staged right: letter, run, then the walk that grows. The falls are seen, not told.",
       "improvements": [
         {
           "title": "Voice it",
-          "summary": "The deaths and the giant's ending play to subtitles; a voice would carry the timing the staging now sets up.",
-          "where": "the route and the death warnings",
-          "fix": "The owner's voice batch.",
-          "detail": "The owner's voice batch.",
-          "gain": 0.3,
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.3,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "Frame by frame it's clean: no fringe, every person grounded, the sheep on the grass. The doubled pixels in the village and the item strip over the far house are what's left.",
+      "improvements": [
+        {
+          "title": "Size 2 is size 1 doubled",
+          "summary": "In the village Dot is her size-1 sheet with every pixel doubled, so she reads chunkier than the mice and the painting around her.",
+          "where": "sprites/dot_*.png sizes",
+          "fix": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
+          "detail": "A finer redraw of Dot at the village's size: one Gemini sheet (about $0.10) when the owner wants it; the read can't add detail the sheet doesn't have.",
+          "gain": 0.2,
           "effort": "M",
           "needs_owner": true
+        },
+        {
+          "title": "The item strip covers the far house",
+          "summary": "On the far side the item strip at the right edge sits over Mr. Little's house, the game's destination.",
+          "where": "client/src/components/InventoryPanel.tsx (shared)",
+          "fix": "Shared: let a view push the strip down or fade it while nothing is held (filed in the shared-edits file).",
+          "detail": "Shared: let a view push the strip down or fade it while nothing is held (filed in the shared-edits file).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 8.2,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Chat gets the gags in order now. A voice for Mr. Little would make the ending a clip.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
         }
       ]
     }
   ],
   "next": [
+    "Agent (optional): a second solution to one puzzle",
     "Owner: a voice batch, the route first (about 1,700 credits)",
-    "Owner: a recorded valley theme",
-    "Shared: a covered-hotspot lint and a real-mouse play.cjs mode; WARNED/FADE/LINE_UP into advkit"
+    "Owner: a finer sheet for Dot at the village's size",
+    "Shared: the after_voice lint, the item strip"
   ],
   "owner_asks": [
-    "A voice batch: the route's lines first (about 1,700 credits), the whole game's about 7,700",
-    "A recorded theme for the valley, when there is one"
+    "A voice batch (ElevenLabs, Eleven v4, one take per line): Dot (bright, warm, a young postwoman, English), Mrs. Quill (an elderly mouse postmistress, quick and fond, a little breathless), Mr. Little (a shy, slow, deep-voiced giant, kind). The route's lines first, about 1,700 credits; the whole game about 7,700. Put the takes in scripts/voice_takes.json and run make.py audio.",
+    "A recorded theme for the valley when there is one: a gentle pastoral piece, 60-90 s, loopable, folk instruments (fiddle, whistle, guitar), 3/4 or 6/8; drop it in as audio/music_valley.mp3."
   ]
 }

@@ -1,0 +1,391 @@
+{
+  "scenario": "as-big-as-it-looks",
+  "title": "As Big as It Looks",
+  "date": "2026-12-17",
+  "commit": "cbce3eb",
+  "round": 5,
+  "status": "yellow",
+  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the eleven personas in turn on a fresh tour (31 stops), a play.cjs win (25 steps), script_dump.py and the checks",
+  "average": 8.15,
+  "why": "Average 8.15 (7 of 11 ready), the first round on the eleven-persona panel (polish and streamer added): fresh frame-by-frame eyes found the sprites' blue key fringe, the sheep floating off into the sky after the apple, no contact shadows, a scribbled kite tail, smoke over a corked chimney and floors on the grass.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.3,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "Still the cleverest premise on the shelf, and still silent. Round 5's fresh eyes find the cut-out edges more than the words.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        },
+        {
+          "title": "Blue key fringe on the sprites",
+          "summary": "Dot, Mrs. Quill and Mr. Little keep single navy pixels of the blue key along their outlines and in the gaps under arms: at 200% it reads as a dirty cut-out.",
+          "where": "scripts/build_sprites.py fringe()",
+          "fix": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "detail": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Seven fair, warned deaths and a puzzle made of perspective. The sheep sailing off into the far fields is the one thing that broke the spell.",
+      "improvements": [
+        {
+          "title": "The sheep runs into the sky",
+          "summary": "After the apple the sheep's move_object ends at (468,322), past the bluff, on the far fields: she floats over the valley, and her old hotspot still says she is in the way.",
+          "where": "scripts/build_scenario.py apple use, sheep_eat",
+          "fix": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "detail": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "One puzzle with a second solution",
+          "summary": "Every puzzle has one answer.",
+          "where": "scripts/build_scenario.py",
+          "fix": "Optional: a second route to one item.",
+          "detail": "Optional: a second route to one item.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The letterbox is clear now and the hints get there by the second press. The sheep floating away made me think I had broken something.",
+      "improvements": [
+        {
+          "title": "The sheep runs into the sky",
+          "summary": "After the apple the sheep's move_object ends at (468,322), past the bluff, on the far fields: she floats over the valley, and her old hotspot still says she is in the way.",
+          "where": "scripts/build_scenario.py apple use, sheep_eat",
+          "fix": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "detail": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "The size play is schema (sizes, zones), but the poses are hand-timed SET_CHAR swaps and the floors reach the grass.",
+      "improvements": [
+        {
+          "title": "Deaths and deeds are SET_CHAR plus a delay",
+          "summary": "The pinch, whistle and falls swap Dot's sprite set and wait a hand-timed delay: a builder can't see the moment from the schema, and deeds land while she is still mid-pose.",
+          "where": "scripts/build_scenario.py POSE(), LAID_OUT",
+          "fix": "Use play_pose with sprite_set and put the deeds in its then.",
+          "detail": "Use play_pose with sprite_set and put the deeds in its then.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Floors reach onto the grass",
+          "summary": "In the valley Dot can stand on the verges beside the sand path, and in the village she can stand behind Mrs. Quill.",
+          "where": "scripts/build_floors.py",
+          "fix": "Keep only the painted sand (plus the bluff's crest) and keep her off Mrs. Quill's spot; prove each floor with ghosts.",
+          "detail": "Keep only the painted sand (plus the bluff's crest) and keep her off Mrs. Quill's spot; prove each floor with ghosts.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The rooms are lovely; the sprites are let down by key fringe, no shadows, a scribbled kite tail and smoke from a corked chimney.",
+      "improvements": [
+        {
+          "title": "Blue key fringe on the sprites",
+          "summary": "Dot, Mrs. Quill and Mr. Little keep single navy pixels of the blue key along their outlines and in the gaps under arms: at 200% it reads as a dirty cut-out.",
+          "where": "scripts/build_sprites.py fringe()",
+          "fix": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "detail": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "No contact shadows under the people",
+          "summary": "Mrs. Quill, the Home Guard, the sheep and Mr. Little stand on the ground without a shadow, so they float over the painting; Dot has one.",
+          "where": "scripts/build_scenario.py",
+          "fix": "An object shadow under each standing person and animal.",
+          "detail": "An object shadow under each standing person and animal.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The kite's tail is a scribble",
+          "summary": "The tail the picture gave the kite is a tangle of grey and red pixels that reads as noise at the size it hangs in the elm.",
+          "where": "sprites/kite.png",
+          "fix": "Redraw the tail in code: a curling string with three bows, swaying on two frames.",
+          "detail": "Redraw the tail in code: a curling string with three bows, swaying on two frames.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Smoke over a corked chimney",
+          "summary": "The village painting has a plume of smoke above the mouse chimney while the acorn still corks it, so Mrs. Quill's complaint and the picture disagree.",
+          "where": "the village painting",
+          "fix": "Cover the painted plume with a patch of the trees behind it until the acorn is out.",
+          "detail": "Cover the painted plume with a patch of the trees behind it until the acorn is out.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.1,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "One generator, proven, route-checked. A next agent would trip on the same fringe and the same move_object endpoint off the ground.",
+      "improvements": [
+        {
+          "title": "Blue key fringe on the sprites",
+          "summary": "Dot, Mrs. Quill and Mr. Little keep single navy pixels of the blue key along their outlines and in the gaps under arms: at 200% it reads as a dirty cut-out.",
+          "where": "scripts/build_sprites.py fringe()",
+          "fix": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "detail": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Deaths and deeds are SET_CHAR plus a delay",
+          "summary": "The pinch, whistle and falls swap Dot's sprite set and wait a hand-timed delay: a builder can't see the moment from the schema, and deeds land while she is still mid-pose.",
+          "where": "scripts/build_scenario.py POSE(), LAID_OUT",
+          "fix": "Use play_pose with sprite_set and put the deeds in its then.",
+          "detail": "Use play_pose with sprite_set and put the deeds in its then.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.7,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "The writing has a voice of its own. What an anti-AI player screenshots: blue fringe on the cut-outs and a sheep floating in the sky.",
+      "improvements": [
+        {
+          "title": "Blue key fringe on the sprites",
+          "summary": "Dot, Mrs. Quill and Mr. Little keep single navy pixels of the blue key along their outlines and in the gaps under arms: at 200% it reads as a dirty cut-out.",
+          "where": "scripts/build_sprites.py fringe()",
+          "fix": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "detail": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The sheep runs into the sky",
+          "summary": "After the apple the sheep's move_object ends at (468,322), past the bluff, on the far fields: she floats over the valley, and her old hotspot still says she is in the way.",
+          "where": "scripts/build_scenario.py apple use, sheep_eat",
+          "fix": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "detail": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Setup and payoff are tidy; the apple payoff is undercut when the sheep leaves the picture and her old hotspot still blocks.",
+      "improvements": [
+        {
+          "title": "The sheep runs into the sky",
+          "summary": "After the apple the sheep's move_object ends at (468,322), past the bluff, on the far fields: she floats over the valley, and her old hotspot still says she is in the way.",
+          "where": "scripts/build_scenario.py apple use, sheep_eat",
+          "fix": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "detail": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The giant growing as he walks is the shot of the game. The deaths cut on a delay rather than a pose; the climax holds.",
+      "improvements": [
+        {
+          "title": "Deaths and deeds are SET_CHAR plus a delay",
+          "summary": "The pinch, whistle and falls swap Dot's sprite set and wait a hand-timed delay: a builder can't see the moment from the schema, and deeds land while she is still mid-pose.",
+          "where": "scripts/build_scenario.py POSE(), LAID_OUT",
+          "fix": "Use play_pose with sprite_set and put the deeds in its then.",
+          "detail": "Use play_pose with sprite_set and put the deeds in its then.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "No contact shadows under the people",
+          "summary": "Mrs. Quill, the Home Guard, the sheep and Mr. Little stand on the ground without a shadow, so they float over the painting; Dot has one.",
+          "where": "scripts/build_scenario.py",
+          "fix": "An object shadow under each standing person and animal.",
+          "detail": "An object shadow under each standing person and animal.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 7.4,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "A frame-by-frame pass: fringe pixels, no shadows, a kite tail of noise, painted smoke over a corked chimney, a butterfly speck on the white wall, the lane's subtitle carried into the village during the crawl.",
+      "improvements": [
+        {
+          "title": "Blue key fringe on the sprites",
+          "summary": "Dot, Mrs. Quill and Mr. Little keep single navy pixels of the blue key along their outlines and in the gaps under arms: at 200% it reads as a dirty cut-out.",
+          "where": "scripts/build_sprites.py fringe()",
+          "fix": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "detail": "Clean every lone navy pixel left by the key: outline colour on the edge, the neighbour's colour inside.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "No contact shadows under the people",
+          "summary": "Mrs. Quill, the Home Guard, the sheep and Mr. Little stand on the ground without a shadow, so they float over the painting; Dot has one.",
+          "where": "scripts/build_scenario.py",
+          "fix": "An object shadow under each standing person and animal.",
+          "detail": "An object shadow under each standing person and animal.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The kite's tail is a scribble",
+          "summary": "The tail the picture gave the kite is a tangle of grey and red pixels that reads as noise at the size it hangs in the elm.",
+          "where": "sprites/kite.png",
+          "fix": "Redraw the tail in code: a curling string with three bows, swaying on two frames.",
+          "detail": "Redraw the tail in code: a curling string with three bows, swaying on two frames.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Smoke over a corked chimney",
+          "summary": "The village painting has a plume of smoke above the mouse chimney while the acorn still corks it, so Mrs. Quill's complaint and the picture disagree.",
+          "where": "the village painting",
+          "fix": "Cover the painted plume with a patch of the trees behind it until the acorn is out.",
+          "detail": "Cover the painted plume with a patch of the trees behind it until the acorn is out.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A butterfly speck on the white wall",
+          "summary": "The doorstep butterfly sits on the white wall as a black speck.",
+          "where": "scripts/build_scenario.py butterfly_door",
+          "fix": "Put it on the hedge, where it reads as a butterfly.",
+          "detail": "Put it on the hedge, where it reads as a butterfly.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 7.6,
+      "potential": 8.7,
+      "ready": false,
+      "verdict": "Chat would love the size gags. Chat would also clip the sheep flying off into the sky.",
+      "improvements": [
+        {
+          "title": "The sheep runs into the sky",
+          "summary": "After the apple the sheep's move_object ends at (468,322), past the bluff, on the far fields: she floats over the valley, and her old hotspot still says she is in the way.",
+          "where": "scripts/build_scenario.py apple use, sheep_eat",
+          "fix": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "detail": "End her run on the grass below the path where the apple stops, make the eating sheep a real thing that answers Look/Talk/Hand, and face the awake sheep towards Dot.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: clean the key fringe, redraw the kite tail, cover the plume",
+    "Agent: the sheep's run on the ground, shadows, floors from the painted sand, poses as play_pose"
+  ],
+  "owner_asks": [
+    "A voice batch (ElevenLabs, Eleven v4, one take per line): Dot (bright, warm, a young postwoman, English), Mrs. Quill (an elderly mouse postmistress, quick and fond, a little breathless), Mr. Little (a shy, slow, deep-voiced giant, kind). The route's lines first, about 1,700 credits; the whole game about 7,700. Put the takes in scripts/voice_takes.json and run make.py audio.",
+    "A recorded theme for the valley when there is one: a gentle pastoral piece, 60-90 s, loopable, folk instruments (fiddle, whistle, guitar), 3/4 or 6/8; drop it in as audio/music_valley.mp3."
+  ]
+}
