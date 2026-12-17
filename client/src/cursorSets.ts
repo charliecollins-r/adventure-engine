@@ -54,7 +54,7 @@ export const PRODUCTS: Readonly<Record<string, Product>> = {
   'supporter-pack': {
     id: 'supporter-pack',
     name: 'Supporter Pack',
-    blurb: 'Moonsilver, a hand-drawn cursor set for every verb. It changes how your pointer looks, never how the game plays.',
+    blurb: 'Moonsilver, a pixel-art cursor set for every verb. It changes how your pointer looks, never how the game plays.',
   },
 };
 

@@ -162,7 +162,7 @@ export function SupporterBanner({ onCursors }: { onCursors: () => void }) {
       ) : (
         <div className="ae-supporter-text">
           <b className="ae-display">Support Adventure Engine</b>
-          <span className="ae-dim"> with the Supporter Pack: {set?.name ?? 'a cursor set'}, a hand-drawn cursor for every verb, seen on your screen and your friends’. It changes the look, never the play.</span>
+          <span className="ae-dim"> with the Supporter Pack: {set?.name ?? 'a cursor set'}, a pixel-art cursor for every verb, seen on your screen and your friends’. It changes the look, never the play.</span>
           {(note || (!st.can && c.present && st.note)) && <span data-supporter-note className="ae-dim" style={{ display: 'block', marginTop: '0.2em', color: '#e9dec8' }}>{note || st.note}</span>}
         </div>
       )}
