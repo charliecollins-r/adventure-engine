@@ -1,7 +1,7 @@
 [
  {
   "do": "note",
-  "text": "The Harvest's first floor, from the wake-up in the Stasis Hold to the ventilation shaft (the spacewalk prologue and the vent maze are not in it). The shortest routes of the three proven legs (tools/softlock-search.mjs --emit-route), joined; route-check.mjs replays it in CI."
+  "text": "The Harvest from the wake-up in the Stasis Hold to the win (the spacewalk prologue is skipped): the first floor's three proven legs, the Outer Ducts, the Gut, the Purge Core and the Airlock Bay, each the shortest route of its proven milestone (tools/softlock-search.mjs --emit-route), joined; route-check.mjs replays it in CI."
  },
  {
   "do": "start",
@@ -165,7 +165,262 @@
   "verb": "move"
  },
  {
-  "do": "reach",
-  "view": "act1_ventilation_shaft"
+  "do": "note",
+  "text": "The Outer Ducts: the chip, the lever, through the gas"
+ },
+ {
+  "do": "interact",
+  "obj": "nav_act1_vent_entry_to_act1_vent_junction",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_junction_to_scald",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_scald_east",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_skeleton",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "od_collapse_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_scald_to_lever",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_lever",
+  "verb": "use_item",
+  "item": "choir_access_chip"
+ },
+ {
+  "do": "interact",
+  "obj": "od_lever",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "od_lever_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_scald_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_junction_to_gas",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "od_gas_seal",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "The Gut: the greeting, the Queen, the valve"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_ledge_to_bridge",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_bridge_to_camp",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_camp_to_hide",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_hide_journal",
+  "verb": "look"
+ },
+ {
+  "do": "back"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_camp_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_bridge_to_eggs",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_eggs_to_brood",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_brood_guard_w",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_brood_to_queen",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_queen",
+  "verb": "use_item",
+  "item": "specimen_tag"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_queen",
+  "verb": "hand"
+ },
+ {
+  "do": "keypad",
+  "keys": []
+ },
+ {
+  "do": "interact",
+  "obj": "gut_queen",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "\"I promise.\""
+ },
+ {
+  "do": "interact",
+  "obj": "gut_queen_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_brood_drop",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "gut_valve",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "The Purge Core: the multitool, the Heart jammed, the Root seeded"
+ },
+ {
+  "do": "interact",
+  "obj": "core_to_office",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_office_grate",
+  "verb": "use_item",
+  "item": "call_stone"
+ },
+ {
+  "do": "interact",
+  "obj": "core_office_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_to_cache",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_cache_membrane",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_multitool",
+  "verb": "hand"
+ },
+ {
+  "do": "back"
+ },
+ {
+  "do": "interact",
+  "obj": "core_cache_back",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_to_heart",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_heart_drive",
+  "verb": "use_item",
+  "item": "choir_multitool"
+ },
+ {
+  "do": "interact",
+  "obj": "core_heart_fan",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_root_trunk",
+  "verb": "use_item",
+  "item": "queen_egg"
+ },
+ {
+  "do": "interact",
+  "obj": "core_root_on",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "core_exit_hatch",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "The Airlock Bay: the key card, the helmet, the pod"
+ },
+ {
+  "do": "interact",
+  "obj": "airlock_override_panel",
+  "verb": "use_item",
+  "item": "containment_key_card"
+ },
+ {
+  "do": "back"
+ },
+ {
+  "do": "interact",
+  "obj": "suit_locker",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "suit_locker",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "drop_pod",
+  "verb": "move"
  }
 ]

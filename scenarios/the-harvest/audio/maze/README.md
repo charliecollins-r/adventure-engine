@@ -13,6 +13,7 @@ gain 0.35); effects are one-shots for `play_sound` (mono 128 kbps, -18 LUFS: abo
 | `maze_duct_bed.mp3` | bed | Outer Ducts room bed: metal duct, distant airflow, the hull ticking, a far groan | 48.0 s | -20.4 |
 | `maze_gut_bed.mp3` | bed | The Gut room bed: slow wet pulse, gurgles, drips, a breath in the walls | 48.0 s | -20.3 |
 | `maze_core_bed.mp3` | bed | Purge Core room bed: deep hum, heartbeat-like double throb, nerve crackle | 40.0 s | -20.4 |
+| `maze_heart_bed.mp3` | bed | The Purge Heart chamber: the fan blades sweeping past over a roar of gas | 24.0 s | -20.0 |
 | `maze_purge_warning.mp3` | effect | Purge warning: a hiss building through the ducts over a rising moan | 3.6 s | -18.4 |
 | `maze_purge_roar.mp3` | effect | Purge: scalding gas roaring through the duct, dying away (also a death sound) | 5.7 s | -18.4 |
 | `maze_valve_squelch.mp3` | effect | A fleshy valve turned: wet suck, gristle creak, pop | 1.3 s | -18.0 |

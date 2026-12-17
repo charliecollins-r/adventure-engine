@@ -46,10 +46,6 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   const take = await L.A(g, 'hand', 'prisoner_cage_scratches'); await L.dismiss(g); if (!/know the way through the ducts/.test(take || '')) fail('copying the route'); else ok('copied the route onto the map');
   const enc = await L.A(g, 'look', 'energy_barrier_enclosures'); await L.dismiss(g); if (!/cage stands empty/.test(enc || '')) fail('enclosure look after escape'); else ok('enclosures describe the escape');
 
-  // Duct hints now give directions
-  await L.go(g, 'act1_v6_8_0'); await L.dismiss(g); const h = await L.hint(g, 'v6 8,0');
-  if (!/scratched route says: toward the lever, go/.test(h || '')) fail(`duct hint: ${h}`); else ok(`duct hint with the route: "${h}"`);
-
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL PRISONER TESTS PASSED');
   await g.b.close(); process.exit(failures ? 1 : 0);
 })();

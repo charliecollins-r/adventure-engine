@@ -72,10 +72,10 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
-| The Keth-Vari speaks into his head (violet, doubled voice, no mouth) | object `caged_prisoner` → messages with `style: "telepathic"` | Effects → Effect Types (`message` `style`) | `first_floor/feeding_station.py` (the vent lines: `vent_story_v6.py`) |
+| The Keth-Vari speaks into his head (violet, doubled voice, no mouth) | object `caged_prisoner` → messages with `style: "telepathic"` | Effects → Effect Types (`message` `style`) | `first_floor/feeding_station.py` (its farewell in the Airlock Bay: `maze/airlock.py`) |
 | Its branching conversation | object `caged_prisoner` → `show_dialogue` (choices with `when`) | Effects (`show_dialogue`) | `first_floor/feeding_station.py` |
 | Scratches with the safe duct route, if you promised or fed it | object `prisoner_cage_scratches` | Objects | `first_floor/feeding_station.py` |
-| If you promised or fed it, it drops a breathing helmet to you at the vent junction (without one, the Gas Chamber is crossed holding your breath in a lull of the gas's pulse) | object `nav_act1_vent_entry_to_act1_vent_junction` (gift, flag `keth_gave_helmet`); object `nav_act1_vent_gas_to_act1_vent_fan_room` + cycle `v6_gas_pulse` (`cycle_is`) | Effects (`conditional_effect`); Cycles | `vent_story_v6.py` |
+| If you promised or fed it, it drops a breathing helmet to you at the vent junction (without one, the Gas Chamber is crossed in a lull of the gas's pulse, and the Airlock Bay's suit locker has one) | object `nav_act1_vent_entry_to_act1_vent_junction` (gift, flag `keth_gave_helmet`) | Effects (`conditional_effect`) | `first_floor/ventilation_shaft.py` |
 | He wears the helmet: it rides on his head as he breathes, walks and talks | item `emergency_suit_helmet` → `wearable` (`anchor: "head"`, `pivot`, `back` for facing away); sprite sets `idle`, `walk`, `talk` → `anchors.head`; `equip_item` when he puts it on | Character Sprite (Wearables), Effects (`equip_item`) | `first_floor/shared.py` (the item), `first_floor/ventilation_shaft.py` (`equip_item`), `first_floor/game.py`; points and pictures `build_helmet_anchors.py` (→ `helmet_wearable.json`) |
 | The carcass hook behind its rail | object `morgue_carcass_hook` (the whole hook); view `act1_morgue` → `foreground` (the painted rail redrawn in front, `baseline`) | Views (`foreground`), Object Sprites | `first_floor/morgue.py` |
 | He climbs the drawer wall to the hook and comes down with it | object `morgue_carcass_hook` (Hand) → `play_pose` `steps` (the pose objects `pilot_hook_step`, `pilot_hook_grip`, `pilot_hook_reach`, one frame each by `sprite.sequence`), its `then` hides the hook and plays the way down to `pilot_hook_holding`, whose `then` gives the item | Effects (`play_pose`), Object Sprites (`sequence`) | `first_floor/morgue.py`; sheet `build_pilot_poses.py` |
@@ -88,13 +88,14 @@ hotspot), then search `scenario.json` for the id. Scripts are in `scripts/` (wha
 | What you see | Where in scenario.json | Schema section | Built by |
 | --- | --- | --- | --- |
 | His mouth follows his voice on the first floor | sprite set `idle` → `"talk": "talk"` (sheet `sprites/character_talk.png`) | Character Sprite | `build_talk_sheet.py` |
-| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `first_floor/opening.py`, `vent_story_v6.py`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
-| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` on the first floor, `DEATH_SOUNDS` in `build_vent_maze_v6.py` (`advkit.wiring.with_death_sound`: only a recorded clip, else the generic sting) |
-| Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `GUT_STEPS` in `build_vent_maze_v6.py` (`advkit.wiring.set_footsteps`), `SOFT_STEPS` in `first_floor/_kit.py` |
+| First-person lines, voiced | `message` effects with `voice` | Effects (`message`) | written in their final words by the generator that owns the line (`first_floor/`, `first_floor/opening.py`, `maze/`; tone: `scripts/voice_guide.md`); clips `install_voice_takes.py`, attached by `VO(clip)` once installed |
+| Each death has its own sound | `game_over.sound` | Win & Lose Conditions | declared at the death: `DIE(..., sound=)` in `first_floor/` and `maze/` (only a recorded clip, else the generic sting) |
+| Soft steps on living floors (the Gut, the Stasis Hold, the Feeding Station), metal ones elsewhere | `walk_area.footsteps`; `character.footsteps` | Walkable Areas (footsteps) | `SOFT_STEPS` in `first_floor/_kit.py` (the Gut's floors: `maze/gut.py`) |
 | Every line kept in a journal (☰ → Journal, J) | `setting.journal` (default on) | Journal | engine |
 
-Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` and `vent_story_v6.py`; design in
-`vent-maze-design.md`; the commands in CLAUDE.md → Key Commands → "The vent maze (v6) by hand").
+The maze and the ending ("Into the Choir": the Outer Ducts, the Gut, the Purge Core, the Airlock Bay) are designed in
+`REVAMP.md` and built by `scripts/build_maze.py` from `scripts/maze/` (one module per zone: `outer_ducts.py`,
+`gut.py`, `purge_core.py`, `airlock.py`); their rows are below.
 
 ## Everywhere upstairs
 
@@ -104,3 +105,18 @@ Not in this map: the vent maze (180 generated screens, `build_vent_maze_v6.py` a
 | Hold Tab to see everything you can click | `setting.hotspot_reveal` (on by default) | Setting & Views → Setting (`hotspot_reveal`); Objects (`reveal`) | engine default |
 | The override frees the Keth-Vari on the hub's middle monitor, then its scratches wait on its cage floor | object `hub_override_button` (Hand, armed) → `sequence` (`camera_zoom` on `hub_screen_middle`, `hide_object caged_prisoner`, `show_object prisoner_cage_scratches`) | Effects → Effect Types (`sequence`); `object.screen_feed` | `first_floor/security_hub.py`; scratches `build_cage_scratches.py` |
 
+
+## 6. The maze and the ending ("Into the Choir")
+
+| What you see | Where in scenario.json | Schema section | Built by |
+| --- | --- | --- | --- |
+| Scalding gas breathes through the Scald Duct on a clock you can read (cool, hiss, scald) | cycle `od_scald`; its sounds and particles with `cycle_is` | Cycles | `maze/outer_ducts.py` |
+| The Gas Chamber pulses, a lull and a surge: crossed in the lull, or with a helmet | cycle `od_gas` | Cycles | `maze/outer_ducts.py` |
+| A Warden patrols the Gut's bridge; the folds in the wall hide you; it forgives the first catch | patrol `gut_warden` | Patrols and the game clock | `maze/gut.py` |
+| The colony's greeting is a breathing rhythm you learn and answer | puzzle widget `gut_greeting` (its own `lines`) | Rhythm widget | `maze/gut.py` |
+| Breath runs short in the Core; squeeze the lung sac for more; running out never kills, he blacks out and comes to | meter `core_breath`, meters `core_lungsac`, `core_callstone`, action `core_squeeze` | Meters | `maze/purge_core.py` |
+| The Curator hums through the Core and reaches for you at the office grate | pursuer `core_curator` | Pursuers | `maze/purge_core.py` |
+| The ventilation map shows where you are | item `ventilation_map` → `show_closeup` with `layers` (one per screen, `view_is`) | Close-ups (`layers`) | `first_floor/shared.py`, pictures by `draw_maze_map.py` |
+| The key card opens the window and the doors on a pod the colony chewed loose | object `airlock_override_panel` (use `containment_key_card`) → `sequence` | Effects (`sequence`) | `maze/airlock.py` |
+| Through the window the beams over Earth go dark | view `act1_earth_closeup` → object `earth_beams_dark` (`fade_in`) | Object Sprites (`fade_in`) | `maze/airlock.py` |
+| He walks into the pod, it falls toward home, then the card | object `drop_pod` → `traverse` (`hide_at_end`, `then`: `move_object` `launch_pod`, `game_over`) | Effects (`traverse`, `move_object`) | `maze/airlock.py` |

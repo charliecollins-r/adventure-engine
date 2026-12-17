@@ -128,6 +128,14 @@ def core_bed(L=40):
     return sfx.bed(L, layers)
 
 
+def heart_bed(L=24):
+    """The Purge Heart's chamber: the great fan's blades sweeping past (a whoosh each, 2 a second) over a brown roar."""
+    roar = seamless(lambda s: sfx.noise(s, 40, 400, 'brown'), L) * 0.6
+    sweep = seamless(lambda s: sfx.noise(s, 300, 2500), L) * (0.5 + 0.5 * lfo(L, 2 * L)) ** 2 * 0.35
+    rumble = np.sin(2 * np.pi * 36 * tt(L)) * 0.25 * (0.8 + 0.2 * lfo(L, 6))
+    return sfx.bed(L, [roar, sweep, rumble])
+
+
 # ── effects ──
 def purge_warning():
     """The purge coming: a hiss building through the ducts, with a low rising moan under it (3.5 s)."""
@@ -214,6 +222,7 @@ SOUNDS = [
     ('maze_duct_bed', 'bed', 'Outer Ducts room bed: metal duct, distant airflow, the hull ticking, a far groan', duct_bed),
     ('maze_gut_bed', 'bed', 'The Gut room bed: slow wet pulse, gurgles, drips, a breath in the walls', gut_bed),
     ('maze_core_bed', 'bed', 'Purge Core room bed: deep hum, heartbeat-like double throb, nerve crackle', core_bed),
+    ('maze_heart_bed', 'bed', 'The Purge Heart chamber: the fan blades sweeping past over a roar of gas', heart_bed),
     ('maze_purge_warning', 'effect', 'Purge warning: a hiss building through the ducts over a rising moan', purge_warning),
     ('maze_purge_roar', 'effect', 'Purge: scalding gas roaring through the duct, dying away (also a death sound)', purge_roar),
     ('maze_valve_squelch', 'effect', 'A fleshy valve turned: wet suck, gristle creak, pop', valve_squelch),

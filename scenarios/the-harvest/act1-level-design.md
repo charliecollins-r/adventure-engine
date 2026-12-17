@@ -1,6 +1,6 @@
 # The Harvest — Act 1 Level Design
 
-> **Status (Dec 2026).** This began as the original Act 1 level design and has been brought up to date for the first floor (the upper deck). What changed since the first draft: the Pod Cluster close-up was never built (the cataloguer close-up across the walkway gap took its place); the vent is a gated grate in the **Containment Corridor**; the security close-up is retired, so the Emergency Override is pressed in the Security Hub itself; the morgue's neural tendril is gone (the morgue's prize is the carcass hook); and the shaft leads into the v6 vent maze ("The Colony", 180 generated screens; see [`vent-maze-design.md`](vent-maze-design.md) and CLAUDE.md), not the 13-cell maze drawn in older copies of this doc. Object positions in the room tables are design-time sketches unless marked; `scenario.json` is authoritative (use `tools/preview-hotspots.mjs` to see real positions). The shortest win is printed by the soft-lock search (`make.py prove`); where each feature lives in the JSON is [`FEATURES.md`](FEATURES.md).
+> **Status (Dec 2026).** This began as the original Act 1 level design and has been brought up to date for the first floor (the upper deck). What changed since the first draft: the Pod Cluster close-up was never built (the cataloguer close-up across the walkway gap took its place); the vent is a gated grate in the **Containment Corridor**; the security close-up is retired, so the Emergency Override is pressed in the Security Hub itself; the morgue's neural tendril is gone (the morgue's prize is the carcass hook); and the shaft leads into the maze "Into the Choir" (three zones, 20 screens; see [`REVAMP.md`](REVAMP.md) and CLAUDE.md), not the 13-cell maze drawn in older copies of this doc. Object positions in the room tables are design-time sketches unless marked; `scenario.json` is authoritative (use `tools/preview-hotspots.mjs` to see real positions). The shortest win is printed by the soft-lock search (`make.py prove`); where each feature lives in the JSON is [`FEATURES.md`](FEATURES.md).
 
 ## Navigation Map
 
@@ -292,7 +292,7 @@
 | Behind (bottom) | (480, 680) | Containment Corridor | Where you entered (the floor grate) |
 | Forward (center) | (480, 300) | Vent Junction → vent maze → Airlock Bay | Teal-green lit opening |
 
-> As built, the ventilation map is found here and the maze lies beyond: see [`vent-maze-design.md`](vent-maze-design.md).
+> As built, the ventilation map is found here and the maze lies beyond: see [`REVAMP.md`](REVAMP.md).
 
 ---
 
@@ -360,7 +360,7 @@ START: the opening (spacewalk, panel, abduction), then wake in the Stasis Hold
       │       └─ security_locks_overridden → alarm, red strobe, the prisoner escapes,
       │          the corridor grate opens, hunter drones wait in the side rooms
       │
-      └─ FLOOR GRATE → Ventilation Shaft → Vent Junction → the v6 maze (see vent-maze-design.md)
+      └─ FLOOR GRATE → Ventilation Shaft → Vent Junction → the maze (see REVAMP.md)
           └─ … → Airlock Bay (END): the key card opens the window's shutters → Earth → End of Act 1
 ```
 

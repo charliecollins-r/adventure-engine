@@ -18,7 +18,7 @@ import build_floor_masks as B   # noqa: E402  (room_mask, trace: the first floor
 
 OUT = os.path.join(HERE, 'floors_purge_core.json')
 ROOT_ART = 'backgrounds/maze/maze_siphon_root.webp'
-ROOT_PAINTING = ROOT_ART if os.path.exists(os.path.join(SCN, ROOT_ART)) else 'backgrounds/maze/maze_seam.webp'
+ROOT_PAINTING = ROOT_ART if os.path.exists(os.path.join(SCN, ROOT_ART)) else 'backgrounds/maze/source/maze_seam.webp'
 
 # outlines in 960x720 units, read off each painting where the floor meets the duct walls and the pipe elbows
 ROOMS = {

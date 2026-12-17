@@ -1,0 +1,34 @@
+{
+  "door_frame": {
+    "room": "act1_airlock_bay.webp",
+    "sprite": {
+      "file": "sprites/idle_air_door_frame.png",
+      "frame_width": 184,
+      "frame_height": 28,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.96,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 614.4,
+    "y": 201.3
+  },
+  "panel_lamps": {
+    "room": "act1_airlock_bay.webp",
+    "sprite": {
+      "file": "sprites/idle_air_panel_lamps.png",
+      "frame_width": 112,
+      "frame_height": 50,
+      "columns": 26,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.96,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 430.1,
+    "y": 309.7
+  }
+}

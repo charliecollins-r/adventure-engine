@@ -11,7 +11,7 @@ and the lab keypad. They are plain dicts built with tools/advkit's helpers (M, I
 schema's (docs/SCENARIO_SCHEMA.md).
 
 Each declared entry replaces the entry with the same id where it already sits in scenario.json (a new one is added at
-the end of its list), so the rest of the file never moves: the vent maze is build_vent_maze_v6.py's, and everything
+the end of its list), so the rest of the file never moves: the maze and the ending are build_maze.py's, and everything
 else (the metadata it doesn't write, the drafts of later acts) is hand-owned. Run it first: make.py's `scenario` step runs it
 before the maze, and `idempotence` proves the whole chain changes nothing on a second run.
 """
@@ -59,7 +59,7 @@ def game(s):
     st.setdefault('cutscenes', {}).update(G.CUTSCENES)
     st['cutscenes'].update(O.CUTSCENES)
     st['dev_skip'] = G.DEV_SKIP
-    st['passwords'] = G.PASSWORDS
+    st['passwords'] = G.passwords()
     sets = {**G.CHARACTER['sprite_sets'], **O.SPRITE_SETS}
     # a sprite set nobody declares stays (none today); retired ones go
     others = {k: v for k, v in s.get('character', {}).get('sprite_sets', {}).items()

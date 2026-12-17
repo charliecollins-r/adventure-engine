@@ -3,7 +3,7 @@ the items, combinations, events, patrols and keypad in shared.py. scripts/build_
 scenario.json in place (each entry where it already sits, so the file's order and the other entries never move).
 
 opening.py is the opening (the spacewalk, the panel, the abduction cutscene, the wake-up), assembled with the rooms;
-the vent maze is build_vent_maze_v6.py + vent_story_v6.py.
+the maze and the ending are scripts/maze/ (build_maze.py).
 """
 from . import opening, stasis_hold, containment_corridor, processing_lab, security_hub, feeding_station, morgue, specimen_archive, ventilation_shaft, shared, game
 

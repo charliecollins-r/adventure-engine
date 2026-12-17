@@ -93,14 +93,6 @@ let failures = 0; const fail = (m) => { failures++; console.log('  FAIL', m); };
   await g.p.evaluate(() => window.__engine.applyEffects(['surgical_probe', 'containment_key_card'].map((item) => ({ type: 'add_item', item }))));
   await g.p.evaluate(() => { window.__engine.runEffects([{ type: 'set_flag', flag: 'curator_glimpsed', value: 'true' }]); }); await L.go(g, 'act1_security_hub'); await L.A(g, 'hand', 'hub_override_button'); await L.dismiss(g); const press0 = await L.A(g, 'hand', 'hub_override_button'); const press = press0 + '\n' + await L.waitLine(g, /A blur\. Gone\./); await L.dismiss(g);
   if (!/Long limbs\. A blur\. Gone\./.test(press || '')) fail('override: no prisoner on the feed'); else ok('override: the prisoner escapes on the security feed');
-  // v6: a kind player's Keth-Vari waits in the Warren's dwellings and scratches the torn half onto the map
-  await g.p.evaluate(() => window.__engine.applyEffects([{ type: 'set_flag', flag: 'keth_path', value: 'ally' }, { type: 'set_flag', flag: 'in_thin_air', value: 'true' }]));
-  await L.go(g, 'act1_v6_warren_dwellings'); await L.dismiss(g); await L.A(g, 'look', 'v6_workers'); await L.dismiss(g);
-  if (!(await visible('v6_keth'))) fail('no Keth-Vari in the Warren dwellings'); else {
-    const w = await L.A(g, 'talk', 'v6_keth'); await L.dismiss(g);
-    // the Warren's breathing cycle can replace the line on screen the moment it is spoken, so check what it did (the map is marked)
-    if ((await g.p.evaluate(() => window.__engine.getFlags().keth_marks)) !== 'true') fail(`Keth-Vari marks: ${w}`); else ok('the Keth-Vari marks the torn half on your map');
-  }
   const sEnd = await score(); ok(`score now ${sEnd[0]} of ${sEnd[1]}`);
 
   console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL FEATURE TESTS PASSED');

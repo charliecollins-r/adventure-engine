@@ -1,0 +1,86 @@
+{
+ "phase": "Building the maze zones (C1-C3 resumed); lead prepares the switch",
+ "steps": [
+  {
+   "name": "Panel round 15 (whole game)",
+   "state": "done",
+   "note": "red, 6.89"
+  },
+  {
+   "name": "REVAMP.md and the maze kit",
+   "state": "done",
+   "note": "8ee01b2"
+  },
+  {
+   "name": "Stand-in sounds",
+   "state": "done",
+   "note": "audio/maze/"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "224913c, $0.34 for 5 calls"
+  },
+  {
+   "name": "The Outer Ducts",
+   "state": "doing"
+  },
+  {
+   "name": "The Gut",
+   "state": "doing"
+  },
+  {
+   "name": "The Purge Core",
+   "state": "doing"
+  },
+  {
+   "name": "The ending",
+   "state": "done",
+   "note": "scripts/maze/airlock.py, waits on the switch"
+  },
+  {
+   "name": "Tally and the escape (first floor)",
+   "state": "done",
+   "note": "f566e88"
+  },
+  {
+   "name": "Switch in, prove, route",
+   "state": "todo"
+  },
+  {
+   "name": "Panel rounds 16+",
+   "state": "todo"
+  }
+ ],
+ "checks": {
+  "validator": "test build with all four zones: 0 errors, 12 warnings",
+  "route": "first floor passes (34 steps); the maze leg comes with the switch"
+ },
+ "issues": [
+  "The 180-screen v6 maze stays in scenario.json until the switch",
+  "The first floor needs re-proving (Tally added state)",
+  "No maze line is voiced yet (ElevenLabs is at zero this run)"
+ ],
+ "spend": {
+  "gemini_usd": 0.34,
+  "gemini_cap_usd": 5,
+  "gemini_calls": 5,
+  "voice_credits": 0,
+  "voice_cap_credits": 0
+ },
+ "grid": "painted 1376x768",
+ "panel": [
+  {
+   "round": 13,
+   "average": 8.21
+  },
+  {
+   "round": 14,
+   "average": 8.41
+  },
+  {
+   "round": 15,
+   "average": 6.89
+  }
+ ]
+}

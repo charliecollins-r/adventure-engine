@@ -5,7 +5,7 @@
     python3 scenarios/the-harvest/scripts/make.py art          # pictures and sprite sheets from the raw Gemini art
     python3 scenarios/the-harvest/scripts/make.py audio        # stand-in music and effects (never overwrite real clips)
     python3 scenarios/the-harvest/scripts/make.py first_floor  # scripts/first_floor/ (the opening, every first-floor room, the whole-game parts) into scenario.json
-    python3 scenarios/the-harvest/scripts/make.py maze         # the v6 vent maze into scenario.json (words, death sounds, Gut steps), arrival spots
+    python3 scenarios/the-harvest/scripts/make.py maze         # the vent maze and the ending (scripts/maze/, REVAMP.md) into scenario.json
     python3 scenarios/the-harvest/scripts/make.py scenario     # first_floor + maze: every step that writes scenario.json
     python3 scenarios/the-harvest/scripts/make.py check        # first floor and opening match scripts/first_floor/, every floor against its mask, the validator (Act 1), the showcase bar (fails on its errors)
                                                                # (first floor), voice coverage, and the package under its budget
@@ -16,8 +16,8 @@
 Steps run in this order whatever order you name them in. Run from anywhere; paths are resolved from this file.
 
 scenario.json is generated in two parts, each patched in place: the first floor, the opening and the whole-game parts
-(scripts/first_floor/, opening.py among them, written by build_first_floor.py) and the vent maze
-(build_vent_maze_v6.py + vent_story_v6.py, which also owns the seven maze-era rooms). Each generator holds its lines in
+(scripts/first_floor/, opening.py among them, written by build_first_floor.py) and the vent maze with the ending
+(scripts/maze/: the Outer Ducts, the Gut, the Purge Core and the Airlock Bay, written by build_maze.py). Each generator holds its lines in
 their final words and declares its death sounds and footsteps (advkit.wiring); there are no passes after them. Edit a
 line in the generator that writes it, never in scenario.json (scripts/voice_guide.md says how the pilot talks).
 `idempotence` proves the order is stable without touching the real file: it copies the whole scenario folder into a
@@ -27,7 +27,7 @@ committed scenario.json is from a fresh rebuild (drift: a hand edit a script wil
 Dependencies: Python 3 with Pillow, NumPy and OpenCV, ffmpeg, Node 20+, and Playwright for `play`.
 What each script reads and writes: scripts/README.md.
 """
-import difflib, hashlib, json, os, shutil, subprocess, sys, tempfile, time
+import difflib, glob, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(SCRIPTS)
@@ -62,8 +62,8 @@ ART = [
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
     'build_keth_sheet.py', 'build_pilot_poses.py',   # the owner's Keth-Vari sheet and the pilot's leap, fall and hook climb
     'build_idle_life.py',   # the rooms' ceiling lights breathing and stuttering, cut from the paintings above
-    # the vents: the runbook's sprites and icons, the escapee's map
-    'build_vent_sprites_v6.py', 'draw_player_map_v6.py',
+    # the vents (REVAMP.md): the new paintings, cut-outs and icons, and the map's you-are-here layers
+    'build_maze_art.py', 'draw_maze_map.py',
     # the Community card's cover: three paintings side by side
     'build_cover.py',
     # the walking floors: each room's floor mask from its painting, traced into floors.json (the generators read it)
@@ -76,7 +76,7 @@ def art():
 
 def audio():
     # stand-ins only where no real clip exists (each script skips files that are there; --force would overwrite)
-    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_vent_audio_v6.py',
+    for script in ('make_placeholder_assets.py', 'make_intro_placeholders.py', 'make_radio_rock.py', 'make_maze_audio.py',
                    'make_hold_beats.py', 'make_crt_power_on.py', 'make_panel_chirp.py',
                    'make_room_beds.py'):   # the last one rebuilds the first floor's beds and levels from audio/source/
         run([PY, f'scripts/{script}'], SCN)
@@ -89,9 +89,7 @@ def first_floor_json(scn):
     run([PY, 'scripts/build_first_floor.py'], scn)    # the opening and the first floor's rooms, items, events, patrols from scripts/first_floor/
 
 def maze_json(scn):
-    js = os.path.join(scn, 'scenario.json')
-    run([PY, os.path.join(scn, 'scripts/build_vent_maze_v6.py'), js], ROOT)   # also writes mirrored frames and grates
-    run(['node', 'tools/arrival-spots.mjs', js, '--views', 'act1', '--write'], ROOT)
+    run([PY, 'scripts/build_maze.py'], scn)   # scripts/maze/: the three zones and the ending; it removes what the v6 maze owned
 
 def first_floor():
     first_floor_json(SCN)
@@ -103,10 +101,10 @@ def scenario():
     first_floor_json(SCN)
     maze_json(SCN)
 
-# The first floor's strict showcase bar: Act 1 without the v6 maze and the maze-era views the vent story patches (the
-# junction … the Earth close-up, out of the first floor and waiting for their own generator: ENGINE_PURITY_PLAN.md).
+# The first floor's strict showcase bar: Act 1 without the maze and the ending (scripts/maze/, proved and checked on
+# their own below).
 # Accepted warnings by class and count (tools/lint/accept.mjs), each with its reason; a count can only go down.
-FIRST_FLOOR_EXCLUDE = 'act1_v6,act1_vent_,act1_airlock,act1_earth'
+FIRST_FLOOR_EXCLUDE = 'act1_vent_,act1_gut,act1_core,act1_airlock,act1_earth'
 FIRST_FLOOR_ACCEPT = {
     'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
 }
@@ -120,19 +118,22 @@ def floors_check():
     sys.path.insert(0, SCRIPTS)
     import build_floor_masks
     out = tempfile.mkdtemp(prefix='harvest-floors-')
-    for view in build_floor_masks.ROOMS:
+    # the maze's own floors (scripts/maze/floors_*.py → floors_*.json) are proved the same way
+    maze_rooms = [v for f in sorted(glob.glob(os.path.join(SCRIPTS, 'maze', 'floors_*.json'))) for v in json.load(open(f))]
+    for view in [*build_floor_masks.ROOMS, *maze_rooms]:
         run(['node', 'tools/preview-hotspots.mjs', JSON, view, '--check', '--mask', f'{REL}/backgrounds/floor_masks/{view}.png',
              '--clean', '--ghosts', '--out', os.path.join(out, f'{view}.png')], ROOT)
     print(f'  ghosts pictures (look once after a floor change): {out}', flush=True)
 
 def check():
     run([PY, 'scripts/build_first_floor.py', '--check'], SCN)   # no hand edits to the first floor or the opening in scenario.json
+    run([PY, 'scripts/build_maze.py', '--check'], SCN)          # nor to the maze and the ending
     floors_check()
     run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1'], ROOT)
-    # the showcase bar on Act 1 without the v6 maze (--exclude scopes every check: the lints, the loudness pass, the
-    # checklist): its errors fail the check (warnings are gaps to close, listed)
-    print('\n--- showcase bar, Act 1 without the v6 maze (errors fail; warnings are gaps to close) ---', flush=True)
-    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase', '--exclude', 'act1_v6'], ROOT)
+    # the showcase bar on the whole game (the lints, the loudness pass, the checklist): its errors fail the check
+    # (warnings are gaps to close, listed)
+    print('\n--- showcase bar, the whole game (errors fail; warnings are gaps to close) ---', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--views', 'act1', '--showcase'], ROOT)
     # the first floor (the opening's rooms are not act1*: the validator's own run above covers them) is the showcase a
     # player meets: --strict fails on any warning there that FIRST_FLOOR_ACCEPT doesn't name by class and count
     print('\n--- the first floor, strict (a warning not accepted below fails the check) ---', flush=True)
@@ -247,12 +248,15 @@ def idempotence():
 # The whole of Act 1 is far too big for one exhaustive search. The vent maze is proven zone by zone: the zones are
 # joined by one-way doors and each zone start is a checkpoint and a setting.dev_skip shortcut. Meters are ignored
 # (running out only kills, and checkpoints recover). The first floor is below.
-INTO_VENTS = '[{"type":"set_flag","flag":"in_vents","value":"true"},{"type":"set_view","view":"act1_vent_junction"}]'
+# The maze is proven zone by zone from its shortcuts (setting.dev_skip 0-2 and 8, first_floor/game.py): the zones are
+# joined by one-way doors (the gas seal, the Heart Valve, the hatch), each zone start is a checkpoint, and running out
+# of breath never kills (the Core's meter recovers him where he stands), so meters are ignored. --cache skips a zone
+# whose logic hasn't changed since its last exhaustive pass.
 MILESTONES = [
-    ('the Outer Ducts: maze start to the Warren', ['--from-dev-skip', '--then', INTO_VENTS, '--goal', 'view:act1_v6_warren']),
-    ('the Outer Ducts with the Keth-Vari\'s helmet: Skip: maze to the Warren', ['--from-dev-skip', '--dev-skip', '0', '--goal', 'view:act1_v6_warren']),
-    ('the Gut: Skip: Gut to the Purge Core', ['--from-dev-skip', '--dev-skip', '1', '--goal', 'flag:in_core=true']),
-    ('the Purge Core: Skip: Core to the Airlock Bay', ['--from-dev-skip', '--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+    ('the Outer Ducts: into the vents to the Gut', ['--dev-skip', '0', '--goal', 'flag:od_done=true']),
+    ('the Gut: the ledge to the Purge Core', ['--dev-skip', '1', '--goal', 'view:act1_core_duct']),
+    ('the Purge Core: the Core Duct to the Airlock Bay', ['--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
+    ('the Airlock Bay: to the win', ['--dev-skip', '8', '--goal', 'win']),
 ]
 
 # The first floor: one --milestones run over the shortcuts 3 (after the wake-up), 4 (across the gap) and 5 (after the
@@ -262,7 +266,7 @@ MILESTONES = [
 # FIRST_FLOOR_MAX (see docs/HISTORY.md for the variable that grew).
 PROOF_CACHE = 'scenarios/the-harvest/scripts/proof_cache.json'
 FIRST_FLOOR_MAX = '16000000'
-FIRST_FLOOR_PROOF = ['--views', 'act1', '--exclude', 'act1_v6', '--ignore-meters', '--milestones', '--order', '3,4,5',
+FIRST_FLOOR_PROOF = ['--views', 'act1', '--exclude', FIRST_FLOOR_EXCLUDE, '--ignore-meters', '--milestones', '--order', '3,4,5',
                      '--goal', 'view:act1_ventilation_shaft', '--cache', PROOF_CACHE]
 
 def prove_status():
@@ -272,7 +276,8 @@ def prove_status():
 def prove():
     for name, args, *mem in MILESTONES:   # a leg may name its own heap (MB); 7000 otherwise
         print(f'\n## {name}')
-        run(['node', f'--max-old-space-size={mem[0] if mem else 7000}', 'tools/softlock-search.mjs', JSON, '--views', 'act1', '--ignore-meters'] + args, ROOT)
+        run(['node', f'--max-old-space-size={mem[0] if mem else 7000}', 'tools/softlock-search.mjs', JSON, '--views', 'act1',
+             '--ignore-meters', '--from-dev-skip', '--cache', PROOF_CACHE] + args, ROOT)
     print('\n## the first floor: after the wake-up → across the gap → after the override → the shaft')
     run(['node', '--max-old-space-size=11000', 'tools/softlock-search.mjs', JSON] + FIRST_FLOOR_PROOF
         + ['--max', FIRST_FLOOR_MAX, '--profile'], ROOT)

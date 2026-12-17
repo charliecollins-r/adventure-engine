@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Harvest's walking floors (Act 1 outside the v6 maze), made from each room's painting with no human in the loop.
+"""The Harvest's walking floors (the first floor and the maze rooms traced here), made from each room's painting with no human in the loop.
 
 For each room: advkit.floors.floor_mask_from_painting() flood-fills the open floor from seed points on every
 differently lit patch of it, furniture and the floor BEHIND furniture are cut out with `exclude` (CLAUDE.md rule 16:
@@ -10,8 +10,8 @@ traces the walk_area INSET units inside it. A room with a second floor that a fl
 traces it from the same mask, from the painted area round its own seed.
 
 Writes scripts/floors.json ({"<view>": {"floor": [...], "blocked": [...]}, "<view>@<variant>": {...}}); the
-generators read it: scripts/first_floor/ (`FLOOR(view)` in _kit.py) for the first floor's rooms, vent_story_v6.py for
-the maze-era rooms and the Airlock Bay. Then `make.py scenario` writes them into scenario.json.
+generators read it: scripts/first_floor/ (`FLOOR(view)` in _kit.py) for the first floor's rooms, scripts/maze/ (`FLOOR(view)` too)
+for the Junction, the Collapsed Duct, the Gas Chamber, the Exit Passage and the Airlock Bay. Then `make.py scenario` writes them into scenario.json.
 
     python3 scripts/build_floor_masks.py             # masks + floors.json, then checks every stand point
     python3 scripts/build_floor_masks.py --check     # rebuild in a temp folder; exit 1 if floors.json or a mask would
@@ -75,9 +75,6 @@ ROOMS = {
  'act1_vent_gas_chamber': dict(painting='backgrounds/maze/maze_gas_chamber.webp',
     bounds=[[(390,486),(515,486),(525,530),(535,560),(532,650),(548,665),(552,720),(405,720),(410,660),(470,655),(462,565),(420,548)]],
     seeds=[(450, 515), (500, 600), (480, 690)], tolerance=140),
- 'act1_vent_fan_room': dict(painting='backgrounds/maze/maze_purge_heart.webp',
-    bounds=[[(365,555),(595,555),(572,720),(392,720)]],
-    seeds=[(480, 600), (480, 690)]),
  'act1_vent_collapsed': dict(painting='backgrounds/act1_vent_collapsed.webp',
     bounds=[[(398,588),(565,588),(592,720),(398,720)]],
     seeds=[(480, 650), (480, 700)]),

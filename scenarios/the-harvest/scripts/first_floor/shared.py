@@ -5,8 +5,14 @@ Written into scenario.json by scripts/build_first_floor.py. Item ids are not obj
 combinations take the ITEM id. Consumption is always explicit (remove_item, consumes).
 """
 from ._kit import *
+from ._kit import _SCN
+import glob, os
 
 # ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The map's you-are-here layers, one per maze room: closeups/maze_map_here_<view>.png (scripts/draw_maze_map.py).
+_MAP_HERE = [{"image": f"closeups/{os.path.basename(p)}", "when": [INV(os.path.basename(p)[len("maze_map_here_"):-4])]}
+             for p in sorted(glob.glob(os.path.join(_SCN, "closeups", "maze_map_here_*.png")))]
 
 ITEMS = [
     item(
@@ -106,14 +112,10 @@ ITEMS = [
         # worn: one picture drawn on his head's point in every frame (scripts/build_helmet_anchors.py)
         wearable=sidecar("helmet_wearable.json")["wearable"],
     ),
-    item("ventilation_map", "Ventilation Map", "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.", [
-        CLOSEUP("closeups/vent_map_v6.webp", layers=[
-            {"image": "closeups/vent_map_v6_camp.png", "when": [F("camp_map_piece")]},
-            {"image": "closeups/vent_map_v6_keth.png", "when": [F("keth_marks")]},
-            {"image": "closeups/vent_map_v6_false.png", "when": [F("keth_false_marks"), NF("keth_marks")]},
-            {"image": "closeups/vent_map_v6_tunnels.png", "when": [F("vesk_allied")]},
-        ]),
-        M("North at the top: the Outer Ducts along the bottom, the Gut in the middle (east half torn off), the Purge Core on top. Circles are cold folds, rings breathing ducts, skulls purge ducts, bars grates. Nothing marks where I am."),
+    item("ventilation_map", "Ventilation Map", "The vents, scratched on a metal plate by someone who got this far: the Outer Ducts, the Gut, the Purge Core. Look at it to read it.", [
+        # scripts/draw_maze_map.py draws the plate and a you-are-here mark for each room of the maze (REVAMP.md)
+        CLOSEUP("closeups/maze_map.png", layers=_MAP_HERE),
+        M("The Outer Ducts along the bottom, the colony's Gut in the middle, the Purge Core on top, and the airlock past it. The scratched ring is where I am."),
     ], icon="map", icon_file="items/ventilation_map.png"),
     item(
         "restraint_strap",

@@ -15,7 +15,6 @@ Writes:
   sprites/airlock_doors_open.png              the Airlock Bay's blast doors open, the drop pod behind (+ scripts/airlock_doors_open.json)
   closeups/earth_siphon_dark.webp             Earth with the siphon beams dead
   sprites/earth_dark_overlay.png              only the changed region, to fade in over the lit picture (+ scripts/earth_dark_overlay.json)
-  sprites/drop_pod.png                        the pod: frame 0 shut, frame 1 hatch open (one sheet, 2 frames)
   sprites/drop_pod_small.png                  the pod small, for the launch over Earth
   sprites/brood_swarm.png                     the brood swarming, a 4-frame loop
   sprites/multitool_jammed.png                the multitool wedged in the Purge Heart's drive
@@ -61,7 +60,7 @@ def write_mask(src, region, out):
 def root_region():
     """maze_seam.webp (1376x768): the crack to space and the floor just behind it, where the trunk rises out through
     the hull. Drawn in 1000-wide units and scaled; the foreground floor (where he walks) stays clear."""
-    img = cv2.imread(P('backgrounds/maze/maze_seam.webp'))
+    img = cv2.imread(P('backgrounds/maze/source/maze_seam.webp'))
     pts = [(425, 118), (575, 118), (615, 250), (615, 385), (680, 400), (700, 440), (560, 452),
            (440, 452), (350, 440), (380, 395), (405, 300), (408, 200)]
     return poly(img.shape, pts, img.shape[1] / 1000)
@@ -84,7 +83,7 @@ def beams_region():
 
 def masks():
     os.makedirs(P(MASKS), exist_ok=True)
-    write_mask('backgrounds/maze/maze_seam.webp', root_region(), 'maze_siphon_root_masked.png')
+    write_mask('backgrounds/maze/source/maze_seam.webp', root_region(), 'maze_siphon_root_masked.png')
     write_mask('backgrounds/act1_airlock_bay.webp', doors_region(), 'act1_airlock_bay_doors_masked.png')
     write_mask('closeups/earth_siphon.webp', beams_region(), 'earth_siphon_dark_masked.png')
 
@@ -93,7 +92,7 @@ def masks():
 
 CALLS = {
     'root': dict(prompt='maze_siphon_root.txt', out=f'{RAW}/maze_siphon_root_edit.webp', aspect='16:9',
-                 refs=['backgrounds/maze/maze_seam.webp', f'{MASKS}/maze_siphon_root_masked.png'],
+                 refs=['backgrounds/maze/source/maze_seam.webp', f'{MASKS}/maze_siphon_root_masked.png'],
                  use='the Siphon Root: maze_seam.webp with a glowing nerve trunk out through the crack (mask-merged)'),
     'doors': dict(prompt='maze_airlock_doors.txt', out=f'{RAW}/airlock_bay_doors_open_pod.webp', aspect='16:9',
                   refs=['backgrounds/act1_airlock_bay.webp', f'{MASKS}/act1_airlock_bay_doors_masked.png'],
@@ -161,7 +160,7 @@ def sidecar(name, x0, y0, x1, y1, W, H):
 
 def install_root():
     region = root_region()
-    orig, ed = aligned('backgrounds/maze/maze_seam.webp', CALLS['root']['out'], region, bbox(region))
+    orig, ed = aligned('backgrounds/maze/source/maze_seam.webp', CALLS['root']['out'], region, bbox(region))
     H, W = orig.shape[:2]
     # the trunk's roots spread past the mask over the back and middle of the floor: take what clearly changed there
     x0, y0, x1, y1 = bbox(region)
@@ -248,13 +247,8 @@ def install_sheet():
         raise SystemExit(f'the sheet should hold 7 pieces (2 pods, the tool, 4 brood frames), found {len(pieces)}: {names}')
     pod_shut, pod_open, tool = (c for _, c in pieces[:3])
     brood = [c for _, c in pieces[3:]]
-    # the pod: both frames left- and bottom-aligned, so the body stays put while the hatch swings out to the right.
-    # Scale: as tall as the pod painted in the Airlock Bay (~151 of the painting's 558 px, 960/1000 on the stage).
-    w, h = max(pod_shut.shape[1], pod_open.shape[1]), max(pod_shut.shape[0], pod_open.shape[0])
-    pod_scale = round(151 * 0.96 / h, 4)
-    sprites.save_sheet([cell_of(pod_shut, w, h, 'bottom-left'), cell_of(pod_open, w, h, 'bottom-left')],
-                       P('sprites/drop_pod.png'), frame_rate=0, scale=pod_scale,
-                       note='frame 0 shut, frame 1 hatch open (the body in the same place; the hatch swings right)')
+    # (the full-size pod sheet is not made: the open-doors edit paints the pod in the bay, so only the small one for
+    # the launch is used; pod_open is the sheet's second piece)
     small = resized(pod_shut, 72 / pod_shut.shape[0])
     sprites.save_sheet([small], P('sprites/drop_pod_small.png'), frame_rate=0, scale=1.0,
                        note='the pod 72 px tall at scale 1, for the launch across Earth (move_object)')
@@ -264,7 +258,7 @@ def install_sheet():
     sprites.save_sheet([tool], P('sprites/multitool_jammed.png'), frame_rate=0, scale=round(150 / tool.shape[1], 4),
                        note='the tool wedged in the Purge Heart drive, head at the lower left (bent prongs); '
                             'place its head over the drive spindle on the right wall (about 150 stage units wide)')
-    for n in ('drop_pod', 'drop_pod_small', 'brood_swarm', 'multitool_jammed'):
+    for n in ('drop_pod_small', 'brood_swarm', 'multitool_jammed'):
         print('  sprites/' + n + '.png', json.load(open(P('sprites', n + '.json'))))
 
 

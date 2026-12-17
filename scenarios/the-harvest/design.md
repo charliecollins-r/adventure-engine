@@ -18,7 +18,7 @@ Act 1 is the way out. Steal a scalpel-edged probe, cut a strap, unhook a carcass
 |---|---|---|---|
 | The opening | `intro_spacewalk`, `intro_panel_closeup`, cutscene `abduction` | A playable spacewalk and radio banter, the empty panel, the stars going out, the beam, the wake-up | [`FEATURES.md`](FEATURES.md) |
 | The first floor | Stasis Hold, corridor, lab, Security Hub (+ CCTV), Feeding Station, morgue, archive | Probe, strap and hook, the gap, the glyph code, the sighting and the hunt, the Keth-Vari, the override, the alarm escape | [`act1-level-design.md`](act1-level-design.md) |
-| The vent maze | `act1_v6_*` (180 screens) | Breath, Wardens, the Vesk court, the Queen's vow, the Purge Core, the airlock window | [`vent-maze-design.md`](vent-maze-design.md) |
+| The maze, "Into the Choir" | `act1_vent_*`, `act1_gut_*`, `act1_core_*` (20 screens) | The Outer Ducts' scald and gas, the Gut's colony and its Queen, the Purge Heart and the Siphon Root, then the Airlock Bay and the drop pod home | [`REVAMP.md`](REVAMP.md) |
 
 **Difficulty**: Hard | **Play time**: Act 1, a few hours (not timed yet) | **Built**: Act 1 only; Acts 2-5 below are a draft.
 

@@ -17,7 +17,7 @@ import numpy as np                                     # noqa: E402
 from PIL import Image                                  # noqa: E402
 from advkit.sprites import idle_loop, idle_sheet       # noqa: E402
 
-ROOT_PAINTING = 'maze/maze_siphon_root' if os.path.exists(os.path.join(SCN, 'backgrounds/maze/maze_siphon_root.webp')) else 'maze/maze_seam'
+ROOT_PAINTING = 'maze/maze_siphon_root' if os.path.exists(os.path.join(SCN, 'backgrounds/maze/maze_siphon_root.webp')) else 'maze/source/maze_seam'
 STUTTER = 'mmmmmmmmammmmmmmmmmmmamammmm'
 
 # name: (painting under backgrounds/, kind, box in 960x720 stage units (x0, y0, x1, y1), frame rate, idle_loop keywords)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Gut's one cut-out: the Heart Valve standing open, cut pixel for pixel from backgrounds/maze/maze_valve_open.webp
+"""The Gut's one cut-out: the Heart Valve standing open, cut pixel for pixel from backgrounds/maze/source/maze_valve_open.webp
 (the same painting as maze_valve_closed.webp with the leaflets folded back) into sprites/maze_gut_valve_open.png.
 gut.py shows it over the shut painting once the colony pries the valve open (`gut_valve_open`), fading in.
 
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(os.path.dirname(HERE))
-SRC = os.path.join(SCN, 'backgrounds/maze/maze_valve_open.webp')
+SRC = os.path.join(SCN, 'backgrounds/maze/source/maze_valve_open.webp')
 OUT = os.path.join(SCN, 'sprites/maze_gut_valve_open.png')
 
 # the valve ring on the 960x720 stage: left, top, right, bottom

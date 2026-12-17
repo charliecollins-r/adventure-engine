@@ -4,7 +4,7 @@
 //   the way a player does (tools/check-package-in-browser.cjs): about 45 s more.
 const { spawnSync } = require('child_process');
 const path = require('path'), os = require('os'), fs = require('fs');
-const suites = ['regression', 'intro', 'alarm', 'rope', 'prisoner', 'features', 'guard', 'patrol', 'walk', 'vents', 'full'];
+const suites = ['regression', 'intro', 'alarm', 'rope', 'prisoner', 'features', 'guard', 'patrol', 'walk', 'full'];
 const results = [];
 for (const s of suites) {
   const t0 = Date.now();

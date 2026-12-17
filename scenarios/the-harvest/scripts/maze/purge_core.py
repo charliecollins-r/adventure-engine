@@ -34,7 +34,7 @@ def _art(path):
     return path if os.path.exists(os.path.join(_SCN, path)) else None
 
 
-ROOT_PAINTING = _art("backgrounds/maze/maze_siphon_root.webp") or "backgrounds/maze/maze_seam.webp"   # stand-in: the seam
+ROOT_PAINTING = _art("backgrounds/maze/maze_siphon_root.webp") or "backgrounds/maze/source/maze_seam.webp"   # stand-in: the seam
 SWARM = _art("sprites/brood_swarm.png")
 JAMMED_ART = _art("sprites/multitool_jammed.png")
 MULTITOOL_ICON = _art("items/choir_multitool.png")
@@ -376,7 +376,7 @@ HEART_VIEW = maze_view(HEART, "The Purge Heart", "backgrounds/maze/maze_purge_he
                                     nudge="The drive needs something long and strong.",
                                     when=[F("core_drive_tried"), NHAS("choir_multitool"), NF("core_heart_jammed")])),
                        walk_area={**MAZE_FLOOR(HEART), "depth_scale": CORE_DEPTH},
-                       ambient_lighting=HEART_STROBE, ambient_audio="audio/maze/maze_purge_roar.mp3",
+                       ambient_lighting=HEART_STROBE, ambient_audio="audio/maze/maze_heart_bed.mp3",
                        lighting_variants=[{"when": [JAMMED], "lighting": HEART_EMBER}])
 
 # ── the Siphon Root ───────────────────────────────────────────────────────────────────────────────────────────────
