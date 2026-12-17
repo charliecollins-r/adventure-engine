@@ -385,11 +385,17 @@ test('sequence: an after_voice beat after an at_voice beat waits for the line be
     { effects: [say] }, { at_voice: 2, effects: [gulp] }, { after_voice: true, effects: [thanks] }] }] }];
   writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
   let r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
-  assert.doesNotMatch(r.stdout, /waits for a voice/);
+  assert.doesNotMatch(r.stdout, /waits for a line/);
+  // a line with no clip still counts (after_voice waits its reading time)
   sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [{ ...say, voice: undefined }];
   writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
   r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
-  assert.match(r.stdout, /beat #3 waits for a voice \(after_voice\), but beat #1 has no voiced line/);
+  assert.doesNotMatch(r.stdout, /waits for a line/);
+  // a beat that says nothing (a sound alone): the after_voice beat runs at once
+  sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [gulp];
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
+  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  assert.match(r.stdout, /beat #3 waits for a line \(after_voice\), but beat #1 says none/);
 });
 
 test('exit_steps: an unknown pose is an error; one with no sprite or outside the room is skipped with a warning', () => {
