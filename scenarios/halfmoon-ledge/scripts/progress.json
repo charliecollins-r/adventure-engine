@@ -1,57 +1,62 @@
 {
- "phase": "Round 7: 8.74, red (8 of 9 ready); the gale death and a kipper step added; a recorded theme and voices are the owner's",
- "grid": "320x180",
+ "phase": "Round 9: 8.76, red (11 of 11 ready, none at 9 but the veteran and builder): redrawn at 480x270, four rooms; voices and a recorded theme are the owner's",
+ "grid": "480x270",
  "steps": [
   {
    "name": "Design and generator",
    "state": "done",
-   "note": "scripts/build_scenario.py"
+   "note": "scripts/build_scenario.py, four rooms"
   },
   {
-   "name": "Pictures",
+   "name": "Redraw at 480x270 (house style)",
    "state": "done",
-   "note": "14 Gemini calls, $0.91 (the first agent-made pictures)"
+   "note": "11 Gemini calls, $0.74; the anchor room first"
+  },
+  {
+   "name": "Watch room, lamp room, gallery",
+   "state": "done",
+   "note": "stairs played both ways; the can halfway up"
   },
   {
    "name": "Opening and payoff cutscenes",
    "state": "done",
-   "note": "made in code from the sea shot"
+   "note": "made in code from the new sea shot"
   },
   {
    "name": "Payoff voices",
    "state": "done",
-   "note": "7 lines, 382 credits (\"McGrodes - Gentle\")"
+   "note": "6 lines kept (intro_4 dropped, 0 credits)"
   },
   {
-   "name": "Deaths (KQ5 style)",
+   "name": "Floors, deaths, life",
    "state": "done",
-   "note": "warned once, then fatal"
+   "note": "4 floors from masks; 5 warned deaths; a bed and life per room"
   },
   {
    "name": "Proof and route",
    "state": "done",
-   "note": "exhaustive, 0 soft-locked; route wins (22 steps)"
+   "note": "1,177 states, exhaustive, 0 soft-locked; route wins (40 steps)"
   },
   {
-   "name": "Panel rounds 1-7",
+   "name": "Panel rounds 8-9",
    "state": "done",
-   "note": "8.74 (8 of 9 ready; the AI Skeptic 8.5)"
+   "note": "8.64 → 8.76 (lens, hatch arrival, can fixed)"
   },
   {
    "name": "Owner: theme, finale cue, voices",
    "state": "blocked",
-   "note": "RUNBOOK 1: the warnings and stair lines first"
+   "note": "RUNBOOK 1: the five room-setting lines first"
   }
  ],
  "issues": [
-  "The AI Skeptic (8.5) is the one persona not ready",
-  "Only seven lines voiced",
-  "Stand-in chiptune until a recorded room theme"
+  "Only six payoff lines voiced; the three new rooms are subtitles",
+  "Stand-in chiptune until a recorded room theme",
+  "Shared: traverse hide_at_end survives set_view (worked around)"
  ],
  "spend": {
-  "gemini_usd": 0.91,
-  "gemini_cap_usd": null,
-  "gemini_calls": 14,
+  "gemini_usd": 1.65,
+  "gemini_cap_usd": 1.95,
+  "gemini_calls": 25,
   "voice_credits": 382
  },
  "voice_rate": {
@@ -67,11 +72,15 @@
   }
  ],
  "images": {
-  "room": "/_blob/f5fca92ede314ceb51ad73f5ba69e4e3"
+  "room": "/_blob/98837e3e40c322291d26f4b96426d5e3",
+  "watch_room": "/_blob/0c138d841a4dabffbfd75d3a96b4cf8e",
+  "lamp_room": "/_blob/fd88d883a7f6ad7ee95659c2eacba1e0",
+  "gallery": "/_blob/df21866fce536a1f9c56109597f70669"
  },
  "checks": {
-  "validator": "0 errors, 0 warnings (Dec 17)",
-  "proof": "136 states, exhaustive, 0 soft-locked (Dec 17)",
-  "route-check": "wins in 22 steps, 20 points (Dec 17)"
+  "validator": "--showcase --strict: 0 errors, 0 warnings (Dec 17)",
+  "proof": "1,177 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 40 steps, 23 points (Dec 17)",
+  "play": "play.cjs and --mouse: win, 0 errors; tour 39 stops, 0 errors; footsteps 18 of 18 on a plant frame"
  }
 }

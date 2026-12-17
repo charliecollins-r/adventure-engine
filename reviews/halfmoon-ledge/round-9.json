@@ -1,0 +1,183 @@
+{
+  "scenario": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-17",
+  "commit": "cfbe36b",
+  "round": 9,
+  "status": "red",
+  "bar": "green = all eleven personas ready and every score 9 or more",
+  "reviewers": "a re-review by one reviewer playing the eleven personas in turn on play.cjs (40 steps, win; also --mouse, win), tour.cjs (39 stops, 0 errors: the climb both ways, the watch room, lamp room and gallery, the climax, all five death cards) and the script dump",
+  "average": 8.76,
+  "why": "Red at 8.76, up 0.12 on round 8: the climax lights on screen, he steps off the hatch, the can is the right size. No persona is at 9 everywhere: what is left is the owner's (voices for the new rooms, a recorded score) and one shared engine trap (hide_at_end across a room change).",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "The tower now has a top and a middle, and the writing kept its dry Maine voice in them: the barometer that 'fell all afternoon, and I lit the lamp early for it', the log's four duties in the Board's order, a gallery rail 'like a drunk'. The gallery is a postcard and a death, which is all an atmosphere screen should be.",
+      "improvements": [
+        {
+          "title": "Owner ask (optional): voice the new rooms' lines",
+          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 9.0,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "The owner's goal is met: the log upstairs tells the player the four duties in order, so the lamp's needs are read, not dictated. The oil can moved halfway up is clued in the hint ladder and the watch room's first line. Deaths still warned first, all five.",
+      "improvements": []
+    },
+    {
+      "persona": "casual",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Climbing up and seeing the dead lamp made me want to fix it. The stairs play every time, which is lovely, but the trip down for the oil and back up twice could feel long; it's short enough.",
+      "improvements": [
+        {
+          "title": "Owner ask (optional): voice the new rooms' lines",
+          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.0,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Re-review: the hatch accept is gone; the lint passes on its own (0 warnings under --strict).",
+      "improvements": []
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Re-review: the lens now fills with lamp-gold light at the strike, and the can lies at a believable size. What is left is the stand-in music and the silent new rooms.",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded room theme and finale",
+          "summary": "The music is a chiptune stand-in under four rooms now.",
+          "where": "audio/music_room.mp3, the win cutscene",
+          "fix": "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+          "detail": "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "An agent could follow this build: house-style prompts in pictures.json, floors from masks, a tour on state milestones. Two traps cost time and aren't in the docs: hide_at_end on a stair traverse survives the room change, and a tour step that runs a pose breaks the steps after it.",
+      "improvements": [
+        {
+          "title": "Shared: traverse hide_at_end survives set_view",
+          "summary": "A stair traverse with hide_at_end left the keeper invisible in the next room (_isHiding stays true across set_view). Worked around here by ending the routes off screen behind foregrounds.",
+          "where": "engine (ScenarioEngine traverse), SCENARIO_SCHEMA → traverse",
+          "fix": "Clear the hidden state on set_view (or document it beside hide_at_end); a validator warning on hide_at_end followed by set_view.",
+          "detail": "Clear the hidden state on set_view (or document it beside hide_at_end); a validator warning on hide_at_end followed by set_view.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.5,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Re-review: the climax reads now. The tell left is voice stopping after the opening.",
+      "improvements": [
+        {
+          "title": "Owner ask (optional): voice the new rooms' lines",
+          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
+          "where": "RUNBOOK.md step 1",
+          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "The climb is the reward the owner asked for: you earn the lamp room, then read the order of duties off the log. The watch room's can pulls you back down once. The gallery's death sits on the edge of the route, so it tempts rather than blocks.",
+      "improvements": []
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Re-review: the strike lights the lens on screen and he arrives upstairs clear of the hatch, framed against the pedestal. The music is what the finale still lacks.",
+      "improvements": []
+    },
+    {
+      "persona": "polish",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Re-review at 200%: hatch, can and lens fixed. Left: the talk box over his shins on deep floors (a shared box-sizing question), and voices.",
+      "improvements": [
+        {
+          "title": "The talk box covers his legs on the deep floor",
+          "summary": "In the watch room and the gallery the box sits over his shins while he stands near the bottom.",
+          "where": "setting.subtitle_style box",
+          "fix": "Considered subtitle_avoid: true; it would park the box over the windows and the lamp, which the lines are about. Left as is; a box that shrinks to its words is the shared fix.",
+          "detail": "Considered subtitle_avoid: true; it would park the box over the windows and the lamp, which the lines are about. Left as is; a box that shrinks to its words is the shared fix.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Re-review: nothing left that chat would clip for the wrong reason; I'd finish it on stream. 'A tiny lighthouse you climb to relight. Short, fair, and the cat steals the show.'",
+      "improvements": []
+    }
+  ],
+  "next": [
+    "Owner: voice the five lines that set the new rooms (about 400 credits)",
+    "Owner: a recorded room theme and finale",
+    "Shared: clear or document hide_at_end across set_view"
+  ],
+  "owner_asks": [
+    "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
+    "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text."
+  ]
+}
