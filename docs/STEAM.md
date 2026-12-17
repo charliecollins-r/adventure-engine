@@ -1,6 +1,7 @@
 # Steam: the full plan
 
-Nothing on this page is built yet (December 2026). It is the plan for Adventure Engine as a Steam app: the desktop
+It is the plan for Adventure Engine as a Steam app, and the record of what is built (December 2026: the desktop app,
+co-op over Steam lobbies, and the Workshop's play and publish sides; see Milestones). The plan covers the desktop
 app, Steam Workshop (players subscribe to adventures, builders publish them), online co-op for up to four players with
 a cursor each, and the rest of Steam (cloud saves, achievements, presence, the store). It replaces the Workshop-only
 plan that was here before.
@@ -109,29 +110,77 @@ come from one shared list:
    Up to 10 go up.
 3. The validator's tags lint (`tools/lint/tags.mjs`: at most 10, 24 characters each) already keeps them in bounds.
 
-### The publish gate
+### The publish gate (built, Dec 17 2026)
 
-`tools/publish-workshop.mjs` (and a Publish button on the desktop Build page, which runs the same code) refuses to
-upload unless:
+`tools/publish-workshop.mjs` (tests: `tools/test/publish-workshop.test.mjs`) refuses to upload unless, in order:
 
 1. `validate-scenario.mjs --strict` passes.
-2. `softlock-search.mjs` proves it winnable with no soft-lock (`--goal win`, or `--milestones` with `--cache` for a
-   big game). A proof that ran out of states or time blocks the upload. Its summary (states, date, exhaustive) is
-   written to `proof.json`.
-3. `pack-scenario.mjs` packs it within the budget.
-4. The package plays: a headless launch loads it and reaches the first room (`check-package-in-browser.cjs`).
+2. `softlock-search.mjs` proves it winnable with no soft-lock: `--goal win` for a game without `setting.dev_skip`,
+   else `--milestones --goal win` with the scenario's `scripts/proof_cache.json` (segments already proven are read
+   from it). A capped search, one out of time, a soft-lock or an unreachable goal blocks the upload. Its summary
+   (states per segment, date, the engine version) goes into the package as `proof.json`. `--max-states` and
+   `--proof-args '<JSON array>'` (e.g. `["--views","act1"]`) pass through to the search.
+3. `pack-scenario.mjs` packs it (with its `pack.json`), and the zip is unzipped into a fresh staging folder (an entry
+   that would land outside it refuses the package). Only the packed files and `proof.json` are in that folder: nothing
+   else from the builder's disk can go up.
+4. The staging folder passes `checkFolder()` from `desktop/workshop.cjs`, the very check every player's app runs on
+   a subscribed item (below), so a builder finds out first.
 
-A `--dry-run` prints everything it would send. On the first upload the builder accepts Valve's Workshop agreement in
-the overlay (`needsToAcceptAgreement`).
+Then it uploads with steamworks.js from `desktop/node_modules` (Steam running and signed in): `createItem` the first
+time (the id is kept in `<scenario>/workshop.json`, so later runs update the same item; `--item <id>` names one),
+then `updateItemWithCallback` with the title, description, change note, preview, tags, the staging folder as the
+content, and visibility **private** for a new item (`--visibility private|unlisted|friends|public`; an update keeps
+the item's visibility unless given). Upload progress prints as it goes. When Steam answers `needsToAcceptAgreement`,
+the tool prints the Workshop legal agreement link: the item stays hidden until the uploader accepts it.
+`--dry-run` runs every gate and prints everything it would send, without Steam; `--keep` keeps the staging folder.
 
-### Subscribe to play
+- **Preview**: `metadata.cover` as it is when it is a PNG, JPEG or GIF under 1 MB, else re-encoded to a JPEG under
+  1 MB with Python's Pillow (the showcases' covers are WebP). Without Pillow the item goes up without a preview.
+- **Tags**: `metadata.tags` without the family prefix ("theme: prison break" → "Prison break"), commas dropped, at
+  most 10 of at most 24 characters. Spacewar declares no tags, so they show on the item but aren't browsable until
+  our own app declares its list (milestone 5).
+- **Description**: `metadata.description`, `tagline`, `made_note`, `credits` (repeats dropped) and a last line with
+  the engine version it needs; title at most 128 characters, description and change note at most 8,000.
+- **Not built yet**: the desktop Build page's Publish button (the gate runs the validator and the search, which the
+  app doesn't ship), and step 4 of the old plan (a headless launch of the package; `check-package-in-browser.cjs`
+  needs the dev server, so it stays a builder's own check).
 
-1. The player subscribes on the Workshop page in Steam, or from a **Workshop** panel on the Play an adventure page
-   (browse by tag, most subscribed, newest; subscribe there).
-2. Steam downloads the folder; the app sees it installed and adds it to the Play grid after the showcases, with the
-   same `AdventureCard` as every adventure (same size, same layout, at most a small badge). Its metadata comes from the
-   folder's `scenario.json`; "proven finishable" from `proof.json`.
-3. Unsubscribing removes it from the grid; its saves stay until the player clears them.
+### Subscribe to play (built, Dec 17 2026)
+
+1. The player subscribes on the Workshop page: the Play page's **Steam Workshop** tile opens the app's Workshop in
+   the Steam overlay ("Browse the Workshop"), or in Steam's own window ("In Steam", `steam://openurl/…`, for when the
+   overlay doesn't show over the game). An in-app browse panel (by tag, most subscribed, newest) is not built.
+2. Steam downloads the folder (the app asks with `download()` for a subscribed item not on disk); while it downloads,
+   the item has a card with a progress bar. Once installed, the app checks the folder (below) and lists it in the
+   manifest as `ws-<item id>`; the Play page adds it after the shipped adventures with the same `AdventureCard`, a
+   small **Workshop** badge in the Showcase badge's place, and in About its Workshop page and **Unsubscribe** (asked
+   twice). An item that fails the check gets a card saying why it can't be played. A lobby with friends leaves
+   Workshop items out until milestone 8 (a guest may not have the item).
+3. Unsubscribing removes it from the grid at once (Steam deletes the folder when the app quits); its saves stay.
+
+**The app's check on every subscribed item** (`desktop/workshop.cjs`, tests `desktop/test/workshop-unit.cjs` and the
+Workshop part of `test/smoke.cjs`). An item is a stranger's data, never code:
+
+- The folder is walked without following links: a symlink or junction anywhere, or a folder that is one, refuses the
+  item (it could point outside). So does any script, page or program file (the `REFUSED` list: `.js .mjs .html
+  .htm .xhtml .xml .wasm .exe .dll .bat .ps1 .sh .py .lnk …`; an SVG picture is allowed). OS clutter (`.DS_Store`,
+  `Thumbs.db`) is ignored. Limits: 5,000 files, 1,000 folders, 12 deep, 256 MB a file, 1 GB in all, scenario.json
+  32 MB, paths 240 characters. Steam's folder must be named by the item's own id.
+- `scenario.json` must parse as an adventure (an object, a `metadata` object with a title, at least one view). The
+  game gets a checked copy: `metadata.id` set to `ws-<item>` (an item can't pose as a showcase or another item, and its
+  saves and codes are its own), `showcase`, `highlight`, `menu_audio(_volume)` and `setting.dev_skip` removed, and a
+  cover path that isn't a plain relative path dropped. The menu also keeps every card fact to its type, so a title
+  that is an object can't crash it.
+- Files are served only from inside the folder's real path, resolved again on every request (a file swapped for a
+  link after the check is not served), only with a picture, sound, video, font or text type set by the app
+  (`SERVE_TYPES`: never sniffed), and with `Content-Security-Policy: default-src 'none'; …; sandbox`, so nothing in
+  it could ever run as a page. The page's own CSP (no remote origins, no inline scripts) is unchanged. Local
+  adventure folders (`ADVENTURE_DIR`) are served by the same rules now.
+- The page reaches the Workshop through three checked calls on `window.adventureSteam`: `workshopList()`,
+  `workshopUnsubscribe(item)` (only an item Steam lists as subscribed) and `workshopOpen(item | null, 'overlay' |
+  'steam')` (URLs built by the app, never by the page). Main answers only the game's top frame on `app://game/`.
+- `ADVENTURE_WORKSHOP_FAKE=<folder>` stands in for Steam's Workshop: each sub-folder named by digits is a subscribed,
+  installed item (the smoke test uses it; so can a builder testing without Steam).
 
 ### Versions and updates
 
@@ -141,6 +190,52 @@ the overlay (`needsToAcceptAgreement`).
   start or a password (passwords are milestone states, so they survive most updates).
 - The engine version a package needs is in its description and `proof.json`; the app refuses a package that needs a
   newer engine and says to update.
+
+### Testing the Workshop (the owner's steps, Windows with Steam)
+
+**Can app 480 (Spacewar) take Workshop uploads?** Probably yes, but it couldn't be verified from here. What is
+certain: steamworks.js 0.4.0 puts no limit on it (`workshop.createItem(appId)` and `updateItem` pass the app id
+straight to Steam's `ISteamUGC`), so it is Valve's settings for app 480 that decide. Valve's Steamworks docs say an
+app needs two settings before items can be uploaded (Steam Cloud quotas and `ISteamUGC` enabled); developer
+community pages report Spacewar has them and is used to test Workshop code, and the app has a public Workshop page
+(`steamcommunity.com/app/480/workshop/`). Valve's partner site wasn't reachable from this session to quote it. The
+first upload below settles it: if `createItem` fails with an access or "not allowed" error, Spacewar doesn't allow
+it, and the Workshop needs our own App ID (milestone 5: the Steam Direct fee, then in Steamworks enable the Workshop
+(`ISteamUGC`) and set a Steam Cloud quota for user-generated files; pass `--app-id <ours>` to the tool and put the
+id in `desktop/steam.cjs` `APP_ID`). Spacewar's Workshop is shared by every developer who tests with it, so upload
+**private** (the default) or **unlisted**, never public.
+
+1. **Set up** (once): pull the branch, then `cd client && npm install && npm run build`, and `cd desktop && npm
+   install`. Steam running and signed in; Spacewar in the library (free: open `steam://install/480` in a browser).
+   Python with Pillow on the PATH makes the preview picture (the cover is WebP); without it the item has no preview.
+2. **The app before anything is subscribed**: `cd desktop && npm start`. Steam shows you as playing Spacewar. Play an
+   adventure → the row ends with the **Steam Workshop** tile reading "Subscribe, then play here". Its **Browse the
+   Workshop** opens Spacewar's Workshop in the overlay (Shift+Tab); if no overlay shows over the game, **In Steam**
+   opens it in Steam. Quit the app.
+3. **Publish Tilly** from the repository root (the app closed, Steam running):
+   `node tools/publish-workshop.mjs scenarios/tilly-and-the-attic-door --dry-run` → four gates "ok" and what would
+   go up (title, the seven tags, private, about 237 files). Then the same without `--dry-run`: it creates the item,
+   uploads (progress lines), prints `Published: https://steamcommunity.com/sharedfiles/filedetails/?id=<id>` and
+   writes `scenarios/tilly-and-the-attic-door/workshop.json` (the item id; commit it or not, it only decides which item
+   later runs update). If it says to accept the Workshop legal agreement, open the printed link signed in as the same
+   account and accept, or the item stays hidden.
+4. **Subscribe** with the same account: open the printed item link (in Steam, or a browser signed in) and press
+   **Subscribe**. A private item is visible only to its uploader; to try a second account, publish again with
+   `--visibility unlisted` (anyone with the link) and subscribe from that account on the other PC.
+5. **Play it**: `cd desktop && npm start` → Play an adventure. The Tilly item shows a card with a progress bar while
+   Steam downloads it (often too quick to see), then the normal Tilly card with a small blue **Workshop** badge (the
+   shipped Tilly is beside it: the item is its own adventure, `ws-<id>`, with its own saves). Play it: it should play
+   exactly as the shipped one. In its "i" (About): **Workshop page** opens the item's page; **Unsubscribe** (press it
+   twice) takes the card away at once, and Steam deletes the files when the app quits.
+6. **Update it**: change something small (e.g. `--change-note "test update"`) and run step 3 again without
+   `--dry-run`: the same item is updated (no new item), and the app picks up the new version after Steam downloads it.
+
+What the agent tested without Steam: every gate and the upload's arguments (fake steamworks.js), the app's check
+against links, scripts, pages, programs, huge or too many files, deep folders, bad JSON and climbing paths, the
+download states, unsubscribe and the IPC (fakes, `desktop/test/workshop-unit.cjs`), and in the real Electron app a
+stand-in Workshop folder (`ADVENTURE_WORKSHOP_FAKE`): an item listed, served, carded and played, one with a script
+refused; and Tilly as staged by the publish tool, played from it as `ws-<id>` with no failed request. Not tested:
+anything that needs Valve's servers (createItem, the upload, a real subscription and download, the overlay page).
 
 ### Idea for later: play analytics for builders (owner, Dec 13 2026; not planned yet)
 
@@ -438,8 +533,8 @@ choice.
 | 3 | **Co-op on one machine.** Loopback transport, four cursors, own verb and item, credit, pings, the shared-play rules, joining mid-game, leaving. | The four-page Playwright suite, with delay and jitter. | Agent |
 | 4 | **Steamworks in the shell.** Init, overlay, presence; the Steam transport behind the same interface; lobby create, invite, join (both ways in). | On Spacewar: two accounts on two machines play Tilly together. | Agent builds; owner plays the test |
 | 5 | **Our app id.** Steam Direct, the Steamworks settings (Workshop on, tag categories, presence strings, achievements, Cloud quota). | The app starts under its own id. | Owner (with a checklist from the agent) |
-| 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. | An item published privately by the owner appears, plays, updates. | Agent; owner publishes the first item |
-| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
+| 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
+| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. | Two machines, one without the item, start together. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
 | 10 | **Release.** Store page, AI disclosure, Workshop rules, review by Valve. | Live. | Owner |
