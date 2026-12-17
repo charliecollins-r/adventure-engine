@@ -153,7 +153,7 @@ the tool prints the Workshop legal agreement link: the item stays hidden until t
 2. Steam downloads the folder (the app asks with `download()` for a subscribed item not on disk); while it downloads,
    the item has a card with a progress bar. Once installed, the app checks the folder (below) and lists it in the
    manifest as `ws-<item id>`; the Play page adds it after the shipped adventures with the same `AdventureCard`, a
-   small **Workshop** badge in the Showcase badge's place, and in About its Workshop page and **Unsubscribe** (asked
+   small **Workshop** badge in the card's badge corner, and in About its Workshop page and **Unsubscribe** (asked
    twice). An item that fails the check gets a card saying why it can't be played. A lobby with friends leaves
    Workshop items out until milestone 8 (a guest may not have the item).
 3. Unsubscribing removes it from the grid at once (Steam deletes the folder when the app quits); its saves stay.

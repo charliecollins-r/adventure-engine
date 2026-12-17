@@ -33,7 +33,7 @@ export interface AdventureInfo {
   madePrompt?: string;
   credits?: string;
   showcase?: boolean;
-  /** metadata.highlight: a short badge in the Showcase badge's place ("First community adventure"); read only for the
+  /** metadata.highlight: a short badge in the card's badge corner ("First community adventure"); read only for the
    *  adventures that ship in scenarios/manifest.json, never from a package or a Workshop item */
   highlight?: string;
   /** metadata.tags: "theme: prison break", "feature: day loop", "style: VGA pixel art", or a plain tag */
@@ -189,10 +189,9 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
   );
 }
 
-// Only the Showcase adventures carry a badge (owner: the others aren't "community" adventures, so no badge at all),
-// and a shipped adventure the owner highlights (metadata.highlight: Wren, the first one built outside the project)
-function Badge({ showcase, highlight }: { showcase?: boolean; highlight?: string }) {
-  if (showcase) return <span data-card-badge style={s.badge}>★ Showcase</span>;
+// No Showcase badge (owner, Dec 17 2026: "they're all basically showcases"); only a shipped adventure the owner
+// highlights carries one (metadata.highlight: Wren, the first one built outside the project)
+function Badge({ highlight }: { showcase?: boolean; highlight?: string }) {
   const text = highlight?.trim().slice(0, 32);
   return text ? <span data-card-badge data-card-highlight style={s.badge} title={text}>★ {text}</span> : null;
 }
@@ -294,7 +293,7 @@ export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: ()
 
 export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, badge = true, action, selected, tag, haveIt, workshop }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
-  /** show the ★ Showcase badge (the menu hides it when every adventure listed is a Showcase one: it would say nothing) */
+  /** unused since the Showcase badge was dropped (Dec 17 2026); kept so callers need no change */
   badge?: boolean;
   onPlay: () => void; onTry?: () => void;
   /** "Enter a code" (setting.passwords): shown when the adventure has codes */
@@ -634,7 +633,7 @@ const s: Record<string, CSSProperties> = {
   prompt: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 8px 8px 0' },
   promptText: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '14px', color: '#f0e2bc', lineHeight: 1.4 },
   credits: { fontSize: '11.5px', color: '#9a8e78', lineHeight: 1.55 },
-  // a Workshop adventure: Steam's blue, small, in the Showcase badge's place
+  // a Workshop adventure: Steam's blue, small, in the card's badge corner
   wsBadge: {
     fontFamily: UI, fontSize: '0.72em', fontWeight: 700, color: '#cfeaff', background: 'rgba(13,21,32,0.8)', borderRadius: '999px', padding: '0.25em 0.75em',
     whiteSpace: 'nowrap', flexShrink: 0, boxShadow: '0 0 0 1px rgba(102,192,244,0.55)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
