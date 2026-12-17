@@ -49,13 +49,44 @@ FLOORS = {
 }
 
 
+# The far side's paths are drawn sand on grass, and the polygons above reach onto the verges: Dot is tiny there, so
+# her ghost stood on the grass beside the path (the owner's floor pass, Dec 17 2026: conservative beats generous).
+# These rooms keep only the polygon's painted sand (grown a few game pixels, for her feet's width), plus the grassy
+# top of the bluff, where the path runs over the crest unpainted, and the landing by the boat.
+ON_SAND = {'valley': [(440, 325, 180, 185), (190, 640, 110, 75)],
+           'valley_sheep': [(440, 325, 180, 185), (190, 640, 110, 75)]}
+
+
+def sand(room):
+    from PIL import Image
+    from scipy import ndimage
+    low = np.array(Image.open(os.path.join(SCN, 'backgrounds', 'source', f'{room.split("_")[0]}_low.png'))
+                   .convert('RGB')).astype(int)
+    r, g, b = low[..., 0], low[..., 1], low[..., 2]
+    s = (r > 200) & (g > 180) & (b > 110) & (b < 190) & (r - b > 45)
+    s = ndimage.binary_dilation(s, iterations=3)
+    return cv2.resize(s.astype(np.uint8), (960, 720), interpolation=cv2.INTER_NEAREST).astype(bool)
+
+
+# Mrs. Quill stands on the village path: the floor goes round her, never through her (the checker's LOOK, round 5)
+QUILL_BOX = [(418, 528, 74, 44)]
+
+
 def mask_for(room):
     poly, exclude = FLOORS[room]
     m = np.zeros((720, 960), np.uint8)
     cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
-    for x, y, w, h in exclude:
-        m[y:y + h, x:x + w] = 0
-    return m.astype(bool)
+    m = m.astype(bool)
+    if room in ON_SAND:
+        keep = sand(room)
+        for x, y, w, h in ON_SAND[room]:
+            keep[y:y + h, x:x + w] = True
+        m &= keep
+        from scipy import ndimage           # the sand's ragged pixel edge smoothed, so the traced floor follows it
+        m = ndimage.binary_opening(ndimage.binary_closing(m, iterations=6), iterations=5)
+    for x, y, w, h in exclude + (QUILL_BOX if room == 'village' else []):
+        m[y:y + h, x:x + w] = False
+    return m
 
 
 if __name__ == '__main__':
@@ -64,7 +95,7 @@ if __name__ == '__main__':
         out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png')
         floors.save_floor_mask(mask_for(room), os.path.join(SCN, 'backgrounds', f'{room.split("_")[0]}.webp'), out)
         area = floors.walk_area_from_mask(out, inset=inset(room))
-        bad = floors.check_floor(area['floor'], out, inset=min(8, inset(room)[0] - 2))
+        bad = floors.check_floor(area['floor'], out, inset=tuple(max(1, min(8, i - 2)) for i in inset(room)))
         if bad:
             sys.exit(f'{room}: the floor leaves the mask: {bad[:5]}')
         print(f'{room}: {len(area["floor"])} points' + (f', {len(area["blocked"])} blocked' if 'blocked' in area else ''))

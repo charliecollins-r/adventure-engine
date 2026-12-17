@@ -46,6 +46,10 @@
         "showcase-checklist": {
           "count": 2,
           "why": "opening and win voices wait for the voice batch"
+        },
+        "other": {
+          "count": 30,
+          "why": "after_voice beats wait the reading time of unvoiced lines"
         }
       }
     },
@@ -612,6 +616,7 @@
         "quill",
         "quill_cough",
         "quill_happy",
+        "plume_cover",
         "teapot_house",
         "boot_house",
         "pot_house",
@@ -633,8 +638,16 @@
         "floor": [
           [931, 690],
           [923, 552],
-          [824, 539],
+          [809, 538],
           [611, 529],
+          [510, 530],
+          [510, 571],
+          [501, 581],
+          [489, 584],
+          [420, 584],
+          [408, 581],
+          [399, 571],
+          [399, 532],
           [263, 534],
           [168, 567],
           [168, 636],
@@ -815,33 +828,71 @@
       },
       "walk_area": {
         "floor": [
-          [208, 696],
+          [209, 693],
+          [212, 698],
           [241, 704],
           [273, 688],
+          [292, 671],
+          [292, 661],
+          [300, 651],
+          [362, 613],
           [415, 566],
           [465, 496],
-          [521, 403],
-          [530, 397],
+          [519, 406],
+          [528, 398],
           [555, 394],
           [563, 397],
           [592, 428],
-          [634, 485],
-          [743, 613],
-          [805, 703],
-          [942, 700],
-          [923, 622],
-          [861, 560],
-          [792, 501],
-          [711, 441],
-          [597, 350],
+          [645, 497],
+          [694, 529],
+          [702, 544],
+          [697, 558],
+          [707, 554],
+          [717, 557],
+          [755, 593],
+          [777, 604],
+          [784, 613],
+          [783, 620],
+          [792, 618],
+          [800, 621],
+          [804, 627],
+          [804, 634],
+          [839, 673],
+          [864, 685],
+          [883, 701],
+          [941, 699],
+          [924, 624],
+          [912, 616],
+          [870, 576],
+          [835, 562],
+          [814, 540],
+          [780, 516],
+          [758, 505],
+          [753, 500],
+          [751, 491],
+          [761, 479],
+          [728, 453],
+          [724, 452],
+          [703, 461],
+          [691, 460],
+          [675, 453],
+          [629, 419],
+          [619, 416],
+          [612, 407],
+          [612, 363],
+          [594, 348],
           [566, 341],
           [559, 342],
-          [525, 364],
+          [524, 366],
           [497, 412],
-          [450, 478],
-          [384, 555],
+          [448, 480],
+          [447, 513],
+          [437, 526],
+          [380, 570],
+          [342, 586],
           [308, 612],
-          [223, 652]
+          [225, 651],
+          [220, 656]
         ],
         "depth_scale": {
           "far_y": 340,
@@ -944,16 +995,25 @@
           ],
           "walk_area": {
             "floor": [
-              [521, 400],
+              [520, 402],
               [512, 397],
               [506, 400],
               [447, 482],
-              [384, 555],
+              [447, 513],
+              [437, 526],
+              [380, 570],
+              [342, 586],
               [308, 612],
-              [223, 652],
-              [208, 697],
+              [225, 651],
+              [220, 656],
+              [209, 695],
+              [215, 699],
               [241, 704],
               [273, 688],
+              [292, 671],
+              [292, 661],
+              [300, 651],
+              [355, 619],
               [410, 571],
               [465, 496]
             ],
@@ -1442,12 +1502,14 @@
         },
         {
           "verb": "move",
-          "when": [],
-          "then": [
+          "when": [
             {
-              "type": "message",
-              "text": "Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."
-            },
+              "type": "flag_is",
+              "flag": "hedge_crawled",
+              "value": "true"
+            }
+          ],
+          "then": [
             {
               "type": "play_sound",
               "sound": "audio/rustle.mp3"
@@ -1516,12 +1578,14 @@
         },
         {
           "verb": "hand",
-          "when": [],
-          "then": [
+          "when": [
             {
-              "type": "message",
-              "text": "Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."
-            },
+              "type": "flag_is",
+              "flag": "hedge_crawled",
+              "value": "true"
+            }
+          ],
+          "then": [
             {
               "type": "play_sound",
               "sound": "audio/rustle.mp3"
@@ -1585,6 +1649,198 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "hedge_crawled",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'd never fit through the door. Under the hedge, on hands and knees."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [190, 690],
+                        [118, 676]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "crawl",
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "left"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "village",
+                              "at": {
+                                "x": 92,
+                                "y": 652
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/rustle.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [92, 652],
+                                [240, 640]
+                              ],
+                              "seconds": 1.6,
+                              "sprite_set": "crawl",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle",
+                                  "facing": "right"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "hedge_crawled",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'd never fit through the door. Under the hedge, on hands and knees."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [190, 690],
+                        [118, 676]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "crawl",
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "left"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "village",
+                              "at": {
+                                "x": 92,
+                                "y": 652
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/rustle.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [92, 652],
+                                [240, 640]
+                              ],
+                              "seconds": 1.6,
+                              "sprite_set": "crawl",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle",
+                                  "facing": "right"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -2001,20 +2257,10 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
+                  "type": "play_pose",
                   "sprite_set": "pinch",
-                  "facing": "right"
-                },
-                {
-                  "type": "delay_then",
                   "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "right"
-                    }
-                  ]
+                  "facing": "right"
                 },
                 {
                   "type": "add_item",
@@ -2065,20 +2311,10 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
+                  "type": "play_pose",
                   "sprite_set": "pinch",
-                  "facing": "right"
-                },
-                {
-                  "type": "delay_then",
                   "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "right"
-                    }
-                  ]
+                  "facing": "right"
                 },
                 {
                   "type": "add_item",
@@ -2769,7 +3005,14 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "shadow": {
+        "width": 200,
+        "height": 16,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      }
     },
     {
       "id": "little_kite",
@@ -2798,7 +3041,14 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "shadow": {
+        "width": 200,
+        "height": 16,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      }
     },
     {
       "id": "post_office",
@@ -2941,90 +3191,86 @@
           ],
           "then": [
             {
-              "type": "set_character",
+              "type": "play_pose",
               "sprite_set": "pinch",
-              "facing": "right"
-            },
-            {
-              "type": "delay_then",
               "seconds": 1.2,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
-                  "type": "set_character",
-                  "sprite_set": "idle",
-                  "facing": "right"
+                  "type": "add_item",
+                  "item": "acorn"
+                },
+                {
+                  "type": "add_item",
+                  "item": "walnut_shell"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "acorn_out",
+                  "value": "true"
+                },
+                {
+                  "type": "show_object",
+                  "object": "chimney_clear"
+                },
+                {
+                  "type": "add_score",
+                  "id": "acorn",
+                  "points": 1
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/acorn_pop.mp3"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "From up here it's easy: finger, thumb, and pop. Out comes the acorn."
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Oh! Oh, you great lovely lump! Can you see what you've done? The smoke's going up the chimney where it belongs!",
+                          "speaker": "Mrs. Quill"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Take the parcel boat, my duck. We row the post over the brook in it, but you've earned it.",
+                          "speaker": "Mrs. Quill"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "And keep that acorn. Twist the cap off and blow across it, and it'll wake a sheep three fields away.",
+                          "speaker": "Mrs. Quill"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
                 }
               ]
-            },
-            {
-              "type": "add_item",
-              "item": "acorn"
-            },
-            {
-              "type": "add_item",
-              "item": "walnut_shell"
-            },
-            {
-              "type": "set_flag",
-              "flag": "acorn_out",
-              "value": "true"
-            },
-            {
-              "type": "show_object",
-              "object": "chimney_clear"
-            },
-            {
-              "type": "add_score",
-              "id": "acorn",
-              "points": 1
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/acorn_pop.mp3"
-            },
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "From up here it's easy: finger, thumb, and pop. Out comes the acorn."
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Oh! Oh, you great lovely lump! Can you see what you've done? The smoke's going up the chimney where it belongs!",
-                      "speaker": "Mrs. Quill"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Take the parcel boat, my duck. We row the post over the brook in it, but you've earned it.",
-                      "speaker": "Mrs. Quill"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "And keep that acorn. Twist the cap off and blow across it, and it'll wake a sheep three fields away.",
-                      "speaker": "Mrs. Quill"
-                    }
-                  ]
-                }
-              ],
-              "in_view": true
             }
           ]
         },
@@ -3136,6 +3382,7 @@
               "type": "sequence",
               "beats": [
                 {
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3149,6 +3396,7 @@
                 },
                 {
                   "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3159,6 +3407,7 @@
                 },
                 {
                   "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3180,6 +3429,7 @@
               "type": "sequence",
               "beats": [
                 {
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3189,6 +3439,7 @@
                 },
                 {
                   "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3199,6 +3450,7 @@
                 },
                 {
                   "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "message",
@@ -3307,7 +3559,14 @@
           "flag": "acorn_out",
           "value": "true"
         }
-      ]
+      ],
+      "shadow": {
+        "width": 44,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      }
     },
     {
       "id": "quill_happy",
@@ -3343,7 +3602,51 @@
           "flag": "acorn_out",
           "value": "true"
         }
-      ]
+      ],
+      "shadow": {
+        "width": 44,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      }
+    },
+    {
+      "id": "plume_cover",
+      "name": "Smoke",
+      "description": "Smoke.",
+      "position": {
+        "x": 726,
+        "y": 192
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/plume_cover.png",
+        "frame_width": 54,
+        "frame_height": 45,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "acorn_out",
+          "value": "true"
+        }
+      ],
+      "name_in_line": "the smoke"
     },
     {
       "id": "teapot_house",
@@ -3554,11 +3857,6 @@
               "sound": "audio/snap.mp3"
             },
             {
-              "type": "set_character",
-              "sprite_set": "panic",
-              "facing": "right"
-            },
-            {
               "type": "play_sound",
               "sound": "audio/sparkle.mp3"
             },
@@ -3604,9 +3902,11 @@
               "cue": "red_pulse"
             },
             {
-              "type": "delay_then",
+              "type": "play_pose",
+              "sprite_set": "panic",
               "seconds": 2.0,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
                   "type": "game_over",
                   "result": "lose",
@@ -3669,6 +3969,13 @@
       },
       "initial_state": "default",
       "initially_visible": false,
+      "shadow": {
+        "width": 40,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the home Guard"
     },
     {
@@ -3699,6 +4006,13 @@
       },
       "initial_state": "default",
       "initially_visible": false,
+      "shadow": {
+        "width": 40,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the home Guard"
     },
     {
@@ -3729,6 +4043,13 @@
       },
       "initial_state": "default",
       "initially_visible": false,
+      "shadow": {
+        "width": 40,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the home Guard"
     },
     {
@@ -4032,11 +4353,6 @@
               "facing": "left"
             },
             {
-              "type": "set_character",
-              "sprite_set": "flat",
-              "facing": "right"
-            },
-            {
               "type": "play_sound",
               "sound": "audio/thud.mp3"
             },
@@ -4045,9 +4361,11 @@
               "cue": "shake"
             },
             {
-              "type": "delay_then",
+              "type": "play_pose",
+              "sprite_set": "flat",
               "seconds": 2.0,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
                   "type": "game_over",
                   "result": "lose",
@@ -4092,69 +4410,63 @@
           ],
           "then": [
             {
-              "type": "set_character",
+              "type": "play_pose",
               "sprite_set": "whistle",
-              "facing": "right"
-            },
-            {
-              "type": "delay_then",
               "seconds": 1.6,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
-                  "type": "set_character",
-                  "sprite_set": "idle",
-                  "facing": "right"
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "sheep_awake",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "sheep_asleep"
-            },
-            {
-              "type": "show_object",
-              "object": "sheep_up"
-            },
-            {
-              "type": "add_score",
-              "id": "whistle",
-              "points": 1
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/whistle.mp3"
-            },
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I blow across the acorn cap as hard as I can."
-                    }
-                  ]
+                  "type": "set_flag",
+                  "flag": "sheep_awake",
+                  "value": "true"
                 },
                 {
-                  "wait": 1.4,
-                  "effects": [
+                  "type": "hide_object",
+                  "object": "sheep_asleep"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sheep_up"
+                },
+                {
+                  "type": "add_score",
+                  "id": "whistle",
+                  "points": 1
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/whistle.mp3"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/baa.mp3"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I blow across the acorn cap as hard as I can."
+                        }
+                      ]
                     },
                     {
-                      "type": "message",
-                      "text": "She's up! All four legs at once. And not one step out of my way."
+                      "wait": 1.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/baa.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "She's up! All four legs at once. And not one step out of my way."
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "in_view": true
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -4274,81 +4586,75 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "acorn"
-            },
-            {
-              "type": "add_item",
-              "item": "acorn_cap"
-            },
-            {
               "type": "play_sound",
               "sound": "audio/acorn_pop.mp3"
             },
             {
-              "type": "set_character",
+              "type": "play_pose",
               "sprite_set": "whistle",
-              "facing": "right"
-            },
-            {
-              "type": "delay_then",
               "seconds": 1.6,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
-                  "type": "set_character",
-                  "sprite_set": "idle",
-                  "facing": "right"
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "sheep_awake",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "sheep_asleep"
-            },
-            {
-              "type": "show_object",
-              "object": "sheep_up"
-            },
-            {
-              "type": "add_score",
-              "id": "whistle",
-              "points": 1
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/whistle.mp3"
-            },
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "I twist the cap off the acorn and blow across it as hard as I can."
-                    }
-                  ]
+                  "type": "remove_item",
+                  "item": "acorn"
                 },
                 {
-                  "wait": 1.4,
-                  "effects": [
+                  "type": "add_item",
+                  "item": "acorn_cap"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "sheep_awake",
+                  "value": "true"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "sheep_asleep"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sheep_up"
+                },
+                {
+                  "type": "add_score",
+                  "id": "whistle",
+                  "points": 1
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/whistle.mp3"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/baa.mp3"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I twist the cap off the acorn and blow across it as hard as I can."
+                        }
+                      ]
                     },
                     {
-                      "type": "message",
-                      "text": "She's up! All four legs at once. And not one step out of my way."
+                      "wait": 1.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/baa.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "She's up! All four legs at once. And not one step out of my way."
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "in_view": true
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -4498,6 +4804,10 @@
               "object": "sheep_up"
             },
             {
+              "type": "hide_object",
+              "object": "sheep"
+            },
+            {
               "type": "show_object",
               "object": "sheep_eat"
             },
@@ -4514,7 +4824,7 @@
               "type": "move_object",
               "object": "apple_roll",
               "path": [
-                [452, 318]
+                [604, 494]
               ],
               "seconds": 1.1,
               "hide_at_end": true
@@ -4527,14 +4837,14 @@
               "type": "move_object",
               "object": "sheep_eat",
               "path": [
-                [468, 322]
+                [592, 488]
               ],
               "seconds": 1.6,
-              "facing": "left"
+              "facing": "right"
             },
             {
               "type": "message",
-              "text": "I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path is mine."
+              "text": "I roll the apple down the grass. It's a boulder at this size. She trots after it, and the path is mine."
             }
           ]
         },
@@ -4648,6 +4958,13 @@
       },
       "initial_state": "default",
       "initially_visible": true,
+      "shadow": {
+        "width": 54,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the sheep"
     },
     {
@@ -4674,28 +4991,86 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "flip": true
       },
       "initial_state": "default",
       "initially_visible": false,
+      "shadow": {
+        "width": 46,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the sheep"
     },
     {
       "id": "sheep_eat",
       "name": "Sheep",
-      "description": "Sheep.",
+      "description": "The sheep, eating my apple on the grass.",
       "position": {
         "x": 568,
         "y": 400
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 60,
+        "height": 52
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sheep"
       },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Down on the grass with my apple, chewing like it owes her money. The path is all mine."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Enjoy it. It was a cherry when I picked it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not while she's eating. I know that look from the sorting office at lunchtime."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn_cap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "One whistle was plenty. She's busy, and I'd like to keep it that way."
+            }
+          ]
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/sheep_eat.png",
         "frame_width": 35,
@@ -4704,11 +5079,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true,
         "flip": true
       },
-      "initial_state": "default",
-      "initially_visible": false,
+      "look_range": false,
+      "talk_range": false,
+      "shadow": {
+        "width": 46,
+        "height": 6,
+        "color": "rgba(30,40,20,0.6)",
+        "opacity": 0.55,
+        "offset_y": -1
+      },
       "name_in_line": "the sheep"
     },
     {
@@ -4900,8 +5281,8 @@
         }
       ],
       "walk_to": {
-        "x": 700,
-        "y": 455,
+        "x": 710,
+        "y": 472,
         "facing": "right"
       }
     },
@@ -5285,20 +5666,10 @@
           "when": [],
           "then": [
             {
-              "type": "set_character",
+              "type": "play_pose",
               "sprite_set": "knock",
-              "facing": "right"
-            },
-            {
-              "type": "delay_then",
               "seconds": 1.2,
-              "effects": [
-                {
-                  "type": "set_character",
-                  "sprite_set": "idle",
-                  "facing": "right"
-                }
-              ]
+              "facing": "right"
             },
             {
               "type": "play_sound",
@@ -5512,20 +5883,10 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
+                  "type": "play_pose",
                   "sprite_set": "pinch",
-                  "facing": "right"
-                },
-                {
-                  "type": "delay_then",
                   "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "right"
-                    }
-                  ]
+                  "facing": "right"
                 },
                 {
                   "type": "remove_item",
@@ -5562,6 +5923,7 @@
                   "type": "sequence",
                   "beats": [
                     {
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5572,6 +5934,7 @@
                     },
                     {
                       "wait": 1.4,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5583,6 +5946,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5594,6 +5958,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5605,6 +5970,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5615,6 +5981,7 @@
                     },
                     {
                       "wait": 1.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -5673,20 +6040,10 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
+                  "type": "play_pose",
                   "sprite_set": "pinch",
-                  "facing": "right"
-                },
-                {
-                  "type": "delay_then",
                   "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "right"
-                    }
-                  ]
+                  "facing": "right"
                 },
                 {
                   "type": "remove_item",
@@ -5723,6 +6080,7 @@
                   "type": "sequence",
                   "beats": [
                     {
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5733,6 +6091,7 @@
                     },
                     {
                       "wait": 1.4,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5744,6 +6103,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5755,6 +6115,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5766,6 +6127,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5776,6 +6138,7 @@
                     },
                     {
                       "wait": 1.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -5901,20 +6264,10 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
+                  "type": "play_pose",
                   "sprite_set": "pinch",
-                  "facing": "right"
-                },
-                {
-                  "type": "delay_then",
                   "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "right"
-                    }
-                  ]
+                  "facing": "right"
                 },
                 {
                   "type": "remove_item",
@@ -5951,6 +6304,7 @@
                   "type": "sequence",
                   "beats": [
                     {
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5961,6 +6315,7 @@
                     },
                     {
                       "wait": 1.4,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5972,6 +6327,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5983,6 +6339,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -5994,6 +6351,7 @@
                     },
                     {
                       "wait": 0.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "message",
@@ -6004,6 +6362,7 @@
                     },
                     {
                       "wait": 1.6,
+                      "after_voice": true,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -6143,18 +6502,15 @@
               "seconds": 0.4
             },
             {
-              "type": "set_character",
-              "sprite_set": "panic",
-              "facing": "right"
-            },
-            {
               "type": "visual_cue",
               "cue": "red_pulse"
             },
             {
-              "type": "delay_then",
+              "type": "play_pose",
+              "sprite_set": "panic",
               "seconds": 2.2,
-              "effects": [
+              "facing": "right",
+              "then": [
                 {
                   "type": "game_over",
                   "result": "lose",
@@ -6249,6 +6605,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 690,
+        "y": 606,
+        "facing": "right"
+      },
       "look_range": false,
       "name_in_line": "the boot scraper"
     },
@@ -6287,8 +6648,8 @@
       "name": "Butterfly",
       "description": "Butterfly.",
       "position": {
-        "x": 845,
-        "y": 300
+        "x": 908,
+        "y": 318
       },
       "size": {
         "width": 10,
@@ -6365,10 +6726,25 @@
                   "type": "set_view",
                   "view": "valley",
                   "at": {
-                    "x": 700,
-                    "y": 455
+                    "x": 710,
+                    "y": 472
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [710, 472],
+                    [740, 515]
+                  ],
+                  "facing": "down",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "down"
+                    }
+                  ]
                 }
               ]
             }
@@ -6397,10 +6773,25 @@
                   "type": "set_view",
                   "view": "valley",
                   "at": {
-                    "x": 700,
-                    "y": 455
+                    "x": 710,
+                    "y": 472
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [710, 472],
+                    [740, 515]
+                  ],
+                  "facing": "down",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "down"
+                    }
+                  ]
                 }
               ]
             }
@@ -7792,6 +8183,7 @@
           "type": "sequence",
           "beats": [
             {
+              "after_voice": true,
               "effects": [
                 {
                   "type": "set_flag",
@@ -7850,6 +8242,7 @@
             },
             {
               "wait": 1.2,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "hide_object",
@@ -7877,6 +8270,7 @@
             },
             {
               "wait": 0.5,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",
@@ -7887,6 +8281,7 @@
             },
             {
               "wait": 0.4,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",
@@ -7898,6 +8293,7 @@
             },
             {
               "wait": 0.8,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "add_score",
@@ -7988,6 +8384,7 @@
           "beats": [
             {
               "wait": 0.6,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",
@@ -7998,6 +8395,7 @@
             },
             {
               "wait": 0.3,
+              "after_voice": true,
               "effects": [
                 {
                   "type": "message",

@@ -25,6 +25,14 @@ from advkit.scenario import *
 from advkit.scenario import NAV_COLOR
 from advkit import floors, walk
 
+_BEAT = BEAT
+
+
+def BEAT(*effects, wait=None, after_voice=True, at_voice=None):
+    """Every beat waits for the line before it (its reading time while the game has no voices): without that, a
+    moment's staging ran ahead of its words, and Mr. Little was already in the lane while he still read the letter."""
+    return _BEAT(*effects, wait=wait, after_voice=after_voice and at_voice is None, at_voice=at_voice)
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
 
 
@@ -95,11 +103,22 @@ character['sprite_sets']['idle'].pop('walk', None)
 
 
 def POSE(name, facing, seconds=1.4, after=()):
-    """Dot does it where she stands, at whatever size she is there: her `name` set for `seconds`, then idle again."""
-    return [SET_CHAR(sprite_set=name, facing=facing), DELAY(seconds, [SET_CHAR(sprite_set='idle', facing=facing), *after])]
+    """Dot does it where she stands, at whatever size she is there: her `name` set played on her for `seconds`
+    (play_pose with `sprite_set`, SCENARIO_SCHEMA → A pose on the hero where he stands), then she is herself again and
+    `after` runs. A walk cuts it short cleanly (no set_character left behind)."""
+    return [{'type': 'play_pose', 'sprite_set': name, 'seconds': seconds, 'facing': facing,
+             **({'then': list(after)} if after else {})}]
+
+
+def DOWN(name, facing, then, seconds=2.0):
+    """A mishap that ends her: her `name` set played where she stands, held on its last frame under the card (a
+    death stays down), `then` (the sound, the cue and the card) as it ends."""
+    return {'type': 'play_pose', 'sprite_set': name, 'seconds': seconds, 'facing': facing, 'then': list(then)}
 
 
 BIG = F('dot_size', 'big')
+# a contact shadow under everything that stands on the ground (the Polish Lead, round 5)
+SHADOW = lambda w, h=6: {'width': w, 'height': h, 'color': 'rgba(30,40,20,0.6)', 'opacity': 0.55, 'offset_y': -1}
 
 # Her pinching hand at size 2, from her feet (build_sprites.py measured it on the pinch sheet): where she must stand
 # for a far thing to sit between her finger and thumb. Size 2 is her size-1 sheet with every pixel doubled.
@@ -134,7 +153,7 @@ def DEATH(title, reason, then_sound='thud'):
 
 def LAID_OUT(title, reason, at, cue='shake'):
     """She ends up flat on her back where she stands: the thud, the shake, a beat, then the card."""
-    return [SET_CHAR(sprite_set='flat', facing='right'), *SFX('thud'), CUE(cue), DELAY(2.0, [DEATH(title, reason)])]
+    return [*SFX('thud'), CUE(cue), DOWN('flat', 'right', [DEATH(title, reason)])]
 
 
 def FALL(path, title, reason, seconds=1.0):
@@ -209,10 +228,11 @@ lane_objs = [
     obj('mouse_door', 'Little red door', 'A red door no taller than a boot, in the roots of the hedge.', 65, 515, 70, 140, [
         I('look', SAY("A red door no taller than my boot, with a window like a button. A whole village of mice lives "
                       "behind this hedge, and every one of them gets post.")),
-        I('move', [SAY("Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."),
-                   *INTO_VILLAGE()]),
-        I('hand', [SAY("Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."),
-                   *INTO_VILLAGE()]),
+        # the first time she says how she gets in, and crawls once the words are read (they used to ride the crawl
+        # into the village and hang over the mice); after that she just goes
+        *[I(v, INTO_VILLAGE(), [F('hedge_crawled')]) for v in ('move', 'hand')],
+        *[I(v, [SF('hedge_crawled'), SEQ(BEAT(SAY("I'd never fit through the door. Under the hedge, on hands and knees.")),
+                                         BEAT(INTO_VILLAGE(), wait=0.1))]) for v in ('move', 'hand')],
         I('talk', SAY("Post!")),
         U('letter', SAY("Not for the mice. Theirs comes in thimbles.")),
     ], walk_to=(190, 690, 'left')),
@@ -293,8 +313,8 @@ lane_objs = [
          'sizes': LITTLE_SIZES, **({'frame_sounds': {'0': 'audio/giant_pad.mp3'}} if have('audio/giant_pad.mp3') else {})},
          visible=False),
     prop('butterfly_lane', 'Butterfly', 335, 478, S('butterfly', pass_through=True)),
-    prop('little_reach', 'Mr. Little', *LITTLE_FRONT, S('little_reach', pass_through=True), visible=False),
-    prop('little_kite', 'Mr. Little', *LITTLE_FRONT, S('little_kite', pass_through=True), visible=False),
+    prop('little_reach', 'Mr. Little', *LITTLE_FRONT, S('little_reach', pass_through=True), visible=False, shadow=SHADOW(200, 16)),
+    prop('little_kite', 'Mr. Little', *LITTLE_FRONT, S('little_kite', pass_through=True), visible=False, shadow=SHADOW(200, 16)),
 ]
 
 # ── the mouse village (Dot at size 2) ─────────────────────────────────────────────────────────────────────────────
@@ -318,7 +338,7 @@ village_objs = [
         I('look', SAY("A fat acorn, stuck in the chimney like a cork in a bottle. That's why the smoke has nowhere to "
                       "go."), [NF('acorn_out')]),
         I('look', SAY("A clear chimney, smoking away.")),
-        I('hand', [*POSE('pinch', 'right', 1.2), ADD('acorn'), ADD('walnut_shell'), SF('acorn_out'),
+        I('hand', POSE('pinch', 'right', 1.2, after=[ADD('acorn'), ADD('walnut_shell'), SF('acorn_out'),
                    SHOW('chimney_clear'), SCORE('acorn', 1), *SFX('acorn_pop'),
                    SEQ(BEAT(SAY("From up here it's easy: finger, thumb, and pop. Out comes the acorn.")),
                        BEAT(QUILL("Oh! Oh, you great lovely lump! Can you see what you've done? The smoke's going up the "
@@ -326,7 +346,7 @@ village_objs = [
                        BEAT(QUILL("Take the parcel boat, my duck. We row the post over the brook in it, but you've "
                                   "earned it."), wait=0.3),
                        BEAT(QUILL("And keep that acorn. Twist the cap off and blow across it, and it'll wake a sheep "
-                                  "three fields away."), wait=0.3))], [NF('acorn_out')]),
+                                  "three fields away."), wait=0.3))]), [NF('acorn_out')]),
         I('hand', SAY("It's drawing nicely now. I'll leave it be.")),
     ], walk_to=CHIMNEY_SPOT, look_range=False),
     prop('chimney_clear', 'Chimney', 677, 224, S('chimney_clear', pass_through=True), visible=False),
@@ -352,8 +372,12 @@ village_objs = [
         U('pencil', QUILL("Ooh, a post-office pencil. We use a pin.")),
     ], walk_to=(330, 610, 'right'), talk_range=False, look_range=False,
         fallbacks={'use_item': "Mrs. Quill peers up at the {item}. \"Very nice, dear. Far too big for me.\""}),
-    prop('quill_cough', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill_cough', pass_through=True), visible_when=[NF('acorn_out')]),
-    prop('quill_happy', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill', pass_through=True), visible_when=[F('acorn_out')]),
+    prop('quill_cough', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill_cough', pass_through=True), visible_when=[NF('acorn_out')],
+         shadow=SHADOW(44)),
+    prop('quill_happy', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill', pass_through=True), visible_when=[F('acorn_out')],
+         shadow=SHADOW(44)),
+    # the painted smoke over the chimney, covered while the acorn corks it (build_sprites.py: plume_cover)
+    prop('plume_cover', 'Smoke', 726, 192, S('plume_cover', pass_through=True), visible_when=[NF('acorn_out')]),
     obj('teapot_house', 'Teapot house', 'A cottage made from an old teapot.', 105, 290, 165, 180, [
         I('look', SAY("A teapot with a door in it. The spout must be the chimney. Somebody has very good tea.")),
         I('hand', SAY("Warm. Somebody's home.")),
@@ -376,14 +400,15 @@ village_objs = [
         *[I('hand', e, w) for e, w in WARNED('laundry_warned',
             [*SFX('sparkle'), SAY("I reach for the stamp, and a very small bell starts ringing somewhere down the "
                                   "street. I put my hand in my pocket.")],
-            [SAY("Just the stamp. Nobody misses a stamp."), *SFX('snap'), SET_CHAR(sprite_set='panic', facing='right'),
+            [SAY("Just the stamp. Nobody misses a stamp."), *SFX('snap'),
              *SFX('sparkle'), *[x for g, path in GUARD_RUNS for x in (SHOW(g), MOVE_OBJ(g, path, seconds=1.1))],
-             CUE('red_pulse'), DELAY(2.0, [DEATH("Pinned",
+             CUE('red_pulse'), DOWN('panic', 'right', [DEATH("Pinned",
                  "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant "
                  "thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the "
                  "mice, a giant keeps her hands to herself, and to chimneys.", 'thud')])])],
     ], look_range=False),
-    *[prop(g, 'Home Guard', x, y, S('home_guard', pass_through=True), visible=False) for g, (x, y) in GUARD_FROM],
+    *[prop(g, 'Home Guard', x, y, S('home_guard', pass_through=True), visible=False, shadow=SHADOW(40))
+      for g, (x, y) in GUARD_FROM],
     obj('back_to_lane', 'Back through the hedge', 'The way back out through the hedge.', 0, 620, 140, 100, [
         I('look', SAY("Back out through the hedge, to the lane.")),
         I('move', OUT_OF_VILLAGE()),
@@ -393,7 +418,7 @@ village_objs = [
 
 # ── the far side (Dot tiny) ───────────────────────────────────────────────────────────────────────────────────────
 SHEEP_AT = (548, 372)
-SHEEP_OFF = (468, 322)
+SHEEP_OFF = (592, 488)         # down the grass below the path, off the floor (round 5: not into the far fields)
 EDGE = (372, 586)              # the outer (left) edge of the hillside path, over the long slope down to the river
 RILED_WARN = [*SFX('baa'), SAY("She lowers her head and paws the turf, and looks at me down her whole long nose. "
                                "Whistling at her twice would be a very short conversation.")]
@@ -406,21 +431,29 @@ BUTTED = [*SFX('whistle'), *SFX('baa'), SAY("Just once more, to be sure."),
 DOOR_PATH = [(150, 692), (362, 640), DOOR_ARRIVE]   # up the giant's path from the gate: huge at the front, small at the door
 
 
+def BACK_THROUGH_GATE():
+    """Back out of the gate: she comes through it at the top of the valley path and walks a few steps down it."""
+    return [*SFX('gate_creak'), *FADE([VIEW('valley', at=(710, 472), walk_in=False),
+                                       TRAVERSE([(710, 472), (740, 515)], facing='down',
+                                                then=[SET_CHAR(sprite_set='idle', facing='down')])])]
+
+
 def THROUGH_GATE():
     return [*SFX('gate_creak'), *FADE([VIEW('doorstep', at=DOOR_PATH[0], walk_in=False),
                                        TRAVERSE(DOOR_PATH, facing='up', then=[SET_CHAR(sprite_set='idle', facing='up')])])]
 
 
-def whistle(line):
-    """Waking the sheep: the whistle pose, her sheet swapped, then her answer."""
-    return [*POSE('whistle', 'right', 1.6), SF('sheep_awake'), HIDE('sheep_asleep'), SHOW('sheep_up'),
+def whistle(line, first=()):
+    """Waking the sheep: the whistle pose, then (as it ends) her sheet swapped and her answer; `first` (the cap off the
+    acorn) as the pose ends too, so nothing changes while Dot is still blowing."""
+    return POSE('whistle', 'right', 1.6, after=[*first, SF('sheep_awake'), HIDE('sheep_asleep'), SHOW('sheep_up'),
             SCORE('whistle', 1), *SFX('whistle'),
             SEQ(BEAT(SAY(line)),
-                BEAT([*SFX('baa'), SAY("She's up! All four legs at once. And not one step out of my way.")], wait=1.4))]
+                BEAT([*SFX('baa'), SAY("She's up! All four legs at once. And not one step out of my way.")], wait=1.4))])
 
 
 APPLE_ROLL_FROM = (524, 402)   # from Dot's hand at the sheep's stand spot
-APPLE_ROLL_END = (452, 318)    # up the bank, just ahead of where the sheep stops
+APPLE_ROLL_END = (604, 494)    # down the grass, just ahead of where the sheep stops
 valley_objs = [
     obj('sheep', 'Sheep', 'A sheep, fast asleep across the top of the path.', SHEEP_AT[0] - 9, SHEEP_AT[1] - 15, 58, 43, [
         I('look', SAY("A sheep, fast asleep right across the only path, where it runs over the top of the bluff. "
@@ -441,14 +474,15 @@ valley_objs = [
         U('acorn_cap', whistle("I blow across the acorn cap as hard as I can."), [NF('sheep_awake')]),
         *[U('acorn_cap', e, w) for e, w in WARNED('sheep_riled', RILED_WARN, BUTTED, when=[F('sheep_awake')])],
         # the acorn itself does it too: she twists the cap off first (no dead end for a player who never looked at it)
-        U('acorn', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
-                    *whistle("I twist the cap off the acorn and blow across it as hard as I can.")], [NF('sheep_awake')]),
+        U('acorn', [*SFX('acorn_pop'), *whistle("I twist the cap off the acorn and blow across it as hard as I can.",
+                                                first=[REM('acorn'), ADD('acorn_cap')])], [NF('sheep_awake')]),
         *[U('acorn', e, w) for e, w in WARNED('sheep_riled', RILED_WARN, BUTTED, when=[F('sheep_awake')])],
         U('apple', SAY("You can't bribe a sheep in her sleep."), [NF('sheep_awake')]),
-        U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), SHOW('sheep_eat'), SCORE('sheep', 1),
+        U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), HIDE('sheep'), SHOW('sheep_eat'),
+                    SCORE('sheep', 1),
                     SHOW('apple_roll'), MOVE_OBJ('apple_roll', [APPLE_ROLL_END], seconds=1.1, hide_at_end=True),
-                    *SFX('baa_crunch'), MOVE_OBJ('sheep_eat', [SHEEP_OFF], seconds=1.6, facing='left'),
-                    SAY("I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path "
+                    *SFX('baa_crunch'), MOVE_OBJ('sheep_eat', [SHEEP_OFF], seconds=1.6, facing='right'),
+                    SAY("I roll the apple down the grass. It's a boulder at this size. She trots after it, and the path "
                         "is mine.")], [F('sheep_awake')]),
         U('letter', SAY("She'd eat it.")),
         U('walnut_shell', [*SFX('baa'), SAY("She sniffs the shell. It isn't an apple, and she says so.")],
@@ -456,10 +490,19 @@ valley_objs = [
         U('pencil', SAY("Poking a sheep with a pencil: nobody's idea of a good morning.")),
     ], sprite=None, walk_to=(512, 404, 'right'), look_range=False),
     prop('apple_roll', 'Apple', *APPLE_ROLL_FROM, S('apple', pass_through=True), visible=False),
-    prop('sheep_asleep', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_asleep', pass_through=True)),
-    prop('sheep_up', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_awake', pass_through=True), visible=False),
-    prop('sheep_eat', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, {**S('sheep_eat', pass_through=True), 'flip': True},
-         visible=False),
+    prop('sheep_asleep', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_asleep', pass_through=True),
+         shadow=SHADOW(54)),
+    # awake, she faces Dot (the sheet faces right; flipped, she looks down her nose at the postwoman on her left)
+    prop('sheep_up', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, {**S('sheep_awake', pass_through=True), 'flip': True},
+         visible=False, shadow=SHADOW(46)),
+    # fed, she trots down the grass after the apple and stays there eating, a thing to click like any other
+    obj('sheep_eat', 'Sheep', 'The sheep, eating my apple on the grass.', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, 60, 52, [
+        I('look', SAY("Down on the grass with my apple, chewing like it owes her money. The path is all mine.")),
+        I('talk', [*SFX('baa'), SAY("Enjoy it. It was a cherry when I picked it.")]),
+        I('hand', SAY("Not while she's eating. I know that look from the sorting office at lunchtime.")),
+        U('acorn_cap', SAY("One whistle was plenty. She's busy, and I'd like to keep it that way.")),
+    ], sprite={**S('sheep_eat'), 'flip': True}, visible=False, walk_to=False, look_range=False, talk_range=False,
+        shadow=SHADOW(46)),
     prop('butterfly_valley', 'Butterfly', 300, 470, S('butterfly', pass_through=True, frame_rate=5)),
     obj('gate', 'The gate', 'A wooden gate in the wall, to the Very Far House.', 715, 370, 75, 100, [
         I('look', SAY("A gate in the wall, and a path up to Mr. Little's door. His house looks a great deal less "
@@ -468,7 +511,7 @@ valley_objs = [
         I('hand', THROUGH_GATE(), [F('sheep_moved')]),
         I('move', SAY("The gate's past the top of the bluff, and the sheep is lying across the only way there.")),
         I('hand', SAY("Not while there's a sheep across the path. She's the size of a haystack, from down here.")),
-    ], walk_to=(700, 455, 'right'), color=NAV_COLOR),
+    ], walk_to=(710, 472, 'right'), color=NAV_COLOR),
     obj('big_house', 'The Very Far House', "Mr. Little's cottage, much bigger close up.", 765, 130, 195, 180, [
         I('look', SAY("The Very Far House. From the lane it was a crumb. From here it's a perfectly normal house for "
                       "a giant.")),
@@ -567,8 +610,7 @@ door_objs = [
             [*SFX('buzz'), SAY("I reach for a flower, and the bee working it turns round with a buzz like a "
                                "kettle. I take my hand back, slowly.")],
             [SAY("Just one, for my cap. He can spare one."), *SFX('buzz'), MOVE_OBJ('bee', [(330, 300)], seconds=0.4),
-             SET_CHAR(sprite_set='panic', facing='right'),
-             CUE('red_pulse'), DELAY(2.2, [DEATH("Stung",
+             CUE('red_pulse'), DOWN('panic', 'right', seconds=2.2, then=[DEATH("Stung",
                  "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a "
                  "long way, very fast, in a very small circle. A giant's flowers are for looking at, from a "
                  "respectful distance.", 'buzz')])])],
@@ -577,13 +619,13 @@ door_objs = [
         I('look', SAY("A boot scraper. It's a fence, at my size.")),
         I('hand', SAY("Iron, and muddy. His boots must be the size of rowing boats.")),
         U('pencil', SAY("Run a pencil along a boot scraper and you get a shorter pencil.")),
-    ], look_range=False),
+    ], look_range=False, walk_to=(690, 606, 'right')),     # beside it, not in front of it
     prop('bee', 'Bee', 232, 330, S('bee', pass_through=True)),
-    prop('butterfly_door', 'Butterfly', 845, 300, S('butterfly', pass_through=True, frame_rate=5)),
+    prop('butterfly_door', 'Butterfly', 908, 318, S('butterfly', pass_through=True, frame_rate=5)),   # on the hedge, not a speck on the white wall
     obj('door_back', 'Back to the gate', 'The path back down to the gate.', 0, 640, 120, 80, [
         I('look', SAY("Back down the path to the gate.")),
-        I('move', [*SFX('gate_creak'), *FADE([VIEW('valley', at=(700, 455), walk_in=False)])]),
-        I('hand', [*SFX('gate_creak'), *FADE([VIEW('valley', at=(700, 455), walk_in=False)])]),
+        I('move', BACK_THROUGH_GATE()),
+        I('hand', BACK_THROUGH_GATE()),
     ], walk_to=(120, 690, 'left'), color=NAV_COLOR),
 ]
 
@@ -777,7 +819,7 @@ climax = SEQ(
           MOVE_OBJ('little_walk', [LITTLE_FAR, (500, 460), (540, 560), (590, 650), LITTLE_FRONT], seconds=WALK_SECONDS,
                    hide_at_end=True, fade_out=0.0),
           SAY("There he is, by the brook. And here he comes. He gets bigger with every step.", lock_input=True)]),
-    BEAT([SHOW('little_reach'), *SFX('giant_step')], wait=WALK_SECONDS - 1.0),
+    BEAT([SHOW('little_reach'), *SFX('giant_step')], wait=WALK_SECONDS - 1.0, after_voice=False),   # on the walk's clock
     BEAT([HIDE('kite'), HIDE('little_reach'), SHOW('little_kite'), *SFX('kite_snag'),
           LITTLE("There. Is this the one?", lock_input=True)], wait=1.2),
     BEAT([SAY("That's the one. The children will be over the moon.", lock_input=True)], wait=0.5),
@@ -890,7 +932,10 @@ scenario = {
                  # no voices yet (the owner's call: nothing spent on ElevenLabs): the voiced win and the opening spoken
                  # beat by beat wait for the takes; the dashboard shows the cost to voice it
                  'accept': {'showcase': {'count': 1, 'why': 'win line unvoiced until the voice batch (no voices yet)'},
-                            'showcase-checklist': {'count': 2, 'why': 'opening and win voices wait for the voice batch'}}},
+                            'showcase-checklist': {'count': 2, 'why': 'opening and win voices wait for the voice batch'},
+                            # every beat waits for the line before it (after_voice: its reading time until there is a
+                            # clip, as SCENARIO_SCHEMA says); the lint counts only voiced lines, so each beat warns
+                            'other': {'count': 30, 'why': 'after_voice beats wait the reading time of unvoiced lines'}}},
         'generated_by': 'scripts/build_scenario.py',
         'made_by': 'an AI agent',
         'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the engine's new "

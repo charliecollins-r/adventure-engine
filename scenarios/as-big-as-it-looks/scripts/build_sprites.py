@@ -66,7 +66,40 @@ def fringe(cell):
     edge = al & ndimage.binary_dilation(~al, iterations=1)
     blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 50) & (rgb[..., 2] > 120)
     c[blue, :3] = OUTLINE
+    for _ in range(3):                      # a thin navy run comes away a pixel at a time
+        c = lone_blue(c)
     return c
+
+
+def lone_blue(c):
+    """The key's last trace: dark-navy pixels the cell read picked up off the blue screen, along an outline or one
+    pixel inside a red jacket (the Polish Lead's 200% pass, round 5). A navy pixel with fewer than three navy
+    neighbours is not part of her cap, skirt or stockings (those are solid patches): it takes the outline on the
+    figure's edge, and the colour of its most common opaque neighbour inside."""
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    navy = al & (rgb[..., 2] - np.maximum(rgb[..., 0], rgb[..., 1]) > 28) & (rgb[..., 2] > 50)
+    near = ndimage.convolve(navy.astype(int), np.ones((3, 3), int), mode='constant') - navy
+    edge = al & ndimage.binary_dilation(~al, iterations=1, border_value=1)
+    lone = navy & ((near < 3) | (edge & (near < 4)))
+    if not lone.any():
+        return c
+    out = c.copy()
+    H, W = al.shape
+    for y, x in zip(*np.nonzero(lone)):
+        if edge[y, x]:
+            out[y, x, :3] = OUTLINE
+            continue
+        seen = {}
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy, xx = y + dy, x + dx
+                if (dy or dx) and 0 <= yy < H and 0 <= xx < W and al[yy, xx] and not navy[yy, xx]:
+                    k = tuple(c[yy, xx, :3])
+                    seen[k] = seen.get(k, 0) + 1
+        if seen:
+            out[y, x, :3] = max(seen, key=seen.get)
+    return out
 
 
 _GRIDS = {}
@@ -192,10 +225,46 @@ for name, p in zip(['sheep_asleep', 'sheep_awake', 'sheep_eat'], (c_p[3], c_p[4]
     else:
         save([c], name, frame_rate=0)
 (kc,), _, _ = S.cells([read(c_rgb, c_p[6], w(c_p[6]) / KITE_W)], anchor='center', pad=1)
-kc2 = kc.copy()                                                # the snagged kite stirs in the wind: its tail swings
-tail = int(kc.shape[0] * 0.55)
-kc2[tail:] = np.roll(kc[tail:], 1, axis=1)
-save([kc, kc, kc2, kc, kc2, kc2], 'kite', frame_rate=2.5)
+
+
+def kite_frames(kc):
+    """The kite's tail, drawn here: Gemini drew it pale blue with blue bows, so the key took most of it and the read
+    left a scribble (the Polish Lead, round 5). The diamond is kept and outlined; below it a string curls down with
+    three red and yellow bows; the second frame swings the tail a pixel (the snagged kite stirs in the wind)."""
+    k = kc.copy()
+    r, g, b, a = [k[..., i].astype(int) for i in range(4)]
+    warm = (a > 0) & (r > 150) & (b < 120)                      # the red and yellow sail
+    rows = np.nonzero(warm.any(1))[0]
+    top, bottom = rows[0], rows[-1]
+    k[bottom + 1:] = 0                                           # the old tail goes
+    k[(a > 0) & ~warm & (np.arange(k.shape[0])[:, None] > bottom)] = 0
+    sail = k[..., 3] > 0
+    ring = ndimage.binary_dilation(sail) & ~sail                 # a dark outline round the whole sail
+    k[ring] = (*OUTLINE, 255)
+    tip_x = int(np.nonzero(warm[bottom])[0].mean())
+    STRING, RED, YEL = (70, 52, 40, 255), (210, 50, 40, 255), (240, 200, 50, 255)
+
+    def tail(sway):
+        t = k.copy()
+        pts, bows = [], []
+        for i in range(t.shape[0] - bottom - 2):
+            y = bottom + 2 + i
+            x = tip_x + int(round(i * 0.55 + 2.2 * np.sin(i / 3.2) + sway * i / 12))
+            if 0 <= x < t.shape[1]:
+                pts.append((y, x))
+        for y, x in pts:
+            t[y, x] = STRING
+        for j, (y, x) in enumerate(pts[3::5][:3]):
+            for dy, dx in ((0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < t.shape[0] and 0 <= xx < t.shape[1]:
+                    t[yy, xx] = RED if j % 2 == 0 else YEL
+        return t
+    return tail(0), tail(1)
+
+
+ka, kb = kite_frames(kc)
+save([ka, ka, kb, ka, kb, kb], 'kite', frame_rate=2.5)
 
 # ── small life drawn in code: a cabbage white butterfly and a bumble bee, two frames each, a few game pixels ──────
 def critter(rows, colours):
@@ -308,6 +377,23 @@ for y in range(patch.shape[0]):
 patch[82 - Y0, 333 - X0:344 - X0, :3] = (10, 4, 6)             # the chimney's open mouth
 patch[83 - Y0, 335 - X0:343 - X0, :3] = (4, 0, 2)
 save([patch], 'chimney_clear', frame_rate=0)
+
+# the smoke the painting puts over the chimney is the chimney DRAWING, so while the acorn still stops it a patch of
+# the canopy covers it (the Polish Lead, round 5: smoke rising over a corked chimney); with the acorn out the painted
+# plume shows again, and the particles rise with it
+PX0, PY0, PX1, PY1 = 336, 27, 390, 72
+plume = low[PY0:PY1, PX0:PX1].copy()
+prgb = plume[..., :3].astype(int)
+grey = (abs(prgb[..., 0] - prgb[..., 1]) < 26) & (abs(prgb[..., 1] - prgb[..., 2]) < 26) & (prgb.sum(2) > 300)
+grey = ndimage.binary_dilation(grey, iterations=1) & (prgb[..., 1] <= prgb[..., 0] + 40) | grey
+for y in range(plume.shape[0]):
+    xs = [x for x in range(plume.shape[1]) if not grey[y, x]]
+    for x in range(plume.shape[1]):
+        if grey[y, x] and xs:
+            plume[y, x] = plume[y, min(xs, key=lambda q: abs(q - x))]
+plume[~grey] = 0                                               # only the puffs are covered; the rest shows the room
+save([plume], 'plume_cover', frame_rate=0)
+assert PX0 + PX1 == 726 and PY1 == 72, 'build_scenario.py anchors plume_cover at (726, 192)'
 assert (X0 + X1) == 677 and Y1 == 84, 'build_scenario.py anchors chimney_clear at (677, 224)'
 
 json.dump(meta, open('sprites/dot.json', 'w'), indent=2)

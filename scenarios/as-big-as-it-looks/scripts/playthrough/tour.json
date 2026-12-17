@@ -277,6 +277,10 @@
         "item": "pencil"
       },
       {
+        "type": "add_item",
+        "item": "apple"
+      },
+      {
         "type": "set_flag",
         "flag": "crossed",
         "value": "true"
@@ -287,24 +291,36 @@
         "value": "true"
       },
       {
-        "type": "set_flag",
-        "flag": "sheep_moved",
-        "value": "true"
-      },
-      {
         "type": "hide_object",
         "object": "sheep_asleep"
       },
       {
         "type": "show_object",
-        "object": "sheep_eat"
+        "object": "sheep_up"
       },
       {
         "type": "set_view",
-        "view": "valley"
+        "view": "valley",
+        "at": {
+          "x": 512,
+          "y": 404
+        }
       }
     ],
-    "wait": 1500
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "sheep",
+        "verb": "use_item",
+        "item": "apple"
+      }
+    ],
+    "wait": 4500,
+    "expect": {
+      "visible": [
+        "sheep_eat"
+      ]
+    }
   },
   {
     "name": "door-small",
@@ -454,9 +470,11 @@
         "verb": "move"
       }
     ],
-    "wait": 2600,
+    "wait": 6300,
     "expect": {
-      "line": "on hands and knees"
+      "visible": [
+        "mouse_door"
+      ]
     }
   },
   {
@@ -479,9 +497,9 @@
         "verb": "move"
       }
     ],
-    "wait": 4600,
+    "wait": 9800,
     "expect": {
-      "line": "on hands and knees"
+      "line": "I'm enormous"
     }
   },
   {
@@ -1075,74 +1093,141 @@
     "effects": [
       {
         "type": "set_flag",
-        "flag": "letter_posted",
+        "flag": "acorn_out",
         "value": "true"
       },
       {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "add_item",
+        "item": "walnut_boat"
+      },
+      {
         "type": "remove_item",
-        "item": "letter"
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
       },
       {
         "type": "set_view",
-        "view": "lane",
+        "view": "doorstep",
         "at": {
-          "x": 300,
-          "y": 560
+          "x": 480,
+          "y": 660
         }
       }
     ],
-    "wait": 5000,
+    "wait": 34000,
     "expect": {
       "line": "bigger with every step"
     },
-    "capture": "on_expect"
+    "capture": "on_expect",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "chalk",
+        "verb": "use_item",
+        "item": "letter"
+      }
+    ]
   },
   {
     "name": "climax-kite",
     "effects": [
       {
         "type": "set_flag",
-        "flag": "letter_posted",
+        "flag": "acorn_out",
         "value": "true"
       },
       {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "add_item",
+        "item": "walnut_boat"
+      },
+      {
         "type": "remove_item",
-        "item": "letter"
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
       },
       {
         "type": "set_view",
-        "view": "lane",
+        "view": "doorstep",
         "at": {
-          "x": 300,
-          "y": 560
+          "x": 480,
+          "y": 660
         }
       }
     ],
-    "wait": 11000,
+    "wait": 41500,
     "expect": {
       "visible": [
         "little_kite"
       ]
-    }
+    },
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "chalk",
+        "verb": "use_item",
+        "item": "letter"
+      }
+    ]
   },
   {
     "name": "win-delivered",
     "effects": [
       {
         "type": "set_flag",
-        "flag": "letter_posted",
+        "flag": "acorn_out",
         "value": "true"
       },
       {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "add_item",
+        "item": "walnut_boat"
+      },
+      {
         "type": "remove_item",
-        "item": "letter"
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
       },
       {
         "type": "set_view",
-        "view": "lane",
+        "view": "doorstep",
         "at": {
-          "x": 300,
-          "y": 560
+          "x": 480,
+          "y": 660
         }
       }
     ],
@@ -1150,6 +1235,14 @@
     "expect": {
       "game_over": "win"
     },
-    "score_ok": true
+    "score_ok": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "chalk",
+        "verb": "use_item",
+        "item": "letter"
+      }
+    ]
   }
 ]
