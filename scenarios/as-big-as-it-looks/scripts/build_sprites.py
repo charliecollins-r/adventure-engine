@@ -14,6 +14,8 @@ room's grid, never a resampled copy; the sizes' sheets have the same columns, ro
                                     ref_pose_guide.png, which scripts/pose_guide.py draws)
     sprites/raw/dot_front_back.png  four toward us, four away
     sprites/raw/dot_poses.png       pinch, kneel-reach, whistle, knock (side, facing right), wave, the letter (front)
+    sprites/raw/dot_poses2.png      the crawl (two frames), rowing the walnut boat, tumbling, flat on her back,
+                                    running with her arms up (side, facing right)
     sprites/raw/little.png          Mr. Little: walking toward us (two), hat to chest, reaching up, holding the kite
     sprites/raw/cast.png            Mrs. Quill (still, coughing, talking), the sheep (asleep, startled, eating),
                                     the kite (flying, crumpled)
@@ -121,6 +123,11 @@ step_m = np.median([h(p) for p in m_p]) / DOT_H
 step_sw = np.median([h(p) for p in sw_p]) / (DOT_H - 1)      # a stride is a pixel lower than standing
 step_fb = np.median([h(p) for p in fb_p]) / (DOT_H - 1)
 step_po = np.median([h(po_p[4]), h(po_p[5])]) / DOT_H         # the two standing front poses set the size
+# the second pose sheet: the crawl through the hedge door (two frames), rowing the walnut boat, and her mishaps
+p2_rgb, p2_p = figures('sprites/raw/dot_poses2.png', 2000, row_height=330, group=12)   # group: a flying cap stays hers
+assert len(p2_p) == 6, f'dot_poses2: {len(p2_p)} figures'
+POSES2 = ['crawl_a', 'crawl_b', 'row', 'fall', 'flat', 'panic']
+step_p2 = (h(p2_p[5]) - 25) / DOT_H                            # the runner, cap to shoes (her raised hands are ~25 above)
 
 for suffix, size in DOT_SIZES.items():
     k = 1 / size
@@ -142,6 +149,13 @@ for suffix, size in DOT_SIZES.items():
             ys, xs = np.nonzero(al[:PH // 2])
             i = np.argmax(xs)
             meta['pinch_hand'] = [int(xs[i]), int(ys[i]), PW, PH]
+
+    p2 = [read(p2_rgb, p, step_p2 * k) for p in p2_p]
+    crawl, _, _ = S.cells(p2[:2], anchor='feet', pad=1)
+    save([crawl], f'dot_crawl{suffix}', frame_rate=4)               # one row, facing right (left is mirrored)
+    for name, cell in zip(POSES2[2:], p2[2:]):
+        (c,), _, _ = S.cells([cell], anchor='feet', pad=1)
+        save([c], f'dot_{name}{suffix}', frame_rate=0)
 
 # ── Mr. Little ──────────────────────────────────────────────────────────────────────────────────────────────────────
 l_rgb, l_p = figures('sprites/raw/little.png', 8000, group=6)
@@ -201,6 +215,32 @@ BEE = {'y': (236, 190, 40), 'k': (36, 30, 26), 'w': (230, 236, 250)}
 bee_a = critter(['.w.', 'yky', '.k.'], BEE)
 bee_b = critter(['w.w', 'yky', '.k.'], BEE)
 save([bee_a, bee_b], 'bee', frame_rate=8)
+# the mice's posting mark on the giant's path: a chalk cross, flattened by the path's perspective, and an arrow up at
+# the letterbox (the mice post here: from this one spot the letterbox looks mouse-sized)
+CHALK = {'w': (252, 252, 244), 'g': (214, 214, 204)}
+chalk = critter([
+    '.............w.............',
+    '............www............',
+    '...........wwwww...........',
+    '..........ww.w.ww..........',
+    '.............w.............',
+    '.............w.............',
+    '.............g.............',
+    '...........................',
+    'wwww...................wwww',
+    '...wwww.............wwww...',
+    '......wwww.......wwww......',
+    '.........wwww.wwww.........',
+    '............wwww...........',
+    '.........wwww.wwww.........',
+    '......wwww.......wwww......',
+    '...wwww.............wwww...',
+    'wwww...................wwww',
+], CHALK)
+save([chalk], 'chalk_mark', frame_rate=0)
+# the letter, a few game pixels, sliding from her fingers into the slot
+LETTER = {'c': (240, 232, 206), 'o': (120, 100, 80), 'r': (200, 40, 40)}
+save([critter(['ooooooo', 'occccco', 'occrcco', 'ooooooo'], LETTER)], 'letter_slip', frame_rate=0)
 
 # ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEMS = ['letter', 'pencil', 'apple', 'acorn', 'acorn_cap', 'walnut_shell', 'walnut_boat', 'badge']

@@ -1,6 +1,7 @@
 # As Big as It Looks: design
 
-A four-screen pixel-art storybook adventure (15-25 minutes, for everyone) about perspective. In the valley of
+A four-screen pixel-art adventure (20-30 minutes) about perspective, a wry fairy tale for grown-up adventure players
+(King's Quest V's tone and danger, never its cruelty). In the valley of
 Further you are exactly as big as you look: walk away down the lane and you shrink, come back toward us and you
 grow. Dot, the valley's new postwoman, has one letter to deliver on her first morning, and every puzzle is about her
 size: too small to reach, big enough to pinch, small enough to fit, too small to be heard.
@@ -53,12 +54,43 @@ of the elm like a cherry.
    whistles: Hand on the acorn (or Look) twists the cap off (`acorn` → `acorn_cap`). Use the cap on the sheep: a
    shriek, the sheep leaps up and stands there, glaring. Use the apple on it: it follows the apple off the path.
 5. The letterbox (forced perspective, the payoff). Knocking: the door doesn't notice. At the door the letterbox is
-   ten Dots high. From the front of the path (`dot_size = big`): use the letter on the letterbox, in place: she
-   pinches it in. A thump, a "Well, I never!" from inside.
+   ten Dots high. Arriving, she walks up the giant's path (huge at the front, small at the door) and notices a chalk
+   cross on the flagstones with an arrow pointing up at the door: the mice's posting spot. From the cross (the front
+   of the path, `dot_size = big`): use the letter on the letterbox, in place: she pinches it, the letter slides into
+   the slot. A first try from anywhere else says where the cross is; every later try walks her onto the cross and
+   posts it, so nobody can get stuck here (the owner's first play, Dec 17 2026: the letterbox was too hard to find,
+   and its hotspot sat under the door's, so a click on it never reached it). The apple works the same way: a first
+   try under the tree says it looked like a cherry from the front of the lane; the next walks her there and pinches it.
 6. The climax, on screen in the lane: Mr. Little comes down the lane from the brook, small, then bigger, then huge,
    reaches into the elm, plucks the kite down and holds it up. The win card.
 
 Score: 10 points (apple 1, village 1, acorn 1, boat 1, crossing 1, whistle 1, sheep 1, letter 2, kite 1).
+
+## Getting about (every room change is played on screen)
+
+- Into the mouse village: she can't fit the door, so she crawls under the hedge beside it on hands and knees, and
+  crawls out on the mice's side, a giant (the `crawl` set from `sprites/raw/dot_poses2.png`). The same back.
+- Over the brook: in the lane, where she is a speck at the far end, she rows the walnut boat across (the `row` set),
+  then the far bank; back the same way.
+- Through the gate: a creak, then she walks up the giant's path from the bottom of the picture, shrinking from twice
+  her size to a doll at the door: the size rule, shown, on the way to the puzzle that uses it.
+- After the letter: a dip to black and she is back in the lane, ahead of Mr. Little.
+
+## Danger (King's Quest V style: fair, comic, never cruel)
+
+Seven deaths, each a natural consequence of being the wrong size for something, and each warned once first (the first
+careless try only warns and sets a `*_warned` flag; the second does it; the card's last sentence says what to do
+instead). Undo is one click on the card.
+
+| Where | The warning | The death |
+|---|---|---|
+| The lane, the brook (Move, no boat) | "Up close it's a river at my size." | Swept Away |
+| The lane, the elm (Hand) | "nobody's climbed down it either" | Further Down |
+| The village, the washing line (Hand) | a very small bell starts ringing | Pinned (the Home Guard) |
+| The far side, the awake sheep (Hand) | a hoof the size of a tea tray | Trodden On |
+| The far side, the awake sheep (the whistle again) | she paws the turf | Butted |
+| The far side, off the path (Move on the valley) | "a hundred of me deep" | As Deep as It Looks |
+| The doorstep, the geraniums (Hand) | the bee turns round with a buzz | Stung |
 
 ## Characters
 

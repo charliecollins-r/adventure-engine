@@ -176,4 +176,44 @@ finale = {
     ],
 }
 s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
+# ── mishaps and passages (stand-ins) ────────────────────────────────────────────────────────────────────────────────
+def splash(secs=1.4):
+    """In the brook: a plunge, then the water carrying her off."""
+    tt = sfx.t(secs)
+    hit = sfx.noise(secs, 300, 6000) * env(secs, 0.002, 0.12)
+    return sfx.norm(hit + 0.5 * sfx.running_water(secs) * np.clip(tt / 0.2, 0, 1))
+
+
+def whoosh(secs=0.8):
+    tt = sfx.t(secs)
+    return sfx.norm(sfx.noise(secs, 300, 3000) * np.sin(np.pi * np.clip(tt / secs, 0, 1)) ** 2)
+
+
+def rustle(secs=1.2):
+    """Leaves and twigs: crawling through the hedge (its own seed, so the beds after it never change)."""
+    rr = np.random.default_rng(23)
+    out = np.zeros(int(SR * secs))
+    for k in range(9):
+        s0 = int(SR * rr.uniform(0, secs - 0.15))
+        d = sfx.noise(0.15, 1500, 7000) * env(0.15, 0.005, 0.04) * rr.uniform(0.4, 1.0)
+        out[s0:s0 + len(d)] += d
+    return sfx.norm(out)
+
+
+def creak(secs=0.9):
+    tt = sfx.t(secs)
+    f = 180 + 60 * np.sin(2 * np.pi * 1.3 * tt)
+    saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return sfx.norm(sfx.band(saw * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 23 * tt))), 300, 2500) * env(secs, 0.05, 0.4))
+
+
+save(splash(), 'splash')
+save(whoosh(), 'whoosh', -20)
+save(boom(0.7, 0.8), 'thud', -18)
+save(sfx.buzz(1.6, 220, 0.02), 'buzz', -20)
+save(rustle(), 'rustle', -20)
+save(creak(), 'gate_creak', -20)
+save(sfx.snap(), 'snap', -20)
+
+
 print(f'wrote audio/: effects, steps, 4 beds, music_lane ({s1:.1f} s), music_hedge ({s2:.1f} s), music_finale ({s3:.1f} s)')

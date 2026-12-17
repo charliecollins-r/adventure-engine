@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt files joined in order, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one by deleting it and running scripts/make_pictures.py <name>.",
- "total_usd_est": 0.737,
+ "total_usd_est": 0.804,
  "pictures": [
   {
    "out": "backgrounds/raw/lane.png",
@@ -151,6 +151,20 @@
    "aspect": "1:1",
    "usd_est": 0.067,
    "use": "her poses: pinch, kneel, whistle, row, wave, knock"
+  },
+  {
+   "out": "sprites/raw/dot_poses2.png",
+   "prompt": [
+    "scripts/prompts/dot_poses2.txt"
+   ],
+   "refs": [
+    "sprites/raw/dot_model.png",
+    "sprites/raw/dot_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "her later poses: crawl (two frames), rowing the walnut boat, tumbling, flat on her back, running with arms up"
   }
  ]
 }

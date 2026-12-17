@@ -435,6 +435,642 @@
     "capture": "on_expect"
   },
   {
+    "name": "crawl-into-hedge",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "lane",
+        "at": {
+          "x": 300,
+          "y": 640
+        }
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "mouse_door",
+        "verb": "move"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "line": "on hands and knees"
+    }
+  },
+  {
+    "name": "crawl-out-among-mice",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "lane",
+        "at": {
+          "x": 300,
+          "y": 640
+        }
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "mouse_door",
+        "verb": "move"
+      }
+    ],
+    "wait": 4600,
+    "expect": {
+      "line": "on hands and knees"
+    }
+  },
+  {
+    "name": "row-across",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "add_item",
+        "item": "walnut_boat"
+      },
+      {
+        "type": "set_view",
+        "view": "lane",
+        "at": {
+          "x": 510,
+          "y": 430
+        }
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "brook",
+        "verb": "use_item",
+        "item": "walnut_boat"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "I set the walnut shell"
+    }
+  },
+  {
+    "name": "up-the-giants-path",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "set_view",
+        "view": "valley",
+        "at": {
+          "x": 700,
+          "y": 455
+        }
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "gate",
+        "verb": "move"
+      }
+    ],
+    "wait": 2200,
+    "expect": {
+      "line": "chalked a cross"
+    }
+  },
+  {
+    "name": "letterbox-from-the-step",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "set_view",
+        "view": "doorstep",
+        "at": {
+          "x": 480,
+          "y": 540
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "letterbox",
+        "verb": "use_item",
+        "item": "letter"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "I stretch"
+    }
+  },
+  {
+    "name": "chalk-cross",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "set_view",
+        "view": "doorstep",
+        "at": {
+          "x": 480,
+          "y": 540
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "chalk",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "chalk cross"
+    }
+  },
+  {
+    "name": "letterbox-back-to-the-cross",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "set_flag",
+        "flag": "letter_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "doorstep",
+        "at": {
+          "x": 480,
+          "y": 540
+        }
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "letterbox",
+        "verb": "use_item",
+        "item": "letter"
+      }
+    ],
+    "wait": 1700,
+    "expect": {
+      "line": "Back to the chalk cross"
+    }
+  },
+  {
+    "name": "death-swept-away",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "lane",
+        "at": {
+          "x": 510,
+          "y": 412
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "brook_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "brook",
+        "verb": "move"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-further-down",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "lane",
+        "at": {
+          "x": 840,
+          "y": 690
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "elm_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "elm",
+        "verb": "hand"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-pinned",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "village",
+        "at": {
+          "x": 330,
+          "y": 610
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "laundry_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "laundry",
+        "verb": "hand"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-trodden-on",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_awake",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "show_object",
+        "object": "sheep_up"
+      },
+      {
+        "type": "set_view",
+        "view": "valley",
+        "at": {
+          "x": 512,
+          "y": 404
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_shoved",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "sheep",
+        "verb": "hand"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-butted",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_awake",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "show_object",
+        "object": "sheep_up"
+      },
+      {
+        "type": "set_view",
+        "view": "valley",
+        "at": {
+          "x": 512,
+          "y": 404
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_riled",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "sheep",
+        "verb": "use_item",
+        "item": "acorn_cap"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-as-deep-as-it-looks",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "valley",
+        "at": {
+          "x": 400,
+          "y": 560
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "edge_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "view",
+        "verb": "move"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "death-stung",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "acorn_out",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "chimney_clear"
+      },
+      {
+        "type": "add_item",
+        "item": "acorn_cap"
+      },
+      {
+        "type": "remove_item",
+        "item": "pencil"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crossed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sheep_moved",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "sheep_asleep"
+      },
+      {
+        "type": "set_view",
+        "view": "doorstep",
+        "at": {
+          "x": 300,
+          "y": 560
+        }
+      },
+      {
+        "type": "set_flag",
+        "flag": "bee_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "geraniums",
+        "verb": "hand"
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
     "name": "climax-walk",
     "effects": [
       {

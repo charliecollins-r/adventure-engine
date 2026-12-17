@@ -74,13 +74,14 @@ PACE = walk.numbers(STRIDE * 2, columns=4, seconds_across=7.5)
 STEPS = [f'audio/steps/step_{i}.mp3' for i in range(4)]
 IDLE = sized('dot_idle', directions=['down', 'right', 'up'])
 POSE_DIRS = {'pinch': ['right'], 'kneel': ['right'], 'whistle': ['right'], 'knock': ['right'], 'wave': ['down'],
-             'letter': ['down']}
+             'letter': ['down'], 'row': ['right'], 'fall': ['right'], 'flat': ['right'], 'panic': ['right']}
 character = {
     'name': 'Dot',
     'sprite_sets': {
         'idle': IDLE,
         'walk': sized('dot_walk', frame_rate=PACE['frame_rate'], directions=['right', 'down', 'up']),
         **{p: sized(f'dot_{p}', directions=d, loop=False) for p, d in POSE_DIRS.items()},
+        'crawl': sized('dot_crawl', directions=['right']),        # hands and knees (left is mirrored)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 40, 'height': 8, 'color': 'rgba(30,40,20,0.6)', 'opacity': 0.6, 'offset_y': -2},
@@ -115,6 +116,67 @@ def LINE_UP(target, then):
 def spot_for(target):
     return (round(target[0] - HAND[0]), round(target[1] + HAND[1]))
 
+
+def FADE(then, seconds=0.45, hold=0.5, back=0.7):
+    """A short dip to black with the room changed inside the hold (fade_to_black: the change comes up out of it)."""
+    return [CUE('fade_to_black', seconds=seconds, hold=hold, fade_back=back), DELAY(seconds + 0.1, then)]
+
+
+def WARNED(flag, warn, die, when=()):
+    """Kings-Quest fair danger on one verb: the first careless try only warns (and sets `flag`); the second does it.
+    Returns the two interactions' (effects, conditions) pairs, deadly one first (first match wins)."""
+    return [(die, [*when, F(flag)]), ([SF(flag), *warn], list(when))]
+
+
+def DEATH(title, reason, then_sound='thud'):
+    return DIE(title, reason, **({'sound': f'audio/{then_sound}.mp3'} if have(f'audio/{then_sound}.mp3') else {}))
+
+
+def LAID_OUT(title, reason, at, cue='shake'):
+    """She ends up flat on her back where she stands: the thud, the shake, a beat, then the card."""
+    return [SET_CHAR(sprite_set='flat', facing='right'), *SFX('thud'), CUE(cue), DELAY(1.6, [DEATH(title, reason)])]
+
+
+def FALL(path, title, reason, seconds=1.0):
+    """Tumbling down `path` (off the bottom of the picture) and out of sight, then the card."""
+    return [*SFX('whoosh'), TRAVERSE(path, seconds=seconds, sprite_set='fall', facing='right', hide_at_end=True,
+                                     then=[*SFX('thud'), DELAY(1.2, [DEATH(title, reason)])])]
+
+
+def CRAWL(path, facing, then=(), seconds=1.4):
+    """On hands and knees through the hedge (the crawl's two frames along the path), with the leaves rustling."""
+    return [*SFX('rustle'), TRAVERSE(path, seconds=seconds, sprite_set='crawl', facing=facing,
+                                     then=[SET_CHAR(sprite_set='idle', facing=facing), *then])]
+
+
+def INTO_VILLAGE():
+    """From the lane into the hedge beside the mouse door, and out on the mice's side, a giant on hands and knees."""
+    return CRAWL([(190, 690), (118, 676)], 'left', seconds=1.2, then=FADE([
+        VIEW('village', at=VILLAGE_IN[0], walk_in=False), *CRAWL(VILLAGE_IN, 'right', seconds=1.6)]))
+
+
+def OUT_OF_VILLAGE():
+    return CRAWL([(195, 640), (96, 652)], 'left', seconds=1.2, then=FADE([
+        VIEW('lane', at=LANE_IN[0], walk_in=False), *CRAWL(LANE_IN, 'right', seconds=1.2)]))
+
+
+def ROW_ACROSS():
+    """In the walnut boat across the brook, in the lane, where she is a speck at the far end; then the far bank."""
+    return [*SFX('row'), TRAVERSE(ROW_OUT, seconds=3.0, sprite_set='row', facing='right',
+                                  then=FADE([VIEW('valley', at=(235, 680), walk_in=False),
+                                             SET_CHAR(sprite_set='idle', facing='up')]))]
+
+
+def ROW_BACK():
+    return FADE([VIEW('lane', at=ROW_OUT[-1], walk_in=False), *SFX('row'),
+                 TRAVERSE(list(reversed(ROW_OUT)), seconds=3.0, sprite_set='row', facing='right',
+                          then=[SET_CHAR(sprite_set='idle', facing='down')])])
+
+
+VILLAGE_IN = [(92, 652), (240, 640)]      # out of the hedge on the mice's side (the floor starts at x 168)
+LANE_IN = [(118, 690), (190, 690)]        # out of the hedge by the mouse door
+ROW_OUT = [(510, 408), (512, 382), (516, 356)]   # from the near bank across the brook (y 350-384) to the far one
+
 # ── the hero herself ───────────────────────────────────────────────────────────────────────────────────────────────
 dot = obj('dot', 'Dot', 'Me.', 0, 0, 1, 1, [
     I('look', SAY("Dot Penny, postwoman, first day. The cap is new. The rest of me is the usual size, wherever I stand.")),
@@ -130,6 +192,9 @@ LANE_DEPTH = {'far_y': 392, 'far': 0.25, 'near_y': 715, 'near': 2.0}
 KITE_AT = (680, 168)
 APPLE_AT = (640, 292)                # bottom-centre of the apple, in the canopy
 APPLE_MID = (640, 284)
+APPLE_PINCH = [ADD('apple'), HIDE('apple'), SCORE('apple', 1), *SFX('pinch'),
+               SAY("I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. "
+                   "A whole apple, apple-sized.")]
 LITTLE_FRONT = (626, 716)           # where Mr. Little stands to reach the kite (his reaching hand under it)
 LITTLE_FAR = (486, 392)
 DOOR_ARRIVE = (480, 540)            # by the door, small: the giant's door towers over her
@@ -144,8 +209,10 @@ lane_objs = [
     obj('mouse_door', 'Little red door', 'A red door no taller than a boot, in the roots of the hedge.', 65, 515, 70, 140, [
         I('look', SAY("A red door no taller than my boot, with a window like a button. A whole village of mice lives "
                       "behind this hedge, and every one of them gets post.")),
-        I('move', [VIEW('village', at=(240, 640)), *SFX('sparkle')]),
-        I('hand', [VIEW('village', at=(240, 640)), *SFX('sparkle')]),
+        I('move', [SAY("Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."),
+                   *INTO_VILLAGE()]),
+        I('hand', [SAY("Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."),
+                   *INTO_VILLAGE()]),
         I('talk', SAY("Post!")),
         U('letter', SAY("Not for the mice. Theirs comes in thimbles.")),
     ], walk_to=(190, 690, 'left')),
@@ -163,8 +230,16 @@ lane_objs = [
     obj('elm', 'The elm', 'A huge old elm at the front of the lane.', 790, 0, 170, 600, [
         I('look', SAY("The oldest elm in Further. Gran used to say this valley has one rule: a thing is as big as it "
                       "looks. Stand under this tree and you'll believe her.")),
-        I('hand', SAY("Bark like an old boot. No low branches. Nobody's climbed it in a hundred years.")),
-    ], look_range=False),
+        *[I('hand', e, w) for e, w in WARNED('elm_warned',
+            [SAY("Bark like an old boot, and no low branches. Gran said nobody's climbed it in a hundred years, and "
+                 "nobody's climbed down it either.")],
+            [SAY("One boot in the bark, one hand on a knot. Gran never had my shoes."),
+             *FADE([*SFX('snap'), *FALL([(842, 150), (840, 690)], "Further Down",
+                   "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the "
+                   "second knot, which is further than most, and came down a good deal faster than she went up. "
+                   "The kite wants someone with longer arms, not a postwoman with better shoes.", seconds=0.7)],
+                   hold=0.3, back=0.3)])],
+    ], look_range=False, walk_to=(840, 690, 'right')),
     obj('apple_tree', 'Apple tree', 'A little apple tree in the middle of the lane-side field.', 585, 200, 130, 140, [
         I('look', SAY("A little apple tree in the field. From here it would fit in my hat."), [BIG]),
         I('look', SAY("An apple tree, quite a big one now I'm under it.")),
@@ -174,23 +249,29 @@ lane_objs = [
         I('look', SAY("From back here that apple looks no bigger than a cherry, right beside my hand. Small enough "
                       "to pinch."), [BIG]),
         I('look', SAY("One red apple, high on the tree. From up close, a long way up.")),
-        I('hand', LINE_UP(APPLE_MID, [ADD('apple'), HIDE('apple'), SCORE('apple', 1), *SFX('pinch'),
-                   SAY("I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. "
-                       "A whole apple, apple-sized.")]), [BIG], in_place=True),
-        I('hand', SAY("I jump. My hand gets nowhere near it. Up close, the apple is six of me up the tree.")),
+        I('hand', LINE_UP(APPLE_MID, APPLE_PINCH), [BIG], in_place=True),
+        I('hand', [SAY("Back to the front of the lane, then, where it looked like a cherry."), LINE_UP(
+            APPLE_MID, APPLE_PINCH)], [F('apple_tried')], in_place=True),
+        I('hand', [SF('apple_tried'), SAY("I jump. My hand gets nowhere near it: up close, the apple is six of me up "
+                                          "the tree. From the front of the lane it looked like a cherry by my thumb.")]),
     ], sprite=S('apple', hit_min=34), walk_to=(700, 414, 'up'), look_range=False),
     obj('brook', 'The brook', 'A brook across the far end of the lane.', 0, 350, 960, 34, [
         I('look', SAY("From the front it's a ribbon you could step over. Walk up to it and it's a river."), [BIG]),
         I('look', SAY("Up close the brook is a river for someone my size: wide, quick and cold.")),
-        I('move', [VIEW('valley', at=(235, 680)), *SFX('row'),
-                   SAY("Into my walnut boat, and I row across with the pencil.")], [F('crossed')]),
-        I('hand', [VIEW('valley', at=(235, 680)), *SFX('row')], [F('crossed')]),
-        I('move', SAY("Not without a boat. At my size here, I'd need a very small one.")),
+        I('move', [SAY("Into my walnut boat, and I row across with the pencil."), *ROW_ACROSS()], [F('crossed')]),
+        I('hand', ROW_ACROSS(), [F('crossed')]),
+        *[I('move', e, w) for e, w in WARNED('brook_warned',
+            [SAY("Not without a boat. Up close it's a river at my size, and it's going somewhere in a hurry.")],
+            [SAY("It's only a brook. From the front of the lane I could have stepped over it."),
+             TRAVERSE([(510, 412), (512, 376)], seconds=0.7, sprite_set='panic', facing='right', hide_at_end=True,
+                      then=[*SFX('splash'), DELAY(1.4, [DEATH("Swept Away",
+                            "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as "
+                            "small. She was last seen going round the bend by the mill, holding her cap on. A boat her "
+                            "own size would have been the thing.", 'splash')])])])],
         I('hand', SAY("Cold, and quick. Too wide to jump at this size.")),
-        U('walnut_boat', [REM('walnut_boat'), SF('crossed'), SCORE('cross', 1), *SFX('row'),
-                          VIEW('valley', at=(235, 680)),
+        U('walnut_boat', [REM('walnut_boat'), SF('crossed'), SCORE('cross', 1),
                           SAY("I set the walnut shell on the water and step in. It fits me like a teacup fits a mouse. "
-                              "A few strokes of the pencil and I'm across.")]),
+                              "A few strokes of the pencil and I'm across."), *ROW_ACROSS()]),
         U('walnut_shell', SAY("A boat, nearly. I'd need something to row with.")),
         U('apple', SAY("It would float. I wouldn't, on it.")),
     ], walk_to=(510, 412, 'up'), look_range=False),
@@ -281,19 +362,41 @@ village_objs = [
         I('hand', SAY("Terracotta, warm from the sun that gets in here.")),
     ], look_range=False),
     obj('laundry', 'Washing line', 'A washing line of mouse laundry.', 262, 375, 60, 40, [
-        I('look', SAY("Washing the size of postage stamps. One of them is a postage stamp.")),
-        I('hand', SAY("Nearly dry. I'll leave it.")),
+        I('look', SAY("Washing the size of postage stamps. One of them is a postage stamp. A mouse in the teapot "
+                      "window is watching me look at it.")),
+        *[I('hand', e, w) for e, w in WARNED('laundry_warned',
+            [*SFX('sparkle'), SAY("I reach for the stamp, and a very small bell starts ringing somewhere down the "
+                                  "street. I put my hand in my pocket.")],
+            [SAY("Just the stamp. Nobody misses a stamp."), *SFX('snap'), SET_CHAR(sprite_set='panic', facing='right'),
+             CUE('red_pulse'), DELAY(1.6, [DEATH("Pinned",
+                 "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant "
+                 "thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the "
+                 "mice, a giant keeps her hands to herself, and to chimneys.", 'thud')])])],
     ], look_range=False),
     obj('back_to_lane', 'Back through the hedge', 'The way back out through the hedge.', 0, 620, 140, 100, [
         I('look', SAY("Back out through the hedge, to the lane.")),
-        I('move', [VIEW('lane', at=(190, 690))]),
-        I('hand', [VIEW('lane', at=(190, 690))]),
+        I('move', OUT_OF_VILLAGE()),
+        I('hand', OUT_OF_VILLAGE()),
     ], walk_to=(195, 640, 'left'), color=NAV_COLOR),
 ]
 
 # ── the far side (Dot tiny) ───────────────────────────────────────────────────────────────────────────────────────
 SHEEP_AT = (548, 372)
 SHEEP_OFF = (468, 322)
+EDGE = (372, 586)              # the outer (left) edge of the hillside path, over the long slope down to the river
+RILED_WARN = [*SFX('baa'), SAY("She lowers her head and paws the turf, and looks at me down her whole long nose. "
+                               "Whistling at her twice would be a very short conversation.")]
+BUTTED = [*SFX('whistle'), *SFX('baa'), SAY("Just once more, to be sure."), CUE('shake'),
+          *FALL([(512, 404), (470, 452), (430, 740)], "Butted",
+                "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the "
+                "way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, "
+                "not more music.", seconds=1.1)]
+DOOR_PATH = [(150, 692), (362, 640), DOOR_ARRIVE]   # up the giant's path from the gate: huge at the front, small at the door
+
+
+def THROUGH_GATE():
+    return [*SFX('gate_creak'), *FADE([VIEW('doorstep', at=DOOR_PATH[0], walk_in=False),
+                                       TRAVERSE(DOOR_PATH, facing='up', then=[SET_CHAR(sprite_set='idle', facing='up')])])]
 
 
 def whistle(line):
@@ -315,13 +418,19 @@ valley_objs = [
           [NF('sheep_awake')]),
         I('talk', [*SFX('baa'), SAY("She says baa. I think it's rude.")]),
         I('hand', SAY("I push. It's like pushing a warm cloud that snores."), [NF('sheep_awake')]),
-        I('hand', SAY("She leans on me. I give up first.")),
+        *[I('hand', e, w) for e, w in WARNED('sheep_shoved',
+            [SAY("I push. She stamps a hoof the size of a tea tray an inch from my shoe. That was a warning, and "
+                 "I know one when I see one.")],
+            [SAY("Shoo! Go on!"), *SFX('baa'), *LAID_OUT("Trodden On",
+                "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled "
+                "the matter with one hoof. A sheep that's awake wants feeding, not shoving.", None)],
+            when=[F('sheep_awake')])],
         U('acorn_cap', whistle("I blow across the acorn cap as hard as I can."), [NF('sheep_awake')]),
-        U('acorn_cap', SAY("She's awake. Now she wants a reason to move.")),
+        *[U('acorn_cap', e, w) for e, w in WARNED('sheep_riled', RILED_WARN, BUTTED, when=[F('sheep_awake')])],
         # the acorn itself does it too: she twists the cap off first (no dead end for a player who never looked at it)
         U('acorn', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
                     *whistle("I twist the cap off the acorn and blow across it as hard as I can.")], [NF('sheep_awake')]),
-        U('acorn', SAY("She's awake. Now she wants a reason to move.")),
+        *[U('acorn', e, w) for e, w in WARNED('sheep_riled', RILED_WARN, BUTTED, when=[F('sheep_awake')])],
         U('apple', SAY("You can't bribe a sheep in her sleep."), [NF('sheep_awake')]),
         U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), SHOW('sheep_eat'), SCORE('sheep', 1),
                     SHOW('apple_roll'), MOVE_OBJ('apple_roll', [APPLE_ROLL_END], seconds=1.1, hide_at_end=True),
@@ -340,8 +449,8 @@ valley_objs = [
     obj('gate', 'The gate', 'A wooden gate in the wall, to the Very Far House.', 715, 370, 75, 100, [
         I('look', SAY("A gate in the wall, and a path up to Mr. Little's door. His house looks a great deal less "
                       "tiny from here.")),
-        I('move', VIEW('doorstep', at=DOOR_ARRIVE), [F('sheep_moved')]),
-        I('hand', VIEW('doorstep', at=DOOR_ARRIVE), [F('sheep_moved')]),
+        I('move', THROUGH_GATE(), [F('sheep_moved')]),
+        I('hand', THROUGH_GATE(), [F('sheep_moved')]),
         I('move', SAY("The gate's past the top of the bluff, and the sheep is lying across the only way there.")),
         I('hand', SAY("Not while there's a sheep across the path. She's the size of a haystack, from down here.")),
     ], walk_to=(700, 455, 'right'), color=NAV_COLOR),
@@ -354,11 +463,21 @@ valley_objs = [
         I('look', SAY("The whole valley like a quilt: the village, the river, the lane I walked down. From up here "
                       "the village would fit in my satchel. I think I'm the size of a crumb to them.")),
         I('hand', SAY("Too far below to touch. Or too small. It's hard to say, in Further.")),
+        *[I('move', e, w, in_place=True) for e, w in WARNED('edge_warned',
+            [TRAVERSE([EDGE], from_here=True, facing='left'),
+             SAY("Off the path the hill drops away to the river, a hundred of me deep. In Further that's exactly how "
+                 "deep it is. I step back.")],
+            [TRAVERSE([EDGE], from_here=True, facing='left', then=[
+                SAY("Gran's rule is for apples and letterboxes. A hill is only a hill. Isn't it?"),
+                DELAY(1.2, FALL([EDGE, (330, 620), (290, 740)], "As Deep as It Looks",
+                    "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as "
+                    "it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. "
+                    "The way to the Very Far House is up the path, not down the hill."))])])],
     ], look_range=False),
     obj('boat_bank', 'Walnut boat', 'My walnut boat, pulled up on the bank.', 100, 650, 70, 40, [
         I('look', SAY("My walnut boat, with the pencil for an oar.")),
-        I('move', [VIEW('lane', at=(510, 412)), *SFX('row')]),
-        I('hand', [VIEW('lane', at=(510, 412)), *SFX('row')]),
+        I('move', ROW_BACK()),
+        I('hand', ROW_BACK()),
     ], sprite=S('boat', hit_min=40), walk_to=(220, 690, 'left'), color=NAV_COLOR),
 ]
 
@@ -368,27 +487,25 @@ LETTERBOX_MID = (478, 198)
 def POST():
     """The letter goes in the letterbox, and Mr. Little reads it behind the door; then she runs back to the lane."""
     return [REM('letter'), SF('letter_posted'), SCORE('letter', 2), *SFX('letterbox'),
+            SHOW('letter_slip'), MOVE_OBJ('letter_slip', [(LETTERBOX_MID[0], LETTERBOX_MID[1] + 2)], seconds=0.6,
+                                          hide_at_end=True),
             SEQ(BEAT(SAY("One eye shut, finger and thumb. The letterbox is right there. In it goes.")),
                 BEAT(LITTLE("Well, I never. A letter? For me?"), wait=1.4),
                 BEAT(LITTLE("A fair? With a tea tent? And they want me?"), wait=0.6),
                 BEAT(LITTLE("Dear, dear. I'd better find my good hat."), wait=0.6),
                 BEAT(SAY("He's coming! I'd better be back in the lane before he is."), wait=0.6),
-                BEAT(VIEW('lane', at=LANE_BACK), wait=2.6), in_view=False)]
+                BEAT(FADE([VIEW('lane', at=LANE_BACK, walk_in=False)], seconds=0.6, hold=0.6, back=0.9), wait=1.6),
+                in_view=False)]
 
 
 # ── the doorstep (Dot from small at the door to twice her size at the front) ──────────────────────────────────────
+CHALK_SPOT = spot_for(LETTERBOX_MID)       # where she stands for the letterbox to sit between finger and thumb
+LETTER_TRY = ("Back to the chalk cross, then, where the letterbox looks mouse-sized.")
 door_objs = [
-    obj('letterbox', 'Letterbox', 'A brass letterbox, high in the giant door.', 432, 175, 92, 45, [
-        I('look', SAY("From back here the letterbox is right in front of my nose. Gran's rule says that's close "
-                      "enough."), [BIG]),
-        I('look', SAY("A brass letterbox, ten of me up the door.")),
-        I('hand', SAY("I can't reach it from the step: it's ten of me up.")),
-        U('letter', LINE_UP(LETTERBOX_MID, POST()), [BIG], in_place=True),
-        U('letter', SAY("I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks "
-                        "it, too.")),
-    ], walk_to=(480, 525, 'up'), look_range=False),
+    # the door first: the knocker and the letterbox sit on it, so they come after it and take the clicks on top
     obj('door', 'The front door', 'A round blue door, as tall as a house.', 300, 20, 360, 440, [
-        I('look', SAY("A round blue door, as tall as our whole house, with a knocker I could sit in.")),
+        I('look', SAY("A round blue door, as tall as our whole house, with a knocker I could sit in and a letterbox "
+                      "ten of me up.")),
         I('hand', [*POSE('knock', 'right', 1.2), *SFX('knock_small'),
                    SAY("I knock. It sounds like a moth landing. Nothing.")]),
         I('talk', SAY("Mr. Little! Post! ... From down here, I'm a whisper.")),
@@ -399,9 +516,43 @@ door_objs = [
         I('look', SAY("An iron ring, the size of a cartwheel. I'd need to be twice this size to lift it.")),
         I('hand', SAY("I can't reach it. And if I could, I couldn't lift it.")),
     ], walk_to=(480, 525, 'up'), look_range=False),
+    obj('letterbox', 'Letterbox', 'A brass letterbox, high in the giant door.', 432, 175, 92, 45, [
+        I('look', SAY("From back here the letterbox is right in front of my nose. Gran's rule says that's close "
+                      "enough."), [BIG]),
+        I('look', SAY("A brass letterbox, ten of me up the door. From the front of the path, where somebody's chalked "
+                      "a cross, it looked no bigger than a stamp.")),
+        I('hand', SAY("From here I could pinch it. It's the letter that wants to go in, not my fingers."), [BIG],
+          in_place=True),
+        I('hand', SAY("I can't reach it from the step: it's ten of me up.")),
+        U('letter', LINE_UP(LETTERBOX_MID, POST()), [BIG], in_place=True),
+        U('letter', [SAY(LETTER_TRY), LINE_UP(LETTERBOX_MID, POST())], [F('letter_tried')], in_place=True),
+        U('letter', [SF('letter_tried'),
+                     SAY("I stretch. I hop. The letterbox is still ten of me up the door. Back at the front of the "
+                         "path somebody's chalked a cross, with an arrow pointing up here. From there it looked "
+                         "small enough to post.")]),
+    ], walk_to=(480, 525, 'up'), look_range=False),
+    obj('chalk', 'Chalk cross', 'A chalk cross on the path, with an arrow.', CHALK_SPOT[0], CHALK_SPOT[1] + 6, 40, 24, [
+        I('look', SAY("A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and tiny "
+                      "footprints all round it. The mice deliver here. From this spot, I'd bet, a giant's letterbox "
+                      "is exactly mouse-sized.")),
+        I('hand', TRAVERSE([CHALK_SPOT], from_here=True, facing='right', then=[
+            SAY("I stand on the cross and look up. The letterbox sits right by my fingertips, the size of a stamp.")]),
+          in_place=True),
+        U('letter', LINE_UP(LETTERBOX_MID, POST()), in_place=True),
+    ], sprite=S('chalk_mark', hit_min=44), layer='floor', look_range=False),
+    prop('letter_slip', 'Letter', LETTERBOX_MID[0] - 10, LETTERBOX_MID[1] + 14, S('letter_slip', pass_through=True, edge_ok=['top']),
+         visible=False),
     obj('geraniums', 'Geraniums', 'A pot of red geraniums the size of a tree.', 145, 265, 170, 300, [
-        I('look', SAY("Geraniums as big as an apple tree, and they smell like a whole summer.")),
-        I('hand', SAY("I'm not picking a giant's geraniums. Not on my first day.")),
+        I('look', SAY("Geraniums as big as an apple tree, and they smell like a whole summer. The bee working them is "
+                      "the size of a spaniel, from down here.")),
+        *[I('hand', e, w) for e, w in WARNED('bee_warned',
+            [*SFX('buzz'), SAY("I reach for a flower, and the bee working it turns round with a buzz like a "
+                               "kettle. I take my hand back, slowly.")],
+            [SAY("Just one, for my cap. He can spare one."), *SFX('buzz'), SET_CHAR(sprite_set='panic', facing='right'),
+             CUE('red_pulse'), DELAY(1.8, [DEATH("Stung",
+                 "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a "
+                 "long way, very fast, in a very small circle. A giant's flowers are for looking at, from a "
+                 "respectful distance.", 'buzz')])])],
     ], look_range=False),
     obj('scraper', 'Boot scraper', 'An iron boot scraper.', 710, 365, 115, 195, [
         I('look', SAY("A boot scraper. It's a fence, at my size.")),
@@ -411,10 +562,28 @@ door_objs = [
     prop('butterfly_door', 'Butterfly', 845, 300, S('butterfly', pass_through=True, frame_rate=5)),
     obj('door_back', 'Back to the gate', 'The path back down to the gate.', 0, 640, 120, 80, [
         I('look', SAY("Back down the path to the gate.")),
-        I('move', VIEW('valley', at=(700, 455))),
-        I('hand', VIEW('valley', at=(700, 455))),
+        I('move', [*SFX('gate_creak'), *FADE([VIEW('valley', at=(700, 455), walk_in=False)])]),
+        I('hand', [*SFX('gate_creak'), *FADE([VIEW('valley', at=(700, 455), walk_in=False)])]),
     ], walk_to=(120, 690, 'left'), color=NAV_COLOR),
 ]
+
+
+
+def on_top(node):
+    """Every line in `node` shown at the top of the picture: on the doorstep the puzzle is the path at the bottom
+    (the chalk cross under her feet), so no line may cover it."""
+    if isinstance(node, dict):
+        if node.get('type') == 'message':
+            node['position'] = 'top'
+        for v in node.values():
+            on_top(v)
+    elif isinstance(node, list):
+        for v in node:
+            on_top(v)
+    return node
+
+
+on_top(door_objs)
 
 # ── items and combinations ────────────────────────────────────────────────────────────────────────────────────────
 items = [
@@ -474,18 +643,20 @@ hints = {
           [HAS('walnut_shell'), HAS('pencil')], nudge="Half a boat. What could I row with?"),
         H("I'll use the walnut boat on the brook. Up close it's my size.", [HAS('walnut_boat')],
           nudge="I've a boat. The brook is at the far end of the lane."),
-        H("From the front of the lane, the apple looks small enough to pinch. I'll stand at the front and take it.",
+        H("From the very front of the lane, at the bottom of the picture, the apple looks small enough to pinch. I'll "
+          "stand there and take it.",
           [NHAS('apple'), SHOWN('apple'), F('acorn_out')], nudge="That apple looks very small from the front of the lane."),
     ],
     'village': [
-        H_GOAL,
+        H("Mrs. Quill runs the post here. The mice might know a way over the brook.",
+          nudge="My letter goes over the brook. The mice deliver too."),
         H("The chimney's stopped with an acorn. I'm a giant in here: I'll just pull it out.", [NF('acorn_out')],
           nudge="Why is the smoke coming out of the door?"),
         H("Mrs. Quill gave me the parcel boat. Back to the lane, and the brook.", [F('acorn_out')],
           nudge="I've half a walnut shell, and a brook to cross."),
     ],
     'valley': [
-        H_GOAL,
+        H("The Very Far House is through the gate at the top of the path.", nudge="Up the path, to the gate."),
         H("The sheep is asleep across the path. I need to be loud. Mrs. Quill said the acorn's cap makes a whistle.",
           [NF('sheep_awake')], nudge="How does someone my size wake a sheep?"),
         H("I'll blow across the acorn's cap at the sheep: use the acorn on her.", [NF('sheep_awake'), HAS('acorn')],
@@ -497,10 +668,10 @@ hints = {
         H("Through the gate to the Very Far House.", [F('sheep_moved')], nudge="The path's clear to the gate."),
     ],
     'doorstep': [
-        H_GOAL,
-        H("Knocking's no good: I'm too small at the door. Gran's rule: if a thing looks within reach, it is. From the "
-          "front of the path, the letterbox looks right by my nose.", [HAS('letter')],
-          nudge="Up close the letterbox is ten of me up. How does it look from further back?"),
+        H("The letter goes in Mr. Little's letterbox.", nudge="Post for Mr. Little."),
+        H("I'll stand on the chalk cross at the front of the path, where the letterbox looks stamp-sized, and use "
+          "the letter on the letterbox from there.", [HAS('letter')],
+          nudge="Up close the letterbox is ten of me up. How does it look from the chalk cross at the front of the path?"),
     ],
 }
 
@@ -598,6 +769,9 @@ climax = SEQ(
     in_view=False)
 events = [{'id': 'little_comes', 'trigger': ALL(INV('lane'), F('letter_posted')),
            'one_shot': True, 'effects': [climax]},
+          {'id': 'first_doorstep', 'trigger': INV('doorstep'), 'one_shot': True,
+           'effects': on_top([SAY("Somebody's chalked a cross on the flagstones here, with an arrow pointing up at the "
+                                  "door.")])},
           {'id': 'first_village', 'trigger': INV('village'), 'one_shot': True,
            'effects': [SCORE('village', 1), SAY("Oh! I'm enormous. Watch your feet, Dot.")]}]
 
@@ -651,7 +825,7 @@ INTRO_SCENES = [{
     'effects': [{'type': 'shake', 'amount': 3, 'delay': 2.2, 'until': 2.5},
                 {'type': 'particles', 'motion': 'fall', 'area': [600, 120, 160, 120], 'count': 10,
                  'color': [120, 170, 70], 'size': 2, 'delay': 2.2}],
-    'sounds': [*INTRO_SOUND('kite_snag', 1.2)],
+    'sounds': [*INTRO_SOUND('kite_snag', 1.2, 0.5)],     # the intro's mixer plays one-shots at 0.9: half, for -23
     'lines': [{'text': "In the valley of Further, everybody is exactly as big as they look.", 'pause': 3.0},
               {'text': "Even the new postwoman.", 'pause': 0.6}],
     'fade_in': 1.2,
@@ -669,18 +843,22 @@ scenario = {
         'title': 'As Big as It Looks',
         'description': ("In the valley of Further you are exactly as big as you look: walk away and you shrink, come "
                         "close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy "
-                        "giant at the Very Far House, and the footbridge is out. Four storybook screens where every "
-                        "puzzle is a matter of size."),
-        'tagline': "A postwoman, a giant, and a valley where everything is exactly as big as it looks.",
-        'difficulty': 'easy',
-        'estimated_minutes': 15,
-        'difficulty_rating': 3,
-        'play_time': '15-20 min',
-        'tags': ['theme: storybook', 'theme: perspective', 'style: pixel art', 'feature: size play',
-                 'feature: forced perspective', 'feature: intro cinematic', 'cozy', 'all ages'],
+                        "giant at the Very Far House, and the footbridge is out. Four screens where every puzzle is a "
+                        "matter of size, and so is every way to come to grief: rivers, bluffs, bees and sheep are all "
+                        "exactly as big as they look."),
+        'tagline': "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. "
+                   "Including the drop.",
+        'difficulty': 'medium',
+        'estimated_minutes': 20,
+        'difficulty_rating': 5,
+        'play_time': '20-30 min',
+        'tags': ['theme: perspective', 'theme: wry fairy tale', 'style: pixel art', 'feature: size play',
+                 'feature: forced perspective', 'feature: intro cinematic', 'comic deaths', 'classic adventure'],
         'version': '1.0',
         'audience': 'all',
-        'lint': {'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
+        'lint': {'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
+                                         '(drawn on the floor layer, under her feet)'},
+                 'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
                  'voice_pending': {'hero': "no voices yet: the owner's call (Dec 16 2026), subtitles only",
                                    'Mrs. Quill': 'subtitles until recorded', 'Mr. Little': 'subtitles until recorded',
                                    'catch-alls': 'subtitles'},
@@ -707,6 +885,7 @@ scenario = {
         'ambient_text': 'A long country lane in a green valley, on a bright spring morning.',
         'pixel_art': {'width': 480, 'height': 270},
         'subtitle_style': 'box',
+        'subtitle_avoid': True,
         'exit_hints': True,
         'fallbacks': {
             'look': ["Further, being exactly the size it looks.", "Nothing that needs a stamp."],

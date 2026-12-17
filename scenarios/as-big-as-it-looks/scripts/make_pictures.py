@@ -28,6 +28,8 @@ PICTURES = [
      'the side walk: near stride, pass, stride with the near arm forward, pass'),
     ('dot_front_back', 'sprites/raw/dot_front_back.png', ['dot_front_back'], ['sprites/raw/dot_model.png'], '21:9', 'walking toward and away'),
     ('dot_poses', 'sprites/raw/dot_poses.png', ['dot_poses'], ['sprites/raw/dot_model.png'], '1:1', 'her poses: pinch, kneel, whistle, row, wave, knock'),
+    ('dot_poses2', 'sprites/raw/dot_poses2.png', ['dot_poses2'], ['sprites/raw/dot_model.png', 'sprites/raw/dot_poses.png'], '16:9',
+     'her later poses: crawl (two frames), rowing the walnut boat, tumbling, flat on her back, running with arms up'),
     ('little', 'sprites/raw/little.png', ['little'], [LANE], '16:9', 'Mr. Little: walking toward us, standing, reaching up, holding the kite, peeking'),
     ('cast', 'sprites/raw/cast.png', ['cast'], [LANE], '16:9', 'Mrs. Quill, the sheep, the kite'),
     ('items', 'items/raw/items.png', ['items'], [LANE], '4:3', 'the inventory icons'),

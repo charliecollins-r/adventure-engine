@@ -114,13 +114,6 @@
     "item": "letter"
   },
   {
-    "do": "walk",
-    "to": [
-      480,
-      660
-    ]
-  },
-  {
     "do": "interact",
     "obj": "letterbox",
     "verb": "use_item",

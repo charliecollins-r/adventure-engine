@@ -3,25 +3,28 @@
   "metadata": {
     "id": "as-big-as-it-looks",
     "title": "As Big as It Looks",
-    "description": "In the valley of Further you are exactly as big as you look: walk away and you shrink, come close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy giant at the Very Far House, and the footbridge is out. Four storybook screens where every puzzle is a matter of size.",
-    "tagline": "A postwoman, a giant, and a valley where everything is exactly as big as it looks.",
-    "difficulty": "easy",
-    "estimated_minutes": 15,
-    "difficulty_rating": 3,
-    "play_time": "15-20 min",
+    "description": "In the valley of Further you are exactly as big as you look: walk away and you shrink, come close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy giant at the Very Far House, and the footbridge is out. Four screens where every puzzle is a matter of size, and so is every way to come to grief: rivers, bluffs, bees and sheep are all exactly as big as they look.",
+    "tagline": "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. Including the drop.",
+    "difficulty": "medium",
+    "estimated_minutes": 20,
+    "difficulty_rating": 5,
+    "play_time": "20-30 min",
     "tags": [
-      "theme: storybook",
       "theme: perspective",
+      "theme: wry fairy tale",
       "style: pixel art",
       "feature: size play",
       "feature: forced perspective",
       "feature: intro cinematic",
-      "cozy",
-      "all ages"
+      "comic deaths",
+      "classic adventure"
     ],
     "version": "1.0",
     "audience": "all",
     "lint": {
+      "stand_spot": {
+        "chalk": "she stands on the chalk cross on purpose: it is the spot the puzzle is about (drawn on the floor layer, under her feet)"
+      },
       "locale": "en-GB",
       "no_portrait": [
         "Mrs. Quill",
@@ -66,6 +69,7 @@
       "height": 270
     },
     "subtitle_style": "box",
+    "subtitle_avoid": true,
     "exit_hints": true,
     "fallbacks": {
       "look": [
@@ -332,7 +336,8 @@
         "sounds": [
           {
             "file": "audio/kite_snag.mp3",
-            "delay": 1.2
+            "delay": 1.2,
+            "volume": 0.5
           }
         ],
         "lines": [
@@ -514,7 +519,7 @@
           "nudge": "I've a boat. The brook is at the far end of the lane."
         },
         {
-          "text": "From the front of the lane, the apple looks small enough to pinch. I'll stand at the front and take it.",
+          "text": "From the very front of the lane, at the bottom of the picture, the apple looks small enough to pinch. I'll stand there and take it.",
           "when": [
             {
               "type": "not_has_item",
@@ -638,8 +643,8 @@
       },
       "hints": [
         {
-          "text": "I've a letter for Mr. Little at the Very Far House, over the brook. The footbridge is broken.",
-          "nudge": "My letter goes to the tiny house on the far hill."
+          "text": "Mrs. Quill runs the post here. The mice might know a way over the brook.",
+          "nudge": "My letter goes over the brook. The mice deliver too."
         },
         {
           "text": "The chimney's stopped with an acorn. I'm a giant in here: I'll just pull it out.",
@@ -844,8 +849,8 @@
       },
       "hints": [
         {
-          "text": "I've a letter for Mr. Little at the Very Far House, over the brook. The footbridge is broken.",
-          "nudge": "My letter goes to the tiny house on the far hill."
+          "text": "The Very Far House is through the gate at the top of the path.",
+          "nudge": "Up the path, to the gate."
         },
         {
           "text": "The sheep is asleep across the path. I need to be loud. Mrs. Quill said the acorn's cap makes a whistle.",
@@ -1008,9 +1013,11 @@
       "background_key": "doorstep",
       "background_file": "backgrounds/doorstep.webp",
       "objects": [
-        "letterbox",
         "door",
         "knocker",
+        "letterbox",
+        "chalk",
+        "letter_slip",
         "geraniums",
         "scraper",
         "bee",
@@ -1065,18 +1072,18 @@
       },
       "hints": [
         {
-          "text": "I've a letter for Mr. Little at the Very Far House, over the brook. The footbridge is broken.",
-          "nudge": "My letter goes to the tiny house on the far hill."
+          "text": "The letter goes in Mr. Little's letterbox.",
+          "nudge": "Post for Mr. Little."
         },
         {
-          "text": "Knocking's no good: I'm too small at the door. Gran's rule: if a thing looks within reach, it is. From the front of the path, the letterbox looks right by my nose.",
+          "text": "I'll stand on the chalk cross at the front of the path, where the letterbox looks stamp-sized, and use the letter on the letterbox from there.",
           "when": [
             {
               "type": "has_item",
               "item": "letter"
             }
           ],
-          "nudge": "Up close the letterbox is ten of me up. How does it look from further back?"
+          "nudge": "Up close the letterbox is ten of me up. How does it look from the chalk cross at the front of the path?"
         }
       ],
       "particles": [
@@ -1435,16 +1442,72 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "village",
-              "at": {
-                "x": 240,
-                "y": 640
-              }
+              "type": "message",
+              "text": "Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."
             },
             {
               "type": "play_sound",
-              "sound": "audio/sparkle.mp3"
+              "sound": "audio/rustle.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [190, 690],
+                [118, 676]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "crawl",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "left"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "village",
+                      "at": {
+                        "x": 92,
+                        "y": 652
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [92, 652],
+                        [240, 640]
+                      ],
+                      "seconds": 1.6,
+                      "sprite_set": "crawl",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1453,16 +1516,72 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "village",
-              "at": {
-                "x": 240,
-                "y": 640
-              }
+              "type": "message",
+              "text": "Not through the door: I'd never fit. Under the hedge beside it, on hands and knees."
             },
             {
               "type": "play_sound",
-              "sound": "audio/sparkle.mp3"
+              "sound": "audio/rustle.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [190, 690],
+                [118, 676]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "crawl",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "left"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "village",
+                      "at": {
+                        "x": 92,
+                        "y": 652
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [92, 652],
+                        [240, 640]
+                      ],
+                      "seconds": 1.6,
+                      "sprite_set": "crawl",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1650,15 +1769,92 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "elm_warned",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "Bark like an old boot. No low branches. Nobody's climbed it in a hundred years."
+              "text": "One boot in the bark, one hand on a knot. Gran never had my shoes."
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.3,
+              "fade_back": 0.3
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/snap.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/whoosh.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [842, 150],
+                    [840, 690]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "fall",
+                  "facing": "right",
+                  "hide_at_end": true,
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/thud.mp3"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Further Down",
+                          "reason": "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes.",
+                          "sound": "audio/thud.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "elm_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Bark like an old boot, and no low branches. Gran said nobody's climbed it in a hundred years, and nobody's climbed down it either."
             }
           ]
         }
       ],
+      "walk_to": {
+        "x": 840,
+        "y": 690,
+        "facing": "right"
+      },
       "look_range": false
     },
     {
@@ -1831,11 +2027,80 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "apple_tried",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "I jump. My hand gets nowhere near it. Up close, the apple is six of me up the tree."
+              "text": "Back to the front of the lane, then, where it looked like a cherry."
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [524, 705]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "pinch",
+                  "facing": "right"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "type": "add_item",
+                  "item": "apple"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "apple"
+                },
+                {
+                  "type": "add_score",
+                  "id": "apple",
+                  "points": 1
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/pinch.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. A whole apple, apple-sized."
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "apple_tried",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I jump. My hand gets nowhere near it: up close, the apple is six of me up the tree. From the front of the lane it looked like a cherry by my thumb."
             }
           ]
         }
@@ -1913,20 +2178,52 @@
           ],
           "then": [
             {
-              "type": "set_view",
-              "view": "valley",
-              "at": {
-                "x": 235,
-                "y": 680
-              }
+              "type": "message",
+              "text": "Into my walnut boat, and I row across with the pencil."
             },
             {
               "type": "play_sound",
               "sound": "audio/row.mp3"
             },
             {
-              "type": "message",
-              "text": "Into my walnut boat, and I row across with the pencil."
+              "type": "traverse",
+              "path": [
+                [510, 408],
+                [512, 382],
+                [516, 356]
+              ],
+              "seconds": 3.0,
+              "sprite_set": "row",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "valley",
+                      "at": {
+                        "x": 235,
+                        "y": 680
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1941,16 +2238,94 @@
           ],
           "then": [
             {
-              "type": "set_view",
-              "view": "valley",
-              "at": {
-                "x": 235,
-                "y": 680
-              }
-            },
-            {
               "type": "play_sound",
               "sound": "audio/row.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [510, 408],
+                [512, 382],
+                [516, 356]
+              ],
+              "seconds": 3.0,
+              "sprite_set": "row",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "valley",
+                      "at": {
+                        "x": 235,
+                        "y": 680
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "brook_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's only a brook. From the front of the lane I could have stepped over it."
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [510, 412],
+                [512, 376]
+              ],
+              "seconds": 0.7,
+              "sprite_set": "panic",
+              "facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Swept Away",
+                      "reason": "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing.",
+                      "sound": "audio/splash.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1959,8 +2334,13 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "brook_warned",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "Not without a boat. At my size here, I'd need a very small one."
+              "text": "Not without a boat. Up close it's a river at my size, and it's going somewhere in a hurry."
             }
           ]
         },
@@ -1994,20 +2374,52 @@
               "points": 1
             },
             {
+              "type": "message",
+              "text": "I set the walnut shell on the water and step in. It fits me like a teacup fits a mouse. A few strokes of the pencil and I'm across."
+            },
+            {
               "type": "play_sound",
               "sound": "audio/row.mp3"
             },
             {
-              "type": "set_view",
-              "view": "valley",
-              "at": {
-                "x": 235,
-                "y": 680
-              }
-            },
-            {
-              "type": "message",
-              "text": "I set the walnut shell on the water and step in. It fits me like a teacup fits a mouse. A few strokes of the pencil and I'm across."
+              "type": "traverse",
+              "path": [
+                [510, 408],
+                [512, 382],
+                [516, 356]
+              ],
+              "seconds": 3.0,
+              "sprite_set": "row",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "valley",
+                      "at": {
+                        "x": 235,
+                        "y": 680
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3038,7 +3450,49 @@
           "then": [
             {
               "type": "message",
-              "text": "Washing the size of postage stamps. One of them is a postage stamp."
+              "text": "Washing the size of postage stamps. One of them is a postage stamp. A mouse in the teapot window is watching me look at it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "laundry_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just the stamp. Nobody misses a stamp."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/snap.mp3"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "panic",
+              "facing": "right"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.6,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Pinned",
+                  "reason": "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys.",
+                  "sound": "audio/thud.mp3"
+                }
+              ]
             }
           ]
         },
@@ -3047,8 +3501,17 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "laundry_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sparkle.mp3"
+            },
+            {
               "type": "message",
-              "text": "Nearly dry. I'll leave it."
+              "text": "I reach for the stamp, and a very small bell starts ringing somewhere down the street. I put my hand in my pocket."
             }
           ]
         }
@@ -3089,12 +3552,68 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "lane",
-              "at": {
-                "x": 190,
-                "y": 690
-              }
+              "type": "play_sound",
+              "sound": "audio/rustle.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [195, 640],
+                [96, 652]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "crawl",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "left"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "lane",
+                      "at": {
+                        "x": 118,
+                        "y": 690
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [118, 690],
+                        [190, 690]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "crawl",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3103,12 +3622,68 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "lane",
-              "at": {
-                "x": 190,
-                "y": 690
-              }
+              "type": "play_sound",
+              "sound": "audio/rustle.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [195, 640],
+                [96, 652]
+              ],
+              "seconds": 1.2,
+              "sprite_set": "crawl",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "left"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "lane",
+                      "at": {
+                        "x": 118,
+                        "y": 690
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/rustle.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [118, 690],
+                        [190, 690]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "crawl",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -3212,11 +3787,73 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sheep_shoved",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
-              "text": "She leans on me. I give up first."
+              "text": "Shoo! Go on!"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "flat",
+              "facing": "right"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/thud.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.6,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Trodden On",
+                  "reason": "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving.",
+                  "sound": "audio/thud.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "sheep_shoved",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I push. She stamps a hoof the size of a tea tray an inch from my shoe. That was a warning, and I know one when I see one."
             }
           ]
         },
@@ -3301,11 +3938,95 @@
         {
           "verb": "use_item",
           "item": "acorn_cap",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sheep_riled",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/whistle.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
               "type": "message",
-              "text": "She's awake. Now she wants a reason to move."
+              "text": "Just once more, to be sure."
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/whoosh.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [512, 404],
+                [470, 452],
+                [430, 740]
+              ],
+              "seconds": 1.1,
+              "sprite_set": "fall",
+              "facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/thud.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Butted",
+                      "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
+                      "sound": "audio/thud.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn_cap",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "sheep_riled",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "message",
+              "text": "She lowers her head and paws the turf, and looks at me down her whole long nose. Whistling at her twice would be a very short conversation."
             }
           ]
         },
@@ -3402,11 +4123,95 @@
         {
           "verb": "use_item",
           "item": "acorn",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sheep_riled",
+              "value": "true"
+            }
+          ],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/whistle.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
               "type": "message",
-              "text": "She's awake. Now she wants a reason to move."
+              "text": "Just once more, to be sure."
+            },
+            {
+              "type": "visual_cue",
+              "cue": "shake"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/whoosh.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [512, 404],
+                [470, 452],
+                [430, 740]
+              ],
+              "seconds": 1.1,
+              "sprite_set": "fall",
+              "facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/thud.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Butted",
+                      "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
+                      "sound": "audio/thud.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sheep_awake",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "sheep_riled",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/baa.mp3"
+            },
+            {
+              "type": "message",
+              "text": "She lowers her head and paws the turf, and looks at me down her whole long nose. Whistling at her twice would be a very short conversation."
             }
           ]
         },
@@ -3708,12 +4513,46 @@
           ],
           "then": [
             {
-              "type": "set_view",
-              "view": "doorstep",
-              "at": {
-                "x": 480,
-                "y": 540
-              }
+              "type": "play_sound",
+              "sound": "audio/gate_creak.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "doorstep",
+                  "at": {
+                    "x": 150,
+                    "y": 692
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [150, 692],
+                    [362, 640],
+                    [480, 540]
+                  ],
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3728,12 +4567,46 @@
           ],
           "then": [
             {
-              "type": "set_view",
-              "view": "doorstep",
-              "at": {
-                "x": 480,
-                "y": 540
-              }
+              "type": "play_sound",
+              "sound": "audio/gate_creak.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "doorstep",
+                  "at": {
+                    "x": 150,
+                    "y": 692
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [150, 692],
+                    [362, 640],
+                    [480, 540]
+                  ],
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3844,6 +4717,98 @@
               "text": "Too far below to touch. Or too small. It's hard to say, in Further."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "edge_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [372, 586]
+              ],
+              "from_here": true,
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Gran's rule is for apples and letterboxes. A hill is only a hill. Isn't it?"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/whoosh.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [372, 586],
+                        [330, 620],
+                        [290, 740]
+                      ],
+                      "seconds": 1.0,
+                      "sprite_set": "fall",
+                      "facing": "right",
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/thud.mp3"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 1.2,
+                          "effects": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "As Deep as It Looks",
+                              "reason": "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill.",
+                              "sound": "audio/thud.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "edge_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [372, 586]
+              ],
+              "from_here": true,
+              "facing": "left"
+            },
+            {
+              "type": "message",
+              "text": "Off the path the hill drops away to the river, a hundred of me deep. In Further that's exactly how deep it is. I step back."
+            }
+          ],
+          "in_place": true
         }
       ],
       "look_range": false
@@ -3882,16 +4847,48 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "lane",
-              "at": {
-                "x": 510,
-                "y": 412
-              }
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
             },
             {
-              "type": "play_sound",
-              "sound": "audio/row.mp3"
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "lane",
+                  "at": {
+                    "x": 516,
+                    "y": 356
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/row.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [516, 356],
+                    [512, 382],
+                    [510, 408]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "row",
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3900,16 +4897,48 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "lane",
-              "at": {
-                "x": 510,
-                "y": 412
-              }
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
             },
             {
-              "type": "play_sound",
-              "sound": "audio/row.mp3"
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "lane",
+                  "at": {
+                    "x": 516,
+                    "y": 356
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/row.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [516, 356],
+                    [512, 382],
+                    [510, 408]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "row",
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -3929,6 +4958,159 @@
         "scale": 2.0,
         "hit_min": 40
       }
+    },
+    {
+      "id": "door",
+      "name": "The front door",
+      "description": "A round blue door, as tall as a house.",
+      "position": {
+        "x": 300,
+        "y": 20
+      },
+      "size": {
+        "width": 360,
+        "height": 440
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The front door"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A round blue door, as tall as our whole house, with a knocker I could sit in and a letterbox ten of me up.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "sprite_set": "knock",
+              "facing": "right"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.2,
+              "effects": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "right"
+                }
+              ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/knock_small.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I knock. It sounds like a moth landing. Nothing.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mr. Little! Post! ... From down here, I'm a whisper.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "acorn_cap",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Through a door this thick, the whistle would only annoy his hat.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "letter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Under the door? It's a giant's draught excluder. The letterbox, then.",
+              "position": "top"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 420,
+        "y": 530,
+        "facing": "right"
+      },
+      "look_range": false
+    },
+    {
+      "id": "knocker",
+      "name": "Door knocker",
+      "description": "An iron ring knocker.",
+      "position": {
+        "x": 445,
+        "y": 235
+      },
+      "size": {
+        "width": 70,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Door knocker"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An iron ring, the size of a cartwheel. I'd need to be twice this size to lift it.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can't reach it. And if I could, I couldn't lift it.",
+              "position": "top"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 525,
+        "facing": "up"
+      },
+      "look_range": false
     },
     {
       "id": "letterbox",
@@ -3961,7 +5143,8 @@
           "then": [
             {
               "type": "message",
-              "text": "From back here the letterbox is right in front of my nose. Gran's rule says that's close enough."
+              "text": "From back here the letterbox is right in front of my nose. Gran's rule says that's close enough.",
+              "position": "top"
             }
           ]
         },
@@ -3971,9 +5154,28 @@
           "then": [
             {
               "type": "message",
-              "text": "A brass letterbox, ten of me up the door."
+              "text": "A brass letterbox, ten of me up the door. From the front of the path, where somebody's chalked a cross, it looked no bigger than a stamp.",
+              "position": "top"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "dot_size",
+              "value": "big"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "From here I could pinch it. It's the letter that wants to go in, not my fingers.",
+              "position": "top"
+            }
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -3981,7 +5183,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from the step: it's ten of me up."
+              "text": "I can't reach it from the step: it's ten of me up.",
+              "position": "top"
             }
           ]
         },
@@ -4039,13 +5242,27 @@
                   "sound": "audio/letterbox.mp3"
                 },
                 {
+                  "type": "show_object",
+                  "object": "letter_slip"
+                },
+                {
+                  "type": "move_object",
+                  "object": "letter_slip",
+                  "path": [
+                    [478, 200]
+                  ],
+                  "seconds": 0.6,
+                  "hide_at_end": true
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
                           "type": "message",
-                          "text": "One eye shut, finger and thumb. The letterbox is right there. In it goes."
+                          "text": "One eye shut, finger and thumb. The letterbox is right there. In it goes.",
+                          "position": "top"
                         }
                       ]
                     },
@@ -4055,7 +5272,8 @@
                         {
                           "type": "message",
                           "text": "Well, I never. A letter? For me?",
-                          "speaker": "Mr. Little"
+                          "speaker": "Mr. Little",
+                          "position": "top"
                         }
                       ]
                     },
@@ -4065,7 +5283,8 @@
                         {
                           "type": "message",
                           "text": "A fair? With a tea tent? And they want me?",
-                          "speaker": "Mr. Little"
+                          "speaker": "Mr. Little",
+                          "position": "top"
                         }
                       ]
                     },
@@ -4075,7 +5294,8 @@
                         {
                           "type": "message",
                           "text": "Dear, dear. I'd better find my good hat.",
-                          "speaker": "Mr. Little"
+                          "speaker": "Mr. Little",
+                          "position": "top"
                         }
                       ]
                     },
@@ -4084,20 +5304,196 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "He's coming! I'd better be back in the lane before he is."
+                          "text": "He's coming! I'd better be back in the lane before he is.",
+                          "position": "top"
                         }
                       ]
                     },
                     {
-                      "wait": 2.6,
+                      "wait": 1.6,
                       "effects": [
                         {
-                          "type": "set_view",
-                          "view": "lane",
-                          "at": {
-                            "x": 300,
-                            "y": 560
-                          }
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.6,
+                          "hold": 0.6,
+                          "fade_back": 0.9
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "lane",
+                              "at": {
+                                "x": 300,
+                                "y": 560
+                              },
+                              "walk_in": false
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "letter",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "letter_tried",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back to the chalk cross, then, where the letterbox looks mouse-sized.",
+              "position": "top"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [362, 619]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "pinch",
+                  "facing": "right"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "type": "remove_item",
+                  "item": "letter"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "letter_posted",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "letter",
+                  "points": 2
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/letterbox.mp3"
+                },
+                {
+                  "type": "show_object",
+                  "object": "letter_slip"
+                },
+                {
+                  "type": "move_object",
+                  "object": "letter_slip",
+                  "path": [
+                    [478, 200]
+                  ],
+                  "seconds": 0.6,
+                  "hide_at_end": true
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "One eye shut, finger and thumb. The letterbox is right there. In it goes.",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.4,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Well, I never. A letter? For me?",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "A fair? With a tea tent? And they want me?",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Dear, dear. I'd better find my good hat.",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "He's coming! I'd better be back in the lane before he is.",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.6,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.6,
+                          "hold": 0.6,
+                          "fade_back": 0.9
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "lane",
+                              "at": {
+                                "x": 300,
+                                "y": 560
+                              },
+                              "walk_in": false
+                            }
+                          ]
                         }
                       ]
                     }
@@ -4115,8 +5511,14 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "letter_tried",
+              "value": "true"
+            },
+            {
               "type": "message",
-              "text": "I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks it, too."
+              "text": "I stretch. I hop. The letterbox is still ten of me up the door. Back at the front of the path somebody's chalked a cross, with an arrow pointing up here. From there it looked small enough to post.",
+              "position": "top"
             }
           ]
         }
@@ -4129,20 +5531,20 @@
       "look_range": false
     },
     {
-      "id": "door",
-      "name": "The front door",
-      "description": "A round blue door, as tall as a house.",
+      "id": "chalk",
+      "name": "Chalk cross",
+      "description": "A chalk cross on the path, with an arrow.",
       "position": {
-        "x": 300,
-        "y": 20
+        "x": 362,
+        "y": 625
       },
       "size": {
-        "width": 360,
-        "height": 440
+        "width": 40,
+        "height": 24
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
-        "label": "The front door"
+        "label": "Chalk cross"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -4153,7 +5555,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A round blue door, as tall as our whole house, with a knocker I could sit in."
+              "text": "A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and tiny footprints all round it. The mice deliver here. From this spot, I'd bet, a giant's letterbox is exactly mouse-sized.",
+              "position": "top"
             }
           ]
         },
@@ -4162,51 +5565,22 @@
           "when": [],
           "then": [
             {
-              "type": "set_character",
-              "sprite_set": "knock",
-              "facing": "right"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
+              "type": "traverse",
+              "path": [
+                [362, 619]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "type": "set_character",
-                  "sprite_set": "idle",
-                  "facing": "right"
+                  "type": "message",
+                  "text": "I stand on the cross and look up. The letterbox sits right by my fingertips, the size of a stamp.",
+                  "position": "top"
                 }
               ]
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/knock_small.mp3"
-            },
-            {
-              "type": "message",
-              "text": "I knock. It sounds like a moth landing. Nothing."
             }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Mr. Little! Post! ... From down here, I'm a whisper."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "acorn_cap",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Through a door this thick, the whistle would only annoy his hat."
-            }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -4214,65 +5588,195 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Under the door? It's a giant's draught excluder. The letterbox, then."
+              "type": "traverse",
+              "path": [
+                [362, 619]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "pinch",
+                  "facing": "right"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "type": "remove_item",
+                  "item": "letter"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "letter_posted",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "letter",
+                  "points": 2
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/letterbox.mp3"
+                },
+                {
+                  "type": "show_object",
+                  "object": "letter_slip"
+                },
+                {
+                  "type": "move_object",
+                  "object": "letter_slip",
+                  "path": [
+                    [478, 200]
+                  ],
+                  "seconds": 0.6,
+                  "hide_at_end": true
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "One eye shut, finger and thumb. The letterbox is right there. In it goes.",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.4,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Well, I never. A letter? For me?",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "A fair? With a tea tent? And they want me?",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Dear, dear. I'd better find my good hat.",
+                          "speaker": "Mr. Little",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "He's coming! I'd better be back in the lane before he is.",
+                          "position": "top"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.6,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.6,
+                          "hold": 0.6,
+                          "fade_back": 0.9
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "lane",
+                              "at": {
+                                "x": 300,
+                                "y": 560
+                              },
+                              "walk_in": false
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ]
             }
-          ]
+          ],
+          "in_place": true
         }
       ],
-      "walk_to": {
-        "x": 420,
-        "y": 530,
-        "facing": "right"
+      "sprite": {
+        "file": "sprites/chalk_mark.png",
+        "frame_width": 27,
+        "frame_height": 17,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "hit_min": 44
       },
+      "layer": "floor",
       "look_range": false
     },
     {
-      "id": "knocker",
-      "name": "Door knocker",
-      "description": "An iron ring knocker.",
+      "id": "letter_slip",
+      "name": "Letter",
+      "description": "Letter.",
       "position": {
-        "x": 445,
-        "y": 235
+        "x": 468,
+        "y": 212
       },
       "size": {
-        "width": 70,
-        "height": 100
+        "width": 10,
+        "height": 10
       },
       "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Door knocker"
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/letter_slip.png",
+        "frame_width": 7,
+        "frame_height": 4,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top"
+        ]
       },
       "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "An iron ring, the size of a cartwheel. I'd need to be twice this size to lift it."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I can't reach it. And if I could, I couldn't lift it."
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 480,
-        "y": 525,
-        "facing": "up"
-      },
-      "look_range": false
+      "initially_visible": false
     },
     {
       "id": "geraniums",
@@ -4299,7 +5803,51 @@
           "then": [
             {
               "type": "message",
-              "text": "Geraniums as big as an apple tree, and they smell like a whole summer."
+              "text": "Geraniums as big as an apple tree, and they smell like a whole summer. The bee working them is the size of a spaniel, from down here.",
+              "position": "top"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bee_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just one, for my cap. He can spare one.",
+              "position": "top"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/buzz.mp3"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "panic",
+              "facing": "right"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.8,
+              "effects": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Stung",
+                  "reason": "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance.",
+                  "sound": "audio/buzz.mp3"
+                }
+              ]
             }
           ]
         },
@@ -4308,8 +5856,18 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "bee_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/buzz.mp3"
+            },
+            {
               "type": "message",
-              "text": "I'm not picking a giant's geraniums. Not on my first day."
+              "text": "I reach for a flower, and the bee working it turns round with a buzz like a kettle. I take my hand back, slowly.",
+              "position": "top"
             }
           ]
         }
@@ -4341,7 +5899,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A boot scraper. It's a fence, at my size."
+              "text": "A boot scraper. It's a fence, at my size.",
+              "position": "top"
             }
           ]
         },
@@ -4351,7 +5910,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Iron, and muddy. His boots must be the size of rowing boats."
+              "text": "Iron, and muddy. His boots must be the size of rowing boats.",
+              "position": "top"
             }
           ]
         }
@@ -4441,7 +6001,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back down the path to the gate."
+              "text": "Back down the path to the gate.",
+              "position": "top"
             }
           ]
         },
@@ -4450,12 +6011,30 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "valley",
-              "at": {
-                "x": 700,
-                "y": 455
-              }
+              "type": "play_sound",
+              "sound": "audio/gate_creak.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "valley",
+                  "at": {
+                    "x": 700,
+                    "y": 455
+                  },
+                  "walk_in": false
+                }
+              ]
             }
           ]
         },
@@ -4464,12 +6043,30 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "valley",
-              "at": {
-                "x": 700,
-                "y": 455
-              }
+              "type": "play_sound",
+              "sound": "audio/gate_creak.mp3"
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "valley",
+                  "at": {
+                    "x": 700,
+                    "y": 455
+                  },
+                  "walk_in": false
+                }
+              ]
             }
           ]
         }
@@ -5302,6 +6899,515 @@
             "frame_height": 13
           }
         ]
+      },
+      "row": {
+        "file": "sprites/dot_row.png",
+        "frame_width": 87,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "sizes": [
+          {
+            "size": 2
+          },
+          {
+            "size": 1.4142,
+            "file": "sprites/dot_row_141.png",
+            "frame_width": 121,
+            "frame_height": 127
+          },
+          {
+            "size": 1.1892,
+            "file": "sprites/dot_row_119.png",
+            "frame_width": 102,
+            "frame_height": 107
+          },
+          {
+            "size": 0.8409,
+            "file": "sprites/dot_row_84.png",
+            "frame_width": 73,
+            "frame_height": 76
+          },
+          {
+            "size": 0.7071,
+            "file": "sprites/dot_row_71.png",
+            "frame_width": 62,
+            "frame_height": 64
+          },
+          {
+            "size": 0.5946,
+            "file": "sprites/dot_row_59.png",
+            "frame_width": 53,
+            "frame_height": 54
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/dot_row_50.png",
+            "frame_width": 46,
+            "frame_height": 46
+          },
+          {
+            "size": 0.4204,
+            "file": "sprites/dot_row_42.png",
+            "frame_width": 37,
+            "frame_height": 39
+          },
+          {
+            "size": 0.3536,
+            "file": "sprites/dot_row_35.png",
+            "frame_width": 33,
+            "frame_height": 32
+          },
+          {
+            "size": 0.2973,
+            "file": "sprites/dot_row_30.png",
+            "frame_width": 27,
+            "frame_height": 28
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/dot_row_25.png",
+            "frame_width": 22,
+            "frame_height": 23
+          },
+          {
+            "size": 0.2102,
+            "file": "sprites/dot_row_21.png",
+            "frame_width": 20,
+            "frame_height": 19
+          },
+          {
+            "size": 0.1768,
+            "file": "sprites/dot_row_18.png",
+            "frame_width": 17,
+            "frame_height": 17
+          },
+          {
+            "size": 0.1487,
+            "file": "sprites/dot_row_15.png",
+            "frame_width": 14,
+            "frame_height": 14
+          },
+          {
+            "size": 0.125,
+            "file": "sprites/dot_row_12.png",
+            "frame_width": 11,
+            "frame_height": 11
+          }
+        ]
+      },
+      "fall": {
+        "file": "sprites/dot_fall.png",
+        "frame_width": 126,
+        "frame_height": 94,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "sizes": [
+          {
+            "size": 2
+          },
+          {
+            "size": 1.4142,
+            "file": "sprites/dot_fall_141.png",
+            "frame_width": 176,
+            "frame_height": 132
+          },
+          {
+            "size": 1.1892,
+            "file": "sprites/dot_fall_119.png",
+            "frame_width": 148,
+            "frame_height": 111
+          },
+          {
+            "size": 0.8409,
+            "file": "sprites/dot_fall_84.png",
+            "frame_width": 102,
+            "frame_height": 79
+          },
+          {
+            "size": 0.7071,
+            "file": "sprites/dot_fall_71.png",
+            "frame_width": 109,
+            "frame_height": 66
+          },
+          {
+            "size": 0.5946,
+            "file": "sprites/dot_fall_59.png",
+            "frame_width": 75,
+            "frame_height": 56
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/dot_fall_50.png",
+            "frame_width": 77,
+            "frame_height": 47
+          },
+          {
+            "size": 0.4204,
+            "file": "sprites/dot_fall_42.png",
+            "frame_width": 71,
+            "frame_height": 40
+          },
+          {
+            "size": 0.3536,
+            "file": "sprites/dot_fall_35.png",
+            "frame_width": 56,
+            "frame_height": 33
+          },
+          {
+            "size": 0.2973,
+            "file": "sprites/dot_fall_30.png",
+            "frame_width": 50,
+            "frame_height": 29
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/dot_fall_25.png",
+            "frame_width": 43,
+            "frame_height": 24
+          },
+          {
+            "size": 0.2102,
+            "file": "sprites/dot_fall_21.png",
+            "frame_width": 36,
+            "frame_height": 21
+          },
+          {
+            "size": 0.1768,
+            "file": "sprites/dot_fall_18.png",
+            "frame_width": 31,
+            "frame_height": 17
+          },
+          {
+            "size": 0.1487,
+            "file": "sprites/dot_fall_15.png",
+            "frame_width": 27,
+            "frame_height": 15
+          },
+          {
+            "size": 0.125,
+            "file": "sprites/dot_fall_12.png",
+            "frame_width": 24,
+            "frame_height": 12
+          }
+        ]
+      },
+      "flat": {
+        "file": "sprites/dot_flat.png",
+        "frame_width": 162,
+        "frame_height": 40,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "sizes": [
+          {
+            "size": 2
+          },
+          {
+            "size": 1.4142,
+            "file": "sprites/dot_flat_141.png",
+            "frame_width": 228,
+            "frame_height": 56
+          },
+          {
+            "size": 1.1892,
+            "file": "sprites/dot_flat_119.png",
+            "frame_width": 192,
+            "frame_height": 47
+          },
+          {
+            "size": 0.8409,
+            "file": "sprites/dot_flat_84.png",
+            "frame_width": 136,
+            "frame_height": 33
+          },
+          {
+            "size": 0.7071,
+            "file": "sprites/dot_flat_71.png",
+            "frame_width": 114,
+            "frame_height": 28
+          },
+          {
+            "size": 0.5946,
+            "file": "sprites/dot_flat_59.png",
+            "frame_width": 97,
+            "frame_height": 24
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/dot_flat_50.png",
+            "frame_width": 82,
+            "frame_height": 21
+          },
+          {
+            "size": 0.4204,
+            "file": "sprites/dot_flat_42.png",
+            "frame_width": 70,
+            "frame_height": 17
+          },
+          {
+            "size": 0.3536,
+            "file": "sprites/dot_flat_35.png",
+            "frame_width": 74,
+            "frame_height": 15
+          },
+          {
+            "size": 0.2973,
+            "file": "sprites/dot_flat_30.png",
+            "frame_width": 63,
+            "frame_height": 12
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/dot_flat_25.png",
+            "frame_width": 55,
+            "frame_height": 11
+          },
+          {
+            "size": 0.2102,
+            "file": "sprites/dot_flat_21.png",
+            "frame_width": 46,
+            "frame_height": 10
+          },
+          {
+            "size": 0.1768,
+            "file": "sprites/dot_flat_18.png",
+            "frame_width": 39,
+            "frame_height": 8
+          },
+          {
+            "size": 0.1487,
+            "file": "sprites/dot_flat_15.png",
+            "frame_width": 33,
+            "frame_height": 7
+          },
+          {
+            "size": 0.125,
+            "file": "sprites/dot_flat_12.png",
+            "frame_width": 22,
+            "frame_height": 6
+          }
+        ]
+      },
+      "panic": {
+        "file": "sprites/dot_panic.png",
+        "frame_width": 68,
+        "frame_height": 97,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "sizes": [
+          {
+            "size": 2
+          },
+          {
+            "size": 1.4142,
+            "file": "sprites/dot_panic_141.png",
+            "frame_width": 154,
+            "frame_height": 138
+          },
+          {
+            "size": 1.1892,
+            "file": "sprites/dot_panic_119.png",
+            "frame_width": 82,
+            "frame_height": 115
+          },
+          {
+            "size": 0.8409,
+            "file": "sprites/dot_panic_84.png",
+            "frame_width": 91,
+            "frame_height": 81
+          },
+          {
+            "size": 0.7071,
+            "file": "sprites/dot_panic_71.png",
+            "frame_width": 78,
+            "frame_height": 70
+          },
+          {
+            "size": 0.5946,
+            "file": "sprites/dot_panic_59.png",
+            "frame_width": 65,
+            "frame_height": 58
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/dot_panic_50.png",
+            "frame_width": 36,
+            "frame_height": 49
+          },
+          {
+            "size": 0.4204,
+            "file": "sprites/dot_panic_42.png",
+            "frame_width": 47,
+            "frame_height": 42
+          },
+          {
+            "size": 0.3536,
+            "file": "sprites/dot_panic_35.png",
+            "frame_width": 40,
+            "frame_height": 36
+          },
+          {
+            "size": 0.2973,
+            "file": "sprites/dot_panic_30.png",
+            "frame_width": 34,
+            "frame_height": 29
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/dot_panic_25.png",
+            "frame_width": 19,
+            "frame_height": 25
+          },
+          {
+            "size": 0.2102,
+            "file": "sprites/dot_panic_21.png",
+            "frame_width": 24,
+            "frame_height": 21
+          },
+          {
+            "size": 0.1768,
+            "file": "sprites/dot_panic_18.png",
+            "frame_width": 21,
+            "frame_height": 18
+          },
+          {
+            "size": 0.1487,
+            "file": "sprites/dot_panic_15.png",
+            "frame_width": 18,
+            "frame_height": 15
+          },
+          {
+            "size": 0.125,
+            "file": "sprites/dot_panic_12.png",
+            "frame_width": 16,
+            "frame_height": 13
+          }
+        ]
+      },
+      "crawl": {
+        "file": "sprites/dot_crawl.png",
+        "frame_width": 110,
+        "frame_height": 64,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "sizes": [
+          {
+            "size": 2
+          },
+          {
+            "size": 1.4142,
+            "file": "sprites/dot_crawl_141.png",
+            "frame_width": 154,
+            "frame_height": 91
+          },
+          {
+            "size": 1.1892,
+            "file": "sprites/dot_crawl_119.png",
+            "frame_width": 130,
+            "frame_height": 76
+          },
+          {
+            "size": 0.8409,
+            "file": "sprites/dot_crawl_84.png",
+            "frame_width": 93,
+            "frame_height": 54
+          },
+          {
+            "size": 0.7071,
+            "file": "sprites/dot_crawl_71.png",
+            "frame_width": 78,
+            "frame_height": 46
+          },
+          {
+            "size": 0.5946,
+            "file": "sprites/dot_crawl_59.png",
+            "frame_width": 66,
+            "frame_height": 38
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/dot_crawl_50.png",
+            "frame_width": 56,
+            "frame_height": 32
+          },
+          {
+            "size": 0.4204,
+            "file": "sprites/dot_crawl_42.png",
+            "frame_width": 48,
+            "frame_height": 27
+          },
+          {
+            "size": 0.3536,
+            "file": "sprites/dot_crawl_35.png",
+            "frame_width": 39,
+            "frame_height": 24
+          },
+          {
+            "size": 0.2973,
+            "file": "sprites/dot_crawl_30.png",
+            "frame_width": 34,
+            "frame_height": 20
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/dot_crawl_25.png",
+            "frame_width": 29,
+            "frame_height": 16
+          },
+          {
+            "size": 0.2102,
+            "file": "sprites/dot_crawl_21.png",
+            "frame_width": 25,
+            "frame_height": 14
+          },
+          {
+            "size": 0.1768,
+            "file": "sprites/dot_crawl_18.png",
+            "frame_width": 24,
+            "frame_height": 12
+          },
+          {
+            "size": 0.1487,
+            "file": "sprites/dot_crawl_15.png",
+            "frame_width": 22,
+            "frame_height": 11
+          },
+          {
+            "size": 0.125,
+            "file": "sprites/dot_crawl_12.png",
+            "frame_width": 15,
+            "frame_height": 8
+          }
+        ]
       }
     },
     "frame_width": 48,
@@ -5489,6 +7595,21 @@
             }
           ],
           "in_view": false
+        }
+      ]
+    },
+    {
+      "id": "first_doorstep",
+      "trigger": {
+        "type": "view_is",
+        "view": "doorstep"
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "message",
+          "text": "Somebody's chalked a cross on the flagstones here, with an arrow pointing up at the door.",
+          "position": "top"
         }
       ]
     },

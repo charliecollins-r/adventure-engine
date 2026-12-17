@@ -5,12 +5,12 @@ ones before it write. Nothing patches `scenario.json` after `build_scenario.py` 
 
 | Script | Reads | Writes |
 |---|---|---|
-| `make_pictures.py` | `prompts/*.txt`, `prompts/pictures.json`, the references it names | `backgrounds/raw/*.png`, `sprites/raw/*.png`, `items/raw/items.png` through `tools/advkit/imagegen.py` (Gemini, capped at $3.00; a picture that exists is never re-made; not part of `all`) |
+| `make_pictures.py` | `prompts/*.txt`, `prompts/pictures.json`, the references it names | `backgrounds/raw/*.png`, `sprites/raw/*.png` (incl. `dot_poses2.png`, Dec 17 2026: the crawl, rowing, tumbling, flat, running with arms up), `items/raw/items.png` through `tools/advkit/imagegen.py` (Gemini, capped at $3.00; a picture that exists is never re-made; not part of `all`) |
 | `pose_guide.py` | nothing | `sprites/raw/ref_pose_guide.png`, the mannequin guide attached to Dot's side-walk prompt |
 | `build_rooms.py` | `backgrounds/raw/<room>.png` | `backgrounds/<room>.webp` (480x270 read on its own grid, drawn back 4x) and `backgrounds/source/<room>_low.png` (game pixels) |
-| `build_sprites.py` | `sprites/raw/*.png`, `items/raw/items.png`, `backgrounds/source/village_low.png` | every sprite sheet at every drawn size (`sprites/<name>[_<size>].png` + sidecar `.json`), the code-drawn butterfly, bee and chimney patch, `items/*.png` |
+| `build_sprites.py` | `sprites/raw/*.png`, `items/raw/items.png`, `backgrounds/source/village_low.png` | every sprite sheet at every drawn size (`sprites/<name>[_<size>].png` + sidecar `.json`), the code-drawn butterfly, bee, chalk cross, letter and chimney patch, `items/*.png` |
 | `build_floors.py` | `backgrounds/<room>.webp` | `backgrounds/floor_masks/<room>.png` (each floor as magenta polygons, furniture excluded); proves each traced floor against its mask |
-| `make_audio.py` | `tools/sfx.py`, `tools/chiptune.py` | `audio/*.mp3`, `audio/steps/step_*.mp3`: stand-in music, effects and beds, mastered to the loudness table |
+| `make_audio.py` | `tools/sfx.py`, `tools/chiptune.py` | `audio/*.mp3`, `audio/steps/step_*.mp3`: stand-in music, effects and beds, mastered to the loudness table (the mishaps and passages last: splash, whoosh, thud, buzz, rustle, gate creak, snap) |
 | `build_scenario.py` | the sprites' sidecars, the floor masks, `audio/`, `covers/` | `scenario.json` (the source of truth: edit here, never the JSON) |
 | `build_cover.py` | `scenario.json`, the lane painting and sprites | `covers/cover.webp` (one room, the card layout); `--spec` gives `tools/cover-video.mjs` the panel for `covers/cover_live.mp4/.webm` |
 | `make.py` | all of the above | runs them; `check --strict` fails on drift or an unlisted script; `play` runs the browser suites below |
@@ -25,4 +25,7 @@ the screenshot tour (`tour.cjs`): every pinch, the sheep, the letterbox at both 
 | Dot grows and shrinks as she walks | `build_sprites.py` (each size a fresh read of the raw sheet), `sizes` on her sets, each floor's `depth_scale` |
 | "From up here it's easy": the pinches | `LINE_UP()` + the `pinch` pose in `build_scenario.py`; the lane's and doorstep's `walk_area.zones` set `dot_size` |
 | The opening (the kite, Dot walking up the lane) | `intro_scenes` in `build_scenario.py` |
+| The letterbox: the chalk cross, the first try's directions, the walk onto the cross | `CHALK_SPOT`, `LETTER_TRY`, the `letterbox` and `chalk` objects, `on_top()` (doorstep lines at the top, clear of the path) |
+| Crawling under the hedge, rowing the brook, the gate and the giant's path | `CRAWL()`, `INTO_VILLAGE()`, `OUT_OF_VILLAGE()`, `ROW_ACROSS()`, `ROW_BACK()`, `THROUGH_GATE()`, `FADE()` |
+| The seven deaths, each warned once | `WARNED()`, `DEATH()`, `FALL()`, `LAID_OUT()`; design.md → Danger |
 | Mr. Little walking up the lane, bigger with every step | the `little_comes` event: `move_object` of `little_walk` through his drawn sizes |
