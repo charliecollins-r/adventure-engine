@@ -925,6 +925,9 @@ scenario = {
         'lint': {'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
                                          '(drawn on the floor layer, under her feet)'},
                  'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
+                 # Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel (scale 1.0): at one she
+                 # was unreadable (the owner, Dec 17 2026). check-pixel-art judges these sheets at their own pixel.
+                 'fine_sprites': {f'sprites/{n}.png': 2 for n in ('quill', 'quill_cough', 'home_guard')},
                  'voice_pending': {'hero': "no voices yet: the owner's call (Dec 16 2026), subtitles only",
                                    'Mrs. Quill': 'subtitles until recorded', 'Mr. Little': 'subtitles until recorded',
                                    'catch-alls': 'subtitles'},

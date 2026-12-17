@@ -31,6 +31,11 @@
         "Mr. Little",
         "hero"
       ],
+      "fine_sprites": {
+        "sprites/quill.png": 2,
+        "sprites/quill_cough.png": 2,
+        "sprites/home_guard.png": 2
+      },
       "voice_pending": {
         "hero": "no voices yet: the owner's call (Dec 16 2026), subtitles only",
         "Mrs. Quill": "subtitles until recorded",
@@ -3543,12 +3548,12 @@
       },
       "sprite": {
         "file": "sprites/quill_cough.png",
-        "frame_width": 32,
-        "frame_height": 39,
+        "frame_width": 66,
+        "frame_height": 77,
         "columns": 5,
         "rows": 1,
         "frame_rate": 2.5,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3586,12 +3591,12 @@
       },
       "sprite": {
         "file": "sprites/quill.png",
-        "frame_width": 32,
-        "frame_height": 39,
+        "frame_width": 66,
+        "frame_height": 77,
         "columns": 6,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3959,12 +3964,12 @@
       },
       "sprite": {
         "file": "sprites/home_guard.png",
-        "frame_width": 32,
-        "frame_height": 39,
+        "frame_width": 66,
+        "frame_height": 77,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3996,12 +4001,12 @@
       },
       "sprite": {
         "file": "sprites/home_guard.png",
-        "frame_width": 32,
-        "frame_height": 39,
+        "frame_width": 66,
+        "frame_height": 77,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -4033,12 +4038,12 @@
       },
       "sprite": {
         "file": "sprites/home_guard.png",
-        "frame_width": 32,
-        "frame_height": 39,
+        "frame_width": 66,
+        "frame_height": 77,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true
       },
       "initial_state": "default",

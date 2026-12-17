@@ -212,11 +212,23 @@ for suffix, size in SIZES.items():
 c_rgb, c_p = figures('sprites/raw/cast.png', 2500, row_height=330, group=14)
 assert len(c_p) == 8, f'cast: {len(c_p)} figures'
 QUILL_H, SHEEP_H, KITE_W = 40, 26, 34
-step_q = np.median([h(p) for p in c_p[:3]]) / QUILL_H
+# Mrs. Quill is 40 game pixels tall (a mouse a little taller than her own front door), and at one sheet pixel a game
+# pixel her face, glasses, ears and striped apron read as mush (the owner: "way too crunched, not readable as a little
+# mouse"). So she alone is read at twice the density: two sheet pixels a game pixel (`scale: 1.0`), still the raw
+# drawing's own blocks (it is drawn about 124 blocks tall, read at 80), never averaged or resampled. Her Home Guard
+# cousin (the Pinned death) is cut from the same frame, so it shares the density.
+QUILL_FINE = 2
+step_q = np.median([h(p) for p in c_p[:3]]) / (QUILL_H * QUILL_FINE)
 quill = [read(c_rgb, p, step_q) for p in c_p[:3]]
-qc, _, _ = S.cells(quill, anchor='feet', pad=1)
-save([qc[0], qc[0], qc[0], qc[2], qc[0], qc[0]], 'quill', frame_rate=1.5)
-save([qc[1], qc[0], qc[1], qc[1], qc[0]], 'quill_cough', frame_rate=2.5)
+qc, _, _ = S.cells(quill, anchor='feet', pad=2)
+
+
+def save_fine(cells, name, **kw):
+    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE / QUILL_FINE, **kw)
+
+
+save_fine([qc[0], qc[0], qc[0], qc[2], qc[0], qc[0]], 'quill', frame_rate=1.5)
+save_fine([qc[1], qc[0], qc[1], qc[1], qc[0]], 'quill_cough', frame_rate=2.5)
 step_s = h(c_p[4]) / SHEEP_H                                   # the sheep standing sets its size
 for name, p in zip(['sheep_asleep', 'sheep_awake', 'sheep_eat'], (c_p[3], c_p[4], c_p[5])):
     (c,), _, _ = S.cells([read(c_rgb, p, step_s)], anchor='feet', pad=1)
@@ -320,20 +332,21 @@ def home_guard():
     purple = on & (b > g + 25) & (r > g + 10)
     pale = on & (r > 170) & (g > 170) & (b > 170)
     blue = on & (b > r + 30) & (b > 120) & ~purple
-    top = np.zeros_like(on); top[:9] = True
+    F = QUILL_FINE                                          # her sheet pixels per game pixel
+    top = np.zeros_like(on); top[:9 * F] = True
     q[purple] = (*[118, 128, 72], 255)
     q[blue & ~top] = (*[150, 150, 96], 255)
     q[pale & ~top] = (*[188, 180, 132], 255)
     q[(pale | blue) & top] = (*[176, 180, 188], 255)       # the thimble
+    x = int(np.nonzero(on.any(0))[0].max()) - F + 1           # the pin, one game pixel wide, held at her right side
     frames = []
-    for lift in (0, 2):
+    for lift in (0, 2 * F):
         f = q.copy()
-        for y in range(4 - lift, 33 - lift):
-            f[y, 29] = (200, 204, 212, 255)
-        f[2 - lift:4 - lift, 29] = (200, 40, 40, 255)       # the pin's head
+        f[4 * F - lift:33 * F - lift, x:x + F] = (200, 204, 212, 255)
+        f[2 * F - lift:4 * F - lift, x:x + F] = (200, 40, 40, 255)       # the pin's head
         frames.append(f)
     return frames
-save(home_guard(), 'home_guard', frame_rate=4)
+save_fine(home_guard(), 'home_guard', frame_rate=4)
 
 # ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEMS = ['letter', 'pencil', 'apple', 'acorn', 'acorn_cap', 'walnut_shell', 'walnut_boat', 'badge']
