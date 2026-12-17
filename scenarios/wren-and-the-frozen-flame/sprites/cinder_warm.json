@@ -1,0 +1,9 @@
+{
+  "file": "sprites/cinder_warm.png",
+  "frame_width": 127,
+  "frame_height": 56,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0
+}

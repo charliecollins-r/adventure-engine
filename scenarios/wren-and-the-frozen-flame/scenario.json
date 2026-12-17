@@ -21,18 +21,18 @@
         "herb_lock": "plaques_read=true"
       },
       "pose_fit": {
-        "pose_jar_1": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_jar_2": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_jar_3": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_jar_4": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_feed_1": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_feed_2": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_feed_3": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_feed_4": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_spring_1": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_spring_2": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_spring_3": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)",
-        "pose_spring_4": "kneeling on one knee, the frame cropped to her; sized so her head matches the standing sheet's (build_poses.py)"
+        "pose_jar_1": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_jar_2": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_jar_3": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_jar_4": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_feed_1": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_feed_2": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_feed_3": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_feed_4": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_spring_1": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_spring_2": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_spring_3": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)",
+        "pose_spring_4": "kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head matches the standing sheet's (build_sprites.py)"
       }
     },
     "generated_by": "scripts/build_scenario.py",
@@ -42,7 +42,7 @@
     "made_note": "The first adventure built outside the project. A player gave the Build page's agent prompt a couple of lines (the prompt below) and barely steered it: the agent wrote the story, the rooms, the puzzles and the JSON, and drew the art with Gemini.",
     "made_prompt": "You're a dragon breeder and something is wrong with one of your dragons and you have to figure out how to save them.",
     "rooms": 3,
-    "credits": "Story and art direction by the game's author; rooms, Wren, Cinder, the items and the poses painted with Gemini. The hearth fire, the sunny yard, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py).",
+    "credits": "Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -115,7 +115,11 @@
     },
     "ambient_audio": "audio/ambient_room.mp3",
     "music": "audio/music_room.mp3",
-    "music_volume": 0.25
+    "music_volume": 0.25,
+    "pixel_art": {
+      "width": 480,
+      "height": 270
+    }
   },
   "views": [
     {
@@ -149,45 +153,69 @@
         "hoard_frost"
       ],
       "character": {
-        "x": 480,
-        "y": 640,
-        "facing": "down",
+        "x": 760,
+        "y": 650,
+        "facing": "left",
         "sprite_set": "idle"
       },
       "walk_area": {
         "floor": [
-          [959, 646],
-          [938, 640],
-          [768, 523],
-          [755, 523],
-          [755, 558],
-          [740, 572],
-          [510, 574],
-          [508, 596],
-          [495, 606],
-          [483, 608],
-          [144, 605],
-          [133, 600],
-          [125, 590],
-          [125, 557],
-          [20, 622],
-          [0, 627],
-          [0, 719],
-          [959, 719]
-        ],
-        "depth_scale": {
-          "far_y": 510,
-          "far": 0.74,
-          "near_y": 720,
-          "near": 1.08
-        }
+          [
+            959,
+            655
+          ],
+          [
+            941,
+            649
+          ],
+          [
+            795,
+            565
+          ],
+          [
+            762,
+            576
+          ],
+          [
+            760,
+            597
+          ],
+          [
+            750,
+            606
+          ],
+          [
+            741,
+            608
+          ],
+          [
+            161,
+            608
+          ],
+          [
+            11,
+            685
+          ],
+          [
+            0,
+            687
+          ],
+          [
+            0,
+            719
+          ],
+          [
+            959,
+            719
+          ]
+        ]
       },
       "ambient_lighting": {
         "flicker": false,
         "lights": [
           {
             "x": 0.67,
-            "y": 0.64,
+            "y": 0.65,
             "radius": 0.08,
             "color": [
               140,
@@ -200,8 +228,8 @@
             "phase": 0
           },
           {
-            "x": 0.28,
-            "y": 0.68,
+            "x": 0.27,
+            "y": 0.65,
             "radius": 0.14,
             "color": [
               200,
@@ -214,8 +242,8 @@
             "phase": 0.6
           },
           {
-            "x": 0.42,
-            "y": 0.12,
+            "x": 0.15,
+            "y": 0.1,
             "radius": 0.2,
             "color": [
               220,
@@ -447,8 +475,8 @@
             "flicker": false,
             "lights": [
               {
-                "x": 0.665,
-                "y": 0.66,
+                "x": 0.67,
+                "y": 0.65,
                 "radius": 0.3,
                 "color": [
                   255,
@@ -475,8 +503,8 @@
                 "phase": 0.5
               },
               {
-                "x": 0.42,
-                "y": 0.12,
+                "x": 0.15,
+                "y": 0.1,
                 "radius": 0.2,
                 "color": [
                   255,
@@ -520,35 +548,45 @@
       },
       "walk_area": {
         "floor": [
-          [0, 643],
-          [0, 719],
-          [959, 719],
-          [959, 644],
-          [939, 639],
-          [812, 561],
-          [657, 563],
-          [640, 568],
-          [490, 568],
-          [478, 566],
-          [466, 557],
-          [202, 562],
-          [183, 556],
-          [177, 550],
-          [174, 539],
-          [23, 636]
-        ],
-        "depth_scale": {
-          "far_y": 510,
-          "far": 0.74,
-          "near_y": 720,
-          "near": 1.08
-        }
+          [
+            0,
+            676
+          ],
+          [
+            0,
+            719
+          ],
+          [
+            959,
+            719
+          ],
+          [
+            959,
+            668
+          ],
+          [
+            945,
+            665
+          ],
+          [
+            806,
+            608
+          ],
+          [
+            160,
+            608
+          ],
+          [
+            16,
+            672
+          ]
+        ]
       },
       "ambient_lighting": {
         "flicker": false,
         "lights": [
           {
-            "x": 0.775,
+            "x": 0.773,
             "y": 0.54,
             "radius": 0.07,
             "color": [
@@ -562,8 +600,8 @@
             "phase": 0
           },
           {
-            "x": 0.09,
-            "y": 0.55,
+            "x": 0.08,
+            "y": 0.4,
             "radius": 0.13,
             "color": [
               180,
@@ -810,45 +848,38 @@
         "hive_bee"
       ],
       "character": {
-        "x": 790,
-        "y": 605,
+        "x": 830,
+        "y": 640,
         "facing": "down",
         "sprite_set": "idle"
       },
       "walk_area": {
         "floor": [
-          [397, 566],
-          [430, 586],
-          [440, 598],
-          [440, 719],
-          [737, 719],
-          [737, 649],
-          [752, 635],
-          [845, 633],
-          [857, 635],
-          [868, 643],
-          [959, 643],
-          [959, 635],
-          [935, 628],
-          [797, 550],
-          [794, 570],
-          [781, 580],
-          [670, 582],
-          [654, 578],
-          [644, 567],
-          [486, 566],
-          [469, 555],
-          [467, 530],
-          [422, 530],
-          [420, 555],
-          [407, 565]
+          [
+            488,
+            584
+          ],
+          [
+            470,
+            719
+          ],
+          [
+            959,
+            719
+          ],
+          [
+            959,
+            691
+          ],
+          [
+            944,
+            687
+          ],
+          [
+            785,
+            584
+          ]
         ],
-        "depth_scale": {
-          "far_y": 510,
-          "far": 0.74,
-          "near_y": 720,
-          "near": 1.08
-        },
         "footsteps": {
           "sounds": [
             "audio/steps/stone_step_1.mp3",
@@ -879,8 +910,8 @@
             "phase": 0
           },
           {
-            "x": 0.27,
-            "y": 0.85,
+            "x": 0.29,
+            "y": 0.83,
             "radius": 0.14,
             "color": [
               200,
@@ -1099,44 +1130,7 @@
           "nudge": "She wants a walk."
         }
       ],
-      "ambient_audio": "audio/ambient_warmhouse.mp3",
-      "foreground": [
-        {
-          "polygon": [
-            [946, 536],
-            [924, 553],
-            [923, 561],
-            [911, 576],
-            [910, 585],
-            [904, 586],
-            [904, 602],
-            [892, 602],
-            [890, 593],
-            [884, 593],
-            [882, 587],
-            [874, 585],
-            [863, 574],
-            [836, 574],
-            [842, 583],
-            [848, 584],
-            [853, 603],
-            [858, 604],
-            [858, 621],
-            [826, 625],
-            [825, 611],
-            [815, 615],
-            [815, 659],
-            [833, 658],
-            [842, 669],
-            [842, 687],
-            [834, 719],
-            [960, 719],
-            [960, 601],
-            [940, 600]
-          ],
-          "baseline": 700
-        }
-      ]
+      "ambient_audio": "audio/ambient_warmhouse.mp3"
     }
   ],
   "items": [
@@ -1470,12 +1464,12 @@
       "name": "Cinder",
       "description": "Cinder, curled up in her nest.",
       "position": {
-        "x": 160,
-        "y": 360
+        "x": 130,
+        "y": 395
       },
       "size": {
-        "width": 200,
-        "height": 195
+        "width": 254,
+        "height": 154
       },
       "visual": {
         "color": "rgba(150,120,128,0.4)",
@@ -1945,7 +1939,7 @@
       ],
       "walk_to": {
         "x": 400,
-        "y": 645,
+        "y": 615,
         "facing": "left"
       },
       "fallbacks": {
@@ -1961,12 +1955,12 @@
       "name": "Cinder's Hoard",
       "description": "Cinder's hoard of shiny things.",
       "position": {
-        "x": 375,
-        "y": 509
+        "x": 376,
+        "y": 507
       },
       "size": {
-        "width": 100,
-        "height": 72
+        "width": 116,
+        "height": 69
       },
       "visual": {
         "color": "rgba(190,180,120,0.45)",
@@ -2100,8 +2094,8 @@
         }
       ],
       "walk_to": {
-        "x": 430,
-        "y": 640,
+        "x": 440,
+        "y": 620,
         "facing": "up"
       }
     },
@@ -2110,12 +2104,12 @@
       "name": "Milk Crock",
       "description": "The milk crock on its stool.",
       "position": {
-        "x": 507,
-        "y": 381
+        "x": 500,
+        "y": 373
       },
       "size": {
-        "width": 46,
-        "height": 81
+        "width": 60,
+        "height": 91
       },
       "visual": {
         "color": "rgba(210,205,190,0.45)",
@@ -2395,9 +2389,9 @@
         }
       ],
       "walk_to": {
-        "x": 532,
-        "y": 600,
-        "facing": "up"
+        "x": 600,
+        "y": 620,
+        "facing": "left"
       },
       "fallbacks": {
         "use_item": [
@@ -2410,12 +2404,12 @@
       "name": "Hearth",
       "description": "The barn hearth.",
       "position": {
-        "x": 564,
-        "y": 357
+        "x": 560,
+        "y": 331
       },
       "size": {
-        "width": 157,
-        "height": 186
+        "width": 176,
+        "height": 248
       },
       "visual": {
         "color": "rgba(78,70,74,0.4)",
@@ -2511,9 +2505,9 @@
         }
       ],
       "walk_to": {
-        "x": 642,
-        "y": 600,
-        "facing": "up"
+        "x": 720,
+        "y": 620,
+        "facing": "left"
       },
       "fallbacks": {
         "use_item": [
@@ -2527,12 +2521,12 @@
       "name": "Stall Plaques",
       "description": "Four wooden plaques on the back wall.",
       "position": {
-        "x": 223,
-        "y": 226
+        "x": 224,
+        "y": 224
       },
       "size": {
-        "width": 214,
-        "height": 79
+        "width": 204,
+        "height": 75
       },
       "visual": {
         "color": "rgba(150,118,80,0.4)",
@@ -2617,12 +2611,12 @@
       "name": "Oda's Note",
       "description": "A note pinned up by the doors.",
       "position": {
-        "x": 704,
-        "y": 267
+        "x": 700,
+        "y": 259
       },
       "size": {
-        "width": 46,
-        "height": 76
+        "width": 48,
+        "height": 88
       },
       "visual": {
         "color": "rgba(238,228,200,0.5)",
@@ -2685,8 +2679,8 @@
         }
       ],
       "walk_to": {
-        "x": 735,
-        "y": 595,
+        "x": 780,
+        "y": 615,
         "facing": "up"
       },
       "look_range": 140
@@ -2696,12 +2690,12 @@
       "name": "Barn Doors",
       "description": "The big barn doors.",
       "position": {
-        "x": 804,
-        "y": 138
+        "x": 800,
+        "y": 120
       },
       "size": {
-        "width": 139,
-        "height": 472
+        "width": 158,
+        "height": 520
       },
       "visual": {
         "color": "rgba(126,88,56,0.4)",
@@ -2773,9 +2767,18 @@
             {
               "type": "traverse",
               "path": [
-                [850, 645],
-                [885, 622],
-                [900, 606]
+                [
+                  860,
+                  650
+                ],
+                [
+                  895,
+                  628
+                ],
+                [
+                  920,
+                  610
+                ]
               ],
               "seconds": 1.2,
               "sprite_set": "walk",
@@ -2813,9 +2816,18 @@
             {
               "type": "traverse",
               "path": [
-                [850, 645],
-                [885, 622],
-                [900, 606]
+                [
+                  860,
+                  650
+                ],
+                [
+                  895,
+                  628
+                ],
+                [
+                  920,
+                  610
+                ]
               ],
               "seconds": 1.2,
               "sprite_set": "walk",
@@ -2886,8 +2898,8 @@
         }
       ],
       "walk_to": {
-        "x": 850,
-        "y": 645,
+        "x": 860,
+        "y": 650,
         "facing": "right"
       },
       "look_range": false
@@ -2897,12 +2909,12 @@
       "name": "To Oda's Workshop",
       "description": "The door to Oda's workshop.",
       "position": {
-        "x": 29,
-        "y": 190
+        "x": 20,
+        "y": 120
       },
       "size": {
-        "width": 107,
-        "height": 391
+        "width": 116,
+        "height": 509
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -2951,8 +2963,8 @@
         }
       ],
       "walk_to": {
-        "x": 60,
-        "y": 645,
+        "x": 110,
+        "y": 655,
         "facing": "left"
       },
       "look_range": false
@@ -2962,8 +2974,8 @@
       "name": "Cinder",
       "description": "Cinder.",
       "position": {
-        "x": 262,
-        "y": 560
+        "x": 256,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -2975,13 +2987,14 @@
       },
       "sprite": {
         "file": "sprites/cinder_cold.png",
-        "frame_width": 444,
-        "frame_height": 326,
-        "columns": 16,
+        "frame_width": 127,
+        "frame_height": 56,
+        "columns": 12,
         "rows": 1,
-        "frame_rate": 4,
-        "scale": 0.524,
-        "pass_through": true
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.85)"
       },
       "initial_state": "default",
       "initially_visible": true
@@ -2991,8 +3004,8 @@
       "name": "Cinder",
       "description": "Cinder.",
       "position": {
-        "x": 262,
-        "y": 560
+        "x": 256,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -3004,12 +3017,12 @@
       },
       "sprite": {
         "file": "sprites/cinder_warm.png",
-        "frame_width": 482,
-        "frame_height": 297,
-        "columns": 16,
+        "frame_width": 127,
+        "frame_height": 56,
+        "columns": 8,
         "rows": 1,
-        "frame_rate": 4,
-        "scale": 0.524,
+        "frame_rate": 2,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3020,8 +3033,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 371,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3033,12 +3046,12 @@
       },
       "sprite": {
         "file": "sprites/pose_jar_1.png",
-        "frame_width": 329,
-        "frame_height": 520,
+        "frame_width": 59,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3446,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3050,8 +3063,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 371,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3063,12 +3076,12 @@
       },
       "sprite": {
         "file": "sprites/pose_jar_2.png",
-        "frame_width": 329,
-        "frame_height": 520,
+        "frame_width": 59,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3446,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3080,8 +3093,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 371,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3093,12 +3106,12 @@
       },
       "sprite": {
         "file": "sprites/pose_jar_3.png",
-        "frame_width": 329,
-        "frame_height": 520,
+        "frame_width": 59,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3446,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3110,8 +3123,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 371,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3123,12 +3136,12 @@
       },
       "sprite": {
         "file": "sprites/pose_jar_4.png",
-        "frame_width": 329,
-        "frame_height": 520,
+        "frame_width": 59,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3446,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3140,8 +3153,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 372,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3153,12 +3166,12 @@
       },
       "sprite": {
         "file": "sprites/pose_feed_1.png",
-        "frame_width": 320,
-        "frame_height": 585,
+        "frame_width": 61,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3392,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3170,8 +3183,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 372,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3183,12 +3196,12 @@
       },
       "sprite": {
         "file": "sprites/pose_feed_2.png",
-        "frame_width": 320,
-        "frame_height": 585,
+        "frame_width": 61,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3392,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3200,8 +3213,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 372,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3213,12 +3226,12 @@
       },
       "sprite": {
         "file": "sprites/pose_feed_3.png",
-        "frame_width": 320,
-        "frame_height": 585,
+        "frame_width": 61,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3392,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3230,8 +3243,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 372,
-        "y": 645
+        "x": 400,
+        "y": 615
       },
       "size": {
         "width": 10,
@@ -3243,12 +3256,12 @@
       },
       "sprite": {
         "file": "sprites/pose_feed_4.png",
-        "frame_width": 320,
-        "frame_height": 585,
+        "frame_width": 61,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3392,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3260,8 +3273,8 @@
       "name": "Fire",
       "description": "Fire.",
       "position": {
-        "x": 644,
-        "y": 523
+        "x": 644.0,
+        "y": 522.7
       },
       "size": {
         "width": 10,
@@ -3273,12 +3286,12 @@
       },
       "sprite": {
         "file": "sprites/hearth_fire.png",
-        "frame_width": 147,
-        "frame_height": 170,
+        "frame_width": 34,
+        "frame_height": 30,
         "columns": 8,
         "rows": 1,
         "frame_rate": 8,
-        "scale": 0.5,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -3291,8 +3304,8 @@
       "name": "Open Doors",
       "description": "Open Doors.",
       "position": {
-        "x": 773,
-        "y": 720
+        "x": 882.0,
+        "y": 661.3
       },
       "size": {
         "width": 10,
@@ -3304,14 +3317,20 @@
       },
       "sprite": {
         "file": "sprites/barn_open.png",
-        "frame_width": 749,
-        "frame_height": 894,
+        "frame_width": 78,
+        "frame_height": 205,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5,
+        "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -3322,8 +3341,8 @@
       "name": "Smoke",
       "description": "Smoke.",
       "position": {
-        "x": 187.5,
-        "y": 510.0
+        "x": 372.0,
+        "y": 517.3
       },
       "size": {
         "width": 10,
@@ -3335,12 +3354,12 @@
       },
       "sprite": {
         "file": "sprites/idle/cinder_smoke.png",
-        "frame_width": 40,
-        "frame_height": 60,
+        "frame_width": 28,
+        "frame_height": 34,
         "columns": 12,
         "rows": 1,
-        "frame_rate": 6,
-        "scale": 1.5,
+        "frame_rate": 5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3351,8 +3370,8 @@
       "name": "Dust",
       "description": "Dust.",
       "position": {
-        "x": 352.5,
-        "y": 190.0
+        "x": 190.0,
+        "y": 298.7
       },
       "size": {
         "width": 10,
@@ -3364,12 +3383,12 @@
       },
       "sprite": {
         "file": "sprites/idle/den_dust.png",
-        "frame_width": 90,
-        "frame_height": 70,
+        "frame_width": 78,
+        "frame_height": 90,
         "columns": 16,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 1.5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3380,8 +3399,8 @@
       "name": "Frost",
       "description": "Frost.",
       "position": {
-        "x": 432.0,
-        "y": 557.3
+        "x": 434.0,
+        "y": 570.7
       },
       "size": {
         "width": 10,
@@ -3393,12 +3412,12 @@
       },
       "sprite": {
         "file": "sprites/idle/hoard_frost.png",
-        "frame_width": 84,
-        "frame_height": 34,
+        "frame_width": 54,
+        "frame_height": 22,
         "columns": 12,
         "rows": 1,
-        "frame_rate": 6,
-        "scale": 0.5,
+        "frame_rate": 5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -3409,12 +3428,12 @@
       "name": "Breeder's Almanac",
       "description": "The Breeder's Almanac, open on its lectern.",
       "position": {
-        "x": 203,
-        "y": 338
+        "x": 200,
+        "y": 320
       },
       "size": {
-        "width": 108,
-        "height": 67
+        "width": 112,
+        "height": 85
       },
       "visual": {
         "color": "rgba(200,180,140,0.5)",
@@ -3532,8 +3551,8 @@
         }
       ],
       "walk_to": {
-        "x": 258,
-        "y": 612,
+        "x": 230,
+        "y": 622,
         "facing": "up"
       },
       "fallbacks": {
@@ -3548,12 +3567,12 @@
       "name": "Herb Cabinet",
       "description": "Master Oda's herb cabinet.",
       "position": {
-        "x": 320,
-        "y": 246
+        "x": 316,
+        "y": 240
       },
       "size": {
-        "width": 141,
-        "height": 287
+        "width": 156,
+        "height": 309
       },
       "visual": {
         "color": "rgba(120,92,66,0.4)",
@@ -3708,9 +3727,9 @@
         }
       ],
       "walk_to": {
-        "x": 390,
-        "y": 605,
-        "facing": "up"
+        "x": 500,
+        "y": 622,
+        "facing": "left"
       },
       "fallbacks": {
         "use_item": [
@@ -3724,12 +3743,12 @@
       "name": "Cauldron",
       "description": "Oda's cauldron in the fireplace.",
       "position": {
-        "x": 528,
-        "y": 438
+        "x": 524,
+        "y": 427
       },
       "size": {
-        "width": 65,
-        "height": 76
+        "width": 78,
+        "height": 101
       },
       "visual": {
         "color": "rgba(40,40,44,0.5)",
@@ -3809,9 +3828,9 @@
         }
       ],
       "walk_to": {
-        "x": 562,
-        "y": 612,
-        "facing": "up"
+        "x": 500,
+        "y": 632,
+        "facing": "right"
       },
       "fallbacks": {
         "use_item": [
@@ -3824,12 +3843,12 @@
       "name": "Mortar and Pestle",
       "description": "A stone mortar and pestle.",
       "position": {
-        "x": 672,
-        "y": 424
+        "x": 684,
+        "y": 421
       },
       "size": {
-        "width": 60,
-        "height": 40
+        "width": 56,
+        "height": 72
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3890,22 +3909,22 @@
         }
       ],
       "walk_to": {
-        "x": 670,
-        "y": 612,
-        "facing": "up"
+        "x": 640,
+        "y": 622,
+        "facing": "right"
       },
       "sprite": {
-        "file": "items/mortar.png",
-        "frame_width": 235,
-        "frame_height": 256,
+        "file": "sprites/prop_mortar.png",
+        "frame_width": 24,
+        "frame_height": 24,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.17
+        "scale": 2.0
       },
       "look_range": 160,
       "shadow": {
-        "width": 34,
+        "width": 40,
         "height": 6,
         "color": "rgba(45,28,20,0.7)",
         "opacity": 0.7,
@@ -3917,12 +3936,12 @@
       "name": "Empty Jar",
       "description": "An empty jar with a lid.",
       "position": {
-        "x": 700,
-        "y": 296
+        "x": 680,
+        "y": 291
       },
       "size": {
-        "width": 35,
-        "height": 45
+        "width": 34,
+        "height": 56
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -3961,22 +3980,22 @@
         }
       ],
       "walk_to": {
-        "x": 705,
-        "y": 612,
-        "facing": "up"
+        "x": 640,
+        "y": 622,
+        "facing": "right"
       },
       "sprite": {
-        "file": "items/empty_jar.png",
-        "frame_width": 165,
-        "frame_height": 256,
+        "file": "sprites/prop_jar.png",
+        "frame_width": 13,
+        "frame_height": 18,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.158
+        "scale": 2.0
       },
       "look_range": 160,
       "shadow": {
-        "width": 22,
+        "width": 20,
         "height": 4,
         "color": "rgba(45,28,20,0.7)",
         "opacity": 0.7,
@@ -3988,12 +4007,12 @@
       "name": "Firefly Jar",
       "description": "A jar of fireflies on the workbench.",
       "position": {
-        "x": 730,
-        "y": 360
+        "x": 722,
+        "y": 355
       },
       "size": {
-        "width": 32,
-        "height": 60
+        "width": 42,
+        "height": 69
       },
       "visual": {
         "color": "rgba(230,220,120,0.4)",
@@ -4034,9 +4053,9 @@
         }
       ],
       "walk_to": {
-        "x": 745,
-        "y": 612,
-        "facing": "up"
+        "x": 800,
+        "y": 622,
+        "facing": "left"
       },
       "look_range": 160
     },
@@ -4045,12 +4064,12 @@
       "name": "Glass Door",
       "description": "A glass door to the warm house.",
       "position": {
-        "x": 36,
-        "y": 233
+        "x": 20,
+        "y": 120
       },
       "size": {
-        "width": 100,
-        "height": 372
+        "width": 120,
+        "height": 509
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -4067,8 +4086,8 @@
               "type": "set_view",
               "view": "warmhouse",
               "at": {
-                "x": 790,
-                "y": 605
+                "x": 830,
+                "y": 640
               }
             }
           ]
@@ -4081,8 +4100,8 @@
               "type": "set_view",
               "view": "warmhouse",
               "at": {
-                "x": 790,
-                "y": 605
+                "x": 830,
+                "y": 640
               }
             }
           ]
@@ -4110,12 +4129,12 @@
       "name": "To the Den",
       "description": "The door back to the den.",
       "position": {
-        "x": 822,
-        "y": 157
+        "x": 820,
+        "y": 120
       },
       "size": {
-        "width": 121,
-        "height": 453
+        "width": 122,
+        "height": 520
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -4132,8 +4151,8 @@
               "type": "set_view",
               "view": "den",
               "at": {
-                "x": 80,
-                "y": 640
+                "x": 110,
+                "y": 655
               }
             }
           ]
@@ -4146,8 +4165,8 @@
               "type": "set_view",
               "view": "den",
               "at": {
-                "x": 80,
-                "y": 640
+                "x": 110,
+                "y": 655
               }
             }
           ]
@@ -4175,8 +4194,8 @@
       "name": "Open Cabinet",
       "description": "Open Cabinet.",
       "position": {
-        "x": 396,
-        "y": 540
+        "x": 394.0,
+        "y": 557.3
       },
       "size": {
         "width": 10,
@@ -4188,14 +4207,20 @@
       },
       "sprite": {
         "file": "sprites/cabinet_open.png",
-        "frame_width": 390,
-        "frame_height": 453,
+        "frame_width": 100,
+        "frame_height": 119,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5,
+        "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -4206,8 +4231,8 @@
       "name": "Oven Mitts",
       "description": "Oven Mitts.",
       "position": {
-        "x": 392,
-        "y": 427
+        "x": 400,
+        "y": 445
       },
       "size": {
         "width": 10,
@@ -4218,13 +4243,13 @@
         "label": ""
       },
       "sprite": {
-        "file": "items/oven_mitts.png",
-        "frame_width": 256,
-        "frame_height": 229,
+        "file": "sprites/prop_mitts.png",
+        "frame_width": 18,
+        "frame_height": 17,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.17,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -4236,8 +4261,8 @@
       "name": "Fireflies",
       "description": "Fireflies.",
       "position": {
-        "x": 747.0,
-        "y": 416.0
+        "x": 744.0,
+        "y": 432.0
       },
       "size": {
         "width": 10,
@@ -4249,12 +4274,12 @@
       },
       "sprite": {
         "file": "sprites/idle/firefly_glow.png",
-        "frame_width": 44,
-        "frame_height": 66,
-        "columns": 16,
+        "frame_width": 32,
+        "frame_height": 34,
+        "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -4265,8 +4290,8 @@
       "name": "Firefly",
       "description": "Firefly.",
       "position": {
-        "x": 262.5,
-        "y": 368.0
+        "x": 260.0,
+        "y": 373.3
       },
       "size": {
         "width": 10,
@@ -4278,12 +4303,12 @@
       },
       "sprite": {
         "file": "sprites/idle/loose_firefly.png",
-        "frame_width": 50,
-        "frame_height": 34,
+        "frame_width": 52,
+        "frame_height": 36,
         "columns": 12,
         "rows": 1,
         "frame_rate": 8,
-        "scale": 1.5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -4294,12 +4319,12 @@
       "name": "Fire-Pepper Plants",
       "description": "Fire-pepper plants in a big clay pot.",
       "position": {
-        "x": 642,
-        "y": 238
+        "x": 670,
+        "y": 173
       },
       "size": {
-        "width": 152,
-        "height": 312
+        "width": 154,
+        "height": 379
       },
       "visual": {
         "color": "rgba(70,140,60,0.4)",
@@ -4533,8 +4558,8 @@
         }
       ],
       "walk_to": {
-        "x": 648,
-        "y": 605,
+        "x": 600,
+        "y": 612,
         "facing": "right"
       },
       "fallbacks": {
@@ -4549,12 +4574,12 @@
       "name": "Bee Smoker",
       "description": "Oda's bee smoker.",
       "position": {
-        "x": 522,
-        "y": 359
+        "x": 476,
+        "y": 315
       },
       "size": {
-        "width": 38,
-        "height": 74
+        "width": 56,
+        "height": 85
       },
       "visual": {
         "color": "rgba(150,140,120,0.4)",
@@ -4623,9 +4648,9 @@
         }
       ],
       "walk_to": {
-        "x": 540,
-        "y": 600,
-        "facing": "up"
+        "x": 565,
+        "y": 610,
+        "facing": "left"
       },
       "fallbacks": {
         "use_item": [
@@ -4639,12 +4664,12 @@
       "name": "Beehive",
       "description": "A beehive on its stand.",
       "position": {
-        "x": 285,
-        "y": 343
+        "x": 306,
+        "y": 283
       },
       "size": {
-        "width": 107,
-        "height": 143
+        "width": 118,
+        "height": 264
       },
       "visual": {
         "color": "rgba(220,180,80,0.4)",
@@ -4781,8 +4806,8 @@
         }
       ],
       "walk_to": {
-        "x": 432,
-        "y": 582,
+        "x": 490,
+        "y": 600,
         "facing": "left"
       },
       "fallbacks": {
@@ -4797,12 +4822,12 @@
       "name": "Hot Spring",
       "description": "A little hot spring bubbling up through the rocks.",
       "position": {
-        "x": 103,
-        "y": 557
+        "x": 120,
+        "y": 520
       },
       "size": {
-        "width": 297,
-        "height": 110
+        "width": 346,
+        "height": 179
       },
       "visual": {
         "color": "rgba(90,150,170,0.4)",
@@ -4951,7 +4976,7 @@
         }
       ],
       "walk_to": {
-        "x": 445,
+        "x": 488,
         "y": 655,
         "facing": "left"
       },
@@ -4967,8 +4992,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 662,
-        "y": 605
+        "x": 600,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -4980,12 +5005,12 @@
       },
       "sprite": {
         "file": "sprites/pose_pepper_1.png",
-        "frame_width": 342,
-        "frame_height": 681,
+        "frame_width": 91,
+        "frame_height": 113,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3675,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -4997,8 +5022,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 662,
-        "y": 605
+        "x": 600,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -5010,12 +5035,12 @@
       },
       "sprite": {
         "file": "sprites/pose_pepper_2.png",
-        "frame_width": 342,
-        "frame_height": 681,
+        "frame_width": 91,
+        "frame_height": 113,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3675,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5027,8 +5052,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 662,
-        "y": 605
+        "x": 600,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -5040,12 +5065,12 @@
       },
       "sprite": {
         "file": "sprites/pose_pepper_3.png",
-        "frame_width": 342,
-        "frame_height": 681,
+        "frame_width": 91,
+        "frame_height": 113,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3675,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5057,8 +5082,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 662,
-        "y": 605
+        "x": 600,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -5070,12 +5095,12 @@
       },
       "sprite": {
         "file": "sprites/pose_pepper_4.png",
-        "frame_width": 342,
-        "frame_height": 681,
+        "frame_width": 91,
+        "frame_height": 113,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.3675,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5087,8 +5112,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 450,
-        "y": 582
+        "x": 490,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -5100,12 +5125,12 @@
       },
       "sprite": {
         "file": "sprites/pose_hive_1.png",
-        "frame_width": 256,
-        "frame_height": 542,
+        "frame_width": 99,
+        "frame_height": 116,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.4425,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5117,8 +5142,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 450,
-        "y": 582
+        "x": 490,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -5130,12 +5155,12 @@
       },
       "sprite": {
         "file": "sprites/pose_hive_2.png",
-        "frame_width": 256,
-        "frame_height": 542,
+        "frame_width": 99,
+        "frame_height": 116,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.4425,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5147,8 +5172,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 450,
-        "y": 582
+        "x": 490,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -5160,12 +5185,12 @@
       },
       "sprite": {
         "file": "sprites/pose_hive_3.png",
-        "frame_width": 256,
-        "frame_height": 542,
+        "frame_width": 99,
+        "frame_height": 116,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.4425,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5177,8 +5202,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 450,
-        "y": 582
+        "x": 490,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -5190,12 +5215,12 @@
       },
       "sprite": {
         "file": "sprites/pose_hive_4.png",
-        "frame_width": 256,
-        "frame_height": 542,
+        "frame_width": 99,
+        "frame_height": 116,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.4425,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5207,8 +5232,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 452,
-        "y": 660
+        "x": 470,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5220,12 +5245,12 @@
       },
       "sprite": {
         "file": "sprites/pose_spring_1.png",
-        "frame_width": 211,
-        "frame_height": 386,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5136,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5237,8 +5262,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 452,
-        "y": 660
+        "x": 470,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5250,12 +5275,12 @@
       },
       "sprite": {
         "file": "sprites/pose_spring_2.png",
-        "frame_width": 211,
-        "frame_height": 386,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5136,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5267,8 +5292,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 452,
-        "y": 660
+        "x": 470,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5280,12 +5305,12 @@
       },
       "sprite": {
         "file": "sprites/pose_spring_3.png",
-        "frame_width": 211,
-        "frame_height": 386,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5136,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5297,8 +5322,8 @@
       "name": "Wren",
       "description": "Wren.",
       "position": {
-        "x": 452,
-        "y": 660
+        "x": 470,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5310,12 +5335,12 @@
       },
       "sprite": {
         "file": "sprites/pose_spring_4.png",
-        "frame_width": 211,
-        "frame_height": 386,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.5136,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       },
@@ -5327,12 +5352,12 @@
       "name": "To Oda's Workshop",
       "description": "The door back to the workshop.",
       "position": {
-        "x": 824,
-        "y": 195
+        "x": 844,
+        "y": 147
       },
       "size": {
-        "width": 104,
-        "height": 381
+        "width": 100,
+        "height": 472
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -5381,8 +5406,8 @@
         }
       ],
       "walk_to": {
-        "x": 870,
-        "y": 615,
+        "x": 860,
+        "y": 650,
         "facing": "right"
       },
       "look_range": false
@@ -5392,8 +5417,8 @@
       "name": "Steam",
       "description": "Steam.",
       "position": {
-        "x": 232.5,
-        "y": 604.0
+        "x": 292.0,
+        "y": 592.0
       },
       "size": {
         "width": 10,
@@ -5405,12 +5430,12 @@
       },
       "sprite": {
         "file": "sprites/idle/spring_steam.png",
-        "frame_width": 180,
-        "frame_height": 70,
+        "frame_width": 136,
+        "frame_height": 52,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 1.5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -5421,8 +5446,8 @@
       "name": "Bee",
       "description": "Bee.",
       "position": {
-        "x": 339.0,
-        "y": 460.0
+        "x": 368.0,
+        "y": 522.7
       },
       "size": {
         "width": 10,
@@ -5434,12 +5459,12 @@
       },
       "sprite": {
         "file": "sprites/idle/hive_bee.png",
-        "frame_width": 70,
+        "frame_width": 76,
         "frame_height": 50,
         "columns": 12,
         "rows": 1,
         "frame_rate": 9,
-        "scale": 1.5,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -5450,53 +5475,58 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/hero_idle.png",
-        "columns": 12,
-        "rows": 1,
+        "frame_width": 55,
+        "frame_height": 114,
+        "columns": 2,
+        "rows": 3,
         "frame_rate": 2,
+        "scale": 2.0,
         "directions": [
-          "down"
+          "down",
+          "right",
+          "up"
         ],
-        "talk": "talk",
-        "frame_width": 141,
-        "frame_height": 409,
-        "scale": 0.6846
+        "talk": "talk"
       },
       "walk": {
         "file": "sprites/hero_walk.png",
+        "frame_width": 55,
+        "frame_height": 114,
         "columns": 4,
-        "rows": 1,
-        "frame_rate": 3.5,
+        "rows": 3,
+        "frame_rate": 4.0,
+        "scale": 2.0,
         "directions": [
-          "right"
+          "right",
+          "down",
+          "up"
         ],
-        "frame_width": 196,
-        "frame_height": 408,
-        "scale": 0.6863
+        "walk_stride": 56.0
       },
       "talk": {
         "file": "sprites/hero_talk.png",
-        "columns": 4,
+        "frame_width": 55,
+        "frame_height": 114,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 0,
+        "scale": 2.0,
         "directions": [
           "down"
-        ],
-        "frame_width": 126,
-        "frame_height": 404,
-        "scale": 0.6931
+        ]
       }
     },
-    "frame_width": 141,
-    "frame_height": 409,
-    "scale": 0.6846,
+    "frame_width": 55,
+    "frame_height": 114,
+    "scale": 2.0,
     "shadow": {
-      "width": 50,
+      "width": 52,
       "height": 10,
       "color": "rgba(30,20,25,0.7)",
-      "opacity": 0.8,
-      "offset_y": -3
+      "opacity": 0.75,
+      "offset_y": -2
     },
-    "walk_speed": 137,
+    "walk_speed": 113,
     "lip_sync": "always",
     "footsteps": {
       "sounds": [
@@ -5508,7 +5538,8 @@
         "audio/steps/wood_step_6.mp3"
       ],
       "volume": 0.35
-    }
+    },
+    "talk_facing": "camera"
   },
   "phases": [
     {

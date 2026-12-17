@@ -77,9 +77,12 @@ heard through her notes (the pinned note, the cabinet note, the Almanac's margin
 
 ## Art
 
-Every room, Wren, Cinder, the poses and the item icons are the owner's Gemini pictures, keyed and fitted by the
-scripts in `scripts/`. The hearth fire, the barn yard and the idle life are painted by code. The prompts and the whole art list live in `scripts/runbook.json`
-(`make.py runbook` writes `RUNBOOK.md`). Once a painting is approved, rewrite its prompt to what was painted.
+Redrawn on Dec 16 2026 as VGA pixel art on a 480x270 grid (`setting.pixel_art`), in the house style: the den drawn
+first from text with only a pixel-size reference, every other room and sheet drawn with it attached, 13 Gemini calls
+(about $0.87, listed in `scripts/prompts/pictures.json`). The partner's first, painted set is kept in the
+`source/v1/` folders. The hearth fire and the room life (Cinder's frost breath, dust, frost glints, the fireflies, the
+steam, a bee) are drawn by code. `scripts/make.py art` rebuilds everything from the raw pictures and lays it into
+`scenario.json` (`scripts/README.md` lists each script); the story, words and puzzles are the partner's, unchanged.
 
 ## Sound
 

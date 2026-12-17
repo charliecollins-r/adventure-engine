@@ -25,7 +25,8 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "den", "centre": 720, "hero": True}],   # the den, Wren with the dragon
+    "panels": [{"view": "den", "centre": 700,               # the den, Wren with the dragon:
+                "hero": {"at": [470, 700], "facing": "left"}}],      # she stands by the hoard, looking at Cinder
 }
 
 if __name__ == '__main__':

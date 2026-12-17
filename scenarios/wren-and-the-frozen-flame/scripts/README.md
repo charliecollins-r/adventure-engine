@@ -1,0 +1,29 @@
+# Wren and the Frozen Flame: build scripts
+
+The game came as a package without its generator: its story, words, puzzles and flags are the partner's and live
+only in `scenario.json`. These scripts redraw its pictures as 480x270 VGA pixel art (Dec 16 2026) and lay the art's
+numbers into `scenario.json`; nothing else in it is touched. `make.py` runs them in order:
+
+```bash
+python3 scenarios/wren-and-the-frozen-flame/scripts/make.py art     # the art scripts below, in order
+python3 scenarios/wren-and-the-frozen-flame/scripts/make.py check   # validator (--showcase), pixel art, floors, the route
+python3 scenarios/wren-and-the-frozen-flame/scripts/make.py prove   # soft-lock search to the win
+python3 scenarios/wren-and-the-frozen-flame/scripts/make.py cover   # covers/cover.webp
+node tools/cover-video.mjs scenarios/wren-and-the-frozen-flame      # the card's hover loop (dev server running)
+```
+
+| Script | Reads | Writes |
+|---|---|---|
+| `build_refs.py` | `backgrounds/raw/den.png`, `workshop.png` (for the edit masks), `scripts/layout.py` | `backgrounds/raw/refs/` (blockouts, the 480 grid reference, the masked edit pictures), `sprites/raw/refs/walk_guide.png` |
+| `build_rooms.py` | `backgrounds/raw/{den,workshop,warmhouse,ending}.png` | `backgrounds/<room>.webp` (1920x1080, hard pixels), `backgrounds/source/<room>_low.png` (the game pixels) |
+| `build_sprites.py` | `sprites/raw/wren_*.png`, `cinder.png`, `items/raw/items.png` | Wren's idle, walk and talk sheets, the five pose sets, Cinder cold and warm, the ten item icons, the mortar, jar and mitts props, `sprites/wren.json` (sizes, stride, hand points); every sheet with its sidecar |
+| `build_states.py` | `backgrounds/raw/barn_open.png`, `cabinet_open.png`, the rooms' `_low.png` | `sprites/barn_open.png`, `cabinet_open.png` (only the changed area of each edit), `sprites/hearth_fire.png` (drawn by code), `scripts/states.json` |
+| `build_idle_life.py` | — | `sprites/idle/*.png` (frost breath, dust, frost glints, firefly glow, a loose firefly, steam, a bee), `scripts/idle_life.json` |
+| `build_floors.py` | `backgrounds/<room>.webp` | `backgrounds/floor_masks/<room>.png` (the floor painted magenta), `scripts/floors.json` (the floors traced from them) |
+| `apply_art.py` | the sidecars, `wren.json`, `states.json`, `idle_life.json`, `floors.json` | `scenario.json`: `setting.pixel_art`, the hero's sets and pace, floors, start spots, lights, hotspots and stand spots, sprites, arrivals, the credits' art line (idempotent) |
+| `build_cover.py` | `scenario.json`, the den | `covers/cover.webp` |
+| `layout.py` | — | the edit masks' polygons (shared numbers) |
+
+Every Gemini call is in `prompts/pictures.json` (prompt file, references in order, model, cost, use) and in the
+`imagegen-log.jsonl` beside each raw picture. `playthrough/route.json` is the review panel's winning route
+(`node tools/playthrough/route-check.mjs wren-and-the-frozen-flame`).

@@ -1,0 +1,156 @@
+{
+  "about": "Every picture of the Dec 16 2026 redraw at the 480x270 density, in the order made: prompt, references attached in order, model, aspect, cost and use (the logs are the imagegen-log.jsonl files beside each picture). The partner's original painted set is kept in backgrounds/source/v1/, sprites/source/v1/, items/source/v1/ and covers/source/v1/. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 3",
+  "total_usd_est": 0.87,
+  "pictures": [
+    {
+      "out": "backgrounds/raw/den.png",
+      "prompt": "scripts/prompts/den.txt",
+      "refs": [
+        "backgrounds/raw/refs/grid_480.png",
+        "backgrounds/raw/refs/den_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the den, the style anchor: drawn first from text, a true 480x270 room attached for its pixel size only and the code-drawn blockout for the layout; came back on a 2.865-px grid (480 cells across)"
+    },
+    {
+      "out": "backgrounds/raw/workshop.png",
+      "prompt": "scripts/prompts/workshop.txt",
+      "refs": [
+        "backgrounds/raw/den.png",
+        "backgrounds/raw/refs/workshop_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Oda's workshop, the den attached for its grid and style; on the den's grid"
+    },
+    {
+      "out": "backgrounds/raw/warmhouse.png",
+      "prompt": "scripts/prompts/warmhouse.txt",
+      "refs": [
+        "backgrounds/raw/den.png",
+        "backgrounds/raw/refs/warmhouse_blockout.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the warm house, the den attached; on the den's grid"
+    },
+    {
+      "out": "sprites/raw/wren_side.png",
+      "prompt": "scripts/prompts/wren_side.txt",
+      "refs": [
+        "backgrounds/raw/den.png",
+        "sprites/raw/refs/walk_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Wren side-on: idle and the walk's strides (the den and a 112-px walk guide attached); build_sprites.py"
+    },
+    {
+      "out": "sprites/raw/wren_front_back.png",
+      "prompt": "scripts/prompts/wren_front_back.txt",
+      "refs": [
+        "sprites/raw/refs/wren_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Wren from the front and the back: idle, walk, talk mouths (her identity crop attached)"
+    },
+    {
+      "out": "sprites/raw/wren_kneel.png",
+      "prompt": "scripts/prompts/wren_kneel.txt",
+      "refs": [
+        "sprites/raw/refs/wren_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "usd_est": 0.067,
+      "use": "Wren kneeling: the feed, jar and spring poses (3x3 sheet)"
+    },
+    {
+      "out": "sprites/raw/cinder.png",
+      "prompt": "scripts/prompts/cinder.txt",
+      "refs": [
+        "backgrounds/raw/den.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Cinder cold and warm, four frames on one sheet (the den attached)"
+    },
+    {
+      "out": "sprites/raw/wren_stand.png",
+      "prompt": "scripts/prompts/wren_stand.txt",
+      "refs": [
+        "sprites/raw/refs/wren_identity.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Wren standing and reaching: the hive and pepper poses (3x2 sheet)"
+    },
+    {
+      "out": "items/raw/items.png",
+      "prompt": "scripts/prompts/items.txt",
+      "refs": [
+        "backgrounds/raw/den.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "4:3",
+      "usd_est": 0.067,
+      "use": "the ten item icons on one sheet, and the mortar, jar and mitts props read from them"
+    },
+    {
+      "out": "backgrounds/raw/barn_open.png",
+      "prompt": "scripts/prompts/barn_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/refs/barn_open_masked.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the den with the big barn doors open on the sunny yard (an edit of the den with the doors masked magenta); build_states.py keeps only the doors: sprites/barn_open.png"
+    },
+    {
+      "out": "backgrounds/raw/cabinet_open_try1.png",
+      "prompt": "scripts/prompts/cabinet_open_edit.txt (its first wording, since rewritten)",
+      "refs": [
+        "backgrounds/raw/refs/cabinet_open_masked.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "discarded: ignored the mask and redrew a bigger cabinet over the hearth; re-prompted once"
+    },
+    {
+      "out": "backgrounds/raw/cabinet_open.png",
+      "prompt": "scripts/prompts/cabinet_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/refs/cabinet_open_masked.png",
+        "backgrounds/raw/workshop.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the workshop with the herb cabinet open (the masked and the plain workshop attached); build_states.py keeps only the cabinet: sprites/cabinet_open.png"
+    },
+    {
+      "out": "backgrounds/raw/ending.png",
+      "prompt": "scripts/prompts/ending.txt",
+      "refs": [
+        "backgrounds/raw/den.png",
+        "sprites/raw/refs/wren_identity.png",
+        "sprites/raw/refs/cinder_warm_ref.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the win picture: Cinder bounding out of the open barn, Wren after her (the den, Wren's identity crop and warm Cinder attached): backgrounds/ending.webp"
+    }
+  ]
+}

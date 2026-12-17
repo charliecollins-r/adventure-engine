@@ -1,0 +1,114 @@
+{
+  "cinder_smoke": {
+    "sprite": {
+      "file": "sprites/idle/cinder_smoke.png",
+      "frame_width": 28,
+      "frame_height": 34,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 5,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 372.0,
+      "y": 517.3
+    }
+  },
+  "den_dust": {
+    "sprite": {
+      "file": "sprites/idle/den_dust.png",
+      "frame_width": 78,
+      "frame_height": 90,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 190.0,
+      "y": 298.7
+    }
+  },
+  "hoard_frost": {
+    "sprite": {
+      "file": "sprites/idle/hoard_frost.png",
+      "frame_width": 54,
+      "frame_height": 22,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 5,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 434.0,
+      "y": 570.7
+    }
+  },
+  "firefly_glow": {
+    "sprite": {
+      "file": "sprites/idle/firefly_glow.png",
+      "frame_width": 32,
+      "frame_height": 34,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 744.0,
+      "y": 432.0
+    }
+  },
+  "loose_firefly": {
+    "sprite": {
+      "file": "sprites/idle/loose_firefly.png",
+      "frame_width": 52,
+      "frame_height": 36,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 260.0,
+      "y": 373.3
+    }
+  },
+  "spring_steam": {
+    "sprite": {
+      "file": "sprites/idle/spring_steam.png",
+      "frame_width": 136,
+      "frame_height": 52,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 292.0,
+      "y": 592.0
+    }
+  },
+  "hive_bee": {
+    "sprite": {
+      "file": "sprites/idle/hive_bee.png",
+      "frame_width": 76,
+      "frame_height": 50,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": {
+      "x": 368.0,
+      "y": 522.7
+    }
+  }
+}
