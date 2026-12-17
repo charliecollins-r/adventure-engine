@@ -54,6 +54,7 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Show the stakes in the first shot: what the ending changes (a dark lamp, the ship's light, the locked door) is in frame from the start, so the end card rhymes with it.
 - The win card shows the moment, never a summary; its picture agrees with its words (the ship sailing away, the same tower); a quiet ending takes `celebrate: false`; the last lines finish before the card (`sequence` beats, `after_voice`).
 - Every physical action has a pose, and every reaction a line tells (it nods, creaks, jumps, steams) is shown or heard (`play_animation`, a state sprite, `move_object`, `play_sound`; the `reactions` and `words-picture` lints).
+- A line that says the hero holds, drinks or uses a thing shows it in the hero's hands: a pose for the act (Follow the Water's drink at the water vine), and the thing as a wearable or a prop in `play_pose` `also`, centred on the sheet's own hand point (her torch from the fire to the signal fire; Tamsin's bucket, ladle and feather). Wire every cell you cut from a pose sheet: a cut frame nothing references is a pose the panel asks for and you already have.
 - A timed wait has something to watch: matches drying steam on the stove (a sprite `frame_when` on the flag) and stop when they're done, not only a line that says so.
 - Timed lines never land on a payoff: hold an event off during a staged moment (`flag_not` on the moment's flag, Halfmoon's `climbing`), and nothing timed before the opening plus about 60 s.
 
