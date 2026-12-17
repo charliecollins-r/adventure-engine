@@ -86,12 +86,15 @@
  ],
  "images": {
   "pond": "/_blob/b7c2904cf42f9f265b4983b8aabf558c",
-  "mill": "/_blob/62a606507d7d31806d225e7a549b5354"
+  "mill": "/_blob/62a606507d7d31806d225e7a549b5354",
+  "garden": "/_blob/2b43d7bb34abe074da1ef0753ed03063",
+  "race": "/_blob/bc4c611da177a4944d96e7b62adafa63"
  },
  "checks": {
   "validator": "0 errors, 0 warnings, showcase bar 20 pass (Dec 17)",
   "proof": "1,209 states, exhaustive, 0 soft-locked (Dec 17)",
   "route-check": "wins in 52 steps, 22 points (Dec 17)",
-  "play.cjs": "wins in the browser, 52 steps, 0 errors (Dec 17)"
+  "play.cjs": "wins in the browser, 52 steps, 0 errors (Dec 17)",
+  "hint trail": "0 warnings on the shortest win (Dec 17)"
  }
 }
