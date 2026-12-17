@@ -22,11 +22,11 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "pose_step", "lie_down", "steps_seconds",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "password_from_route",
@@ -218,6 +218,11 @@ def CUE(cue, **kw):
     d = {"type": "visual_cue", "cue": cue}
     d.update(kw)
     return d
+
+def FADE(then, seconds=0.45, hold=0.5, back=0.7):
+    """A short dip to black with `then` (a set_view, a room change) run inside the hold, so the change comes up out of
+    the black: visual_cue fade_to_black plus a delay_then just past the fade. A played room change, never a cut."""
+    return [CUE("fade_to_black", seconds=seconds, hold=hold, fade_back=back), DELAY(round(seconds + 0.1, 3), then)]
 
 def CLOSEUP(image, **kw):
     """show_closeup: a picture over the room until the player clicks (kw: layers=[...])."""
@@ -504,6 +509,18 @@ def I(verb, then, when=None, item=None, **kw):
     d["then"] = list(then) if isinstance(then, (list, tuple)) else [then]
     d.update(kw)
     return d
+
+def WARNED(flag, warn, die, when=(), verb=None, item=None):
+    """King's Quest fair danger on one verb: the first careless try only warns (and sets `flag`), the second does it.
+
+    Returns the deadly interaction first (first match wins), then the warning: as (effects, conditions) pairs, or,
+    with verb= (and item= for use_item), as two I() interactions ready for an object's list.
+        *WARNED("brook_warned", [M("Too quick for me.")], [DIE("Swept Away", "...")], verb="move")
+    """
+    pairs = [(list(die), [*when, F(flag)]), ([SF(flag), *warn], list(when))]
+    if verb is None:
+        return pairs
+    return [I(verb, then, when=cond, item=item) for then, cond in pairs]
 
 def same_as(interaction, *verbs):
     """The interaction plus a deep copy for each other verb, so one dialogue answers both Hand and Talk:

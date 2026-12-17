@@ -193,3 +193,27 @@ test('move_object: its then applies at once, and a run with hide_at_end can take
   assert.equal(bad.dooming.length, 1);
   assert.match(bad.dooming[0], /cat/);
 });
+
+test('--all-deaths: a warned death off the goal\'s way is searched too, the answers unchanged', () => {
+  // the pond's first careless try warns, the second drowns; nothing about the pond helps the win
+  const sc = scenario({
+    views: [{ id: 'yard', objects: ['key_spot', 'pond', 'gate'] }],
+    objects: [
+      pickup('key_spot', 'key'),
+      obj('pond', [
+        { verb: 'move', when: [flagIs('pond_warned')], then: [die('Drowned.')] },
+        { verb: 'move', then: [setFlag('pond_warned'), msg('Deep. Better not.'), setFlag('pond_looked')] },
+      ]),
+      obj('gate', [{ verb: 'move', when: [has('key')], then: [win] }]),
+    ],
+    items: ['key'],
+  });
+  const plain = run(sc, '--goal', 'win'), all = run(sc, '--goal', 'win', '--all-deaths');
+  assert.match(plain.out, /deaths reachable \(0\) on the way to the goal/);
+  assert.match(plain.out, /\+ 1 move\(s\) that can end the game left outside the search.*pond move.*--all-deaths/);
+  assert.match(all.out, /deaths reachable \(1\), every death searched/);
+  assert.match(all.out, /☠ .*MOVE pond — Drowned\./);
+  assert.equal(all.canWin, plain.canWin);
+  assert.equal(all.locked, plain.locked);
+  assert.equal(all.shortest, plain.shortest);
+});

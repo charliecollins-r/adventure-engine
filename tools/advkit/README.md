@@ -99,6 +99,21 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
   assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
 
+### Warned deaths and played room changes
+
+**`WARNED(flag, warn, die, when=(), verb=None, item=None)`**: King's Quest fair danger on one verb. The first careless
+try only warns (its effects `warn` and `SF(flag)`), the second runs `die`. Returns the deadly interaction first (first
+match wins): as `(effects, conditions)` pairs, or with `verb=` (and `item=` for `use_item`) as two `I()` interactions.
+
+**`FADE(then, seconds=0.45, hold=0.5, back=0.7)`**: a short dip to black with `then` (a `VIEW`, a room change) run
+inside the hold: `CUE("fade_to_black", ...)` plus a `DELAY` just past the fade, so the new room comes up out of the
+black instead of cutting.
+
+```python
+brook_moves = WARNED("brook_warned", [M("Too quick and too wide for me.")], [DIE("Swept Away", "...")], verb="move")
+FADE([VIEW("village", at=(118, 676))])
+```
+
 ### Lying down, walk-outs, copied answers and fallbacks
 
 **`lie_down(pose_id=None, steps=(), then=(), at=None)`** → a `start_hiding` effect with its way in (SCENARIO_SCHEMA →

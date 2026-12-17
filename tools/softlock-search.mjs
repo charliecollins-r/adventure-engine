@@ -14,6 +14,11 @@
  *                      (win = any winning game_over effect or matching win_conditions entry: the usual goal)
  *   --max <n>          State cap (default 2,000,000)
  *   --verbose          Print the cone-of-influence variables
+ *   --all-deaths       Search every death too: an interaction or event that can end the game counts as relevant, so
+ *                      what gates it (a "warned" flag the first careless try sets) joins the state. By default a death
+ *                      whose moves change nothing the goal needs is outside the search (the proof's answers don't need
+ *                      it), so "deaths reachable" lists only the deaths on the way, and a line says how many groups
+ *                      that can end the game were left out. More states; soft-lock and win answers are the same.
  *   --ignore-meters    Meters never cost or run out (sound when running out only ever ends in a death that a checkpoint
  *                      recovers from: then breath can't soft-lock, and leaving it out keeps the state space small)
  *   --then '<json>'    With --from-dev-skip: then run these effects (a JSON array) to set up a later start, e.g. a zone's
@@ -179,6 +184,7 @@ const excludePrefix = arg('--exclude', '');   // skip views with this prefix (e.
 const goalExpr = arg('--goal');
 const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
+const allDeaths = args.includes('--all-deaths');   // every interaction group that can end the game is relevant
 const fromPassword = arg('--from-password', '');
 const fromDevSkip = args.includes('--from-dev-skip') || !!fromPassword;
 if (args.includes('--then') && !fromDevSkip && !args.includes('--milestones')) { console.error('--then runs only on a --from-dev-skip or --from-password start; without one it would be ignored and the search would start from the game\'s own start'); process.exit(1); }
@@ -553,7 +559,7 @@ while (grew) {
   grew = false;
   for (const [k, g] of groups) {
     if (relevant.has(k)) continue;
-    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && k[0] === '@'))) {
+    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && (k[0] === '@' || allDeaths)))) {
       relevant.add(k); grew = true;
       for (const x of g.r) cone.add(x);
     }
@@ -1898,8 +1904,11 @@ if (!win[0]) {
   console.log('  cone flags never changed:', coneFlags.filter((_, j) => seen.flags[j].size < 2).join(', ') || '(none)');
   if (goalFacts) console.log('  goal facts never true in any explored state:', goalFacts.filter((_, j) => !seen.facts[j]).map(factKey).join(', ') || '(none: each held somewhere, just never all at once)');
 }
-console.log(`\ndeaths reachable (${deaths.size}):`);
+console.log(`\ndeaths reachable (${deaths.size})${allDeaths ? ', every death searched (--all-deaths)' : ' on the way to the goal'}:`);
 for (const [t, [, l]] of deaths) console.log(`  ☠ ${l} — ${t.slice(0, 110)}`);
+// deaths outside the search: interaction groups that can end the game but change nothing the goal needs
+const unsearchedDeaths = allDeaths ? [] : [...groups].filter(([k, g]) => !relevant.has(k) && g.w.has('gameover') && !g.w.has('win')).map(([k]) => k);
+if (unsearchedDeaths.length) console.log(`  (+ ${unsearchedDeaths.length} move(s) that can end the game left outside the search, since they change nothing the goal needs: ${unsearchedDeaths.slice(0, 6).map((k) => k.replace(/\|+$/, '').replace(/\|/g, ' ')).join(', ')}${unsearchedDeaths.length > 6 ? ', …' : ''}; --all-deaths searches them too)`);
 const peakBytes = process.resourceUsage().maxRSS * 1024;
 const mbPerMillion = N >= 100000 ? (peakBytes - rss0) / 2 ** 20 / (N / 1e6) : null;
 console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(peakBytes / 2 ** 30).toFixed(2)} GB` +
@@ -1942,7 +1951,7 @@ if (hintTrail) {
 if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   states: N, exhaustive: !capped, capped, locked: locked.length, canWin: !!win[0], shortest: best >= 0 ? dist.a[best] : null,
   seconds: R.searchSeconds, transitions: edgeCount, moves: R.moves, porSkipped: R.porSkipped, peakBytes, startBytes: rss0, mbPerMillion,
-  dooming: [...doom.keys()], deaths: deaths.size,
+  dooming: [...doom.keys()], deaths: deaths.size, deathsUnsearched: unsearchedDeaths.length,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
   routeUnvoiced: trail ? trail.unvoiced : null,
@@ -2140,7 +2149,7 @@ async function runMilestones() {
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
   for (const f of ['--views', '--exclude', '--max', '--progress', '--time-budget']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes', '--all-deaths']) if (args.includes(f)) pass.push(f);
   if (PROFILE) pass.push('--profile');
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
@@ -2151,7 +2160,7 @@ async function runMilestones() {
   if (cache) {
     const words = args.includes('--fair-keypads');
     const common = { logic: logicFingerprint(words), engine: engineHash(), tool: sha(readFileSync(self, 'utf8')),
-      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', '') })) };
+      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', ''), ...(allDeaths ? { allDeaths: true } : {}) })) };
     const skipForm = (i) => sha(JSON.stringify(logicForm(DEV_SKIPS[i].effects || [], words)));
     for (const s of segs) {
       s.parts = { ...common, start: s.from === 'start' ? 'start' : skipForm(s.from), goal: s.to === null ? s.goal : `skip:${skipForm(s.to)}` };
