@@ -12691,16 +12691,6 @@
               "text": "A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid."
             }
           ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Lighter than glass and slightly warm. It still smells of formaldehyde, or the alien equivalent."
-            }
-          ]
         }
       ],
       "fallback": [
@@ -12724,16 +12714,6 @@
               "text": "Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive."
             }
           ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I swirl it. It moves like honey and clings to the glass."
-            }
-          ]
         }
       ],
       "fallback": [
@@ -12755,16 +12735,6 @@
             {
               "type": "message",
               "text": "Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I test the edge on my thumb. Blood, immediately. Careful with this."
             }
           ]
         }
@@ -17907,7 +17877,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Armoured shutters, closed tight over a window as tall as a house. A hair of blue light leaks through the seam. Something big and bright is out there."
+              "text": "Armoured shutters, closed tight over a window as tall as a house. A hair of blue light leaks through the seam. Out there, past the seam, is a lot of blue."
             },
             {
               "type": "set_flag",
@@ -18411,7 +18381,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I knock. Something hollow knocks back, on the other side. Just metal settling. Probably."
+              "text": "I knock. A hollow knock comes back, from the other side. Just metal settling. Probably."
             }
           ]
         },
@@ -24380,7 +24350,7 @@
       "name": "Window Shutters",
       "description": "Armoured shutters closed over the great window.",
       "position": {
-        "x": 383,
+        "x": 190,
         "y": 681
       },
       "size": {
@@ -31567,7 +31537,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A city. Honeycomb homes glued along every rib, lamp-eyes in the cells, and far down a pool lit green from inside. Something has lived here a very long time, right under the Choir's skin."
+              "text": "A city. Honeycomb homes glued along every rib, lamp-eyes in the cells, and far down a pool lit green from inside. A whole people has lived here a long time, right under the Choir's skin."
             }
           ]
         },
@@ -31636,7 +31606,7 @@
     {
       "id": "gut_ledge_to_vera",
       "name": "Vera's Alcove",
-      "description": "An alcove off the ledge, east. Something in there is breathing slower than the ship.",
+      "description": "An alcove off the ledge, east. In there, a breath slower than the ship's.",
       "position": {
         "x": 880,
         "y": 440
@@ -31657,7 +31627,7 @@
           "then": [
             {
               "type": "message",
-              "text": "An alcove off the ledge, east. Something in there is breathing slower than the ship."
+              "text": "An alcove off the ledge, east. In there, a breath slower than the ship's."
             }
           ]
         },
@@ -32969,7 +32939,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A lantern burning a lump of rendered fat. Still burning. Something keeps feeding it, long after she stopped."
+              "text": "A lantern burning a lump of rendered fat. Still burning. The colony keeps it fed, long after she stopped."
             }
           ]
         },
@@ -33051,7 +33021,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A gap between the ribs, west, where the lantern light gives up. Something orange in there."
+              "text": "A gap between the ribs, west, where the lantern light gives up. A smear of orange, in there."
             }
           ]
         },
@@ -33399,7 +33369,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The dark at the end of the hollow, where every ear is pointing. Something big in there is breathing slowly."
+              "text": "The dark at the end of the hollow, where every ear is pointing. In there, slow and huge, a breath goes in and out."
             }
           ]
         },
@@ -33716,7 +33686,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "One nerve. Every beam over Earth drinks through one nerve. And the Vesk can't get to it. But I'm not Vesk."
+                      "text": "One nerve. All the beams over Earth drink through one nerve. And the Vesk can't get to it. But I'm not Vesk."
                     }
                   ]
                 }
@@ -34056,7 +34026,7 @@
             },
             {
               "type": "message",
-              "text": "Every small head in the basket turns and hisses. I keep my hands to myself."
+              "text": "The whole basket of small heads turns and hisses. I keep my hands to myself."
             }
           ]
         },
@@ -34823,7 +34793,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Queen, breathing slow. Every time she breathes out, the whole Gut breathes out with her. I'm kin, apparently."
+              "text": "The Queen, breathing slow. When she breathes out, the whole Gut breathes out with her. I'm kin, apparently."
             }
           ]
         },
@@ -36783,7 +36753,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Pipes, sweating heat at the joints. Something hot runs through them toward the Heart."
+              "text": "Pipes, sweating heat at the joints. Heat runs through them toward the Heart."
             }
           ]
         },
@@ -37226,7 +37196,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I don't say a word. Something down there is listening."
+              "text": "I don't say a word. Down there, someone's listening."
             }
           ]
         }
@@ -38152,7 +38122,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The Siphon Root: a nerve as thick as a house, running out through the crack into space. Light pulses along it, outward, toward the beams. Every pulse is a piece of Earth being drunk."
+              "text": "The Siphon Root: a nerve as thick as a house, running out through the crack into space. Light pulses along it, outward, toward the beams. Each pulse is a mouthful of Earth."
             }
           ]
         },
@@ -38955,7 +38925,7 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Home Is Down There",
-                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven marks on my wrist, and none of them will ever go dark. I'm going home, the long way down.",
+                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven dead marks on my wrist, and nothing on that ship will ever read them again. I'm going home, the long way down.",
                       "image": "closeups/earth_siphon_dark.webp",
                       "epilogue": [
                         {
@@ -39055,7 +39025,7 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Home Is Down There",
-                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven marks on my wrist, and none of them will ever go dark. I'm going home, the long way down.",
+                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven dead marks on my wrist, and nothing on that ship will ever read them again. I'm going home, the long way down.",
                       "image": "closeups/earth_siphon_dark.webp",
                       "epilogue": [
                         {
@@ -39156,7 +39126,7 @@
                       "type": "game_over",
                       "result": "win",
                       "title": "Home Is Down There",
-                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven marks on my wrist, and none of them will ever go dark. I'm going home, the long way down.",
+                      "reason": "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven dead marks on my wrist, and nothing on that ship will ever read them again. I'm going home, the long way down.",
                       "image": "closeups/earth_siphon_dark.webp",
                       "epilogue": [
                         {

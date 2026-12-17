@@ -61,14 +61,14 @@ _DOORS = _placed("airlock_doors_open.json", {"x": 606, "y": 545, "scale": 0.96})
 _DARK = _placed("earth_dark_overlay.json", {"x": 480, "y": 540, "scale": 0.7})     # the beams gone dark
 
 # ── the bay ───────────────────────────────────────────────────────────────────────────────────────────────────────
-airlock_shutters = prop("airlock_shutters", "Window Shutters", 383, 681,
+airlock_shutters = prop("airlock_shutters", "Window Shutters", 190, 681,
                         sprite_file("sprites/airlock_shutters.png", scale=0.9677, pass_through=True),
                         desc="Armoured shutters closed over the great window.")
 
 airlock_viewport = obj("airlock_viewport", "Great Window", "A window as tall as a house, onto the planet below.",
     16, 42, 296, 529, color="#1a2a4a", label="Window",
     interactions=[
-        I("look", [M("Armoured shutters, closed tight over a window as tall as a house. A hair of blue light leaks through the seam. Something big and bright is out there."),
+        I("look", [M("Armoured shutters, closed tight over a window as tall as a house. A hair of blue light leaks through the seam. Out there, past the seam, is a lot of blue."),
                    SF("airlock_visited")], when=[NF("earth_revealed")]),
         I("look", [M("Home, through the glass. I want to see it properly, one more time."), VIEW(EARTH)]),
         I("hand", M("Cold armour plate. Through the seam, a hair of blue light. Whatever opens these isn't my hands."), when=[NF("earth_revealed")]),
@@ -132,7 +132,7 @@ blast_doors = obj("blast_doors", "Sealed Blast Doors", "Heavy blast doors sealin
     interactions=[
         I("look", M("Blast doors to the outer airlock, orange-lit and sealed. Something is parked on the other side: I can hear it ticking as it cools.")),
         I("hand", M("Sealed tight: inches of alloy. The override panel beside them runs these.")),
-        I("talk", M("I knock. Something hollow knocks back, on the other side. Just metal settling. Probably.")),
+        I("talk", M("I knock. A hollow knock comes back, from the other side. Just metal settling. Probably.")),
         I("move", M("I push. Several tons of door remain unimpressed.")),
     ], visible_when=[NF("earth_revealed")])
 
@@ -142,8 +142,8 @@ airlock_doors_open = prop("airlock_doors_open", "Open Blast Doors", _DOORS["x"],
 
 THE_END = WIN(
     "Home Is Down There",
-    "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven marks on my wrist, "
-    "and none of them will ever go dark. I'm going home, the long way down.",
+    "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven dead marks on my wrist, "
+    "and nothing on that ship will ever read them again. I'm going home, the long way down.",
     image="closeups/earth_siphon_dark.webp",
     epilogue=[
         {"when": [HAS("mission_patch")], "text": "Vera Halloran's patch rides in my pocket. Her name gets home, too."},

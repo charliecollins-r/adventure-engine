@@ -202,7 +202,7 @@ OBJECTS = [
          I("hand", M("I hold my hand near one. That's as close as I get.")),
          I("talk", M("\"Lovely place,\" I tell nobody. My voice comes out thin. Saving my breath."))]),
     obj("core_duct_pipes", "Pipe elbows", "Hot pipe elbows sweating at the joints.", 160, 560, 150, 160,
-        [I("look", M("Pipes, sweating heat at the joints. Something hot runs through them toward the Heart.")),
+        [I("look", M("Pipes, sweating heat at the joints. Heat runs through them toward the Heart.")),
          I("hand", M("Hot enough to brand me. I leave them be."))]),
 ]
 
@@ -262,7 +262,7 @@ OBJECTS += [
          I("hand", [SF("core_vault_tried"), SOUND("core_hum"),
                     M("I touch the membrane and the hum under the floor stops. Listens. Starts again, closer. It's right "
                       "below this room. It would hear me lift a thing in there. I need it busy somewhere else.")]),
-         I("talk", M("I don't say a word. Something down there is listening."))]),
+         I("talk", M("I don't say a word. Down there, someone's listening."))]),
     obj("core_cache_cracks", "Glowing seams", "The walls split with heat, glowing.", 20, 170, 260, 330,
         [I("look", M("The walls are split with heat, and the splits glow like a stove's coils. The furnace is close.")),
          I("hand", M("Not on your life."))]),
@@ -385,7 +385,7 @@ SWARM_SPRITE = (lambda d: {k: v for k, v in d.items() if k != "note"})(sheet(SWA
 OBJECTS += [
     obj("core_root_trunk", "The Siphon Root", "A nerve as thick as a house, running out through the crack.", 410, 170, 170, 400,
         [I("look", M("The Siphon Root: a nerve as thick as a house, running out through the crack into space. Light "
-                     "pulses along it, outward, toward the beams. Every pulse is a piece of Earth being drunk."),
+                     "pulses along it, outward, toward the beams. Each pulse is a mouthful of Earth."),
            when=[NF("core_root_seeded")]),
          I("look", M("The brood are eating into the Root. The pulses stumble, catch, and stumble.")),
          U("queen_egg", SEQ(

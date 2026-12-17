@@ -125,7 +125,7 @@ gut_ledge_duct = obj("gut_ledge_duct", "The Sealed Duct", "The duct I came out o
 gut_ledge_city = obj("gut_ledge_city", "The Warren", "A city of honeycomb homes on the ribs, over a glowing pool.",
     300, 190, 420, 360, walk_to=(480, 640, "up"), look_range=False, label="The Warren", interactions=[
         I("look", M("A city. Honeycomb homes glued along every rib, lamp-eyes in the cells, and far down a pool lit green from inside. "
-                    "Something has lived here a very long time, right under the Choir's skin.")),
+                    "A whole people has lived here a long time, right under the Choir's skin.")),
         I("hand", M("The lip of the ledge, then nothing but green light a long way down. I keep my hands on the ribs.")),
         I("talk", M("\"Hello?\" My voice carries out over the city and comes back as clicking, from a hundred cells at once. Then nothing.")),
     ])
@@ -135,7 +135,7 @@ gut_ledge_scout = prop("gut_ledge_scout", "A Vesk Scout", 330, 652,
     desc="A pale scout, bolting.")
 
 gut_ledge_to_vera = EXIT("gut_ledge_to_vera", "Vera's Alcove", 880, 440, 80, 150, VERA, at(480, 690, "up"),
-    look="An alcove off the ledge, east. Something in there is breathing slower than the ship.", arrow="→")
+    look="An alcove off the ledge, east. In there, a breath slower than the ship's.", arrow="→")
 gut_ledge_to_bridge = EXIT("gut_ledge_to_bridge", "The Sinew Bridge", 430, 260, 130, 260, BRIDGE, at(480, 462, "up"),
     look="Straight on, north: a bridge of sinew across the Warren.", arrow="↑")
 gut_ledge_to_valve = EXIT("gut_ledge_to_valve", "Down to the Heart Valve", 380, 692, 220, 28, VALVE, at(480, 690, "up"),
@@ -305,7 +305,7 @@ gut_camp_bedroll = obj("gut_camp_bedroll", "Her Bedroll", "A thermal blanket and
 
 gut_camp_lantern = obj("gut_camp_lantern", "The Lantern", "A lantern burning fat.",
     684, 470, 72, 96, walk_to=(620, 600, "right"), interactions=[
-        I("look", M("A lantern burning a lump of rendered fat. Still burning. Something keeps feeding it, long after she stopped.")),
+        I("look", M("A lantern burning a lump of rendered fat. Still burning. The colony keeps it fed, long after she stopped.")),
         I("hand", M("Warm. The fat's fresh. The colony keeps her lamp lit.")),
     ])
 
@@ -317,7 +317,7 @@ gut_camp_map = obj("gut_camp_map", "Her Map", "A map scratched on a scrap of hid
 
 gut_camp_to_hide = obj("gut_camp_to_hide", "Her Last Hide", "A gap between the ribs where the lantern light doesn't reach.",
     40, 190, 150, 330, walk_to=(350, 660, "left"), label="Her last hide", color=NAV_COLOR, interactions=[
-        I("look", M("A gap between the ribs, west, where the lantern light gives up. Something orange in there.")),
+        I("look", M("A gap between the ribs, west, where the lantern light gives up. A smear of orange, in there.")),
         I("move", VIEW(HIDE)),
         I("hand", VIEW(HIDE)),
     ])
@@ -371,7 +371,7 @@ gut_hollow_ears = obj("gut_hollow_ears", "Walls of Ears", "Thousands of small gr
     ])
 gut_hollow_to_arch = obj("gut_hollow_to_arch", "The Archivist", "The dark at the end of the hollow.", 430, 220, 120, 260,
     walk_to=(480, 540, "up"), label="↑ The Archivist", color=NAV_COLOR, interactions=[
-        I("look", M("The dark at the end of the hollow, where every ear is pointing. Something big in there is breathing slowly.")),
+        I("look", M("The dark at the end of the hollow, where every ear is pointing. In there, slow and huge, a breath goes in and out.")),
         I("move", VIEW(ARCH)), I("hand", VIEW(ARCH)),
     ])
 gut_hollow_back = EXIT("gut_hollow_back", "Back to the bridge", 380, 692, 220, 28, BRIDGE, at(80, 424, "right"),
@@ -402,7 +402,7 @@ gut_archivist = obj("gut_archivist", "The Archivist", "A vast, blind grub that r
             BEAT(M("A cold chord of a voice comes out of it, Choir, and somehow I understand: \"Engineer's log. The Root holds. Every beam on the harvest "
                    "drinks through one nerve. If the Root sickens, the beams go dark.\""), wait=0.4),
             BEAT(M("\"The Heart guards the Root from the vermin. No vermin passes the Heart.\" The voice stops. The Archivist swallows."), wait=0.3),
-            BEAT(M("One nerve. Every beam over Earth drinks through one nerve. And the Vesk can't get to it. But I'm not Vesk."), wait=0.4),
+            BEAT(M("One nerve. All the beams over Earth drink through one nerve. And the Vesk can't get to it. But I'm not Vesk."), wait=0.4),
         )]),
     ], fallbacks={"use_item": ["The Archivist tastes the {item} with the tip of its blind head and turns away. It eats memories, not things.",
                                "It listens to the {item} a moment. Nothing in it worth keeping, apparently."]})
@@ -476,7 +476,7 @@ gut_brood_guard_e = obj("gut_brood_guard_e", "A Guard", "A big Vesk worker on gu
 gut_brood_young = obj("gut_brood_young", "The Young", "A woven basket full of Vesk young.", 280, 330, 400, 130,
     walk_to=(480, 560, "up"), interactions=[
         I("look", M("A basket woven of sinew, full of pale young with their eyes still sealed, all pressed together for warmth. They hiss at me, tiny and furious.")),
-        I("hand", [SOUND("vesk_chitter_3"), M("Every small head in the basket turns and hisses. I keep my hands to myself.")]),
+        I("hand", [SOUND("vesk_chitter_3"), M("The whole basket of small heads turns and hisses. I keep my hands to myself.")]),
         I("talk", [SOUND("vesk_chitter_2"), M("\"Shh,\" I tell them. The basket hisses back in chorus.")]),
     ])
 gut_brood_to_queen = EXIT("gut_brood_to_queen", "The Queen", 410, 100, 150, 220, QUEEN, at(480, 630, "up"),
@@ -527,7 +527,7 @@ gut_queen = obj("gut_queen", "She Who Breathes For Us", "The Queen: vast and pal
     walk_to=(480, 628, "up"), interactions=[
         I("look", M("The Queen fills the chamber, vast and pale, amber slits glowing down her side, brood crawling over her. "
                     "For three hundred cycles she has watched the Choir burn her children."), when=[NF("gut_kin")]),
-        I("look", M("The Queen, breathing slow. Every time she breathes out, the whole Gut breathes out with her. I'm kin, apparently.")),
+        I("look", M("The Queen, breathing slow. When she breathes out, the whole Gut breathes out with her. I'm kin, apparently.")),
         I("hand", [M("I knock on her shell, the way Jo wrote it, and wait for an answer."), WIDGET("gut_greeting")],
           when=[GREETING_KNOWN, NF("gut_queen_greeted")]),
         I("hand", M("I lay my palm on her shell. She holds still, waiting for something I don't know how to say. "

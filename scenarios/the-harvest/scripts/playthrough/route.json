@@ -179,6 +179,11 @@
   "verb": "move"
  },
  {
+  "do": "waitcycle",
+  "cycle": "od_scald",
+  "phase": "cool"
+ },
+ {
   "do": "interact",
   "obj": "od_scald_east",
   "verb": "move"
@@ -215,6 +220,11 @@
   "verb": "move"
  },
  {
+  "do": "waitcycle",
+  "cycle": "od_scald",
+  "phase": "cool"
+ },
+ {
   "do": "interact",
   "obj": "od_scald_west",
   "verb": "move"
@@ -223,6 +233,11 @@
   "do": "interact",
   "obj": "od_junction_to_gas",
   "verb": "move"
+ },
+ {
+  "do": "waitcycle",
+  "cycle": "od_gas",
+  "phase": "lull"
  },
  {
   "do": "interact",

@@ -1,5 +1,5 @@
 {
- "phase": "Building the maze zones (C1-C3 resumed); lead prepares the switch",
+ "phase": "Maze switched in (1374f34); next: first-floor re-proof, browser tour, panel round 16",
  "steps": [
   {
    "name": "Panel round 15 (whole game)",
@@ -23,15 +23,18 @@
   },
   {
    "name": "The Outer Ducts",
-   "state": "doing"
+   "state": "done",
+   "note": "b599994"
   },
   {
    "name": "The Gut",
-   "state": "doing"
+   "state": "done",
+   "note": "ad5ace9"
   },
   {
    "name": "The Purge Core",
-   "state": "doing"
+   "state": "done",
+   "note": "a865e09"
   },
   {
    "name": "The ending",
@@ -45,7 +48,8 @@
   },
   {
    "name": "Switch in, prove, route",
-   "state": "todo"
+   "state": "doing",
+   "note": "1374f34: maze proved, route wins; first floor re-proof next"
   },
   {
    "name": "Panel rounds 16+",
@@ -53,13 +57,14 @@
   }
  ],
  "checks": {
-  "validator": "test build with all four zones: 0 errors, 12 warnings",
-  "route": "first floor passes (34 steps); the maze leg comes with the switch"
+  "validator": "whole game --showcase: 0 errors, 5 warnings",
+  "proof": "maze: 601 + 97 + 28 + 322 states, 0 soft-locked",
+  "route": "86 steps, wins (Home Is Down There)"
  },
  "issues": [
-  "The 180-screen v6 maze stays in scenario.json until the switch",
   "The first floor needs re-proving (Tally added state)",
-  "No maze line is voiced yet (ElevenLabs is at zero this run)"
+  "No maze or ending line is voiced yet (ElevenLabs at zero this run)",
+  "The win's line has no voice (showcase checklist)"
  ],
  "spend": {
   "gemini_usd": 0.34,

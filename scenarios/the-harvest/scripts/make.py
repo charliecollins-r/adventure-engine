@@ -252,19 +252,15 @@ def idempotence():
 # joined by one-way doors (the gas seal, the Heart Valve, the hatch), each zone start is a checkpoint, and running out
 # of breath never kills (the Core's meter recovers him where he stands), so meters are ignored. --cache skips a zone
 # whose logic hasn't changed since its last exhaustive pass.
-MILESTONES = [
-    ('the Outer Ducts: into the vents to the Gut', ['--dev-skip', '0', '--goal', 'flag:od_done=true']),
-    ('the Gut: the ledge to the Purge Core', ['--dev-skip', '1', '--goal', 'view:act1_core_duct']),
-    ('the Purge Core: the Core Duct to the Airlock Bay', ['--dev-skip', '2', '--goal', 'view:act1_airlock_bay']),
-    ('the Airlock Bay: to the win', ['--dev-skip', '8', '--goal', 'win']),
-]
+PROOF_CACHE = 'scenarios/the-harvest/scripts/proof_cache.json'
+# One --milestones run: shortcut 0 (into the vents) → 1 (the Gut) → 2 (the Purge Core) → 8 (the Airlock Bay) → the win.
+MAZE_PROOF = ['--views', 'act1', '--ignore-meters', '--milestones', '--order', '0,1,2,8', '--goal', 'win', '--cache', PROOF_CACHE]
 
 # The first floor: one --milestones run over the shortcuts 3 (after the wake-up), 4 (across the gap) and 5 (after the
 # override) to the shaft, each segment exhaustive with the maze left out. --cache skips a segment whose logic hasn't
 # changed since its last exhaustive pass (rewording, voices and art re-prove nothing); `check` prints the status.
 # The first segment grew from 1.68 M states (Dec 5 2026) past 5 M (Dec 11 2026) as the floor gained answers; its cap is
 # FIRST_FLOOR_MAX (see docs/HISTORY.md for the variable that grew).
-PROOF_CACHE = 'scenarios/the-harvest/scripts/proof_cache.json'
 FIRST_FLOOR_MAX = '16000000'
 FIRST_FLOOR_PROOF = ['--views', 'act1', '--exclude', FIRST_FLOOR_EXCLUDE, '--ignore-meters', '--milestones', '--order', '3,4,5',
                      '--goal', 'view:act1_ventilation_shaft', '--cache', PROOF_CACHE]
@@ -274,10 +270,8 @@ def prove_status():
     run(['node', 'tools/softlock-search.mjs', JSON] + FIRST_FLOOR_PROOF + ['--cache-status'], ROOT)
 
 def prove():
-    for name, args, *mem in MILESTONES:   # a leg may name its own heap (MB); 7000 otherwise
-        print(f'\n## {name}')
-        run(['node', f'--max-old-space-size={mem[0] if mem else 7000}', 'tools/softlock-search.mjs', JSON, '--views', 'act1',
-             '--ignore-meters', '--from-dev-skip', '--cache', PROOF_CACHE] + args, ROOT)
+    print('\n## the maze: the Outer Ducts → the Gut → the Purge Core → the Airlock Bay → the win')
+    run(['node', '--max-old-space-size=7000', 'tools/softlock-search.mjs', JSON] + MAZE_PROOF, ROOT)
     print('\n## the first floor: after the wake-up → across the gap → after the override → the shaft')
     run(['node', '--max-old-space-size=11000', 'tools/softlock-search.mjs', JSON] + FIRST_FLOOR_PROOF
         + ['--max', FIRST_FLOOR_MAX, '--profile'], ROOT)
