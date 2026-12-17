@@ -44,10 +44,10 @@
     "audience": "all",
     "made_by": "an AI agent",
     "highlight": "Made entirely by AI",
-    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (40 calls in all, about $2.32, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee garden and the mill race were added later, when the owner asked for more to look at.",
+    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee garden and the mill race were added later, when the owner asked for more to look at.",
     "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (40 calls, about $2.32); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -845,6 +845,8 @@
         "miller",
         "cap_flight",
         "miller_sneeze",
+        "miller_roar",
+        "miller_roar_bare",
         "miller_bare",
         "millstones",
         "sacks",
@@ -5344,6 +5346,14 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "miller"
+            },
+            {
+              "type": "show_object",
+              "object": "miller_roar"
+            },
+            {
               "type": "play_sound",
               "sound": "audio/roar.mp3"
             },
@@ -5354,7 +5364,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.2,
+              "seconds": 1.4,
               "effects": [
                 {
                   "type": "game_over",
@@ -5402,6 +5412,14 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "miller"
+            },
+            {
+              "type": "show_object",
+              "object": "miller_roar"
+            },
+            {
               "type": "play_sound",
               "sound": "audio/roar.mp3"
             },
@@ -5412,7 +5430,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.2,
+              "seconds": 1.4,
               "effects": [
                 {
                   "type": "game_over",
@@ -5769,6 +5787,66 @@
       "initially_visible": false
     },
     {
+      "id": "miller_roar",
+      "name": "Mister Hob, woken",
+      "description": "Mister Hob, woken.",
+      "position": {
+        "x": 282,
+        "y": 490
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/miller_roar.png",
+        "frame_width": 76,
+        "frame_height": 58,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.9)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "miller_roar_bare",
+      "name": "Mister Hob, woken",
+      "description": "Mister Hob, woken.",
+      "position": {
+        "x": 282,
+        "y": 490
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/miller_roar_bare.png",
+        "frame_width": 76,
+        "frame_height": 58,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.9)"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "miller_bare",
       "name": "Mister Hob",
       "description": "Mister Hob, asleep, bare-headed.",
@@ -5858,6 +5936,14 @@
           ],
           "then": [
             {
+              "type": "hide_object",
+              "object": "miller_bare"
+            },
+            {
+              "type": "show_object",
+              "object": "miller_roar_bare"
+            },
+            {
               "type": "play_sound",
               "sound": "audio/roar.mp3"
             },
@@ -5868,7 +5954,7 @@
             },
             {
               "type": "delay_then",
-              "seconds": 1.2,
+              "seconds": 1.4,
               "effects": [
                 {
                   "type": "game_over",
@@ -6922,10 +7008,11 @@
         }
       ],
       "walk_to": {
-        "x": 420,
-        "y": 560,
-        "facing": "up"
-      }
+        "x": 590,
+        "y": 600,
+        "facing": "left"
+      },
+      "talk_range": 60
     },
     {
       "id": "ladle_spot",

@@ -17,6 +17,8 @@ resampled), so one sprite pixel is one room pixel at `scale: 2.0`.
     sprites/raw/moon_frog.png          the Moon's four faces, the frog sitting and croaking
     sprites/raw/heron_miller.png       Sir Gideon the heron (still, talking, preening), Hob asleep (two snores, the
                                        sneeze with his nightcap flying, asleep without it)
+    sprites/raw/miller_roar.png        an edit of that sheet: Hob woken, eyes wide and fists up, capped and bare-headed
+                                       (only the first and last millers are read)
     items/raw/items.png                fourteen objects in four rows: the icons, the props and the three buckets
                                        (scripts/prompts/items.txt)
 
@@ -25,7 +27,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/tamsin_walk.png  4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/tamsin_talk.png  3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/tamsin_crouch_l.png, tamsin_reach_r.png/_l.png, tamsin_sing_cap.png   her poses (play_pose)
-    sprites/moon.png (4 faces), frog.png, heron_preen.png, miller.png (+ miller_sneeze.png, miller_bare.png)
+    sprites/moon.png (4 faces), frog.png, heron_preen.png, miller.png (+ miller_sneeze.png, miller_bare.png,
+                             miller_roar.png, miller_roar_bare.png: woken, a death)
     sprites/prop_*.png       the loaf, the grater, the sieve, the honey jar and the ladle in the rooms
     sprites/held_*.png       the bucket, the minnow bucket, the feather and the honey ladle in her hands during a pose
     sprites/nightcap_worn.png the nightcap as she wears it (a wearable on her head anchor), stretched over her hair
@@ -287,6 +290,26 @@ mcells, _, _ = S.cells(mc, anchor='feet', pad=0)
 save([[mcells[0], mcells[0], mcells[1], mcells[1]]], 'miller', frame_rate=1)       # snoring
 save([[mcells[2]]], 'miller_sneeze', frame_rate=0)
 save([[mcells[3]]], 'miller_bare', frame_rate=0)
+# woken (a death, panel round 8: "he came up out of his chair roaring" was only told): an edit of the same sheet with
+# the first and last millers wide awake, fists up; read at the old sheet's scale, measured on its unchanged herons
+# (the edit came back 1344 wide, not 1376), the biggest piece in each quarter (a stub of chair arm is left out)
+rr_rgb, rr_mask = S.keyed('sprites/raw/miller_roar.png')
+rpieces = S.components(rr_mask, 400)
+rtop = sorted([p for p in rpieces if p[0][0].stop < rr_rgb.shape[0] * 0.55 and h(p) > 150], key=lambda p: p[0][1].start)
+k_roar = float(np.median([h(p) for p in rtop[:2]])) / 60 * (k_man / k_heron)
+rquarter = rr_rgb.shape[1] / 4
+roars = []
+for q in (0, 3):
+    mine = [p for p in rpieces if p[0][0].start > rr_rgb.shape[0] * 0.45
+            and q * rquarter <= (p[0][1].start + p[0][1].stop) / 2 < (q + 1) * rquarter]
+    sl, own = max(mine, key=lambda p: p[1].sum())
+    own = own.copy()                             # the chair-arm stub, joined to his waistcoat's foot: in the bottom third
+    low = own.shape[0] * 2 // 3                  # nothing of him there is under 6 game pixels wide, so an opening that wide
+    own[low:] = ndimage.binary_opening(own[low:], structure=np.ones((1, int(k_roar * 6))))   # takes the stub alone
+    roars.append(read(rr_rgb, (sl, own), k_roar))
+rcells, _, _ = S.cells(roars, anchor='feet', pad=0)
+save([[rcells[0]]], 'miller_roar', frame_rate=0)
+save([[rcells[1]]], 'miller_roar_bare', frame_rate=0)
 
 # ── icons and the small things in the rooms ─────────────────────────────────────────────────────────────────────
 it_rgb = S.load_rgb('items/raw/items.png')

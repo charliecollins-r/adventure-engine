@@ -20,31 +20,15 @@
     "wait": 1500
   },
   {
-    "name": "garden-start",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "garden"
-      }
-    ],
-    "wait": 1500
-  },
-  {
-    "name": "race-start",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "race"
-      }
-    ],
-    "wait": 1500
-  },
-  {
     "name": "garden-walk-in",
     "effects": [
       {
         "type": "set_view",
-        "view": "pond", "at": [200, 676]
+        "view": "pond",
+        "at": {
+          "x": 200,
+          "y": 676
+        }
       }
     ],
     "steps": [
@@ -61,7 +45,11 @@
     "effects": [
       {
         "type": "set_view",
-        "view": "pond", "at": [760, 676]
+        "view": "pond",
+        "at": {
+          "x": 760,
+          "y": 676
+        }
       }
     ],
     "steps": [
@@ -88,7 +76,8 @@
         "verb": "talk"
       }
     ],
-    "wait": 2500
+    "wait": 2500,
+    "clicks": true
   },
   {
     "name": "fill-bucket",
@@ -711,6 +700,38 @@
       "game_over": "lose",
       "reason": "crossed Sir Gideon"
     }
+  },
+  {
+    "name": "hob-roars",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "hob_stirred",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill",
+        "at": {
+          "x": 370,
+          "y": 626
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "move"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "visible": [
+        "miller_roar"
+      ]
+    },
+    "capture": "on_expect"
   },
   {
     "name": "hob-woken",

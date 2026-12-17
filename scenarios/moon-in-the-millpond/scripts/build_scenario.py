@@ -237,9 +237,11 @@ WADE_DEATH = DIE("Deeper Than It Looks",
                  "keep my clogs for me.")
 
 
-def STAGED(sound, death):
-    """A death seen before its card: the deed's own sound and a jolt at once, then the card (with the death chime)."""
-    return [*SFX(sound), CUE('shake', seconds=0.5), DELAY(1.2, [death])]
+def HOB_ROARS(bare=False):
+    """Mister Hob woken, seen before his card: up out of his sleep, eyes wide and fists up (miller_roar, or bare-headed
+    once the cap is off), his roar and a jolt at once, then the card (panel round 8: it used to be told only)."""
+    me, roar = ('miller_bare', 'miller_roar_bare') if bare else ('miller', 'miller_roar')
+    return [HIDE(me), SHOW(roar), *SFX('roar'), CUE('shake', seconds=0.5), DELAY(1.4, [HOB_WOKEN])]
 
 
 # Where she goes under: a splash (build_deaths.py, a one-shot) at each place the pond takes her, played as she vanishes
@@ -627,11 +629,11 @@ mill_objects = [
         I('hand', [SF('hob_stirred'), *SFX('snore'),
                    SAY("I tug at the nightcap. He holds on tighter, grunts, and one eye very nearly opens. I let go.")],
           [NF('hob_stirred')]),
-        I('hand', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
+        I('hand', HOB_ROARS(), [F('hob_stirred')]),
         I('move', [SF('hob_stirred'), *SFX('snore'),
                    SAY("I put a hand on his shoulder to shake him, and he growls in his sleep like the mill dog. "
                        "Mister Hob, woken at midnight? I'd rather wade the pond.")], [NF('hob_stirred')]),
-        I('move', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
+        I('move', HOB_ROARS(), [F('hob_stirred')]),
         U('heron_feather', [play_pose('hob_reach', 1.4, also=[held('held_feather', HOB_HANDS, 'mill')], then=SNEEZE)]),
         U('stale_loaf', SAY("He'd only snore crumbs at me.")),
         U('ladle', SAY("Spoon-feed him in his sleep? He'd sleep through that too.")),
@@ -639,6 +641,8 @@ mill_objects = [
         walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob', look_range=False, talk_range=False),
     prop('cap_flight', 'Nightcap', *CAP_THROWN, S('nightcap_hob', pass_through=True, filter=HOB_LIT), visible=False),
     prop('miller_sneeze', 'Mister Hob sneezing', 282, 490, S('miller_sneeze', pass_through=True, filter=HOB_LIT), visible=False),
+    *[prop(r, 'Mister Hob, woken', 282, 490, S(r, pass_through=True, filter=HOB_LIT), visible=False)
+      for r in ('miller_roar', 'miller_roar_bare')],
     obj('miller_bare', 'Mister Hob', 'Mister Hob, asleep, bare-headed.', 282, 490, 130, 150, [
         I('look', SAY("Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.")),
         I('talk', {**RANDOM("Mm... cold head... mm...",
@@ -648,7 +652,7 @@ mill_objects = [
         I('hand', [*SFX('snore'), SAY("I pat his bald head. He snores on, smacking his lips.")]),
         I('move', [SF('hob_stirred'), SAY("Shake him? He's snoring like a happy man with a cold head. Let him.")],
           [NF('hob_stirred')]),
-        I('move', STAGED('roar', HOB_WOKEN), [F('hob_stirred')]),
+        I('move', HOB_ROARS(bare=True), [F('hob_stirred')]),
         U('nightcap', SAY("I'll give it back in the morning. He won't wake for it now.")),
     ], sprite=S('miller_bare', filter=HOB_LIT), visible=False, walk_to=(*HOB_SPOT, 'left'), name_in_line='Mister Hob',
         look_range=False, talk_range=False),
@@ -734,7 +738,7 @@ garden_objects = [
         I('move', SAY("Lift a skep? Mister Hob does that in daylight, in a veil and gloves, humming. I've none of those.")),
         U('honey_hard', SAY("Give them back their honey? They'd only want to know why it's gone hard.")),
         U('nightcap', SAY("The bees don't need to dream. They need to sleep.")),
-    ], walk_to=(420, 560, 'up')),
+    ], walk_to=(590, 600, 'left'), talk_range=60),          # she leans close to whisper: Talk walks her up to the bench
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass under the bee bench.', 456, 530, 50, 26, [
         I('look', SAY("Mister Hob's honey ladle, fallen off its hook on the bee bench into the grass.")),
         I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The honey ladle. It holds a good spoonful, and it's still a "
@@ -1101,7 +1105,7 @@ scenario = {
         "made_by": "an AI agent",
         "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
-                      "It drew every picture by writing prompts for Google Gemini (40 calls in all, about $2.32, with the "
+                      "It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the "
                       "redraw on a finer grid, Tamsin's two new looks and two more screens), cast and "
                       "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
                       "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
@@ -1111,7 +1115,7 @@ scenario = {
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (40 calls, about $2.32); the voices of Tamsin, the Moon and Sir Gideon "
+                    "Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon "
                     "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
