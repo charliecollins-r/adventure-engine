@@ -109,7 +109,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── validate-scenario.mjs     ← Referential/schema lint (run before every commit that touches a scenario)
 │   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache (--cache-status), --profile, --emit-skip (+ tools/test/)
 │   ├── pack-scenario.mjs         ← Scenario folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
-├── publish-workshop.mjs       ← Publish to the Steam Workshop behind gates: validator --strict, the soft-lock proof (milestones with the proof cache), pack, the desktop app's own folder check; uploads only the staged package + proof.json (private first, workshop.json keeps the item id); --dry-run (+ tools/test/)
+│   ├── publish-workshop.mjs      ← Publish to the Steam Workshop behind gates: validator --strict, the soft-lock proof (milestones with the proof cache), pack, the desktop app's own folder check; uploads only the staged package + proof.json (private first, workshop.json keeps the item id); --dry-run (+ tools/test/)
 │   ├── scenario-files.mjs        ← Which files a scenario references (shared by pack and validator)
 │   ├── new-scenario.mjs          ← Scaffold a winnable one-room scenario (--generated: a script-built package)
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
