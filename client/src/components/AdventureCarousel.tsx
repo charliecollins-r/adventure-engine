@@ -86,13 +86,19 @@ export function AdventureCarousel({ children, show }: {
   // turn on its own, unless held (pointer or focus on it), hidden or reduced motion
   useEffect(() => {
     if (!turning || still || held) return;
+    // in a lobby it never turns the pick out of view on its own (only a hand on the arrows does)
+    const keepsPick = show == null || show < 0 || mod(show - (index + 1), n) < VISIBLE;
+    if (!keepsPick) return;
     const id = window.setInterval(() => { if (!document.hidden) step(1); }, AUTO_MS);
     return () => clearInterval(id);
-  }, [turning, still, held, step]);
+  }, [turning, still, held, step, show, index, n]);
 
-  // the lobby's pick is always in view
+  // the lobby's pick comes into view when it changes (a guest sees the host's new pick). Only then: the row must still
+  // turn past it by hand, or a host could never reach a card more than a page from the pick to choose it.
+  const shown = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (!turning || show == null || show < 0) return;
+    if (!turning || show == null || show < 0 || shown.current === show) return;
+    shown.current = show;
     if (mod(show - index, n) >= VISIBLE) setIndex(show);
   }, [show, turning, index, n]);
 

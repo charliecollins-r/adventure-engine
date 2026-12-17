@@ -343,15 +343,21 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
         </div>
         <div className="ae-card-shade" />
         <div data-card-sheen aria-hidden="true" />
+        {/* one top row, laid out together so nothing overlaps: who suggested it and the construction note on the left,
+            the badge on the right; on a narrow card the badge drops under them and the note wraps (round 10) */}
         <div className="ae-card-top">
-          {tag && (
-            <span data-card-player-tag={tag.slot} className="ae-card-who">
-              <i className="ae-av" style={{ background: tag.colour }}>{tag.initial}</i>{tag.text}
-            </span>
+          {(tag || building) && (
+            <div className="ae-card-top-left">
+              {tag && (
+                <span data-card-player-tag={tag.slot} className="ae-card-who">
+                  <i className="ae-av" style={{ background: tag.colour }}>{tag.initial}</i>{tag.text}
+                </span>
+              )}
+              {building && <ConstructionBadge a={a} />}
+            </div>
           )}
-          {building && <ConstructionBadge a={a} />}
+          <Badge showcase={a.showcase && badge} highlight={a.highlight} />
         </div>
-        <div style={s.badgeSpot}><Badge showcase={a.showcase && badge} highlight={a.highlight} /></div>
         <div className="ae-card-cap">
           <h2 className="ae-card-name">{a.title}</h2>
           <div data-card-maker className="ae-card-maker">{makerLine(a)}</div>
@@ -511,8 +517,11 @@ export const ADVENTURE_CARD_CSS = `
 .ae-card-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 38%, rgba(12,9,6,0.93) 100%); }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
 .ae-card:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
-.ae-card-top { position: absolute; z-index: 2; top: 0.75em; left: 0.75em; right: 0.75em; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; pointer-events: none; }
+.ae-card-top { position: absolute; z-index: 2; top: 0.75em; left: 0.75em; right: 0.75em; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4em; pointer-events: none; }
 .ae-card-top > * { pointer-events: auto; max-width: 100%; }
+.ae-card-top-left { flex: 1 1 13em; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; pointer-events: none; }
+.ae-card-top-left > * { pointer-events: auto; max-width: 100%; }
+.ae-card-top > [data-card-badge] { margin-left: auto; }
 .ae-card-who { display: inline-flex; align-items: center; gap: 0.45em; font-size: 0.78em; font-weight: 700; padding: 0.22em 0.75em 0.22em 0.22em; border-radius: 999px;
   background: rgba(10,8,6,0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(255,255,255,0.08); white-space: nowrap; }
 .ae-card-who .ae-av { width: 1.55em; height: 1.55em; font-size: 0.9em; font-style: normal; }
@@ -541,7 +550,6 @@ const s: Record<string, CSSProperties> = {
     border: '1px dashed rgba(242,200,107,0.4)', borderRadius: '0.8em', textAlign: 'center' },
   noCoverTitle: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.3em', color: '#e8cf86', lineHeight: 1.2 },
   noCoverHint: { fontSize: '0.75em', fontWeight: 600, color: DIM },
-  badgeSpot: { position: 'absolute', zIndex: 2, top: '0.75em', right: '0.75em' },
   badge: {
     fontFamily: UI, fontSize: '0.72em', fontWeight: 700, color: GOLD, background: 'rgba(10,8,6,0.72)', borderRadius: '999px', padding: '0.25em 0.75em',
     whiteSpace: 'nowrap', flexShrink: 0, boxShadow: '0 0 0 1px rgba(242,200,107,0.45)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
@@ -577,12 +585,13 @@ const s: Record<string, CSSProperties> = {
   promptText: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '14px', color: '#f0e2bc', lineHeight: 1.4 },
   credits: { fontSize: '11.5px', color: '#9a8e78', lineHeight: 1.55 },
   coverNote: {
-    display: 'flex', alignItems: 'center', gap: '0.5em', maxWidth: '100%', boxSizing: 'border-box',
-    background: 'rgba(14,11,5,0.78)', borderRadius: '999px', padding: '0.2em 0.75em 0.2em 0.2em', fontSize: '0.78em',
+    // the tag and its note side by side when they fit, the note under the tag when not; never cut (round 10)
+    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.25em 0.5em', maxWidth: '100%', boxSizing: 'border-box',
+    background: 'rgba(14,11,5,0.78)', borderRadius: '0.9em', padding: '0.2em 0.75em 0.25em 0.2em', fontSize: '0.78em',
     boxShadow: '0 0 0 1px rgba(232,181,58,0.5)', overflow: 'hidden', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
   } as CSSProperties,
   coverNoteTag: UC_TAG,
-  coverNoteText: { color: '#f6e2a8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, fontWeight: 500 },
+  coverNoteText: { color: '#f6e2a8', minWidth: 0, fontWeight: 500, lineHeight: 1.3, paddingLeft: '0.35em', overflowWrap: 'anywhere' },
   panelConstruction: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '9px 12px 10px', borderRadius: '10px', boxShadow: 'inset 0 0 0 1px rgba(232,181,58,0.5)', background: 'rgba(14,11,5,0.82)', flexShrink: 0 },
   chipTag: UC_TAG,
   // the notice before Play

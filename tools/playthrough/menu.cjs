@@ -141,11 +141,14 @@ async function desktop(browser) {
   await page.waitForSelector('[data-splash]');
   // strictly in order: the prompt stays fully transparent until the typed line has finished, then fades in
   const seq = await page.evaluate(() => new Promise((resolve) => {
-    const t0 = performance.now(), bad = [];
+    // times run from the splash's first painted frame: on a loaded machine the first frame alone can come 0.3-0.9 s
+    // late, which is the browser's wait, not the reveal's (Dec 17 2026)
+    let t0 = null; const bad = [];
     let typedAt = null, goAt = null, titleAt = null;
     const full = document.querySelector('[data-menu-question]').getAttribute('aria-label');
-    const tick = () => {
-      const t = Math.round(performance.now() - t0);
+    const tick = (now) => {
+      if (t0 === null) t0 = now;
+      const t = Math.round(now - t0);
       const typed = document.querySelector('[data-menu-question] > span')?.textContent ?? '';
       const go = Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity);
       const box = Number(getComputedStyle(document.querySelector('[data-splash-box]')).opacity);
@@ -181,7 +184,9 @@ async function desktop(browser) {
   check(skip.reveal === 'done' && skip.typed && skip.go > 0.95, 'a key during the reveal finishes it at once (line and prompt shown)', JSON.stringify(skip));
   await shot(page, '02_splash_skipped');
   await page.keyboard.press('Space');            // begins
-  await page.waitForTimeout(1200);
+  // the splash leaves in 0.3 s; a loaded machine can take a second more to run the timer and paint (3 s cap)
+  await page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(300);
   check(!(await page.$('[data-splash]')), 'the next key goes on to the menu');
   check((await page.$$('[data-doors][inert]')).length === 0, 'the doors are live once the splash is gone');
   let a = await active(page);
@@ -441,6 +446,12 @@ async function lobbyDemo(browser) {
     check(await page.$$eval('[data-lobby-seats] [data-seat]', (els) => els.length) === 2 && !!(await page.$('[data-seat-invited]')) && !!(await page.$('[data-seat-empty="invite"]')),
       `${w}: the host's seats: two players, one invited, an Invite seat`);
     check(!!(await page.$('[data-adventure-card][data-selected] [data-card-player-tag]')), `${w}: the chosen card is lifted and carries Sam's suggestion`);
+    // a card a page past the pick is reached by turning the row (it used to snap back to the pick, so it never came)
+    if (await page.$('[data-adventure-carousel]:not([data-adventure-carousel="row"])')) {
+      const blackmarshInView = () => page.$eval('[data-adventure-card="blackmarsh"]', (e) => !e.closest('[inert]'));
+      for (let i = 0; i < 9 && !(await blackmarshInView()); i++) { await page.click('[data-carousel-next]'); await page.waitForTimeout(900); }
+      check(await blackmarshInView(), `${w}: the arrows turn the row past the pick to any card`);
+    }
     await page.click('[data-adventure-card="blackmarsh"] [data-play-community]');
     await page.waitForTimeout(300);
     check(await page.$eval('[data-adventure-card="blackmarsh"]', (e) => e.hasAttribute('data-selected')), `${w}: Choose moves the pick`);
