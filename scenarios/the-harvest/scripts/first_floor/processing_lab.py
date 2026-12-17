@@ -124,10 +124,12 @@ examination_tables = obj("examination_tables", "Examination Tables",
 
 instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
     "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
-    714, 448, 37, 22, walk_to=(566, 488, "right"), visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
+    # on the near table, among its painted tools, where he can reach it from the open floor (owner, Dec 17 2026: no
+    # walking between the tables, so the tray left the far table)
+    575, 556, 54, 24, walk_to=(452, 608, "right"), visual={"color": "#3a3a4a", "label": "Tools", "animation": "glimmer"},
     shadow={"offset_x": 0, "offset_y": -2, "opacity": 0.7, "width": 60, "height": 10},
     # frame 1: the tray without the small scalpel (scripts/defringe_props.py), so the tray stays once it's taken
-    sprite=sprite_file("sprites/instrument_rack.png", columns=2, scale=0.03, hit_min=44,
+    sprite=sprite_file("sprites/instrument_rack.png", columns=2, scale=0.044, hit_min=44,
                        frame_when=[{"when": [F("surgical_probe_taken")], "frame": 1}, {"when": [], "frame": 0}]),
     interactions=[
         I("look", M("Grown surgical tools in their tray, and a gap at the end of the row where the small scalpel was. It looks like a missing tooth."), when=[F("surgical_probe_taken")]),
@@ -138,7 +140,7 @@ instrument_rack = obj("instrument_rack", "Surgical Instrument Rack",
             SF("surgical_probe_taken"),
         ], when=[NF("surgical_probe_taken")]),
         I("hand", M("Everything left in the tray is sized for a surgeon twice my height. One scalpel will do."), when=[F("surgical_probe_taken")]),
-        I("move", M("I give the rack a tug. It is rooted to the wall, and the tools on it clink like teeth.")),
+        I("move", M("I give the tray a tug. It is grown into the table, and the tools on it clink like teeth.")),
         I("talk", M("None of these tools match any surgery I know, which is not reassuring.")),
     ], look_range=100)
 
@@ -161,7 +163,7 @@ sample_jars = obj("sample_jars", "Sample Jars",
 
 lab_startup_display = obj("lab_startup_display", "Lab Data Screens",
     "Screens cycling through biological data and procedures.",
-    222, 173, 124, 209, walk_to=(240, 603, "right"), visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
+    222, 173, 124, 209, walk_to=(330, 606, "left"), visual={"color": "#1a3a4a", "label": "Screens", "animation": "pulse"},
     interactions=[
         I("look", M("Not with the hunter drone hanging right beside it. I'll leave the lab and come back when it's gone."), when=[F("hunter_in_lab")]),
         I("hand", [
@@ -192,7 +194,7 @@ anatomy_display = obj("anatomy_display", "Anatomy Display",
 
 restraint_straps = obj("restraint_straps", "Restraint Straps",
     "Leather-like straps on the examination table, worn smooth by struggling.",
-    587, 508, 137, 193, color="#4a3a2a", label="Restraints", walk_to=(548, 505, "right"),
+    587, 508, 137, 193, color="#4a3a2a", label="Restraints", walk_to=(458, 660, "right"),
     interactions=[
         I("look", M("Thick straps, worn smooth. The buckles fit something far bigger, but new holes are punched in my size.", voice=VO("pl_straps_look")), when=[ST("restraint_straps", "default")]),
         I("look", M("One strap hangs severed where I cut it free. The rest can stay for the next guest."), when=[ST("restraint_straps", "cut")]),
@@ -292,7 +294,8 @@ lab_hunter_drone = obj("lab_hunter_drone", "Hunter Drone",
 
 alarm_hunter_processing_lab = obj("alarm_hunter_processing_lab", "Hunter Drone",
     "A hunter drone, answering the alarm.",
-    440, 625, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
+    # over the aisle between the tables, off the open floor he walks (the floor stops in front of the tables)
+    515, 572, 80, 120, visible=False, color="rgba(200, 60, 60, 0.2)", label="Hunter drone", walk_to=False,
     shadow={"width": 46, "height": 10, "opacity": 0.42, "offset_y": 18, "color": "rgba(34,4,4,0.95)"},
     sprite=sprite_file("sprites/hunter_drone.png", columns=4, frame_rate=4, scale=0.25),
     interactions=[

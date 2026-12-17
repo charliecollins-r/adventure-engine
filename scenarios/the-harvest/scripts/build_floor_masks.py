@@ -48,13 +48,15 @@ INSET = (18, 16)
 # down to its base, so the floor behind it goes too.
 ROOMS = {
  'act1_stasis_hold': dict(painting='backgrounds/act1_stasis_hold.webp',
-    bounds=[[(118,720),(98,680),(118,640),(213,600),(205,551),(213,480),(222,452),(255,445),(285,505),(320,560),(335,595),(364,637),(395,649),(461,680),(580,680),(592,720)],
+    bounds=[[(118,720),(98,680),(118,640),(213,600),(205,551),(213,480),(222,452),(255,445),(268,500),(292,552),(306,592),(328,628),(366,652),(446,680),(532,686),(538,720)],
             [(698,462),(805,452),(815,510),(700,510)]],
     seeds=[(200, 690), (300, 640), (330, 700), (235, 560), (240, 480), (420, 690), (500, 712), (755, 485)], tolerance=80,
     main=(200, 690), variants={'on_far_ledge': (755, 485)}, variant_inset=12),
  'act1_processing_lab': dict(painting='backgrounds/act1_processing_lab.webp',
-    bounds=[[(100,720),(73,622),(87,578),(390,585),(420,540),(430,470),(575,445),(590,400),(600,365),(642,365),(645,420),(612,450),(600,520),(505,555),(498,720)]],
-    seeds=[(200, 650), (300, 690), (450, 650), (450, 560), (520, 480), (615, 400), (120, 620)]),
+    # the open floor in front of the tables only (owner, Dec 17 2026: never between the tables, where he stood on
+    # their ends); the aisle to the far door is left off, and the door is reached from the floor's back edge
+    bounds=[[(100,720),(73,622),(87,578),(390,585),(440,585),(478,592),(490,720)]],
+    seeds=[(200, 650), (300, 690), (450, 650), (120, 620)]),
  'act1_containment_corridor': dict(painting='backgrounds/act1_containment_corridor.webp',
     bounds=[[(147,720),(200,600),(205,555),(225,525),(320,500),(373,447),(467,410),(640,398),(636,505),(735,533),(790,560),(830,720),(700,720),(640,604),(293,604),(223,720)]],
     seeds=[(250, 570), (480, 560), (700, 570), (500, 450), (600, 420), (190, 690), (760, 690)]),
@@ -73,16 +75,20 @@ ROOMS = {
     bounds=[[(140,548),(260,506),(680,506),(780,548),(700,575),(630,600),(630,700),(336,700),(336,600),(250,575)]],
     seeds=[(480, 540), (480, 650), (250, 540), (700, 540)]),
  'act1_vent_gas_chamber': dict(painting='backgrounds/maze/maze_gas_chamber.webp',
-    bounds=[[(390,486),(515,486),(525,530),(535,560),(532,650),(548,665),(552,720),(405,720),(410,660),(470,655),(462,565),(420,548)]],
-    seeds=[(450, 515), (500, 600), (480, 690)], tolerance=140),
+    # the open floor in front of the curled Vesk only (Dec 17 2026: the lane between them and the skeleton was
+    # narrower than he is, so he stood on their bodies); the seal is reached from here, "past the curled bodies"
+    bounds=[[(405,664),(540,664),(552,720),(405,720)]],
+    seeds=[(480, 690), (440, 700), (520, 700)], tolerance=140),
  'act1_vent_collapsed': dict(painting='backgrounds/act1_vent_collapsed.webp',
-    bounds=[[(398,588),(565,588),(592,720),(398,720)]],
-    seeds=[(480, 650), (480, 700)]),
+    # in front of the rubble and clear of the skeleton's feet (Dec 17 2026: he stood on its toes)
+    bounds=[[(398,618),(492,618),(497,660),(585,664),(592,720),(398,720)]],
+    seeds=[(450, 650), (480, 700)]),
  'act1_vent_exit': dict(painting='backgrounds/act1_vent_exit.webp',
     bounds=[[(268,720),(288,636),(740,636),(758,720)]],
     seeds=[(480, 680), (330, 690), (700, 690)]),
  'act1_security_hub': dict(painting='backgrounds/act1_security_hub.webp',
-    bounds=[[(130,720),(75,650),(65,560),(150,530),(215,565),(222,590),(405,590),(420,578),(667,578),(690,530),(820,530),(858,560),(865,720),(710,720),(695,652),(660,640),(320,638),(295,720)]],
+    # the right-hand floor starts past the console's cable-wrapped leg (owner, Dec 17 2026: he stood on the desk)
+    bounds=[[(130,720),(75,650),(65,560),(150,530),(215,565),(222,590),(405,590),(420,578),(690,578),(708,614),(790,614),(804,548),(845,548),(862,575),(865,720),(722,720),(700,652),(665,640),(320,638),(295,720)]],
     seeds=[(200, 680), (150, 600), (400, 610), (550, 605), (760, 600), (790, 690)]),
  'act1_specimen_archive': dict(painting='backgrounds/act1_specimen_archive.webp',
     bounds=[[(55,650),(80,560),(200,522),(345,505),(452,500),(455,600),(445,612),(220,614),(150,650)]],

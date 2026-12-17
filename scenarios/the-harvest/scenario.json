@@ -64,7 +64,7 @@
       },
       {
         "n": "188",
-        "label": "of 1072 lines voiced"
+        "label": "of 1074 lines voiced"
       },
       {
         "n": "6",
@@ -94,15 +94,14 @@
         }
       },
       "stand_spot": {
-        "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
         "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
         "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
         "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
         "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
         "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
         "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
-        "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
-        "look:lab_startup_display": "the same alarm drone: his walk toward the display passes under it only after the override, when the lab is a place to leave",
+        "instrument_rack": "the scalpel tray lies on the near table, past the open floor's right edge (rule 16: never between the tables), so he reaches from that edge beside it, facing it",
+        "restraint_straps": "the straps are on the near table, past its bone end; the open floor stops at that end (rule 16: never between the tables), so he reaches from the floor's right edge beside it, facing it",
         "core_heart_drive": "the Purge Heart's drive is painted high in the chamber wall above the pit; the floor stops at the pit's lip, so he works the spindle from its nearest point"
       },
       "words_picture": {
@@ -4141,15 +4140,16 @@
           [121, 678],
           [135, 708],
           [137, 719],
-          [570, 719],
-          [564, 698],
-          [452, 697],
-          [351, 651],
-          [319, 607],
-          [300, 565],
-          [266, 513],
-          [243, 466],
-          [238, 468],
+          [517, 719],
+          [514, 703],
+          [437, 697],
+          [358, 669],
+          [318, 645],
+          [303, 627],
+          [285, 595],
+          [273, 559],
+          [248, 507],
+          [239, 468],
           [233, 485],
           [229, 536],
           [226, 542],
@@ -4714,20 +4714,13 @@
       },
       "walk_area": {
         "floor": [
-          [589, 457],
-          [574, 465],
-          [449, 486],
-          [440, 545],
-          [409, 593],
-          [395, 603],
-          [103, 597],
-          [95, 624],
+          [95, 621],
           [120, 719],
-          [477, 719],
-          [485, 551],
-          [493, 540],
-          [506, 533],
-          [579, 508]
+          [469, 719],
+          [460, 623],
+          [456, 607],
+          [437, 604],
+          [103, 597]
         ],
         "depth_scale": {
           "far_y": 367,
@@ -6746,22 +6739,10 @@
       "music": "audio/music/corridors.mp3",
       "walk_area": {
         "floor": [
-          [421, 504],
-          [436, 535],
-          [471, 549],
-          [481, 561],
-          [490, 647],
-          [487, 662],
-          [474, 672],
-          [429, 676],
+          [425, 682],
           [425, 719],
-          [532, 719],
-          [529, 675],
-          [516, 661],
-          [512, 652],
-          [515, 562],
-          [505, 534],
-          [499, 505]
+          [531, 719],
+          [523, 682]
         ],
         "depth_scale": {
           "far_y": 486,
@@ -7018,21 +6999,16 @@
       "music": "audio/music/corridors.mp3",
       "walk_area": {
         "floor": [
-          [419, 621],
-          [426, 630],
-          [427, 642],
+          [427, 637],
+          [426, 645],
           [418, 656],
           [418, 719],
           [571, 719],
-          [560, 669],
-          [527, 670],
-          [504, 661],
-          [490, 640],
-          [493, 626],
-          [467, 624],
-          [459, 620],
-          [451, 608],
-          [432, 620]
+          [566, 682],
+          [492, 678],
+          [486, 675],
+          [476, 662],
+          [472, 637]
         ],
         "depth_scale": {
           "far_y": 588,
@@ -7473,33 +7449,37 @@
       "ambient_audio": "audio/ambient_ship_drone.mp3",
       "walk_area": {
         "floor": [
-          [844, 719],
-          [837, 569],
-          [813, 550],
-          [703, 549],
-          [686, 586],
-          [672, 596],
-          [428, 597],
-          [413, 607],
-          [403, 609],
-          [217, 608],
-          [203, 598],
-          [196, 577],
-          [149, 551],
-          [88, 572],
-          [95, 642],
-          [143, 703],
+          [87, 572],
+          [94, 642],
+          [144, 705],
           [148, 719],
           [275, 719],
           [299, 633],
           [308, 624],
           [326, 618],
-          [668, 622],
-          [697, 632],
-          [712, 642],
-          [720, 665],
-          [730, 708],
-          [730, 719]
+          [674, 622],
+          [710, 636],
+          [719, 645],
+          [737, 696],
+          [742, 719],
+          [845, 719],
+          [842, 580],
+          [833, 566],
+          [820, 569],
+          [807, 622],
+          [802, 627],
+          [787, 632],
+          [703, 631],
+          [689, 621],
+          [677, 596],
+          [428, 596],
+          [421, 602],
+          [404, 608],
+          [224, 608],
+          [211, 604],
+          [204, 597],
+          [197, 576],
+          [149, 550]
         ],
         "depth_scale": {
           "far_y": 549,
@@ -9624,16 +9604,16 @@
       "enter_sound": "crawl",
       "walk_area": {
         "floor": [
-          [89, 595],
+          [89, 605],
           [86, 647],
           [118, 710],
           [119, 719],
           [920, 719],
-          [911, 612],
-          [750, 627],
-          [557, 634],
-          [416, 628],
-          [204, 604]
+          [911, 622],
+          [765, 636],
+          [586, 644],
+          [416, 638],
+          [204, 614]
         ],
         "depth_scale": {
           "far_y": 596,
@@ -11017,28 +10997,24 @@
       "enter_sound": "crawl",
       "walk_area": {
         "floor": [
-          [89, 497],
-          [87, 516],
-          [93, 526],
-          [93, 549],
-          [106, 562],
-          [109, 569],
-          [108, 579],
-          [115, 589],
-          [115, 606],
-          [112, 612],
-          [103, 619],
-          [94, 620],
-          [147, 709],
-          [149, 719],
+          [128, 516],
+          [124, 543],
+          [129, 573],
+          [120, 585],
+          [143, 606],
+          [145, 620],
+          [142, 629],
+          [134, 638],
+          [168, 710],
+          [169, 719],
           [798, 719],
           [776, 677],
           [687, 668],
           [568, 668],
           [553, 663],
           [545, 652],
-          [541, 486],
-          [291, 486]
+          [545, 578],
+          [541, 514]
         ],
         "depth_scale": {
           "far_y": 486,
@@ -14210,12 +14186,12 @@
       "name": "Surgical Instrument Rack",
       "description": "A rack of alien surgical tools: curved bone-like instruments, probes and extractors.",
       "position": {
-        "x": 714,
-        "y": 448
+        "x": 575,
+        "y": 556
       },
       "size": {
-        "width": 37,
-        "height": 22
+        "width": 54,
+        "height": 24
       },
       "visual": {
         "color": "#3a3a4a",
@@ -14300,7 +14276,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I give the rack a tug. It is rooted to the wall, and the tools on it clink like teeth."
+              "text": "I give the tray a tug. It is grown into the table, and the tools on it clink like teeth."
             }
           ]
         },
@@ -14316,8 +14292,8 @@
         }
       ],
       "walk_to": {
-        "x": 566,
-        "y": 488,
+        "x": 452,
+        "y": 608,
         "facing": "right"
       },
       "sprite": {
@@ -14327,7 +14303,7 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.03,
+        "scale": 0.044,
         "hit_min": 44,
         "frame_when": [
           {
@@ -14600,9 +14576,9 @@
         }
       ],
       "walk_to": {
-        "x": 240,
-        "y": 603,
-        "facing": "right"
+        "x": 330,
+        "y": 606,
+        "facing": "left"
       },
       "look_range": 160
     },
@@ -19828,8 +19804,8 @@
               "type": "set_view",
               "view": "act1_stasis_hold",
               "at": {
-                "x": 243,
-                "y": 466,
+                "x": 240,
+                "y": 490,
                 "facing": "down"
               }
             },
@@ -19955,9 +19931,9 @@
               "type": "set_view",
               "view": "act1_processing_lab",
               "at": {
-                "x": 589,
-                "y": 457,
-                "facing": "left"
+                "x": 445,
+                "y": 612,
+                "facing": "down"
               }
             },
             {
@@ -20284,7 +20260,7 @@
               "view": "act1_security_hub",
               "at": {
                 "x": 497,
-                "y": 620,
+                "y": 612,
                 "facing": "down"
               }
             },
@@ -21852,8 +21828,8 @@
         }
       ],
       "walk_to": {
-        "x": 548,
-        "y": 505,
+        "x": 458,
+        "y": 660,
         "facing": "right"
       },
       "look_range": 170
@@ -24183,8 +24159,8 @@
       "name": "Hunter Drone",
       "description": "A hunter drone, answering the alarm.",
       "position": {
-        "x": 440,
-        "y": 625
+        "x": 515,
+        "y": 572
       },
       "size": {
         "width": 80,
@@ -29265,8 +29241,8 @@
               "type": "set_view",
               "view": "act1_vent_scald",
               "at": {
-                "x": 330,
-                "y": 600,
+                "x": 285,
+                "y": 558,
                 "facing": "right"
               }
             },
@@ -29284,8 +29260,8 @@
               "type": "set_view",
               "view": "act1_vent_scald",
               "at": {
-                "x": 330,
-                "y": 600,
+                "x": 285,
+                "y": 558,
                 "facing": "right"
               }
             },
@@ -29611,8 +29587,8 @@
               "type": "set_view",
               "view": "act1_vent_junction",
               "at": {
-                "x": 615,
-                "y": 578,
+                "x": 690,
+                "y": 545,
                 "facing": "left"
               }
             },
@@ -29694,8 +29670,8 @@
               "type": "set_view",
               "view": "act1_vent_junction",
               "at": {
-                "x": 615,
-                "y": 578,
+                "x": 690,
+                "y": 545,
                 "facing": "left"
               }
             },
@@ -30768,8 +30744,8 @@
               "type": "set_view",
               "view": "act1_vent_scald",
               "at": {
-                "x": 630,
-                "y": 600,
+                "x": 685,
+                "y": 558,
                 "facing": "left"
               }
             },
@@ -30787,8 +30763,8 @@
               "type": "set_view",
               "view": "act1_vent_scald",
               "at": {
-                "x": 630,
-                "y": 600,
+                "x": 685,
+                "y": 558,
                 "facing": "left"
               }
             },
@@ -31429,8 +31405,8 @@
               "type": "set_view",
               "view": "act1_vent_junction",
               "at": {
-                "x": 372,
-                "y": 600,
+                "x": 250,
+                "y": 545,
                 "facing": "right"
               }
             },
@@ -31448,8 +31424,8 @@
               "type": "set_view",
               "view": "act1_vent_junction",
               "at": {
-                "x": 372,
-                "y": 600,
+                "x": 250,
+                "y": 545,
                 "facing": "right"
               }
             },
@@ -31589,7 +31565,7 @@
       ],
       "walk_to": {
         "x": 480,
-        "y": 640,
+        "y": 652,
         "facing": "up"
       },
       "look_range": false
@@ -32741,7 +32717,7 @@
               "view": "act1_gut_ledge",
               "at": {
                 "x": 480,
-                "y": 670,
+                "y": 652,
                 "facing": "down"
               }
             }
@@ -32756,7 +32732,7 @@
               "view": "act1_gut_ledge",
               "at": {
                 "x": 480,
-                "y": 670,
+                "y": 652,
                 "facing": "down"
               }
             }
@@ -35263,7 +35239,7 @@
               "view": "act1_gut_brood",
               "at": {
                 "x": 470,
-                "y": 520,
+                "y": 530,
                 "facing": "down"
               }
             }
@@ -35278,7 +35254,7 @@
               "view": "act1_gut_brood",
               "at": {
                 "x": 470,
-                "y": 520,
+                "y": 530,
                 "facing": "down"
               }
             }
@@ -37058,8 +37034,8 @@
               "type": "set_view",
               "view": "act1_core_duct",
               "at": {
-                "x": 380,
-                "y": 640,
+                "x": 280,
+                "y": 550,
                 "facing": "right"
               }
             }
@@ -37073,8 +37049,8 @@
               "type": "set_view",
               "view": "act1_core_duct",
               "at": {
-                "x": 380,
-                "y": 640,
+                "x": 280,
+                "y": 550,
                 "facing": "right"
               }
             }
@@ -37304,8 +37280,8 @@
               "type": "set_view",
               "view": "act1_core_duct",
               "at": {
-                "x": 600,
-                "y": 640,
+                "x": 685,
+                "y": 550,
                 "facing": "left"
               }
             }
@@ -37319,8 +37295,8 @@
               "type": "set_view",
               "view": "act1_core_duct",
               "at": {
-                "x": 600,
-                "y": 640,
+                "x": 685,
+                "y": 550,
                 "facing": "left"
               }
             }
@@ -38619,8 +38595,8 @@
               "type": "set_view",
               "view": "act1_airlock_bay",
               "at": {
-                "x": 497,
-                "y": 634,
+                "x": 800,
+                "y": 620,
                 "facing": "left"
               }
             },
@@ -38656,8 +38632,8 @@
               "type": "set_view",
               "view": "act1_airlock_bay",
               "at": {
-                "x": 497,
-                "y": 634,
+                "x": 800,
+                "y": 620,
                 "facing": "left"
               }
             },
@@ -38761,8 +38737,8 @@
               "type": "set_view",
               "view": "act1_core_root",
               "at": {
-                "x": 600,
-                "y": 640,
+                "x": 650,
+                "y": 565,
                 "facing": "left"
               }
             }
@@ -38776,8 +38752,8 @@
               "type": "set_view",
               "view": "act1_core_root",
               "at": {
-                "x": 600,
-                "y": 640,
+                "x": 650,
+                "y": 565,
                 "facing": "left"
               }
             }

@@ -618,15 +618,14 @@ RETIRED_SPRITE_SETS = ['idle_helmet', 'walk_helmet']
 # than two figure widths from the thing: the floor (rule 16: open floor only) stops short of it, so he stands at the
 # nearest open floor beside it, facing it (each one's walk_to). Written to metadata.lint.stand_spot.
 STAND_SPOT = {
-    "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
     "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
     "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
     "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
     "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
     "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
-    "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
-    "look:lab_startup_display": "the same alarm drone: his walk toward the display passes under it only after the override, when the lab is a place to leave",
+    "instrument_rack": "the scalpel tray lies on the near table, past the open floor's right edge (rule 16: never between the tables), so he reaches from that edge beside it, facing it",
+    "restraint_straps": "the straps are on the near table, past its bone end; the open floor stops at that end (rule 16: never between the tables), so he reaches from the floor's right edge beside it, facing it",
     "core_heart_drive": "the Purge Heart's drive is painted high in the chamber wall above the pit; the floor stops at the pit's lip, so he works the spindle from its nearest point",
 }
 

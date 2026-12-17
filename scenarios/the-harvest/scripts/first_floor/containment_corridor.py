@@ -217,7 +217,7 @@ nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_co
         ], when=[F("alarm_hunters_out"), NF("door_warned_stasis")]),
         I("look", M("The archway back to the Stasis Hold, where I woke up. Amber pod-light spills out.")),
         I("move", [
-            VIEW("act1_stasis_hold", at={"x": 243, "y": 466, "facing": "down"}),
+            VIEW("act1_stasis_hold", at={"x": 240, "y": 490, "facing": "down"}),
             M("I head back into the Stasis Hold."),
         ]),
         I("hand", M("The archway is warm and damp, like the inside of a throat.")),
@@ -237,7 +237,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
         I("look", M("The left door: the Processing Lab, with its straps and its terminal."), when=[F("lab_visited")]),
         I("look", M("A heavy armoured door on the left wall. Through its viewport: examination tables and specimen jars.")),
         I("move", [
-            VIEW("act1_processing_lab", at={"x": 589, "y": 457, "facing": "left"}),
+            VIEW("act1_processing_lab", at={"x": 445, "y": 612, "facing": "down"}),   # the floor's back edge, toward the far door (the aisle between the tables is not floor)
             M("The heavy door grinds open. The chemical stink hits me at once."),
             IF([F("lab_visited"), NF("lab_drag_marks_revealed")], [
                 SHOW("corridor_drag_marks"),
@@ -287,7 +287,7 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         I("look", M("The right door: the Security Hub, with the console and the big red button."), when=[F("hub_visited")]),
         I("look", M("A door with translucent panels on the right wall. Screens glow faintly beyond it.")),
         I("move", [
-            VIEW("act1_security_hub", at={"x": 497, "y": 620, "facing": "down"}),
+            VIEW("act1_security_hub", at={"x": 497, "y": 612, "facing": "down"}),
             # the first time, the three big screens are dark: the Curator sighting wakes them (shared.py curator_glimpse)
             IF([NF("hub_screens_on")], [M("The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console.")],
                [M("The panels part with a wet hiss. The control room, its three big screens still watching.")]),

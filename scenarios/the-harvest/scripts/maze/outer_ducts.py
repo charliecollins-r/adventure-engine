@@ -155,7 +155,7 @@ od_junction_to_gas = way("od_junction_to_gas", "To the Gas Chamber", (95, 187, 2
                ([NHAS(HELMET)], "The left tunnel. Yellow haze curls out of it, sharp and chemical. Without a helmet I'd want good timing in there.")])
 
 od_junction_to_scald = way("od_junction_to_scald", "To the Scald Duct", (670, 187, 220, 347), "→",
-    SCALD, {"x": 330, "y": 600, "facing": "right"},
+    SCALD, {"x": 285, "y": 558, "facing": "right"},   # at the west mouth he crawled out of
     "The right tunnel, dry and scorched, with chunks of duct wall heaped by the mouth. Fire comes through there, and not long ago.",
     "I squeeze into the right tunnel. It opens into a T, both side ducts ringed with soot.",
     "My voice runs off down the right tunnel and doesn't come back. Dry air carries a long way.")
@@ -237,7 +237,7 @@ def scald_moves(to, at, go_line):
 
 od_scald_west = gated_way("od_scald_west", "To the Junction", (100, 180, 190, 320), "←",
     "The west duct, back to the Junction. Its mouth is ringed with soot, like a chimney's.",
-    scald_moves(JUNCTION, {"x": 615, "y": 578, "facing": "left"}, "I scramble through the west duct while it's cool, back to the Junction."),
+    scald_moves(JUNCTION, {"x": 690, "y": 545, "facing": "left"}, "I scramble through the west duct while it's cool, back to the Junction."),
     "I call down the west duct. The soot swallows it.",
     look_when=[([HISS], "The west duct is hissing. Any second now it'll breathe fire."),
                ([F("od_sign_known")], "The west duct, back to the Junction. The colony knows the trick: the fire passes, then you go.")])
@@ -386,7 +386,7 @@ od_collapse_rubble = obj("od_collapse_rubble", "Collapsed Rubble", "Fallen ceili
     ], look_range=False)
 
 od_collapse_back = way("od_collapse_back", "Back to the Scald Duct", (380, 696, 220, 24), "↓",
-    SCALD, {"x": 630, "y": 600, "facing": "left"},
+    SCALD, {"x": 685, "y": 558, "facing": "left"},   # at the east mouth
     "The duct back to the T, and its fire.",
     "I crawl back up the east duct to the T, quick, between breaths of fire.",
     "From back there: hiss, roar, quiet. I count it out loud. Nine, ten...")
@@ -475,7 +475,7 @@ od_gas_seal = gated_way("od_gas_seal", "The seal", (410, 250, 140, 200), "↑",
                                         "When the pipe sucks back, the haze thins enough to run for it.")])
 
 od_gas_back = way("od_gas_back", "Back to the Junction", (380, 696, 200, 24), "↓",
-    JUNCTION, {"x": 372, "y": 600, "facing": "right"},
+    JUNCTION, {"x": 250, "y": 545, "facing": "right"},   # out of the gas tunnel's mouth, on the left
     "The tunnel back the way I came. Cleaner air that way.",
     "I back out of the gas into the Junction. The air clears as I crawl.",
     "\"In a lull, holding my breath. Or in a helmet. Preferably a helmet.\"")

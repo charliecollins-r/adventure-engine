@@ -123,7 +123,7 @@ gut_ledge_duct = obj("gut_ledge_duct", "The Sealed Duct", "The duct I came out o
     ])
 
 gut_ledge_city = obj("gut_ledge_city", "The Warren", "A city of honeycomb homes on the ribs, over a glowing pool.",
-    300, 190, 420, 360, walk_to=(480, 640, "up"), look_range=False, label="The Warren", interactions=[
+    300, 190, 420, 360, walk_to=(480, 652, "up"), look_range=False, label="The Warren", interactions=[
         I("look", M("A city. Honeycomb homes glued along every rib, lamp-eyes in the cells, and far down a pool lit green from inside. "
                     "A whole people has lived here a long time, right under the Choir's skin.")),
         I("hand", M("The lip of the ledge, then nothing but green light a long way down. I keep my hands on the ribs.")),
@@ -242,7 +242,7 @@ gut_bridge_to_camp = EXIT("gut_bridge_to_camp", "The Escapee's Camp", 910, 350, 
     look="East, off the end of the bridge: a warm light, like a lantern. Somebody's camp.", arrow="→")
 gut_bridge_to_eggs = EXIT("gut_bridge_to_eggs", "The Egg Sacs", 450, 200, 150, 200, EGGS, at(480, 690, "up"),
     look="North, where the bridge meets the far wall: a glow the colour of honey. The nursery.", arrow="↑")
-gut_bridge_to_ledge = EXIT("gut_bridge_to_ledge", "Back to the Warren", 400, 676, 180, 44, LEDGE, at(480, 670, "down"),
+gut_bridge_to_ledge = EXIT("gut_bridge_to_ledge", "Back to the Warren", 400, 676, 180, 44, LEDGE, at(480, 652, "down"),
     look="Back to the ledge where I came in.", arrow="↓")
 
 VIEWS.append(maze_view(BRIDGE, "The Sinew Bridge", "backgrounds/maze/maze_warren_2.webp", "gut", at(480, 462, "up"),
@@ -561,7 +561,7 @@ gut_queen_brood = obj("gut_queen_brood", "Her Brood", "Small pale Vesk, crawling
                     "One stops to look at me with no eyes at all.")),
         I("hand", M("One climbs onto my glove, tastes it, and climbs off, unimpressed.")),
     ])
-gut_queen_back = EXIT("gut_queen_back", "Back to the brood chamber", 0, 540, 110, 180, BROOD, at(470, 520, "down"),
+gut_queen_back = EXIT("gut_queen_back", "Back to the brood chamber", 0, 540, 110, 180, BROOD, at(470, 530, "down"),
     look="Back to the brood chamber.", arrow="←")
 
 VIEWS.append(maze_view(QUEEN, "The Queen", "backgrounds/maze/maze_court_3.webp", "gut", at(480, 630, "up"),

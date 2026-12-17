@@ -181,6 +181,11 @@
  {
   "do": "waitcycle",
   "cycle": "od_scald",
+  "phase": "scald"
+ },
+ {
+  "do": "waitcycle",
+  "cycle": "od_scald",
   "phase": "cool"
  },
  {
@@ -218,6 +223,11 @@
   "do": "interact",
   "obj": "od_lever_back",
   "verb": "move"
+ },
+ {
+  "do": "waitcycle",
+  "cycle": "od_scald",
+  "phase": "scald"
  },
  {
   "do": "waitcycle",

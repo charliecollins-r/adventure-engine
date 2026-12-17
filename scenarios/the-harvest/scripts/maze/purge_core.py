@@ -238,7 +238,7 @@ OBJECTS += [
          I("hand", M("The bars are hot and solid. I'm not going down there, and I'd rather it didn't come up.")),
          I("talk", M("I keep very, very quiet.")),
          I("move", M("Through the bars? Into its office? No."))]),
-    EXIT("core_office_back", "Back to the Core Duct", 20, 600, 220, 110, DUCT, {"x": 380, "y": 640, "facing": "right"},
+    EXIT("core_office_back", "Back to the Core Duct", 20, 600, 220, 110, DUCT, {"x": 280, "y": 550, "facing": "right"},
          arrow="↓", look="Back along the duct to the crossing."),
 ]
 
@@ -266,7 +266,7 @@ OBJECTS += [
     obj("core_cache_cracks", "Glowing seams", "The walls split with heat, glowing.", 20, 170, 260, 330,
         [I("look", M("The walls are split with heat, and the splits glow like a stove's coils. The furnace is close.")),
          I("hand", M("Not on your life."))]),
-    EXIT("core_cache_back", "Back to the Core Duct", 0, 600, 200, 110, DUCT, {"x": 600, "y": 640, "facing": "left"},
+    EXIT("core_cache_back", "Back to the Core Duct", 0, 600, 200, 110, DUCT, {"x": 685, "y": 550, "facing": "left"},
          arrow="←", look="Back west to the crossing."),
 ]
 
@@ -430,17 +430,17 @@ OBJECTS += [
     obj("core_exit_hatch", "The hatch", "A hatch in the floor, lit gold from below.", 320, 410, 390, 220,
         [I("look", M("A hatch in the floor, and under it, lit gold: docking clamps, a bay. The Airlock Bay. Out.")),
          I("move", [{"type": "clear_checkpoint"}, SF("in_core", ""), SF("core_done"), SCORE("core_done", 2),
-                    VIEW(BAY, at={"x": 497, "y": 634, "facing": "left"}),
+                    VIEW(BAY, at={"x": 800, "y": 620, "facing": "left"}),   # under the ceiling hatch he dropped from, at the right
                     M("I lower myself through the hatch, hang by my fingers, and drop.")]),
          I("hand", [{"type": "clear_checkpoint"}, SF("in_core", ""), SF("core_done"), SCORE("core_done", 2),
-                    VIEW(BAY, at={"x": 497, "y": 634, "facing": "left"}),
+                    VIEW(BAY, at={"x": 800, "y": 620, "facing": "left"}),   # under the ceiling hatch he dropped from, at the right
                     M("I lower myself through the hatch, hang by my fingers, and drop.")]),
          I("talk", M("I listen at the hatch. Cold air, and the hum of a ship that isn't alive."))],
         walk_to=(515, 680, "up")),
     obj("core_exit_crack", "The hole in the hull", "Stars through a crack in the hull.", 150, 60, 180, 330,
         [I("look", M("A crack in the hull, and stars through it. Earth must be just round the curve.")),
          I("hand", M("Cold enough to burn. I keep my hand."))]),
-    EXIT("core_exit_back", "Back to the Siphon Root", 600, 100, 140, 170, ROOT, {"x": 600, "y": 640, "facing": "left"},
+    EXIT("core_exit_back", "Back to the Siphon Root", 600, 100, 140, 170, ROOT, {"x": 650, "y": 565, "facing": "left"},
          arrow="↑", look="Back up the passage to the Root."),
 ]
 

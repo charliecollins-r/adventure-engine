@@ -33,9 +33,10 @@ OUT = os.path.join(HERE, 'floors_gut.json')
 FRAME = [(195, 500), (765, 500), (800, 540), (672, 578), (648, 640), (668, 720), (296, 720), (306, 640), (290, 590), (165, 545)]
 
 ROOMS = {
-    # the ribbed ledge the membrane spits him onto; the green pool beyond its lip is a drop, never floor
+    # the ribbed ledge the membrane spits him onto; the green pool beyond its lip is a drop, never floor (the back
+    # edge kept a step short of the lip, Dec 17 2026)
     'act1_gut_ledge': dict(painting='backgrounds/maze/maze_warren_1.webp',
-        bounds=[[(70, 578), (200, 588), (420, 612), (600, 618), (760, 610), (930, 594), (940, 720), (100, 720), (66, 650)]],
+        bounds=[[(70, 588), (200, 598), (420, 622), (600, 628), (760, 620), (930, 604), (940, 720), (100, 720), (66, 650)]],
         seeds=[(160, 660), (120, 620), (250, 630), (300, 670), (400, 625), (480, 640), (480, 690), (600, 640), (700, 640), (800, 625), (880, 650)], tolerance=150),
     'act1_gut_vera': dict(painting='backgrounds/maze/maze_vera.webp', bounds=[FRAME],
         seeds=[(480, 560), (480, 680), (330, 540), (640, 540)], tolerance=110),
@@ -53,9 +54,10 @@ ROOMS = {
     'act1_gut_eggs': dict(painting='backgrounds/maze/maze_nursery.webp',
         bounds=[[(370, 545), (590, 545), (625, 600), (660, 720), (300, 720), (335, 600)]],
         seeds=[(480, 580), (480, 680), (400, 650), (560, 650)], tolerance=120),
-    # the brood chamber: the floor before the basket; the drop-hole is cut out
+    # the brood chamber: the floor before the basket; the drop-hole is cut out, and the left edge stays off the
+    # egg-hung wall and the back edge in front of the two guards' feet, never behind them (Dec 17 2026)
     'act1_gut_brood': dict(painting='backgrounds/maze/maze_court_2.webp',
-        bounds=[[(70, 482), (300, 470), (560, 470), (566, 600), (660, 650), (790, 662), (820, 720), (130, 720), (60, 600)]],
+        bounds=[[(110, 500), (300, 498), (560, 498), (566, 600), (660, 650), (790, 662), (820, 720), (150, 720), (95, 600)]],
         exclude=[[[566, 478], [905, 478], [905, 652], [566, 652]]],
         seeds=[(200, 560), (400, 520), (300, 660), (520, 680), (700, 690)], tolerance=120),
     # the Queen's court: the sinew ledge in front of her
