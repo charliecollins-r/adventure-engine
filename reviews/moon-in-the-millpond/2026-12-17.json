@@ -1,0 +1,216 @@
+{
+ "scenario": "moon-in-the-millpond",
+ "title": "The Moon Fell in the Millpond",
+ "date": "2026-12-17",
+ "commit": "be9a0f2",
+ "round": 7,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn on fresh play (41 steps, win), the tour (20 stops, a card for every death), and the script of be9a0f2",
+ "average": 8.52,
+ "why": "Average 8.52 (7 of 9 ready), up from 8.31, every persona 8.4 or more, on the owner's KQ5 bar: five fair, warned deaths, sleep-talk that no longer solves, a card for grown-ups. The stop rule is met (8.5+, none under 8). What's left needs the owner (a younger voice for Tamsin, a voice batch, a recorded lullaby, the badge, death pictures) or is a bigger design change (a two-step puzzle).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.7,
+   "potential": 9.0,
+   "ready": true,
+   "verdict": "The death cards are the funniest writing in the game ('Mister Hob's houses all fell down'), and the miller's sleep-talk now colours the room instead of solving it.",
+   "improvements": [
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon, the heron and Hob are silent in most scenes; Tamsin's cast voice sounds about 14, old for a ten-year-old.",
+     "where": "voices",
+     "fix": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines."
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Now it feels like Daventry: the jetty groans, the wheel shifts, the heron warns you once. Every death is telegraphed and Undo is one click. A larger game would want a death you can only avoid by thinking ahead.",
+   "improvements": [
+    {
+     "title": "The puzzles are still a straight line",
+     "summary": "Each puzzle has one fair answer and the hints walk you to it. A grown-up player would enjoy one red herring or a second step (the minnows only rising when the heron isn't looking, say).",
+     "where": "build_scenario.py",
+     "fix": "One puzzle with a second step or a decoy, kept fair and proved.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "One puzzle with a second step or a decoy, kept fair and proved."
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.4,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "I got a little nervous about clicking Move on things, which is the point. The warnings are fair and Undo is right there.",
+   "improvements": [
+    {
+     "title": "The song panel is small",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Every death is schema: a Look, a warning flag, then traverse/visual_cue/delay_then into game_over, through one STAGED() helper. Tour stops prove each card.",
+   "improvements": [
+    {
+     "title": "The song panel is small",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.6,
+   "potential": 8.9,
+   "ready": false,
+   "verdict": "Each death has its own sound (planks, the wheel's groan into a splash, the clack and splash, a roar and a slam), and Tamsin sits better on the night bank. The deaths themselves are a jolt and a card; the music is still a stand-in.",
+   "improvements": [
+    {
+     "title": "The deaths are told, not shown",
+     "summary": "She walks out on the jetty and vanishes, and the card says the rest; the wheel, the heron and Mister Hob are a sound and a jolt. A KQ5 death has its own little picture.",
+     "where": "sprites (owner: pictures)",
+     "fix": "A small fall-and-splash sheet for Tamsin (three frames), and Mister Hob rising from his chair: owner's pictures, about $0.10-0.20 if the agent draws them in the house style.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A small fall-and-splash sheet for Tamsin (three frames), and Mister Hob rising from his chair: owner's pictures, about $0.10-0.20 if the agent draws them in the house style."
+    },
+    {
+     "title": "A recorded theme",
+     "summary": "The chiptune stand-in carries the mood but not a lullaby's warmth.",
+     "where": "audio/music_pond.mp3",
+     "fix": "A recorded lullaby from the owner: a gentle night lullaby on harp and low flute, 60-90 s, loopable, 3/4 time, for a fairy tale about a girl singing the Moon out of a millpond. Drop the file into audio/ as music_pond.mp3 and say so.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A recorded lullaby from the owner: a gentle night lullaby on harp and low flute, 60-90 s, loopable, 3/4 time, for a fairy tale about a girl singing the Moon out of a millpond. Drop the file into audio/ as music_pond.mp3 and say so."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.4,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Folding danger into a finished game took one helper and four tour stops; the soft-lock search doesn't list deaths that change no state, so the tour is the proof. Worth a line in the guide.",
+   "improvements": [
+    {
+     "title": "The song panel is small",
+     "summary": "The rhythm overlay sits small in the middle of a big screen.",
+     "where": "RhythmWidget.tsx (shared)",
+     "fix": "Scale the overlay with the stage.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Scale the overlay with the stage."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.4,
+   "potential": 8.7,
+   "ready": false,
+   "verdict": "It has a little bite now and a heroine of its own. The silent cast and the method badge are still what an anti-AI player will point at.",
+   "improvements": [
+    {
+     "title": "The badge",
+     "summary": "The card's highlight sells the method rather than the game.",
+     "where": "metadata.highlight",
+     "fix": "Owner's call: keep 'Made entirely by AI', reword it, or drop it.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Owner's call: keep 'Made entirely by AI', reword it, or drop it."
+    },
+    {
+     "title": "Only five voiced lines",
+     "summary": "The Moon, the heron and Hob are silent in most scenes; Tamsin's cast voice sounds about 14, old for a ten-year-old.",
+     "where": "voices",
+     "fix": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner's go: recast Tamsin younger and a batch of about 400 credits for the Moon's and the heron's main lines."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "Danger is spread across both rooms and every NPC; each is a Look plus a warning, so it's fair. The puzzles no longer give themselves away. One puzzle with a second step would lift it.",
+   "improvements": [
+    {
+     "title": "The puzzles are still a straight line",
+     "summary": "Each puzzle has one fair answer and the hints walk you to it. A grown-up player would enjoy one red herring or a second step (the minnows only rising when the heron isn't looking, say).",
+     "where": "build_scenario.py",
+     "fix": "One puzzle with a second step or a decoy, kept fair and proved.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "One puzzle with a second step or a decoy, kept fair and proved."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.5,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The jetty and the pond now play on screen (she walks out and is gone, then the splash and the card). The wheel and the heron are still sound and jolt only.",
+   "improvements": [
+    {
+     "title": "The deaths are told, not shown",
+     "summary": "She walks out on the jetty and vanishes, and the card says the rest; the wheel, the heron and Mister Hob are a sound and a jolt. A KQ5 death has its own little picture.",
+     "where": "sprites (owner: pictures)",
+     "fix": "A small fall-and-splash sheet for Tamsin (three frames), and Mister Hob rising from his chair: owner's pictures, about $0.10-0.20 if the agent draws them in the house style.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "A small fall-and-splash sheet for Tamsin (three frames), and Mister Hob rising from his chair: owner's pictures, about $0.10-0.20 if the agent draws them in the house style."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Optional: one puzzle with a second step or a decoy (design)",
+  "Shared: a larger rhythm overlay"
+ ],
+ "owner_asks": [
+  "Recast Tamsin's voice younger: the current voice sounds about 14, old for a ten-year-old (no credits spent; a re-record of her three voiced lines, about 150 credits)",
+  "Optional: a recorded lullaby (harp and low flute, 60-90 s, loopable, 3/4; drop in as audio/music_pond.mp3)",
+  "Keep, reword or drop the card's 'Made entirely by AI' highlight",
+  "A voice batch of about 400 credits for the Moon's and the heron's main lines",
+  "Optional: death pictures (Tamsin's fall and splash, Mister Hob rising): about $0.20 of Gemini on your go"
+ ]
+}
