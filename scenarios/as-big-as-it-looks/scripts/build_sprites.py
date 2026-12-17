@@ -22,8 +22,9 @@ room's grid, never a resampled copy; the sizes' sheets have the same columns, ro
     items/raw/items.png             eight icons in two rows of four (prompts/items.txt)
 
 Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
-    sprites/dot_idle[_84|_71|...|_13].png     2 columns (still, a breath) x 3 rows (down, right, up); the suffix
-                                               is the size in percent (quarter-octave steps from 100 down to 13)
+    sprites/dot_idle[_200|_141|_119|_84|...|_12].png  2 columns (still, a breath) x 3 rows (down, right, up); the
+                                               suffix is the size in percent (2 and the quarter-octave steps from
+                                               141 down to 12)
     sprites/dot_walk[...].png                  4 columns (stride, pass, stride, pass) x 3 rows (right, down, up)
     sprites/dot_<pose>[...].png                one-frame poses at each size (character sets: set_character)
     sprites/little_walk[...].png               2 columns toward us; little_reach/kite.png at size 1
@@ -47,10 +48,12 @@ OUTLINE = (30, 24, 40)
 # file suffix -> size: quarter-octave steps from 1 down to 1/8 (each a fresh read of the raw at that step), so she
 # grows and shrinks in small, crisp steps as she walks the deep lane
 SIZES = {'': 1.0, **{f'_{round(100 * 2 ** (-i / 4))}': round(2 ** (-i / 4), 4) for i in range(1, 13)}}
-# Dot also comes closer than size 1 (the front of the lane): 1.19 and 1.41, read finer from the same raw sheets (her
-# sheets are drawn about 130 blocks tall, so these are still the drawing's own pixels, a few rows read twice). Size 2
-# (the mouse village, the giant's path) is her size-1 sheet doubled, whole pixels, and needs no file.
-DOT_SIZES = {'_141': 1.4142, '_119': 1.1892, **SIZES}
+# Dot also comes closer than size 1: 1.19, 1.41 and 2 (the mouse village, the giant's path), read finer from the same
+# raw sheets. Her model, walk and pose sheets are drawn 190-240 blocks tall, so even size 2 (192 game pixels) is the
+# drawing's own pixels. Size 2 used to be her size-1 sheet with every pixel doubled, which three panelists caught
+# (round 6: "size 2 is size 1 doubled"). The second pose sheet (the crawl, the boat, the mishaps) is drawn smaller, so
+# at size 2 a few of its rows are read twice (not visible at 100%).
+DOT_SIZES = {'_200': 2.0, '_141': 1.4142, '_119': 1.1892, **SIZES}
 
 
 def figures(path, min_px=3000, row_height=None, group=0):
@@ -177,11 +180,11 @@ for suffix, size in DOT_SIZES.items():
         cell = read(po_rgb, p, step_po * k)
         (c,), PW, PH = S.cells([cell], anchor='feet', pad=1)
         save([c], f'dot_{name}{suffix}', frame_rate=0)
-        if name == 'pinch' and size == 1:
+        if name == 'pinch' and size in (1, 2):
             al = c[..., 3] > 0
             ys, xs = np.nonzero(al[:PH // 2])
             i = np.argmax(xs)
-            meta['pinch_hand'] = [int(xs[i]), int(ys[i]), PW, PH]
+            meta['pinch_hand' + ('_200' if size == 2 else '')] = [int(xs[i]), int(ys[i]), PW, PH]
 
     p2 = [read(p2_rgb, p, step_p2 * k) for p in p2_p]
     crawl, _, _ = S.cells(p2[:2], anchor='feet', pad=1)

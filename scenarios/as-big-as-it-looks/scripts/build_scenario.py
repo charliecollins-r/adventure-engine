@@ -62,8 +62,8 @@ SUFFIXES = sorted(DOT['sizes'], key=lambda s: -DOT['sizes'][s]['size'])         
 
 
 def sized(name, sets=True, **kw):
-    """A sprite set (or an object sprite) from its size-1 sheet, with every other drawn size in `sizes`, and size 2:
-    the size-1 sheet with its pixels doubled (whole pixels, no file)."""
+    """A sprite set (or an object sprite) from its size-1 sheet, with every other drawn size in `sizes` (2 down to
+    1/8, each its own read of the raw drawing)."""
     base = S(name, **kw)
     sizes = []
     for suf in SUFFIXES:
@@ -72,7 +72,6 @@ def sized(name, sets=True, **kw):
         m = side(f'{name}{suf}')
         sizes.append({'size': DOT['sizes'][suf]['size'], 'file': m['file'], 'frame_width': m['frame_width'],
                       'frame_height': m['frame_height']})
-    sizes.insert(0, {'size': 2})
     base['sizes'] = sizes
     return base
 
@@ -121,9 +120,9 @@ BIG = F('dot_size', 'big')
 SHADOW = lambda w, h=6: {'width': w, 'height': h, 'color': 'rgba(30,40,20,0.6)', 'opacity': 0.55, 'offset_y': -1}
 
 # Her pinching hand at size 2, from her feet (build_sprites.py measured it on the pinch sheet): where she must stand
-# for a far thing to sit between her finger and thumb. Size 2 is her size-1 sheet with every pixel doubled.
-_hx, _hy, _fw, _fh = DOT['pinch_hand']
-HAND = ((_hx - _fw / 2) * 2 * 2.0, (_fh - _hy) * 2 * 2.0 * 720 / 540)
+# for a far thing to sit between her finger and thumb, on her size-2 pinch sheet.
+_hx, _hy, _fw, _fh = DOT['pinch_hand_200']
+HAND = ((_hx - _fw / 2) * 2.0, (_fh - _hy) * 2.0 * 720 / 540)
 
 
 def LINE_UP(target, then):
@@ -588,14 +587,15 @@ door_objs = [
         U('letter', LINE_UP(LETTERBOX_MID, POST()), [BIG], in_place=True),
         U('letter', [SAY(LETTER_TRY), LINE_UP(LETTERBOX_MID, POST())], [F('letter_tried')], in_place=True),
         U('letter', [SF('letter_tried'),
-                     SAY("I stretch. I hop. The letterbox is still ten of me up the door. Back at the front of the "
-                         "path somebody's chalked a cross, with an arrow pointing up here. From there it looked "
-                         "small enough to post.")]),
+                     SEQ(BEAT(SAY("I stretch. I hop. The letterbox is still ten of me up the door.")),
+                         BEAT(SAY("Back at the front of the path somebody's chalked a cross, with an arrow pointing "
+                                  "up here. From there it looked small enough to post.")))]),
     ], walk_to=(480, 525, 'up'), look_range=False),
     obj('chalk', 'Chalk cross', 'A chalk cross on the path, with an arrow.', CHALK_SPOT[0], CHALK_SPOT[1] + 6, 40, 24, [
-        I('look', SAY("A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and tiny "
-                      "footprints all round it. The mice deliver here. From this spot, I'd bet, a giant's letterbox "
-                      "is exactly mouse-sized.")),
+        I('look', SEQ(BEAT(SAY("A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and "
+                               "tiny footprints all round it.")),
+                      BEAT(SAY("The mice deliver here. From this spot, I'd bet, a giant's letterbox is exactly "
+                               "mouse-sized.")))),
         I('hand', TRAVERSE([CHALK_SPOT], from_here=True, facing='right', then=[
             SAY("I stand on the cross and look up. The letterbox sits right by my fingertips, the size of a stamp.")]),
           in_place=True),
@@ -631,12 +631,17 @@ door_objs = [
 
 
 
+TOP_MAX = 150      # characters: two lines of the talk box, which then ends above the letterbox
+
+
 def on_top(node):
     """Every line in `node` shown at the top of the picture: on the doorstep the puzzle is the path at the bottom
-    (the chalk cross under her feet), so no line may cover it."""
+    (the chalk cross under her feet), so no line may cover it. A line there keeps to two lines of the box, so the
+    box never reaches the letterbox either (a three-line box touched it: the Polish Lead's 200% pass)."""
     if isinstance(node, dict):
         if node.get('type') == 'message':
             node['position'] = 'top'
+            assert len(node.get('text', '')) <= TOP_MAX, f'doorstep line over two lines: {node["text"][:60]}...'
         for v in node.values():
             on_top(v)
     elif isinstance(node, list):
@@ -938,7 +943,7 @@ scenario = {
                             'showcase-checklist': {'count': 2, 'why': 'opening and win voices wait for the voice batch'},
                             # every beat waits for the line before it (after_voice: its reading time until there is a
                             # clip, as SCENARIO_SCHEMA says); the lint counts only voiced lines, so each beat warns
-                            'other': {'count': 30, 'why': 'after_voice beats wait the reading time of unvoiced lines'}}},
+                            'other': {'count': 32, 'why': 'after_voice beats wait the reading time of unvoiced lines'}}},
         'generated_by': 'scripts/build_scenario.py',
         'made_by': 'an AI agent',
         'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the engine's new "

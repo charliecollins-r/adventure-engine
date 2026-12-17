@@ -53,7 +53,7 @@
           "why": "opening and win voices wait for the voice batch"
         },
         "other": {
-          "count": 30,
+          "count": 32,
           "why": "after_voice beats wait the reading time of unvoiced lines"
         }
       }
@@ -2256,7 +2256,7 @@
             {
               "type": "traverse",
               "path": [
-                [524, 705]
+                [521, 703]
               ],
               "from_here": true,
               "facing": "right",
@@ -2310,7 +2310,7 @@
             {
               "type": "traverse",
               "path": [
-                [524, 705]
+                [521, 703]
               ],
               "from_here": true,
               "facing": "right",
@@ -3291,8 +3291,8 @@
         }
       ],
       "walk_to": {
-        "x": 561,
-        "y": 622,
+        "x": 558,
+        "y": 620,
         "facing": "right"
       },
       "look_range": false,
@@ -5882,7 +5882,7 @@
             {
               "type": "traverse",
               "path": [
-                [362, 619]
+                [359, 617]
               ],
               "from_here": true,
               "facing": "right",
@@ -6039,7 +6039,7 @@
             {
               "type": "traverse",
               "path": [
-                [362, 619]
+                [359, 617]
               ],
               "from_here": true,
               "facing": "right",
@@ -6188,9 +6188,30 @@
               "value": "true"
             },
             {
-              "type": "message",
-              "text": "I stretch. I hop. The letterbox is still ten of me up the door. Back at the front of the path somebody's chalked a cross, with an arrow pointing up here. From there it looked small enough to post.",
-              "position": "top"
+              "type": "sequence",
+              "beats": [
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I stretch. I hop. The letterbox is still ten of me up the door.",
+                      "position": "top"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back at the front of the path somebody's chalked a cross, with an arrow pointing up here. From there it looked small enough to post.",
+                      "position": "top"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         }
@@ -6208,8 +6229,8 @@
       "name": "Chalk cross",
       "description": "A chalk cross on the path, with an arrow.",
       "position": {
-        "x": 362,
-        "y": 625
+        "x": 359,
+        "y": 623
       },
       "size": {
         "width": 40,
@@ -6227,9 +6248,30 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and tiny footprints all round it. The mice deliver here. From this spot, I'd bet, a giant's letterbox is exactly mouse-sized.",
-              "position": "top"
+              "type": "sequence",
+              "beats": [
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "A chalk cross on the flagstones, with an arrow pointing up at the letterbox, and tiny footprints all round it.",
+                      "position": "top"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The mice deliver here. From this spot, I'd bet, a giant's letterbox is exactly mouse-sized.",
+                      "position": "top"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -6240,7 +6282,7 @@
             {
               "type": "traverse",
               "path": [
-                [362, 619]
+                [359, 617]
               ],
               "from_here": true,
               "facing": "right",
@@ -6263,7 +6305,7 @@
             {
               "type": "traverse",
               "path": [
-                [362, 619]
+                [359, 617]
               ],
               "from_here": true,
               "facing": "right",
@@ -6829,7 +6871,10 @@
         ],
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_idle_200.png",
+            "frame_width": 93,
+            "frame_height": 193
           },
           {
             "size": 1.4142,
@@ -6932,7 +6977,10 @@
         ],
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_walk_200.png",
+            "frame_width": 93,
+            "frame_height": 193
           },
           {
             "size": 1.4142,
@@ -7035,7 +7083,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_pinch_200.png",
+            "frame_width": 123,
+            "frame_height": 190
           },
           {
             "size": 1.4142,
@@ -7137,7 +7188,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_kneel_200.png",
+            "frame_width": 141,
+            "frame_height": 139
           },
           {
             "size": 1.4142,
@@ -7239,7 +7293,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_whistle_200.png",
+            "frame_width": 75,
+            "frame_height": 189
           },
           {
             "size": 1.4142,
@@ -7341,7 +7398,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_knock_200.png",
+            "frame_width": 85,
+            "frame_height": 193
           },
           {
             "size": 1.4142,
@@ -7443,7 +7503,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_wave_200.png",
+            "frame_width": 102,
+            "frame_height": 194
           },
           {
             "size": 1.4142,
@@ -7545,7 +7608,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_letter_200.png",
+            "frame_width": 68,
+            "frame_height": 192
           },
           {
             "size": 1.4142,
@@ -7647,7 +7713,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_row_200.png",
+            "frame_width": 172,
+            "frame_height": 180
           },
           {
             "size": 1.4142,
@@ -7749,7 +7818,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_fall_200.png",
+            "frame_width": 243,
+            "frame_height": 186
           },
           {
             "size": 1.4142,
@@ -7851,7 +7923,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_flat_200.png",
+            "frame_width": 323,
+            "frame_height": 78
           },
           {
             "size": 1.4142,
@@ -7953,7 +8028,10 @@
         "loop": false,
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_panic_200.png",
+            "frame_width": 136,
+            "frame_height": 194
           },
           {
             "size": 1.4142,
@@ -8054,7 +8132,10 @@
         ],
         "sizes": [
           {
-            "size": 2
+            "size": 2.0,
+            "file": "sprites/dot_crawl_200.png",
+            "frame_width": 217,
+            "frame_height": 128
           },
           {
             "size": 1.4142,
