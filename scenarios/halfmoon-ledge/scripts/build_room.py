@@ -1,29 +1,33 @@
 #!/usr/bin/env python3
-"""The Light at Halfmoon Ledge: the room's painting, from Gemini's raw picture to the game's 320x180 grid.
+"""The Light at Halfmoon Ledge: the four rooms' paintings and the win card, from Gemini's raw pictures to the game's
+480x270 grid (the house style, docs/ART_GUIDE.md → The House Style).
 
-    backgrounds/raw/room_b.png              the room as Gemini drew it (scripts/prompts/room_320.txt; room_a.png was
-                                             the first try, on a finer 480x270 grid, kept as the reference it redrew)
-    backgrounds/edits/window_sky_edit.png   a mask edit of it (scripts/prompts/window_sky_edit.txt): the window's sky
-                                             without the frozen lightning bolt (the storm flashes are view.particles)
-    backgrounds/edits/window_sky_mask.png   the magenta mask that edit was asked for
+    backgrounds/raw/room_480.png     the keeper's room, the game's anchor room, drawn from text with only a pixel-size
+                                     reference (scripts/prompts/room_480.txt; Blackmarsh's 480x270 cell attached)
+    backgrounds/raw/lamp_room.png    the lantern room at the top of the tower (scripts/prompts/lamp_room.txt, the anchor
+                                     attached, so it lands on the same 2.865-pixel grid)
+    backgrounds/raw/watch_room.png   the watch room, the landing halfway up the tower (scripts/prompts/watch_room.txt,
+                                     the anchor attached)
+    backgrounds/raw/gallery.png      the gallery, the iron walkway round the lantern outside (scripts/prompts/gallery.txt,
+                                     the anchor and the ending's raw attached)
+    backgrounds/raw/ending_480.png   the win card: the tower lit, its beam on the schooner (scripts/prompts/ending_480.txt)
 
-Writes backgrounds/room.webp: the raw room with ONLY the masked sky merged in (advkit.edits.merge), read on its own
-pixel grid one value per cell (advkit.pixgrid; never averaged), fitted to 320x180 and drawn back 6x with hard pixels.
-Haskell's notice is printed onto the sheet in code (no letters). Also backgrounds/source/room_low.png (the 320x180 game pixels) for the other art scripts to read.
-
-    backgrounds/raw/ending_b.png            the win card's picture (scripts/prompts/ending_b.txt, the room attached as
-                                             its style reference): a tall granite tower lit and the beam on the
-                                             schooner's sails; the ship alone is turned in code to sail away (ending.png was the first try:
-                                             a short white pier light, the ship heading for the rocks)
-
-Writes backgrounds/ending.webp the same way, on its own grid.
+Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never averaged or resampled), fitted to
+480x270 and drawn back 4x with hard pixels (1920x1080). In code, on the game grid:
+  - Haskell's notice gets its print (no letters: a heading bar, broken lines of print, a signature, a red seal);
+  - the oil butt's head gets its Regulation Fifteen stencil (REG over 15, worn cream paint);
+  - the lamp room's burner: Gemini lit a little flame on it though the lamp is out; it becomes the charred stub of
+    wick the lines describe (the flame's pixels take the glass behind them from the same row);
+  - the win card's schooner is turned to sail away from the tower (her pixels mirrored on her own centre, the hole she
+    leaves filled from the sky and sea beside it), her wake trailing back toward the rocks.
+Writes backgrounds/room.webp, lamp_room.webp, watch_room.webp, gallery.webp, ending.webp and the game pixels the other
+art scripts read: backgrounds/source/{room,lamp,watch_room,gallery,ending}_low.png.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 def _engine_root():
-    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
-    else where it was when this scenario was scaffolded."""
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit."""
     if os.environ.get('ADVENTURE_ENGINE'):
         return os.environ['ADVENTURE_ENGINE']
     d = HERE
@@ -34,39 +38,43 @@ def _engine_root():
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
-from advkit import pixgrid as P, edits
+import cv2
+from scipy import ndimage
+from advkit import pixgrid as P
 
-GAME = (320, 180)
-raw = P.load(os.path.join(SCN, 'backgrounds/raw/room_b.png'))
-edit = P.load(os.path.join(SCN, 'backgrounds/edits/window_sky_edit.png'))
-mask = P.load(os.path.join(SCN, 'backgrounds/edits/window_sky_mask.png'))
-region = edits.region_from_mask(mask, raw.shape)
-merged, info = edits.merge(raw, edit, region, grow=2, feather=0.0)
-print(f"window sky merged: {info['inliers']} inliers, residual {info['resid']:.1f}")
-grid = P.grid_of(raw)                                  # the room's own grid, measured on the unedited picture
-low = P.fit(P.sample(merged, *grid), GAME)
+GAME = (480, 270)
+UP = 4
+ANCHOR = os.path.join(SCN, 'backgrounds/raw/room_480.png')
 
-# Haskell's notice: the room prompt asked for a blank sheet, and a blank sheet read as a missing picture. It is printed
-# here on the room's own grid, game pixel by game pixel, with no letters (nothing to read as nonsense text): a heavy
-# heading bar, broken lines of grey print, a scrawled signature and the Board's red seal. The sheet is x 185-198,
-# y 77-95, its two nails at the top.
-INK, PRINT, SEAL, SEAL_DARK = (44, 36, 48), (104, 100, 110), (164, 34, 34), (104, 20, 24)
-def notice(img):
-    img = img.copy()
-    img[80:82, 187:197] = INK                                           # NOTICE, as a bar
-    for y, runs in ((84, [(186, 191), (192, 197)]), (86, [(186, 189), (190, 196)]), (88, [(186, 193), (194, 197)]),
-                    (90, [(186, 188), (189, 195)])):
-        for x0, x1 in runs:
-            img[y, x0:x1] = PRINT                                       # lines of print, broken into words
-    img[93, 187:191:2] = INK; img[92, 188:192:2] = INK                  # the signature: E. Haskell
-    img[92:94, 195:197] = SEAL; img[93, 196] = SEAL_DARK                # the seal
-    return img
-low = notice(low)
+def read(name):
+    raw = P.load(os.path.join(SCN, f'backgrounds/raw/{name}.png'))
+    same = P.same_grid(raw, P.load(ANCHOR))
+    assert same[0], f'{name} is not on the anchor room\'s grid: re-prompt it, never resample ({same})'
+    return P.fit(P.sample(raw, *P.grid_of(raw)), GAME).astype(np.uint8)
 
-# Regulation Fifteen, stenciled on the oil butt's head above the tap (the lines say it is): REG over 15, in a worn
-# cream paint laid pixel by pixel on the room's grid (no letters for Gemini to garble; at five pixels a flame symbol
-# reads as a blot, so it is the number alone), a little broken like a real stencil: three pixels worn to the wood.
-PAINT, WORN = (150, 134, 104), (108, 94, 74)
+def save(low, name):
+    P.save(low, os.path.join(SCN, f'backgrounds/source/{name}_low.png'))
+    P.save(P.upscale(low, UP), os.path.join(SCN, f'backgrounds/{"lamp_room" if name == "lamp" else name}.webp'))
+
+def stamp(img, rows, x0, y0, colours):
+    for dy, row in enumerate(rows):
+        for dx, ch in enumerate(row):
+            if ch in colours:
+                img[y0 + dy, x0 + dx] = colours[ch]
+
+# ── the keeper's room ───────────────────────────────────────────────────────────────────────────────────────────
+room = read('room_480')
+# Haskell's notice (the sheet is x 278-303, y 102-133): print laid game pixel by game pixel, no letters
+INK, PRINT, SEAL, SEAL_DARK = (44, 36, 48), (112, 104, 110), (164, 34, 34), (104, 20, 24)
+room[106:108, 283:299] = INK                                            # NOTICE, as a bar
+for y, runs in ((111, [(282, 290), (291, 299)]), (114, [(282, 286), (287, 296), (297, 300)]),
+                (117, [(282, 293), (294, 299)]), (120, [(282, 285), (286, 297)]),
+                (123, [(282, 291), (292, 300)]), (126, [(282, 288)])):
+    for a, b in runs:
+        room[y, a:b] = PRINT                                            # lines of print, broken into words
+room[129, 283:290:2] = INK; room[128, 284:291:2] = INK                  # the signature: E. Haskell
+room[127:131, 296:300] = SEAL; room[128:130, 297:299] = SEAL_DARK       # the Board's seal
+# Regulation Fifteen on the butt's head (x 340-372, y 167-215), above the tap
 STENCIL = ['##..###..##',
            '#.#.#...#..',
            '##..##..#.#',
@@ -78,50 +86,68 @@ STENCIL = ['##..###..##',
            '...#..##...',
            '...#....#..',
            '..###.##...']
-WORN_AT = {(4, 0), (0, 4), (7, 6)}
-def stencil(img, x0=232, y0=123):
-    img = img.copy()
-    for dy, row in enumerate(STENCIL):
-        for dx, ch in enumerate(row):
-            if ch == '#':
-                img[y0 + dy, x0 + dx] = WORN if (dx, dy) in WORN_AT else PAINT
-    return img
-low = stencil(low)
-P.save(low, os.path.join(SCN, 'backgrounds/source/room_low.png'))
-P.save(P.upscale(low, 6), os.path.join(SCN, 'backgrounds/room.webp'))
-print(f'wrote backgrounds/room.webp ({GAME[0] * 6}x{GAME[1] * 6}) from a {grid[0]:.3f}-pixel grid')
+stencil = [r for r in STENCIL]
+stencil[0] = 'w' + stencil[0][1:]; stencil[4] = stencil[4][:4] + 'w' + stencil[4][5:]; stencil[7] = stencil[7][:6] + 'w' + stencil[7][7:]
+stamp(room, stencil, 351, 175, {'#': (156, 138, 104), 'w': (112, 96, 74)})
+save(room, 'room')
+print('wrote backgrounds/room.webp (1920x1080, 480x270 game pixels)')
 
-# ending_b.png (scripts/prompts/ending_b.txt): asked for a schooner sailing away to the right, Gemini drew a tall granite
-# tower and the beam on her sails, but her bow points left, at the tower, and her wake trails behind. Only the ship
-# is turned, on the game grid: her pixels (dark outline and rigging, gold sails, brown hull) are cut from the sky and
-# beam around them, the hole is filled from its edges (cv2.inpaint, one value per game pixel, so the fill stays on the
-# grid), and she is drawn back mirrored on her own centre, with the strip of wake under her; now she sails out to the
-# right, stern to the rocks. No resampling: every pixel moved is a whole game pixel.
-import cv2
-from scipy import ndimage
-SHIP = [(242, 40), (264, 39), (266, 42), (262, 66), (276, 68), (281, 110), (276, 116), (276, 122), (272, 131),
-        (258, 134), (230, 131), (222, 124), (212, 111), (220, 102), (225, 90), (230, 75), (238, 68)]   # x, y game px
-WAKE = (210, 128, 300, 148)        # x0, y0, x1, y1: the foam under her and trailing off
+# ── the lantern room ────────────────────────────────────────────────────────────────────────────────────────────
+lamp = read('lamp_room')
+BURNER = (230, 110, 250, 128)                                           # x0, y0, x1, y1 round the painted flame
+x0, y0, x1, y1 = BURNER
+c = lamp[y0:y1, x0:x1].astype(int)
+warm = ((c[..., 0] > c[..., 2] + 8) & (c[..., 0] > 80)) | (c.mean(2) > 150)
+warm[14:] = False                                                         # the brass below the burner's mouth stays
+for y, x in zip(*np.nonzero(warm)):
+    lamp[y0 + y, x0 + x] = lamp[y0 + y, x0 - 6]                         # the glass behind it, from the same row
+# the burnt stub: a black crust of wick standing a pixel or two out of the burner's mouth
+stamp(lamp, ['.kk.', 'kckk', 'kkck'], 237, 119, {'k': (22, 18, 24), 'c': (58, 48, 44)})
+save(lamp, 'lamp')
+print('wrote backgrounds/lamp_room.webp')
 
-def turn_ship(low):
-    low = low.astype(np.uint8).copy()
-    poly = np.zeros(low.shape[:2], np.uint8)
+# ── the watch room and the gallery: as drawn ──────────────────────────────────────────────────────────────────────
+for name in ('watch_room', 'gallery'):
+    save(read(name), name)
+print('wrote backgrounds/watch_room.webp, backgrounds/gallery.webp')
+
+# ── the win card: the schooner turned to sail away ──────────────────────────────────────────────────────────────
+end = read('ending_480')
+SHIP = [(300, 176), (330, 104), (356, 72), (364, 60), (402, 54), (424, 54), (438, 60), (438, 172), (432, 176),
+        (424, 186), (420, 200), (410, 212), (330, 212), (310, 196)]       # x, y game px round her, sails and hull
+WAKE = (290, 196, 440, 222)                                              # the foam under her
+
+def ship_mask(img):
+    poly = np.zeros(img.shape[:2], np.uint8)
     cv2.fillPoly(poly, [np.array(SHIP, np.int32)], 1)
-    rgb = low.astype(int)
+    rgb = img.astype(int)
     lum = rgb.mean(2)
-    ship = poly.astype(bool) & ((lum < 50) | (rgb[..., 0] - rgb[..., 2] > 55))
-    ship = ndimage.binary_fill_holes(ndimage.binary_closing(ship, iterations=1)) & poly.astype(bool)
-    ys, xs = np.nonzero(ship)
-    cx2 = xs.min() + xs.max()                                     # mirror x -> cx2 - x
-    hole = ndimage.binary_dilation(ship, iterations=1)
-    out = cv2.inpaint(low, hole.astype(np.uint8), 3, cv2.INPAINT_TELEA)
-    x0, y0, x1, y1 = WAKE
-    out[y0:y1, x0:x1] = out[y0:y1, x0:x1][:, ::-1]                # the wake trails the other way
-    out[ys, cx2 - xs] = low[ys, xs]
+    m = poly.astype(bool) & ((lum < 60) | (rgb[..., 0] - rgb[..., 2] > 40))
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=1)) & poly.astype(bool)
+    return m
+
+def turn_ship(img):
+    m = ship_mask(img)
+    ys, xs = np.nonzero(m)
+    cx2 = xs.min() + xs.max()
+    hole = ndimage.binary_dilation(m, iterations=1)
+    placed = np.zeros_like(m)
+    placed[ys, cx2 - xs] = True
+    out = img.copy()
+    a, b, c_, d = WAKE
+    out[b:d, a:c_] = img[b:d, a:c_][:, ::-1]
+    # where she was and is no longer: whole pixels of the sky or sea beside it, from the nearest offset on the same row
+    # that lands outside her (never a blur: the fill stays pixel art)
+    rgb = img.astype(int)
+    warm = rgb[..., 0] - rgb[..., 2] > 20                                # the beam and her gold sails are not sky
+    for y, x in zip(*np.nonzero(hole & ~placed)):
+        for dx in (40, -40, 56, -56, 72, -72, 90, -90, 110, -110):
+            sx = x + dx
+            if 0 <= sx < img.shape[1] and not hole[y, sx] and not placed[y, sx] and not warm[y, sx]:
+                out[y, x] = img[y, sx]
+                break
+    out[ys, cx2 - xs] = img[ys, xs]
     return out
 
-end_raw = P.load(os.path.join(SCN, 'backgrounds/raw/ending_b.png'))
-eg = P.grid_of(end_raw)
-end_low = turn_ship(P.fit(P.sample(end_raw, *eg), GAME))
-P.save(P.upscale(end_low, 6), os.path.join(SCN, 'backgrounds/ending.webp'))
-print(f'wrote backgrounds/ending.webp from a {eg[0]:.3f}-pixel grid, the schooner turned to sail away')
+save(turn_ship(end), 'ending')
+print('wrote backgrounds/ending.webp, the schooner turned to sail away')

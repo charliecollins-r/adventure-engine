@@ -1,11 +1,11 @@
 {
   "file": "sprites/keeper_idle.png",
-  "frame_width": 44,
-  "frame_height": 82,
+  "frame_width": 64,
+  "frame_height": 118,
   "columns": 2,
   "rows": 3,
   "frame_rate": 2,
-  "scale": 3.0,
+  "scale": 2.0,
   "directions": [
     "down",
     "right",

@@ -1,9 +1,9 @@
 {
   "file": "sprites/prop_wet_matches.png",
-  "frame_width": 8,
-  "frame_height": 4,
+  "frame_width": 11,
+  "frame_height": 5,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 3.0
+  "scale": 2.0
 }

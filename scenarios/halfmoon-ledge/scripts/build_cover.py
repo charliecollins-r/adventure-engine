@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The card's cover: the lamp room: a close shot of the storm window with a schooner on the swell, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the keeper's room: a close shot of the storm window with a schooner on the swell, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,9 +25,9 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "room", "centre": 760, "middle": 520, "zoom": 1.5, "hero": False}],
-    # close on the storm window, a schooner out on the swell, the keeper's lamp on the desk, no keeper (owner, Dec 17
-    # 2026: each card its own subject; zoom 1.5 keeps the 320 grid whole, 9 screen pixels a game pixel)
+    "panels": [{"view": "room", "centre": 640, "middle": 470, "zoom": 1.5, "hero": False}],
+    # close on the storm window, the schooner's lantern out on the swell, the reading lamp on the table, no keeper
+    # (owner, Dec 17 2026: each card its own subject; zoom 1.5 keeps the 480 grid whole, 6 screen pixels a game pixel)
 }
 
 if __name__ == '__main__':

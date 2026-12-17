@@ -1,9 +1,9 @@
 {
   "file": "sprites/prop_oil_can.png",
-  "frame_width": 13,
-  "frame_height": 13,
+  "frame_width": 16,
+  "frame_height": 9,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 3.0
+  "scale": 2.0
 }

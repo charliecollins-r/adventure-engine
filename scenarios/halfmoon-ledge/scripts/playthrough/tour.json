@@ -1,13 +1,3907 @@
 [
   {
     "name": "room-start",
+    "wait": 1500
+  },
+  {
+    "name": "scissors-on-table",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "table",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "wick scissors",
+      "visible": [
+        "scissors"
+      ]
+    }
+  },
+  {
+    "name": "notice",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "notice",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "NOTICE"
+    }
+  },
+  {
+    "name": "key-found",
     "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "book",
+        "verb": "use_item",
+        "item": "wick_scissors"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "fourteen"
+    }
+  },
+  {
+    "name": "pose-kneel-tap",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "add_item",
+        "item": "oil_key"
+      },
+      {
+        "type": "remove_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "oil_tap",
+        "verb": "use_item",
+        "item": "oil_key"
+      }
+    ],
+    "wait": 1500,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_tap"
+    }
+  },
+  {
+    "name": "padlock-open",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "padlock_open_prop"
+      ]
+    }
+  },
+  {
+    "name": "kipper-cold",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "cold herring"
+    }
+  },
+  {
+    "name": "pose-kneel-dish",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 1500,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_dish"
+    }
+  },
+  {
+    "name": "cat-midair",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 3000
+  },
+  {
+    "name": "cat-eating",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "cat_eating",
+        "kipper_in_dish"
+      ]
+    }
+  },
+  {
+    "name": "pose-kneel-box",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wick_box",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1500,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "matches-drying",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "wet_matches"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "matches_wet_prop"
+      ]
+    }
+  },
+  {
+    "name": "climb-behind-rail",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 2300,
+    "expect": {
+      "visible": [
+        "stair_rail"
+      ]
+    }
+  },
+  {
+    "name": "watch-room-arrive",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 9500,
+    "expect": {
+      "line": "watch room"
+    }
+  },
+  {
+    "name": "watch-room-barometer",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "barometer",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "falling"
+    }
+  },
+  {
+    "name": "pose-kneel-can",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "oil_can_spot",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1500,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "kneel_can"
+    }
+  },
+  {
+    "name": "down-the-stairwell",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stairwell",
+        "verb": "move"
+      }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "climb-to-lamp-room",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "w_stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 3200,
+    "expect": {
+      "visible": [
+        "w_stair_rail"
+      ]
+    }
+  },
+  {
+    "name": "lamp-room-arrive",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "w_stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 10000,
+    "expect": {
+      "line": "lamp room"
+    }
+  },
+  {
+    "name": "lamp-look",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "stub"
+    },
+    "dark": true
+  },
+  {
+    "name": "log-clue",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "logbook",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "trim the old wick"
+    },
+    "dark": true
+  },
+  {
+    "name": "gallery",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "gallery",
+        "verb": "move"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "line": "gallery"
+    }
+  },
+  {
+    "name": "gallery-ledge",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ledge",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Halfmoon Ledge"
+    }
+  },
+  {
+    "name": "rail-warning",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "rail",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "drunk"
+    }
+  },
+  {
+    "name": "death-over-the-rail",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rail_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "rail",
+        "verb": "hand"
+      }
+    ],
+    "expect": {
+      "game_over": "lose",
+      "reason": "Over the Rail"
+    },
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
+  },
+  {
+    "name": "wick-fitted",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "wick_new"
+      ]
+    },
+    "dark": true
+  },
+  {
+    "name": "fill-lamp",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "wait": 1000,
+    "dark": true
+  },
+  {
+    "name": "climax-lit",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_filled",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "fill",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 4000,
+    "capture": "on_expect",
+    "expect": {
+      "visible": [
+        "lamp_fire",
+        "lens_lit"
+      ]
+    }
+  },
+  {
+    "name": "win",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_filled",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "fill",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "kind": "win",
+    "until_end_card": true,
+    "expect": {
+      "game_over": "win"
+    }
+  },
+  {
+    "name": "death-regulation-fifteen",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "fire_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "barrel",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "expect": {
+      "game_over": "lose",
+      "reason": "Regulation Fifteen"
+    },
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
+  },
+  {
+    "name": "death-flash-point",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
       {
         "type": "set_view",
         "view": "room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "stove_oil_warned",
+        "value": "true"
       }
     ],
-    "wait": 1500
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "expect": {
+      "game_over": "lose",
+      "reason": "Flash Point"
+    },
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
+  },
+  {
+    "name": "death-topped-up",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_view",
+        "view": "room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_oil_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "reading_lamp",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "expect": {
+      "game_over": "lose",
+      "reason": "Topped Up"
+    },
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
+  },
+  {
+    "name": "window-warning",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "gale"
+    }
+  },
+  {
+    "name": "death-noreaster",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "window_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "expect": {
+      "game_over": "lose",
+      "reason": "Nor'easter"
+    },
+    "dark": true,
+    "wait_for": "game_over",
+    "wait_for_ms": 20000,
+    "wait": 500
   },
   {
     "name": "schooner-1",
@@ -94,938 +3988,7 @@
     }
   },
   {
-    "name": "opening-line",
-    "wait": 3600,
-    "effects": [],
-    "settle": 0
-  },
-  {
-    "name": "matches-drying",
-    "effects": [
-      {
-        "type": "remove_item",
-        "item": "wet_matches"
-      },
-      {
-        "type": "show_object",
-        "object": "matches_wet_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      }
-    ],
-    "wait": 2500
-  },
-  {
-    "name": "notice",
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "notice",
-        "verb": "look"
-      }
-    ],
-    "wait": 2500,
-    "capture": "on_expect",
-    "expect": {
-      "line": "NOTICE"
-    }
-  },
-  {
-    "name": "key-found",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "wick_scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors_prop"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "book",
-        "verb": "use_item",
-        "item": "wick_scissors"
-      }
-    ],
-    "wait": 3000,
-    "capture": "on_expect",
-    "expect": {
-      "line": "Page fourteen"
-    }
-  },
-  {
-    "name": "kneel-tap",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "oil_key"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "oil_tap",
-        "verb": "use_item",
-        "item": "oil_key"
-      }
-    ],
-    "expect": {
-      "pose": "kneel_tap"
-    },
-    "capture": "on_expect"
-  },
-  {
-    "name": "padlock-open",
-    "effects": [
-      {
-        "type": "set_state",
-        "object": "oil_tap",
-        "state": "open"
-      },
-      {
-        "type": "hide_object",
-        "object": "padlock_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "padlock_open_prop"
-      }
-    ],
-    "wait": 1500,
-    "expect": {
-      "visible": [
-        "padlock_open_prop"
-      ]
-    }
-  },
-  {
-    "name": "cat-loaf-closeup",
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "cat",
-        "verb": "look"
-      }
-    ],
-    "wait": 2000
-  },
-  {
-    "name": "kipper-cold",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "kipper"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "dish",
-        "verb": "use_item",
-        "item": "kipper"
-      }
-    ],
-    "wait": 2500,
-    "capture": "on_expect",
-    "expect": {
-      "line": "cold herring"
-    }
-  },
-  {
-    "name": "kipper-warming",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "kipper"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "stove",
-        "verb": "use_item",
-        "item": "kipper"
-      }
-    ],
-    "wait": 2500,
-    "capture": "on_expect",
-    "expect": {
-      "line": "spits"
-    }
-  },
-  {
-    "name": "kneel-dish",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "kipper"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_warm",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "dish",
-        "verb": "use_item",
-        "item": "kipper"
-      }
-    ],
-    "wait": 1000,
-    "expect": {
-      "pose": "kneel_dish"
-    }
-  },
-  {
-    "name": "cat-midair",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "kipper"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_warm",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "dish",
-        "verb": "use_item",
-        "item": "kipper"
-      }
-    ],
-    "wait": 2200
-  },
-  {
-    "name": "cat-landed",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "kipper"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_warm",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "dish",
-        "verb": "use_item",
-        "item": "kipper"
-      }
-    ],
-    "wait": 3600,
-    "expect": {
-      "visible": [
-        "cat_eating"
-      ]
-    }
-  },
-  {
-    "name": "cat-eating",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      }
-    ],
-    "wait": 1500,
-    "expect": {
-      "visible": [
-        "cat_eating"
-      ]
-    }
-  },
-  {
-    "name": "kneel-box",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "wick_box",
-        "verb": "hand"
-      }
-    ],
-    "wait": 1000,
-    "expect": {
-      "pose": "kneel_box"
-    }
-  },
-  {
-    "name": "fire-warning",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "barrel",
-        "verb": "use_item",
-        "item": "dry_matches"
-      }
-    ],
-    "wait": 2500,
-    "expect": {
-      "line": "Six feet"
-    }
-  },
-  {
-    "name": "death",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      },
-      {
-        "type": "set_flag",
-        "flag": "fire_warned",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "barrel",
-        "verb": "use_item",
-        "item": "dry_matches"
-      }
-    ],
-    "wait": 4500,
-    "expect": {
-      "game_over": "lose"
-    },
-    "dark": true
-  },
-  {
-    "name": "death-flash-point",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "set_flag",
-        "flag": "stove_oil_warned",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "stove",
-        "verb": "use_item",
-        "item": "oil_can_full"
-      }
-    ],
-    "expect": {
-      "game_over": "lose",
-      "reason": "Flash Point"
-    },
-    "dark": true,
-    "wait_for": "game_over",
-    "wait_for_ms": 20000,
-    "wait": 500
-  },
-  {
-    "name": "death-topped-up",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "set_flag",
-        "flag": "lamp_oil_warned",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "reading_lamp",
-        "verb": "use_item",
-        "item": "oil_can_full"
-      }
-    ],
-    "expect": {
-      "game_over": "lose",
-      "reason": "Topped Up"
-    },
-    "dark": true,
-    "wait_for": "game_over",
-    "wait_for_ms": 20000,
-    "wait": 500
-  },
-  {
-    "name": "death-noreaster",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "window_warned",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "window",
-        "verb": "hand"
-      }
-    ],
-    "expect": {
-      "game_over": "lose",
-      "reason": "Nor'easter"
-    },
-    "dark": true,
-    "wait_for": "game_over",
-    "wait_for_ms": 20000,
-    "wait": 500
-  },
-  {
-    "name": "window-warning",
-    "effects": [],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "window",
-        "verb": "hand"
-      }
-    ],
-    "wait": 2500,
-    "capture": "on_expect",
-    "expect": {
-      "line": "gale"
-    }
-  },
-  {
-    "name": "climb-behind-rail",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "read_notice",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "key_found",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_dry",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "oil_can_spot"
-      },
-      {
-        "type": "set_state",
-        "object": "oil_tap",
-        "state": "open"
-      },
-      {
-        "type": "hide_object",
-        "object": "padlock_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "padlock_open_prop"
-      },
-      {
-        "type": "remove_item",
-        "item": "wet_matches"
-      },
-      {
-        "type": "add_item",
-        "item": "lamp_wick"
-      },
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      },
-      {
-        "type": "add_score",
-        "id": "notice",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "key",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "oil",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "cat",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "wick",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "matches",
-        "points": 3
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "stair",
-        "verb": "move"
-      }
-    ],
-    "wait": 2300
-  },
-  {
-    "name": "climb-stairs",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "read_notice",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "key_found",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_dry",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "oil_can_spot"
-      },
-      {
-        "type": "set_state",
-        "object": "oil_tap",
-        "state": "open"
-      },
-      {
-        "type": "hide_object",
-        "object": "padlock_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "padlock_open_prop"
-      },
-      {
-        "type": "remove_item",
-        "item": "wet_matches"
-      },
-      {
-        "type": "add_item",
-        "item": "lamp_wick"
-      },
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      },
-      {
-        "type": "add_score",
-        "id": "notice",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "key",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "oil",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "cat",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "wick",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "matches",
-        "points": 3
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "stair",
-        "verb": "move"
-      }
-    ],
-    "wait": 3800
-  },
-  {
-    "name": "climax-beam",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "read_notice",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "key_found",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_dry",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "oil_can_spot"
-      },
-      {
-        "type": "set_state",
-        "object": "oil_tap",
-        "state": "open"
-      },
-      {
-        "type": "hide_object",
-        "object": "padlock_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "padlock_open_prop"
-      },
-      {
-        "type": "remove_item",
-        "item": "wet_matches"
-      },
-      {
-        "type": "add_item",
-        "item": "lamp_wick"
-      },
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      },
-      {
-        "type": "add_score",
-        "id": "notice",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "key",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "oil",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "cat",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "wick",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "matches",
-        "points": 3
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "stair",
-        "verb": "move"
-      }
-    ],
-    "wait": 9000,
-    "expect": {
-      "visible": [
-        "beam"
-      ]
-    },
-    "capture": "on_expect"
-  },
-  {
-    "name": "climax-outside",
+    "name": "watch-window-schooner-3",
     "effects": [
       {
         "type": "set_flag",
@@ -1044,143 +4007,30 @@
       },
       {
         "type": "set_flag",
-        "flag": "read_notice",
+        "flag": "been_mid",
         "value": "true"
       },
       {
-        "type": "set_flag",
-        "flag": "key_found",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_dry",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors"
-      },
-      {
-        "type": "hide_object",
-        "object": "scissors_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "oil_can_spot"
-      },
-      {
-        "type": "set_state",
-        "object": "oil_tap",
-        "state": "open"
-      },
-      {
-        "type": "hide_object",
-        "object": "padlock_prop"
-      },
-      {
-        "type": "show_object",
-        "object": "padlock_open_prop"
-      },
-      {
-        "type": "remove_item",
-        "item": "wet_matches"
-      },
-      {
-        "type": "add_item",
-        "item": "lamp_wick"
-      },
-      {
-        "type": "add_item",
-        "item": "oil_can_full"
-      },
-      {
-        "type": "add_item",
-        "item": "dry_matches"
-      },
-      {
-        "type": "add_score",
-        "id": "notice",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "key",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "oil",
-        "points": 4
-      },
-      {
-        "type": "add_score",
-        "id": "cat",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "wick",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "matches",
-        "points": 3
+        "type": "set_view",
+        "view": "watch_room"
       }
     ],
     "steps": [
       {
         "do": "interact",
-        "obj": "stair",
-        "verb": "move"
+        "obj": "w_window",
+        "verb": "look"
       }
     ],
-    "wait": 10400,
-    "dark": false
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "w_schooner_light_3"
+      ]
+    }
   },
   {
-    "name": "win",
-    "kind": "win",
+    "name": "gallery-schooner-2",
     "effects": [
       {
         "type": "set_flag",
@@ -1189,64 +4039,31 @@
       },
       {
         "type": "set_flag",
-        "flag": "key_found",
+        "flag": "scissors_taken",
         "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "kipper_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cat_fed",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_drying",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "matches_dry",
-        "value": "true"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_prop"
-      },
-      {
-        "type": "hide_object",
-        "object": "matches_spot"
-      },
-      {
-        "type": "hide_object",
-        "object": "cat"
-      },
-      {
-        "type": "show_object",
-        "object": "cat_eating"
-      },
-      {
-        "type": "show_object",
-        "object": "kipper_in_dish"
-      },
-      {
-        "type": "hide_object",
-        "object": "kipper_prop"
       },
       {
         "type": "hide_object",
         "object": "scissors"
       },
       {
-        "type": "hide_object",
-        "object": "scissors_prop"
+        "type": "add_item",
+        "item": "wick_scissors"
       },
       {
-        "type": "hide_object",
-        "object": "oil_can_spot"
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
       },
       {
         "type": "set_state",
@@ -1262,35 +4079,35 @@
         "object": "padlock_open_prop"
       },
       {
-        "type": "remove_item",
-        "item": "wet_matches"
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
       },
       {
-        "type": "add_item",
-        "item": "lamp_wick"
+        "type": "show_object",
+        "object": "plate_empty"
       },
       {
-        "type": "add_item",
-        "item": "oil_can_full"
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
       },
       {
-        "type": "add_item",
-        "item": "dry_matches"
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
       },
       {
-        "type": "add_score",
-        "id": "notice",
-        "points": 2
+        "type": "hide_object",
+        "object": "cat"
       },
       {
-        "type": "add_score",
-        "id": "key",
-        "points": 4
+        "type": "show_object",
+        "object": "cat_eating"
       },
       {
-        "type": "add_score",
-        "id": "oil",
-        "points": 4
+        "type": "show_object",
+        "object": "kipper_in_dish"
       },
       {
         "type": "add_score",
@@ -1298,26 +4115,116 @@
         "points": 2
       },
       {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
         "type": "add_score",
         "id": "wick",
         "points": 2
       },
       {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
         "type": "add_score",
         "id": "matches",
         "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_1",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_2",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
       }
     ],
     "steps": [
       {
         "do": "interact",
-        "obj": "stair",
-        "verb": "move"
+        "obj": "g_sea",
+        "verb": "look"
       }
     ],
-    "wait": 30000,
+    "wait": 2500,
     "expect": {
-      "game_over": "win"
+      "visible": [
+        "g_schooner_light_2"
+      ]
     }
   }
 ]

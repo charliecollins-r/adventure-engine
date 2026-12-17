@@ -1,10 +1,10 @@
 {
   "file": "sprites/keeper_reach_high_r.png",
-  "frame_width": 46,
-  "frame_height": 72,
+  "frame_width": 89,
+  "frame_height": 105,
   "columns": 2,
   "rows": 1,
   "frame_rate": 3,
-  "scale": 3.0,
+  "scale": 2.0,
   "loop": false
 }

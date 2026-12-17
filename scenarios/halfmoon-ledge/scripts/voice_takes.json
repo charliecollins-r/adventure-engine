@@ -1,5 +1,5 @@
 {
-  "_note": "Amos Pell's takes (Dec 16 2026): ElevenLabs library voice \"McGrodes - Gentle\" (X4sf75bYOJOaWo48R0jY), Eleven v4, one generation per line, never retried, each with a short performance tag before the text ([waking, groggy], [sighs, dry], [worried, low], [determined, counting it off], [wry, amazed], [amused], [quiet, relieved, warm]); 382 credits for the seven. The raw takes are kept untouched in audio/voice/source/. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_scenario.py attaches each clip to the line with exactly this text (audio/voice/voices.json). key_found_cut.mp3 is the key take with the clause 'never cut since the day it was printed' cut out in its pauses (1.80-4.80 s of the raw take, a 15 ms crossfade, ffmpeg; no new recording), round 2's ask.",
+  "_note": "Amos Pell's takes (Dec 16 2026): ElevenLabs library voice \"McGrodes - Gentle\" (X4sf75bYOJOaWo48R0jY), Eleven v4, one generation per line, never retried, each with a short performance tag before the text ([waking, groggy], [sighs, dry], [worried, low], [determined, counting it off], [wry, amazed], [amused], [quiet, relieved, warm]); 382 credits for the seven. The raw takes are kept untouched in audio/voice/source/. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_scenario.py attaches each clip to the line with exactly this text (audio/voice/voices.json). key_found_cut.mp3 is the key take with the clause 'never cut since the day it was printed' cut out in its pauses (1.80-4.80 s of the raw take, a 15 ms crossfade, ffmpeg; no new recording), round 2's ask. intro_4 ('New wick, full can, dry match. Then ninety-one steps.') was cut on Dec 17 2026 with the lamp room: the player finds what the lamp needs upstairs; its raw take stays in source/.",
   "target_lufs": -16,
   "takes": [
     {
@@ -16,11 +16,6 @@
       "take": "audio/voice/source/intro_3.mp3",
       "clip": "intro_3",
       "text": "There's a schooner out past the ledge, steering for a light that isn't there."
-    },
-    {
-      "take": "audio/voice/source/intro_4.mp3",
-      "clip": "intro_4",
-      "text": "New wick, full can, dry match. Then ninety-one steps."
     },
     {
       "take": "audio/voice/source/key_found_cut.mp3",

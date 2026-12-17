@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
 """The Light at Halfmoon Ledge: every sprite and icon, from Gemini's raw sheets to the game's 320x180 pixel grid.
 
-Each raw sheet is keyed (pure #0000FF, advkit.sprites.key_blue), cut into figures (connected pieces) and READ on a
-grid whose step makes the figure the size it is in the game, one value per cell at the cell's centre
-(advkit.pixgrid; never averaged, never resampled), so one sprite pixel is one room pixel at `scale: 3.0`.
+Each raw sheet is keyed (pure #0000FF, advkit.sprites.keyed), cut into figures and READ on a grid whose step makes the
+figure the size it is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never
+resampled), so one sprite pixel is one room pixel at `scale: 2.0` (the house style, docs/ART_GUIDE.md).
 
-    sprites/raw/keeper_side.png        idle (front) + four side walk frames   (scripts/prompts/keeper_side.txt; only the
-                                       idle is used: its strides both had the near leg in front)
-    sprites/raw/keeper_side_walk.png   the side walk: near-leg stride, pass, the same stride with the arms swapped, pass
-                                       (scripts/prompts/keeper_side_walk.txt; refs ref_identity_no_stride.png and
-                                       ref_walk_pose_guide.png in sprites/raw/refs/)
-    sprites/raw/keeper_front_back.png  four walking toward us, four away      (scripts/prompts/keeper_front_back.txt)
-    sprites/raw/keeper_reach.png       stoop, kneel reaching low, kneel reaching at the waist (prompts/keeper_reach.txt)
-    sprites/raw/cat_b.png              Commodore: two loaves, a leap, two crouches at a dish   (prompts/cat_b.txt)
-    items/raw/items.png                ten objects in two rows of five         (scripts/prompts/items.txt)
+    sprites/raw/keeper_model.png          Amos from the front, side-on and from behind (prompts/keeper_model.txt, the
+                                          keeper's room attached): the idle frames, and the identity every other sheet
+                                          of him was drawn from
+    sprites/raw/keeper_side_walk_480.png  the side walk, near-leg half (prompts/keeper_side_walk_480.txt; refs
+                                          keeper_model.png and refs/ref_walk_pose_guide.png)
+    sprites/raw/keeper_front_back_480.png four walking toward us, two away (prompts/keeper_front_back_480.txt)
+    sprites/raw/keeper_poses.png          3x3: a stoop, kneels reaching low and at the waist; a match held up, the can
+                                          tipped to pour, thrown back by a blast; falling, knocked out on the floor,
+                                          braced against a gale (prompts/keeper_poses.txt)
+    sprites/raw/cat_480.png               Commodore: three loaves, a leap, two crouches eating (prompts/cat_480.txt)
+    items/raw/items_480.png               ten objects in two rows of five (prompts/items_480.txt)
 
 Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
-    sprites/keeper_idle.png   2 columns (still, a breath) x 3 rows (down, right, up)
-    sprites/keeper_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2;
-                              the side row's second half is the first with the legs' depth swapped (swap_legs)
+    sprites/keeper_idle.png   2 columns (still, a breath) x 3 rows (down, right, up), from the model sheet
+    sprites/keeper_walk.png   4 columns x 3 rows (right, down, up): steps on 0 and 2; the side row's second half is the
+                              first with the legs' depth swapped (swap_legs); away: the two drawn steps and their mirrors
     sprites/keeper_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
-    sprites/keeper_reach_low_r.png / _l.png, keeper_reach_high_r.png / _l.png   stoop, then kneel with his hands a
-                              forearm ahead (low: the dish; high: the tap, the box), played once (play_pose)
-    sprites/cat_loaf.png, sprites/cat_eat.png, sprites/cat_leap.png
-    sprites/prop_*.png        the scissors on their nail, the kipper on its plate, the oil can, the padlock (shut,
-                              open), the matchbox drying on the stove: small world sprites read from the icons' art
-    items/<item>.png          inventory icons, on their own grid, drawn 5x
+    sprites/keeper_reach_*    a stoop, then a kneel with his hands a forearm ahead (pose objects at the dish, tap, box)
+    sprites/keeper_strike.png, keeper_pour.png, keeper_gale.png, keeper_blast.png   his own sprite sets, played where
+                              he stands (play_pose sprite_set): the match held to the burner, the can tipped into the
+                              font, braced against the gale, and thrown back, falling, knocked out (held under the card)
+    sprites/cat_loaf.png, cat_eat.png, cat_leap.png
+    sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
+                              icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
+                              with the kipper painted out)
+    items/<item>.png          inventory icons, on their own grid, drawn whole-number times to about 200 px
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,8 +52,8 @@ from PIL import Image
 from advkit import pixgrid as P, sprites as S
 
 os.chdir(SCN)
-HERO_H = 80          # the keeper standing, in game pixels (44% of the 180-pixel picture: the agent guide, Art Style)
-SCALE = 3.0          # one sprite pixel = one game pixel on the 960x540 stage
+HERO_H = 116         # the keeper standing, in game pixels (43% of the 270-pixel picture: an indoor hero)
+SCALE = 2.0          # one sprite pixel = one game pixel on the 960x540 stage
 
 
 def figures(path, min_px=4000, row_height=None):
@@ -107,7 +112,7 @@ def lum(px):
 def classes(cell):
     rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    brown = a & (r > b + 12) & (r >= g) & (r + g + b > 95) & (r < 150)   # trouser cloth (lit and shaded), not skin
+    brown = a & (r > b + 12) & (r >= g) & (r + g + b > 95) & (r < 150) & (r - b < 90)   # trouser cloth, not skin
     navy = a & (b > r + 10)                                        # coat
     return a, brown, navy
 
@@ -177,7 +182,9 @@ def swap_legs(cell, kind='contact'):
     legs = a & (yy >= top)
     front, back = legs & (xx > sx), legs & (xx < sx)
     rgb = cell[..., :3]
-    boot = legs & ~brown & (lum(rgb.astype(float)) > 30)   # boot leather (not the near-black outline)
+    rgbi = rgb.astype(int)
+    grey = (rgbi.max(2) - rgbi.min(2)) < 28                     # boot leather is near-neutral; coat navy and skin are not
+    boot = legs & ~brown & ~navy & grey & (lum(rgb.astype(float)) > 30) & (yy > hem + (H - hem) * 0.6)
     res = tone_swap(rgb, brown, front, back, levels=5, min_gap=2)
     res = tone_swap(res, boot, front, back, levels=3)
     # the near leg is now the one behind: its front edge is drawn over the far leg, as a dark outline from the
@@ -194,28 +201,66 @@ def save(cells, name, **kw):
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
-# ── the keeper ──────────────────────────────────────────────────────────────────────────────────────────────────
-side_rgb, side = figures('sprites/raw/keeper_side.png')            # idle front (its four walk frames are not used)
-fb_rgb, fb = figures('sprites/raw/keeper_front_back.png')          # 4 toward us (the third is turned: skipped), 4 away
-sw_rgb, sw = figures('sprites/raw/keeper_side_walk.png')           # near stride, pass, stride (arms swapped), pass
-assert len(side) == 5 and len(fb) == 8 and len(sw) == 4, (len(side), len(fb), len(sw))
-k_side = h(side[0]) / HERO_H                                       # raw pixels per game pixel on each sheet
-k_fb = float(np.median([h(p) for p in fb])) / HERO_H
-k_sw = k_side * float(np.median([h(p) for p in sw])) / float(np.median([h(p) for p in side[1:]]))  # as tall as before
-idle_front = read(side_rgb, side[0], k_side)
-A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
-walk_r = [A, B, swap_legs(C)[0], swap_legs(D, 'pass')[0]]          # near stride, pass on near, far stride, pass on far
-walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 3, 1)]         # toward us
-walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 7, 6)]         # away: right boot lifting, pass, left, pass
-stand_r, stand_u = walk_r[1], walk_u[1]                            # standing side-on and from behind: the passes
+def grid_figures(path, rows, cols, min_px=150):
+    """(rgb, [(slice, own mask)]) of a keyed sheet laid out on a rows x cols grid: every piece is given to the grid cell
+    its centre falls in, so a figure's loose bits (a match flame, a fallen cap, the can in his hands) stay with it."""
+    rgb, mask = S.keyed(path)
+    from scipy import ndimage
+    lab, n = ndimage.label(mask)
+    H, W = mask.shape
+    cellmask = {}
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        own = lab[sl] == i
+        if own.sum() < min_px:
+            continue
+        cy = (sl[0].start + sl[0].stop) / 2; cx = (sl[1].start + sl[1].stop) / 2
+        key = (int(cy * rows // H), int(cx * cols // W))
+        m = cellmask.setdefault(key, np.zeros_like(mask))
+        m[sl] |= own
+    out = []
+    for key in sorted(cellmask):
+        m = cellmask[key]
+        ys, xs = np.nonzero(m)
+        sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        out.append((sl, m[sl]))
+    return rgb, out
 
-# talking: a dark mouth drawn on the front idle frame's grid, under the moustache (the beard's top middle)
+
+def row_figures(path, count, min_px=4000):
+    rgb, mask = S.keyed(path)
+    figs = S.components(mask, min_px)
+    if len(figs) < count:                                                # figures drawn touching: cut them apart
+        figs = S.components(S.split_touching(mask, count), min_px)
+    assert len(figs) == count, (path, len(figs))
+    return rgb, figs
+
+
+# ── the keeper ──────────────────────────────────────────────────────────────────────────────────────────────────
+md_rgb, md = row_figures('sprites/raw/keeper_model.png', 3)             # front, side, back
+sw_rgb, sw = row_figures('sprites/raw/keeper_side_walk_480.png', 4)     # near stride, pass, stride (arms swapped), pass
+fb_rgb, fb = row_figures('sprites/raw/keeper_front_back_480.png', 6)    # four toward us, two away
+k_md = h(md[0]) / HERO_H                                                 # raw pixels per game pixel on each sheet
+k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])            # as tall as he stands side-on
+k_fb = k_md * float(np.median([h(p) for p in fb[:4]])) / h(md[0])
+front, side_, back = [read(md_rgb, p, k_md) for p in md]
+A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
+try:
+    walk_r = [A, B, swap_legs(C)[0], swap_legs(D, 'pass')[0]]            # near stride, pass on near, far stride, pass on far
+except Exception as e:                                                   # the legs could not be told apart: keep as drawn
+    print(f'swap_legs: {e!r}; the side walk keeps its frames as drawn')
+    walk_r = [A, B, C, D]
+toward = [read(fb_rgb, fb[i], k_fb) for i in range(4)]
+away = [read(fb_rgb, fb[i], k_fb) for i in (4, 5)]
+walk_d = toward                                                          # left foot, pass, right foot, pass
+walk_u = [away[0], away[1], S.mirror(away[0]), S.mirror(away[1])]        # two drawn steps and their mirror images
+
+# talking: a dark mouth drawn on the front idle frame's grid, under the moustache
 def mouth_at(cell):
-    """The middle of his mouth: the widest run of beard-white pixels' top row, below the eyes."""
+    """The middle of his mouth: the beard's light rows, a third of the way down the beard."""
     rgb = cell[..., :3].astype(int)
-    white = (rgb.min(2) > 150) & (cell[..., 3] > 0)
-    rows = np.nonzero(white.sum(1) >= 3)[0]
-    y = int(rows[len(rows) // 3])                                  # a third of the way down the beard
+    white = (rgb.min(2) > 140) & (cell[..., 3] > 0)
+    rows = np.nonzero(white.sum(1) >= 4)[0]
+    y = int(rows[len(rows) // 3])
     xs = np.nonzero(white[y])[0]
     return int(round(xs.mean())), y
 
@@ -224,25 +269,23 @@ def talk_frame(cell, w, hgt):
     if w:
         x, y = MOUTH
         out[y:y + hgt, x - w // 2:x - w // 2 + w, :3] = (52, 22, 24)
+        out[y:y + hgt, x - w // 2:x - w // 2 + w, 3] = 255
     return out
 
-all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand_r), stand_u, breath(stand_u),
+all_cells, W, H = S.cells([front, breath(front), side_, breath(side_), back, breath(back),
                            *walk_r, *walk_d, *walk_u], anchor='head', pad=1)
 idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
 walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
 MOUTH = mouth_at(idle[0][0])
-talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 2, 1), talk_frame(idle[0][0], 3, 2)]]
+talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 3, 1), talk_frame(idle[0][0], 4, 2)]]
 save(idle, 'keeper_idle', frame_rate=2, directions=['down', 'right', 'up'])
 save(walk, 'keeper_walk', frame_rate=0, directions=['right', 'down', 'up'])    # frame rate: advkit.walk, in the generator
 save(talk, 'keeper_talk', frame_rate=0, directions=['down'])
 
-# the stride the art draws: how far the planted boot travels back from one stride to the other (advkit.walk)
 from advkit import walk as walkkit
 stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
 
-# kneeling and reaching (sprites/raw/keeper_reach.png, scripts/prompts/keeper_reach.txt): a stoop, then a kneel
-# with both hands a forearm ahead of the front boot, low (the cat's dish) or at his waist (the oil tap, the wick box).
-# The sheet is read at the step that makes his cap the width it is on the walk sheet, so he kneels at his own size.
+# the poses (sprites/raw/keeper_poses.png), read at the step that makes the two standing poses his standing height
 def head_width(rgba):
     """The widest run of the figure in its top 12% (the cap): his head's size on any sheet, in its own pixels."""
     al = rgba[..., 3] > 0
@@ -250,79 +293,69 @@ def head_width(rgba):
     top = al[ys[0]:ys[0] + max(2, int((ys[-1] - ys[0]) * 0.12))]
     return max(int(np.ptp(np.nonzero(r)[0])) + 1 for r in top if r.any())
 
-rc_rgb, rc = figures('sprites/raw/keeper_reach.png')
-assert len(rc) == 3, len(rc)
-side_head = head_width(S.rgba(side_rgb, *side[0])) / k_side           # the cap's width in game pixels (idle frame)
-k_rc = head_width(S.rgba(rc_rgb, *rc[0])) / side_head                  # raw pixels per game pixel on the reach sheet
-stoop, low, high = [read(rc_rgb, p, k_rc) for p in rc]
+ps_rgb, ps = grid_figures('sprites/raw/keeper_poses.png', 3, 3)
+assert len(ps) == 9, len(ps)
+side_head = head_width(S.rgba(md_rgb, *md[1])) / k_md                  # the cap's width in game pixels (side-on)
+k_ps = float(np.median([h(ps[i]) for i in (3, 4)])) / HERO_H              # the two standing poses at his height
+stoop, low, high, strike, pour, recoil, fall, lying, gale = [read(ps_rgb, p, k_ps) for p in ps]
 REACH = {}
 for name, kneel_cell in (('low', low), ('high', high)):
-    kc, KW, KH = S.cells([stoop, kneel_cell], anchor='left', pad=1)   # the back boot stays put as he goes down
-    if name == 'high':                                                 # the low reach is only used facing left
-        save(kc, f'keeper_reach_{name}_r', frame_rate=3, loop=False)
-    save([S.mirror(c) for c in kc], f'keeper_reach_{name}_l', frame_rate=3, loop=False)
-    # where his hands are on the kneel frame: the rightmost columns of the figure (prompted as its furthest-right
-    # part), from the sprite's bottom-centre, in 960x720 units (3 across and 4 down a game pixel)
+    kc, KW, KH = S.cells([stoop, kneel_cell], anchor='left', pad=1)    # the back boot stays put as he goes down
+    save(kc, f'keeper_reach_{name}_r', frame_rate=3, loop=False)
+    if name == 'low':                       # the stoop is used facing both ways; the high reach only right
+        save([S.mirror(c) for c in kc], f'keeper_reach_{name}_l', frame_rate=3, loop=False)
     al = kc[1][..., 3] > 0
     xs = np.nonzero(al.any(0))[0]
     hx = int(xs[-1]) - 1                                               # a pixel in from the fingertips
     hy = float(np.nonzero(al[:, hx - 2:hx + 1].any(1))[0].mean())
+    # from the sprite's bottom-centre, in 960x720 units (2 across and 8/3 down a game pixel)
     REACH[name] = {'frame_width': KW, 'frame_height': KH,
-                   'hand_dx': round((hx + 0.5 - KW / 2) * 3), 'hand_dy': round((KH - hy) * 4)}
+                   'hand_dx': round((hx + 0.5 - KW / 2) * 2), 'hand_dy': round((KH - hy) * 720 / 270)}
+# his own sprite sets, played where he stands (play_pose sprite_set): one row, facing right (mirrored for left)
+for name, frames_, kw in (('keeper_strike', [strike], {}), ('keeper_pour', [pour], {}), ('keeper_gale', [gale], {}),
+                          ('keeper_blast', [recoil, fall, lying], {'frame_rate': 3, 'loop': False})):
+    cs, _, _ = S.cells(frames_, anchor='feet', pad=1)
+    save(cs, name, **({'frame_rate': 0} | kw), directions=['right'])
 
 # ── Commodore ───────────────────────────────────────────────────────────────────────────────────────────────────
-# sprites/raw/cat_b.png (scripts/prompts/cat_b.txt; cat.png, the first try, read as a grey smudge in the room): a brown
-# tabby with a dark outline, on a screen that came back steel blue rather than #0000FF, so it is keyed by its distance
-# from the corner colour. Gemini turned some frames: read left to right, top row then bottom, they are a loaf facing
-# left (eyes open), a loaf facing right (eyes shut), a leap facing left, a crouch facing right (head up), and a crouch
-# facing left with his nose down. Each is turned to face left, the way he faces on the box, in the air and at the dish.
-cat_rgb = S.load_rgb('sprites/raw/cat_b.png')
-corner = np.median(np.concatenate([cat_rgb[:20, :20].reshape(-1, 3), cat_rgb[-20:, -20:].reshape(-1, 3)]), 0)
-cat_mask = np.sqrt(((cat_rgb - corner) ** 2).sum(2)) > 70
-cat = S.components(cat_mask, 3000, row_height=300)
-assert len(cat) == 5, len(cat)
-k_cat = (cat[0][0][1].stop - cat[0][0][1].start) / 26              # the loaf, tail and all: 26 game pixels across
-loaf_open, loaf_shut = [read(cat_rgb, p, k_cat) for p in cat[:2]]
-# stretched out (leaping, crouched at the dish) he is longer than the loaf, tail and all: read on the same grid he came
-# out 46-48 pixels long, a bigger cat than the one on the box. These are read at the step that makes each 34 pixels from
-# nose to tail tip (still one value per cell, never resampled), so the cat on the floor is the cat on the box.
-CAT_LONG = 34
+# sprites/raw/cat_480.png: two rows of three, every frame facing right: loaf (eyes half open), loaf (shut), loaf (an
+# ear back), the leap, eating nose down, chewing. Each is turned to face left, the way he lies on the box, leaps down
+# to the dish and eats.
+cat_rgb, cat = grid_figures('sprites/raw/cat_480.png', 2, 3, min_px=400)
+assert len(cat) == 6, len(cat)
+CAT_LOAF = 40                                                      # the loaf, tail and all, in game pixels across
+k_cat = (cat[0][0][1].stop - cat[0][0][1].start) / CAT_LOAF
+loaf_open, loaf_shut, loaf_ear = [S.mirror(read(cat_rgb, p, k_cat)) for p in cat[:3]]
+# stretched out he is longer than the loaf: the leap and the crouches are read at the step that makes each CAT_LONG
+# from nose to tail tip, so the cat on the floor is the cat on the box
+CAT_LONG = 52
 def long_cat(p):
-    return read(cat_rgb, p, (p[0][1].stop - p[0][1].start) / CAT_LONG)
-leap, chew, nose = [long_cat(p) for p in cat[2:]]
-lc, _, _ = S.cells([loaf_open, S.mirror(loaf_shut)], anchor='feet', pad=0)
-ec, _, _ = S.cells([nose, S.mirror(chew)], anchor='feet', pad=0)
-# a slow loop on the box: eyes open, then shut a long while
-save(lc, 'cat_loaf', frame_rate=2, sequence=[0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0])
+    return S.mirror(read(cat_rgb, p, (p[0][1].stop - p[0][1].start) / CAT_LONG))
+leap, nose, chew = [long_cat(p) for p in cat[3:]]
+lc, _, _ = S.cells([loaf_open, loaf_shut, loaf_ear], anchor='feet', pad=0)
+ec, _, _ = S.cells([nose, chew], anchor='feet', pad=0)
+save(lc, 'cat_loaf', frame_rate=2, sequence=[0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 0])   # eyes open, then shut, an ear flicks
 save(ec, 'cat_eat', frame_rate=3, sequence=[0, 0, 1, 0, 0, 1])
-save([leap], 'cat_leap', frame_rate=0)                             # the jump down to the dish (move_object)
+save([leap], 'cat_leap', frame_rate=0)
 
-# ── icons and the small things in the room ──────────────────────────────────────────────────────────────────────
-it_rgb, its = figures('items/raw/items.png', min_px=1500, row_height=380)
+# ── icons and the small things in the rooms ─────────────────────────────────────────────────────────────────────
+it_rgb, its = grid_figures('items/raw/items_480.png', 2, 5, min_px=300)
 NAMES = ['wet_matches', 'dry_matches', 'wick_scissors', 'oil_key', 'oil_can', 'kipper', 'lamp_wick', None,
          'padlock', 'padlock_open']
-# loose bits (water drops) join their object: group pieces that sit inside an object's box
-boxes = []
-for sl, own in its:
-    if own.sum() < 6000:
-        continue
-    boxes.append((sl, own))
-assert len(boxes) == len(NAMES), len(boxes)
+assert len(its) == len(NAMES), len(its)
 it_grid = P.grid_of(it_rgb.astype(np.uint8))
-ICON_CELLS = 34
+ICON_CELLS = 40
 WORLD_ONLY = {'padlock', 'padlock_open'}     # drawn in the room only (prop_padlock*), never carried: no icon
 os.makedirs('items', exist_ok=True)
 art = {}
-for (sl, own), name in zip(boxes, NAMES):
+for (sl, own), name in zip(its, NAMES):
     if name is None:
         continue
-    _, mask = S.keyed('items/raw/items.png')
-    big = slice(max(0, sl[0].start - 12), sl[0].stop + 12), slice(max(0, sl[1].start - 12), sl[1].stop + 12)
-    crop = S.rgba(it_rgb, big, mask[big])
-    art[name] = (crop, big)
+    crop = S.rgba(it_rgb, sl, own)
+    art[name] = crop
     n = max(1, round(max(own.shape) / it_grid[0] / ICON_CELLS))
     step = it_grid[0] * n
-    cell = fringe(S.crop_to_content(P.cells(crop, (step, step, it_grid[2], it_grid[3]), off=(big[0].start, big[1].start))))
+    cell = fringe(S.crop_to_content(P.cells(crop, (step, step, it_grid[2], it_grid[3]), off=(sl[0].start, sl[1].start))))
     side_ = max(cell.shape[:2]) + 2
     sq = np.zeros((side_, side_, 4), np.uint8)
     S.paste(sq, cell, (side_ - cell.shape[1]) // 2, (side_ - cell.shape[0]) // 2)
@@ -330,28 +363,23 @@ for (sl, own), name in zip(boxes, NAMES):
     if name in WORLD_ONLY:
         continue
     Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
-# the full oil can shows the same can (an icon of its own would be the same picture)
-Image.open('items/oil_can.png').save('items/oil_can_full.png')
+Image.open('items/oil_can.png').save('items/oil_can_full.png')        # the same can (an icon of its own would match)
 
 def small(name, cells_wide=None, cells_high=None, rotate=0):
     """A world sprite from an icon's art: read at a step that makes it `cells_wide` (or `cells_high`) game pixels."""
-    crop, big = art[name]
-    al = crop[..., 3] > 0
-    ys, xs = np.nonzero(al)
+    crop = art[name]
     if rotate:
         crop = np.rot90(crop, rotate).copy()
-        al = crop[..., 3] > 0
-        ys, xs = np.nonzero(al)
+    al = crop[..., 3] > 0
+    ys, xs = np.nonzero(al)
     step = (np.ptp(xs) + 1) / cells_wide if cells_wide else (np.ptp(ys) + 1) / cells_high
     g = P.grid_of(crop[..., :3], step)
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
-# Drawn here in code, pixel by pixel (read off the icons they came out 3-4 pixels wide and the panel couldn't tell a
-# padlock or a matchbox from a smudge): the matchbox, an 1890s Lucifer box on its side, red and yellow, the white
-# match heads showing at its open end (wet: a shade darker and bluer); and Haskell's brass padlock, shut through the
-# tap's handle, then hanging open with its shackle up and out.
+# Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box on its side, red and yellow,
+# the white match heads at its open end; wet: darker and bluer). Read off the icons it came out a smudge.
 PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
-       'b': (196, 152, 64), 'B': (138, 98, 40), 'h': (226, 202, 120), 'g': (110, 112, 120)}
+       's': (196, 202, 210), 'S': (112, 118, 132)}
 def pix(rows, wet=False):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
     for y, r in enumerate(rows):
@@ -359,37 +387,69 @@ def pix(rows, wet=False):
             if ch != '.':
                 c = np.array(PIX[ch], float)
                 if wet:
-                    c = c * 0.72 + np.array([0, 6, 26])                # soaked: darker, cooler
+                    c = c * 0.72 + np.array([0, 6, 26])
                 a[y, x] = (*np.clip(c, 0, 255).astype(np.uint8), 255)
     return a
-MATCHBOX = ['kkkkkkkk',
-            'kryyyrww',
-            'kryRyrww',
-            'kRRRRRkk']
-PADLOCK = ['.ggg.',
-           'g...g',
-           'kbbbk',
-           'bhbbB',
-           'bbkbB',
-           'kBBBk']
-PADLOCK_OPEN = ['.ggg..',
-                'g...g.',
-                'g.....',
-                'kbbbk.',
-                'bhbbB.',
-                'bbkbB.',
-                'kBBBk.']
-# the oil can, lying on its side under the table where it rolled (the lines say so): the icon's can turned on its side
-# a quarter turn (exact for pixels), spout up
-can = small('oil_can', cells_high=13)
-PROPS = {'prop_scissors': small('wick_scissors', cells_wide=10, rotate=1), 'prop_kipper': small('kipper', cells_wide=9, rotate=1),
-         'prop_oil_can': np.rot90(can, -1).copy(), 'prop_padlock': pix(PADLOCK),
-         'prop_padlock_open': pix(PADLOCK_OPEN), 'prop_matches': pix(MATCHBOX),
-         'prop_wet_matches': pix(MATCHBOX, wet=True)}
+MATCHBOX = ['kkkkkkkkkkk',
+            'kryyyyyrwwk',
+            'kryyRyyrwww',
+            'kryyyyyrwwk',
+            'kRRRRRRRRkk']
+# the wick scissors lying flat on the tabletop, seen from above at the table's slant: two black finger loops, the
+# steel blades closed to a point (a light upper blade, a shaded lower one). Read off the icons they stood upright.
+SCISSORS = ['.kk........',
+            'k..kS......',
+            '.kkkSsssss.',
+            'k..kSSSSSSs',
+            '.kk........']
+
+# the empty plate, once he takes the kipper: the plate's own pixels with the fish painted out in the plate's tin
+# colours (from the room as painted: backgrounds/source/room_low.png), a few brown crumbs left
+ROOM = np.asarray(Image.open('backgrounds/source/room_low.png').convert('RGB')).astype(int)
+PLATE_BOX = (254, 140, 292, 158)                                        # x0, y0, x1, y1 in game pixels
+def empty_plate():
+    """The plate without the fish: the plate's own ellipse redrawn where the fish lay (its tin, its dark rim), the
+    wall behind where the fish rose above the rim (each pixel the nearest wall pixel above it in its column), and
+    three brown crumbs. Only the fish's pixels change."""
+    from scipy import ndimage
+    x0, y0, x1, y1 = PLATE_BOX
+    c = ROOM[y0:y1, x0:x1]
+    fish = (c[..., 0] > c[..., 2] + 40) & (c[..., 0] > 100) & (c[..., 1] > 70)
+    fish = ndimage.binary_dilation(fish, iterations=2) & (c.mean(2) < 235)
+    lab, n = ndimage.label(fish)
+    keep = np.argmax(ndimage.sum(fish, lab, range(1, n + 1))) + 1 if n else 0
+    fish = lab == keep
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    cx, cy, rx, ry = 273 - x0, 153.5 - y0, 17.5, 4.2                  # the plate, seen from above at a slant
+    tin_light, tin, rim = (204, 212, 216), (156, 166, 176), (26, 22, 30)
+    for y, x in zip(*np.nonzero(fish)):
+        d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+        if d <= 0.55:
+            col = tin_light if y < cy else tin
+        elif d <= 1.0:
+            col = rim if y < cy else tin
+        else:
+            yy = y
+            while yy > 0 and fish[yy, x]:
+                yy -= 1
+            col = tuple(c[yy, x])
+        out[y, x] = (*col, 255)
+    for dx, dy in ((-4, 0), (2, 1), (6, 0)):                           # crumbs
+        out[int(cy) + dy, int(cx) + dx] = (120, 84, 40, 255)
+    return out
+
+can = small('oil_can', cells_high=16)
+PROPS = {'prop_scissors': pix(SCISSORS),                                # lying on the table in the keeper's room
+         'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
+         'prop_padlock': small('padlock', cells_wide=7), 'prop_padlock_open': small('padlock_open', cells_wide=7),
+         'prop_kipper': small('kipper', cells_wide=12),                     # in the cat's dish by the stove
+         'prop_matches': pix(MATCHBOX), 'prop_wet_matches': pix(MATCHBOX, wet=True),
+         'prop_plate_empty': empty_plate()}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 
-meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'reach': REACH}
+meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'reach': REACH,
+        'plate_box': list(PLATE_BOX)}
 json.dump(meta, open('sprites/keeper.json', 'w'), indent=2)
-print(f'keeper {W}x{H} (k {k_side:.2f}/{k_fb:.2f}), stride {stride_px} px, mouth {MOUTH}; reach {REACH} (k {k_rc:.2f}); '
-      f'cat k {k_cat:.2f}; {len(art)} icons; props {", ".join(PROPS)}')
+print(f'keeper {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px} px, mouth {MOUTH}; reach {REACH} '
+      f'(k {k_ps:.2f}); cat k {k_cat:.2f}; {len(art)} icons; props {", ".join(PROPS)}')

@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 0.91,
+  "total_usd_est": 1.65,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -20,7 +20,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the room on a true 320x180 grid"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the room on a true 320x180 grid"
     },
     {
       "out": "backgrounds/edits/window_sky_edit.png",
@@ -31,7 +31,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the stormy sky in the window (mask edit, only the masked area merged)"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the stormy sky in the window (mask edit, only the masked area merged)"
     },
     {
       "out": "backgrounds/raw/ending.png",
@@ -53,7 +53,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the win card (build_room.py turns the ship away from the tower)"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the win card (build_room.py turns the ship away from the tower)"
     },
     {
       "out": "sprites/raw/refs/lighthouse-d4fd75bfb5.png",
@@ -62,7 +62,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the try-out picture, reference for keeper_side"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the try-out picture, reference for keeper_side"
     },
     {
       "out": "sprites/raw/keeper_side.png",
@@ -73,7 +73,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "21:9",
       "usd_est": 0.067,
-      "use": "Amos side-on: idle, walk, talk"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): Amos side-on: idle, walk, talk"
     },
     {
       "out": "sprites/raw/keeper_front_back.png",
@@ -84,7 +84,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "21:9",
       "usd_est": 0.067,
-      "use": "Amos facing us and away"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): Amos facing us and away"
     },
     {
       "out": "sprites/raw/keeper_kneel.png",
@@ -106,7 +106,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "Amos stooping and kneeling, a low and a high reach"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): Amos stooping and kneeling, a low and a high reach"
     },
     {
       "out": "sprites/raw/cat.png",
@@ -128,7 +128,7 @@
       "model": "gemini-2.5-flash-image",
       "aspect": "21:9",
       "usd_est": 0.039,
-      "use": "Commodore: loaf, eyes open and shut, eating, mid-leap"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): Commodore: loaf, eyes open and shut, eating, mid-leap"
     },
     {
       "out": "items/raw/items.png",
@@ -139,7 +139,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the props and item icons on one sheet"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the props and item icons on one sheet"
     },
     {
       "out": "sprites/raw/keeper_side_walk.png",
@@ -151,7 +151,130 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "21:9",
       "usd_est": 0.067,
-      "use": "the side walk: near-leg stride, pass, the same stride with the arms swapped, pass; the far-leg half is made in code (build_sprites.py swap_legs)"
+      "use": "superseded by the 480x270 redraw (Dec 17 2026): the side walk: near-leg stride, pass, the same stride with the arms swapped, pass; the far-leg half is made in code (build_sprites.py swap_legs)"
+    },
+    {
+      "out": "backgrounds/raw/room_480.png",
+      "prompt": "scripts/prompts/room_480.txt",
+      "refs": [
+        "backgrounds/raw/refs/cell_day-c175045c4a.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the anchor room: the keeper's room on the 480x270 grid, drawn from text with only a pixel-size reference"
+    },
+    {
+      "out": "backgrounds/raw/lamp_room.png",
+      "prompt": "scripts/prompts/lamp_room.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the lamp room at the top of the stair, with the anchor room attached"
+    },
+    {
+      "out": "sprites/raw/keeper_model.png",
+      "prompt": "scripts/prompts/keeper_model.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Amos on the 480 grid: the model sheet the other sheets are drawn from"
+    },
+    {
+      "out": "sprites/raw/keeper_front_back_480.png",
+      "prompt": "scripts/prompts/keeper_front_back_480.txt",
+      "refs": [
+        "sprites/raw/keeper_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Amos front and back at 480"
+    },
+    {
+      "out": "sprites/raw/keeper_poses.png",
+      "prompt": "scripts/prompts/keeper_poses.txt",
+      "refs": [
+        "sprites/raw/keeper_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "usd_est": 0.067,
+      "use": "Amos kneeling, reaching, striking, pouring, braced, blown down"
+    },
+    {
+      "out": "sprites/raw/cat_480.png",
+      "prompt": "scripts/prompts/cat_480.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Commodore: loaf, leap, eating, at 480"
+    },
+    {
+      "out": "backgrounds/raw/ending_480.png",
+      "prompt": "scripts/prompts/ending_480.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the win card and the opening sea shot (build_intro.py), with the anchor room attached"
+    },
+    {
+      "out": "items/raw/items_480.png",
+      "prompt": "scripts/prompts/items_480.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the eight item icons and the props at 480"
+    },
+    {
+      "out": "sprites/raw/keeper_side_walk_480.png",
+      "prompt": "scripts/prompts/keeper_side_walk_480.txt",
+      "refs": [
+        "sprites/raw/keeper_model.png",
+        "sprites/raw/refs/ref_walk_pose_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Amos side-on: idle, walk, talk at 480"
+    },
+    {
+      "out": "backgrounds/raw/watch_room.png",
+      "prompt": "scripts/prompts/watch_room.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the watch room halfway up the stair (an atmosphere screen, Ground Rule 24), with the anchor room attached"
+    },
+    {
+      "out": "backgrounds/raw/gallery.png",
+      "prompt": "scripts/prompts/gallery.txt",
+      "refs": [
+        "backgrounds/raw/room_480.png",
+        "backgrounds/raw/ending_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the gallery outside the lamp room (an atmosphere screen), with the anchor room and the ending attached"
     }
   ]
 }

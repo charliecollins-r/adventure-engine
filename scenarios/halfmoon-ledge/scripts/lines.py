@@ -9,13 +9,15 @@ Every other line is read on screen.
 STANDIN_DIR = 'audio/voice/standin'
 
 # the opening: said beat by beat as the room fades in (a sequence whose beats wait for each voice). It sets the
-# stakes (a ship steering for a dark light), the clock (that ship) and the three things to find.
+# stakes (a ship steering for a dark light) and the clock (that ship); what the lamp needs is found upstairs.
 OPENING = [
     ("intro_1", "Mm. Dozed off over my letter to the Board."),
     ("intro_2", "And the light's out up top. Wick burned to a stub, the can run dry."),
     ("intro_3", "There's a schooner out past the ledge, steering for a light that isn't there."),
-    ("intro_4", "New wick, full can, dry match. Then ninety-one steps."),
 ]
+# (intro_4, "New wick, full can, dry match. Then ninety-one steps.", was cut on Dec 17 2026 when the lamp room was
+# added: what the lamp needs is now found upstairs, from the lamp and the log, not told. Its raw take stays in
+# audio/voice/source/intro_4.mp3.)
 
 # the payoffs
 KEY_FOUND = ("Page fourteen. And sealed inside it, a brass key. "

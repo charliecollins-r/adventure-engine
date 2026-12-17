@@ -174,6 +174,41 @@ sea = sfx.noise(L, 40, 420, 'brown') * (0.45 + 0.55 * np.sin(2 * np.pi * tt / 8.
 bed = sfx.bed(L, [rain, sfx.wind(L, 120, 900) * 0.8, sea, crackle(L) * 0.25])
 sfx.save(bed, os.path.join(A, 'ambient_room.mp3'), lufs=-30, loop=True)
 
+# the other three rooms' beds, each its own loop (owner, Dec 17 2026: every room its own bed)
+# the watch room, halfway up: the rain louder on the big window, the wind higher, the stove only a murmur up the well
+def wind_whistle(secs, f=620, seed=3):
+    r = np.random.default_rng(seed)
+    tt = sfx.t(secs)
+    glide = f * (1 + 0.18 * np.sin(2 * np.pi * tt / 6.5 + r.random() * 6) + 0.07 * np.sin(2 * np.pi * tt / 2.3))
+    ph = 2 * np.pi * np.cumsum(glide) / SR
+    swell = np.clip(np.sin(2 * np.pi * tt / 11.0 + 1.0), 0, 1) ** 2
+    return sfx.band(np.sin(ph) + 0.4 * sfx.noise(secs, 400, 1400), 300, 1600) * swell
+rain_w = sfx.noise(L, 1800, 8000) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.29 * tt)) * 0.45
+bed_w = sfx.bed(L, [rain_w, sfx.wind(L, 160, 1100) * 0.9, sea * 0.7, crackle(L) * 0.08, wind_whistle(L) * 0.12])
+sfx.save(bed_w, os.path.join(A, 'ambient_watch.mp3'), lufs=-30, loop=True)
+# the lamp room at the top: all glass, the rain drumming on it, the gale round the gallery, the sea far below
+rain_l = sfx.noise(L, 1200, 9000) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.41 * tt)) * 0.55
+bed_l = sfx.bed(L, [rain_l, sfx.wind(L, 140, 1400) * 1.0, sea * 0.5, wind_whistle(L, 780, 5) * 0.2])
+sfx.save(bed_l, os.path.join(A, 'ambient_lamp.mp3'), lufs=-29, loop=True)
+# the gallery outside: the full gale and the surf breaking on the ledge, rain driven sideways
+surf = sfx.noise(L, 60, 2400, 'brown') * (0.25 + 0.75 * np.clip(np.sin(2 * np.pi * tt / 6.0), 0, 1) ** 3) * 1.2
+bed_g = sfx.bed(L, [sfx.noise(L, 900, 9000) * 0.5, sfx.wind(L, 90, 1800) * 1.3, surf, wind_whistle(L, 520, 9) * 0.3])
+sfx.save(bed_g, os.path.join(A, 'ambient_gallery.mp3'), lufs=-27, loop=True)
+
+# the wick trimmed: two quick snips of a small pair of scissors
+def snip():
+    one = sfx.noise(0.06, 2500, 9000) * sfx.decay(0.06, 0.012) + 0.4 * sfx.tone([3100.0], 0.06, [0.01])
+    out = np.zeros(int(0.45 * SR))
+    for s0 in (0.0, 0.2):
+        out[int(s0 * SR):int(s0 * SR) + len(one)] += one
+    return sfx.norm(out)
+sfx.save_short(snip(), os.path.join(A, 'snip.mp3'), lufs=-20)
+
+# the gallery door: the gale catching it, the latch, a gust in through the gap
+door = sfx.slam(1.8)
+gust = sfx.wind(1.8, 200, 2400) * np.clip(sfx.t(1.8) / 0.3, 0, 1) * np.exp(-sfx.t(1.8) / 0.9) * 0.6
+sfx.save(sfx.norm(door + gust), os.path.join(A, 'gallery_door.mp3'), lufs=-20)
+
 def murmur(text, seed=0):
     """A stand-in voice: a hummed, wordless murmur with syllables, about as long as the line takes to say, so the
     sequence that waits for it is paced like the real take. Never mistaken for words."""
