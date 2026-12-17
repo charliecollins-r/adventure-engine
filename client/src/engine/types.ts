@@ -820,7 +820,12 @@ export interface SpriteSize {
 /** Where the character stands (feet, bottom-center) and which way he faces. */
 /** play_pose (and start_hiding's way in): one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
 export interface PoseStep {
-  object: string;
+  /** The pose: a hidden pass_through sprite object shown at its own spot (start_hiding steps always name one). */
+  object?: string;
+  /** play_pose only, instead of `object`: one of the hero's own sprite sets (character.sprite_sets), played on him
+   *  where he stands: his spot, facing row, depth scale, `sizes`, shadow and room light, as he is drawn walking. A set
+   *  with `loop: false` plays once and holds its last frame (a collapse, a fall). See SCENARIO_SCHEMA → A pose on the hero where he stands. */
+  sprite_set?: string;
   seconds: number;
   /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
    *  instead of a delay_then timed beside the pose. */
@@ -1041,8 +1046,12 @@ export interface Effect {
    *  `steps`; at once without them), and only if he is still hiding in it then (a walk or a newer hiding drops them). */
   then?: Effect[];
   else?: Effect[];
+  /** set_character, traverse: the hero's sprite set. play_pose: instead of `object`, one of his own sprite sets played
+   *  on him where he stands for `seconds` (a collapse, a fall: SCENARIO_SCHEMA → A pose on the hero where he
+   *  stands); he is drawn in it at his spot, depth and facing, then back in his own look, unless `then` ends the game
+   *  (the death card shows him on its last frame). */
   sprite_set?: string;
-  /** set_character, traverse: the hero's facing. move_object: "left" or "right", the way the running sprite faces
+  /** set_character, traverse: the hero's facing. play_pose with `sprite_set`: he turns this way as it starts. move_object: "left" or "right", the way the running sprite faces
    *  (its sheet is drawn facing right, as sprite.flip assumes; "left" mirrors it). It keeps that facing afterwards. */
   facing?: 'down' | 'left' | 'right' | 'up';
   x?: number;

@@ -56,6 +56,8 @@ export interface EngineSnapshot {
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
   objectPositions?: Record<string, { x: number; y: number }>; objectFlips?: Record<string, boolean>;
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; poseOnly?: boolean; characterOverride: Partial<CharacterPlacement> | null;
+  /** A play_pose sprite_set held on its last frame under the end card (one still playing is timed work, not state). */
+  heroPose?: { set: string; frame?: number };
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; bonus?: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
@@ -142,6 +144,11 @@ export class ScenarioEngine {
   /** Every object the scenario ever shows in the hero's place (start_hiding.object, play_pose steps without
    *  hide_player: false): only one of them is shown at a time (showHeroPose). */
   private heroPoses = new Set<string>();
+  /** play_pose with `sprite_set`: the hero's own set played on him where he stands (a collapse); `frame` once the game
+   *  ended under it (the death card shows him on its last frame). Null: his own look. */
+  private _heroPose: { set: string; frame?: number } | null = null;
+  /** Counts the hero-set poses put on him: a pose goes on only while its own is still the one on him. */
+  private _heroPoseRun = 0;
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -570,7 +577,20 @@ export class ScenarioEngine {
       placed.y = this._characterPos.y;
       if (this._characterPos.facing) placed.facing = this._characterPos.facing;
     }
+    // play_pose sprite_set: his own set, played where he stands (a frame of set_character's never freezes it)
+    if (this._heroPose) {
+      placed.sprite_set = this._heroPose.set;
+      if (this._heroPose.frame !== undefined) placed.frame = this._heroPose.frame; else delete placed.frame;
+    }
     return placed;
+  }
+
+  /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
+  getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+
+  /** A hero-set pose ends (a walk, a physical action, a room change, a hiding): he is back in his own look. */
+  private endHeroPose(): void {
+    if (this._heroPose) { this._heroPose = null; this._heroPoseRun++; }
   }
 
   // ── Walking (docs/WALKABLE_AREAS.md) ──────────────────────────────────────
@@ -1785,6 +1805,7 @@ export class ScenarioEngine {
 
   /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
   private endHiding(): void {
+    this.endHeroPose();
     this._isHiding = false;
     this._poseOnly = false;
     if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
@@ -2035,8 +2056,8 @@ export class ScenarioEngine {
     const out: string[] = [];
     const still = (o: string) => run === this._hideRun && this._isHiding && this._hidePose === o;
     const show = (st: PoseStep) => {
-      this.showHeroPose(st.object);
-      this._posing.add(st.object);
+      this.showHeroPose(st.object!);
+      this._posing.add(st.object!);
       if (st.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[st.sound] ?? st.sound);
     };
     const settle = (last: string) => {
@@ -2047,7 +2068,7 @@ export class ScenarioEngine {
       if (then.length) out.push(...this.asTimed(null, () => this.applyEffects(then)));
     };
     const step = (i: number) => {
-      const cur = steps[i].object;
+      const cur = steps[i].object!;
       this.later(steps[i].seconds, () => {
         if (!still(cur)) { this._posing.delete(cur); return; }
         if (i + 1 < steps.length) {
@@ -2064,19 +2085,47 @@ export class ScenarioEngine {
 
   /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
    *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
-   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
+   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs.
+   *  A step with `sprite_set` plays one of his own sets on him where he stands (getCharacterPlacement draws him in it):
+   *  it ends as the pose does, or when he walks, acts, hides or changes room. If the game has ended by then, or ends
+   *  in `then`, he stays on the set's last frame under the end card. */
   private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[] }): string[] {
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
     for (const o of stoodIn) this.objectVisibility[o] = false;
-    const show = (o: string, sound?: string) => {
-      if (run.hero) { this._isHiding = true; this.showHeroPose(o); this._hidePose = o; }
-      this.objectVisibility[o] = true;
-      this._posing.add(o);
-      if (sound) this._pendingSounds.push(this.scenario.setting.sounds?.[sound] ?? sound);
+    const sets = this.scenario.character?.sprite_sets ?? {};
+    let heroRun = -1;   // the _heroPoseRun of the set this pose put on him
+    let inPlace: string | null = null;   // the object step this pose showed in his place last
+    const show = (st: PoseStep) => {
+      if (st.sprite_set) {
+        // on the hero himself: an object pose of this play_pose in his place is put away first, so he is drawn
+        if (inPlace && this._hidePose === inPlace) this.endHiding();
+        inPlace = null;
+        this._heroPose = { set: st.sprite_set };
+        heroRun = ++this._heroPoseRun;
+      } else if (st.object) {
+        const o = st.object;
+        if (run.hero) { this.endHeroPose(); this._isHiding = true; this.showHeroPose(o); this._hidePose = o; inPlace = o; }
+        this.objectVisibility[o] = true;
+        this._posing.add(o);
+      }
+      if (st.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[st.sound] ?? st.sound);
     };
-    const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
+    const still = (st: PoseStep) => st.sprite_set
+      ? heroRun === this._heroPoseRun && this._heroPose?.set === st.sprite_set
+      : !run.hero || (this._isHiding && this._hidePose === st.object);
+    const putAway = (st: PoseStep) => {
+      if (!st.object) return;   // a hero set: the next step (or the end) replaces it
+      this.objectVisibility[st.object] = false;
+      this._posing.delete(st.object);
+    };
+    /** Hold the hero on the set's last frame (the game ended under the pose). */
+    const hold = (set: string) => {
+      const ss = sets[set];
+      this._heroPose = { set, frame: Math.max(0, (ss?.columns ?? 1) - 1) };
+      heroRun = this._heroPoseRun;
+    };
     const out: string[] = [];
     // steps[].effects: run as the step shows (or at_frame frames in), once; a pose cut short runs the rest at its end
     const ran = new Set<number>();
@@ -2090,33 +2139,48 @@ export class ScenarioEngine {
     const cueStep = (i: number, timed: boolean) => {
       const st = run.steps[i];
       if (!st?.effects?.length) return;
-      const fps = this.objectIndex.get(st.object)?.sprite?.frame_rate ?? 0;
+      const fps = st.sprite_set ? sets[st.sprite_set]?.frame_rate ?? 6 : this.objectIndex.get(st.object ?? '')?.sprite?.frame_rate ?? 0;
       const at = st.at_frame && fps > 0 ? Math.min(st.at_frame / fps, st.seconds) : 0;
       if (at > 0) this.later(at, () => cue(i, true)); else cue(i, timed);
     };
-    const finish = (last: string) => {
+    const finish = (last: PoseStep) => {
       for (let i = 0; i < run.steps.length; i++) cue(i, true);
-      this.objectVisibility[last] = false;
-      this._posing.delete(last);
+      let held: string | null = null;
+      if (last.sprite_set) {
+        if (still(last)) {
+          // the game ended while he fell: he stays down under the card
+          if (this._gameOver) hold(last.sprite_set);
+          else { held = last.sprite_set; this.endHeroPose(); }
+        }
+      } else if (last.object) {
+        this.objectVisibility[last.object] = false;
+        this._posing.delete(last.object);
+        if (run.hero && this._hidePose === last.object) this.endHiding();
+      }
       for (const o of run.also) this.objectVisibility[o] = false;
       for (const o of stoodIn) this.objectVisibility[o] = true;
-      if (run.hero && this._hidePose === last) this.endHiding();
+      const room = this._currentViewId;
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
-      out.push(...this.asTimed(null, () => this.applyEffects(run.then)));
+      out.push(...this.asTimed(null, () => {
+        const before = this._gameOver;
+        const msgs = this.applyEffects(run.then);
+        // `then` ended the game in the same room: the death card shows him on the set's last frame
+        if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
+        return msgs;
+      }));
     };
     const step = (i: number) => {
-      const cur = run.steps[i].object;
-      this.later(run.steps[i].seconds, () => {
+      const cur = run.steps[i];
+      this.later(cur.seconds, () => {
         if (i + 1 < run.steps.length && still(cur)) {
-          this.objectVisibility[cur] = false;
-          this._posing.delete(cur);
-          show(run.steps[i + 1].object, run.steps[i + 1].sound);
+          putAway(cur);
+          show(run.steps[i + 1]);
           cueStep(i + 1, true);
           step(i + 1);
         } else finish(cur);
       });
     };
-    show(run.steps[0].object, run.steps[0].sound);
+    show(run.steps[0]);
     cueStep(0, false);
     step(0);
     return out;
@@ -2912,6 +2976,7 @@ export class ScenarioEngine {
     this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
             this.dropWakePose();
+            this.endHeroPose();
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
             this._walkIn = null;
             if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
@@ -3104,13 +3169,14 @@ export class ScenarioEngine {
           break;
 
         case 'start_hiding': {
+          this.endHeroPose();
           this._isHiding = true;
           this._poseOnly = false;
           const run = ++this._hideRun;
           if (e.object) this.heroPoses.add(e.object);
           if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
           const steps = (e.steps ?? []).filter((st) => st?.object);
-          for (const st of steps) this.heroPoses.add(st.object);
+          for (const st of steps) this.heroPoses.add(st.object!);
           if (steps.length) {
             // the way in (sit on the edge, swing the legs up): each step's pose in his place in turn, then the
             // hiding pose itself and `then` (SCENARIO_SCHEMA → Getting into and out of a hiding pose)
@@ -3160,8 +3226,16 @@ export class ScenarioEngine {
         }
 
         case 'play_pose': {
-          const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
-          if (e.hide_player !== false) for (const st of steps) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
+          const steps: PoseStep[] = (e.steps?.length ? e.steps
+            : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }]
+            : e.sprite_set ? [{ sprite_set: e.sprite_set, seconds: e.seconds ?? 0 }] : [])
+            .filter((st) => st && (st.object || (st.sprite_set && this.scenario.character?.sprite_sets?.[st.sprite_set])));
+          if (e.hide_player !== false) for (const st of steps) if (st.object) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
+          // on the hero where he stands: he turns first (`facing`), as set_character turns him
+          if (e.facing && steps.some((st) => st.sprite_set)) {
+            if (this._characterPos) this._characterPos = { ...this._characterPos, facing: e.facing };
+            else this._characterOverride = { ...this._characterOverride, facing: e.facing };
+          }
           if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [] }));
           break;
         }
@@ -3354,6 +3428,7 @@ export class ScenarioEngine {
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
       objectPositions: this.objectPositions, objectFlips: this.objectFlips,
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, poseOnly: this._poseOnly, characterOverride: this._characterOverride,
+      heroPose: this._heroPose?.frame !== undefined ? this._heroPose : undefined,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
@@ -3429,6 +3504,7 @@ export class ScenarioEngine {
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
     this.objectPositions = s.objectPositions ?? {}; this.objectFlips = s.objectFlips ?? {}; this._objectMoves = [];
     this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._poseOnly = !!s.poseOnly; this._characterOverride = s.characterOverride;
+    this._heroPose = s.heroPose ?? null; this._heroPoseRun++;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this._bonus = s.bonus ?? 0; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;

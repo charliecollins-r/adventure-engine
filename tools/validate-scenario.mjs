@@ -171,11 +171,17 @@ function effs(es, ctx) {
     if (e.type === 'transform_item') { checkItem(e.into, ctx); granted.add(e.into); }
     if ((['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) || (e.type === 'start_hiding' && e.object)) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
     if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
-      const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
-      if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
+      const ps = [...(e.steps || []).map((p) => p.object).filter(Boolean), ...(e.object ? [e.object] : []), ...(e.also || [])];
+      if (!e.object && !e.sprite_set && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" or "sprite_set" (with "seconds"), or "steps"`);
+      // sprite_set: one of the hero's own sets, played on him where he stands (instead of an object)
+      for (const st of [...(e.steps || []), ...(e.steps?.length ? [] : [e])]) {
+        if (st.object && st.sprite_set) errors.push(`${ctx}: play_pose ${st === e ? '' : 'step '}has both "object" and "sprite_set": name one`);
+        else if (st !== e && !st.object && !st.sprite_set) errors.push(`${ctx}: play_pose step needs "object" or "sprite_set"`);
+        if (st.sprite_set && !s.character?.sprite_sets?.[st.sprite_set]) errors.push(`${ctx}: play_pose sprite_set "${st.sprite_set}" is not one of character.sprite_sets`);
+      }
       for (const o of [...ps, ...(e.instead_of || [])]) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
       for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
-        errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+        errors.push(`${ctx}: play_pose step "${st.object ?? st.sprite_set}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
     }
     if (e.type === 'start_hiding') {   // the way in (steps): pose objects like play_pose steps
       for (const st of e.steps || []) {
