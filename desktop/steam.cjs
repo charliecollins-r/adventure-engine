@@ -17,6 +17,9 @@
  *    'refused' for a caller that isn't the game). Lobby calls that never answer time out, so the queue moves on.
  *  - joinLobby only joins a lobby Steam itself offered (an invite accepted in Steam, or +connect_lobby on the
  *    command line), never an arbitrary id from the page.
+ *  - lobbyNames(id) tells workshop.cjs whether the lobby this guest joined names an adventure (its host's pick or
+ *    game, in lobby data only the host it joined can have written), so a Workshop item is subscribed to for a lobby
+ *    only on its host's word, never on the page's alone.
  */
 const { ipcMain } = require('electron');
 
@@ -300,6 +303,29 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
     try { return writeAdventure(lobby, adventure) !== false; } catch { return false; }
   }
 
+  /** Host: the adventure chosen in the lobby before Begin (lobby data `pick`), or none. */
+  function setLobbyPick(scenario) {
+    if (!client || !lobby || !isHost) return false;
+    try {
+      if (scenario === null) { lobby.deleteData('pick'); return true; }
+      return lobby.mergeFullData({ pick: scenario }) !== false;
+    } catch { return false; }
+  }
+
+  /**
+   * Whether the lobby this player joined as a guest names `scenario` (an adventure id) as its host's pick or game,
+   * in lobby data written by the host it joined (Steam lets only a lobby's owner write its data; the owner and the
+   * `host` key must both still be that host).
+   */
+  function lobbyNames(scenario) {
+    if (!client || !lobby || isHost || !hostId || typeof scenario !== 'string' || !SCENARIO_ID.test(scenario)) return false;
+    try {
+      if (lobby.getOwner().steamId64.toString() !== hostId) return false;
+      if (lobby.getData('host') !== hostId) return false;
+      return lobby.getData('pick') === scenario || lobby.getData('scenario') === scenario;
+    } catch { return false; }
+  }
+
   function invite() {
     if (!client || !lobby || !isHost) return false;
     try { lobby.openInviteDialog(); return true; } catch { return false; }
@@ -401,6 +427,10 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
       const a = adventureArg(info, true);
       return a.bad ? false : serial(() => setLobbyAdventure(a.adventure));
     });
+    handle('steam:set-pick', false, (scenario) => {
+      if (scenario !== null && (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario))) return false;
+      return serial(() => setLobbyPick(scenario));
+    });
     handle('steam:invite', false, () => invite());
     handle('steam:join', { ok: false, reason: "the lobby couldn't be joined" }, (id) => {
       const n = lobbyId(id);
@@ -438,7 +468,7 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
   }
 
   return {
-    init, listen, offer, pageReset, shutdown, get up() { return !!client; },
+    init, listen, offer, pageReset, shutdown, lobbyNames, get up() { return !!client; },
     /** steamworks.js's client for workshop.cjs (its workshop and overlay namespaces), or null while Steam is down */
     client: () => client,
   };

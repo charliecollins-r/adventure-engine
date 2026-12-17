@@ -30,7 +30,7 @@ function adventuresDir() {
   return dir;
 }
 
-/** A stand-in Steam Workshop: item 4242 a good adventure, item 6666 one that holds a script. */
+/** A stand-in Steam Workshop: item 4242 a good adventure, item 6666 one that holds a script, 5555 not subscribed. */
 function workshopDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'workshop-'));
   const src = path.join(repo, '.claude/skills/scenario-builder/examples', LOCAL_ID, 'scenario.json');
@@ -43,6 +43,9 @@ function workshopDir() {
     fs.writeFileSync(path.join(dir, id, 'scenario.json'), JSON.stringify(s));
   }
   fs.writeFileSync(path.join(dir, '6666', 'evil.js'), 'alert(1)');
+  // 5555 is on the stand-in Workshop, not subscribed: only a lobby's host may name it (milestone 8)
+  fs.mkdirSync(path.join(dir, 'available', '5555'), { recursive: true });
+  fs.copyFileSync(src, path.join(dir, 'available', '5555', 'scenario.json'));
   return dir;
 }
 const WORKSHOP = workshopDir();
@@ -147,6 +150,10 @@ async function toPlayPage(page) {
     seen.length = 0; // those 404s were asked for
     const list = await page.evaluate(() => window.adventureSteam.workshopList());
     check(list.ok && list.items.some((x) => x.id === 'ws-4242' && x.state === 'installed') && list.items.some((x) => x.id === 'ws-6666' && x.state === 'invalid'), `workshopList through the bridge (${JSON.stringify(list.items)})`);
+    // with no lobby naming it, the page can't make the app subscribe to anything
+    const fetched = await page.evaluate(() => Promise.all([window.adventureSteam.workshopFetch('5555'), window.adventureSteam.workshopFetch('4242'), window.adventureSteam.workshopList()]));
+    check(fetched[0].ok === false && fetched[0].reason === 'not-named' && fetched[1].reason === 'not-named' && !fetched[2].items.some((x) => x.item === '5555'),
+      `no lobby: workshopFetch refuses (not-named) and subscribes to nothing (${JSON.stringify(fetched.slice(0, 2))})`);
     // the Play page: the item's card has the Workshop badge
     await page.mouse.click(400, 300); await page.waitForTimeout(800); await page.mouse.click(400, 300);
     const door = await page.waitForSelector('[data-door="community"]', { timeout: 10000 }).then(() => true, () => false);

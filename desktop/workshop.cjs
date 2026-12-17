@@ -17,8 +17,14 @@
  *  - The page's arguments are checked here: an item id must be one Steam lists as subscribed right now.
  * Nothing Steam does may throw into the main process: every call is caught; the IPC handlers never reject.
  *
+ * A co-op lobby (milestone 8): when the host picks a Workshop adventure, a guest's app gets that same item
+ * (workshopFetch: subscribe, then download at high priority). Only an item the lobby this player joined names, in
+ * lobby data its host wrote (steam.cjs lobbyNames: never the page's word alone), and at most LIMITS.lobbyFetches
+ * new subscriptions a run. The item is then listed, checked and served like any other.
+ *
  * ADVENTURE_WORKSHOP_FAKE=<folder> stands in for Steam's Workshop (each sub-folder named by digits is a subscribed,
- * installed item): the smoke test and play tests without a Steam account use it.
+ * installed item; each digit-named folder under <folder>/available is on the Workshop, not subscribed: subscribing
+ * "downloads" it over about two seconds): the smoke test and play tests without a Steam account use it.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,6 +45,7 @@ const LIMITS = {
   totalBytes: 1024 * 1024 * 1024, // the whole adventure
   scenarioBytes: 32 * 1024 * 1024, // scenario.json (The Harvest's is about 2.5 MB)
   pathChars: 240, // one path inside the folder
+  lobbyFetches: 20, // new subscriptions a lobby may make in one run (a host switching picks is fine; a flood is not)
 };
 const CALL_TIMEOUT_MS = 20_000;
 
@@ -180,22 +187,42 @@ function check(folder, id, limits) {
  * A stand-in for steamworks.js's workshop namespace, backed by a folder (ADVENTURE_WORKSHOP_FAKE): every sub-folder
  * named by digits is a subscribed, installed item; unsubscribe() hides it for this run.
  */
-function folderWorkshop(dir) {
+function folderWorkshop(dir, downloadMs = 2000) {
   const gone = new Set();
-  const ids = () => {
-    try {
-      return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && itemId(d.name) && !gone.has(d.name)).map((d) => BigInt(d.name));
-    } catch { return []; }
+  const got = new Map(); // item → when it was subscribed (from <dir>/available)
+  const digitDirs = (d) => {
+    try { return fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && itemId(e.name)).map((e) => e.name); } catch { return []; }
   };
+  const available = path.join(dir, 'available');
+  const ids = () => [...new Set([...digitDirs(dir), ...got.keys()])].filter((x) => !gone.has(x)).map((x) => BigInt(x));
+  const folderOf = (id) => (got.has(id) ? path.join(available, id) : path.join(dir, id));
+  const done = (id) => !got.has(id) || Date.now() - got.get(id) >= downloadMs;
   return {
     getSubscribedItems: () => ids(),
-    state: (id) => (ids().some((x) => x === id) ? ItemState.Subscribed | ItemState.Installed : 0),
-    installInfo: (id) => {
-      const folder = path.join(dir, id.toString());
+    state: (big) => {
+      const id = big.toString();
+      if (!ids().some((x) => x === big)) return 0;
+      return done(id) ? ItemState.Subscribed | ItemState.Installed : ItemState.Subscribed | ItemState.Downloading;
+    },
+    installInfo: (big) => {
+      const id = big.toString();
+      if (!done(id)) return null;
+      const folder = folderOf(id);
       try { const st = fs.statSync(folder); return { folder, sizeOnDisk: 0n, timestamp: Math.floor(st.mtimeMs / 1000) }; } catch { return null; }
     },
-    downloadInfo: () => null,
+    downloadInfo: (big) => {
+      const id = big.toString();
+      if (!got.has(id) || done(id)) return null;
+      return { current: BigInt(Math.floor(((Date.now() - got.get(id)) / downloadMs) * 1000)), total: 1000n };
+    },
     download: () => true,
+    subscribe: async (big) => {
+      const id = big.toString();
+      gone.delete(id);
+      if (digitDirs(dir).includes(id)) return;
+      if (!digitDirs(available).includes(id)) throw new Error('no such item');
+      if (!got.has(id)) got.set(id, Date.now());
+    },
     unsubscribe: async (id) => { gone.add(id.toString()); },
     getItems: async () => ({ items: [], wasCached: true }),
   };
@@ -213,8 +240,10 @@ function bounded(p, ms) {
  * The Workshop side of the app. `getClient()` answers steamworks.js's client (or null when Steam is down);
  * `openExternal(url)` opens a steam:// link (Electron's shell); `fakeDir` is ADVENTURE_WORKSHOP_FAKE.
  */
-function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = () => {}, appId = 480, fakeDir = null, limits = LIMITS, timeoutMs = CALL_TIMEOUT_MS }) {
+function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = () => {}, appId = 480, fakeDir = null, limits = LIMITS, timeoutMs = CALL_TIMEOUT_MS, lobbyNames = () => false }) {
   const fake = fakeDir ? folderWorkshop(path.resolve(fakeDir)) : null;
+  const fetched = new Set(); // items a lobby had this app subscribe to, this run
+  const urgent = new Map(); // item → the state we last asked Steam to download it at high priority in
   const checked = new Map(); // item → { key (folder|timestamp|size), result }
   const titles = new Map(); // item → title from Steam's query (items not downloaded yet)
   const asked = new Map(); // item → the state we last asked Steam to download it in
@@ -273,7 +302,10 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
       if (!c.result.ok) log(`Workshop: item ${id} refused (${c.result.reason})`);
     }
     if (!c.result.ok) return { ...base, state: 'invalid', reason: c.result.reason, title: titles.get(id) };
-    return { ...base, state: 'installed', title: c.result.title, needsUpdate: !!(state & ItemState.NeedsUpdate) };
+    // when Steam last updated the copy installed here: the same number on every machine with the same version
+    const ts = Number(info.timestamp);
+    const updated = Number.isSafeInteger(ts) && ts > 0 ? { updated: ts } : {};
+    return { ...base, state: 'installed', title: c.result.title, needsUpdate: !!(state & ItemState.NeedsUpdate), ...updated };
   }
 
   function ask(w, id, state) {
@@ -346,6 +378,41 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
     return true;
   }
 
+  /**
+   * A co-op lobby's guest gets the item its host picked: subscribed (if it isn't) and downloaded at high priority.
+   * Only an item `lobbyNames('ws-<item>')` vouches for (the joined lobby's host named it in lobby data), and at most
+   * limits.lobbyFetches new subscriptions a run. Answers { ok: true, item } (the item described as list() does, with
+   * its state and progress) or { ok: false, reason } with a reason code: no-steam, bad-item, not-named, too-many,
+   * subscribe-failed.
+   */
+  async function fetchItem(id) {
+    const w = ws();
+    if (!w) return { ok: false, reason: 'no-steam' };
+    const item = itemId(id);
+    if (!item) return { ok: false, reason: 'bad-item' };
+    let named = false;
+    try { named = lobbyNames(`ws-${item}`) === true; } catch { named = false; }
+    if (!named) return { ok: false, reason: 'not-named' };
+    if (!subscribed(w).includes(item) || unsubscribed.has(item)) {
+      if (!fetched.has(item) && fetched.size >= limits.lobbyFetches) return { ok: false, reason: 'too-many' };
+      if (typeof w.subscribe !== 'function') return { ok: false, reason: 'subscribe-failed' };
+      fetched.add(item);
+      try { await bounded(w.subscribe(BigInt(item)), timeoutMs); } catch (e) { log(`Workshop: couldn't subscribe to item ${item} (${errText(e)})`); return { ok: false, reason: 'subscribe-failed' }; }
+      unsubscribed.delete(item);
+      log(`Workshop: subscribed to item ${item} for the lobby`);
+    }
+    const d = describe(w, item);
+    if (d.state !== 'installed' && d.state !== 'invalid') {
+      let state = 0;
+      try { state = Number(w.state(BigInt(item))) || 0; } catch { state = 0; }
+      if (urgent.get(item) !== state) {
+        urgent.set(item, state);
+        try { w.download(BigInt(item), true); } catch (e) { log(`Workshop: couldn't ask for item ${item} (${errText(e)})`); }
+      }
+    }
+    return { ok: true, item: d };
+  }
+
   /** Opens the app's Workshop page (no item) or a subscribed item's page: in the Steam overlay, or in Steam itself. */
   function open(id, how) {
     let url = `https://steamcommunity.com/app/${appId}/workshop/`;
@@ -386,6 +453,7 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
     });
     handle('workshop:list', { ok: false, reason: 'Steam is not responding' }, () => list());
     handle('workshop:unsubscribe', false, (id) => unsubscribe(id));
+    handle('workshop:fetch', { ok: false, reason: 'failed' }, (id) => fetchItem(id));
     handle('workshop:open', false, (id, how) => {
       if (id !== null && typeof id !== 'string') return false;
       if (how !== 'overlay' && how !== 'steam') return false;
@@ -393,7 +461,7 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
     });
   }
 
-  return { list, ids, file, unsubscribe, open, listen, get fake() { return !!fake; } };
+  return { list, ids, file, unsubscribe, open, fetch: fetchItem, listen, get fake() { return !!fake; } };
 }
 
 module.exports = { createWorkshop, checkFolder, scenarioFor, fileType, itemId, inside, realFileInside, folderWorkshop, ItemState, LIMITS, SERVE_TYPES, REFUSED };

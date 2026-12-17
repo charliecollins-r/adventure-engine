@@ -240,7 +240,7 @@ async function settle(p) {
 /**
  * A fake steamworks.js `workshop` namespace (0.4.0's client.d.ts) for workshop.cjs. `items` maps an item id string to
  * { state (EItemState bits), folder, timestamp, sizeOnDisk, download: { current, total }, title }; knobs: listThrows,
- * stateThrows, installThrows, unsubscribeRejects, unsubscribeHangs, getItemsRejects. It records w.calls.
+ * stateThrows, installThrows, subscribeRejects, subscribeHangs, unsubscribeRejects, unsubscribeHangs, getItemsRejects. It records w.calls.
  */
 function fakeWorkshop(items = {}, knobs = {}) {
   const f = { items, knobs, calls: [] };
@@ -255,6 +255,13 @@ function fakeWorkshop(items = {}, knobs = {}) {
     },
     downloadInfo: (id) => { const it = get(id); return it && it.download ? { current: BigInt(it.download.current), total: BigInt(it.download.total) } : null; },
     download: (id, high) => { f.calls.push(`download ${id} ${high}`); return true; },
+    subscribe: (id) => {
+      f.calls.push(`subscribe ${id}`);
+      if (knobs.subscribeHangs) return new Promise(() => {});
+      if (knobs.subscribeRejects) return Promise.reject(new Error('subscribe failed'));
+      if (!get(id)) items[id.toString()] = { state: 1 | 32 }; // Subscribed | DownloadPending
+      return Promise.resolve();
+    },
     unsubscribe: (id) => {
       f.calls.push(`unsubscribe ${id}`);
       if (knobs.unsubscribeHangs) return new Promise(() => {});

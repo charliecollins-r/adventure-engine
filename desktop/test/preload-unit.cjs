@@ -61,7 +61,7 @@ const H = HOST.toString();
     const p = loadPreload();
     check(Object.keys(p.exposed).join() === 'adventureSteam', 'exactly one global is exposed: adventureSteam');
     const keys = Object.keys(p.api).sort().join(',');
-    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,storeBuy,storeOwned,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
+    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopFetch,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
     check(Object.values(p.api).every((f) => typeof f === 'function'), 'every member is a function (no ipcRenderer, no objects)');
     check(JSON.stringify(Object.keys(p.on).sort()) === JSON.stringify(['steam:join-request', 'steam:members', 'steam:message']), 'it listens on exactly three event channels');
     check(p.invoked.length === 0 && p.sent.length === 0, 'loading it calls nothing in main');
@@ -356,6 +356,43 @@ const H = HOST.toString();
     const w = loadPreload(() => ({ ok: true, owned: 'supporter-pack', forSale: {} }));
     const wr = await w.api.storeOwned();
     check(wr.ok === true && wr.owned.length === 0 && wr.forSale.length === 0, 'owned lists that aren’t arrays count as empty');
+  }
+
+  // ---- a lobby's Workshop pick: setLobbyPick and workshopFetch (milestone 8) ----
+  {
+    const p = loadPreload((channel, args) => {
+      if (channel === 'steam:set-pick') return true;
+      if (channel === 'workshop:fetch') {
+        if (args[0] === '77') return { ok: true, item: { item: '77', id: 'ws-77', state: 'installed', title: 'T', updated: 1700000000, extra: 'x', progress: 7 } };
+        if (args[0] === '78') return { ok: true, item: { item: '79', id: 'ws-79', state: 'installed' } };
+        if (args[0] === '80') return { ok: false, reason: '<b>not a code</b>' };
+        if (args[0] === '81') return { ok: true, item: { item: '81', id: 'ws-81', state: 'downloading', progress: 0.5, updated: 5 } };
+        return { ok: false, reason: 'not-named' };
+      }
+      return undefined;
+    });
+    check(await p.api.setLobbyPick('ws-77') === true && await p.api.setLobbyPick(null) === true, 'setLobbyPick passes an adventure id or null');
+    const before = p.invoked.length;
+    for (const bad of [undefined, '', '../x', 'ws 1', 5, {}, 'a'.repeat(65)]) check(await p.api.setLobbyPick(bad) === false, `setLobbyPick(${JSON.stringify(bad)}) is refused in the preload`);
+    check(p.invoked.length === before, 'no bad pick reaches main');
+    const ok = await p.api.workshopFetch('77');
+    check(ok.ok === true && JSON.stringify(ok.item) === JSON.stringify({ item: '77', id: 'ws-77', state: 'installed', title: 'T', updated: 1700000000 }), `workshopFetch keeps only an item's known fields (${JSON.stringify(ok)})`);
+    const other = await p.api.workshopFetch('78');
+    check(other.ok === false && other.reason === 'failed', 'an answer about another item is refused');
+    const junk = await p.api.workshopFetch('80');
+    check(junk.ok === false && junk.reason === 'failed', 'a reason that is not a known code becomes "failed"');
+    const dl = await p.api.workshopFetch('81');
+    check(dl.ok === true && dl.item.progress === 0.5 && dl.item.updated === undefined, 'a downloading item has progress and no version yet');
+    check((await p.api.workshopFetch('82')).reason === 'not-named', 'not-named passes through');
+    const n = p.invoked.length;
+    for (const bad of [undefined, null, '', 'ws-1', '-1', '1'.repeat(21), 12, '0x1']) {
+      const r = await p.api.workshopFetch(bad);
+      check(r.ok === false && r.reason === 'bad-item', `workshopFetch(${JSON.stringify(bad)}) is refused in the preload`);
+    }
+    check(p.invoked.length === n, 'no bad item id reaches main');
+    const q = loadPreload(() => { throw new Error('main gone'); });
+    const qr = await q.api.workshopFetch('77');
+    check(qr.ok === false && qr.reason === 'failed' && await q.api.setLobbyPick('x') === false, 'workshopFetch and setLobbyPick never reject');
   }
 
   t.done();

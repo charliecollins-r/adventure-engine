@@ -329,6 +329,37 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     for (const [argv, want, name] of cases) check(connectLobbyArg(argv) === want, `+connect_lobby: ${name}`);
   }
 
+  // ---- the host's pick in lobby data, and lobbyNames for a guest's Workshop fetch (milestone 8) ----
+  {
+    const w = h.world();
+    const made = await w.call('steam:host', {});
+    check(made.ok === true, 'a host makes a lobby');
+    check(await w.call('steam:set-pick', 'ws-4242') === true && w.lobbies[0].spec.data.pick === 'ws-4242', 'the host writes its pick into lobby data');
+    check(w.steam.lobbyNames('ws-4242') === false, 'the host itself is never vouched to (only a guest fetches)');
+    for (const bad of ['', '../x', 'a'.repeat(65), 5, {}, undefined, 'ws 1']) check(await w.call('steam:set-pick', bad) === false, `a bad pick (${JSON.stringify(bad)}) is refused`);
+    check(w.lobbies[0].spec.data.pick === 'ws-4242', 'a refused pick leaves the lobby data alone');
+    check(await w.call('steam:set-pick', null) === true && !('pick' in w.lobbies[0].spec.data), 'null clears the pick');
+    const g = h.world();
+    check(await g.call('steam:set-pick', 'ws-1') === false, 'no lobby: the pick is not written');
+    const id = g.offerLobby(41, { data: { protocol: '2', host: HOST.toString(), pick: 'ws-4242' } });
+    check((await g.call('steam:join', id)).ok === true, 'a guest joins');
+    check(g.steam.lobbyNames('ws-4242') === true, 'the joined lobby names its host’s pick');
+    check(g.steam.lobbyNames('ws-4243') === false && g.steam.lobbyNames('../x') === false && g.steam.lobbyNames(5) === false, 'and nothing else');
+    check(await g.call('steam:set-pick', 'ws-9') === false, 'a guest can’t write the pick');
+    const spec = g.lobbies[g.lobbies.length - 1].spec;
+    spec.data.pick = 'tilly'; spec.data.scenario = 'ws-4242';
+    check(g.steam.lobbyNames('ws-4242') === true, 'the game the host began counts too');
+    spec.owner = STRANGER;
+    check(g.steam.lobbyNames('ws-4242') === false, 'once someone else owns the lobby (the host left), nothing is vouched for');
+    spec.owner = HOST; spec.data.host = STRANGER.toString();
+    check(g.steam.lobbyNames('ws-4242') === false, 'lobby data naming another host vouches for nothing');
+    spec.data.host = HOST.toString(); spec.getDataThrows = true;
+    check(g.steam.lobbyNames('ws-4242') === false, 'lobby data that can’t be read vouches for nothing');
+    spec.getDataThrows = false;
+    await g.call('steam:leave');
+    check(g.steam.lobbyNames('ws-4242') === false, 'after leaving, nothing');
+  }
+
   // ---- the id and argument checks ----
   check(lobbyId(lobbyBig(1).toString()) !== null && lobbyId(HOST.toString()) === null, 'lobbyId tells a lobby from a person');
   check(steamId('18446744073709551615') !== null && steamId('18446744073709551616') === null && steamId('00000000000000000001') !== null, 'steamId takes 1 … 2^64-1 (20 digits)');

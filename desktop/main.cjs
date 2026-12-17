@@ -192,6 +192,8 @@ const workshop = createWorkshop({
   openExternal: (url) => { if (/^steam:\/\/openurl\/https:\/\/steamcommunity\.com\/[^\s]*$/.test(url)) shell.openExternal(url); else throw new Error('not a Workshop link'); },
   log: (m) => console.log(m),
   fakeDir: process.env.ADVENTURE_WORKSHOP_FAKE || null,
+  // a lobby's guest subscribes only to an item the lobby it joined names, in data its host wrote (milestone 8)
+  lobbyNames: (id) => steam.lobbyNames(id),
 });
 // The store (store.cjs): which DLC this account owns (cursor sets: cosmetic only) and the way to buy one
 const store = createStore({

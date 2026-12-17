@@ -43,7 +43,7 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
 
   check(await page.evaluate(() => typeof window.adventureSteam === 'object'), 'window.adventureSteam is exposed');
   const keys = await page.evaluate(() => Object.keys(window.adventureSteam).sort().join(','));
-  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,storeBuy,storeOwned,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge, store and Workshop functions (${keys})`);
+  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopFetch,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge, store and Workshop functions (${keys})`);
   check(await page.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined' && typeof ipcRenderer === 'undefined'), 'no require, process or ipcRenderer in the page');
 
   const avail = await page.evaluate(() => window.adventureSteam.available());
@@ -63,6 +63,8 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
   const wsCalls = await page.evaluate(() => Promise.all([window.adventureSteam.workshopUnsubscribe('123'), window.adventureSteam.workshopUnsubscribe('../x'),
     window.adventureSteam.workshopOpen(null, 'overlay'), window.adventureSteam.workshopOpen('123', 'steam'), window.adventureSteam.workshopOpen('javascript:alert(1)', 'steam')]));
   check(wsCalls.every((r) => r === false), `the Workshop calls answer false with Steam off or bad arguments (${wsCalls})`);
+  const fetched = await page.evaluate(() => Promise.all([window.adventureSteam.workshopFetch('4242'), window.adventureSteam.workshopFetch('../x'), window.adventureSteam.setLobbyPick('ws-4242')]));
+  check(fetched[0].ok === false && fetched[0].reason === 'no-steam' && fetched[1].reason === 'bad-item' && fetched[2] === false, `with no lobby, workshopFetch and setLobbyPick do nothing (${JSON.stringify(fetched)})`);
   const so = await page.evaluate(() => window.adventureSteam.storeOwned());
   check(so && so.ok === false && typeof so.reason === 'string', `storeOwned() is { ok: false } with Steam off (${JSON.stringify(so)})`);
   const buys = await page.evaluate(() => Promise.all([window.adventureSteam.storeBuy('supporter-pack', 'overlay'), window.adventureSteam.storeBuy('supporter-pack', 'steam'),

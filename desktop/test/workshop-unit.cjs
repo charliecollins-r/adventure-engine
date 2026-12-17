@@ -56,6 +56,7 @@ function make(items, knobs, opts = {}) {
     log: (m) => logs.push(m),
     timeoutMs: 50,
     ...(opts.limits ? { limits: opts.limits } : {}),
+    ...(opts.lobbyNames ? { lobbyNames: opts.lobbyNames } : {}),
   });
   return { f, ws, opened, logs };
 }
@@ -260,7 +261,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     const handlers = {};
     const ipc = { handle: (c, fn) => { if (handlers[c]) throw new Error('twice'); handlers[c] = fn; } };
     m.ws.listen(ipc); m.ws.listen(ipc);
-    check(JSON.stringify(Object.keys(handlers).sort()) === '["workshop:list","workshop:open","workshop:unsubscribe"]', 'three IPC channels, registered once');
+    check(JSON.stringify(Object.keys(handlers).sort()) === '["workshop:fetch","workshop:list","workshop:open","workshop:unsubscribe"]', 'four IPC channels, registered once');
     const good = { sender: wc, senderFrame: mainFrame };
     const r = await handlers['workshop:list'](good);
     check(r.ok && r.items[0].id === 'ws-1001', 'the game’s main frame lists the items');
@@ -278,6 +279,78 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     thrower.listen({ handle: (c, fn) => { bh[c] = fn; } });
     const tr = await bh['workshop:list'](good);
     check(tr && tr.ok === false, 'a client that throws: list answers not ok, never rejects');
+  }
+
+  // ---- a lobby's Workshop pick: fetch (milestone 8) ----
+  {
+    item('3002'); item('3003', (d) => fs.writeFileSync(path.join(d, 'x.js'), '1'));
+    const mainFrame = { url: 'app://game/index.html' };
+    const wc = { mainFrame, isDestroyed: () => false };
+    const win = { isDestroyed: () => false, webContents: wc };
+    const good = { sender: wc, senderFrame: mainFrame };
+    const named = new Set(['ws-3001', 'ws-3002', 'ws-3003']);
+    const asked = [];
+    const m = make({ 3002: { ...spec('3002'), timestamp: 1700000123 } }, {}, { lobbyNames: (id) => { asked.push(id); return named.has(id); } });
+    const r = await m.ws.fetch('3001');
+    check(r.ok === true && r.item.id === 'ws-3001' && r.item.state === 'queued', `an item the lobby names is subscribed and asked for (${JSON.stringify(r)})`);
+    check(m.f.calls.includes('subscribe 3001') && m.f.calls.includes('download 3001 true'), `subscribed, then downloaded at high priority (${m.f.calls.join('; ')})`);
+    check(asked[0] === 'ws-3001', 'the lobby is asked about the adventure id ws-<item>');
+    const calls = m.f.calls.length;
+    await m.ws.fetch('3001');
+    check(m.f.calls.slice(calls).filter((c) => c.startsWith('subscribe') || c === 'download 3001 true').length === 0, 'asking again subscribes and nudges no more while nothing changed');
+    const have = await m.ws.fetch('3002');
+    check(have.ok === true && have.item.state === 'installed' && have.item.updated === 1700000123 && !m.f.calls.includes('subscribe 3002'), `an item already subscribed is not subscribed again; installed, with its version (${JSON.stringify(have)})`);
+    check(m.ws.list().items.find((x) => x.item === '3002').updated === 1700000123, 'list() carries an installed item’s version too');
+    const no = await m.ws.fetch('3009');
+    check(no.ok === false && no.reason === 'not-named' && !m.f.calls.includes('subscribe 3009'), 'an item the lobby does not name is never subscribed');
+    for (const bad of ['0', '-1', 'ws-3001', '1'.repeat(21), '18446744073709551616', null, 5]) {
+      const b = await m.ws.fetch(bad);
+      check(b.ok === false && b.reason === 'bad-item', `a bad item id (${JSON.stringify(bad)}) is refused`);
+    }
+    const thrower = make({}, {}, { lobbyNames: () => { throw new Error('boom'); } });
+    check((await thrower.ws.fetch('3001')).reason === 'not-named', 'a lobby check that throws counts as not named');
+    const truthy = make({}, {}, { lobbyNames: () => 'yes' });
+    check((await truthy.ws.fetch('3001')).reason === 'not-named', 'only true counts as named');
+    const nos = make({}, {}, { noClient: true, lobbyNames: () => true });
+    check((await nos.ws.fetch('3001')).reason === 'no-steam', 'no Steam: no-steam');
+    const rej = make({}, { subscribeRejects: true }, { lobbyNames: () => true });
+    check((await rej.ws.fetch('3001')).reason === 'subscribe-failed', 'a subscribe that fails answers subscribe-failed');
+    const hang = make({}, { subscribeHangs: true }, { lobbyNames: () => true });
+    check((await hang.ws.fetch('3001')).reason === 'subscribe-failed', 'a subscribe that never answers times out');
+    const cap = make({}, {}, { lobbyNames: () => true, limits: { ...W.LIMITS, lobbyFetches: 2 } });
+    const capped = [];
+    for (const id of ['4001', '4002', '4003']) capped.push((await cap.ws.fetch(id)).ok);
+    check(JSON.stringify(capped) === '[true,true,false]' && (await cap.ws.fetch('4003')).reason === 'too-many' && (await cap.ws.fetch('4001')).ok === true, 'at most lobbyFetches new subscriptions a run (one already made may be asked about again)');
+    const bad = make({ 3003: spec('3003') }, {}, { lobbyNames: (id) => named.has(id) });
+    const br = await bad.ws.fetch('3003');
+    check(br.ok === true && br.item.state === 'invalid' && /script/.test(br.item.reason) && bad.ws.file('ws-3003', 'scenario.json') === null, 'a fetched item is checked like any other: a script refuses it, nothing served');
+    // after unsubscribing, a lobby may subscribe to it again
+    const u = make({ 3002: spec('3002') }, {}, { win, lobbyNames: () => true });
+    check(await u.ws.unsubscribe('3002') === true && u.ws.ids().length === 0, 'unsubscribed');
+    const again = await u.ws.fetch('3002');
+    check(again.ok === true && u.f.calls.includes('subscribe 3002') && u.ws.ids().includes('ws-3002'), 'the lobby’s pick subscribes it again and it is served again');
+    // the IPC handler
+    const handlers = {};
+    u.ws.listen({ handle: (c, fn) => { handlers[c] = fn; } });
+    check((await handlers['workshop:fetch'](good, '3002')).ok === true, 'workshop:fetch answers the game');
+    let refused = false;
+    try { await handlers['workshop:fetch']({ sender: {}, senderFrame: null }, '3002'); } catch { refused = true; }
+    check(refused, 'workshop:fetch refuses anyone but the game');
+  }
+
+  // ---- the stand-in Workshop's catalog (ADVENTURE_WORKSHOP_FAKE/available) ----
+  {
+    const dir = path.join(tmp, 'fake2');
+    fs.mkdirSync(path.join(dir, 'available', '77'), { recursive: true });
+    fs.copyFileSync(SAMPLE, path.join(dir, 'available', '77', 'scenario.json'));
+    const ws = W.createWorkshop({ getClient: () => null, getWindow: () => null, fakeDir: dir, lobbyNames: (id) => id === 'ws-77' });
+    check(ws.ids().length === 0, 'an item on the stand-in Workshop is not subscribed at first');
+    const r = await ws.fetch('77');
+    check(r.ok && (r.item.state === 'downloading' || r.item.state === 'queued'), `subscribing starts a stand-in download (${JSON.stringify(r)})`);
+    check((await ws.fetch('78')).reason === 'not-named', 'the stand-in obeys the lobby too');
+    await new Promise((res) => setTimeout(res, 2100));
+    const done = await ws.fetch('77');
+    check(done.ok && done.item.state === 'installed' && ws.ids().includes('ws-77'), 'after its download it is installed and served');
   }
 
   // ---- the stand-in Workshop (ADVENTURE_WORKSHOP_FAKE) ----

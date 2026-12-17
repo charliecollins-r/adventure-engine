@@ -95,7 +95,20 @@ function workshopItem(x) {
   if (typeof x.reason === 'string' && x.reason) out.reason = x.reason.slice(0, 200);
   if (typeof x.progress === 'number' && x.progress >= 0 && x.progress <= 1) out.progress = x.progress;
   if (x.needsUpdate === true) out.needsUpdate = true;
+  if (x.state === 'installed' && Number.isSafeInteger(x.updated) && x.updated > 0) out.updated = x.updated;
   return out;
+}
+
+const FETCH_REASONS = new Set(['no-steam', 'bad-item', 'not-named', 'too-many', 'subscribe-failed', 'failed']);
+/** main's answer to workshopFetch(): { ok: true, item } (checked like a listed item) or { ok: false, reason } (a code). */
+function workshopFetch(r, want) {
+  try {
+    if (r && typeof r === 'object' && r.ok === true) {
+      const it = workshopItem(r.item);
+      return it && it.item === want ? { ok: true, item: it } : { ok: false, reason: 'failed' };
+    }
+    return { ok: false, reason: r && FETCH_REASONS.has(r.reason) ? r.reason : 'failed' };
+  } catch { return { ok: false, reason: 'failed' }; }
 }
 const isItem = (v) => typeof v === 'string' && ITEM_ID.test(v);
 
@@ -130,6 +143,11 @@ contextBridge.exposeInMainWorld('adventureSteam', {
     const a = adventure(info, true);
     return a ? ask('steam:set-adventure', false, a.value).then((r) => r === true) : Promise.resolve(false);
   },
+  // the host's pick before Begin, in lobby data: a guest's app gets a Workshop pick only on its host's word
+  setLobbyPick: (scenario) => {
+    if (scenario !== null && (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario))) return Promise.resolve(false);
+    return ask('steam:set-pick', false, scenario).then((r) => r === true);
+  },
   invite: () => ask('steam:invite', false).then((r) => r === true),
   joinLobby: (lobby) => {
     if (!isId(lobby)) return Promise.resolve({ ok: false, reason: 'bad lobby id' });
@@ -146,6 +164,8 @@ contextBridge.exposeInMainWorld('adventureSteam', {
   // the Workshop: the subscribed items (installed ones are adventures `ws-<item>` in the manifest), unsubscribe, and
   // the Workshop page (no item: the app's; an item: its own) in the Steam overlay ('overlay') or in Steam ('steam')
   workshopList: () => ask('workshop:list', null).then(workshopList),
+  // a lobby guest gets the Workshop item its host picked (subscribe, download): only one the joined lobby names
+  workshopFetch: (item) => (isItem(item) ? ask('workshop:fetch', null, item).then((r) => workshopFetch(r, item)) : Promise.resolve({ ok: false, reason: 'bad-item' })),
   workshopUnsubscribe: (item) => (isItem(item) ? ask('workshop:unsubscribe', false, item).then((r) => r === true) : Promise.resolve(false)),
   workshopOpen: (item, how) => {
     if ((item !== null && !isItem(item)) || (how !== 'overlay' && how !== 'steam')) return Promise.resolve(false);
