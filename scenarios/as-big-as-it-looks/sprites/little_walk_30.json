@@ -1,0 +1,9 @@
+{
+  "file": "sprites/little_walk_30.png",
+  "frame_width": 33,
+  "frame_height": 65,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

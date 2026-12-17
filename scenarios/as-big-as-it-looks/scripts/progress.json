@@ -1,0 +1,85 @@
+{
+  "phase": "Done: first-look gate met (8.01)",
+  "steps": [
+    {
+      "name": "Design",
+      "state": "done",
+      "note": "design.md: four screens, size drives every puzzle"
+    },
+    {
+      "name": "Engine: drawn sizes",
+      "state": "done",
+      "note": "sprite sizes, floor zones, in_place anywhere"
+    },
+    {
+      "name": "Pictures",
+      "state": "done",
+      "note": "11 Gemini calls, all on the 480x270 grid"
+    },
+    {
+      "name": "Sprites, floors, sound",
+      "state": "done",
+      "note": "Dot at 14 drawn sizes; stand-in music and sounds"
+    },
+    {
+      "name": "Generator",
+      "state": "done",
+      "note": "scripts/build_scenario.py"
+    },
+    {
+      "name": "Validator and proof",
+      "state": "done",
+      "note": "0 errors; exhaustive, 0 soft-locked"
+    },
+    {
+      "name": "Browser playthrough",
+      "state": "done",
+      "note": "play.cjs wins, tour 17 stops, footsteps on plant frames"
+    },
+    {
+      "name": "Card: cover and hover loop",
+      "state": "done",
+      "note": "covers/cover.webp, cover_live.mp4/.webm"
+    },
+    {
+      "name": "Panel rounds",
+      "state": "done",
+      "note": "7.91, then 8.01 (6 of 9 ready)"
+    }
+  ],
+  "checks": {
+    "validator": "0 errors; --showcase --strict clean",
+    "proof": "85 states, exhaustive, 0 soft-locked",
+    "route-check": "wins, 10 of 10",
+    "browser": "play, tour (17), footsteps (4 rooms)"
+  },
+  "issues": [
+    "No voices yet (owner): subtitles only",
+    "LINE_UP pinch helper lives in the generator, not advkit"
+  ],
+  "spend": {
+    "gemini_usd": 0.74,
+    "gemini_cap_usd": 3.0,
+    "gemini_calls": 11,
+    "voice_credits": 0,
+    "voice_cap_credits": 0
+  },
+  "credits_per_char": 0.6,
+  "grid": "480x270",
+  "images": {
+    "lane": "/_blob/34f1be1b3715a7583636ea1377eac2c1",
+    "village": "/_blob/ac31f9bdf846019cb4e72c25630d3cb1",
+    "valley": "/_blob/40fca6673d4c3c8743a66cbd4fa09850",
+    "doorstep": "/_blob/865c328057521d1c83ef969641017d18"
+  },
+  "panel": [
+    {
+      "round": 1,
+      "average": 7.91
+    },
+    {
+      "round": 2,
+      "average": 8.01
+    }
+  ]
+}

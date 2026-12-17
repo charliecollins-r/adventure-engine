@@ -45,7 +45,7 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 
 ### First-Try Checklist: what every panel has caught
 
-Every line below is a mistake a review panel found in a shipped scenario (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
+Every line below is a mistake a review panel found in a shipped scenario (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge, As Big as It Looks; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
 
 **Staging and payoff**
 - (Owner, Dec 16 2026) **Open on what happened, never on black.** Every game starts with about 10 s of `setting.intro_scenes`: the inciting event shown (a plane crossing the sky and going down, a sprite moving, particles), 2-4 stand-in sounds with an impact cue, a line of place and year, ending on the first room's painting with `transition: "cut"` (The Showcase Recipe → The Opening Cinematic; the `--showcase` checklist's opening row).
@@ -97,6 +97,9 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - A tour stop that adds one form of an item removes its other forms (a stop holding two "Bucket"s reads as a bug that isn't in the game).
 - The proof's "deaths reachable" counts only deaths inside the goal's cone: prove each warned death plays with a `death-` tour stop.
 - Validator 0 errors, `--showcase` checklist read row by row, the soft-lock search exhaustive, `route-check.mjs` in CI.
+- (As Big as It Looks, Dec 2026) An item's `examine` runs only with Look: the player has no other way to examine an item (a click on it in Items), so a part that comes off on a Hand examine can never come off. Put the deed on the Look, and let the whole item work where the part is needed too. The harness and `route-check.mjs` can send any verb, so a route can pass where a player is stuck.
+- (As Big as It Looks) An event's `trigger` is itself a condition (`{"type": "all_of", "conditions": [...]}` or `view_is`), never `{"type": "condition", ...}`: an unknown condition type evaluates true, and the climax fired on the first click.
+- (As Big as It Looks) A tour stop's `set_view` takes `"at": {"x": …, "y": …}`, not an array (an array puts him nowhere, so floor zones never set); and a `move_object` with `hide_at_end` hides the object in the state at once (the player draws the run), so expect a line for a stop mid-run, not `visible`.
 
 **Honest card**
 - Numbers counted from the scenario and the logs (rooms, voiced lines, pictures and their cost from `imagegen.py spent`), never typed; the design doc, the card and CLAUDE.md say the same.
@@ -543,7 +546,7 @@ An agent with a Gemini API key makes every picture itself, so the human only jud
   A room drawn with another room of the same game attached copies its pixel grid, so **a grid is set (or changed) only by a fresh anchor from text**, never by an edit.
 - **The hero is 87-120 game pixels tall**: about a third of the picture outdoors with deep floors (Follow the Water's Nell, 87), 44% indoors (Blackmarsh's Gus, 120). A face the player must recognise gets a portrait beside its lines (ART_GUIDE → Pixel-Art Games).
 - **The scripts read every picture on its own grid** (`advkit.pixgrid`; never averaged, resampled or palette-cut): rooms (Gemini 3.1 Flash Image returns 1376x768, a 2.865-pixel grid) down to 480x270 and back up 4x with nearest-neighbour; each sprite at the step that makes it its game height (`grid_of(sheet, drawn_height / hero_height)`).
-- **No `depth_scale`** (non-integer scaling drops pixel rows) and **no `sprite_grain`**.
+- **No resampled sizes**: a `depth_scale` or `walk_area.scale` changes the hero's size only through drawn `sizes` on his sprite sets (SCENARIO_SCHEMA → Size and perspective: whole sizes from the same sheet, fractions as their own sheets read from the raw at a coarser step), and **no `sprite_grain`**.
 - **Prove it by numbers**: `python3 tools/check-pixel-art.py scenario.json`, and `advkit.pixgrid.same_grid(new_room, anchor)` before installing each room.
 
 The painted styles stay available when the builder asks for them: Sierra gouache rooms with pixel-art sprites (The Harvest) and a storybook painted in gouache throughout (Tilly). Their templates are in `docs/ART_GUIDE.md`.

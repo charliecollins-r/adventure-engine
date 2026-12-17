@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
-import { useGridSnap } from '../pixelArt';
+import { useState, useEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap, PixelGrid } from '../pixelArt';
+import { pickSize } from '../engine/sizes';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
@@ -43,6 +44,15 @@ function preloadSheets(scenarioId: string, config: CharacterConfig) {
     img.decode?.().catch(() => {});
     preloaded.set(url, img);
     preloadOverlay(scenarioId, set.talk_overlay);
+    for (const sz of set.sizes ?? []) {
+      if (!sz.file) continue;
+      const u = resolveAsset(scenarioId, sz.file);
+      if (preloaded.has(u)) continue;
+      const im = new Image();
+      im.src = u;
+      im.decode?.().catch(() => {});
+      preloaded.set(u, im);
+    }
   }
 }
 
@@ -69,9 +79,17 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   const baseSet = config.sprite_sets[placement.sprite_set];
+  // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
+  // things belong to the set's own sheet, so they show only while he is drawn at its own size.
+  const pixelArt = useContext(PixelGrid) !== null;
+  const sizeMul = (placement.scale ?? 1) * depthScale;
+  const sized = baseSet ? pickSize({ file: baseSet.file, frame_width: baseSet.frame_width ?? config.frame_width,
+    frame_height: baseSet.frame_height ?? config.frame_height, scale: baseSet.scale ?? config.scale ?? 1, sizes: baseSet.sizes },
+  sizeMul, pixelArt) : null;
+  const ownSize = !sized || sized.index === 0;
   // A set with a talk_overlay keeps animating and gets mouth patches drawn over it instead (see below).
-  const overlay = baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
-  const talkName = mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
+  const overlay = ownSize && baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
+  const talkName = ownSize && mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
   // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
   const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
   const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
@@ -80,9 +98,12 @@ export function CharacterSprite({
   const snap = useGridSnap();
   if (!spriteSet) return null;
 
-  const fw = spriteSet.frame_width ?? config.frame_width;
-  const fh = spriteSet.frame_height ?? config.frame_height;
-  const scale = (spriteSet.scale ?? config.scale ?? 1) * (placement.scale ?? 1) * depthScale;
+  const fw = talkSet || !sized ? spriteSet.frame_width ?? config.frame_width : sized.frame_width;
+  const fh = talkSet || !sized ? spriteSet.frame_height ?? config.frame_height : sized.frame_height;
+  const sheetFile = talkSet || !sized ? spriteSet.file : sized.file;
+  const scale = talkSet || !sized
+    ? (spriteSet.scale ?? config.scale ?? 1) * (pixelArt ? 1 : sizeMul)
+    : sized.scale;
   const frameRate = spriteSet.frame_rate ?? 6;
   const isStatic = placement.frame !== undefined || frameRate <= 0;
 
@@ -143,7 +164,7 @@ export function CharacterSprite({
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
-    backgroundImage: `url(${resolveAsset(scenarioId, spriteSet.file)})`,
+    backgroundImage: `url(${resolveAsset(scenarioId, sheetFile)})`,
     backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
@@ -183,7 +204,7 @@ export function CharacterSprite({
 
   const frameLeft = screenX - renderW / 2, frameTop = hanging ? screenY : screenY - renderH;
   const mirrored = flipH || mirrorFacing;
-  const overlayElements = (equippedOverlays ?? []).map(({ itemId, overlay }) => {
+  const overlayElements = (ownSize ? equippedOverlays ?? [] : []).map(({ itemId, overlay }) => {
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
     const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
@@ -223,7 +244,7 @@ export function CharacterSprite({
         {overlay
           ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
               column={frame} row={row} openness={mouth} scale={scale} />
-          : !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+          : ownSize && !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
       </div>
       {overlayElements}
     </>

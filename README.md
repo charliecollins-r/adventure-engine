@@ -125,6 +125,12 @@ Three adventures ship with the engine. Each shows a different kind of game.
 
 <br clear="right"/>
 
+<a href="scenarios/as-big-as-it-looks/"><img src="scenarios/as-big-as-it-looks/covers/cover.webp" width="260" align="right" alt="As Big as It Looks cover" /></a>
+
+**As Big as It Looks** (`as-big-as-it-looks`): *In the valley of Further, everybody is exactly as big as they look. Even the new postwoman.* A four-screen pixel-art storybook, 15–25 minutes: Dot has one letter, for a shy giant on the farthest hill, and every puzzle is her size. Too small to reach an apple until she steps back and pinches it off the tree between finger and thumb; a giant among the mice, who pulls the acorn out of their chimney; small enough to row a walnut shell; and, from the right spot on the path, just big enough to post a letter in a giant's door. The engine draws each size as fresh pixel art (sprite-set `sizes`) and lets the floor say how big she is where she stands (`walk_area.zones`). An AI agent made all of it, the pictures through the Gemini API; there are no voices yet, only subtitles.
+
+<br clear="right"/>
+
 <p align="center">
   <img src="docs/images/readme-play-the-harvest.webp" width="32%" alt="The Harvest in play: the pilot in the Stasis Hold" />
   <img src="docs/images/readme-play-tilly.webp" width="32%" alt="Tilly and the Attic Door in play: Tilly in Grandpa's attic" />
@@ -161,7 +167,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`, `wren-and-the-frozen-flame`, `halfmoon-ledge`, `moon-in-the-millpond`, `follow-the-water`) |
+| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`, `wren-and-the-frozen-flame`, `halfmoon-ledge`, `moon-in-the-millpond`, `follow-the-water`, `as-big-as-it-looks`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |

@@ -1,0 +1,754 @@
+#!/usr/bin/env python3
+"""As Big as It Looks: the generator. scenario.json is written from this file and nothing else (edit here, never the
+JSON; `make.py check` fails on drift).
+
+    python3 scenarios/as-big-as-it-looks/scripts/build_scenario.py [out.json]
+
+In the valley of Further you are exactly as big as you look. Dot, the new postwoman, has one letter on her first
+morning: the children's invitation to the fair, for Mr. Little, the shy giant at the Very Far House. Four screens of
+storybook valley, and every puzzle is her size: too small to reach, big enough to pinch, small enough to row a walnut
+shell, too small to be heard, and finally big enough, from the right spot, to post a letter in a giant's door.
+design.md has the plan.
+
+The size play is schema, not code (SCENARIO_SCHEMA → Size and perspective): her sprite sets carry `sizes` (each a
+fresh read of the raw sheet, build_sprites.py) and the floors' `depth_scale` picks them; `walk_area.zones` set
+`dot_size` = big where she stands near the camera, and two `in_place` interactions read it.
+
+Reads: sprites/*.json (build_sprites.py), backgrounds/floor_masks/*.png (build_floors.py), audio/ (make_audio.py).
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.normpath(os.path.join(SCN, '..', '..', 'tools')))
+from advkit.scenario import *
+from advkit.scenario import NAV_COLOR
+from advkit import floors, walk
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
+
+
+def have(rel):
+    return os.path.exists(os.path.join(SCN, rel))
+
+
+def SFX(name):
+    rel = f'audio/{name}.mp3'
+    return [SOUND(rel)] if have(rel) else []
+
+
+def S(name, **kw):
+    return sheet(f'sprites/{name}.png', root=SCN, **kw)
+
+
+def side(name):
+    return json.load(open(os.path.join(SCN, 'sprites', f'{name}.json'), encoding='utf-8'))
+
+
+QUILL = lambda text, **kw: M(text, speaker='Mrs. Quill', **kw)
+LITTLE = lambda text, **kw: M(text, speaker='Mr. Little', **kw)
+
+# ── Dot: every set at every size (build_sprites.py) ─────────────────────────────────────────────────────────────────
+DOT = side('dot')
+SUFFIXES = sorted(DOT['sizes'], key=lambda s: -DOT['sizes'][s]['size'])          # '_141', '_119', '_100', '_84', ...
+
+
+def sized(name, sets=True, **kw):
+    """A sprite set (or an object sprite) from its size-1 sheet, with every other drawn size in `sizes`, and size 2:
+    the size-1 sheet with its pixels doubled (whole pixels, no file)."""
+    base = S(name, **kw)
+    sizes = []
+    for suf in SUFFIXES:
+        if suf == '_100':
+            continue
+        m = side(f'{name}{suf}')
+        sizes.append({'size': DOT['sizes'][suf]['size'], 'file': m['file'], 'frame_width': m['frame_width'],
+                      'frame_height': m['frame_height']})
+    sizes.insert(0, {'size': 2})
+    base['sizes'] = sizes
+    return base
+
+
+STRIDE = 13 * 2.0                    # her side stride, sheet px x scale (stride to stride on the walk sheet)
+PACE = walk.numbers(STRIDE * 2, columns=4, seconds_across=7.5)
+STEPS = [f'audio/steps/step_{i}.mp3' for i in range(4)]
+IDLE = sized('dot_idle', directions=['down', 'right', 'up'])
+POSE_DIRS = {'pinch': ['right'], 'kneel': ['right'], 'whistle': ['right'], 'knock': ['right'], 'wave': ['down'],
+             'letter': ['down']}
+character = {
+    'name': 'Dot',
+    'sprite_sets': {
+        'idle': IDLE,
+        'walk': sized('dot_walk', frame_rate=PACE['frame_rate'], directions=['right', 'down', 'up']),
+        **{p: sized(f'dot_{p}', directions=d, loop=False) for p, d in POSE_DIRS.items()},
+    },
+    'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
+    'shadow': {'width': 40, 'height': 8, 'color': 'rgba(30,40,20,0.6)', 'opacity': 0.6, 'offset_y': -2},
+    'walk_speed': PACE['walk_speed'],
+    'talk_facing': 'camera',
+    **({'footsteps': {'sounds': STEPS, 'volume': 0.3}} if all(have(s) for s in STEPS) else {}),
+}
+for k in ('idle', 'walk'):
+    character['sprite_sets'][k]['walk'] = 'walk'
+character['sprite_sets']['idle'].pop('walk', None)
+
+
+def POSE(name, facing, seconds=1.4, after=()):
+    """Dot does it where she stands, at whatever size she is there: her `name` set for `seconds`, then idle again."""
+    return [SET_CHAR(sprite_set=name, facing=facing), DELAY(seconds, [SET_CHAR(sprite_set='idle', facing=facing), *after])]
+
+
+BIG = F('dot_size', 'big')
+
+# Her pinching hand at size 2, from her feet (build_sprites.py measured it on the pinch sheet): where she must stand
+# for a far thing to sit between her finger and thumb. Size 2 is her size-1 sheet with every pixel doubled.
+_hx, _hy, _fw, _fh = DOT['pinch_hand']
+HAND = ((_hx - _fw / 2) * 2 * 2.0, (_fh - _hy) * 2 * 2.0 * 720 / 540)
+
+
+def LINE_UP(target, then):
+    """Forced perspective: she walks to the one spot (at size 2) where `target` sits in her pinch, then pinches."""
+    spot = (round(target[0] - HAND[0]), round(target[1] + HAND[1]))
+    return TRAVERSE([spot], from_here=True, facing='right', then=[*POSE('pinch', 'right', 1.4), *then])
+
+
+def spot_for(target):
+    return (round(target[0] - HAND[0]), round(target[1] + HAND[1]))
+
+# ── the hero herself ───────────────────────────────────────────────────────────────────────────────────────────────
+dot = obj('dot', 'Dot', 'Me.', 0, 0, 1, 1, [
+    I('look', SAY("Dot Penny, postwoman, first day. The cap is new. The rest of me is the usual size, wherever I stand.")),
+    I('hand', SAY("Cap straight, satchel buckled. Ready for anything a letter can do.")),
+    I('talk', SAY("Neither rain nor sleet nor broken bridges, Dot.")),
+    U('apple', SAY("It's for someone. I'll know who when I meet them.")),
+    U('letter', SAY("It isn't for me. That's the whole point of a letter.")),
+], color='transparent', label='', walk_to=False, look_range=False)
+
+# ── the lane (the hub) ────────────────────────────────────────────────────────────────────────────────────────────
+LANE_START = (470, 600, 'down')
+LANE_DEPTH = {'far_y': 392, 'far': 0.25, 'near_y': 715, 'near': 2.0}
+KITE_AT = (680, 168)
+APPLE_AT = (640, 292)                # bottom-centre of the apple, in the canopy
+APPLE_MID = (640, 284)
+LITTLE_FRONT = (626, 716)           # where Mr. Little stands to reach the kite (his reaching hand under it)
+LITTLE_FAR = (486, 392)
+DOOR_ARRIVE = (480, 540)            # by the door, small: the giant's door towers over her
+LANE_BACK = (300, 560)              # where she comes back to the lane: mid-size, so the giant dwarfs her
+LANE_OUT = [(300, 560), (215, 625), (90, 735)]   # and where she walks off to the fair, growing as she goes             # where he appears, on the far side of the brook
+
+LITTLE_SIZES = [{'size': round(2 ** (-i / 4), 4), 'file': m['file'], 'frame_width': m['frame_width'],
+                 'frame_height': m['frame_height']}
+                for i, m in ((i, side(f"little_walk_{round(100 * 2 ** (-i / 4))}")) for i in range(1, 13))]
+
+lane_objs = [
+    obj('mouse_door', 'Little red door', 'A red door no taller than a boot, in the roots of the hedge.', 65, 515, 70, 140, [
+        I('look', SAY("A red door no taller than my boot, with a window like a button. A whole village of mice lives "
+                      "behind this hedge, and every one of them gets post.")),
+        I('move', [VIEW('village', at=(240, 640)), *SFX('sparkle')]),
+        I('hand', [VIEW('village', at=(240, 640)), *SFX('sparkle')]),
+        I('talk', SAY("Post!")),
+        U('letter', SAY("Not for the mice. Theirs comes in thimbles.")),
+    ], walk_to=(190, 690, 'left')),
+    obj('hedge', 'The hedge', 'A thick, neat hedge running all the way down the lane.', 0, 330, 380, 190, [
+        I('look', SAY("Box hedge, clipped neat. Down the lane it gets smaller and smaller, like everything does here.")),
+        I('hand', SAY("Prickly, and full of small busy noises.")),
+    ], look_range=False),
+    obj('kite', 'Kite', "The children's kite, stuck high in the elm.", KITE_AT[0], KITE_AT[1], 70, 60, [
+        I('look', SAY("The children's kite, tangled in the elm's top branches. They were flying it on the way to post their letter.")),
+        I('hand', [*SFX('kite_snag'), SAY("I jump and flap my arms at it. It flaps back, and stays put. Some things are "
+                                          "exactly as high as they look.")]),
+        U('apple', SAY("If I throw the apple, I lose the apple and the kite stays put.")),
+        U('letter', SAY("The letter is for the someone who can reach it.")),
+    ], sprite=S('kite', hit_min=40), look_range=False, walk_to=(690, 645, 'up')),
+    obj('elm', 'The elm', 'A huge old elm at the front of the lane.', 790, 0, 170, 600, [
+        I('look', SAY("The oldest elm in Further. Gran used to say this valley has one rule: a thing is as big as it "
+                      "looks. Stand under this tree and you'll believe her.")),
+        I('hand', SAY("Bark like an old boot. No low branches. Nobody's climbed it in a hundred years.")),
+    ], look_range=False),
+    obj('apple_tree', 'Apple tree', 'A little apple tree in the middle of the lane-side field.', 585, 200, 130, 140, [
+        I('look', SAY("A little apple tree in the field. From here it would fit in my hat."), [BIG]),
+        I('look', SAY("An apple tree, quite a big one now I'm under it.")),
+        I('hand', SAY("The trunk's too smooth to climb, and the branches start way above my cap.")),
+    ], walk_to=(610, 410, 'right'), look_range=False),
+    obj('apple', 'Red apple', 'One red apple on the apple tree.', APPLE_AT[0], APPLE_AT[1], 10, 10, [
+        I('look', SAY("From back here that apple looks no bigger than a cherry, right beside my hand. Small enough "
+                      "to pinch."), [BIG]),
+        I('look', SAY("One red apple, high on the tree. From up close, a long way up.")),
+        I('hand', LINE_UP(APPLE_MID, [ADD('apple'), HIDE('apple'), SCORE('apple', 1), *SFX('pinch'),
+                   SAY("I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. "
+                       "A whole apple, apple-sized.")]), [BIG], in_place=True),
+        I('hand', SAY("I jump. My hand gets nowhere near it. Up close, the apple is six of me up the tree.")),
+    ], sprite=S('apple', hit_min=34), walk_to=(700, 414, 'up'), look_range=False),
+    obj('brook', 'The brook', 'A brook across the far end of the lane.', 0, 350, 960, 34, [
+        I('look', SAY("From the front it's a ribbon you could step over. Walk up to it and it's a river."), [BIG]),
+        I('look', SAY("Up close the brook is a river for someone my size: wide, quick and cold.")),
+        I('move', [VIEW('valley', at=(235, 680)), *SFX('row'),
+                   SAY("Into my walnut boat, and I row across with the pencil.")], [F('crossed')]),
+        I('hand', [VIEW('valley', at=(235, 680)), *SFX('row')], [F('crossed')]),
+        I('move', SAY("Not without a boat. At my size here, I'd need a very small one.")),
+        I('hand', SAY("Cold, and quick. Too wide to jump at this size.")),
+        U('walnut_boat', [REM('walnut_boat'), SF('crossed'), SCORE('cross', 1), *SFX('row'),
+                          VIEW('valley', at=(235, 680)),
+                          SAY("I set the walnut shell on the water and step in. It fits me like a teacup fits a mouse. "
+                              "A few strokes of the pencil and I'm across.")]),
+        U('walnut_shell', SAY("A boat, nearly. I'd need something to row with.")),
+        U('apple', SAY("It would float. I wouldn't, on it.")),
+    ], walk_to=(510, 412, 'up'), look_range=False),
+    obj('bridge', 'Broken footbridge', 'A plank footbridge, snapped in the middle.', 430, 328, 105, 30, [
+        I('look', SAY("The footbridge, snapped in the middle. The council have been seeing to it since the spring.")),
+        I('hand', SAY("The planks sag right into the water. Not for walking on.")),
+    ], walk_to=(470, 412, 'up'), look_range=False),
+    obj('far_house', 'The Very Far House', "A tiny cottage on the farthest hill.", 745, 205, 75, 55, [
+        I('look', SAY("The Very Far House, where Mr. Little lives. They say he's a giant, which is hard to believe when "
+                      "his whole house fits behind my thumb.")),
+        I('hand', SAY("I could cover it with a fingertip from here. Then it's still there when I lift it.")),
+        U('letter', SAY("If only. It looks close enough to post from here, but there's a whole valley in the way.")),
+    ], look_range=False),
+    prop('little_walk', 'Mr. Little', *LITTLE_FRONT, {**S('little_walk', pass_through=True), 'scale_with_depth': True,
+         'sizes': LITTLE_SIZES, **({'frame_sounds': {'0': 'audio/giant_pad.mp3'}} if have('audio/giant_pad.mp3') else {})},
+         visible=False),
+    prop('butterfly_lane', 'Butterfly', 335, 478, S('butterfly', pass_through=True)),
+    prop('little_reach', 'Mr. Little', *LITTLE_FRONT, S('little_reach', pass_through=True), visible=False),
+    prop('little_kite', 'Mr. Little', *LITTLE_FRONT, S('little_kite', pass_through=True), visible=False),
+]
+
+# ── the mouse village (Dot at size 2) ─────────────────────────────────────────────────────────────────────────────
+ACORN_MID = (677, 201)
+QUILL_AT = (455, 560)               # on the path by the post office, clear of where Dot stands to reach the chimney
+CHIMNEY_SPOT = (*spot_for(ACORN_MID), 'right')
+village_objs = [
+    obj('post_office', 'Post office', "The mice's post office, an old red money box.", 545, 240, 170, 190, [
+        I('look', SAY("Further Under-Hedge Post Office: a red money box with a door in it. Smoke's pouring out of "
+                      "the door and the window, because none of it can get up the chimney."), [NF('acorn_out')]),
+        I('look', SAY("The post office, smoking out of its chimney as it should. The last of the smoke is still "
+                      "drifting out of the door.")),
+        I('hand', SAY("I'd only fit a finger in the door. Two, if I took my glove off.")),
+        I('talk', SAY("Hello? Anyone sorting?")),
+        U('letter', SAY("It's already stamped. It needs delivering, not posting.")),
+    ], walk_to=(470, 640, 'right'), look_range=False),
+    obj('chimney', 'Chimney', "The post office's tin chimney, with an acorn stuck in the top.", 648, 178, 60, 72, [
+        I('look', SAY("A fat acorn, stuck in the chimney like a cork in a bottle. That's why the smoke has nowhere to "
+                      "go."), [NF('acorn_out')]),
+        I('look', SAY("A clear chimney, smoking away.")),
+        I('hand', [*POSE('pinch', 'right', 1.2), ADD('acorn'), ADD('walnut_shell'), SF('acorn_out'),
+                   SHOW('chimney_clear'), SCORE('acorn', 1), *SFX('acorn_pop'),
+                   SEQ(BEAT(SAY("From up here it's easy: finger, thumb, and pop. Out comes the acorn.")),
+                       BEAT(QUILL("Oh! Oh, you great lovely lump! Can you see what you've done? The smoke's going up the "
+                                  "chimney where it belongs!"), wait=0.4),
+                       BEAT(QUILL("Take the parcel boat, my duck. We row the post over the brook in it, but you've "
+                                  "earned it."), wait=0.3),
+                       BEAT(QUILL("And keep that acorn. Twist the cap off and blow across it, and it'll wake a sheep "
+                                  "three fields away."), wait=0.3))], [NF('acorn_out')]),
+        I('hand', SAY("It's drawing nicely now. I'll leave it be.")),
+    ], walk_to=CHIMNEY_SPOT, look_range=False),
+    prop('chimney_clear', 'Chimney', 677, 224, S('chimney_clear', pass_through=True), visible=False),
+    obj('quill', 'Mrs. Quill', 'Mrs. Quill, the postmistress, a field mouse in a striped apron.', QUILL_AT[0] - 30,
+        QUILL_AT[1] - 104, 60, 104, [
+        I('look', SAY("A field mouse in a frilly cap and a striped apron, with a post bag the size of a peppercorn. "
+                      "She's coughing fit to burst."), [NF('acorn_out')]),
+        I('look', SAY("Mrs. Quill, postmistress of Further Under-Hedge, beaming up at me.")),
+        I('talk', SEQ(BEAT([SAY("Good morning! Are you all right down there?"), *SFX('cough')]),
+                      BEAT(QUILL("Hhkk! Morning, dear! Hhkk! Something's stopped our chimney, and the whole office is "
+                                 "full of smoke. I can't see a stamp in front of me."), wait=0.3),
+                      BEAT(QUILL("We've tried poles and ladders. It's ever so high, for a mouse."),
+                           wait=0.3)), [NF('acorn_out')]),
+        I('talk', SEQ(BEAT(SAY("Mrs. Quill, how do I get a letter to the Very Far House?")),
+                      BEAT(QUILL("Over the brook in the parcel boat, up the hill, and in at the door, dear. My granny "
+                                 "always said: in Further, if a thing looks within reach, it is."),
+                           wait=0.3),
+                      BEAT(QUILL("She was a very small mouse with very long arms, my granny."),
+                           wait=0.3))),
+        U('apple', SAY("She'd need a cart for it, and six cousins.")),
+        U('letter', QUILL("Already stamped? Then it wants delivering, dear, not posting.")),
+        U('acorn', QUILL("Keep it, dear. The cap's the useful bit.")),
+        U('pencil', QUILL("Ooh, a post-office pencil. We use a pin.")),
+    ], walk_to=(330, 610, 'right'), talk_range=False, look_range=False,
+        fallbacks={'use_item': "Mrs. Quill peers up at the {item}. \"Very nice, dear. Far too big for me.\""}),
+    prop('quill_cough', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill_cough', pass_through=True), visible_when=[NF('acorn_out')]),
+    prop('quill_happy', 'Mrs. Quill', QUILL_AT[0], QUILL_AT[1], S('quill', pass_through=True), visible_when=[F('acorn_out')]),
+    obj('teapot_house', 'Teapot house', 'A cottage made from an old teapot.', 105, 290, 165, 180, [
+        I('look', SAY("A teapot with a door in it. The spout must be the chimney. Somebody has very good tea.")),
+        I('hand', SAY("Warm. Somebody's home.")),
+        I('talk', SAY("Morning! No post for you today, sorry.")),
+    ], look_range=False),
+    obj('boot_house', 'Boot house', 'A house made from an old boot.', 330, 255, 125, 150, [
+        I('look', SAY("Somebody's old boot, laced up tight and lived in. I'd know that hobnail anywhere: it's the "
+                      "size of my thumbnail, so it must be Mr. Little's.")),
+        I('hand', SAY("Leather, and very well polished by the mice.")),
+    ], look_range=False),
+    obj('pot_house', 'Flowerpot house', 'An upturned flowerpot with a door and a window.', 750, 315, 115, 160, [
+        I('look', SAY("An upturned flowerpot with a round door. The drainage hole is a skylight.")),
+        I('hand', SAY("Terracotta, warm from the sun that gets in here.")),
+    ], look_range=False),
+    obj('laundry', 'Washing line', 'A washing line of mouse laundry.', 262, 375, 60, 40, [
+        I('look', SAY("Washing the size of postage stamps. One of them is a postage stamp.")),
+        I('hand', SAY("Nearly dry. I'll leave it.")),
+    ], look_range=False),
+    obj('back_to_lane', 'Back through the hedge', 'The way back out through the hedge.', 0, 620, 140, 100, [
+        I('look', SAY("Back out through the hedge, to the lane.")),
+        I('move', [VIEW('lane', at=(190, 690))]),
+        I('hand', [VIEW('lane', at=(190, 690))]),
+    ], walk_to=(195, 640, 'left'), color=NAV_COLOR),
+]
+
+# ── the far side (Dot tiny) ───────────────────────────────────────────────────────────────────────────────────────
+SHEEP_AT = (548, 372)
+SHEEP_OFF = (468, 322)
+
+
+def whistle(line):
+    """Waking the sheep: the whistle pose, her sheet swapped, then her answer."""
+    return [*POSE('whistle', 'right', 1.6), SF('sheep_awake'), HIDE('sheep_asleep'), SHOW('sheep_up'),
+            SCORE('whistle', 1), *SFX('whistle'),
+            SEQ(BEAT(SAY(line)),
+                BEAT([*SFX('baa'), SAY("She's up! All four legs at once. And not one step out of my way.")], wait=1.4))]
+
+
+APPLE_ROLL_FROM = (524, 402)   # from Dot's hand at the sheep's stand spot
+APPLE_ROLL_END = (452, 318)    # up the bank, just ahead of where the sheep stops
+valley_objs = [
+    obj('sheep', 'Sheep', 'A sheep, fast asleep across the top of the path.', SHEEP_AT[0] - 9, SHEEP_AT[1] - 15, 58, 43, [
+        I('look', SAY("A sheep, fast asleep right across the only path, where it runs over the top of the bluff. "
+                      "There's no stepping over her."), [NF('sheep_awake')]),
+        I('look', SAY("Wide awake and glaring at me, and still in the way.")),
+        I('talk', SAY("Excuse me! EXCUSE ME! Up here my voice is about the size of a beetle's. I might as well be a dandelion."),
+          [NF('sheep_awake')]),
+        I('talk', [*SFX('baa'), SAY("She says baa. I think it's rude.")]),
+        I('hand', SAY("I push. It's like pushing a warm cloud that snores."), [NF('sheep_awake')]),
+        I('hand', SAY("She leans on me. I give up first.")),
+        U('acorn_cap', whistle("I blow across the acorn cap as hard as I can."), [NF('sheep_awake')]),
+        U('acorn_cap', SAY("She's awake. Now she wants a reason to move.")),
+        # the acorn itself does it too: she twists the cap off first (no dead end for a player who never looked at it)
+        U('acorn', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
+                    *whistle("I twist the cap off the acorn and blow across it as hard as I can.")], [NF('sheep_awake')]),
+        U('acorn', SAY("She's awake. Now she wants a reason to move.")),
+        U('apple', SAY("You can't bribe a sheep in her sleep."), [NF('sheep_awake')]),
+        U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), SHOW('sheep_eat'), SCORE('sheep', 1),
+                    SHOW('apple_roll'), MOVE_OBJ('apple_roll', [APPLE_ROLL_END], seconds=1.1, hide_at_end=True),
+                    *SFX('baa_crunch'), MOVE_OBJ('sheep_eat', [SHEEP_OFF], seconds=1.6, facing='left'),
+                    SAY("I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path "
+                        "is mine.")], [F('sheep_awake')]),
+        U('letter', SAY("She'd eat it.")),
+        U('pencil', SAY("Poking a sheep with a pencil: nobody's idea of a good morning.")),
+    ], sprite=None, walk_to=(512, 404, 'right'), look_range=False),
+    prop('apple_roll', 'Apple', *APPLE_ROLL_FROM, S('apple', pass_through=True), visible=False),
+    prop('sheep_asleep', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_asleep', pass_through=True)),
+    prop('sheep_up', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_awake', pass_through=True), visible=False),
+    prop('sheep_eat', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, {**S('sheep_eat', pass_through=True), 'flip': True},
+         visible=False),
+    prop('butterfly_valley', 'Butterfly', 300, 470, S('butterfly', pass_through=True, frame_rate=5)),
+    obj('gate', 'The gate', 'A wooden gate in the wall, to the Very Far House.', 715, 370, 75, 100, [
+        I('look', SAY("A gate in the wall, and a path up to Mr. Little's door. His house looks a great deal less "
+                      "tiny from here.")),
+        I('move', VIEW('doorstep', at=DOOR_ARRIVE), [F('sheep_moved')]),
+        I('hand', VIEW('doorstep', at=DOOR_ARRIVE), [F('sheep_moved')]),
+        I('move', SAY("The gate's past the top of the bluff, and the sheep is lying across the only way there.")),
+        I('hand', SAY("Not while there's a sheep across the path. She's the size of a haystack, from down here.")),
+    ], walk_to=(700, 455, 'right'), color=NAV_COLOR),
+    obj('big_house', 'The Very Far House', "Mr. Little's cottage, much bigger close up.", 765, 130, 195, 180, [
+        I('look', SAY("The Very Far House. From the lane it was a crumb. From here it's a perfectly normal house for "
+                      "a giant.")),
+        I('hand', SAY("Not from here. The gate first.")),
+    ], look_range=False),
+    obj('view', 'The valley', 'The whole valley, spread out below.', 0, 230, 480, 230, [
+        I('look', SAY("The whole valley like a quilt: the village, the river, the lane I walked down. From up here "
+                      "the village would fit in my satchel. I think I'm the size of a crumb to them.")),
+        I('hand', SAY("Too far below to touch. Or too small. It's hard to say, in Further.")),
+    ], look_range=False),
+    obj('boat_bank', 'Walnut boat', 'My walnut boat, pulled up on the bank.', 100, 650, 70, 40, [
+        I('look', SAY("My walnut boat, with the pencil for an oar.")),
+        I('move', [VIEW('lane', at=(510, 412)), *SFX('row')]),
+        I('hand', [VIEW('lane', at=(510, 412)), *SFX('row')]),
+    ], sprite=S('boat', hit_min=40), walk_to=(220, 690, 'left'), color=NAV_COLOR),
+]
+
+LETTERBOX_MID = (478, 198)
+
+
+def POST():
+    """The letter goes in the letterbox, and Mr. Little reads it behind the door; then she runs back to the lane."""
+    return [REM('letter'), SF('letter_posted'), SCORE('letter', 2), *SFX('letterbox'),
+            SEQ(BEAT(SAY("One eye shut, finger and thumb. The letterbox is right there. In it goes.")),
+                BEAT(LITTLE("Well, I never. A letter? For me?"), wait=1.4),
+                BEAT(LITTLE("A fair? With a tea tent? And they want me?"), wait=0.6),
+                BEAT(LITTLE("Dear, dear. I'd better find my good hat."), wait=0.6),
+                BEAT(SAY("He's coming! I'd better be back in the lane before he is."), wait=0.6),
+                BEAT(VIEW('lane', at=LANE_BACK), wait=2.6), in_view=False)]
+
+
+# ── the doorstep (Dot from small at the door to twice her size at the front) ──────────────────────────────────────
+door_objs = [
+    obj('letterbox', 'Letterbox', 'A brass letterbox, high in the giant door.', 432, 175, 92, 45, [
+        I('look', SAY("From back here the letterbox is right in front of my nose. Gran's rule says that's close "
+                      "enough."), [BIG]),
+        I('look', SAY("A brass letterbox, ten of me up the door.")),
+        I('hand', SAY("I can't reach it from the step: it's ten of me up.")),
+        U('letter', LINE_UP(LETTERBOX_MID, POST()), [BIG], in_place=True),
+        U('letter', SAY("I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks "
+                        "it, too.")),
+    ], walk_to=(480, 525, 'up'), look_range=False),
+    obj('door', 'The front door', 'A round blue door, as tall as a house.', 300, 20, 360, 440, [
+        I('look', SAY("A round blue door, as tall as our whole house, with a knocker I could sit in.")),
+        I('hand', [*POSE('knock', 'right', 1.2), *SFX('knock_small'),
+                   SAY("I knock. It sounds like a moth landing. Nothing.")]),
+        I('talk', SAY("Mr. Little! Post! ... From down here, I'm a whisper.")),
+        U('acorn_cap', SAY("Through a door this thick, the whistle would only annoy his hat.")),
+        U('letter', SAY("Under the door? It's a giant's draught excluder. The letterbox, then.")),
+    ], walk_to=(420, 530, 'right'), look_range=False),
+    obj('knocker', 'Door knocker', 'An iron ring knocker.', 445, 235, 70, 100, [
+        I('look', SAY("An iron ring, the size of a cartwheel. I'd need to be twice this size to lift it.")),
+        I('hand', SAY("I can't reach it. And if I could, I couldn't lift it.")),
+    ], walk_to=(480, 525, 'up'), look_range=False),
+    obj('geraniums', 'Geraniums', 'A pot of red geraniums the size of a tree.', 145, 265, 170, 300, [
+        I('look', SAY("Geraniums as big as an apple tree, and they smell like a whole summer.")),
+        I('hand', SAY("I'm not picking a giant's geraniums. Not on my first day.")),
+    ], look_range=False),
+    obj('scraper', 'Boot scraper', 'An iron boot scraper.', 710, 365, 115, 195, [
+        I('look', SAY("A boot scraper. It's a fence, at my size.")),
+        I('hand', SAY("Iron, and muddy. His boots must be the size of rowing boats.")),
+    ], look_range=False),
+    prop('bee', 'Bee', 232, 330, S('bee', pass_through=True)),
+    prop('butterfly_door', 'Butterfly', 845, 300, S('butterfly', pass_through=True, frame_rate=5)),
+    obj('door_back', 'Back to the gate', 'The path back down to the gate.', 0, 640, 120, 80, [
+        I('look', SAY("Back down the path to the gate.")),
+        I('move', VIEW('valley', at=(700, 455))),
+        I('hand', VIEW('valley', at=(700, 455))),
+    ], walk_to=(120, 690, 'left'), color=NAV_COLOR),
+]
+
+# ── items and combinations ────────────────────────────────────────────────────────────────────────────────────────
+items = [
+    item('letter', 'Letter for Mr. Little', 'The children\'s letter to Mr. Little.',
+         "To Mr. Little, the Very Far House. A crayon kite in the corner, a red wax seal, and three spellings of \"please\".",
+         icon_file='items/letter.png'),
+    item('pencil', 'Pencil', 'My post-office pencil.', "My post-office pencil, for signatures. Long as my hand.",
+         icon_file='items/pencil.png'),
+    item('apple', 'Apple', 'Cherry-sized when I picked it; apple-sized in my hand.', "A red apple. It was cherry-sized when I picked it. Now it's apple-sized, "
+         "because I'm me-sized again.", icon_file='items/apple.png'),
+    {**item('acorn', 'Acorn', 'A fat acorn with its cap on.', "A fat acorn from the mice's chimney. Its cap is "
+            "loose: I could twist it off.", icon_file='items/acorn.png'),
+     # a player examines an item only with Look (a click on it in Items), so the look twists the cap off
+     'examine': [I('look', [REM('acorn'), ADD('acorn_cap'), *SFX('acorn_pop'),
+                            SAY("A fat acorn from the mice's chimney, with a loose cap. I twist it off: a neat little "
+                                "cup, with a lip to blow across. The nut can go to a squirrel.")])]},
+    item('acorn_cap', 'Acorn cap', 'Blow across its lip and it shrieks like a kettle.', "An acorn cap. Hold it between your thumbs, blow "
+         "across the lip, and it shrieks like a kettle.", icon_file='items/acorn_cap.png'),
+    item('walnut_shell', 'Walnut shell', "The mice's parcel boat.", "Half a walnut shell: the mice's parcel boat. "
+         "Right now it fits in my palm.", icon_file='items/walnut_shell.png'),
+    item('walnut_boat', 'Walnut boat', 'A walnut shell with a pencil for an oar.', "A walnut shell with a pencil for "
+         "an oar. It's a very small boat, for a very small me.", icon_file='items/walnut_boat.png'),
+]
+FALLBACKS = {
+    'letter': ["Not for {object}. It's for Mr. Little, and only Mr. Little."],
+    'pencil': ["I could write {object} a note. I don't think {object} reads."],
+    'apple': ["The apple's for someone hungry. {Object} isn't."],
+    'acorn': ["The acorn does nothing for {object}. The cap might do something, off it."],
+    'acorn_cap': ["I could whistle at {object}. It wouldn't wake up any more than it is."],
+    'walnut_shell': ["Half a walnut shell won't help with {object}. It wants water."],
+    'walnut_boat': ["A boat for the brook, not for {object}."],
+}
+for it in items:
+    it['fallback'] = FALLBACKS[it['id']]
+
+COMBOS = [
+    combo('walnut_shell', 'pencil', 'walnut_boat', "I lay the pencil across the shell: an oar. Wider than the boat, "
+          "but so is everything I own.", then=[SCORE('boat', 1), *SFX('combine')]),
+    combo('acorn', 'pencil', 'acorn', "I could lever the cap off with the pencil. Or just twist it off with my "
+          "fingers.", consumes=False),
+    combo('apple', 'walnut_shell', 'apple', "An apple in a walnut shell. One of them is in the wrong size of story.",
+          consumes=False),
+]
+
+# ── hints (last match wins: the unconditional one first) ──────────────────────────────────────────────────────────
+H_GOAL = H("I've a letter for Mr. Little at the Very Far House, over the brook. The footbridge is broken.",
+           nudge="My letter goes to the tiny house on the far hill.")
+hints = {
+    'lane': [
+        H_GOAL,
+        H("Back here at the brook I'm small. A small enough boat would carry me. The mice might have one.",
+          [NHAS('walnut_shell'), NHAS('walnut_boat'), NF('crossed')],
+          nudge="The bridge is broken. Maybe someone small has a boat."),
+        H("I'll go through the little red door in the hedge and see the mice.",
+          [NF('acorn_out')], nudge="There's a little red door in the hedge, at the front."),
+        H("A walnut shell needs an oar. My pencil would do: I'll put them together.",
+          [HAS('walnut_shell'), HAS('pencil')], nudge="Half a boat. What could I row with?"),
+        H("I'll use the walnut boat on the brook. Up close it's my size.", [HAS('walnut_boat')],
+          nudge="I've a boat. The brook is at the far end of the lane."),
+        H("From the front of the lane, the apple looks small enough to pinch. I'll stand at the front and take it.",
+          [NHAS('apple'), SHOWN('apple'), F('acorn_out')], nudge="That apple looks very small from the front of the lane."),
+    ],
+    'village': [
+        H_GOAL,
+        H("The chimney's stopped with an acorn. I'm a giant in here: I'll just pull it out.", [NF('acorn_out')],
+          nudge="Why is the smoke coming out of the door?"),
+        H("Mrs. Quill gave me the parcel boat. Back to the lane, and the brook.", [F('acorn_out')],
+          nudge="I've half a walnut shell, and a brook to cross."),
+    ],
+    'valley': [
+        H_GOAL,
+        H("The sheep is asleep across the path. I need to be loud. Mrs. Quill said the acorn's cap makes a whistle.",
+          [NF('sheep_awake')], nudge="How does someone my size wake a sheep?"),
+        H("I'll blow across the acorn's cap at the sheep: use the acorn on her.", [NF('sheep_awake'), HAS('acorn')],
+          nudge="The acorn's cap is loose."),
+        H("She's awake but won't budge. Something to eat would move her. The apple in the lane, from the front.",
+          [F('sheep_awake'), NF('sheep_moved'), NHAS('apple')], nudge="What does a sheep want more than a nap?"),
+        H("I'll give the apple to the sheep.", [F('sheep_awake'), NF('sheep_moved'), HAS('apple')],
+          nudge="She's awake and hungry. I've an apple."),
+        H("Through the gate to the Very Far House.", [F('sheep_moved')], nudge="The path's clear to the gate."),
+    ],
+    'doorstep': [
+        H_GOAL,
+        H("Knocking's no good: I'm too small at the door. Gran's rule: if a thing looks within reach, it is. From the "
+          "front of the path, the letterbox looks right by my nose.", [HAS('letter')],
+          nudge="Up close the letterbox is ten of me up. How does it look from further back?"),
+    ],
+}
+
+# ── views ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+from build_floors import inset as floor_inset
+
+
+def area(room, **kw):
+    a = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png'), inset=floor_inset(room))
+    a.update(kw)
+    return a
+
+
+def band(y0):
+    return [[0, y0], [960, y0], [960, 720], [0, 720]]
+
+
+def zones(big_from):
+    """dot_size = big where she stands near the camera (size 1.41 and up)."""
+    return [{'flag': 'dot_size', 'value': 'big', 'region': band(big_from)}]
+
+
+def view(id, name, objs, char_at, walk_area, extra=None):
+    v = {'id': id, 'name': name, 'background_key': id, 'background_file': f'backgrounds/{id}.webp',
+         'objects': [o['id'] for o in objs] + ['dot'],
+         'character': {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2], 'sprite_set': 'idle', 'object_id': 'dot'},
+         'walk_area': walk_area, 'hints': hints[id]}
+    if extra:
+        v.update(extra)
+    return v
+
+
+def motes(region, count=8, color=(255, 250, 210), opacity=0.3, **kw):
+    return {'kind': 'drift', 'region': region, 'count': count, 'angle': 80, 'spread': 30, 'speed': 6, 'sway': 4,
+            'period': [6, 11], 'size': [1, 2], 'opacity': opacity, 'color': list(color), **kw}
+
+
+SMOKE = {'kind': 'drift', 'region': {'x': 662, 'y': 120, 'width': 30, 'height': 70}, 'count': 10, 'angle': -88,
+         'spread': 12, 'speed': 14, 'sway': 5, 'period': [3, 6], 'size': [2, 4], 'opacity': 0.4,
+         'color': [200, 200, 205], 'when': [F('acorn_out')]}
+SMOKE_INDOORS = {'kind': 'drift', 'region': {'x': 655, 'y': 290, 'width': 60, 'height': 90}, 'count': 14, 'angle': -80,
+                 'spread': 30, 'speed': 10, 'sway': 8, 'period': [3, 6], 'size': [2, 5], 'opacity': 0.45,
+                 'color': [190, 190, 196], 'when': [NF('acorn_out')]}
+SUN = lambda x, y, r=0.3: {'flicker': False, 'lights': [light(x, y, r, [255, 240, 190], 0.15, 0.12, 0.12)]}
+views = [
+    view('lane', 'The Lane', lane_objs, LANE_START,
+         area('lane', depth_scale=LANE_DEPTH, zones=zones(600)),
+         {'particles': [{'kind': 'twinkle', 'region': {'x': 0, 'y': 350, 'width': 960, 'height': 34}, 'anchor': 'bright',
+                         'threshold': 170, 'count': 12, 'color': [255, 255, 255], 'opacity': 0.7},
+                        motes({'x': 0, 'y': 0, 'width': 960, 'height': 380}, 6)],
+          'ambient_lighting': SUN(0.75, 0.12)}),
+    view('village', 'Under the Hedge', village_objs, (240, 640, 'right'), area('village', scale=2),
+         {'particles': [motes({'x': 220, 'y': 0, 'width': 300, 'height': 400}, 10, opacity=0.35), SMOKE, SMOKE_INDOORS],
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.34, 0.1, 0.28, [255, 236, 170], 0.18, 0.12, 0.14),
+                                                            light(0.715, 0.47, 0.06, [255, 190, 110], 0.8, 0.25, 0.14)]},
+          'sprite_filter': 'brightness(0.92)'}),
+    view('valley', 'The Far Side', valley_objs, (235, 680, 'up'),
+         area('valley', depth_scale={'far_y': 340, 'far': 0.2, 'near_y': 710, 'near': 0.6}),
+         {'walk_area_variants': [{'when': [NF('sheep_moved')],
+                                  'walk_area': area('valley_sheep', depth_scale={'far_y': 340, 'far': 0.2,
+                                                                                 'near_y': 710, 'near': 0.6})}],
+          'particles': [motes({'x': 0, 'y': 0, 'width': 960, 'height': 300}, 5, color=(255, 255, 255), opacity=0.25)],
+          'ambient_lighting': SUN(0.6, 0.1, 0.35)}),
+    view('doorstep', "Mr. Little's Door", door_objs, (*DOOR_ARRIVE, 'up'),
+         area('doorstep', depth_scale={'far_y': 522, 'far': 0.6, 'near_y': 703, 'near': 2.7}, zones=zones(600)),
+         {'particles': [motes({'x': 0, 'y': 0, 'width': 960, 'height': 500}, 5)],
+          'ambient_lighting': SUN(0.95, 0.05, 0.3)}),
+]
+for v, bed in (('lane', 'lane'), ('village', 'hedge'), ('valley', 'valley'), ('doorstep', 'door')):
+    if have(f'audio/ambient_{bed}.mp3'):
+        next(x for x in views if x['id'] == v)['ambient_audio'] = f'audio/ambient_{bed}.mp3'
+
+objects = [dot] + lane_objs + village_objs + valley_objs + door_objs
+
+# ── the climax: Mr. Little comes down the lane, growing as he comes, and plucks the kite out of the elm ─────────────
+WALK_SECONDS = 9.0
+climax = SEQ(
+    BEAT([SF('climax'), SET_CHAR(facing='right'), MOVE_OBJ('little_walk', [LITTLE_FAR], seconds=0.05), SHOW('little_walk'),
+          MOVE_OBJ('little_walk', [LITTLE_FAR, (500, 460), (540, 560), (590, 650), LITTLE_FRONT], seconds=WALK_SECONDS,
+                   hide_at_end=True, fade_out=0.0),
+          SAY("There he is, by the brook. And here he comes. He gets bigger with every step.", lock_input=True)]),
+    BEAT([SHOW('little_reach'), *SFX('giant_step')], wait=WALK_SECONDS - 1.0),
+    BEAT([HIDE('kite'), HIDE('little_reach'), SHOW('little_kite'), *SFX('kite_snag'),
+          LITTLE("There. Is this the one?", lock_input=True)], wait=1.2),
+    BEAT([SAY("That's the one. The children will be over the moon.", lock_input=True)], wait=0.5),
+    BEAT([LITTLE("Then I'll take it to the fair myself. Mind your toes, Postwoman.", lock_input=True)],
+         wait=0.4),
+    BEAT([SCORE('kite', 1), SET_CHAR(sprite_set='idle'),
+          TRAVERSE(LANE_OUT, seconds=2.6, hide_at_end=True, then=[
+              WIN("Delivered", "My first letter, delivered. At the fair the children flew their kite from Mr. Little's "
+                  "hat, and he won the marrow contest by a mile. From the back of the field he looked about the same "
+                  "size as everyone else. In Further, that's as big as anybody needs to be.", celebrate=True,
+                  **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}),
+                  **({'image': 'covers/win.webp'} if have('covers/win.webp') else {}))])], wait=0.8),
+    in_view=False)
+events = [{'id': 'little_comes', 'trigger': ALL(INV('lane'), F('letter_posted')),
+           'one_shot': True, 'effects': [climax]},
+          {'id': 'first_village', 'trigger': INV('village'), 'one_shot': True,
+           'effects': [SCORE('village', 1), SAY("Oh! I'm enormous. Watch your feet, Dot.")]}]
+
+# ── the opening: the intro cinematic, then Dot at the front of the lane ────────────────────────────────────────────
+opening = SEQ(BEAT(SAY("First day on the post, and one letter, for Mr. Little. His house is that crumb on the "
+                       "farthest hill.", lock_input=True), wait=0.6),
+              BEAT(SAY("And the footbridge over the brook is broken. Of course it is.", lock_input=True),
+                   wait=0.3))
+
+
+def INTRO_SOUND(name, delay, volume=None):
+    rel = f'audio/{name}.mp3'
+    return [{'file': rel, 'delay': delay, **({'volume': volume} if volume else {})}] if have(rel) else []
+
+
+def walker(suf, at, to, delay, until):
+    m = side('dot_walk' + ('' if suf == '_100' else suf))
+    return {'file': m['file'], 'frame_width': m['frame_width'], 'frame_height': m['frame_height'], 'columns': 4, 'rows': 3,
+            'row': 1, 'frame_rate': 7, 'scale': 2.0, 'at': list(at), 'move': {'to': list(to), 'seconds': until - delay},
+            'cue': 'line:1', 'delay': delay, 'until': until, 'fade': 0.05}
+
+
+# Dot comes up the lane toward us, one drawn size after the next (never a resampled one)
+D = LANE_DEPTH
+WALK_SIZES = [s for s in SUFFIXES if 0.3 <= DOT['sizes'][s]['size'] <= 1.19]
+WALK_SIZES.reverse()
+YS = [D['far_y'] + (s - D['far']) / (D['near'] - D['far']) * (D['near_y'] - D['far_y'])
+      for s in (DOT['sizes'][x]['size'] for x in WALK_SIZES)]
+stops = []
+T = 0.0
+for i, suf in enumerate(WALK_SIZES):
+    y0 = YS[i]
+    y1 = YS[i + 1] if i + 1 < len(WALK_SIZES) else LANE_START[1]
+    dt = 0.4 + 0.08 * i
+    stops.append(walker(suf, (LANE_START[0], round(y0)), (LANE_START[0], round(min(y1, LANE_START[1]))), T, T + dt))
+    T += dt
+IDLE_END = side('dot_idle_141')
+INTRO_SCENES = [{
+    'background': 'backgrounds/lane.webp',
+    **({'music': 'audio/music_lane.mp3', 'music_volume': 0.35} if have('audio/music_lane.mp3') else {}),
+    'sprites': [
+        # the children's kite, blown in over the hedge and snagged in the elm
+        {**{k: v for k, v in S('kite').items() if k in ('file', 'frame_width', 'frame_height', 'scale', 'columns',
+                                                        'rows', 'frame_rate')},
+         'at': [-40, 120], 'move': {'to': [KITE_AT[0], KITE_AT[1] + 30], 'seconds': 2.2}, 'rotate': -15},
+        *stops,
+        {'file': IDLE_END['file'], 'frame_width': IDLE_END['frame_width'], 'frame_height': IDLE_END['frame_height'],
+         'columns': 2, 'rows': 3, 'frames': [0, 0, 0, 1], 'frame_rate': 1.2, 'scale': 2.0, 'at': [LANE_START[0], LANE_START[1]],
+         'cue': 'line:1', 'delay': T, 'fade': 0.05},
+    ],
+    'effects': [{'type': 'shake', 'amount': 3, 'delay': 2.2, 'until': 2.5},
+                {'type': 'particles', 'motion': 'fall', 'area': [600, 120, 160, 120], 'count': 10,
+                 'color': [120, 170, 70], 'size': 2, 'delay': 2.2}],
+    'sounds': [*INTRO_SOUND('kite_snag', 1.2)],
+    'lines': [{'text': "In the valley of Further, everybody is exactly as big as they look.", 'pause': 3.0},
+              {'text': "Even the new postwoman.", 'pause': 0.6}],
+    'fade_in': 1.2,
+    'hold': 10,
+    'tail': 0.8,
+    'transition': 'cut',
+}]
+
+SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win') if have(f'audio/{k}.mp3')}
+
+scenario = {
+    'schema_version': '1.0',
+    'metadata': {
+        'id': 'as-big-as-it-looks',
+        'title': 'As Big as It Looks',
+        'description': ("In the valley of Further you are exactly as big as you look: walk away and you shrink, come "
+                        "close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy "
+                        "giant at the Very Far House, and the footbridge is out. Four storybook screens where every "
+                        "puzzle is a matter of size."),
+        'tagline': "A postwoman, a giant, and a valley where everything is exactly as big as it looks.",
+        'difficulty': 'easy',
+        'estimated_minutes': 15,
+        'difficulty_rating': 3,
+        'play_time': '15-20 min',
+        'tags': ['theme: storybook', 'theme: perspective', 'style: pixel art', 'feature: size play',
+                 'feature: forced perspective', 'feature: intro cinematic', 'cozy', 'all ages'],
+        'version': '1.0',
+        'audience': 'all',
+        'lint': {'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
+                 'voice_pending': {'hero': "no voices yet: the owner's call (Dec 16 2026), subtitles only",
+                                   'Mrs. Quill': 'subtitles until recorded', 'Mr. Little': 'subtitles until recorded',
+                                   'catch-alls': 'subtitles'},
+                 'hero_talk': "Dot has no talking sheet: no voices yet, so no line moves her mouth",
+                 # no voices yet (the owner's call: nothing spent on ElevenLabs): the voiced win and the opening spoken
+                 # beat by beat wait for the takes; the dashboard shows the cost to voice it
+                 'accept': {'showcase': {'count': 1, 'why': 'win line unvoiced until the voice batch (no voices yet)'},
+                            'showcase-checklist': {'count': 2, 'why': 'opening and win voices wait for the voice batch'}}},
+        'generated_by': 'scripts/build_scenario.py',
+        'made_by': 'an AI agent',
+        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the engine's new "
+                      "size feature it needed, the prompts for every picture (made through the Gemini API), and the "
+                      "music and sounds in code."),
+        'made_prompt': ("Play with perspective: a zoomed-out world with a tiny little character, and then one room "
+                        "has them really big. Some play on the extremes of that."),
+        'rooms': 4,
+        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
+                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+        **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
+        **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
+    },
+    'setting': {
+        'initial_view': 'lane',
+        'ambient_text': 'A long country lane in a green valley, on a bright spring morning.',
+        'pixel_art': {'width': 480, 'height': 270},
+        'subtitle_style': 'box',
+        'exit_hints': True,
+        'fallbacks': {
+            'look': ["Further, being exactly the size it looks.", "Nothing that needs a stamp."],
+            'hand': ["I'll leave that be. A postwoman touches only what she's handed.",
+                     "Not that. Not on my first day."],
+            'talk': ["No answer. Not everything in Further talks. Most of it, but not everything."],
+            'move': ["That isn't going anywhere."],
+            'use_item': ["The {item} doesn't go there.", "That's no place for the {item}."],
+            'combine': ["Those two don't go together, at any size."],
+            'empty': {'look': ["Grass and daisies, the size they look."], 'hand': ["Nothing there to pick up."]},
+            'self': {'look': ["Dot Penny, postwoman, the size of wherever I'm standing."]},
+        },
+        'max_score': 10,
+        'verb_nudge': True,
+        'item_tab_pulse': True,
+        'wake': {'hold_seconds': 0, 'fade_seconds': 0.6},
+        'intro_scenes': INTRO_SCENES,
+        'intro_title': False,
+        'item_tip': "My satchel's on the right: click an item, then the thing to use it on.",
+        **({'sounds': SOUNDS} if SOUNDS else {}),
+        **({'music': 'audio/music_lane.mp3', 'music_volume': 0.28} if have('audio/music_lane.mp3') else {}),
+        'music_variants': [*([{'when': [F('climax')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
+                           *([{'when': [INV('village')], 'music': 'audio/music_hedge.mp3'}] if have('audio/music_hedge.mp3') else [])],
+    },
+    'views': views,
+    'items': items,
+    'combinations': COMBOS,
+    'objects': objects,
+    'character': character,
+    'events': events,
+    'phases': [{'id': 'start', 'name': 'First day on the post', 'on_enter': [ADD('letter'), ADD('pencil'), opening]}],
+}
+
+if __name__ == '__main__':
+    check_score(scenario)
+    seen = {}
+    for v in views:
+        for oid in v['objects']:
+            if oid != 'dot':
+                assert oid not in seen, f'{oid} in {seen[oid]} and {v["id"]}'
+                seen[oid] = v['id']
+    missing = {o['id'] for o in scenario['objects']} - set(seen) - {'dot'}
+    assert not missing, f'objects in no view: {missing}'
+    write_json(scenario, OUT)
+    print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(objects)} objects, {len(items)} items")

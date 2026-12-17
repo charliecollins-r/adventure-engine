@@ -781,12 +781,40 @@ export interface WalkArea {
   footsteps?: Footsteps | false;
   /** Draw the character at this size here (multiplies depth_scale): a tiny figure crossing a vast place. Default 1. */
   scale?: number;
+  /** Parts of the floor that set a flag while the hero stands in them (SCENARIO_SCHEMA → Size and perspective): where
+   *  his feet come to rest, each flag named here becomes the value of the first zone holding him, else "false".
+   *  Conditions read it like any flag: a letterbox in reach only from the front of the porch, where he is big. */
+  zones?: FloorZone[];
   /** How the character moves on this floor, overriding character.walk_motion ("smooth" for drifting in space). */
   motion?: 'paced' | 'stepped' | 'smooth';
   /** Walking speed multiplier on this floor (on top of the scale, which already slows a small figure). Default 1. */
   speed?: number;
   /** Shadows on the floor: standing still inside one hides you from sensing patrols. */
   shadows?: PointXY[][];
+}
+
+/** walk_area.zones: a part of the floor and the flag it sets while the hero stands in it. */
+export interface FloorZone {
+  /** The flag to set (one flag can have several zones, each with its own value). */
+  flag: string;
+  /** Its value while he stands here. Default "true". */
+  value?: string;
+  /** The zone's outline in 960x720 units (at least 3 points). */
+  region: PointXY[];
+}
+
+/** sprite_set.sizes / sprite.sizes: the same frames drawn at another size (SCENARIO_SCHEMA → Size and perspective). */
+export interface SpriteSize {
+  /** How tall this sheet draws the figure, as a share of the set itself (0.25: a quarter as tall; 2: twice). */
+  size: number;
+  /** The sheet: the same columns, rows, directions and frame order as the set, drawn at this size. Without it: the
+   *  set's own sheet drawn `size` times as big (in a pixel-art game a whole number: each pixel a 2x2, 3x3 block). */
+  file?: string;
+  frame_width?: number;
+  frame_height?: number;
+  /** The sheet's drawing scale. Default: the set's scale (with `file`: one sheet pixel per game pixel, like the set),
+   *  or the set's scale x `size` (without it). */
+  scale?: number;
 }
 
 /** Where the character stands (feet, bottom-center) and which way he faces. */
@@ -1107,8 +1135,9 @@ export interface Interaction {
   then: Effect[];
   response?: string;
   noise?: number;
-  /** Done where he is: while he hides (lying in a bunk), this interaction neither stands him up nor walks him to the
-   *  thing; he stays in his pose (a choice that should get him up says so with its own effects). */
+  /** Done where he is: the hero neither walks to the thing nor gets up for it; it is answered from the spot he stands
+   *  on (a letterbox posted from the front of the porch, where he is big enough: walk_area.zones) or, while he hides
+   *  (lying in a bunk), in his pose (a choice that should get him up says so with its own effects). */
   in_place?: boolean;
 }
 
@@ -1143,6 +1172,9 @@ export interface ObjectSprite {
    *  like the hero. `scale` is its size at its authored `position`; anywhere else (a move_object run, a moved spot)
    *  it is multiplied by the floor's depth there over the depth at that position. Default false (a fixed size). */
   scale_with_depth?: boolean;
+  /** The same frames drawn at other sizes (see SpriteSet.sizes): with scale_with_depth, the nearest size to the
+   *  depth there is drawn (a giant walking toward the camera, a cart rolling off to the horizon). */
+  sizes?: SpriteSize[];
   /** Frames follow a cycle instead of frame_rate: the first row's frames are spread over the cycle's period. */
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
@@ -1612,6 +1644,10 @@ export interface SpriteSet {
   /** Named points on the body, per frame (frame pixels): `{ "head": [[ [x, y] per column ] per row] }`. A wearable
    *  with `anchor: "head"` is drawn on this frame's point. One row is enough for a set whose rows share points. */
   anchors?: Record<string, [number, number][][]>;
+  /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
+   *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every
+   *  pixel stays a whole game pixel (SCENARIO_SCHEMA → Size and perspective). */
+  sizes?: SpriteSize[];
 }
 
 export interface CharacterShadow {

@@ -27,7 +27,7 @@
  *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
  *     take not attached (warning), a voiced line cut off by another said in the same moment (needs ffprobe; warning)
  *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
- *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
+ *   - pixel-art games: a depth_scale or walk_area.scale with no hero sizes (warning), a fractional file-less size (error), sprite scales and backgrounds off the game's pixel grid (warnings)
  *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
@@ -276,6 +276,24 @@ function checkSheet(sp, ctx, fallback = {}) {
   }
   checkSidecar(sp, ctx);
 }
+// sizes (SCENARIO_SCHEMA → Size and perspective): each drawn size of a sheet. A size with its own file is a sheet
+// like any other (same columns and rows); one without a file draws the base sheet at scale x size, which in a
+// pixel-art game only stays crisp at a whole size (2, 3, …).
+function checkSizes(sp, ctx, fallback = {}) {
+  if (sp?.sizes == null) return;
+  if (!Array.isArray(sp.sizes)) { errors.push(`${ctx}.sizes: must be a list of { size, file?, frame_width?, frame_height?, scale? }`); return; }
+  const pixel = !!s.setting?.pixel_art;
+  sp.sizes.forEach((z, i) => {
+    const c = `${ctx}.sizes[${i}]`;
+    if (!(z?.size > 0)) { errors.push(`${c}: "size" must be a positive number (1 is the sheet as drawn)`); return; }
+    if (z.file) {
+      asset(z.file, c);
+      checkSheet({ ...sp, file: z.file, frame_width: z.frame_width ?? sp.frame_width ?? fallback.frame_width, frame_height: z.frame_height ?? sp.frame_height ?? fallback.frame_height, talk: undefined }, c, fallback);
+    } else if (pixel && Math.abs(z.size - Math.round(z.size)) > 0.01) {
+      errors.push(`${c}: size ${z.size} with no file of its own would draw the sheet at a fraction of its pixels in a pixel-art game: give it its own drawn file, or use a whole size`);
+    }
+  });
+}
 // The sheet's sidecar (sprites/<name>.json beside sprites/<name>.png, written by advkit.sprites.save_sheet or
 // run_sheet): the art script's own numbers. A sprite block that says otherwise was copied by hand and has drifted.
 function checkSidecar(sp, ctx) {
@@ -439,6 +457,7 @@ for (const o of s.objects) {
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
     checkSheet(o.sprite, `object ${o.id} sprite`);
+    checkSizes(o.sprite, `object ${o.id} sprite`);
     // frame_sounds: a frame the sheet has, a sound that exists (a setting.sounds key or a file)
     for (const [f, snd] of Object.entries(o.sprite.frame_sounds || {})) {
       const n = (o.sprite.columns || 1);
@@ -511,6 +530,7 @@ const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : am
 if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
   asset(ss.file, `character.sprite_sets.${k}`);
   checkSheet(ss, `character.sprite_sets.${k}`, s.character);
+  checkSizes(ss, `character.sprite_sets.${k}`, s.character);
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
 }
 
@@ -576,6 +596,8 @@ for (const p of s.patrols || []) {
     for (const q of st.path || []) if (!Array.isArray(q) || q.length !== 2) errors.push(`${sc}: path points must be [x, y]`);
   });
 }
+for (const v of s.views || []) for (const wa of [v.walk_area, ...(v.walk_area_variants || []).map(x => x.walk_area)])
+  for (const z of wa?.zones || []) if (typeof z.flag === 'string') flagsSet.add(z.flag);   // a floor zone sets its flag
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
 // declared flags nothing reads (dead weight), anywhere in the file: one warning listing them
 {
@@ -770,7 +792,12 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
     const unit = 960 / pa.width;   // 960x720 units per game pixel
     const offGrid = [];
     const sc = (scale, ctx) => { const k = unit / (scale ?? 1); if (Math.abs(k - Math.round(k)) > 0.01 || Math.round(k) < 1) offGrid.push(`${ctx} (scale ${scale ?? 1})`); };
-    for (const v of s.views) if (v.walk_area?.depth_scale) errors.push(`view ${v.id}: walk_area.depth_scale in a pixel-art game resamples the hero to in-between sizes and blurs him; leave it out`);
+    // a size change in pixel art draws one of the hero's drawn sizes (sprite_sets[].sizes), never a resample
+    const heroSized = Object.values(s.character?.sprite_sets || {}).some((ss) => Array.isArray(ss.sizes) && ss.sizes.length);
+    if (!heroSized) for (const v of s.views) {
+      const wa = v.walk_area;
+      if (wa?.depth_scale || (wa?.scale != null && wa.scale !== 1)) warnings.push(`view ${v.id}: walk_area ${wa.depth_scale ? 'depth_scale' : 'scale'} in a pixel-art game, but the hero's sprite sets have no "sizes": he stays at one size here (give the sets drawn sizes, SCENARIO_SCHEMA → Size and perspective)`);
+    }
     if (s.character) {
       sc(s.character.scale, 'character');
       for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) if (ss.scale != null) sc(ss.scale, `character.sprite_sets.${k}`);
@@ -914,6 +941,12 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
       for (const pr of W.outlineProblems(b)) errors.push(`${ctx}.blocked[${bi}]: ${pr}`);
       if (b.some((p) => !W.strictlyInsideOutline(pt(p), wa.floor))) errors.push(`${ctx}.blocked[${bi}]: must lie strictly inside the floor (not touching its outline)`);
       (wa.blocked || []).forEach((o, oi) => { if (oi !== bi && b.some((p) => W.strictlyInsideOutline(pt(p), o))) errors.push(`${ctx}.blocked[${bi}] overlaps blocked[${oi}]`); });
+    });
+    (wa.zones || []).forEach((z, zi) => {
+      const c = `${ctx}.zones[${zi}]`;
+      if (!z?.flag || typeof z.flag !== 'string') errors.push(`${c}: needs a "flag" name`);
+      if (!Array.isArray(z?.region) || z.region.length < 3 || !z.region.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))) errors.push(`${c}: "region" must be a polygon of at least three [x, y] points`);
+      else if (!z.region.some((q) => W.isOnFloor(wa, pt(q))) && !wa.floor.some((q) => W.strictlyInsideOutline(pt(q), z.region))) warnings.push(`${c}: its region doesn't touch the floor, so he can never stand in it`);
     });
     const ds = wa.depth_scale;
     const pair = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);

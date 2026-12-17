@@ -1,0 +1,245 @@
+{
+  "scenario": "as-big-as-it-looks",
+  "title": "As Big as It Looks",
+  "date": "2026-12-17",
+  "commit": "2d038df",
+  "round": 1,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the nine personas in turn (a sub-agent without its own sub-agents), on fresh play.cjs and tour.cjs screenshots, the footsteps logs, the script dump, the audio facts and design.md of 2d038df",
+  "average": 7.91,
+  "why": "Average 7.91 (6 of 9 ready): under the first-look gate. Fixable by the agent: the apple the sheep chases is never seen, Mr. Little's walk is silent, a sky streak in the valley, two muddled lines and one AI-cadence line. Held under 9 by the owner's side: voices.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.0,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes, for a first look: one clean idea (the valley's rule that you are as big as you look) carried by every puzzle, with a kite planted in the opening and paid off by a giant at the end. Short and silent, and it knows it.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices yet (the owner's call: nothing spent on ElevenLabs).",
+          "where": "158 lines, about 6,640 credits; the route's 30 lines about 1,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Two tired lines",
+          "summary": "The kite's 'Up close, it doesn't get any nearer' and the letterbox's 'up close it doesn't look it either' read as the same joke, muddled.",
+          "where": "lane kite Hand; doorstep letterbox",
+          "fix": "Rewrite both plainly.",
+          "detail": "Rewrite both plainly.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.2,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: the apple pinch is a real 'aha' the game sets up twice (Gran's rule at the elm, Mrs. Quill's granny) before it asks for it; the letterbox reuses it one size up. Easy, fair, no dead ends.",
+      "improvements": [
+        {
+          "title": "The sheep is the weakest beat",
+          "summary": "Wake her, then feed her: a standard two-step after two clever pinches.",
+          "where": "valley sheep",
+          "fix": "Let the size rule touch it too (the apple she chases is a boulder to Dot): show the apple rolling.",
+          "detail": "Let the size rule touch it too (the apple she chases is a boulder to Dot): show the apple rolling.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.3,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: the hints say exactly where to stand, Dot is always readable at every size, and every click answers in a joke.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices yet (the owner's call: nothing spent on ElevenLabs).",
+          "where": "158 lines, about 6,640 credits; the route's 30 lines about 1,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.0,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: size play is schema (sprite-set `sizes`, `walk_area.zones`), the generator is the source of truth, make.py does everything. LINE_UP (walk to the exact spot, then the pinch pose) lives in this generator only.",
+      "improvements": [
+        {
+          "title": "LINE_UP into advkit",
+          "summary": "The forced-perspective stand-and-pinch is a pattern the next size game would copy by hand.",
+          "where": "scripts/build_scenario.py LINE_UP",
+          "fix": "An advkit.scenario helper with a test.",
+          "detail": "An advkit.scenario helper with a test.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.6,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Not yet: the pixel art is consistent and every size is a real read of the sheet, but the sheep eats an apple that never arrives, Mr. Little's nine-second walk is silent, and a white streak crosses the valley's sky.",
+      "improvements": [
+        {
+          "title": "The apple arrives",
+          "summary": "The sheep trots off after an apple nobody sees.",
+          "where": "valley sheep use apple",
+          "fix": "A rolling apple sprite up the bank ahead of her.",
+          "detail": "A rolling apple sprite up the bank ahead of her.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "His steps are heard",
+          "summary": "A giant walks up the lane without a footfall.",
+          "where": "lane climax",
+          "fix": "A soft thud on his walk frames (frame_sounds).",
+          "detail": "A soft thud on his walk frames (frame_sounds).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The valley's sky streak",
+          "summary": "A one-pixel white line across the sky left of the cloud.",
+          "where": "backgrounds/valley.webp",
+          "fix": "Mend it in build_rooms.py like the lane's.",
+          "detail": "Mend it in build_rooms.py like the lane's.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices yet (the owner's call: nothing spent on ElevenLabs).",
+          "where": "158 lines, about 6,640 credits; the route's 30 lines about 1,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.8,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Close: a cold agent could build this from the guide now that sizes and zones are documented; it would trip where this one did, on an event trigger written as {type: condition} (unknown, so always true) and on the soft-lock search not examining items with Hand.",
+      "improvements": [
+        {
+          "title": "Lint unknown event triggers",
+          "summary": "An unknown condition type in an event trigger evaluates true and fires the climax on the first click.",
+          "where": "tools/validate-scenario.mjs",
+          "fix": "Validate event triggers' condition types (filed as a task).",
+          "detail": "Validate event triggers' condition types (filed as a task).",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.2,
+      "potential": 8.4,
+      "ready": false,
+      "verdict": "Not yet: a silent game reads as cheap; the names are cosy-stock (Further, Dot Penny), and a few lines lean on AI cadence ('and a lot of hope'). The best jokes ('One of them is a postage stamp') sound like a person.",
+      "improvements": [
+        {
+          "title": "Cut the cadence",
+          "summary": "'a red wax seal, and a lot of hope' is the tell.",
+          "where": "letter examine",
+          "fix": "Something specific a child would put on a letter.",
+          "detail": "Something specific a child would put on a letter.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices yet (the owner's call: nothing spent on ElevenLabs).",
+          "where": "158 lines, about 6,640 credits; the route's 30 lines about 1,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the rest.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.1,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: setup and payoff are clean (the kite, Gran's rule, the far house as a crumb), the sizes escalate (tiny in the valley, huge among the mice, then big enough by perspective alone), and the climax inverts it: the giant grows as he walks.",
+      "improvements": [
+        {
+          "title": "The sheep",
+          "summary": "The one puzzle that ignores the theme.",
+          "where": "valley",
+          "fix": "Show the apple as a boulder rolling: the size joke on screen.",
+          "detail": "Show the apple as a boulder rolling: the size joke on screen.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.0,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes: the opening shows the rule in ten seconds (Dot growing as she walks toward us), and the climax is staged in the room, not on a card. The giant's walk wants weight.",
+      "improvements": [
+        {
+          "title": "Weight on his walk",
+          "summary": "Nine seconds of a giant with no footfall.",
+          "where": "lane climax",
+          "fix": "frame_sounds thuds on his walk.",
+          "detail": "frame_sounds thuds on his walk.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: roll the apple up the bank",
+    "Agent: Mr. Little's footfalls",
+    "Agent: mend the valley's sky",
+    "Agent: rewrite the kite, letterbox and letter lines"
+  ],
+  "owner_asks": [
+    "A voice batch: the route's 30 lines first (about 1,700 credits), the whole game's 158 lines about 6,640",
+    "A recorded theme for the valley, when there is one"
+  ]
+}

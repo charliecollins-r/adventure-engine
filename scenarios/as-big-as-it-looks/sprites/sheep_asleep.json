@@ -1,0 +1,9 @@
+{
+  "file": "sprites/sheep_asleep.png",
+  "frame_width": 29,
+  "frame_height": 16,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 1.6,
+  "scale": 2.0
+}

@@ -2200,6 +2200,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     __playerChoose: (index: number) => handleDialogueSelect(index),
     __playerExamine: (itemId: string) => handleItemExamine(itemId),
     __playerBack: () => handleNavigateBack(),
+    // a walk across the floor to a point (a route's `walk` step: where he stands matters in a game with floor zones)
+    __playerWalk: (x: number, y: number): boolean => {
+      if (walkRef.current?.locked || !walkableNow()) return false;
+      cutTalk('walk');
+      startWalk({ x, y }, null);
+      bump();
+      return true;
+    },
   });
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);
   const handleWidgetSubmit = useCallback(

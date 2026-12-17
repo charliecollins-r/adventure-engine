@@ -1,0 +1,9 @@
+{
+  "file": "sprites/bee.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

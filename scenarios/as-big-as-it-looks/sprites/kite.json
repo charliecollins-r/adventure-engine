@@ -1,0 +1,9 @@
+{
+  "file": "sprites/kite.png",
+  "frame_width": 32,
+  "frame_height": 44,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 2.5,
+  "scale": 2.0
+}

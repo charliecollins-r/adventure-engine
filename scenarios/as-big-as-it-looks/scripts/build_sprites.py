@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""As Big as It Looks: every sprite and icon, from Gemini's raw sheets to the game's 480x270 pixel grid.
+
+Each raw sheet is keyed, cut into figures (connected pieces) and READ on a grid whose step makes the figure the size
+it is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never resampled), so one
+sprite pixel is one room pixel at `scale: 2.0` (Follow the Water's method).
+
+The size play (SCENARIO_SCHEMA → Size and perspective) needs Dot and Mr. Little at several sizes. Each smaller size
+is read from the SAME raw sheet at a coarser step (2x, 4x, 8x the step), so every size is real pixel art on the
+room's grid, never a resampled copy; the sizes' sheets have the same columns, rows and frame order.
+
+    sprites/raw/dot_model.png       front, side and back standing (prompts/dot_model.txt): idle frames
+    sprites/raw/dot_side_walk.png   stride, pass, stride with the near arm forward, pass (refs dot_model.png and
+                                    ref_pose_guide.png, which scripts/pose_guide.py draws)
+    sprites/raw/dot_front_back.png  four toward us, four away
+    sprites/raw/dot_poses.png       pinch, kneel-reach, whistle, knock (side, facing right), wave, the letter (front)
+    sprites/raw/little.png          Mr. Little: walking toward us (two), hat to chest, reaching up, holding the kite
+    sprites/raw/cast.png            Mrs. Quill (still, coughing, talking), the sheep (asleep, startled, eating),
+                                    the kite (flying, crumpled)
+    items/raw/items.png             eight icons in two rows of four (prompts/items.txt)
+
+Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
+    sprites/dot_idle[_84|_71|...|_13].png     2 columns (still, a breath) x 3 rows (down, right, up); the suffix
+                                               is the size in percent (quarter-octave steps from 100 down to 13)
+    sprites/dot_walk[...].png                  4 columns (stride, pass, stride, pass) x 3 rows (right, down, up)
+    sprites/dot_<pose>[...].png                one-frame poses at each size (character sets: set_character)
+    sprites/little_walk[...].png               2 columns toward us; little_reach/kite.png at size 1
+    sprites/quill*.png, sheep_*.png, kite.png, apple.png, boat.png
+    items/<item>.png                           icons on their own grid, drawn 4x
+    sprites/dot.json                           frame sizes per size, the pinch hand and Mr. Little's reaching hand
+"""
+import json, os, sys
+import numpy as np
+from scipy import ndimage
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+sys.path.insert(0, os.path.normpath(os.path.join(SCN, '..', '..', 'tools')))
+from advkit import pixgrid as P, sprites as S
+
+os.chdir(SCN)
+DOT_H = 96            # Dot standing at size 1, in game pixels (36% of the 270-pixel picture: the front of the lane)
+LITTLE_H = 220        # Mr. Little at size 1 (the front of the lane: a giant whose hand reaches the elm's branches)
+SCALE = 2.0
+OUTLINE = (30, 24, 40)
+# file suffix -> size: quarter-octave steps from 1 down to 1/8 (each a fresh read of the raw at that step), so she
+# grows and shrinks in small, crisp steps as she walks the deep lane
+SIZES = {'': 1.0, **{f'_{round(100 * 2 ** (-i / 4))}': round(2 ** (-i / 4), 4) for i in range(1, 13)}}
+# Dot also comes closer than size 1 (the front of the lane): 1.19 and 1.41, read finer from the same raw sheets (her
+# sheets are drawn about 130 blocks tall, so these are still the drawing's own pixels, a few rows read twice). Size 2
+# (the mouse village, the giant's path) is her size-1 sheet doubled, whole pixels, and needs no file.
+DOT_SIZES = {'_141': 1.4142, '_119': 1.1892, **SIZES}
+
+
+def figures(path, min_px=3000, row_height=None, group=0):
+    rgb, mask = S.keyed(path)
+    return rgb, S.components(mask, min_px, row_height, group)
+
+
+def fringe(cell):
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    blue = al & (rgb[..., 2] - rgb[..., :2].max(2) > 70) & (rgb[..., 2] > 150)
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 50) & (rgb[..., 2] > 120)
+    c[blue, :3] = OUTLINE
+    return c
+
+
+_GRIDS = {}
+
+
+def read(rgb, piece, step):
+    sl, own = piece
+    own = ndimage.binary_fill_holes(own)
+    crop = S.rgba(rgb, sl, own)
+    key = (id(rgb), round(step, 6))
+    if key not in _GRIDS:                    # the phase fit reads the whole sheet: once per sheet and step
+        _GRIDS[key] = P.grid_of(rgb.astype(np.uint8), step)
+    g = _GRIDS[key]
+    return fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+
+
+def h(piece):
+    return piece[0][0].stop - piece[0][0].start
+
+
+def w(piece):
+    return piece[0][1].stop - piece[0][1].start
+
+
+def breath(cell):
+    """A breath: the top half of the figure one pixel lower (the idle's second frame)."""
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top, cut = ys[0], ys[0] + int((ys[-1] - ys[0]) * 0.5)
+    out = cell.copy()
+    out[top + 1:cut + 1] = cell[top:cut]
+    out[top] = 0
+    return out
+
+
+def save(cells, name, **kw):
+    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
+
+
+meta = {'sizes': {}}
+
+# ── Dot ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+m_rgb, m_p = figures('sprites/raw/dot_model.png', 8000)
+assert len(m_p) == 3, f'dot_model: {len(m_p)} figures'
+sw_rgb, sw_p = figures('sprites/raw/dot_side_walk.png', 8000)
+assert len(sw_p) == 4, f'dot_side_walk: {len(sw_p)} figures'
+fb_rgb, fb_p = figures('sprites/raw/dot_front_back.png', 5000)
+assert len(fb_p) == 8, f'dot_front_back: {len(fb_p)} figures'
+po_rgb, po_p = figures('sprites/raw/dot_poses.png', 8000, row_height=330)
+assert len(po_p) == 6, f'dot_poses: {len(po_p)} figures'
+POSES = ['pinch', 'kneel', 'whistle', 'knock', 'wave', 'letter']
+
+step_m = np.median([h(p) for p in m_p]) / DOT_H
+step_sw = np.median([h(p) for p in sw_p]) / (DOT_H - 1)      # a stride is a pixel lower than standing
+step_fb = np.median([h(p) for p in fb_p]) / (DOT_H - 1)
+step_po = np.median([h(po_p[4]), h(po_p[5])]) / DOT_H         # the two standing front poses set the size
+
+for suffix, size in DOT_SIZES.items():
+    k = 1 / size
+    idle = [read(m_rgb, p, step_m * k) for p in m_p]                     # front, side, back
+    idle_cells = [idle[0], breath(idle[0]), idle[1], breath(idle[1]), idle[2], breath(idle[2])]
+    walk = [read(sw_rgb, p, step_sw * k) for p in sw_p] + [read(fb_rgb, p, step_fb * k) for p in fb_p]
+    allc, W, H = S.cells(idle_cells + walk, anchor='feet', pad=1)
+    idle_c, walk_c = allc[:6], allc[6:]
+    save([idle_c[0:2], idle_c[2:4], idle_c[4:6]], f'dot_idle{suffix}', frame_rate=1.2)
+    # walk rows: right (side), down (toward us), up (away); steps land on columns 0 and 2
+    save([walk_c[0:4], walk_c[4:8], walk_c[8:12]], f'dot_walk{suffix}', frame_rate=7)
+    meta['sizes'][suffix or '_100'] = {'size': size, 'frame_width': W, 'frame_height': H}
+    for name, p in zip(POSES, po_p):
+        cell = read(po_rgb, p, step_po * k)
+        (c,), PW, PH = S.cells([cell], anchor='feet', pad=1)
+        save([c], f'dot_{name}{suffix}', frame_rate=0)
+        if name == 'pinch' and size == 1:
+            al = c[..., 3] > 0
+            ys, xs = np.nonzero(al[:PH // 2])
+            i = np.argmax(xs)
+            meta['pinch_hand'] = [int(xs[i]), int(ys[i]), PW, PH]
+
+# ── Mr. Little ──────────────────────────────────────────────────────────────────────────────────────────────────────
+l_rgb, l_p = figures('sprites/raw/little.png', 8000, group=6)
+assert len(l_p) == 5, f'little: {len(l_p)} figures'
+step_l = np.median([h(l_p[0]), h(l_p[1]), h(l_p[2])]) / LITTLE_H
+for suffix, size in SIZES.items():
+    fr = [read(l_rgb, p, step_l / size) for p in l_p]
+    walk, _, _ = S.cells(fr[:2], anchor='feet', pad=1)
+    save(walk, f'little_walk{suffix}', frame_rate=3)
+    if size == 1:
+        for name, f in zip(['hat', 'reach', 'kite'], fr[2:]):
+            (c,), _, _ = S.cells([f], anchor='feet', pad=1)
+            if name != 'hat':                                  # drawn, not used: he finds his hat off screen
+                save([c], f'little_{name}', frame_rate=0)
+            if name == 'reach':
+                al = c[..., 3] > 0
+                ys, xs = np.nonzero(al)
+                meta['little_reach_hand'] = [int(xs[ys == ys.min()].mean()), int(ys.min()), c.shape[1], c.shape[0]]
+
+# ── the cast: Mrs. Quill, the sheep, the kite ───────────────────────────────────────────────────────────────────────
+c_rgb, c_p = figures('sprites/raw/cast.png', 2500, row_height=330, group=14)
+assert len(c_p) == 8, f'cast: {len(c_p)} figures'
+QUILL_H, SHEEP_H, KITE_W = 40, 26, 34
+step_q = np.median([h(p) for p in c_p[:3]]) / QUILL_H
+quill = [read(c_rgb, p, step_q) for p in c_p[:3]]
+qc, _, _ = S.cells(quill, anchor='feet', pad=1)
+save([qc[0], qc[0], qc[0], qc[2], qc[0], qc[0]], 'quill', frame_rate=1.5)
+save([qc[1], qc[0], qc[1], qc[1], qc[0]], 'quill_cough', frame_rate=2.5)
+step_s = h(c_p[4]) / SHEEP_H                                   # the sheep standing sets its size
+for name, p in zip(['sheep_asleep', 'sheep_awake', 'sheep_eat'], (c_p[3], c_p[4], c_p[5])):
+    (c,), _, _ = S.cells([read(c_rgb, p, step_s)], anchor='feet', pad=1)
+    if name == 'sheep_asleep':                                 # she breathes in her sleep
+        save([c, c, breath(c), breath(c)], name, frame_rate=1.6)
+    else:
+        save([c], name, frame_rate=0)
+(kc,), _, _ = S.cells([read(c_rgb, c_p[6], w(c_p[6]) / KITE_W)], anchor='center', pad=1)
+kc2 = kc.copy()                                                # the snagged kite stirs in the wind: its tail swings
+tail = int(kc.shape[0] * 0.55)
+kc2[tail:] = np.roll(kc[tail:], 1, axis=1)
+save([kc, kc, kc2, kc, kc2, kc2], 'kite', frame_rate=2.5)
+
+# ── small life drawn in code: a cabbage white butterfly and a bumble bee, two frames each, a few game pixels ──────
+def critter(rows, colours):
+    out = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                out[y, x] = (*colours[ch], 255)
+    return out
+
+
+WHITE = {'w': (246, 244, 228), 'k': (40, 36, 40), 'g': (196, 200, 170)}
+fly_open = critter(['w.w', 'wkw', '.k.'], WHITE)
+fly_shut = critter(['.w.', '.k.', '.k.'], {**WHITE, 'w': (220, 220, 200)})
+save([fly_open, fly_shut, fly_open, fly_shut, fly_open, fly_open], 'butterfly', frame_rate=6)
+BEE = {'y': (236, 190, 40), 'k': (36, 30, 26), 'w': (230, 236, 250)}
+bee_a = critter(['.w.', 'yky', '.k.'], BEE)
+bee_b = critter(['w.w', 'yky', '.k.'], BEE)
+save([bee_a, bee_b], 'bee', frame_rate=8)
+
+# ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ITEMS = ['letter', 'pencil', 'apple', 'acorn', 'acorn_cap', 'walnut_shell', 'walnut_boat', 'badge']
+i_rgb, i_mask = S.keyed('items/raw/items.png')
+i_p = S.components(i_mask, 2500, row_height=360, group=6)
+assert len(i_p) == 8, f'items: {len(i_p)} figures'
+ICON = 30
+for name, p in zip(ITEMS, i_p):
+    if name == 'badge':                                        # drawn, not used
+        continue
+    big = max(h(p), w(p))
+    cell = read(i_rgb, p, big / ICON)
+    sq = np.zeros((ICON + 2, ICON + 2, 4), np.uint8)
+    S.paste(sq, cell, (ICON + 2 - cell.shape[1]) // 2, (ICON + 2 - cell.shape[0]) // 2)
+    S.save(P.upscale(sq, 4), f'items/{name}.png')
+    if name in ('apple', 'walnut_boat'):
+        # the world's own: the apple in the far tree (a few pixels) and the boat at the brook
+        px = {'apple': 6, 'walnut_boat': 16}[name]
+        (c,), _, _ = S.cells([read(i_rgb, p, big / px)], anchor='feet', pad=0)
+        save([c], {'apple': 'apple', 'walnut_boat': 'boat'}[name], frame_rate=0)
+
+# ── the chimney with its acorn gone: a patch of the village's own pixels, the acorn painted out by its neighbours ──
+from PIL import Image as _Im
+low = np.array(_Im.open('backgrounds/source/village_low.png').convert('RGBA'))
+X0, Y0, X1, Y1 = 328, 64, 349, 84                              # the chimney top in the 480x270 room (rim row 84 kept)
+patch = low[Y0:Y1, X0:X1].copy()
+rgb = patch[..., :3].astype(int)
+r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+leaf = g > r + 15
+rim = (abs(r - b) < 25) & (r > 90)
+acorn = ~leaf & ~rim
+acorn[:, :331 - X0] = False                                    # left of the acorn: the branch, kept
+acorn[:, 347 - X0:] = False
+acorn[:69 - Y0 - 3] = False
+for y in range(patch.shape[0]):
+    xs = [x for x in range(patch.shape[1]) if not acorn[y, x]]
+    for x in range(patch.shape[1]):
+        if acorn[y, x] and xs:
+            nx = min(xs, key=lambda q: abs(q - x))
+            patch[y, x] = patch[y, nx]
+patch[82 - Y0, 333 - X0:344 - X0, :3] = (10, 4, 6)             # the chimney's open mouth
+patch[83 - Y0, 335 - X0:343 - X0, :3] = (4, 0, 2)
+save([patch], 'chimney_clear', frame_rate=0)
+assert (X0 + X1) == 677 and Y1 == 84, 'build_scenario.py anchors chimney_clear at (677, 224)'
+
+json.dump(meta, open('sprites/dot.json', 'w'), indent=2)
+open('sprites/dot.json', 'a').write('\n')
+print(json.dumps(meta))

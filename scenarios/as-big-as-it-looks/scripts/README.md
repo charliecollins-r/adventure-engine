@@ -1,0 +1,28 @@
+# As Big as It Looks: build scripts
+
+`make.py` runs them in order (`python3 scripts/make.py all`: art, audio, scenario, check, prove). Each reads what the
+ones before it write. Nothing patches `scenario.json` after `build_scenario.py` writes it.
+
+| Script | Reads | Writes |
+|---|---|---|
+| `make_pictures.py` | `prompts/*.txt`, `prompts/pictures.json`, the references it names | `backgrounds/raw/*.png`, `sprites/raw/*.png`, `items/raw/items.png` through `tools/advkit/imagegen.py` (Gemini, capped at $3.00; a picture that exists is never re-made; not part of `all`) |
+| `pose_guide.py` | nothing | `sprites/raw/ref_pose_guide.png`, the mannequin guide attached to Dot's side-walk prompt |
+| `build_rooms.py` | `backgrounds/raw/<room>.png` | `backgrounds/<room>.webp` (480x270 read on its own grid, drawn back 4x) and `backgrounds/source/<room>_low.png` (game pixels) |
+| `build_sprites.py` | `sprites/raw/*.png`, `items/raw/items.png`, `backgrounds/source/village_low.png` | every sprite sheet at every drawn size (`sprites/<name>[_<size>].png` + sidecar `.json`), the code-drawn butterfly, bee and chimney patch, `items/*.png` |
+| `build_floors.py` | `backgrounds/<room>.webp` | `backgrounds/floor_masks/<room>.png` (each floor as magenta polygons, furniture excluded); proves each traced floor against its mask |
+| `make_audio.py` | `tools/sfx.py`, `tools/chiptune.py` | `audio/*.mp3`, `audio/steps/step_*.mp3`: stand-in music, effects and beds, mastered to the loudness table |
+| `build_scenario.py` | the sprites' sidecars, the floor masks, `audio/`, `covers/` | `scenario.json` (the source of truth: edit here, never the JSON) |
+| `build_cover.py` | `scenario.json`, the lane painting and sprites | `covers/cover.webp` (one room, the card layout); `--spec` gives `tools/cover-video.mjs` the panel for `covers/cover_live.mp4/.webm` |
+| `make.py` | all of the above | runs them; `check --strict` fails on drift or an unlisted script; `play` runs the browser suites below |
+
+`playthrough/route.json` is the winning route (`tools/playthrough/route-check.mjs`, `play.cjs`); `playthrough/tour.json`
+the screenshot tour (`tour.cjs`): every pinch, the sheep, the letterbox at both sizes, the climax and the win card.
+
+## Where each moment lives
+
+| Moment | Code |
+|---|---|
+| Dot grows and shrinks as she walks | `build_sprites.py` (each size a fresh read of the raw sheet), `sizes` on her sets, each floor's `depth_scale` |
+| "From up here it's easy": the pinches | `LINE_UP()` + the `pinch` pose in `build_scenario.py`; the lane's and doorstep's `walk_area.zones` set `dot_size` |
+| The opening (the kite, Dot walking up the lane) | `intro_scenes` in `build_scenario.py` |
+| Mr. Little walking up the lane, bigger with every step | the `little_comes` event: `move_object` of `little_walk` through his drawn sizes |
