@@ -35,6 +35,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
     sprites/nell_sit.png, nell_getup.png  sitting by the wreck, then getting up (the poses sheet's sit + the faint's first
                                 two frames backwards; hero sprite sets for the opening)
     sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
@@ -347,6 +348,14 @@ UW = up_cells[0].shape[1]
 save([[up_cells[0]]], 'nell_sit', frame_rate=0, directions=['right'])
 save([up_cells], 'nell_getup', frame_rate=2.5, loop=False, directions=['right'])
 POSES['sit'] = POSES['getup'] = {'frame_width': UW, 'frame_height': UH}
+# her shadow as a picture for the intro's last scene (intro sprites draw no shadow; the game draws hers from
+# character.shadow: 50 x 9 units, rgba(18,24,14,0.7) at 0.7), so it doesn't appear under her at the cut
+yy, xx = np.mgrid[0:9, 0:50]
+d = ((xx - 24.5) / 25.0) ** 2 + ((yy - 4.0) / 4.5) ** 2
+sh = np.zeros((9, 50, 4), np.uint8)
+sh[..., :3] = (18, 24, 14)
+sh[..., 3] = (np.clip(1.0 - d, 0, 1) ** 0.6 * 0.49 * 255).astype(np.uint8)
+Image.fromarray(sh).save('sprites/nell_shadow.png')
 
 
 # ── the torch in her hand: one picture cut from the torch pose, worn on the idle, walk and talk sets' `hand` points ───
