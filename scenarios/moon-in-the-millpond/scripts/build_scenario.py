@@ -990,10 +990,14 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
 hints_pond = [
     H("The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.",
       nudge="I should talk to the Moon and ask how to get her up."),
+    # the full ladle keeps: below the toll and nightcap hints, so it never hides the next step of those
+    H("I'll give the Moon her spoonful of honey.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
     H("I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
       [NF('toll_paid'), NHAS('minnow_bucket')], nudge="Sir Gideon wants a fish. There are minnows in the shallows."),
     H("I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.",
       [NF('toll_paid'), NF('crumbs_in'), NHAS('breadcrumbs')], nudge="Minnows like crumbs. Mister Hob has bread."),
+    H("I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.",
+      [HAS('grater'), HAS('stale_loaf')], nudge="I've the loaf and the grater. Crumbs first, then a net."),
     H("I'll scatter the breadcrumbs in the shallows under the heron's post.", [HAS('breadcrumbs')], nudge="I've crumbs. The minnows are in the shallows."),
     H("I'll fill my bucket at the shallows, then catch a minnow in Mister Hob's flour sieve. He hangs it to dry by "
       "the mill's back door, round by the race.",
@@ -1004,7 +1008,6 @@ hints_pond = [
     H("I'll put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
     H("Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
       [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
-    H("I'll give the Moon her spoonful of honey.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
     H("The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.", READY,
       nudge="Toll paid, hiccups gone, nightcap on. Time to sing."),
 ]

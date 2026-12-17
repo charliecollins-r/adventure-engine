@@ -667,6 +667,16 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "I'll give the Moon her spoonful of honey.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
           "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
@@ -700,6 +710,20 @@
             }
           ],
           "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grater"
+            },
+            {
+              "type": "has_item",
+              "item": "stale_loaf"
+            }
+          ],
+          "nudge": "I've the loaf and the grater. Crumbs first, then a net."
         },
         {
           "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
@@ -786,16 +810,6 @@
             }
           ],
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "I'll give the Moon her spoonful of honey.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "The honey's on the spoon."
         },
         {
           "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
@@ -969,6 +983,16 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "I'll give the Moon her spoonful of honey.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
           "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
@@ -1002,6 +1026,20 @@
             }
           ],
           "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grater"
+            },
+            {
+              "type": "has_item",
+              "item": "stale_loaf"
+            }
+          ],
+          "nudge": "I've the loaf and the grater. Crumbs first, then a net."
         },
         {
           "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
@@ -1088,16 +1126,6 @@
             }
           ],
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "I'll give the Moon her spoonful of honey.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "The honey's on the spoon."
         },
         {
           "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
@@ -1251,6 +1279,16 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "I'll give the Moon her spoonful of honey.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
           "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
@@ -1284,6 +1322,20 @@
             }
           ],
           "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grater"
+            },
+            {
+              "type": "has_item",
+              "item": "stale_loaf"
+            }
+          ],
+          "nudge": "I've the loaf and the grater. Crumbs first, then a net."
         },
         {
           "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
@@ -1370,16 +1422,6 @@
             }
           ],
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "I'll give the Moon her spoonful of honey.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "The honey's on the spoon."
         },
         {
           "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
@@ -1547,6 +1589,16 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "I'll give the Moon her spoonful of honey.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "The honey's on the spoon."
+        },
+        {
           "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
           "when": [
             {
@@ -1580,6 +1632,20 @@
             }
           ],
           "nudge": "Minnows like crumbs. Mister Hob has bread."
+        },
+        {
+          "text": "I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "grater"
+            },
+            {
+              "type": "has_item",
+              "item": "stale_loaf"
+            }
+          ],
+          "nudge": "I've the loaf and the grater. Crumbs first, then a net."
         },
         {
           "text": "I'll scatter the breadcrumbs in the shallows under the heron's post.",
@@ -1666,16 +1732,6 @@
             }
           ],
           "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "I'll give the Moon her spoonful of honey.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "The honey's on the spoon."
         },
         {
           "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
