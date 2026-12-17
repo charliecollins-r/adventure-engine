@@ -787,6 +787,7 @@
       "background_file": "backgrounds/valley.webp",
       "objects": [
         "sheep",
+        "apple_roll",
         "sheep_asleep",
         "sheep_up",
         "sheep_eat",
@@ -1136,7 +1137,7 @@
           "then": [
             {
               "type": "message",
-              "text": "To Mr. Little, the Very Far House. A crayon kite in the corner, a red wax seal, and a lot of hope."
+              "text": "To Mr. Little, the Very Far House. A crayon kite in the corner, a red wax seal, and three spellings of \"please\"."
             }
           ]
         }
@@ -1580,7 +1581,7 @@
             },
             {
               "type": "message",
-              "text": "I jump and flap my arms at it. It flaps back, and stays put. Up close, it doesn't get any nearer."
+              "text": "I jump and flap my arms at it. It flaps back, and stays put. Some things are exactly as high as they look."
             }
           ]
         },
@@ -2245,7 +2246,10 @@
             "frame_width": 15,
             "frame_height": 28
           }
-        ]
+        ],
+        "frame_sounds": {
+          "0": "audio/giant_pad.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -3373,6 +3377,19 @@
               "points": 1
             },
             {
+              "type": "show_object",
+              "object": "apple_roll"
+            },
+            {
+              "type": "move_object",
+              "object": "apple_roll",
+              "path": [
+                [452, 318]
+              ],
+              "seconds": 1.1,
+              "hide_at_end": true
+            },
+            {
               "type": "play_sound",
               "sound": "audio/baa_crunch.mp3"
             },
@@ -3420,6 +3437,35 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "apple_roll",
+      "name": "Apple",
+      "description": "Apple.",
+      "position": {
+        "x": 524,
+        "y": 402
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/apple.png",
+        "frame_width": 5,
+        "frame_height": 6,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "sheep_asleep",
@@ -3986,7 +4032,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I stretch. I hop. The letterbox is still ten of me up the door. Up close it isn't in reach, and up close it doesn't look it either."
+              "text": "I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks it, too."
             }
           ]
         }

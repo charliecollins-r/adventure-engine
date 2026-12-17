@@ -155,8 +155,8 @@ lane_objs = [
     ], look_range=False),
     obj('kite', 'Kite', "The children's kite, stuck high in the elm.", KITE_AT[0], KITE_AT[1], 70, 60, [
         I('look', SAY("The children's kite, tangled in the elm's top branches. They were flying it on the way to post their letter.")),
-        I('hand', [*SFX('kite_snag'), SAY("I jump and flap my arms at it. It flaps back, and stays put. Up close, it "
-                                          "doesn't get any nearer.")]),
+        I('hand', [*SFX('kite_snag'), SAY("I jump and flap my arms at it. It flaps back, and stays put. Some things are "
+                                          "exactly as high as they look.")]),
         U('apple', SAY("If I throw the apple, I lose the apple and the kite stays put.")),
         U('letter', SAY("The letter is for the someone who can reach it.")),
     ], sprite=S('kite', hit_min=40), look_range=False, walk_to=(690, 645, 'up')),
@@ -205,7 +205,8 @@ lane_objs = [
         U('letter', SAY("If only. It looks close enough to post from here, but there's a whole valley in the way.")),
     ], look_range=False),
     prop('little_walk', 'Mr. Little', *LITTLE_FRONT, {**S('little_walk', pass_through=True), 'scale_with_depth': True,
-         'sizes': LITTLE_SIZES}, visible=False),
+         'sizes': LITTLE_SIZES, **({'frame_sounds': {'0': 'audio/giant_pad.mp3'}} if have('audio/giant_pad.mp3') else {})},
+         visible=False),
     prop('butterfly_lane', 'Butterfly', 335, 478, S('butterfly', pass_through=True)),
     prop('little_reach', 'Mr. Little', *LITTLE_FRONT, S('little_reach', pass_through=True), visible=False),
     prop('little_kite', 'Mr. Little', *LITTLE_FRONT, S('little_kite', pass_through=True), visible=False),
@@ -293,6 +294,8 @@ village_objs = [
 # ── the far side (Dot tiny) ───────────────────────────────────────────────────────────────────────────────────────
 SHEEP_AT = (548, 372)
 SHEEP_OFF = (468, 322)
+APPLE_ROLL_FROM = (524, 402)   # from Dot's hand at the sheep's stand spot
+APPLE_ROLL_END = (452, 318)    # up the bank, just ahead of where the sheep stops
 valley_objs = [
     obj('sheep', 'Sheep', 'A sheep, fast asleep across the top of the path.', SHEEP_AT[0] - 9, SHEEP_AT[1] - 15, 58, 43, [
         I('look', SAY("A sheep, fast asleep right across the only path, where it runs over the top of the bluff. "
@@ -312,12 +315,14 @@ valley_objs = [
         U('acorn', SAY("The cap's the whistle. I'd have to twist it off first.")),
         U('apple', SAY("You can't bribe a sheep in her sleep."), [NF('sheep_awake')]),
         U('apple', [REM('apple'), SF('sheep_moved'), HIDE('sheep_up'), SHOW('sheep_eat'), SCORE('sheep', 1),
+                    SHOW('apple_roll'), MOVE_OBJ('apple_roll', [APPLE_ROLL_END], seconds=1.1, hide_at_end=True),
                     *SFX('baa_crunch'), MOVE_OBJ('sheep_eat', [SHEEP_OFF], seconds=1.6, facing='left'),
                     SAY("I roll the apple up the bank. It's a boulder at this size. She trots after it, and the path "
                         "is mine.")], [F('sheep_awake')]),
         U('letter', SAY("She'd eat it.")),
         U('pencil', SAY("Poking a sheep with a pencil: nobody's idea of a good morning.")),
     ], sprite=None, walk_to=(512, 404, 'right'), look_range=False),
+    prop('apple_roll', 'Apple', *APPLE_ROLL_FROM, S('apple', pass_through=True), visible=False),
     prop('sheep_asleep', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_asleep', pass_through=True)),
     prop('sheep_up', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, S('sheep_awake', pass_through=True), visible=False),
     prop('sheep_eat', 'Sheep', SHEEP_AT[0] + 20, SHEEP_AT[1] + 28, {**S('sheep_eat', pass_through=True), 'flip': True},
@@ -370,8 +375,8 @@ door_objs = [
         I('look', SAY("A brass letterbox, ten of me up the door.")),
         I('hand', SAY("I can't reach it from the step: it's ten of me up.")),
         U('letter', LINE_UP(LETTERBOX_MID, POST()), [BIG], in_place=True),
-        U('letter', SAY("I stretch. I hop. The letterbox is still ten of me up the door. Up close it isn't in reach, "
-                        "and up close it doesn't look it either.")),
+        U('letter', SAY("I stretch. I hop. The letterbox is still ten of me up the door. From the step it looks "
+                        "it, too.")),
     ], walk_to=(480, 525, 'up'), look_range=False),
     obj('door', 'The front door', 'A round blue door, as tall as a house.', 300, 20, 360, 440, [
         I('look', SAY("A round blue door, as tall as our whole house, with a knocker I could sit in.")),
@@ -405,7 +410,7 @@ door_objs = [
 # ── items and combinations ────────────────────────────────────────────────────────────────────────────────────────
 items = [
     item('letter', 'Letter for Mr. Little', 'The children\'s letter to Mr. Little.',
-         "To Mr. Little, the Very Far House. A crayon kite in the corner, a red wax seal, and a lot of hope.",
+         "To Mr. Little, the Very Far House. A crayon kite in the corner, a red wax seal, and three spellings of \"please\".",
          icon_file='items/letter.png'),
     item('pencil', 'Pencil', 'My post-office pencil.', "My post-office pencil, for signatures. Long as my hand.",
          icon_file='items/pencil.png'),

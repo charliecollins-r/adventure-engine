@@ -133,6 +133,7 @@ save(baa(0.7, 250), 'baa_crunch')
 save(cough(), 'cough', -20)
 save(flutter(), 'kite_snag')
 save(boom(), 'giant_step', -18)
+save(boom(0.5, 0.6), 'giant_pad', -24)   # each of Mr. Little's steps up the lane (frame_sounds), footstep level
 save(row(), 'row')
 save(sfx.chime((1568.0, 2093.0, 2637.0, 3136.0), gap=0.05), 'sparkle', -20)
 for i in range(4):
