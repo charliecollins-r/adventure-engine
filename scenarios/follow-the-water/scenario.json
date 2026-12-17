@@ -222,9 +222,21 @@
         "effects": [
           {
             "type": "shake",
-            "amount": 6,
+            "amount": 10,
             "delay": 5.5,
-            "until": 6.0
+            "until": 6.1
+          },
+          {
+            "type": "sparks",
+            "at": [575, 420],
+            "color": [
+              255,
+              176,
+              72
+            ],
+            "every": 18,
+            "delay": 5.5,
+            "until": 5.9
           },
           {
             "type": "sparks",
@@ -269,12 +281,12 @@
             ],
             "count": 26,
             "color": [
-              176,
-              170,
-              156
+              118,
+              112,
+              104
             ],
-            "size": 12,
-            "alpha": 0.45,
+            "size": 14,
+            "alpha": 0.7,
             "speed": 28,
             "delay": 5.8
           }

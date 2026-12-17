@@ -843,13 +843,17 @@ def _plane_scene():
                    {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
                    {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
         'effects': [
-            {'type': 'shake', 'amount': 6, 'delay': crash_at, 'until': crash_at + 0.5},
+            # the impact reads on screen (round 3, Film Director: the crash beat was small): a harder shake, a burst of
+            # flame-coloured sparks with the leaves, and darker smoke climbing out of the trees
+            {'type': 'shake', 'amount': 10, 'delay': crash_at, 'until': crash_at + 0.6},
+            {'type': 'sparks', 'at': list(b_to), 'color': [255, 176, 72], 'every': 18, 'delay': crash_at,
+             'until': crash_at + 0.4},
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
              'until': crash_at + 0.5},
             {'type': 'particles', 'motion': 'rise', 'area': [560, 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
              'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 35, b_to[1] - 200, 70, 200], 'count': 26,
-             'color': [176, 170, 156], 'size': 12, 'alpha': 0.45, 'speed': 28, 'delay': crash_at + 0.3},  # the smoke
+             'color': [118, 112, 104], 'size': 14, 'alpha': 0.7, 'speed': 28, 'delay': crash_at + 0.3},  # the smoke
         ],
         'lines': [{'text': "Maya Mountains, British Honduras, 1953.", 'pause': 0.5},
                   {'text': "The engine coughed. Then it quit.", 'pause': 0.2}],
