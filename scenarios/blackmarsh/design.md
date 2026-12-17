@@ -69,7 +69,7 @@ sentence, son. Just a different judge."), so Danny's letter pays off something s
 | `cell_night` | The same cell after lights out: Preacher's cover, the dummy, the cut, the way in |
 | `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
 | `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
-| `chow_hall` | Three evenings once the step-down request is approved. The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event), the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: a near miss, then the Food Fight death). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
+| `chow_hall` | Three evenings once the step-down request is approved (the same evening if it was written that morning). The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event), the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: a near miss, then the Food Fight death). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
 | `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
@@ -79,8 +79,12 @@ to the door (`forced_shower()`), staged so it reads as his doing: the slot bangs
 Mulvaney. Hands through the slot.", the door clunks and Gus walks to it, and the picture fades while Kroll marches him
 off. The first step-down evening is staged the same way (`forced_chow()`, owner, Dec 15 2026: players who never
 knocked never met Ruiz, so the debt and the marker made no sense): the slot bangs, Dunleavy's face fills the window
-("That's not a question, first night."), and he walks Gus down. The yard and the second and third chow evenings are the
-player's choice (Dunleavy asks, and "Not today" is an answer).
+("That's not a question, first night."), and he walks Gus down. Every path reaches it (owner, Dec 17 2026: "it's
+letting me just not go to chow"): a request written in the morning is approved by that evening (the slip comes with
+Dunleavy), one written later at the next wake; that morning the bunk offers only "Sleep till chow", which wakes him for
+it; on that evening the bunk, the blanket and the door are the forced walk itself (`chow_now()`), so nothing can end the
+evening first. The yard and the second and third chow evenings are the player's choice (Dunleavy asks, and "Not today"
+is an answer). The neighbour's cough comes once, on his first walk back into the cell, never over Shoes at the slot.
 
 Context for the plan's makings (Dec 15 2026): Preacher's answer, once read, is followed by Gus working out the night
 he will need ("Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll

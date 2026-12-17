@@ -122,14 +122,20 @@ NIGHT_PASSES = [*DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("sh
 BEAT_ = kit.BEAT   # a sequence beat (advkit); pause_before() below marks a live-dialogue pause on a line
 pause_before = voicekit.beat   # live dialogue: a real pause before this (voiced) line, with a sound in it (a cough down the pipe)
 FADE = {"type": "visual_cue", "cue": "fade_to_black", "seconds": 1.5, "hold": 1.0, "fade_back": 1.5}
-def fall_asleep(then, lying=False, morning=False):
+def fall_asleep(then, lying=False, morning=False, wake=()):
     """Lie down (unless he is already lying there: `lying`), shut his eyes, fade, then `then`: timed from the moment
     he is lying (lie_down's `then`), so the bunk poses' seconds can change freely. `morning`: once his eyes open he
-    gets up (the panel's round 17: lying flat, he took the pencil and the radio through a slot across the cell)."""
-    awake = [SF("eyes_shut", "false"), *(get_up() if morning else [])]
+    gets up (the panel's round 17: lying flat, he took the pencil and the radio through a slot across the cell). `wake`:
+    effects once his eyes open (the first chow takes him from the bunk)."""
+    awake = [SF("eyes_shut", "false"), *(get_up() if morning else []), *wake]
     asleep = [DELAY(1.2, [SF("eyes_shut")]), DELAY(2.0, [FADE]), DELAY(3.6, [*then, LIE, DELAY(2.5, awake)])]
     return [SF("eyes_shut", "false"), *(asleep if lying else lie_in_bunk(asleep))]
-TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER]
+# A step-down request written this morning is approved by the evening (owner, Dec 17 2026: once he has asked, they come
+# for him the same day if it is early enough, else the next): a request still pending as the evening comes can only
+# have been written today (one written in the evening or the night is approved at the next wake, _morning_lines).
+# slip_day "new" in the evening: the slip comes with Dunleavy at the slot (forced_chow says it).
+SAME_DAY_SLIP = IF([F("chow_privilege", "pending")], [SF("chow_privilege", "true"), SF("slip_day", "new")])
+TO_EVENING = [*DAY.to("evening"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SAME_DAY_SLIP]
 # The neighbour's cough (owner, Dec 17 2026: in the opening it came ten seconds after breakfast and landed on Shoes's
 # first answer at the slot). Now it comes once, as he is walked back into the cell after his first hour out: evenings
 # only (Shoes works the slot in the mornings), never on the evening Dunleavy comes for the first chow, and as the last

@@ -86,6 +86,7 @@ def showcase_bar(strict=False):
 def check():
     run(['node', 'tools/validate-scenario.mjs', JSON], ROOT)
     run(['node', 'tools/playthrough/route-check.mjs', JSON], ROOT)   # route.json still wins, headless
+    run([sys.executable, f'{REL}/scripts/playthrough/chow_paths.py'], ROOT)   # every way through the first chow's day gets there
     showcase_bar()
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)   # the floors still match the painted masks
     run(['node', 'tools/puzzle-graph.mjs', JSON, '--out', f'{REL}/puzzle-graph.md'], ROOT)

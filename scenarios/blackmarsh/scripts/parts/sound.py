@@ -215,6 +215,7 @@ scenario["metadata"]["lint"]["pose_fit"] = {
 scenario["metadata"]["lint"]["accept"] = {
     "portraits": {"count": 1, "why": "owner ask: Tank's portrait"},
     "item-coverage": {"count": 10, "why": "every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"},
+    "choice-voice": {"count": 2, "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
 }
 # one spelling: American, the setting's (tools/lint/locale.mjs)

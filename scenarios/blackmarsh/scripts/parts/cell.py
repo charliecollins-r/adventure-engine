@@ -15,6 +15,7 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
                 for x in ("hacksaw_blade", "wrapped_blade")]
 # ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
+SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all."
 CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
 # the drop never goes through the wand (round 17)
 SOCK_AWAY = IF([ANY(HAS("hacksaw_blade"), HAS("wrapped_blade"), HAS("penlight"))],
@@ -33,7 +34,9 @@ def forced_chow():
     from wherever he is. The meal is counted in the first beat (a knock in a gap can't take him twice). Fired by the
     chow_call event (setting.py) once he is back in the cell on that evening."""
     return [SEQ(
-        BEAT_(*chow_count(), HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank")),
+        BEAT_(*chow_count(), HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank"),
+              # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
+              IF([F("slip_day", "new")], [SF("slip_day", "old"), M(SAME_DAY_SLIP_LINE, lock_input=True)])),
         BEAT_(M(CHOW_CALL, lock_input=True, speaker="Dunleavy"), wait=0.8),
         BEAT_(M("\"That's not a question, first night. Hands through the slot.\"", lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
         BEAT_(HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), wait=3.6),   # his unvoiced line's reading time
@@ -41,6 +44,14 @@ def forced_chow():
         in_view=False)]
 
 CHOW_DUE = [F("chow_privilege"), F("chow_left", "3"), NF("ate_chow")]   # approved, the first meal not had yet (forced_chow's evening)
+# The first chow is never skipped (owner, Dec 17 2026: "it's letting me just not go to chow"): on its evening the
+# chow_call event takes him as soon as he is back in the cell and on his feet, and anything that could end the evening
+# first (the bunk and blanket, the door) is the same forced walk; in the morning, a request written today or approved
+# today makes the bunk "Sleep till chow", which wakes him for it (CHOW_COMING).
+CHOW_COMING = [ANY(ALL(*CHOW_DUE), F("chow_privilege", "pending"))]
+def chow_now():
+    """forced_chow() unless it has already started (its first beat counts the meal): a click and a timer can't both take him."""
+    return [IF(CHOW_DUE, forced_chow())]
 STEP_DOWN_PITCH = [F("chow_privilege", "false"), F("kite_read")]
 RUIZ_NEWS = [F("knows_debt"), F("chow_left", "3"), NF("bribed")]
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
@@ -61,7 +72,8 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
         CH("Yard. Yes. Fresh air.", [M("\"Hands through the slot.\"", sfx="cuffs"), *TO_YARD]),
         CH("Not today.", [M("\"Suit yourself.\"", sfx="slot_clank"), *TO_EVENING]),
     ]), [MORNING, YARD_DAY, NOT_OUT]), "talk", "move"),
-    # evening: step-down chow
+    # evening: step-down chow (the first one is not a question: forced_chow, as the chow_call event does)
+    *same_as(I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
         CH("Coming.", chow_trip()),
         CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
@@ -257,9 +269,14 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
         CH("Sleep till chow.", [RANDOM(
             "I lie down and let the afternoon go by without me. Then the slot bangs.",
             "I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs."),
-            *fall_asleep(TO_EVENING, morning=True)]),
+            # he wakes as the evening comes and Dunleavy takes him from the bunk (walk_out gets him up first); a
+            # click that gets him up sooner lets the chow_call event take him, and then this does nothing
+            *fall_asleep(TO_EVENING, wake=chow_now())]),
         CH("Not yet.", [M("Not yet. There's still day left in this day, such as it is.")]),
-    ]), [INV("cell"), MORNING, *CHOW_DUE]),
+    ]), [INV("cell"), MORNING, *CHOW_COMING]),
+    # the first chow's evening: lying down is not on the menu, Dunleavy is already on his way (the bunk and the
+    # blanket end the evening otherwise: Sleep through to morning skipped the first meal)
+    I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]),
     I("hand", DLG("The bunk. Lie down now and that's today done. Yard one day, showers the next: whatever I miss comes round again.", [
         CH("Sleep, and wake up in the night.", [RANDOM(
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",

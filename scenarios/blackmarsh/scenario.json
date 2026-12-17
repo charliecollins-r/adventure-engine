@@ -47,7 +47,7 @@
       },
       {
         "n": "645",
-        "label": "of 805 different lines voiced (1,495 of 1,712 counting repeats)"
+        "label": "of 806 different lines voiced (1,509 of 1,748 counting repeats)"
       },
       {
         "n": "11",
@@ -80,6 +80,10 @@
         "item-coverage": {
           "count": 10,
           "why": "every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
+        },
+        "choice-voice": {
+          "count": 2,
+          "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"
         },
         "locale": {
           "count": 5,
@@ -13670,6 +13674,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Not today.\"",
                               "speaker": "Gus",
@@ -13948,6 +13974,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -14230,6 +14278,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Not today.\"",
                               "speaker": "Gus",
@@ -14261,6 +14331,981 @@
               ],
               "speaker": "Dunleavy",
               "voice": "audio/voice/b4_dun_yard.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "3"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "1"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "slip_day",
+                              "value": "new"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b4_dun_chow.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.2,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"That's not a question, first night. Hands through the slot.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "any_of",
+                              "conditions": [
+                                {
+                                  "type": "has_item",
+                                  "item": "hacksaw_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "wrapped_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "penlight"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                          "lock_input": true,
+                          "voice": "audio/voice/c_cell_door_10.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "door_clunk"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              },
+                              "steps": [
+                                {
+                                  "object": "gus_bunk_elbow",
+                                  "seconds": 0.5
+                                },
+                                {
+                                  "object": "gus_bunk_swing",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "object": "gus_sit_edge",
+                                  "seconds": 1.4
+                                },
+                                {
+                                  "object": "gus_bunk_push",
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "object": "gus_bunk_lift",
+                                  "seconds": 0.25
+                                },
+                                {
+                                  "object": "gus_bunk_rise",
+                                  "seconds": 0.3
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "from_here": true,
+                                      "path": [
+                                        [750, 645]
+                                      ],
+                                      "sprite_set": "walk",
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "chow_hall",
+                                          "at": {
+                                            "x": 655,
+                                            "y": 560,
+                                            "facing": "left"
+                                          },
+                                          "sound": "door_clunk"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 655,
+                                    "y": 560,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "3"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "1"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "slip_day",
+                              "value": "new"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b4_dun_chow.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.2,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"That's not a question, first night. Hands through the slot.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "any_of",
+                              "conditions": [
+                                {
+                                  "type": "has_item",
+                                  "item": "hacksaw_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "wrapped_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "penlight"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                          "lock_input": true,
+                          "voice": "audio/voice/c_cell_door_10.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "door_clunk"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              },
+                              "steps": [
+                                {
+                                  "object": "gus_bunk_elbow",
+                                  "seconds": 0.5
+                                },
+                                {
+                                  "object": "gus_bunk_swing",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "object": "gus_sit_edge",
+                                  "seconds": 1.4
+                                },
+                                {
+                                  "object": "gus_bunk_push",
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "object": "gus_bunk_lift",
+                                  "seconds": 0.25
+                                },
+                                {
+                                  "object": "gus_bunk_rise",
+                                  "seconds": 0.3
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "from_here": true,
+                                      "path": [
+                                        [750, 645]
+                                      ],
+                                      "sprite_set": "walk",
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "chow_hall",
+                                          "at": {
+                                            "x": 655,
+                                            "y": 560,
+                                            "facing": "left"
+                                          },
+                                          "sound": "door_clunk"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 655,
+                                    "y": 560,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "3"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "1"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "slip_day",
+                              "value": "new"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b4_dun_chow.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.2,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"That's not a question, first night. Hands through the slot.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "any_of",
+                              "conditions": [
+                                {
+                                  "type": "has_item",
+                                  "item": "hacksaw_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "wrapped_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "penlight"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                          "lock_input": true,
+                          "voice": "audio/voice/c_cell_door_10.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "door_clunk"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              },
+                              "steps": [
+                                {
+                                  "object": "gus_bunk_elbow",
+                                  "seconds": 0.5
+                                },
+                                {
+                                  "object": "gus_bunk_swing",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "object": "gus_sit_edge",
+                                  "seconds": 1.4
+                                },
+                                {
+                                  "object": "gus_bunk_push",
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "object": "gus_bunk_lift",
+                                  "seconds": 0.25
+                                },
+                                {
+                                  "object": "gus_bunk_rise",
+                                  "seconds": 0.3
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "from_here": true,
+                                      "path": [
+                                        [750, 645]
+                                      ],
+                                      "sprite_set": "walk",
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "chow_hall",
+                                          "at": {
+                                            "x": 655,
+                                            "y": 560,
+                                            "facing": "left"
+                                          },
+                                          "sound": "door_clunk"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 655,
+                                    "y": 560,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
+                }
+              ]
             }
           ]
         },
@@ -19090,6 +20135,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Not today.\"",
                               "speaker": "Gus",
@@ -22987,19 +24054,34 @@
               "value": "morning"
             },
             {
-              "type": "flag_is",
-              "flag": "chow_privilege",
-              "value": "true"
-            },
-            {
-              "type": "flag_is",
-              "flag": "chow_left",
-              "value": "3"
-            },
-            {
-              "type": "flag_not",
-              "flag": "ate_chow",
-              "value": "true"
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_privilege",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_left",
+                      "value": "3"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "ate_chow",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "pending"
+                }
+              ]
             }
           ],
           "then": [
@@ -23119,6 +24201,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
@@ -23140,48 +24244,293 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "is_hiding"
+                                      "type": "flag_is",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "ate_chow",
+                                      "value": "true"
                                     }
                                   ],
                                   "then": [
                                     {
-                                      "type": "start_hiding",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      },
-                                      "steps": [
+                                      "type": "sequence",
+                                      "beats": [
                                         {
-                                          "object": "gus_bunk_elbow",
-                                          "seconds": 0.5
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "chow_left",
+                                                  "value": "3"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "chow_left",
+                                                  "value": "2"
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "chow_left",
+                                                      "value": "2"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "chow_left",
+                                                      "value": "1"
+                                                    }
+                                                  ],
+                                                  "else": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "chow_left",
+                                                      "value": "0"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "ate_chow",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "shoes_face"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "dunleavy_face"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "slot_clank"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "slip_day",
+                                                  "value": "new"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "slip_day",
+                                                  "value": "old"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                                                  "lock_input": true
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_swing",
-                                          "seconds": 0.45
+                                          "wait": 0.8,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                                              "lock_input": true,
+                                              "speaker": "Dunleavy",
+                                              "voice": "audio/voice/b4_dun_chow.mp3"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_sit_edge",
-                                          "seconds": 1.4
+                                          "wait": 0.2,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"That's not a question, first night. Hands through the slot.\"",
+                                              "lock_input": true,
+                                              "speaker": "Dunleavy"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_push",
-                                          "seconds": 0.4
+                                          "wait": 3.6,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "dunleavy_face"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "any_of",
+                                                  "conditions": [
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "hacksaw_blade"
+                                                    },
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "wrapped_blade"
+                                                    },
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "penlight"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                              "lock_input": true,
+                                              "voice": "audio/voice/c_cell_door_10.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "slot_clank"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
-                                        },
-                                        {
-                                          "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "wait": 0.3,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_clunk"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "is_hiding"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "start_hiding",
+                                                  "at": {
+                                                    "x": 350,
+                                                    "y": 660,
+                                                    "facing": "down"
+                                                  },
+                                                  "steps": [
+                                                    {
+                                                      "object": "gus_bunk_elbow",
+                                                      "seconds": 0.5
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_swing",
+                                                      "seconds": 0.45
+                                                    },
+                                                    {
+                                                      "object": "gus_sit_edge",
+                                                      "seconds": 1.4
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_push",
+                                                      "seconds": 0.4
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_lift",
+                                                      "seconds": 0.25
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_rise",
+                                                      "seconds": 0.3
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "stop_hiding"
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.6,
+                                                      "effects": [
+                                                        {
+                                                          "type": "traverse",
+                                                          "from_here": true,
+                                                          "path": [
+                                                            [750, 645]
+                                                          ],
+                                                          "sprite_set": "walk",
+                                                          "facing": "right",
+                                                          "then": [
+                                                            {
+                                                              "type": "set_view",
+                                                              "view": "chow_hall",
+                                                              "at": {
+                                                                "x": 655,
+                                                                "y": 560,
+                                                                "facing": "left"
+                                                              },
+                                                              "sound": "door_clunk"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "traverse",
+                                                  "from_here": true,
+                                                  "path": [
+                                                    [750, 645]
+                                                  ],
+                                                  "sprite_set": "walk",
+                                                  "facing": "right",
+                                                  "then": [
+                                                    {
+                                                      "type": "set_view",
+                                                      "view": "chow_hall",
+                                                      "at": {
+                                                        "x": 655,
+                                                        "y": 560,
+                                                        "facing": "left"
+                                                      },
+                                                      "sound": "door_clunk"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         }
                                       ],
-                                      "then": [
-                                        {
-                                          "type": "stop_hiding"
-                                        }
-                                      ]
+                                      "in_view": false
                                     }
                                   ]
                                 }
@@ -23224,6 +24573,331 @@
                       "in_view": true
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "3"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "1"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "slip_day",
+                              "value": "new"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b4_dun_chow.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.2,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"That's not a question, first night. Hands through the slot.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "any_of",
+                              "conditions": [
+                                {
+                                  "type": "has_item",
+                                  "item": "hacksaw_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "wrapped_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "penlight"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                          "lock_input": true,
+                          "voice": "audio/voice/c_cell_door_10.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "door_clunk"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              },
+                              "steps": [
+                                {
+                                  "object": "gus_bunk_elbow",
+                                  "seconds": 0.5
+                                },
+                                {
+                                  "object": "gus_bunk_swing",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "object": "gus_sit_edge",
+                                  "seconds": 1.4
+                                },
+                                {
+                                  "object": "gus_bunk_push",
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "object": "gus_bunk_lift",
+                                  "seconds": 0.25
+                                },
+                                {
+                                  "object": "gus_bunk_rise",
+                                  "seconds": 0.3
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "from_here": true,
+                                      "path": [
+                                        [750, 645]
+                                      ],
+                                      "sprite_set": "walk",
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "chow_hall",
+                                          "at": {
+                                            "x": 655,
+                                            "y": 560,
+                                            "facing": "left"
+                                          },
+                                          "sound": "door_clunk"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 655,
+                                    "y": 560,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
                 }
               ]
             }
@@ -27725,19 +29399,34 @@
               "value": "morning"
             },
             {
-              "type": "flag_is",
-              "flag": "chow_privilege",
-              "value": "true"
-            },
-            {
-              "type": "flag_is",
-              "flag": "chow_left",
-              "value": "3"
-            },
-            {
-              "type": "flag_not",
-              "flag": "ate_chow",
-              "value": "true"
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_privilege",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "chow_left",
+                      "value": "3"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "ate_chow",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "pending"
+                }
+              ]
             }
           ],
           "then": [
@@ -27857,6 +29546,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "start_hiding",
                               "object": "gus_lie_back",
                               "at": {
@@ -27878,48 +29589,293 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "is_hiding"
+                                      "type": "flag_is",
+                                      "flag": "chow_privilege",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "ate_chow",
+                                      "value": "true"
                                     }
                                   ],
                                   "then": [
                                     {
-                                      "type": "start_hiding",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      },
-                                      "steps": [
+                                      "type": "sequence",
+                                      "beats": [
                                         {
-                                          "object": "gus_bunk_elbow",
-                                          "seconds": 0.5
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "chow_left",
+                                                  "value": "3"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "chow_left",
+                                                  "value": "2"
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "chow_left",
+                                                      "value": "2"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "chow_left",
+                                                      "value": "1"
+                                                    }
+                                                  ],
+                                                  "else": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "chow_left",
+                                                      "value": "0"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "ate_chow",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "shoes_face"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "dunleavy_face"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "slot_clank"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "slip_day",
+                                                  "value": "new"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "slip_day",
+                                                  "value": "old"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                                                  "lock_input": true
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_swing",
-                                          "seconds": 0.45
+                                          "wait": 0.8,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                                              "lock_input": true,
+                                              "speaker": "Dunleavy",
+                                              "voice": "audio/voice/b4_dun_chow.mp3"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_sit_edge",
-                                          "seconds": 1.4
+                                          "wait": 0.2,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "\"That's not a question, first night. Hands through the slot.\"",
+                                              "lock_input": true,
+                                              "speaker": "Dunleavy"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_push",
-                                          "seconds": 0.4
+                                          "wait": 3.6,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "dunleavy_face"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "any_of",
+                                                  "conditions": [
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "hacksaw_blade"
+                                                    },
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "wrapped_blade"
+                                                    },
+                                                    {
+                                                      "type": "has_item",
+                                                      "item": "penlight"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                              "lock_input": true,
+                                              "voice": "audio/voice/c_cell_door_10.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "slot_clank"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
-                                        },
-                                        {
-                                          "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "wait": 0.3,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_clunk"
+                                            },
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "is_hiding"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "start_hiding",
+                                                  "at": {
+                                                    "x": 350,
+                                                    "y": 660,
+                                                    "facing": "down"
+                                                  },
+                                                  "steps": [
+                                                    {
+                                                      "object": "gus_bunk_elbow",
+                                                      "seconds": 0.5
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_swing",
+                                                      "seconds": 0.45
+                                                    },
+                                                    {
+                                                      "object": "gus_sit_edge",
+                                                      "seconds": 1.4
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_push",
+                                                      "seconds": 0.4
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_lift",
+                                                      "seconds": 0.25
+                                                    },
+                                                    {
+                                                      "object": "gus_bunk_rise",
+                                                      "seconds": 0.3
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "stop_hiding"
+                                                    },
+                                                    {
+                                                      "type": "delay_then",
+                                                      "seconds": 0.6,
+                                                      "effects": [
+                                                        {
+                                                          "type": "traverse",
+                                                          "from_here": true,
+                                                          "path": [
+                                                            [750, 645]
+                                                          ],
+                                                          "sprite_set": "walk",
+                                                          "facing": "right",
+                                                          "then": [
+                                                            {
+                                                              "type": "set_view",
+                                                              "view": "chow_hall",
+                                                              "at": {
+                                                                "x": 655,
+                                                                "y": 560,
+                                                                "facing": "left"
+                                                              },
+                                                              "sound": "door_clunk"
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "type": "traverse",
+                                                  "from_here": true,
+                                                  "path": [
+                                                    [750, 645]
+                                                  ],
+                                                  "sprite_set": "walk",
+                                                  "facing": "right",
+                                                  "then": [
+                                                    {
+                                                      "type": "set_view",
+                                                      "view": "chow_hall",
+                                                      "at": {
+                                                        "x": 655,
+                                                        "y": 560,
+                                                        "facing": "left"
+                                                      },
+                                                      "sound": "door_clunk"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         }
                                       ],
-                                      "then": [
-                                        {
-                                          "type": "stop_hiding"
-                                        }
-                                      ]
+                                      "in_view": false
                                     }
                                   ]
                                 }
@@ -27962,6 +29918,331 @@
                       "in_view": true
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "evening"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_privilege",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "chow_left",
+              "value": "3"
+            },
+            {
+              "type": "flag_not",
+              "flag": "ate_chow",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "chow_left",
+                              "value": "3"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "chow_left",
+                              "value": "2"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "1"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_left",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "ate_chow",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "slip_day",
+                              "value": "new"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.8,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Chow, Mulvaney. Step-down. You coming or not?\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b4_dun_chow.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.2,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"That's not a question, first night. Hands through the slot.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "any_of",
+                              "conditions": [
+                                {
+                                  "type": "has_item",
+                                  "item": "hacksaw_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "wrapped_blade"
+                                },
+                                {
+                                  "type": "has_item",
+                                  "item": "penlight"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                          "lock_input": true,
+                          "voice": "audio/voice/c_cell_door_10.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "door_clunk"
+                        },
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "is_hiding"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "start_hiding",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              },
+                              "steps": [
+                                {
+                                  "object": "gus_bunk_elbow",
+                                  "seconds": 0.5
+                                },
+                                {
+                                  "object": "gus_bunk_swing",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "object": "gus_sit_edge",
+                                  "seconds": 1.4
+                                },
+                                {
+                                  "object": "gus_bunk_push",
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "object": "gus_bunk_lift",
+                                  "seconds": 0.25
+                                },
+                                {
+                                  "object": "gus_bunk_rise",
+                                  "seconds": 0.3
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "from_here": true,
+                                      "path": [
+                                        [750, 645]
+                                      ],
+                                      "sprite_set": "walk",
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "chow_hall",
+                                          "at": {
+                                            "x": 655,
+                                            "y": 560,
+                                            "facing": "left"
+                                          },
+                                          "sound": "door_clunk"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [750, 645]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_view",
+                                  "view": "chow_hall",
+                                  "at": {
+                                    "x": 655,
+                                    "y": 560,
+                                    "facing": "left"
+                                  },
+                                  "sound": "door_clunk"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": false
                 }
               ]
             }
@@ -37998,6 +40279,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -38213,6 +40516,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -38426,6 +40751,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "set_view",
@@ -40673,6 +43020,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -40865,6 +43234,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -41055,6 +43446,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "set_view",
@@ -49781,6 +52194,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "message",
                               "text": "\"Not today.\"",
                               "speaker": "Gus",
@@ -50043,6 +52478,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -50688,6 +53145,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -50903,6 +53382,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -51116,6 +53617,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "set_view",
@@ -53122,6 +55645,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -53314,6 +55859,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -53504,6 +56071,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "set_view",
@@ -54040,6 +56629,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -54232,6 +56843,28 @@
                               "value": "false"
                             },
                             {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
+                            },
+                            {
                               "type": "set_view",
                               "view": "cell",
                               "at": {
@@ -54422,6 +57055,28 @@
                               "type": "set_flag",
                               "flag": "shoes_paying",
                               "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "pending"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "chow_privilege",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "slip_day",
+                                  "value": "new"
+                                }
+                              ]
                             },
                             {
                               "type": "set_view",
@@ -54877,6 +57532,28 @@
                 {
                   "type": "play_sound",
                   "sound": "slot_clank"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "slip_day",
+                      "value": "new"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "slip_day",
+                      "value": "old"
+                    },
+                    {
+                      "type": "message",
+                      "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                      "lock_input": true
+                    }
+                  ]
                 }
               ]
             },
