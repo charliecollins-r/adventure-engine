@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.004,
+ "total_usd_est": 2.071,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -367,6 +367,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "panel round 3: Tito's camp smoke in the canopy repainted (it was a thin blue zigzag); a masked edit, merged into backgrounds/raw/canopy.png by build_rooms.py (advkit.edits), every pixel outside the smoke kept"
+  },
+  {
+   "out": "sprites/raw/nell_collapse.png",
+   "prompt": "scripts/prompts/nell_collapse.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/nell_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "the faint in four frames (swaying, kneeling, toppling, lying): a hero sprite set for the collapses and the deaths that drop her (panel round 5, Dec 17 2026)"
   }
  ]
 }

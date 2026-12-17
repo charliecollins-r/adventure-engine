@@ -85,6 +85,7 @@ character = {
         'walk': S('nell_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE, anchors={'hand': HANDS['nell_walk']}),
         'talk': S('nell_talk', anchors={'hand': HANDS['nell_talk']}),
         'rope': S('nell_rope_r', directions=['right']),
+        'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -121,11 +122,23 @@ def FULL(meter):
 DEATH_SOUND = {'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {}
 
 
-def DEATH(line, title, reason, cue='red_pulse', gone=None):
-    """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river)."""
+def FALL(seconds, sprite_set='collapse', then=(), **step):
+    """She crumples where she stands (play_pose with her own `collapse` set, SCENARIO_SCHEMA → A pose on the hero where
+    he stands): down in four frames and held for `seconds`; a game_over in `then` keeps her down under the card."""
+    st = {'sprite_set': sprite_set, 'seconds': seconds, **step}
+    return {'type': 'play_pose', 'steps': [st], **({'then': list(then)} if then else {})}
+
+
+def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False):
+    """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river).
+    fall=True: she crumples where she stands as she says it, and stays down under the card."""
     off = [TRAVERSE(gone, 1.4, 'walk', from_here=True, hide_at_end=True)] if gone else []
+    wait = max(2.6, round(len(line) / 16, 1))
+    if fall:
+        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), FALL(wait, then=[DIE(title, reason, **DEATH_SOUND)])),
+                   in_view=False)
     return SEQ(BEAT(SAY(line), *off, CUE(cue, seconds=1.2)),
-               BEAT(DIE(title, reason, **DEATH_SOUND), wait=max(2.6, round(len(line) / 16, 1))), in_view=False)
+               BEAT(DIE(title, reason, **DEATH_SOUND), wait=wait), in_view=False)
 
 
 def WARNED(flag, warn, death, verbs=('hand',), when=()):
@@ -655,7 +668,7 @@ cave_objs = [
                 DEATH("I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head "
                       "swims, and the walls lean in to meet me.", "Dead Air",
                       "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch "
-                      "leans toward the way out: the stream passage.", cue='dim'),
+                      "leans toward the way out: the stream passage.", cue='dim', fall=True),
                 verbs=('move',), when=[HAS('torch')]),
         I('move', SAY("Into a crack in the dark? Not without a light.")),
         I('hand', SAY("Dry rock, cool and still.")),
@@ -705,7 +718,8 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
 SNAKE_HERE = NF('snake_gone')
 SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
                    "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
-                                  "reach: rap the heap with the machete from the near end, and let it go.")
+                                  "reach: rap the heap with the machete from the near end, and let it go.",
+                   cue='shake', fall=True)
 SNAKE_WARN = [SF('snake_warned'),
               SAY("I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm "
                   "gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
@@ -990,11 +1004,14 @@ meters = [
                      [IF([F('collapsed')],
                          [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
                                 "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before "
-                                "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim')],
-                         [SF('collapsed'), CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4),
-                          {'type': 'meter_set', 'meter': 'water', 'amount': 4},
-                          SAY("I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I "
-                              "won't get up. Drink first, then walk: boiled water, or the vine at the fig.")])])]},
+                                "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim',
+                                fall=True)],
+                         # she drops where she is, the screen goes black on her lying there, and she is up again
+                         [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 4},
+                          FALL(3.6, at_frame=6, effects=[CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)],
+                               then=[SAY("I came to where I fell, mouth like sand. I'd walked till I dropped. Next "
+                                         "time I won't get up. Drink first, then walk: boiled water, or the vine at "
+                                         "the fig.")])])])]},
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 4, 'color': '#e6b85a',
      'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
@@ -1051,6 +1068,8 @@ hints = {
         H("I need a liana: I can cut one at the fig with the machete.", [NF('line_tied'), NHAS('liana')],
           nudge="Rope grows on the fig."),
         H("I can use the hand line to cross to the ridge.", [F('line_tied')], nudge="My line's tied."),
+        H("The ocote wants a flame: back down to my fire at the crash, then I'll have a torch for the cave.",
+          [F('line_tied'), HAS('ocote')], nudge="Fatwood, and no fire up here."),
         H_DRINK, H_EAT,
     ],
     'ridge': [

@@ -24,6 +24,8 @@ pictures.
     sprites/raw/launch.png           the launch: under way, the boatman looking, waving (prompts/launch.txt)
     sprites/raw/plane.png            the Cub in flight, propeller blurred and stopped (prompts/plane.txt): the intro
     items/raw/items.png              twelve objects in three rows of four (prompts/items.txt)
+    sprites/raw/nell_collapse.png    a faint in four: swaying, on her knees, toppling, lying (prompts/nell_collapse.txt;
+                                     refs nell_model.png and nell_poses.png)
 
 The sheets from gemini-2.5-flash-image came back on a steel-blue gradient instead of #0000FF: they are keyed by
 their distance from the background as it is near each pixel (a coarse median of the sheet), `key_gradient`.
@@ -33,6 +35,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
+                                she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
@@ -287,6 +291,34 @@ for name, piece in zip(POSE_NAMES, ps):
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
+# ── the faint: a hero sprite set played where she stands (play_pose sprite_set; the collapses and the deaths that drop
+# her). Read at the step that makes the swaying first frame her standing height less a little (her knees give). Every
+# frame stands on one point: her boots in the first, where her knees land in the kneeling ones (a little ahead of the
+# boots' heels), and her hips lying down (the body spreads both ways from the spot she stood on).
+cl_rgb, cl = figures('sprites/raw/nell_collapse.png')
+cl = sorted(cl, key=lambda p: p[0][1].start)
+assert len(cl) == 4, len(cl)
+k_cl = h(cl[0]) / (HERO_H - 2)
+fall = [read(cl_rgb, p, k_cl) for p in cl]
+
+
+def ground_x(cell, frac):
+    """x at `frac` of the way along the figure's lowest sixth (its contact with the ground)."""
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    xs = np.nonzero(al[ys[-1] - max(1, (ys[-1] - ys[0]) // 6) + 1:].any(0))[0]
+    return xs[0] + frac * (xs[-1] - xs[0]), ys[-1] + 1
+
+
+fall_cells, FW, FH, (fax, _) = S.align(fall, [ground_x(fall[0], 0.5), ground_x(fall[1], 0.62),
+                                               ground_x(fall[2], 0.55), ground_x(fall[3], 0.42)], pad=1)
+half = int(np.ceil(max(fax, FW - fax)))                 # the engine draws a set's frame with her spot at its bottom centre
+fall_cells = [np.pad(c, ((0, 0), (half - int(round(fax)), half - (FW - int(round(fax)))), (0, 0))) for c in fall_cells]
+FW = fall_cells[0].shape[1]
+save([fall_cells], 'nell_collapse', frame_rate=3, loop=False, directions=['right'])
+POSES['collapse'] = {'frame_width': FW, 'frame_height': FH}
+
+
 # ── the torch in her hand: one picture cut from the torch pose, worn on the idle, walk and talk sets' `hand` points ───
 # (a wearable, SCENARIO_SCHEMA → Wearables; build_scenario.py gives the torch item `wearable` with `auto_equip`). Round
 # 2's panel: she talked about the flame in the cave and at the river with nothing in her hands.
@@ -532,6 +564,7 @@ COIL = ['...kkk........................',
         '....kTbdbTbdbTkkkkkkkkkTbdbTk.',
         '...kbdbTbdbTbdbTbdbTbdbTbdbTbk',
         '...kkkkkkkkkkkkkkkkkkkkkkkkkkk']
+COIL_TONGUE = ['r' + COIL[0][1:], COIL[1], 'r' + COIL[2][1:], *COIL[3:]]      # the forked tongue out, two frames in 11
 save([pix(COIL, SNAKE_PIX)] * 9 + [pix(COIL_TONGUE, SNAKE_PIX)] * 2, 'snake', frame_rate=4)
 SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbkk.kk.',
             'kbdkkkkbdbk..kbdkkkkkkbdk..kbdkTTk', '.kTbdbTbk......kTbdbTbk.....kbTyyk',

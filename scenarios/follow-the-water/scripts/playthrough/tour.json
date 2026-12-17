@@ -727,6 +727,31 @@
     }
   },
   {
+    "name": "pose-collapse-water",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "meter_set",
+        "meter": "water",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fig_to_crash",
+        "verb": "move"
+      }
+    ],
+    "wait": 1700,
+    "expect": {
+      "heroes": 1
+    }
+  },
+  {
     "name": "death-dry-season",
     "effects": [
       {

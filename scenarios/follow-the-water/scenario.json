@@ -1218,6 +1218,21 @@
           "nudge": "My line's tied."
         },
         {
+          "text": "The ocote wants a flame: back down to my fire at the crash, then I'll have a torch for the cave.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "line_tied",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "ocote"
+            }
+          ],
+          "nudge": "Fatwood, and no fire up here."
+        },
+        {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
           "when": [
             {
@@ -8092,18 +8107,24 @@
                       "type": "visual_cue",
                       "cue": "dim",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 8.1,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Dead Air",
-                      "reason": "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 8.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Dead Air",
+                          "reason": "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8464,20 +8485,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8572,8 +8599,8 @@
       },
       "sprite": {
         "file": "sprites/snake.png",
-        "frame_width": 22,
-        "frame_height": 9,
+        "frame_width": 30,
+        "frame_height": 11,
         "columns": 11,
         "rows": 1,
         "frame_rate": 4,
@@ -8605,8 +8632,8 @@
       },
       "sprite": {
         "file": "sprites/snake_slide.png",
-        "frame_width": 26,
-        "frame_height": 4,
+        "frame_width": 34,
+        "frame_height": 5,
         "columns": 2,
         "rows": 1,
         "frame_rate": 8,
@@ -8761,20 +8788,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8957,20 +8990,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9001,20 +9040,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9045,20 +9090,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9089,20 +9140,26 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.5,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Yellow Chin",
-                      "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Yellow Chin",
+                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -11023,6 +11080,19 @@
         "directions": [
           "right"
         ]
+      },
+      "collapse": {
+        "file": "sprites/nell_collapse.png",
+        "frame_width": 106,
+        "frame_height": 87,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
       }
     },
     "frame_width": 45,
@@ -11120,18 +11190,24 @@
                           "type": "visual_cue",
                           "cue": "dim",
                           "seconds": 1.2
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 3.9,
-                      "effects": [
+                        },
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Dry Season",
-                          "reason": "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "collapse",
+                              "seconds": 3.9
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Dry Season",
+                              "reason": "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+                              "sound": "audio/death.mp3"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -11146,20 +11222,34 @@
                   "value": "true"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.8,
-                  "hold": 1.6,
-                  "fade_back": 1.4
-                },
-                {
                   "type": "meter_set",
                   "meter": "water",
                   "amount": 4
                 },
                 {
-                  "type": "message",
-                  "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "collapse",
+                      "seconds": 3.6,
+                      "at_frame": 6,
+                      "effects": [
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.8,
+                          "hold": 1.6,
+                          "fade_back": 1.4
+                        }
+                      ]
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
+                    }
+                  ]
                 }
               ]
             }
