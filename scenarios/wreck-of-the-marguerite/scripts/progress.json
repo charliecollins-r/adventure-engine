@@ -1,135 +1,135 @@
 {
- "phase": "Panel round 4: 8.20 (yellow, 6 of 9 ready); fair deaths in; waiting on the owner's voices and theme",
- "grid": "480x270",
- "steps": [
-  {
-   "name": "Design and puzzle graph",
-   "state": "done",
-   "note": "design.md"
+  "phase": "Panel round 5 (eleven personas): 8.35 (yellow, 6 of 11 ready); floors, falls in place and a swimming cover in; waiting on the owner's voices and theme",
+  "grid": "480x270",
+  "steps": [
+    {
+      "name": "Design and puzzle graph",
+      "state": "done",
+      "note": "design.md"
+    },
+    {
+      "name": "Generator from day one",
+      "state": "done",
+      "note": "scripts/build_scenario.py"
+    },
+    {
+      "name": "Anchor room (sets the 480 grid)",
+      "state": "done",
+      "note": ""
+    },
+    {
+      "name": "The other 17 rooms",
+      "state": "done",
+      "note": "18 rooms, intro sea, win card"
+    },
+    {
+      "name": "Ida's sheets: walk, float, poses",
+      "state": "done",
+      "note": "walk, float, swim, rope; kneel, pry"
+    },
+    {
+      "name": "Cast and sea-life sheets",
+      "state": "done",
+      "note": "fish, turtle, ray, gulls"
+    },
+    {
+      "name": "Portraits and item icons",
+      "state": "done",
+      "note": ""
+    },
+    {
+      "name": "Floors from masks",
+      "state": "done",
+      "note": "conservative: furniture, hatches and holes excluded; all 31 proved"
+    },
+    {
+      "name": "Stand-in music and sound",
+      "state": "done",
+      "note": "make_audio.py"
+    },
+    {
+      "name": "The 10-second opening",
+      "state": "done",
+      "note": ""
+    },
+    {
+      "name": "Proofs: validator, soft-lock, route",
+      "state": "done",
+      "note": "validator 0 errors; route wins 37/37; 4 milestones exhaustive, 0 soft-locked (253 k states)"
+    },
+    {
+      "name": "Browser playthrough",
+      "state": "done",
+      "note": "play.cjs: 106 steps, 0 errors, wins"
+    },
+    {
+      "name": "Card cover and hover loop",
+      "state": "done",
+      "note": "the music salon, Ida swimming (build_cover.py)"
+    },
+    {
+      "name": "Panel rounds to 8.0",
+      "state": "done",
+      "note": "round 1: 7.79; 2: 8.07; 3: 8.07; 4: 8.20; 5: 8.35 (11 personas)"
+    }
+  ],
+  "checks": {
+    "Validator": "0 errors, every warning accepted under --strict (Dec 17)",
+    "Route check": "wins in 106 steps, 37 points (Dec 17)",
+    "Soft-lock proof": "4 of 4 segments exhaustive, 0 soft-locked (252,947 states), cached",
+    "Pixel art": "every picture in whole game pixels, no warnings",
+    "Browser": "play.cjs --mouse wins 106 steps; 58-stop tour, 0 errors",
+    "make.py check --strict": "clean",
+    "Panel": "round 5: 8.35, yellow (6 of 11 ready)"
   },
-  {
-   "name": "Generator from day one",
-   "state": "done",
-   "note": "scripts/build_scenario.py"
+  "issues": [
+    "No voices: Anton's cylinder first (about 260 credits), then the payoffs (owner ask)",
+    "Stand-in chiptune theme (owner ask: a recorded theme)"
+  ],
+  "spend": {
+    "gemini_usd": 2.08,
+    "gemini_cap_usd": 5,
+    "gemini_calls": 34,
+    "voice_credits": 0,
+    "voice_cap_credits": 0
   },
-  {
-   "name": "Anchor room (sets the 480 grid)",
-   "state": "done",
-   "note": ""
+  "images": {
+    "launch": "/_blob/6e4486e881dd8add990f11d380683a41",
+    "descent": "/_blob/8a14999731708389731ea8ffeae34a8b",
+    "bow": "/_blob/5dfe7d4b47ddbebc4eebb9aea748f9ab",
+    "promenade": "/_blob/2ca5727b663c6fed2a39614499592f8c",
+    "funnel": "/_blob/6a0c65185e091cc2d0c96ced78bdca8c",
+    "stern": "/_blob/d6014cddd493fb50a48b4cc9ddfe7087",
+    "staircase": "/_blob/99c8ef79c61ffe8b34a5db3660f2838c",
+    "ballroom": "/_blob/807f9eae01811029db9373718d6a9e50",
+    "cabin14": "/_blob/e8c5fec1da119d6abbba86501b9b2517",
+    "dining": "/_blob/bad57373440e31da33b3c5098790f261",
+    "galley": "/_blob/291b1a2deb39f0f129f53e5d16a62639",
+    "music": "/_blob/1fe3216f60b7564b1af2f52c82957f81",
+    "purser": "/_blob/40148b56b1c16bed25268b0ccbbceb34",
+    "wireless": "/_blob/dfb9a74aa1e9695257fba5e814961aaa",
+    "bridge": "/_blob/7e32aa207a5e7985fca35a5c18a671fc",
+    "hold": "/_blob/a6b2a2e018a52ea31ed0fbc6052e0523",
+    "engine": "/_blob/e936676ce8a31077b6c6bc6be777bde1",
+    "boiler": "/_blob/cc31818686eb321ce648ebccd69b660b",
+    "sunset": "/_blob/af116ccf0e7a2da91dd7dd217e11281f"
   },
-  {
-   "name": "The other 17 rooms",
-   "state": "done",
-   "note": "18 rooms, intro sea, win card"
+  "voice_rate": {
+    "likely": 0.65,
+    "cautious": 2.2,
+    "note": "not cast yet; library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
   },
-  {
-   "name": "Ida's sheets: walk, float, poses",
-   "state": "done",
-   "note": "walk, float, swim, rope; kneel, pry"
-  },
-  {
-   "name": "Cast and sea-life sheets",
-   "state": "done",
-   "note": "fish, turtle, ray, gulls"
-  },
-  {
-   "name": "Portraits and item icons",
-   "state": "done",
-   "note": ""
-  },
-  {
-   "name": "Floors from masks",
-   "state": "done",
-   "note": "per-room --check in progress"
-  },
-  {
-   "name": "Stand-in music and sound",
-   "state": "done",
-   "note": "make_audio.py"
-  },
-  {
-   "name": "The 10-second opening",
-   "state": "done",
-   "note": ""
-  },
-  {
-   "name": "Proofs: validator, soft-lock, route",
-   "state": "done",
-   "note": "validator 0 errors; route wins 37/37; 4 milestones exhaustive, 0 soft-locked (253 k states)"
-  },
-  {
-   "name": "Browser playthrough",
-   "state": "done",
-   "note": "play.cjs: 106 steps, 0 errors, wins"
-  },
-  {
-   "name": "Card cover and hover loop",
-   "state": "done",
-   "note": "build_cover.py"
-  },
-  {
-   "name": "Panel rounds to 8.0",
-   "state": "done",
-   "note": "round 1: 7.79; round 2: 8.07 (6 of 9 ready)"
-  }
- ],
- "checks": {
-  "Validator": "0 errors, 41 warnings (Dec 17)",
-  "Route check": "wins in 106 steps, 37 points (Dec 17)",
-  "Soft-lock proof": "4 of 4 segments exhaustive, 0 soft-locked (252,947 states), cached",
-  "Pixel art": "every picture in whole game pixels, no warnings",
-  "Browser": "route won in the browser, 106 steps, 0 page errors",
-  "make.py check --strict": "clean",
-  "Panel": "round 4: 8.20, yellow (6 of 9 ready)"
- },
- "issues": [
-  "No voices: Anton's cylinder first (about 300 credits), then the payoffs (owner ask)",
-  "Stand-in chiptune theme (owner ask: a recorded theme)"
- ],
- "spend": {
-  "gemini_usd": 2.04,
-  "gemini_cap_usd": 5,
-  "gemini_calls": 33,
-  "voice_credits": 0,
-  "voice_cap_credits": 0
- },
- "images": {
-  "launch": "/_blob/6e4486e881dd8add990f11d380683a41",
-  "descent": "/_blob/8a14999731708389731ea8ffeae34a8b",
-  "bow": "/_blob/5dfe7d4b47ddbebc4eebb9aea748f9ab",
-  "promenade": "/_blob/2ca5727b663c6fed2a39614499592f8c",
-  "funnel": "/_blob/6a0c65185e091cc2d0c96ced78bdca8c",
-  "stern": "/_blob/d6014cddd493fb50a48b4cc9ddfe7087",
-  "staircase": "/_blob/99c8ef79c61ffe8b34a5db3660f2838c",
-  "ballroom": "/_blob/807f9eae01811029db9373718d6a9e50",
-  "cabin14": "/_blob/e8c5fec1da119d6abbba86501b9b2517",
-  "dining": "/_blob/bad57373440e31da33b3c5098790f261",
-  "galley": "/_blob/291b1a2deb39f0f129f53e5d16a62639",
-  "music": "/_blob/1fe3216f60b7564b1af2f52c82957f81",
-  "purser": "/_blob/40148b56b1c16bed25268b0ccbbceb34",
-  "wireless": "/_blob/dfb9a74aa1e9695257fba5e814961aaa",
-  "bridge": "/_blob/7e32aa207a5e7985fca35a5c18a671fc",
-  "hold": "/_blob/a6b2a2e018a52ea31ed0fbc6052e0523",
-  "engine": "/_blob/e936676ce8a31077b6c6bc6be777bde1",
-  "boiler": "/_blob/cc31818686eb321ce648ebccd69b660b",
-  "sunset": "/_blob/af116ccf0e7a2da91dd7dd217e11281f"
- },
- "voice_rate": {
-  "likely": 0.65,
-  "cautious": 2.2,
-  "note": "not cast yet; library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
- },
- "other_cost": [
-  {
-   "item": "Pictures: one death with its own picture",
-   "count": 1,
-   "usd": 0.07,
-   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
-  },
-  {
-   "item": "Music: a recorded theme",
-   "count": 1,
-   "cost": "owner's recording"
-  }
- ]
+  "other_cost": [
+    {
+      "item": "Pictures: one death with its own picture",
+      "count": 1,
+      "usd": 0.07,
+      "note": "about $0.065 a Gemini call (range $0.04-0.13)"
+    },
+    {
+      "item": "Music: a recorded theme",
+      "count": 1,
+      "cost": "owner's recording"
+    }
+  ]
 }

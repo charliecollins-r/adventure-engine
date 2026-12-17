@@ -1,193 +1,243 @@
 {
- "scenario": "wreck-of-the-marguerite",
- "title": "The Wreck of the Marguerite",
- "date": "2026-12-17",
- "commit": "820e337+",
- "round": 4,
- "status": "yellow",
- "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
- "reviewers": "one reviewer playing the nine personas in turn, re-reviewing the round 3 fixes on the rebuilt scenario: play.cjs over the route (wins 37 of 37), every death stop played through the player's clicks, the dusk stops, make.py check --strict, the proof re-run",
- "average": 8.2,
- "why": "Average 8.2 (6 of 9 ready). Seven fair deaths, staged in the room, dusk lit as dusk, proven and filmed. What stands between it and green is the owner's: the voices (Anton first) and a recorded theme.",
- "personas": [
-  {
-   "persona": "critic",
-   "score": 8.4,
-   "potential": 8.8,
-   "ready": true,
-   "verdict": "Danger with wit, and a story worth finishing. The similes are thinner. What's left is Anton's voice.",
-   "improvements": [
+  "scenario": "wreck-of-the-marguerite",
+  "title": "The Wreck of the Marguerite",
+  "date": "2026-12-17",
+  "commit": "8aae883",
+  "round": 5,
+  "status": "yellow",
+  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the eleven personas in turn (the nine plus the Polish Lead and the Streamer): every screenshot of the 58-stop tour read at full size, play.cjs --mouse over the route (wins 37 of 37), the death stops played through, make.py check --strict (every floor proved), the proof re-run",
+  "average": 8.35,
+  "why": "Average 8.35 (6 of 11 ready). Floors conservative and proved, stand spots beside things, arrivals from the side she came in, falls staged where she stands, a death with its own picture, a swimming cover. What stands between it and green is the owner's: voices (Anton first) and a recorded theme.",
+  "personas": [
     {
-     "title": "Voice Anton's cylinder, then the payoffs",
-     "summary": "The last words of the game are read off a subtitle.",
-     "where": "the finale, then each payoff line",
-     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
-    }
-   ]
-  },
-  {
-   "persona": "veteran",
-   "score": 8.6,
-   "potential": 8.9,
-   "ready": true,
-   "verdict": "King's Quest V in the right way: I'm wary of torn iron and groaning brass now, every death was warned, and Undo or a checkpoint is never far. The cork death, Ida shooting out of the top of the frame, made me laugh.",
-   "improvements": [
-    {
-     "title": "One death with its own picture",
-     "summary": "The cards are text over the dimmed room.",
-     "where": "a death card",
-     "fix": "Owner ask, optional: an end-card picture for the grouper or the net (a Gemini picture, about $0.07).",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Owner ask, optional: an end-card picture for the grouper or the net (a Gemini picture, about $0.07)."
-    }
-   ]
-  },
-  {
-   "persona": "casual",
-   "score": 7.8,
-   "potential": 8.3,
-   "ready": false,
-   "verdict": "Careful now, not scared; the Morse help is in the hint. Still a lot to read.",
-   "improvements": [
-    {
-     "title": "Voice Anton's cylinder, then the payoffs",
-     "summary": "The last words of the game are read off a subtitle.",
-     "where": "the finale, then each payoff line",
-     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
-    }
-   ]
-  },
-  {
-   "persona": "builder",
-   "score": 8.3,
-   "potential": 8.7,
-   "ready": true,
-   "verdict": "Clean: hazards are data, the tour films each death through real clicks, the proof copy is documented. The search fold belongs in the tool.",
-   "improvements": [
-    {
-     "title": "Fold warn-then-die flags in the search",
-     "summary": "make.py proves a copy with every hazard's warning heard.",
-     "where": "tools/softlock-search.mjs",
-     "fix": "Tool request (shared edits).",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Tool request (shared edits)."
-    }
-   ]
-  },
-  {
-   "persona": "art_sound",
-   "score": 8.1,
-   "potential": 8.6,
-   "ready": false,
-   "verdict": "Dusk now goes violet with a low gold light, and the deaths shake, dim and boil before the card. Voices and a recorded theme are what's left.",
-   "improvements": [
-    {
-     "title": "Voice Anton's cylinder, then the payoffs",
-     "summary": "The last words of the game are read off a subtitle.",
-     "where": "the finale, then each payoff line",
-     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+      "persona": "critic",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "A grown-up salvage story with real danger and a dead man's voice at the end of it. The grouper's card finally has the punchline in the picture. What's left is hearing Anton.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        }
+      ]
     },
     {
-     "title": "A recorded theme",
-     "summary": "The chiptune stand-in under the most emotional ending in the set.",
-     "where": "audio/music_*",
-     "fix": "Owner ask: a recorded theme to replace the stand-in.",
-     "gain": 0.3,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "Owner ask: a recorded theme to replace the stand-in."
-    }
-   ]
-  },
-  {
-   "persona": "agent",
-   "score": 8.1,
-   "potential": 8.5,
-   "ready": true,
-   "verdict": "The danger direction was folded in without breaking the proof, the route or the tour; the lessons are filed for the guide and the tools.",
-   "improvements": [
+      "persona": "veteran",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "King's Quest V in the right way: I hesitate at torn iron and at the fish now. She goes down where she stands, under the card, and Bartholomew's own picture made me laugh out loud.",
+      "improvements": [
+        {
+          "title": "A picture for one more death",
+          "summary": "Six cards are still text over the dimmed room.",
+          "where": "the net or the cork",
+          "fix": "Optional, agent: one more Gemini card picture (about $0.04) when the budget allows.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Optional, agent: one more Gemini card picture (about $0.04) when the budget allows."
+        }
+      ]
+    },
     {
-     "title": "Engine and tool requests",
-     "summary": "phases.starts_when unread; route-check has no rhythm step; fold warn-then-die flags.",
-     "where": "engine, tools",
-     "fix": "For the engine and tools owners (shared edits).",
-     "gain": 0.2,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "For the engine and tools owners (shared edits)."
-    }
-   ]
-  },
-  {
-   "persona": "skeptic",
-   "score": 7.7,
-   "potential": 8.3,
-   "ready": false,
-   "verdict": "Better: the deaths have a voice of their own and the similes are thinner. Still nobody speaks, and the card says an agent made it.",
-   "improvements": [
+      "persona": "casual",
+      "score": 7.9,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Easier to move around now: she stops beside things instead of on them and comes in the door I left by. Still a lot of reading for 45 minutes.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        }
+      ]
+    },
     {
-     "title": "Voice Anton's cylinder, then the payoffs",
-     "summary": "The last words of the game are read off a subtitle.",
-     "where": "the finale, then each payoff line",
-     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
-    }
-   ]
-  },
-  {
-   "persona": "designer",
-   "score": 8.5,
-   "potential": 8.8,
-   "ready": true,
-   "verdict": "Danger, puzzles and a clock that waits for the player, in balance. Every death teaches the rule it broke.",
-   "improvements": []
-  },
-  {
-   "persona": "director",
-   "score": 8.3,
-   "potential": 8.7,
-   "ready": true,
-   "verdict": "The dusk climax is finally lit as dusk; deaths have a beat in the room before the card. With voices the ending would land hard.",
-   "improvements": [
+      "persona": "builder",
+      "score": 8.5,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Floors traced from masks with every piece of furniture excluded and proved; falls are the engine's play_pose sprite_set, not a script; the cover is one spec. Clean.",
+      "improvements": [
+        {
+          "title": "Fold warn-then-die flags in the search",
+          "summary": "make.py still hands the proof a copy with the warnings heard.",
+          "where": "tools/softlock-search.mjs",
+          "fix": "Shared tools ask (filed): fold first-time warning flags the way first lines are folded.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Shared tools ask (filed): fold first-time warning flags the way first lines are folded."
+        }
+      ]
+    },
     {
-     "title": "Voice Anton's cylinder, then the payoffs",
-     "summary": "The last words of the game are read off a subtitle.",
-     "where": "the finale, then each payoff line",
-     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": true,
-     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+      "persona": "art_sound",
+      "score": 8.3,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Every room reads at 200%, she floats and swims on the cover, dusk now reaches the launch. Sound is still stand-ins and silence where voices belong.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        },
+        {
+          "title": "A recorded theme",
+          "summary": "The chiptune stand-ins carry the reef but not the ending.",
+          "where": "the reef, the launch and the ending",
+          "fix": "Owner ask: a recorded theme (prompt in owner_asks); the agent masters and installs it.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask: a recorded theme (prompt in owner_asks); the agent masters and installs it."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.3,
+      "potential": 8.7,
+      "ready": true,
+      "verdict": "An agent could rebuild this from the generator and the guide: the floors rule, stand spots and in-place falls are all data now. The tour's state jumps still replay a phase's line in every room (a tool gap, filed).",
+      "improvements": [
+        {
+          "title": "Tour stops replay a phase's on_enter",
+          "summary": "Every afternoon stop shows Teo's afternoon line again.",
+          "where": "tools/playthrough/tour.cjs",
+          "fix": "Shared tools ask (filed): apply a stop's phase silently, or after the room.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Shared tools ask (filed): apply a stop's phase silently, or after the room."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.8,
+      "potential": 8.5,
+      "ready": false,
+      "verdict": "The art holds up and the danger has a point of view. But nobody speaks in a game about a voice on a record, and the death picture's dance floor looks generated.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.6,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "Floating reaches, standing pushes: the rule is taught by every room and every death. The afternoon rival and dusk deadline pace the middle well.",
+      "improvements": []
+    },
+    {
+      "persona": "director",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Falls staged in the room, Teo face to face on deck, dusk going violet. The finale needs Anton's voice to land.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.4,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "At 200%: no feet on furniture, no stand spot over a hole or a pickup, close-ups no longer half black, the deck plan's labels clear. Left: the grouper card's picture shows the text over the fish's face.",
+      "improvements": [
+        {
+          "title": "Text over the grouper's face",
+          "summary": "The card's words sit on the fish.",
+          "where": "the grouper's death card",
+          "fix": "Agent: a darker card band, or the picture re-prompted with the fish low; small.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Agent: a darker card band, or the picture re-prompted with the fish low; small."
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 8.2,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Chat loved poking the grouper and the cork death. Quiet stretches of reading; with Teo and Anton voiced this would stream well.",
+      "improvements": [
+        {
+          "title": "Voice Anton's cylinder, then the payoffs",
+          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
+          "where": "the finale on the launch, then the payoff lines",
+          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
+        }
+      ]
     }
-   ]
-  }
- ],
- "next": [
-  "Owner: Anton's cylinder takes (about 300 credits), then the payoff lines",
-  "Owner (optional): a recorded theme",
-  "Tools: fold warn-then-die flags in the soft-lock search (then drop make.py's proof_json copy)"
- ],
- "owner_asks": [
-  "ElevenLabs batch for Anton's cylinder (about 300 credits), then the payoff lines and the ending",
-  "Optional: a recorded theme to replace the chiptune stand-in"
- ]
+  ],
+  "next": [
+    "Owner: Anton's cylinder takes (about 260 credits), then the payoff lines",
+    "Owner (optional): a recorded theme",
+    "Tools (shared): fold warn-then-die flags in the soft-lock search; tour stops applying a phase replay its line"
+  ],
+  "owner_asks": [
+    {
+      "title": "ElevenLabs: Anton's cylinder (about 260 credits)",
+      "kind": "voice",
+      "pictures": [],
+      "prompt": "Voice: Anton Marchand, chief engineer, about fifty, French-born, speaking careful English; tired, steady, unafraid, recorded in 1901 on a wax cylinder minutes before the ship goes down (the agent adds the crackle). One take each, Eleven v4.\n1) \"This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.\"\n2) \"The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking tube and he overruled me. Whatever the log says, write that down.\"\n3) \"I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on purpose. Tell her Pomme has a secret.\"",
+      "then": "Say go and the agent records these three through the ElevenLabs connector (no other spend), installs them with advkit.voice and re-tours the finale; the payoff lines are the next batch."
+    },
+    {
+      "title": "A recorded theme (optional)",
+      "kind": "music",
+      "pictures": [],
+      "prompt": "A 90-second seamless instrumental loop for a 1990s point-and-click adventure: a diver walking the deck of a liner sunk in 1901 on a tropical reef. Slow and wondering, a little sad, never scary: a felt piano and a music-box celesta carrying a simple waltz melody in 3/4, a warm low cello, soft brushed pads like light through water, distant chimes. 70 BPM, D minor turning to F major, no vocals, no drums, no sudden ending (the last bar leads back into the first).",
+      "then": "Save it as scenarios/wreck-of-the-marguerite/audio/source/theme.mp3 and tell the agent: it masters it to the house loudness and puts it in for the reef and the ending."
+    }
+  ]
 }
