@@ -10,6 +10,7 @@ import { LoopbackTransport } from './coop/transport';
 import { useLobby } from './coop/useLobby';
 import { InviteCard } from './coop/InviteCard';
 import { ChatOverlay } from './coop/ChatOverlay';
+import { startCursorChoice } from './cursorChoice';
 
 // ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
 // and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room, a named guest's by
@@ -41,6 +42,8 @@ const startParam = () => {
 const continueParam = () => new URLSearchParams(window.location.search).has('continue');
 
 function App() {
+  // the cursor set worn (cursorChoice.ts): ownership asked of Steam once at launch, and whenever the window comes back
+  useEffect(() => { startCursorChoice(); }, []);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   // a game started from a password (setting.passwords): its id
   const [password, setPassword] = useState<string | undefined>(undefined);

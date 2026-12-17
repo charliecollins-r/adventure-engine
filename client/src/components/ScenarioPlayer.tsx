@@ -5,9 +5,10 @@ import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioO
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView, VERB_CURSORS } from './GameView';
+import { GameView } from './GameView';
 import { clickActionKey, isNextLineClick } from '../clickAction';
-import { VERB_ICONS } from '../cursors';
+import { useCursors } from '../cursors';
+import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
 import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
@@ -667,6 +668,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
 
   const engine = engineRef.current;
   const itemCursor = useItemCursor(engine, selectedItem);
+  const cursorSet = useCursors(); // the worn cursor set (cursorChoice.ts): cosmetic only
+  const [cursorsOpen, setCursorsOpen] = useState(false);
+  const closeCursors = useCallback(() => setCursorsOpen(false), []);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -2819,7 +2823,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       hash: () => stateHash(engineRef.current.snapshot()),
     }, {
       players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
-      cursor: (slot, x, y, verb, item, obj, key) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, key, at: Date.now() } })),
+      cursor: (slot, x, y, verb, item, obj, key, cs) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, key, cs, at: Date.now() } })),
       status: (text, ok) => {
         setCoopStatus({ text, ok });
         window.clearTimeout(statusTimer);
@@ -2907,7 +2911,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
-  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key) : undefined;
+  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key, cursorSet.id) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
   if (coopOn) Object.assign(window as unknown as Record<string, unknown>, {
     __coop: {
@@ -2997,7 +3001,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       locked={coopOn}
       engine={engine}
       pixelArt={scenario.setting.pixel_art}
-      cursor={VERB_CURSORS[activeVerb]}
+      cursor={cursorSet.verbs[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
   ) : cutscene && scenario.setting.cutscenes?.[cutscene.id]?.length ? (
@@ -3011,7 +3015,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       locked={coopOn}
       engine={engine}
       pixelArt={scenario.setting.pixel_art}
-      cursor={VERB_CURSORS[activeVerb]}
+      cursor={cursorSet.verbs[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
   ) : null;
@@ -3055,6 +3059,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           waitingFor={coopWaitingFor} hostName={coopPlayers.find((p) => p.slot === 0)?.name}
           onStartNow={() => coopRef.current?.startNow()} />
       )}
+      {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
@@ -3239,6 +3244,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
               Play together
             </button>
           )}
+          {/* Cursors (CursorPanel.tsx): the player's cursor set, cosmetic only, in any game (co-op too) */}
+          {!cinematicUp && (
+            <button data-cursors-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setCursorsOpen(true); }}>
+              Cursors
+            </button>
+          )}
           {/* passwords (setting.passwords): the password screen, players' too */}
           {hasPasswords && !coopOn && !cinematicUp && !prologueActive && (
             <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
@@ -3408,8 +3420,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
           <VerbNudge cycles={verbCycles} visible={nudgeReady && (simpleVerbs ? verbCycles < 3 : usedVerbs.length < 4) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
-        {verbFlash && !simpleVerbs && VERB_ICONS[activeVerb] && createPortal(
-          <img key={verbFlash.n} data-verb-flash={activeVerb} src={VERB_ICONS[activeVerb]} alt="" aria-hidden width={56} height={56}
+        {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
+          <img key={verbFlash.n} data-verb-flash={activeVerb} src={cursorSet.icons[activeVerb]} alt="" aria-hidden width={56} height={56}
             style={{ position: 'fixed', left: verbFlash.x + 26, top: verbFlash.y - 34, zIndex: 300, pointerEvents: 'none', imageRendering: 'pixelated',
               filter: 'drop-shadow(0 0 6px rgba(240,200,90,0.7)) drop-shadow(0 2px 3px #000)', animation: 'ae-verb-flash 1s ease-out forwards' }} />, document.body,
         )}
@@ -3470,7 +3482,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         )}
         {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
-          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
+          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : cursorSet.verbs[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();

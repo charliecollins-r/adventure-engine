@@ -1,8 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { VERB_ICONS } from '../cursors';
+import { useCursors } from '../cursors';
 
 const ORDER = ['look', 'move', 'hand', 'talk'];
-const iconOf = (verb: string) => VERB_ICONS[verb] ?? '';
 
 /**
  * The quiet tutorial (setting.tutorial.style "nudge"): a small badge at the top of the picture, a mouse with its
@@ -15,6 +14,7 @@ const CALL_AFTER_MS = 8000;
 export function VerbNudge({ visible, cycles = 0 }: { visible: boolean; cycles?: number }) {
   const [i, setI] = useState(0);
   const [calls, setCalls] = useState(0);
+  const icons = useCursors().icons; // the worn cursor set
   useEffect(() => {
     if (!visible) return;
     const t = setInterval(() => setI((n) => (n + 1) % ORDER.length), 1100);
@@ -36,7 +36,7 @@ export function VerbNudge({ visible, cycles = 0 }: { visible: boolean; cycles?: 
       </svg>
       <span style={styles.arrow}>›</span>
       <span style={styles.iconBox}>
-        <img key={i} src={iconOf(ORDER[i])} width={26} height={26} alt="" style={styles.icon} />
+        <img key={i} src={icons[ORDER[i]] ?? ''} width={26} height={26} alt="" style={styles.icon} />
       </span>
       <style>{`
         @keyframes kqNudgePulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }

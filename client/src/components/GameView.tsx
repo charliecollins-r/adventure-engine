@@ -15,7 +15,7 @@ import { ObjectRunner } from './ObjectRunner';
 import { ObjectLineEl } from './ObjectLineEl';
 import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
-import { VERB_CURSORS } from '../cursors';
+import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 
@@ -226,6 +226,7 @@ export function GameView({
   reveal = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
+  const verbCursors = useCursors().verbs; // the worn cursor set (cursorChoice.ts)
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -291,7 +292,7 @@ export function GameView({
   const scenarioId = engine.getScenario().metadata.id;
   const cursor = selectedItem
     ? itemCursor
-    : VERB_CURSORS[activeVerb] ?? 'default';
+    : verbCursors[activeVerb] ?? 'default';
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
