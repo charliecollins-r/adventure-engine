@@ -54,6 +54,12 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Show the stakes in the first shot: what the ending changes (a dark lamp, the ship's light, the locked door) is in frame from the start, so the end card rhymes with it.
 - The win card shows the moment, never a summary; its picture agrees with its words (the ship sailing away, the same tower); a quiet ending takes `celebrate: false`; the last lines finish before the card (`sequence` beats, `after_voice`).
 - Every physical action has a pose, and every reaction a line tells (it nods, creaks, jumps, steams) is shown or heard (`play_animation`, a state sprite, `move_object`, `play_sound`; the `reactions` and `words-picture` lints).
+- Redraw a character's clothes as an EDIT of the old pure-blue sheet (the new model sheet as the second reference), but draw walk and pose sheets fresh with the model sheet and a walk guide attached: a walk sheet edited from the old one copies its poses too closely.
+- A long gown merges the legs in the foot band, so the stride measures near zero: measure it lower (`foot_band=0.06`).
+- A small figure in a masked edit of a big picture needs an explicit size clause ("she is SMALL, exactly the size of the magenta area").
+- When a reach pose changes height its hand point moves: re-run the stand-spot preview.
+- A death the card says happened to someone else ("he came up out of his chair roaring") is shown, not told: one frame of that person swapped in before the card.
+- Talk on a thing the line says the hero leans close to needs a `talk_range`, or it is said from across the room.
 - A stair or ladder between rooms: `traverse` behind a foreground, never `hide_at_end` before a `set_view` (the hero stays hidden in the next room).
 - A "lit" sprite at the climax must read lit at a glance: fill the glass with light, not a tint (Halfmoon round 8 found a beige lens).
 - Never accept a stand-spot warning by calling a hole "light on the floor": move the spot.
