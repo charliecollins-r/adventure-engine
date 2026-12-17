@@ -1258,6 +1258,13 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   host's (`hash`); a mismatch asks for a snapshot (`needsync` → `sync`: the engine snapshot plus the dice state).
 - **Untrusted peers.** Every message is parsed and checked (`protocol.ts`: sizes, ids, names stripped of control
   and direction characters); a guest takes commands only from its host; rates are capped; silence drops a player.
+- **Who has the pick.** The host's pick carries its version (`LobbyState.pickInfo`: scenario hash, Steam's update
+  time for a Workshop item, title). Each guest runs `checkHave()` (useLobby.ts): a version check for a shipped
+  adventure, or for a Workshop item `workshopFetch` through the bridge (main subscribes and downloads only what the
+  joined Steam lobby's host named: `steam.cjs lobbyNames`), polling until it is installed, then the version check. It
+  reports `lhave` (ready, getting with a progress, failed with a code); the host keeps reports about its current pick
+  only, stamped with the sender's seat, and shares them as `have`. `everyoneHasPick()` gates Begin; a guest re-sends a
+  report the host's state doesn't show.
 - **Cursor sets travel, cosmetically.** A `cursor` message may carry `cs`, the sender's worn cursor set; `parse()`
   keeps it only if it is a catalog id other than the default, and `CoopLayer` draws it from the receiver's own art
   at half strength. Nobody proves the sender owns it (accepted: `docs/STEAM.md` → Untrusted peers).

@@ -394,9 +394,23 @@ Before the game starts, every player must have the adventure at the same content
 sorted paths and bytes, computed by the app when it lists a folder):
 
 - **Showcases** ship in the app; the app version is enough.
-- **Workshop adventures**: a guest who doesn't have it is subscribed automatically (`workshop.subscribe` +
-  `download(id, true)`), with a progress bar in the lobby. A hash mismatch (the host has an older or newer version)
-  says which to update.
+- **Workshop adventures** (built Dec 17 2026, milestone 8): the host's Workshop adventures are on the lobby's grid
+  like any other. When the host chooses one, its page writes the pick into the Steam lobby's data (`setLobbyPick`)
+  and sends it to the guests with its version (`pickInfo`: the scenario hash, Steam's update time for that copy and
+  its title). Each guest's app asks for that item (`workshopFetch`): main subscribes and downloads it at high
+  priority **only if the lobby this player joined names it** in data its host wrote (`steam.cjs` `lobbyNames`: the
+  lobby's owner and its `host` key are still the host it joined, and its `pick` or `scenario` is `ws-<item>`), at most
+  20 new subscriptions a run; then the folder is checked like every Workshop item (`checkFolder`) before anything
+  loads. The guest tells the host where it is (`lhave`: getting with a progress, ready, or failed with a reason code;
+  the host stamps the seat from the transport id and keeps only reports about its current pick). The seat bar shows
+  each guest (Getting 42%, Ready, Can't play it), the dock says who is being waited for, and **Begin waits until
+  every guest has it at the host's version**. A guest that can't get it says why on its own dock (Steam isn't
+  running, its copy is refused and the check's reason, a newer or different version, Steam couldn't get it), never a
+  spinner forever; a copy older than the host's waits up to 90 s for Steam's update first. A friend who joins during a
+  Workshop game is taken in once their copy is ready. An item fetched for a lobby stays subscribed (Unsubscribe in
+  About). Tests: `desktop/test/workshop-unit.cjs` and `steam-lobby.cjs` (the gate), `preload-unit.cjs`, the smoke run
+  (no lobby: refused), `client/src/coop/lobbyHave.test.ts`, and `tools/playthrough/lobby-workshop.cjs` (two tabs with
+  a stand-in Workshop bridge: a guest gets the host's pick, Begin waits, a refused copy says why).
 - **Local adventures** (a builder's work in progress): later, the host can send the package to the lobby in 1 MB
   chunks over the reliable channel, so builders can playtest together before publishing. Not in the first version.
 
@@ -573,7 +587,7 @@ choice.
 | 5 | **Our app id.** Steam Direct, the Steamworks settings (Workshop on, tag categories, presence strings, achievements, Cloud quota). | The app starts under its own id. | Owner (with a checklist from the agent) |
 | 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
 | 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
-| 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. | Two machines, one without the item, start together. | Agent; owner tests |
+| 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. Built Dec 17 2026 (the guest's app fetches only what the joined lobby's host names; Begin waits for everyone; honest failures), tested with fakes and two tabs. | Two machines, one without the item, start together. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
 | 9b | **The Supporter Pack.** Cursor sets as data, the Moonsilver set, ownership through the bridge, the Play page's banner, the Cursors panel, sets in co-op. Built Dec 17 2026 (stand-in DLC answers). | The owner buys the DLC on a test account: the banner turns to thanks, Moonsilver can be worn, a friend sees it. | Agent; owner creates the DLC and tests |
 | 10 | **Release.** Store page, AI disclosure, Workshop rules, review by Valve. | Live. | Owner |
@@ -588,6 +602,9 @@ Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
 - Two Steam accounts on two machines for the co-op tests (the owner and a friend).
 - The store page's art and words (the agent drafts; the owner chooses) and the AI disclosure.
 - The first Workshop upload under the owner's account.
+- The Workshop-in-a-lobby test (milestone 8): two machines, the host subscribed to a private item the guest is not;
+  the host chooses it: the guest's seat counts up to Ready, Begin opens it on both. Then update the item on the host's
+  side only (publish again): the guest's seat waits for Steam's update, then says Ready.
 - **The Supporter Pack** (the code is ready; these are Steamworks steps):
   1. Our own App ID (milestone 5): the pack is a DLC of it, so it can't exist before.
   2. In Steamworks, create a DLC named "Supporter Pack" under the app; note its App ID.
