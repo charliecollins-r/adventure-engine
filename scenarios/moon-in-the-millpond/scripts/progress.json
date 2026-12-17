@@ -1,5 +1,5 @@
 {
- "phase": "Round 7: 8.52, red (7 of 9 ready); KQ5-style deaths on the jetty and pond; voices and a lullaby are the owner's",
+ "phase": "Four rooms (the bee garden and the mill race added Dec 17); round 7: 8.52 on two rooms; voices and a lullaby are the owner's",
  "grid": "480x270",
  "steps": [
   {
@@ -10,7 +10,7 @@
   {
    "name": "Pictures",
    "state": "done",
-   "note": "16 Gemini calls, $1.07 (redrawn at 480x270)"
+   "note": "19 Gemini calls, $1.27 (redrawn at 480x270; the garden, the race and the owl and hedgehog $0.20)"
   },
   {
    "name": "Opening cinematic",
@@ -25,12 +25,17 @@
   {
    "name": "Deaths (KQ5 style)",
    "state": "done",
-   "note": "the jetty and the pond play on screen"
+   "note": "six; the jetty, pond, heron, wheel and footbridge play on screen"
+  },
+  {
+   "name": "Two more rooms",
+   "state": "done",
+   "note": "the bee garden (the ladle) and the mill race (the sieve), Dec 17"
   },
   {
    "name": "Proof and route",
    "state": "done",
-   "note": "exhaustive, 0 soft-locked; route wins (41 steps)"
+   "note": "exhaustive, 0 soft-locked; route wins (52 steps)"
   },
   {
    "name": "Panel rounds 1-7",
@@ -49,9 +54,9 @@
   "Keep, reword or drop the card's 'Made entirely by AI' highlight"
  ],
  "spend": {
-  "gemini_usd": 1.07,
+  "gemini_usd": 1.27,
   "gemini_cap_usd": null,
-  "gemini_calls": 16,
+  "gemini_calls": 19,
   "voice_credits": 292
  },
  "voice_rate": {
@@ -84,8 +89,9 @@
   "mill": "/_blob/62a606507d7d31806d225e7a549b5354"
  },
  "checks": {
-  "validator": "0 errors, 0 warnings (Dec 17)",
-  "proof": "605 states, exhaustive, 0 soft-locked (Dec 17)",
-  "route-check": "wins in 41 steps, 22 points (Dec 17)"
+  "validator": "0 errors, 0 warnings, showcase bar 20 pass (Dec 17)",
+  "proof": "1,209 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 52 steps, 22 points (Dec 17)",
+  "play.cjs": "wins in the browser, 52 steps, 0 errors (Dec 17)"
  }
 }

@@ -10,26 +10,41 @@ until his toll is paid. Mister Hob sleeps through all of it, holding his nightca
 mill, settles on the pond as she tumbles in with a splash, and lands on the first room as play begins ("Midnight at
 Hob's watermill. The Moon leans down for a sip from the millpond... and in she goes.").
 
-**Two rooms**, both walking views in 480x270 pixel art (redrawn from 320x180 on Dec 16 2026): the millpond (the bank, the Moon, the heron on his post, a frog
+**Four rooms**, all walking views in 480x270 pixel art (redrawn from 320x180 on Dec 16 2026): the millpond (the bank, the Moon, the heron on his post, a frog
 on a lily pad, the signpost, the jetty, the wheel and the mill door) and inside the mill (the hearth, the armchair with
-Mister Hob, the millstones, the flour sacks, the shelf, the mirror and the table).
+Mister Hob, the millstones, the flour sacks, the shelf, the mirror and the table). Two more were added on Dec 17 2026
+(the owner: "2 is just a little too small"; Ground Rule 24), mostly for the view, each holding one thing the chain needs
+and one small wonder:
+
+- **Mister Hob's bee garden**, left of the pond along the bank path: an old apple tree with a little owl on its low
+  branch, three straw skeps on a bench, the gate to the lane and the sleeping village on the hill, the Moon's glow
+  coming up over the hedge from the pond, foxgloves and a moth in the near corner. The honey ladle has fallen off its
+  hook under the bench (it used to lie in the pond's grass). Telling the bees the news is a small wonder (an old
+  village custom): they hum the frogs' tune back, long, short, short.
+- **The mill race**, round the back of the mill to the right of the pond: the mill's back door (bolted), the flour
+  sieve hung on a nail to dry (it used to sit on the sacks), the sluice gate chained shut, the race running hard toward
+  the mill, a slimy plank footbridge, the weir, glow-worms in the far bank's grass (a small wonder) and a hedgehog by
+  the ferns.
+
+Every way between rooms arrives at the edge she came through and walks her in (Ground Rule 22; `exit_hints` show where
+each edge leads).
 
 ## What the Moon needs, and how Tamsin gets it
 
 | Need | Chain |
 | --- | --- |
-| The heron's toll: one fish | the stale loaf + the nutmeg grater = breadcrumbs; crumbs in the shallows bring the minnows up; the bucket filled at the shallows; the flour sieve through the shallows (crumbs in, a bucket of water to put it in) = a minnow in the bucket; the minnow to Sir Gideon, who writes his receipt: a feather |
+| The heron's toll: one fish | the stale loaf + the nutmeg grater = breadcrumbs; crumbs in the shallows bring the minnows up; the bucket filled at the shallows; the flour sieve (drying by the mill's back door, at the race) through the shallows (crumbs in, a bucket of water to put it in) = a minnow in the bucket; the minnow to Sir Gideon, who writes his receipt: a feather |
 | A dreamer to sing | the heron's feather under Mister Hob's nose: he sneezes his nightcap off; the nightcap on at the mirror (a wearable, drawn on her head as she walks) |
-| No hiccups | the honey set hard on the shelf, warmed by the embers (the jar changes in her pocket); poured into the ladle from the bank; the spoonful to the Moon |
+| No hiccups | the honey set hard on the shelf, warmed by the embers (the jar changes in her pocket); poured into the honey ladle from the bee garden; the spoonful to the Moon |
 | The Rising Song | with all three, the Moon hums the Rising Song and Tamsin answers it, long and short notes in time (the rhythm widget). The frog on the lily pad hums its first phrase; once heard, the widget shows the next note. Lose the tune or step away and nothing is lost: try again, or ask the frogs to carry it |
 
 Then the Moon rises out of the pond on screen: the sunk Moon swaps for the whole one, she moves up into the sky, the
 camera follows her, a flash, the stars come back (particles), the finale cue, her goodnight, and the card (the ending
 painting; the epilogue says who sang).
 
-**Danger** (owner, Dec 17 2026: King's Quest V tone and danger for grown-up players; only Tilly is a kids' game). Five ways to come to grief, each warned by a Look and by a first careless try, the second try the card (Undo, Restore): wading into the pond ("Deeper Than It Looks"), walking out on the rotten jetty ("Safe as Houses"), climbing the balanced mill wheel ("Round and Round"), crossing Sir Gideon twice, by hand or by telling him you're taking the Moon ("Contempt of Court"), and shaking or tugging Mister Hob awake ("Woken at Midnight": the Moon stays down). Mister Hob's sleep-talk no longer hands out the answers (the sneeze, the hearth); the hint ladder still does.
+**Danger** (owner, Dec 17 2026: King's Quest V tone and danger for grown-up players; only Tilly is a kids' game). Six ways to come to grief, each warned by a Look and by a first careless try, the second try the card (Undo, Restore): wading into the pond ("Deeper Than It Looks"), walking out on the rotten jetty ("Safe as Houses"), climbing the balanced mill wheel ("Round and Round"), crossing Sir Gideon twice, by hand or by telling him you're taking the Moon ("Contempt of Court"), and shaking or tugging Mister Hob awake ("Woken at Midnight": the Moon stays down), and crossing the slimy footbridge over the race ("Put Through the Mill": she slips, pitches over and the race takes her). Mister Hob's sleep-talk no longer hands out the answers (the sneeze, the hearth); the hint ladder still does.
 
-**Points.** 22, each step once; 5 bonus "small wonders" (singing it yourself, the frog's tune, the notice, the mirror).
+**Points.** 22, each step once; 7 bonus "small wonders" (singing it yourself, the frog's tune, the notice, the mirror, telling the bees, the glow-worms).
 
 ## Engine features no shipped showcase used before (the card's tags)
 

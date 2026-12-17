@@ -48,9 +48,38 @@
     "wait": 2500
   },
   {
+    "do": "note",
+    "text": "Mister Hob's bee garden"
+  },
+  {
+    "do": "interact",
+    "obj": "to_garden",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "skeps",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "skeps",
+    "verb": "talk"
+  },
+  {
+    "do": "interact",
+    "obj": "owl",
+    "verb": "look"
+  },
+  {
     "do": "interact",
     "obj": "ladle_spot",
     "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "garden_exit",
+    "verb": "move"
   },
   {
     "do": "note",
@@ -100,11 +129,6 @@
   },
   {
     "do": "interact",
-    "obj": "sieve",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
     "obj": "mirror",
     "verb": "look"
   },
@@ -120,6 +144,35 @@
   {
     "do": "interact",
     "obj": "mill_exit",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The mill race"
+  },
+  {
+    "do": "interact",
+    "obj": "to_race",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "glowworms",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "footbridge",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "sieve",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "race_exit",
     "verb": "move"
   },
   {

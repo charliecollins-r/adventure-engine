@@ -4,8 +4,10 @@
     python3 scripts/make.py scenario check      (from scenarios/moon-in-the-millpond/)
 
 Midnight at Hob's watermill. Tamsin, the miller's apprentice, goes out for kettle water and finds the Moon sitting in
-the millpond: she bent down for a drink, slipped, and now she has the hiccups and can't get up. Two rooms, the pond
-and the inside of the mill, and a chain of small trades:
+the millpond: she bent down for a drink, slipped, and now she has the hiccups and can't get up. Four rooms: the pond
+and the inside of the mill, with Mister Hob's bee garden to the left of the pond and the mill race round the back
+to the right (Dec 17 2026, the owner: two screens felt too small; the honey ladle and the flour sieve are found out
+there, and each holds a small wonder), and a chain of small trades:
 
   the toll      Sir Gideon, the heron on the post, claims the Moon as salvage: nothing leaves his pond until the toll
                 is paid, one fish. Tamsin grates the stale loaf into breadcrumbs, scatters them in the shallows, fills
@@ -21,8 +23,8 @@ and the inside of the mill, and a chain of small trades:
                 shown. If she loses the tune, the frogs carry it for her.
 
 Then the Moon rises out of the pond on screen, the camera follows her up, the stars come back, and the card.
-Five warned ways to come to grief, King's Quest V style (owner, Dec 17 2026): wading out, the rotten jetty, the
-mill wheel, poking or crossing the heron twice, and waking Mister Hob. A Look warns of each and the first careless try
+Six warned ways to come to grief, King's Quest V style (owner, Dec 17 2026): wading out, the rotten jetty, the
+mill wheel, poking or crossing the heron twice, waking Mister Hob, and the slimy footbridge over the race. A Look warns of each and the first careless try
 only warns; the second is the card. Undo brings it back.
 
 It uses tools/advkit (see tools/advkit/README.md): effects and conditions are UPPER CASE helpers, I() is one
@@ -147,6 +149,7 @@ character = {
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 60, 'height': 10, 'color': 'rgba(16,14,40,0.7)', 'opacity': 0.7, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
+    'walk_in': True,                         # she walks in from the edge or door she came through (Ground Rule 22)
     'lip_sync': 'always',
     'talk_facing': 'camera',
     **({'footsteps': {'sounds': GRASS, 'volume': 0.3}} if all(have(s) for s in GRASS) else {}),
@@ -206,6 +209,8 @@ def poses_at(kind, side, at):
 # floor, traced from its mask (build_floors.py), rule 16.
 POND_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/pond.png'), inset=(20, 10))
 MILL_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/mill.png'), inset=(20, 10))
+GARDEN_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/garden.png'), inset=(20, 10))
+RACE_FLOOR = floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds/floor_masks/race.png'), inset=(20, 10))
 
 SHALLOWS_HANDS = (480, 540)                              # the water under the heron's post, clear of the Moon
 SHALLOWS_SPOT = spot(SHALLOWS_HANDS, 'crouch', 'left')   # right of it, crouched, reaching down-left
@@ -355,6 +360,11 @@ def MOON_TALK():
     return ask
 
 
+# ── the ways between the rooms: each arrives at the edge she came through, walking in (Ground Rule 22) ─────────
+NAV = 'rgba(120,170,255,0.25)'
+POND_FROM_GARDEN, POND_FROM_RACE = (36, 676), (924, 676)   # the pond's left and right edges
+GARDEN_IN, RACE_IN = (920, 604), (36, 668)                  # the garden's right edge, the race's left edge
+
 # ── the things in the pond ───────────────────────────────────────────────────────────────────────────────────────
 HICCUP_SEQ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]
 pond_objects = [
@@ -471,10 +481,6 @@ pond_objects = [
                              then=[*SFX('planks'), *GONE_UNDER('jetty', JETTY_DEATH)])], [F('jetty_warned')]),
         I('hand', SAY("Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake.")),
     ], walk_to=(404, 664, 'up')),
-    obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass.', 530, 698, 50, 24, [
-        I('look', SAY("Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.")),
-        I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The old ladle. It still smells faintly of pond.")]),
-    ], sprite=S('prop_ladle'), walk_to=(590, 700, 'left'), look_range=150),
     obj('wheel', 'Waterwheel', 'The waterwheel.', 560, 240, 145, 310, [
         I('look', SAY("The mill wheel, stopped and hung with weed. Mister Hob stops it at night with a wedge, and "
                       "says never to climb it: it's balanced so fine a heron landing on it would set it going.")),
@@ -486,6 +492,14 @@ pond_objects = [
         I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
         *same_as(I('move', [VIEW('mill', at=(840, 668))]), 'hand'),
     ], walk_to=(830, 640, 'up')),
+    obj('to_garden', 'Garden path', 'The path round the willow to the bee garden.', 0, 632, 46, 88, [
+        I('look', SAY("The path round the willow to Mister Hob's bee garden.")),
+        *same_as(I('move', [VIEW('garden', at=GARDEN_IN)]), 'hand'),
+    ], walk_to=(28, 676, 'left'), color=NAV),
+    obj('to_race', 'Round the mill', 'The way round the side of the mill to the race.', 914, 598, 46, 122, [
+        I('look', SAY("Round the side of the mill to the race that turns the wheel. I can hear it running.")),
+        *same_as(I('move', [VIEW('race', at=RACE_IN)]), 'hand'),
+    ], walk_to=(932, 676, 'right'), color=NAV),
     obj('sky', 'Sky', 'The night sky.', 180, 0, 520, 230, [
         I('look', SAY("Up there over the mill, it's dark where she should be. Even the stars look worried."),
           [NF('moon_up')]),
@@ -647,12 +661,8 @@ mill_objects = [
         I('hand', SAY("Cold, and dusted with flour. My job tomorrow is sweeping that up.")),
         U('stale_loaf', SAY("The stones are stopped. And that loaf would stop them anyway.")),
     ], walk_to=(480, 600, 'up')),
-    obj('sieve', 'Flour Sieve', 'A flour sieve on the sacks.', 584, 432, 40, 22, [
-        I('look', SAY("A flour sieve, on the sacks. The mesh is fine as cobweb.")),
-        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. It sheds flour all down my cardigan.")]),
-    ], sprite=S('prop_sieve'), walk_to=(590, 600, 'up'), look_range=160),
     obj('sacks', 'Flour Sacks', 'Flour sacks.', 537, 400, 98, 133, [
-        I('look', SAY("Flour sacks, fat as sleeping pigs.")),
+        I('look', SAY("Flour sacks, fat as sleeping pigs. The sieve lives on top, when Mister Hob hasn't been washing it in the race.")),
         I('hand', SAY("Heavy. Mister Hob carries two at once and complains about his back for a week.")),
     ], walk_to=(590, 600, 'up')),
     obj('shelf', 'Shelf', 'The shelf of jars.', 607, 110, 183, 124, [
@@ -705,6 +715,154 @@ def _capped_local(node):
                     then[k] = IF([cap_on], [capped], [e])
 _capped_local(None)
 
+# ── the bee garden, left of the pond (Dec 17 2026: a room mostly for the view, with the honey ladle and a wonder) ──
+# backgrounds/garden.webp: the apple tree with its low branch (the owl), three straw skeps on a bench, the gate to the
+# lane and the sleeping village, the Moon's glow coming up over the hedge from the pond on the right.
+OWL_AT = (300, 197)                                     # on the apple tree's low branch (feet)
+garden_objects = [
+    obj('skeps', 'Bee Skeps', "Mister Hob's beehives: three straw skeps on a bench.", 292, 330, 226, 112, [
+        I('look', SAY("Mister Hob's bees, three straw skeps of them, asleep on their bench. Every jar of honey on his "
+                      "shelf came out of these.")),
+        I('talk', [SF('told_bees'), SF('heard_tune'), *SFX('bee_hum'),
+                   SAY("In our village you tell the bees the news, or they pack up and leave. So I lean close and "
+                       "whisper: the Moon fell in the millpond."),
+                   SAY("All three skeps hum back at me, sleepy and low: long, short, short. The frogs' tune."),
+                   SCORE('b_bees', 1, bonus=True)], [NF('told_bees')]),
+        I('talk', [*SFX('bee_hum'), SAY("The bees hum it again: long, short, short. They've heard, and they're not "
+                                        "leaving.")]),
+        I('hand', SAY("Not at midnight. Bees woken at midnight are bees in a temper, and there are thousands of them.")),
+        I('move', SAY("Lift a skep? Mister Hob does that in daylight, in a veil and gloves, humming. I've none of those.")),
+        U('honey_hard', SAY("Give them back their honey? They'd only want to know why it's gone hard.")),
+        U('nightcap', SAY("The bees don't need to dream. They need to sleep.")),
+    ], walk_to=(420, 560, 'up')),
+    obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass under the bee bench.', 456, 530, 50, 26, [
+        I('look', SAY("Mister Hob's honey ladle, fallen off its hook on the bee bench into the grass.")),
+        I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The honey ladle. It holds a good spoonful, and it's still a "
+                                                         "bit sticky from summer.")]),
+    ], sprite=S('prop_ladle'), walk_to=(500, 560, 'left'), look_range=160),
+    obj('apple_tree', 'Apple Tree', 'An old gnarled apple tree.', 0, 0, 250, 500, [
+        I('look', SAY("Mister Hob's apple tree, older than the mill. The apples are small, red and sour enough to make "
+                      "you whistle.")),
+        I('hand', SAY("The apples are out of reach. Which, with apples that sour, is a kindness.")),
+    ], walk_to=(320, 580, 'left')),
+    obj('owl', 'Owl', 'A little brown owl on the apple branch.', *OWL_AT, 44, 62, [
+        I('look', SAY("A little brown owl on the low branch, looking at me with both eyes. Owls don't like a moonless "
+                      "night any better than I do. Nothing to see by.")),
+        I('talk', [*SFX('hoot'), SAY("'Hoo,' I say. 'Hoo-hoo-oo,' says the owl, which is more than I said.")]),
+        I('hand', [*SFX('hoot'), SAY("He's up out of reach. He hoots at my hand, once, the way Sir Gideon would if Sir "
+                                     "Gideon hooted.")]),
+        U('heron_feather', SAY("He looks at the heron's feather and then at me, as if I'd brought him the wrong bird.")),
+    ], sprite=S('owl', filter='brightness(0.45) saturate(0.55) hue-rotate(-10deg)'), walk_to=(330, 560, 'up'), look_range=False, talk_range=False),
+    obj('gate', 'Garden Gate', 'The garden gate, and the lane to the village.', 598, 352, 120, 130, [
+        I('look', SAY("The garden gate, and the lane up the hill to the village. Every window up there is dark. "
+                      "Nobody knows the Moon's in our pond but me.")),
+        I('hand', SAY("Not at midnight. By the time I'd knocked anyone awake they'd say I dreamed it, and send me "
+                      "back to bed.")),
+        I('move', SAY("Up to the village in my nightshirt? The Moon needs me here.")),
+    ], walk_to=(660, 540, 'up')),
+    obj('village', 'Village', 'The village on the hill, asleep.', 400, 120, 420, 170, [
+        I('look', SAY("The village, fast asleep. The church spire is black against the sky, right where the Moon "
+                      "ought to be hanging over it.")),
+    ], look_range=False),
+    obj('moonglow', 'Glow over the hedge', 'A silver glow over the hedge.', 820, 110, 140, 300, [
+        I('look', SAY("Over the hedge, the Moon's light, coming up off the millpond like steam off a bath."),
+          [NF('moon_up')]),
+        I('look', SAY("Moonlight over the hedge, from the sky again, the way it should come.")),
+    ], look_range=False),
+    obj('foxgloves', 'Foxgloves', 'Foxgloves and lavender.', 0, 470, 252, 250, [
+        I('look', SAY("Foxgloves and lavender. Mister Hob says the foxgloves are for looking at and never, ever for "
+                      "tasting.")),
+        I('hand', SAY("Look, don't taste. I keep my hands to myself.")),
+    ], walk_to=(320, 650, 'left'), look_range=False),
+    obj('garden_exit', 'Path to the pond', 'The flagstone path back to the millpond.', 912, 470, 48, 170, [
+        I('look', SAY("The flagstones lead back round the hedge to the millpond, and the Moon.")),
+        *same_as(I('move', [VIEW('pond', at=POND_FROM_GARDEN)]), 'hand'),
+    ], walk_to=(934, 600, 'right'), color=NAV),
+]
+
+# ── the mill race, round the back of the mill (Dec 17 2026: the flour sieve, a wonder, and a slimy footbridge) ──────
+# backgrounds/race.webp: the mill's back wall and back door on the left with a nail beside it (the sieve), the sluice
+# gate shut with its chained hand-wheel, the race running hard toward the mill, a plank footbridge over it, the weir.
+SIEVE_NAIL = (264, 398)                                 # the sieve hangs by its rim on the nail (bottom-centre)
+RACE_SPLASH = (722, 520)                                # where the race takes her, under the footbridge
+BRIDGE_FOOT = (790, 584)                                # the bank at the footbridge's end
+BRIDGE_ON = (742, 510)                                  # a step out onto the plank from the bank
+BRIDGE_WARNING = [SF('bridge_warned'), *SFX('creak'),
+                  SAY("One clog on the plank and it skids out from under me like soap on a washboard. The race under "
+                      "it is going faster than Mister Hob's cart. I step back, very carefully.")]
+BRIDGE_DEATH = DIE("Put Through the Mill",
+                   "I tried the footbridge again. It was exactly as slippery as before. The race took me down to the "
+                   "sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found my clogs "
+                   "in the morning. I was in the millpond, keeping the Moon company.")
+race_objects = [
+    obj('sieve', 'Flour Sieve', 'A flour sieve hung on a nail by the back door.', *SIEVE_NAIL, 44, 40, [
+        I('look', SAY("Mister Hob's flour sieve, hung by its rim on the nail to dry. He washes it in the race, and the "
+                      "flour runs out of it like milk.")),
+        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. The mesh is fine as cobweb, and still damp.")]),
+    ], sprite=S('prop_sieve'), walk_to=(300, 650, 'left'), look_range=160),
+    obj('back_door', 'Back Door', "The mill's back door.", 112, 352, 92, 228, [
+        I('look', SAY("The mill's back door. Mister Hob bolts it every night. He says the front door is for people and "
+                      "the back door is for draughts.")),
+        *same_as(I('hand', SAY("Bolted on the inside. The front door's round by the pond.")), 'move'),
+    ], walk_to=(160, 640, 'up')),
+    obj('mill_back', 'Mill', 'The back of the mill.', 0, 120, 112, 470, [
+        I('look', SAY("The back of the mill, all grey stone and moss, with the thatch hanging over it like a fringe "
+                      "that needs cutting.")),
+        I('hand', SAY("Cold stone, mossy at the corners. Mister Hob says the mill was here before the village was.")),
+    ], walk_to=(90, 640, 'left')),
+    obj('sluice', 'Sluice Gate', 'The sluice gate, shut, its wheel chained.', 352, 292, 122, 222, [
+        I('look', SAY("The sluice gate, shut for the night, with a chain round its wheel. Shut, the race goes over the "
+                      "weir instead, and the mill wheel stands still.")),
+        I('hand', SAY("The chain's padlocked. Mister Hob doesn't trust anyone with the mill after dark, not even the "
+                      "mill.")),
+        I('move', SAY("If I could open it, the wheel would start turning with nobody minding the stones. I'll leave it "
+                      "to Mister Hob.")),
+    ], walk_to=(420, 652, 'up')),
+    obj('race_water', 'Mill Race', 'The mill race, running fast.', 340, 470, 360, 124, [
+        I('look', SAY("The mill race, the stream that turns the wheel. Tonight it runs black and loud, with nothing up "
+                      "there to make it shine.")),
+        I('hand', SAY("Ice cold, and it pulls at my fingers like it wants the rest of me too.")),
+        I('move', SAY("In there? It goes faster than I can run. No.")),
+        U('bucket', SAY("I'd lose the bucket and my arm with it. The pond's water is calmer.")),
+        U('sieve', SAY("Not here. Anything I caught in this would be halfway to the sea before I lifted it.")),
+    ], walk_to=(520, 640, 'up')),
+    obj('footbridge', 'Footbridge', 'A plank footbridge over the race, green with slime.', 560, 404, 248, 120, [
+        I('look', SAY("A plank footbridge over the race, with no rail and a coat of green slime. Mister Hob says it's "
+                      "for the eels.")),
+        I('move', BRIDGE_WARNING, [NF('bridge_warned')]),
+        I('move', [TRAVERSE([BRIDGE_FOOT, BRIDGE_ON], 0.9, 'walk',
+                            then=TUMBLE('left', 'race', 'slip', BRIDGE_DEATH))], [F('bridge_warned')]),
+        I('hand', SAY("Slimy and cold. My fingers come away green.")),
+    ], walk_to=(*BRIDGE_FOOT, 'up')),
+    obj('weir', 'Weir', 'The weir, white water spilling over it.', 786, 356, 174, 112, [
+        I('look', SAY("The weir, where the race spills over into the brook while the sluice is shut. White water, even "
+                      "with no moon to light it.")),
+        I('hand', SAY("It's on the far side of the race. I'm staying on this one.")),
+    ], look_range=False),
+    obj('glowworms', 'Glow-worms', 'Little green lights in the grass across the race.', 610, 268, 350, 84, [
+        I('look', [SAY("Glow-worms! A dozen little green lamps in the long grass across the race. Mister Hob says they "
+                       "only come out on the darkest nights, to light the way for whoever's lost."),
+                   SF('glow_seen'), SCORE('b_glow', 1, bonus=True)], [NF('glow_seen')]),
+        I('look', SAY("The glow-worms, still lit. Somebody's lost tonight, and it's the Moon.")),
+    ], look_range=False),
+    obj('hedgehog', 'Hedgehog', 'A hedgehog snuffling by the ferns.', 900, 552, 40, 30, [
+        I('look', SAY("A hedgehog, snuffling for slugs at the edge of the ferns. He's the only one up besides me, and "
+                      "he's far busier.")),
+        I('talk', SAY("I say good evening. He doesn't stop for me. Slugs first, then manners.")),
+        I('hand', [*SFX('huff'), SAY("He huffs at me and tucks his nose in, a pincushion with opinions. All right, "
+                                     "all right.")]),
+    ], sprite=S('hedgehog', filter='brightness(0.6) saturate(0.8) hue-rotate(-10deg)'), walk_to=(790, 590, 'right'), look_range=False, talk_range=False),
+    obj('alders', 'Alders', 'Alder trees on the far bank.', 610, 0, 350, 268, [
+        I('look', SAY("Alders on the far bank, black against the sky. In the daytime the kingfisher sits in them and "
+                      "laughs at Sir Gideon.")),
+    ], look_range=False),
+    obj('race_exit', 'Path to the pond', 'The path back round the mill to the millpond.', 0, 600, 48, 120, [
+        I('look', SAY("The path back round the mill to the millpond.")),
+        *same_as(I('move', [VIEW('pond', at=POND_FROM_RACE)]), 'hand'),
+    ], walk_to=(26, 668, 'left'), color=NAV),
+    prop('splash_race', 'Splash', *RACE_SPLASH, S('splash', pass_through=True), visible=False),
+]
+
 # the singing pose at the pond: she sings with her eyes shut while the widget is open
 pond_objects += POSE_OBJECTS
 pond_objects += SPLASHES
@@ -730,7 +888,7 @@ TRIES = {
     'honey_ladle': {'heron': "He doesn't take honey. Only fish, and offence.",
                     'frog': "Honey for a frog? That spoonful is the Moon's medicine."},
 }
-_by_id = {o['id']: o for o in pond_objects + mill_objects}
+_by_id = {o['id']: o for o in pond_objects + mill_objects + garden_objects + race_objects}
 for item_id, lines in TRIES.items():
     for oid, text in lines.items():
         if text is None:
@@ -742,8 +900,12 @@ for item_id, lines in TRIES.items():
 
 # the things that move (build_idle_life.py): the hearth's flames and embers, read off the mill's own pixels
 IDLE_LIFE = json.load(open(os.path.join(HERE, 'idle_life.json'), encoding='utf-8'))
+# and the life in the garden and at the race (build_night_life.py): a moth, the glow over the hedge, the weir's
+# white water and the race's foam, read off each painting's own pixels
+IDLE_LIFE.update(json.load(open(os.path.join(HERE, 'night_life.json'), encoding='utf-8')))
+ROOM_OBJECTS = {'pond': pond_objects, 'mill': mill_objects, 'garden': garden_objects, 'race': race_objects}
 for k, v in IDLE_LIFE.items():
-    (pond_objects if v['view'] == 'pond' else mill_objects).append(
+    ROOM_OBJECTS[v['view']].append(
         prop(k, v['name'], *v['position'], {**v['sprite'], 'filter': 'none', 'edge_ok': ['left', 'right', 'top', 'bottom']}))
 
 # Items, each with its icon (items/<id>.png, build_sprites.py). pocket(id, name, desc, built-in icon, look line).
@@ -833,19 +995,22 @@ hints_pond = [
     H("I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.",
       [NF('toll_paid'), NF('crumbs_in'), NHAS('breadcrumbs')], nudge="Minnows like crumbs. Mister Hob has bread."),
     H("I'll scatter the breadcrumbs in the shallows under the heron's post.", [HAS('breadcrumbs')], nudge="I've crumbs. The minnows are in the shallows."),
-    H("I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.",
+    H("I'll fill my bucket at the shallows, then catch a minnow in Mister Hob's flour sieve. He hangs it to dry by "
+      "the mill's back door, round by the race.",
       [F('crumbs_in'), NF('toll_paid'), NHAS('minnow_bucket')], nudge="The minnows are up. I need a net, and somewhere to put one."),
     H("I'll hand Sir Gideon the minnow in my bucket.", [HAS('minnow_bucket')], nudge="Sir Gideon's toll is swimming in my bucket."),
     H("That feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
       nudge="A dreamer wears a nightcap. Mister Hob won't let go of his."),
     H("I'll put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
-    H("Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.",
+    H("Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
       [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
     H("I'll give the Moon her spoonful of honey.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
     H("The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.", READY,
       nudge="Toll paid, hiccups gone, nightcap on. Time to sing."),
 ]
 hints_mill = list(hints_pond)
+hints_garden = list(hints_pond)
+hints_race = list(hints_pond)
 
 PARTICLES_POND = [
     {'kind': 'twinkle', 'region': {'x': 180, 'y': 0, 'width': 520, 'height': 200}, 'anchor': 'bright', 'threshold': 120,
@@ -870,8 +1035,33 @@ PARTICLES_MILL = [
     {'kind': 'drift', 'region': {'x': 330, 'y': 120, 'width': 300, 'height': 300}, 'count': 8, 'angle': 90, 'speed': 4,
      'sway': 6, 'period': [8, 14], 'size': 1, 'opacity': 0.25, 'color': [255, 240, 220]},
 ]
+PARTICLES_GARDEN = [
+    # the painted stars twinkle, and the Moon's glow over the hedge breathes silver motes up into the dark
+    {'kind': 'twinkle', 'region': {'x': 380, 'y': 0, 'width': 420, 'height': 120}, 'anchor': 'bright', 'threshold': 110,
+     'count': 5, 'opacity': 0.5},
+    {'kind': 'drift', 'region': {'x': 800, 'y': 200, 'width': 160, 'height': 260}, 'count': 7, 'angle': -90,
+     'spread': 30, 'speed': 6, 'sway': 5, 'period': [6, 11], 'size': 2, 'opacity': 0.45, 'color': [220, 230, 255],
+     'when': [NF('moon_up')]},
+    # moths over the lavender
+    {'kind': 'drift', 'region': {'x': 40, 'y': 440, 'width': 200, 'height': 150}, 'count': 3, 'angle': 0,
+     'spread': 180, 'speed': 9, 'sway': 10, 'period': [4, 8], 'size': 2, 'opacity': 0.55, 'color': [230, 220, 200]},
+]
+PARTICLES_RACE = [
+    {'kind': 'twinkle', 'region': {'x': 340, 'y': 0, 'width': 300, 'height': 160}, 'anchor': 'bright', 'threshold': 110,
+     'count': 4, 'opacity': 0.5},
+    # the glow-worms in the long grass across the race: little green lamps, brightening and dimming
+    {'kind': 'twinkle', 'region': {'x': 620, 'y': 280, 'width': 330, 'height': 64}, 'count': 12, 'opacity': 0.9,
+     'size': 2, 'period': [3, 7], 'color': [170, 255, 120]},
+    # foam running down the race toward the mill, and spray off the weir
+    {'kind': 'drift', 'region': [[350, 490], [700, 470], [700, 540], [350, 585]], 'count': 10, 'angle': 172,
+     'spread': 4, 'speed': 55, 'sway': 1, 'period': [3, 5], 'size': 2, 'opacity': 0.6, 'color': [210, 225, 245]},
+    {'kind': 'drift', 'region': {'x': 800, 'y': 360, 'width': 120, 'height': 70}, 'count': 5, 'angle': -60,
+     'spread': 40, 'speed': 14, 'sway': 3, 'period': [1, 2], 'size': 2, 'opacity': 0.5, 'color': [230, 240, 255]},
+]
 POND_LIGHTS = [light(0.29, 0.68, 0.22, [200, 214, 255], 0.5, 0.15, 0.22, 0)]
 MOONLIT = [light(0.34, 0.25, 0.45, [210, 220, 255], 0.3, 0.1, 0.3, 0), light(0.34, 0.75, 0.30, [200, 214, 255], 0.4, 0.1, 0.2, 0.5)]
+GARDEN_LIGHTS = [light(0.94, 0.40, 0.30, [205, 218, 255], 0.35, 0.12, 0.25, 0)]
+RACE_LIGHTS = [light(0.88, 0.58, 0.14, [210, 225, 255], 0.6, 0.15, 0.15, 0)]
 MILL_LIGHTS = [light(0.10, 0.70, 0.30, [255, 140, 60], 1.0, 0.25, 0.25, 0),
                light(0.27, 0.22, 0.10, [120, 140, 220], 0.3, 0.1, 0.12, 1.0)]
 
@@ -890,7 +1080,7 @@ scenario = {
         "difficulty_rating": 5,
         "play_time": "15-25 min",
         "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
-                 "feature: items that change", "feature: two rooms", "feature: fair deaths", "wry"],
+                 "feature: items that change", "feature: four rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
         "lint": {"locale": "en-GB",
                  "voice_pending": {"hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
@@ -908,16 +1098,17 @@ scenario = {
         "made_by": "an AI agent",
         "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
-                      "It drew every picture by writing prompts for Google Gemini (26 calls in all, about $1.69, with the "
-                      "redraw on a finer grid and Tamsin's new look), cast and "
+                      "It drew every picture by writing prompts for Google Gemini (29 calls in all, about $1.89, with the "
+                      "redraw on a finer grid, Tamsin's new look and two more screens), cast and "
                       "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
                       "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
-                      "50 minutes, timed, from the request to the finished, proved and committed game."),
+                      "50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee "
+                      "garden and the mill race were added later, when the owner asked for more to look at."),
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
-        "rooms": 2,
+        "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (26 calls, about $1.69); the voices of Tamsin, the Moon and Sir Gideon "
+                    "Gemini through the agent (29 calls, about $1.89); the voices of Tamsin, the Moon and Sir Gideon "
                     "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -951,10 +1142,11 @@ scenario = {
                               "my bedtime."]},
         },
         'max_score': 22,
-        'max_bonus': 5,
+        'max_bonus': 7,
         'bonus_format': "Small wonders found: {bonus} of {max_bonus}",
         'bonus_none': "Small wonders: none found. There are {max_bonus} at the mill.",
         'verb_nudge': True,
+        'exit_hints': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0, 'fade_seconds': 0.8},   # straight out of the intro's fade, no black blink
         'intro_scenes': INTRO_SCENES,
@@ -984,10 +1176,29 @@ scenario = {
          'sprite_filter': 'brightness(0.82) saturate(0.9)',
          'particles': PARTICLES_MILL,
          'hints': hints_mill},
+        {'id': 'garden', 'name': "Mister Hob's Bee Garden", 'background_key': 'garden',
+         'background_file': 'backgrounds/garden.webp',
+         'objects': [o['id'] for o in garden_objects],
+         'character': {'x': GARDEN_IN[0], 'y': GARDEN_IN[1], 'facing': 'left', 'sprite_set': 'idle'},
+         'walk_area': GARDEN_FLOOR,
+         **({'ambient_audio': 'audio/ambient_garden.mp3'} if have('audio/ambient_garden.mp3') else {}),
+         'ambient_lighting': {'flicker': False, 'lights': GARDEN_LIGHTS},
+         'sprite_filter': 'brightness(0.72) saturate(0.8) hue-rotate(-10deg)',
+         'particles': PARTICLES_GARDEN,
+         'hints': hints_garden},
+        {'id': 'race', 'name': 'The Mill Race', 'background_key': 'race', 'background_file': 'backgrounds/race.webp',
+         'objects': [o['id'] for o in race_objects],
+         'character': {'x': RACE_IN[0], 'y': RACE_IN[1], 'facing': 'right', 'sprite_set': 'idle'},
+         'walk_area': RACE_FLOOR,
+         **({'ambient_audio': 'audio/ambient_race.mp3'} if have('audio/ambient_race.mp3') else {}),
+         'ambient_lighting': {'flicker': False, 'lights': RACE_LIGHTS},
+         'sprite_filter': 'brightness(0.7) saturate(0.8) hue-rotate(-10deg)',
+         'particles': PARTICLES_RACE,
+         'hints': hints_race},
     ],
     'items': items,
     'combinations': COMBOS,
-    'objects': pond_objects + mill_objects,
+    'objects': pond_objects + mill_objects + garden_objects + race_objects,
     'puzzle_widgets': [SONG],
     'character': character,
     'phases': [{'id': 'start', 'name': 'Midnight', 'on_enter': [ADD('bucket'), opening]}],

@@ -20,6 +20,77 @@
     "wait": 1500
   },
   {
+    "name": "garden-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "garden"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "race-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "race"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "garden-walk-in",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond", "at": [200, 676]
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "to_garden",
+        "verb": "move"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "race-walk-in",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond", "at": [760, 676]
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "to_race",
+        "verb": "move"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "bees-told",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "garden"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "skeps",
+        "verb": "talk"
+      }
+    ],
+    "wait": 2500
+  },
+  {
     "name": "fill-bucket",
     "effects": [
       {
@@ -666,6 +737,33 @@
     "expect": {
       "game_over": "lose",
       "reason": "woke Mister Hob"
+    }
+  },
+  {
+    "name": "bridge-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "bridge_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "race"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "footbridge",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "footbridge"
     }
   }
 ]
