@@ -105,6 +105,12 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - (The Harvest) Run `--hint-trail` over the milestones after the hints are written: a danger hint that holds in several rooms (a pursuer's hum) wins last-match over the room's progress hint and tells the player to do something only one room allows. Scope a danger hint to the rooms where the danger strikes (`view_is`).
 - (The Harvest) A `{"do":"rhythm"}` route step plays a rhythm widget in route-check and play.cjs; never stand in an empty keypad step for it (the browser can't play that).
 - (The Harvest) Keep the source paintings an edit or a cut-out reads in `backgrounds/<area>/source/`, not beside the rooms: the unused-files sweep deletes what no view shows, and a build then fails on a missing source.
+- (The Wreck of the Marguerite, Dec 2026) A close-up an item opens is a `show_closeup` picture, never a close-up sub-view: a sub-view opened from inside another close-up gave the proof states with no way back out, its first soft-lock (19 sub-views became pictures).
+- (The Marguerite) The engine never reads `phases[].starts_when`: put `advance_phase` on the event that starts the phase.
+- (The Marguerite) A prop shown by `visible_when` must also start visible (`initially_visible` true): the engine needs both, or it never shows (Odile never held Pomme).
+- (The Marguerite) Check a Gemini edit's size before cutting it: an edit asked at 1376 wide came back 1344, so compare width and height with the room's and align before merging (`advkit.edits`).
+- (The Marguerite) The ending goes inside the climb's `traverse.then` (with `hide_at_end`), not in the last view's `on_enter`, so the showcase checklist's walk-out row sees him leave.
+- (The Marguerite) Warm things in a cool room keep their own drawn colours: a hue `sprite_filter` turned the copper helmet teal; accept the sprite-light warning with a reason instead.
 
 **Honest card**
 - Numbers counted from the scenario and the logs (rooms, voiced lines, pictures and their cost from `imagegen.py spent`), never typed; the design doc, the card and CLAUDE.md say the same.
