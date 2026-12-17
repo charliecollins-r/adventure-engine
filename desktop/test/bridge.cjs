@@ -34,7 +34,7 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--no-sandbox', '+connect_lobby', LOBBY],
-    env: { ...process.env, ADVENTURE_STEAM: '0', ADVENTURE_QUERY: '', ADVENTURE_USER_DATA: userData },
+    env: { ...process.env, ADVENTURE_STEAM: '0', ADVENTURE_QUERY: '', ADVENTURE_USER_DATA: userData, ADVENTURE_WORKSHOP_FAKE: '' },
   });
   const page = await app.firstWindow();
   const errors = [];
@@ -43,7 +43,7 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
 
   check(await page.evaluate(() => typeof window.adventureSteam === 'object'), 'window.adventureSteam is exposed');
   const keys = await page.evaluate(() => Object.keys(window.adventureSteam).sort().join(','));
-  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure', `only the SteamBridge functions (${keys})`);
+  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge and Workshop functions (${keys})`);
   check(await page.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined' && typeof ipcRenderer === 'undefined'), 'no require, process or ipcRenderer in the page');
 
   const avail = await page.evaluate(() => window.adventureSteam.available());
@@ -58,6 +58,11 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
   const join = await page.evaluate((l) => window.adventureSteam.joinLobby(l), LOBBY);
   check(join.ok === false, `joinLobby fails softly with Steam off (${JSON.stringify(join)})`);
   check(await page.evaluate(() => window.adventureSteam.leaveLobby().then((v) => v === undefined)), 'leaveLobby() resolves');
+  const wl = await page.evaluate(() => window.adventureSteam.workshopList());
+  check(wl && wl.ok === false && typeof wl.reason === 'string', `workshopList() is { ok: false } with Steam off (${JSON.stringify(wl)})`);
+  const wsCalls = await page.evaluate(() => Promise.all([window.adventureSteam.workshopUnsubscribe('123'), window.adventureSteam.workshopUnsubscribe('../x'),
+    window.adventureSteam.workshopOpen(null, 'overlay'), window.adventureSteam.workshopOpen('123', 'steam'), window.adventureSteam.workshopOpen('javascript:alert(1)', 'steam')]));
+  check(wsCalls.every((r) => r === false), `the Workshop calls answer false with Steam off or bad arguments (${wsCalls})`);
 
   // A +connect_lobby launch with Steam off is not offered to the game (it couldn't join).
   const offered = await page.evaluate(() => new Promise((res) => {

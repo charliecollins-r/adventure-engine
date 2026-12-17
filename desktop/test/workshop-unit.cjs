@@ -82,6 +82,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     check(ws.file('ws-1001', 'backgrounds/map.svg').type === 'image/svg+xml', 'an SVG is served as an image');
     check(ws.file('ws-1001', 'design.md').type.startsWith('text/plain'), 'a .md is served as plain text');
     check(ws.file('ws-1001', 'source.psd') === null, 'a file of an unknown type is never served');
+    check(['Scenario.json', 'SCENARIO.JSON', './scenario.json', 'backgrounds/scenario.json'].every((r) => ws.file('ws-1001', r) === null), 'scenario.json under another spelling is never served raw');
     for (const bad of ['../1002/scenario.json', '../../480/1001/design.md', '..\\1001\\design.md', '/etc/passwd', path.join(content, '1001', 'design.md'),
       'backgrounds/../../1001/design.md', 'backgrounds/cover.png\0.png', 'nope.png', 'backgrounds']) {
       check(ws.file('ws-1001', bad) === null || (ws.file('ws-1001', bad).file || '').startsWith(fs.realpathSync(path.join(content, '1001')) + path.sep), `a path that climbs out is refused (${JSON.stringify(bad)})`);

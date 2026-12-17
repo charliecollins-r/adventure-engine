@@ -323,6 +323,8 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
     const c = checked.get(item);
     if (!c || !c.result.ok) return null;
     if (rest === 'scenario.json') return { json: c.result.scenario };
+    // the raw file under another spelling (Windows folders ignore case) would skip the checked copy: never served
+    if (typeof rest !== 'string' || /(^|[\\/])scenario\.json$/i.test(rest.replace(/[\\/]+$/, ''))) return null;
     const type = fileType(rest);
     if (!type) return null;
     const p = inside(c.result.root, rest);
