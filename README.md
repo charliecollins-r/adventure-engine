@@ -14,7 +14,7 @@ An adventure is a folder: a `scenario.json`, the room paintings, the sprite shee
 scenario.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). A desktop app (`desktop/`) plays the showcases, any adventure folder dropped beside it and the adventures you subscribe to on Steam Workshop; builders publish with `node tools/publish-workshop.mjs scenarios/<id>` (validated, proven finishable and packed first). Both wait for a first test against Steam itself.
+The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). A desktop app (`desktop/`) plays the showcases, any adventure folder dropped beside it and the adventures you subscribe to on Steam Workshop; builders publish with `node tools/publish-workshop.mjs scenarios/<id>` (validated, proven finishable and packed first). Both wait for a first test against Steam itself. Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a hand-drawn cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
 
 ## How this was made
 

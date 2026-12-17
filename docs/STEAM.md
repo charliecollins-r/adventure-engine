@@ -419,6 +419,13 @@ Messages from other players are input, never instructions:
 - Every message has a size limit and a protocol version; a different `protocol` or `engine` refuses to join with a
   clear message.
 - Nothing received is ever run as code or used as a file path.
+- **A cursor set is cosmetic, and that is an accepted risk.** A cursor message may name the sender's cursor set
+  (`cs`); the receiver keeps it only if it is an id in its own catalog (`client/src/cursorSets.ts`), else draws the
+  default, and draws it from its own art at half strength. Nobody checks that the sender owns the set: a modified
+  client could show the Supporter Pack's cursors on other screens without buying it. That is accepted on purpose:
+  ownership is never proven peer to peer (Steam gives no ticket for it that a guest could check without a server),
+  the set changes nothing a player can do, and the worst case is a free look at a pointer. What a player wears on
+  their **own** screen is decided only by their own app asking Steam.
 
 ### The adventure's say
 
@@ -513,6 +520,37 @@ Report anything that differs with the step number and both machines' console out
 ## Part 5: The store and the rules
 
 - **Fee and price.** Steam Direct is $100 per app. Free to play; free forever (CLAUDE.md, owner's rule).
+- **What is sold: cosmetics only, never play.** The one thing for sale on day one is the **Supporter Pack**, a DLC
+  that unlocks the **Moonsilver** cursor set (built Dec 17 2026; below). Later cursor sets can be sold the same way,
+  one DLC each. A purchase never changes what a player can do, see or reach in any adventure, alone or in co-op.
+
+### The Supporter Pack and cursor sets (built, Dec 17 2026)
+
+- **The catalog** is data: `client/src/cursorSets.ts` lists each set (id, name, the product that unlocks it, `null`
+  for free, and its art as pixel grids with a palette). `classic` is today's gold cursors; `moonsilver` (silver with a
+  jewel per verb and a gold twinkle away from the hotspot) belongs to the `supporter-pack` product. Every set draws
+  every verb (look, move, hand, talk, the item cursor) with the same hotspot and nearly the same silhouette, so a
+  cursor is always plainly its verb. A second set is one more entry and, if sold, one more product.
+- **Which product is which DLC** lives only in the desktop app's main process: `desktop/store.cjs` `PRODUCTS`
+  (`{ 'supporter-pack': { appId: null } }`, a placeholder until the owner creates the DLC). The page asks by product
+  name and never sees or names an App ID, so it can't probe other apps.
+- **Ownership** is asked fresh at every launch (and when the window regains focus, and every 3 s for 3 minutes after
+  Buy): `storeOwned()` over the preload bridge → `apps.isDlcInstalled(appId)` or `apps.isSubscribedApp(appId)` in
+  main, each call bounded (5 s), a throw or a hang counting as not owned, and the answer never rejecting. Ownership is
+  never stored; only the *choice* is (`localStorage` `ae.cursorSet`), and a choice the player doesn't own (a refund,
+  a browser) is worn as the default. In a plain browser nothing is ever unlockable: the banner says the pack is in
+  the desktop app.
+- **Buy** (`storeBuy(product, 'overlay')`) opens the DLC's store page in the Steam overlay
+  (`overlay.activateToStore(appId, 0)`); `'steam'` opens it in Steam's own window (`steam://store/<id>`, checked
+  against that exact shape before `shell.openExternal`). Both IPC calls check the sender is the app's own page.
+- **Where the player sees it**: a banner at the top of the Play page (Get the Supporter Pack, a preview of the five
+  cursors, hide for the session; a thank-you once owned), a **Cursors** pill on the main menu, and **Cursors** in the
+  game's ☰ menu; both open the same panel. In co-op each player's set travels with their cursor (Untrusted peers).
+- **Testing without Steam**: `ADVENTURE_STEAM_FAKE_DLC=supporter-pack` (or `all`, or `none`) stands in for Steam's
+  answer in the desktop app; `?cursorDemo=owned|locked` does the same on the dev server only. Tests:
+  `client/src/cursorSets.test.ts`, `desktop/test/store-unit.cjs`, the smoke run (`npm run smoke`), `menu.cjs`
+  (the banner at four sizes, the panel, the in-game cursor) and `lobby.cjs` (a guest's Moonsilver cursor on the host's
+  screen).
 - **AI-generated content.** Steam's content survey asks about AI-generated content and shows the disclosure on the
   store page. The showcases' pictures and voices are made with AI tools, so we disclose it plainly. Re-read Valve's
   rules when submitting; they have changed before.
@@ -537,6 +575,7 @@ choice.
 | 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. | Two machines, one without the item, start together. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
+| 9b | **The Supporter Pack.** Cursor sets as data, the Moonsilver set, ownership through the bridge, the Play page's banner, the Cursors panel, sets in co-op. Built Dec 17 2026 (stand-in DLC answers). | The owner buys the DLC on a test account: the banner turns to thanks, Moonsilver can be worn, a friend sees it. | Agent; owner creates the DLC and tests |
 | 10 | **Release.** Store page, AI disclosure, Workshop rules, review by Valve. | Live. | Owner |
 
 Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
@@ -549,8 +588,22 @@ Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
 - Two Steam accounts on two machines for the co-op tests (the owner and a friend).
 - The store page's art and words (the agent drafts; the owner chooses) and the AI disclosure.
 - The first Workshop upload under the owner's account.
+- **The Supporter Pack** (the code is ready; these are Steamworks steps):
+  1. Our own App ID (milestone 5): the pack is a DLC of it, so it can't exist before.
+  2. In Steamworks, create a DLC named "Supporter Pack" under the app; note its App ID.
+  3. Put that number in `desktop/store.cjs` → `PRODUCTS['supporter-pack'].appId` (replacing `null`); nothing else
+     changes.
+  4. The DLC's store page: a capsule (the Moonsilver cursors over a room; the agent can render one from
+     `cursorSets.ts`), a short description saying it is cosmetic only, and the price (the owner's choice; later single
+     sets about $1 each, the owner's idea).
+  5. A real-Steam test: on an account without it, the banner offers it and Get opens the overlay's store page; buy
+     it (or grant it with a key), refocus the app: the banner says thanks and Moonsilver can be worn; refund or
+     remove it: the next launch wears the default; in co-op a friend sees the Moonsilver cursor.
 
 ## Idea for later: matchmaking and a supporter flair (owner, Dec 13 2026; not planned yet)
+
+(The cosmetic half is now built as the Supporter Pack's cursor set, Part 5. Matchmaking with strangers is still an
+idea.)
 
 A way the free engine and showcases could earn something without paywalling play: public matchmaking with strangers,
 by Workshop adventure ("find three people to play The Lighthouse with"), and a small cosmetic flair on a supporter's

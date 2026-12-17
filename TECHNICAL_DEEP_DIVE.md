@@ -594,7 +594,7 @@ Renders the 960x540 viewport:
 3. **Object hotspots** — positioned `<div>` elements at scaled coordinates, fully transparent outside debug mode. Objects with a `sprite` are drawn by `SpriteObject` (bottom-center anchored) and are their own click target.
 4. **Navigation vs. regular hotspots** — objects with IDs starting with `nav_` get a higher z-index (2 vs. 1). In debug mode they are outlined red (regular objects gold), with a blue (`#4a90d9`) or gold (`#c0a030`) border on hover.
 5. **Animations** — objects with `visual.animation` get a glint or glow indicator (see [Hotspot Animation System](#hotspot-animation-system)).
-6. **Cursor** — each verb has its own 16x16 pixel-art cursor in gold (`client/src/cursors.ts`: an eye, a walking man, a pointing hand, a speech bubble, a sigil for using an item). While an item is selected the cursor is that item's icon (`client/src/itemCursor.ts`). Under `setting.simple_verbs` the starting verb is "auto" (`smartVerb()`), with no cursor label.
+6. **Cursor** — each verb has its own 16x16 pixel-art cursor (`client/src/cursors.ts`: an eye, a walking man, a pointing hand, a speech bubble, a sigil for using an item), drawn from the worn **cursor set**: `client/src/cursorSets.ts` is the catalog (each set's grids, palette and the product that unlocks it; `classic` gold is the default, `moonsilver` the Supporter Pack's), `cursorChoice.ts` keeps the player's choice in localStorage and wears it only while the desktop bridge's `storeOwned()` says its product is owned (asked at launch and on focus, never stored), and `useCursors()` (a `useSyncExternalStore` on that store) hands GameView, ScenarioPlayer, VerbNudge and `itemCursor.ts` the worn set's CSS cursors and icons. Every set keeps the same hotspots (`CURSOR_HOT`). While an item is selected the cursor is that item's icon (`client/src/itemCursor.ts`). Under `setting.simple_verbs` the starting verb is "auto" (`smartVerb()`), with no cursor label.
 7. **Back button** — top-left, shown when the view has a `back_label`.
 8. **Room name** — the view's `name` as plain italic text beside the "?" button (`showRoomName`), outside the camera transforms.
 9. **Empty click detection** — clicks that don't hit a hotspot or the back button go to `onEmptyClick`; right-clicks go to `onCycleVerb`.
@@ -1155,7 +1155,8 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator o
 | `client/src/components/BuildMatrix.tsx` | The Build page's capability map ("What you can make") |
 | `client/src/components/FitBox.tsx` | Scales menu pages to fit the window without scrolling |
 | `client/src/engine/walkable.ts` | Click-to-walk geometry: floor tests, exact shortest paths, `depthScaleAt()` |
-| `client/src/cursors.ts` | The pixel-art verb cursors (`VERB_ICONS` also feeds the verb nudge) |
+| `client/src/cursors.ts` | The pixel-art verb cursors of the worn set (`useCursors()`; `VERB_ICONS` is the classic set's) |
+| `client/src/cursorSets.ts`, `cursorChoice.ts` | The cursor-set catalog (data) and the worn-set store (choice kept, ownership asked of the desktop bridge) |
 | `client/src/itemCursor.ts` | The selected item's icon as the cursor |
 | `client/src/pixelArt.ts` | `setting.pixel_art`: game-pixel size, grid snapping, whole-pixel stage scale |
 | `client/src/talkSignal.ts`, `talkOverlay.ts` | How open the hero's mouth is while his voice plays; which `talk_overlay` row to draw |
@@ -1257,6 +1258,9 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   host's (`hash`); a mismatch asks for a snapshot (`needsync` → `sync`: the engine snapshot plus the dice state).
 - **Untrusted peers.** Every message is parsed and checked (`protocol.ts`: sizes, ids, names stripped of control
   and direction characters); a guest takes commands only from its host; rates are capped; silence drops a player.
+- **Cursor sets travel, cosmetically.** A `cursor` message may carry `cs`, the sender's worn cursor set; `parse()`
+  keeps it only if it is a catalog id other than the default, and `CoopLayer` draws it from the receiver's own art
+  at half strength. Nobody proves the sender owns it (accepted: `docs/STEAM.md` → Untrusted peers).
 - **Transports.** `LoopbackTransport` (BroadcastChannel, tabs of one browser, with simulated lag) and
   `SteamTransport` (the desktop app's `window.adventureSteam`: Steam peer-to-peer messages, only between lobby
   members).
