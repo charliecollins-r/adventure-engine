@@ -161,6 +161,33 @@ stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scal
 # Anchored at the feet, so the figure's bottom sits on the floor point the engine walks.
 fl = pose['float']
 fcells, FW, FH = S.cells([fl, breath(fl), pose['swim_a'], pose['swim_b']], anchor='feet', pad=1)
+# Her air hose (the view's character.tether) clips onto one point of the frame for every set and frame:
+# (0.5, 0.18), the helmet in the standing frames. The swim strokes lie across the frame, feet-anchored, so that point
+# was open water above her back. Each stroke is moved inside its cell so the helmet's middle sits on it: the hose
+# meets the helmet on every frame, and when she turns from a stroke to the upright float her helmet stays put.
+# the cell grows 6 px a side (the upright frames stay centred), so the stroke's legs still fit once its helmet is
+# in the middle
+fcells = [np.pad(c, ((0, 0), (6, 6), (0, 0))) for c in fcells]
+FW += 12
+HOSE_AT = (FW * 0.5, FH * 0.18)
+
+
+def helmet_on_hose(cell):
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    big = lab == (1 + int(np.argmax(ndimage.sum(copper, lab, range(1, n + 1)))))    # the helmet, not the boots' brass
+    ys, xs = np.nonzero(big)
+    dx, dy = int(round(HOSE_AT[0] - xs.mean())), int(round(HOSE_AT[1] - ys.mean()))
+    ys, xs = np.nonzero(a)
+    assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0 and ys.max() + dy < FH, (dx, dy)
+    out = np.zeros_like(cell)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+fcells[2], fcells[3] = helmet_on_hose(fcells[2]), helmet_on_hose(fcells[3])
 save([[fcells[2], fcells[2]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], 'ida_float', frame_rate=1,
      directions=['right', 'down', 'up'])
 save([[fcells[2], fcells[3]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], 'ida_swim', frame_rate=2.5,

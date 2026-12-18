@@ -2316,6 +2316,7 @@
         "porthole",
         "ghost_net",
         "net_cleared",
+        "net_hung",
         "net_drift",
         "davit",
         "deck_chairs",
@@ -10844,12 +10845,12 @@
       "name": "Open porthole",
       "description": "An open porthole high in the deckhouse wall.",
       "position": {
-        "x": 430,
-        "y": 95
+        "x": 436,
+        "y": 118
       },
       "size": {
-        "width": 90,
-        "height": 80
+        "width": 92,
+        "height": 100
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -11119,18 +11120,28 @@
             {
               "type": "traverse",
               "path": [
-                [470, 260]
+                [482, 440],
+                [482, 347]
               ],
-              "seconds": 1.6,
+              "seconds": 1.4,
               "then": [
                 {
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 480,
+                    "x": 270,
                     "y": 640
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [232, 215],
+                    [270, 600]
+                  ],
+                  "seconds": 2.6,
+                  "facing": "down"
                 }
               ]
             }
@@ -11143,18 +11154,28 @@
             {
               "type": "traverse",
               "path": [
-                [470, 260]
+                [482, 440],
+                [482, 347]
               ],
-              "seconds": 1.6,
+              "seconds": 1.4,
               "then": [
                 {
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 480,
+                    "x": 270,
                     "y": 640
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [232, 215],
+                    [270, 600]
+                  ],
+                  "seconds": 2.6,
+                  "facing": "down"
                 }
               ]
             }
@@ -11162,9 +11183,9 @@
         }
       ],
       "walk_to": {
-        "x": 370,
-        "y": 300,
-        "facing": "right"
+        "x": 482,
+        "y": 440,
+        "facing": "up"
       },
       "look_range": false
     },
@@ -11173,12 +11194,12 @@
       "name": "Ghost net",
       "description": "An old fishing net, fouled across the porthole.",
       "position": {
-        "x": 480,
-        "y": 40
+        "x": 424,
+        "y": 93
       },
       "size": {
-        "width": 170,
-        "height": 130
+        "width": 164,
+        "height": 152
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -11307,7 +11328,14 @@
         "y": 300,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "ghost_net",
+          "state": "default"
+        }
+      ]
     },
     {
       "id": "net_cleared",
@@ -11343,16 +11371,59 @@
         ]
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "layer": "floor"
+    },
+    {
+      "id": "net_hung",
+      "name": "Ghost net",
+      "description": "Ghost net.",
+      "position": {
+        "x": 506,
+        "y": 245
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/net_hung.png",
+        "frame_width": 82,
+        "frame_height": 57,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "ghost_net",
+          "state": "default"
+        }
+      ]
     },
     {
       "id": "net_drift",
       "name": "Ghost net",
       "description": "Ghost net.",
       "position": {
-        "x": 551,
-        "y": 224
+        "x": 506,
+        "y": 245
       },
       "size": {
         "width": 10,
@@ -11364,8 +11435,8 @@
       },
       "sprite": {
         "file": "sprites/net_drift.png",
-        "frame_width": 99,
-        "frame_height": 67,
+        "frame_width": 82,
+        "frame_height": 57,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -13078,7 +13149,8 @@
             {
               "type": "traverse",
               "path": [
-                [485, 250]
+                [485, 300],
+                [485, 200]
               ],
               "seconds": 2.0,
               "then": [
@@ -13090,6 +13162,14 @@
                     "y": 640
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [205, 833],
+                    [380, 640]
+                  ],
+                  "seconds": 1.4
                 }
               ]
             }
@@ -13102,7 +13182,8 @@
             {
               "type": "traverse",
               "path": [
-                [485, 250]
+                [485, 300],
+                [485, 200]
               ],
               "seconds": 2.0,
               "then": [
@@ -13114,6 +13195,14 @@
                     "y": 640
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [205, 833],
+                    [380, 640]
+                  ],
+                  "seconds": 1.4
                 }
               ]
             }
@@ -13195,7 +13284,8 @@
             {
               "type": "traverse",
               "path": [
-                [220, 200]
+                [240, 300],
+                [232, 215]
               ],
               "seconds": 1.6,
               "then": [
@@ -13204,9 +13294,18 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 300
+                    "y": 624
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [482, 347],
+                    [470, 440]
+                  ],
+                  "seconds": 1.6,
+                  "facing": "down"
                 }
               ]
             }
@@ -13219,7 +13318,8 @@
             {
               "type": "traverse",
               "path": [
-                [220, 200]
+                [240, 300],
+                [232, 215]
               ],
               "seconds": 1.6,
               "then": [
@@ -13228,9 +13328,18 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 300
+                    "y": 624
                   },
                   "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [482, 347],
+                    [470, 440]
+                  ],
+                  "seconds": 1.6,
+                  "facing": "down"
                 }
               ]
             }
@@ -16473,12 +16582,12 @@
       "name": "Shaft down",
       "description": "The shaft, down to the stair hall.",
       "position": {
-        "x": 60,
-        "y": 430
+        "x": 70,
+        "y": 600
       },
       "size": {
-        "width": 260,
-        "height": 140
+        "width": 270,
+        "height": 105
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16502,13 +16611,55 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "staircase",
-              "at": {
-                "x": 485,
-                "y": 650
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [408, 640],
+                [205, 833]
+              ],
+              "seconds": 1.2,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "staircase",
+                  "at": {
+                    "x": 485,
+                    "y": 650
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [485, 200],
+                        [485, 650]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "idle"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [485, 200],
+                        [485, 650]
+                      ],
+                      "seconds": 2.0,
+                      "sprite_set": "float"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -16517,20 +16668,62 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "staircase",
-              "at": {
-                "x": 485,
-                "y": 650
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [408, 640],
+                [205, 833]
+              ],
+              "seconds": 1.2,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "staircase",
+                  "at": {
+                    "x": 485,
+                    "y": 650
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [485, 200],
+                        [485, 650]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "idle"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [485, 200],
+                        [485, 650]
+                      ],
+                      "seconds": 2.0,
+                      "sprite_set": "float"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
       "walk_to": {
         "x": 408,
-        "y": 630,
+        "y": 640,
         "facing": "left"
       },
       "look_range": false
@@ -18373,8 +18566,8 @@
         }
       ],
       "walk_to": {
-        "x": 400,
-        "y": 316,
+        "x": 490,
+        "y": 420,
         "facing": "right"
       },
       "sprite": {
@@ -19972,7 +20165,7 @@
       },
       "float": {
         "file": "sprites/ida_float.png",
-        "frame_width": 150,
+        "frame_width": 162,
         "frame_height": 108,
         "columns": 2,
         "rows": 3,
@@ -19986,16 +20179,16 @@
         "anchors": {
           "chest": [
             [
-              [115, 77],
-              [115, 77]
+              [74, 26],
+              [74, 26]
             ],
             [
-              [75, 39],
-              [75, 39]
+              [81, 39],
+              [81, 39]
             ],
             [
-              [75, 39],
-              [75, 39]
+              [81, 39],
+              [81, 39]
             ]
           ]
         },
@@ -20007,7 +20200,7 @@
       },
       "swim": {
         "file": "sprites/ida_swim.png",
-        "frame_width": 150,
+        "frame_width": 162,
         "frame_height": 108,
         "columns": 2,
         "rows": 3,
@@ -20021,16 +20214,16 @@
         "anchors": {
           "chest": [
             [
-              [115, 77],
-              [109, 67]
+              [74, 26],
+              [62, 30]
             ],
             [
-              [75, 39],
-              [75, 39]
+              [81, 39],
+              [81, 39]
             ],
             [
-              [75, 39],
-              [75, 39]
+              [81, 39],
+              [81, 39]
             ]
           ]
         },

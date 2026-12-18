@@ -28,8 +28,10 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
+    # her swim frames carry the helmet on the hose point (build_sprites.helmet_on_hose), so her feet point sits
+    # about 100 below and 94 right of the drawn swimmer
     "panels": [{"view": "bow", "centre": 1260, "state": {"flags": {"afloat": "true"}},
-                "hero": {"at": [605, 205], "sprite_set": "swim", "facing": "right", "frame": 0, "shadow": False}}],
+                "hero": {"at": [699, 347], "sprite_set": "swim", "facing": "right", "frame": 0, "shadow": False}}],
     # the owner (Dec 17 2026): Ida swimming, "a preview image of her swimming", early-to-mid room, no spoilers; then:
     # the swimmer must not blend into the background (the music salon's piano and wood are her colours), so open water
 }

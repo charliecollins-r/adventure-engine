@@ -138,10 +138,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -418,10 +414,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -895,10 +887,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -1079,10 +1067,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -1177,10 +1161,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -1290,10 +1270,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -1479,10 +1455,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -1789,10 +1761,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -2142,10 +2110,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -2502,10 +2466,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -2867,10 +2827,6 @@
         "object": "hatch_open"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -3070,10 +3026,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -3163,10 +3115,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -3265,10 +3213,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -3387,10 +3331,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -3516,10 +3456,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -3641,10 +3577,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -3770,10 +3702,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -3912,10 +3840,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -4045,10 +3969,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -4224,10 +4144,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -4425,10 +4341,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -4635,10 +4547,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -4834,10 +4742,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -5047,10 +4951,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -5277,10 +5177,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -5486,10 +5382,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -5676,10 +5568,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -5879,10 +5767,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -6073,10 +5957,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -6276,10 +6156,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -6499,10 +6375,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -6732,10 +6604,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -6989,10 +6857,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -7239,10 +7103,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -7514,10 +7374,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -7810,10 +7666,6 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -8104,10 +7956,6 @@
         "object": "hatch_open"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -8396,10 +8244,6 @@
         "object": "hatch_open"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -8685,10 +8529,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -8996,10 +8836,6 @@
         "object": "hatch_open"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -9266,10 +9102,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -9664,10 +9496,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -9776,10 +9604,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "add_score",
@@ -9971,10 +9795,6 @@
       {
         "type": "show_object",
         "object": "grouper_roost"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",
@@ -10348,10 +10168,6 @@
         "object": "hatch_open"
       },
       {
-        "type": "show_object",
-        "object": "net_cleared"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
@@ -10717,10 +10533,6 @@
       {
         "type": "show_object",
         "object": "hatch_open"
-      },
-      {
-        "type": "show_object",
-        "object": "net_cleared"
       },
       {
         "type": "hide_object",

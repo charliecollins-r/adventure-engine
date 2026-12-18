@@ -495,9 +495,17 @@ NET_SNAG = HAZARD('net_warned',
                   "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight "
                   "the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, "
                   "never swim through one.", burst='net_fouled')
-INTO_SHIP = [TRAVERSE([(470, 260)], 1.6, then=[VIEW('staircase', at=(480, 640), walk_in=False)])]   # scored on arrival (inside_first)
+# In through the porthole: she rises until her helmet is in the opening and is gone, then comes down into the stair
+# hall under the dome: a cut as the helmet reaches the opening (the porthole and the dome's missing pane are one way between the deck and the hall: the dome
+# brings her back out at the porthole). Afloat her helmet sits 177 units above her feet point (ida_float, 0.18 of
+# its frame from the top), so a feet point 177 below the opening's middle puts the helmet in it. Scored on arrival
+# (inside_first).
+PORTHOLE_IN, DOME_IN = (482, 347), (232, 215)
+INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
+                      then=[VIEW('staircase', at=(270, 600), walk_in=False),
+                            TRAVERSE([DOME_IN, (270, 600)], 2.6, facing='down')])]
 promenade_objs = [
-    obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 430, 95, 90, 80, [
+    obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 436, 118, 92, 100, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
                       "diver came up to it. Somebody's ghost net is fouled across it."), [ST('ghost_net', 'default')]),
         I('look', SAY("The open porthole. My way inside.")),
@@ -506,8 +514,9 @@ promenade_objs = [
         I('hand', NET_SNAG, [ST('ghost_net', 'default')]),
         I('move', NET_SNAG, [ST('ghost_net', 'default')]),
         I('hand', INTO_SHIP), I('move', INTO_SHIP),
-    ], walk_to=(370, 300, 'right'), color=NAV_COLOR, look_range=False),
-    obj('ghost_net', 'Ghost net', 'An old fishing net, fouled across the porthole.', 480, 40, 170, 130, [
+    ], walk_to=(482, 440, 'up'), color=NAV_COLOR, look_range=False),
+    # the net, as drawn (net_hung, build_overlays.py): draped over the opening; the porthole answers once it's cut
+    obj('ghost_net', 'Ghost net', 'An old fishing net, fouled across the porthole.', 424, 93, 164, 152, [
         I('look', SAY("A drift net somebody lost years ago, still fishing on its own. It's caught on the porthole "
                       "rim and on the davit.")),
         I('hand', SAY(NEED_FLOAT), [BOOTED]),
@@ -518,8 +527,11 @@ promenade_objs = [
                     SAY("I saw through the cords one by one. The net sags, lets go, and drifts off along the hull."
                         "")], [ST('ghost_net', 'default')]),
         U('knife', SAY("The net's gone. Nothing else here needs cutting.")),
-    ], walk_to=(560, 300, 'up'), look_range=False),
-    PATCH('net_cleared', 'Porthole', 'net_cleared', layer='floor'),
+    ], walk_to=(560, 300, 'up'), look_range=False, visible_when=[ST('ghost_net', 'default')]),
+    # the painted net (hung to the right of the opening) is always covered by the edit; the net is drawn over the
+    # opening instead, until it's cut and drifts off
+    PATCH('net_cleared', 'Porthole', 'net_cleared', visible=True, layer='floor'),
+    PATCH('net_hung', 'Ghost net', 'net_hung', visible=True, visible_when=[ST('ghost_net', 'default')]),
     PATCH('net_drift', 'Ghost net', 'net_drift'),
     obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 620, 140, 85, 280, [
         I('look', SAY("A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in "
@@ -650,7 +662,21 @@ for o in stern_objs:
         o['interactions'] = []
 
 # ── the staircase: the hub inside ────────────────────────────────────────────────────────────────────────────────
-UP_SHAFT = [TRAVERSE([(485, 250)], 2.0, then=[VIEW('wireless', at=(380, 640), walk_in=False)])]
+# Up the ventilator: she rises until her helmet is in the shaft, and comes up out of the square hole in the wireless
+# room's floor (its middle about (205, 655)), drifting clear of it; down again, the same backwards: into the hole,
+# then down out of the ceiling's shaft into the stair hall (in boots she drops upright, afloat she floats).
+# The helmet rides about 160-180 units above her feet point, so a feet point
+# below the canvas puts the helmet in the floor hole: she rises out of it and
+# sinks into it, and comes down the stair hall's shaft from inside the hatch.
+# A traverse puts her on its first point, so each path starts at the stand spot
+# she walked to (as snapped to the floor): a one-point path is a jump.
+WIRELESS_HOLE, SHAFT_TOP = (205, 833), (485, 200)
+UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[VIEW('wireless', at=(380, 640), walk_in=False),
+                                              TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)])]
+DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
+                       then=[VIEW('staircase', at=(485, 650), walk_in=False),
+                             IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
+                                [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
 staircase_objs = [
     obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 540, 320, 125, 125, [
         I('look', [CLOSE('closeup_deck_plan'), SF('read_plan')]),
@@ -660,7 +686,9 @@ staircase_objs = [
              UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
              blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
     exit_obj('skylight', 'Dome', 'The glass dome over the stair hall.', (70, 0, 300, 200), (240, 300, 'up'),
-             [TRAVERSE([(220, 200)], 1.6, then=[VIEW('promenade', at=(470, 300), walk_in=False)])],
+             [TRAVERSE([(240, 300), DOME_IN], 1.6,
+                       then=[VIEW('promenade', at=(470, 440), walk_in=False),
+                             TRAVERSE([PORTHOLE_IN, (470, 440)], 1.6, facing='down')])],
              "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to "
              "the promenade deck, for a diver who can float.",
              blocked=[([BOOTED], "Up through the dome's missing pane is the way out, but I'd have to float up "
@@ -931,8 +959,8 @@ wireless_objs = [
                       "struck reef. Nobody came in time.")),
         I('hand', SAY("The key's seized. It had its say.")),
     ], walk_to=(560, 520, 'up'), look_range=False),
-    exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (60, 430, 260, 140),
-             (300, 630, 'left'), [VIEW('staircase', at=(485, 650), walk_in=False)], "The shaft I came up, down to the stair hall."),
+    exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (70, 600, 270, 105),
+             (380, 640, 'left'), DOWN_SHAFT, "The shaft I came up, down to the stair hall."),
     exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (850, 50, 110, 420), (840, 560, 'right'),
              [VIEW('bridge', at=(200, 620))], "Forward, the bridge."),
 ]
@@ -1067,7 +1095,8 @@ boiler_objs = [
                       SAY("Up here in the dry I'm heavy again, and I can lean. The bar goes under, I lean, and "
                           "the grating lifts and tips. Under it, a biscuit tin, sealed with wax.")],
           [ST('grating', 'default')]),
-    ], walk_to=(380, 300, 'right'), look_range=False),
+    ], walk_to=(380, 300, 'right'), look_range=False),   # the pry pose stands on the ledge here; her helmet
+    # afloat sits where the pose's does. The tin's spot: afloat facing right her hands reach about 50 right of and
     obj(TIN, 'Biscuit tin', 'A square biscuit tin, sealed with wax.', 0, 0, 1, 1, [
         I('look', SAY("A biscuit tin from the galley, its lid sealed round with candle wax. Scratched in the lid "
                       "with a point: A.M. 11.50."), [ST(TIN, 'default')]),
@@ -1086,7 +1115,7 @@ boiler_objs = [
                       SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
                           "and hold it against my chest."), PHASE_TO('dusk')], [ST(TIN, 'open')]),
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
-    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(400, 300, 'right'), look_range=False),
+    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(490, 420, 'right'), look_range=False),   # 160 above her feet point: on the ledge
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
     exit_obj('boiler_to_engine', 'Hatch', 'The hatch back to the engine room.', (50, 170, 120, 270),
              (240, 620, 'left'), [VIEW('engine', at=(720, 600))], "The hatch, back to the engine room."),
