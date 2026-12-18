@@ -397,7 +397,8 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
     frame_when picks a sprite's frame by state, as in the game).
     hero: None/False for no hero; True for the hero on the view's character spot; or a dict overriding it:
     {"at": (x, y), "facing": "right", "sprite_set": "idle", "frame": 0, "row": r, "flip": bool, "scale": k
-    (times his depth scale, e.g. 0.9 for a spot a little behind the floor), "shadow": False}. He is sorted
+    (times his depth scale, e.g. 0.9 for a spot a little behind the floor), "shadow": False, "tether": False}. The view's
+    character.tether (a diver's hose) is drawn to him as the game draws it, unless "tether" is False. He is sorted
     among the sprites by his feet, like the game. Pixel-art games (setting.pixel_art) scale nearest-neighbour and
     snap to the game's pixel grid."""
     if isinstance(scenario, str):
@@ -505,6 +506,38 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
                         sh.get("height", 6) * depth, sh.get("opacity", 0.6) * _rgba_alpha(sh.get("color")), zoom)
             put(fig, at[0], at[1], k, flip, room_filter)
         draws.append((z, 10 ** 6, draw_hero))
+        teth = place.get("tether") if h.get("tether", True) else None
+        if teth and teth.get("from"):
+            hanging = ss.get("anchor") == "top"
+
+            def draw_tether():
+                # TetherLine.tsx: a quadratic curve from `from` to his clip point (the set's `anchor` point on this
+                # frame, else `attach`), sagging `sag` below the lower end, a dark edge under the line's colour;
+                # drawn just behind him
+                pts = (ss.get("anchors") or {}).get(teth.get("anchor") or "") or []
+                rp = pts[min(row, len(pts) - 1)] if pts else []
+                pt = rp[min(col, len(rp) - 1)] if rp else None
+                fx, fy = (pt[0] / fw, pt[1] / fh) if pt else tuple(teth.get("attach") or (0.5, 0.55))
+                rw, rh = fw * k, fh * k
+                sx, sy = snap(at[0]), snap(at[1] * 0.75)
+                left, top = snap(sx - rw / 2), (sy if hanging else sy - rh)
+                x2, y2 = left + ((1 - fx) if flip else fx) * rw, top + fy * rh
+                x1, y1 = teth["from"][0], teth["from"][1] * 0.75
+                cx, cy = (x1 + x2) / 2, max(y1, y2) + teth.get("sag", 30) * 0.75
+                # the game draws it as a smooth SVG line: drawn here 4x and scaled down
+                ss_k, n = 4, 64
+                z4 = zoom * ss_k
+                line = [(((1 - u) ** 2 * x1 + 2 * (1 - u) * u * cx + u * u * x2) * z4,
+                         ((1 - u) ** 2 * y1 + 2 * (1 - u) * u * cy + u * u * y2) * z4) for u in (i / n for i in range(n + 1))]
+                kd = 0.4 + 0.6 * depth
+                w = teth.get("width", 2) * kd
+                layer = Image.new("RGBA", (canvas.width * ss_k, canvas.height * ss_k), (0, 0, 0, 0))
+                d = ImageDraw.Draw(layer)
+                d.line(line, fill=(15, 10, 6, 217), width=max(1, round((w + 2 * kd) * z4)), joint="curve")
+                d.line(line, fill=tuple(teth.get("color") or (225, 205, 150)) + (255,), width=max(1, round(w * z4)),
+                       joint="curve")
+                canvas.alpha_composite(layer.resize(canvas.size, Image.LANCZOS))
+            draws.append((z, 10 ** 6 - 1, draw_tether))
 
     # view.foreground: the painting's own pixels inside each polygon drawn again over the sprites (GameView.tsx):
     # with a baseline it sorts like a sprite standing there, without one it is over the hero too but under

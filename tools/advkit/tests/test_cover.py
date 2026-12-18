@@ -106,6 +106,22 @@ class RoomAsPlayed(unittest.TestCase):
             # his feet (420) are below the prop's (400): he is drawn over it
             self.assertEqual(tuple(np.asarray(img)[590, 960]), (255, 255, 0))
 
+    def test_hero_tether_clips_on_at_his_anchor(self):
+        """view.character.tether drawn as the game draws it: from its point to the set's `anchor` point on his
+        frame (else `attach`), behind him; `tether: False` leaves it out."""
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            s["views"][0]["character"]["tether"] = {"from": [300, 0], "attach": [0.5, 0.55], "anchor": "hose",
+                                                    "color": [255, 0, 255], "width": 4, "sag": 0}
+            s["character"]["sprite_sets"]["idle"]["anchors"] = {"hose": [[[10, 5]]]}
+            img = cover.room_as_played(s, "room", root=d, hero=True)
+            x0, y0, x1, y1 = box(img, (255, 0, 255))
+            # from the top of the picture straight down to his frame's (10, 5): x 300-25+10 = 285, y 450-100+5 = 355
+            self.assertLessEqual(y0, 1)
+            self.assertTrue(570 <= (x0 + x1) / 2 <= 600)           # 600 at the top to 570 at his helmet (zoom 2)
+            self.assertTrue(700 <= y1 <= 716)                   # stops at the clip point (zoom 2), not past it
+            self.assertIsNone(box(cover.room_as_played(s, "room", root=d, hero={"tether": False}), (255, 0, 255)))
+
     def test_classic_view_and_pixel_grid(self):
         with tempfile.TemporaryDirectory() as d:
             s = scenario(d, pixel=True, walk=False)
