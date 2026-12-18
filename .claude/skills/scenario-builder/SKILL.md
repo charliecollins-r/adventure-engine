@@ -85,6 +85,13 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - A hole in the floor is the exit hotspot: put the box over the painted hole, not the furniture beside it.
 - A `traverse` puts the hero on its first point at once: a one-point path is a jump, not a swim. Start each path at the stand spot she walked to (as snapped), e.g. `TRAVERSE([(482, 440), PORTHOLE_IN], 1.4, ...)`. A lint could warn on a one-point `traverse` that isn't `from_here`.
 - Moving a sprite set's figure inside its frame (for the tether) moves every stand spot that set is used at: re-shoot the float spots (the Marguerite's tin spot moved down 100).
+- A room change chosen in a dialogue: say the hero's line in the room he is leaving, then change the room in a later
+  `sequence` beat (`after_voice`, a short `wait`), so the walk-in plays from the door; never put the `set_view` in the
+  same beat as the choice's line (it pops in under the line). Blackmarsh `walk_back()`.
+- Going DOWN through a floor grate or hole: play a crouch on the hero where he stands (`play_pose` `sprite_set`) and
+  `fade_to_black`, with the `set_view` in a `delay_then` inside the hold (The Harvest's `DROP_INTO_SHAFT`), not a cut.
+- Arriving back through a way he came by: put `at` at the mouth of that way, facing INTO the room (down for a far
+  tunnel, toward the room for a side arch), not the room's default spot facing back up the tunnel.
 - **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
   - Never a whole climb against painted treads: no foreground stacking gets every tread right.
   - Never `hide_at_end` before a `set_view`.

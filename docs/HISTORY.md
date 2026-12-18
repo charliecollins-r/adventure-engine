@@ -10,6 +10,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Room changes audited: Blackmarsh and The Harvest** (owner, Dec 18 2026; fba6ce8, 1f4221b).
+  - Blackmarsh: "Done. Take me back in." from the yard, showers and chow showed the cell at once under Gus's line, with him popping back to the door 3 s later (the player doesn't take the walk-in after a dialogue choice). `walk_back()` in `scripts/parts/shared.py` says the line in the room he is leaving and changes the room in a later beat, so he walks in from the door. The player fix is queued.
+  - The Harvest: the corridor grate drop is staged (he crouches, the picture fades, the shaft comes up), and three maze arrivals face into the room from the way he came (junction from the shaft, the Queen's chamber, the Siphon Root).
+  - No puzzle logic changed: Blackmarsh's route-check and play.cjs win (34 points), its tour's 65 stops pass; The Harvest's maze re-proved (1,145 states, 0 soft-locked), its route wins (85 of 141).
 - **Room changes audited: the Marguerite and the Millpond** (owner, Dec 18 2026; 86d8c4f).
   - The ghost net was painted beside the porthole, so it didn't look in the way: it is cut as a sprite (`net_hung`, `build_overlays.py`) and hung across the opening; cutting it still drifts it off along the hull.
   - Ida's air line met open water on her swim strokes: each stroke frame is shifted so her helmet lands on the line's attach point (`build_sprites.py` `helmet_on_hose`). Left: her two death falls (`collapse`, `sink`) need a per-frame attach point in the engine (`tether.anchor`, proposed).
