@@ -849,7 +849,7 @@ climax = SEQ(
           SAY("There he is, by the brook. And here he comes. He gets bigger with every step.", lock_input=True)]),
     BEAT([SHOW('little_reach'), *SFX('giant_step')], wait=WALK_SECONDS - 1.0, after_voice=False),   # on the walk's clock
     BEAT([HIDE('kite'), HIDE('little_reach'), SHOW('little_kite'), *SFX('kite_snag'),
-          LITTLE("There. Is this the one?", lock_input=True)], wait=1.2),
+          LITTLE("There. Is this the one?", lock_input=True)], wait=1.2, after_voice=False),   # the walk's clock
     BEAT([SAY("That's the one. The children will be over the moon.", lock_input=True)], wait=0.5),
     BEAT([LITTLE("Then I'll take it to the fair myself. Mind your toes, Postwoman.", lock_input=True)],
          wait=0.4),
@@ -968,10 +968,7 @@ scenario = {
                  # no voices yet (the owner's call: nothing spent on ElevenLabs): the voiced win and the opening spoken
                  # beat by beat wait for the takes; the dashboard shows the cost to voice it
                  'accept': {'showcase': {'count': 1, 'why': 'win line unvoiced until the voice batch (no voices yet)'},
-                            'showcase-checklist': {'count': 2, 'why': 'opening and win voices wait for the voice batch'},
-                            # every beat waits for the line before it (after_voice: its reading time until there is a
-                            # clip, as SCENARIO_SCHEMA says); the lint counts only voiced lines, so each beat warns
-                            'other': {'count': 32, 'why': 'after_voice beats wait the reading time of unvoiced lines'}}},
+                            'showcase-checklist': {'count': 1, 'why': 'opening and win voices wait for the voice batch'}}},
         'generated_by': 'scripts/build_scenario.py',
         'made_by': 'an AI agent',
         'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the engine's new "

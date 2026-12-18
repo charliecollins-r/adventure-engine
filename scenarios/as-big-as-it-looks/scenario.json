@@ -49,12 +49,8 @@
           "why": "win line unvoiced until the voice batch (no voices yet)"
         },
         "showcase-checklist": {
-          "count": 2,
+          "count": 1,
           "why": "opening and win voices wait for the voice batch"
-        },
-        "other": {
-          "count": 32,
-          "why": "after_voice beats wait the reading time of unvoiced lines"
         }
       }
     },
@@ -11251,7 +11247,6 @@
             },
             {
               "wait": 1.2,
-              "after_voice": true,
               "effects": [
                 {
                   "type": "hide_object",
