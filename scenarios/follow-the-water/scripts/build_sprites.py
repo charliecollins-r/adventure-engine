@@ -14,8 +14,8 @@ pictures.
     sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride with the near arm forward, pass
                                      (prompts/nell_side_walk.txt; refs nell_model.png and ref_pose_guide.png, which
                                      scripts/pose_guide.py draws). Frames 3 and 4 become the far-leg frames here, by
-                                     swapping the legs' tones (swap_legs: the method from Halfmoon Ledge's walk fix,
-                                     copied into this script, not imported)
+                                     trading the legs' colours (walk_legs.swap_legs: the method from Halfmoon Ledge's
+                                     walk fix, made general)
     sprites/raw/nell_front_back.png  four toward us, three away (prompts/nell_front_back.txt)
     sprites/raw/nell_poses.png       kneel-reach, machete up, machete down, reach high, rope grip, mirror aimed,
                                      drinking, sitting, torch held (prompts/nell_poses.txt)
@@ -126,87 +126,26 @@ def breath(cell):
     return out
 
 
-# ── a side walk's far-leg half (Halfmoon Ledge's method, copied) ────────────────────────────────────────────────────
+# ── a side walk's far-leg half (walk_legs.py: Halfmoon Ledge's method, made general) ───────────────────────────────
 # Gemini draws the near-leg half of a side walk and will not draw the far-leg half: the leg in front always comes back
-# on top and lit. Side-on, the far-leg half has the SAME silhouette; only the legs' depth differs. So frame 3 (the
-# stride with the near arm forward) gets its legs' shading swapped, and frame 4 (a pass) its shins and boots swapped.
-def lum(px):
-    return px[..., 0] * 0.3 + px[..., 1] * 0.59 + px[..., 2] * 0.11
+# on top and lit. Side-on, the far-leg half has the SAME silhouette; only the legs' colours differ. So frame 3 (the
+# stride with the near arm forward) trades its legs' colours, and frame 4 (a pass) its shins and boots. Her trousers
+# are two colour families, olive where lit and a dark teal-green in shade: the front leg's olive and the back leg's
+# teal trade by brightness rank, and the boots trade by the gap between the feet (Dec 18 2026: the copy here used to
+# count the teal shade and a hanging hand as boot leather, so the far-leg stride had green boots and an olive hand).
+from walk_legs import swap_legs, lum
 
 
-def classes(cell):
-    """Nell's trousers are olive green: green leads blue, and red is not far behind (not the leaves of a plant)."""
-    rgb = cell[..., :3].astype(int); a = cell[..., 3] > 0
+def trousers(rgb, a):
+    """Olive (green over blue, red near green) or its teal shade (green over red, blue at least red); not skin or the
+    brown boots."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    olive = a & (g > b + 6) & (g >= r) & (r + g + b > 70) & (r + g + b < 420)
-    return a, olive
+    olive = (g > b + 20) & (abs(r - g) < 22) & (r + g + b > 120)
+    teal = (g > r + 12) & (b >= r) & (r + g + b > 60)
+    return olive | teal
 
 
-def leg_split(cell):
-    a, cloth = classes(cell)
-    H, W = a.shape
-    rows = [y for y in range(int(H * 0.5), H) if cloth[y].sum() >= 4]
-    hem = rows[0]
-    gap_y, gap_x = None, None
-    for y in range(hem + 2, H):
-        xs = np.nonzero(a[y])[0]
-        if len(xs) < 2: continue
-        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
-        if len(inside):
-            gap_y, gap_x = y, xs[0] + int(np.median(inside)); break
-    split = {}
-    x = gap_x
-    for y in range(gap_y, H):
-        xs = np.nonzero(a[y])[0]
-        if len(xs) < 2: split[y] = x; continue
-        inside = np.nonzero(~a[y, xs[0]:xs[-1] + 1])[0]
-        if len(inside): x = xs[0] + int(np.median(inside))
-        split[y] = x
-    xs = np.nonzero(a[hem])[0]
-    top_x = (xs[0] + xs[-1]) / 2
-    for y in range(hem, gap_y):
-        t = (y - hem) / max(1, gap_y - hem)
-        split[y] = int(round(top_x + (gap_x - top_x) * t))
-    return hem, split
-
-
-def tone_swap(rgb, part, front, back, levels=4, min_gap=1):
-    out = rgb.copy()
-    m = part & (front | back)
-    if m.sum() < 8 or (part & front).sum() < 3 or (part & back).sum() < 3: return out
-    L = lum(rgb.astype(float))
-    edges = np.quantile(L[m], np.linspace(0, 1, levels + 1)[1:-1])
-    lev = np.digitize(L, edges)
-    colour = [np.median(rgb[m & (lev == k)], 0) if (m & (lev == k)).any() else None for k in range(levels)]
-    gap = max(int(round(np.median(lev[part & front]) - np.median(lev[part & back]))), min_gap)
-    for sel, d in ((part & back, gap), (part & front, -gap)):
-        for y, x in zip(*np.nonzero(sel)):
-            k = int(np.clip(lev[y, x] + d, 0, levels - 1))
-            if colour[k] is not None: out[y, x] = colour[k]
-    return out
-
-
-def swap_legs(cell, kind='contact'):
-    out = cell.copy()
-    a, cloth = classes(cell)
-    hem, split = leg_split(cell)
-    H, W = a.shape
-    yy, xx = np.mgrid[0:H, 0:W]
-    sx = np.array([split.get(y, 10**6 if y < hem else 0) for y in range(H)])[:, None]
-    gap_top = min([y for y in split if y >= hem and not a[y, split[y]]] or [H])
-    top = hem if kind == 'contact' else gap_top - (gap_top - hem) // 3
-    legs = a & (yy >= top)
-    front, back = legs & (xx > sx), legs & (xx < sx)
-    rgb = cell[..., :3]
-    boot = legs & ~cloth & (lum(rgb.astype(float)) > 30)
-    res = tone_swap(rgb, cloth, front, back, levels=5, min_gap=2)
-    res = tone_swap(res, boot, front, back, levels=3)
-    for y in range(hem + 1, gap_top if kind == 'contact' else hem):
-        x = split[y]
-        if cloth[y, x] or cloth[y, x - 1]:
-            res[y, x] = OUTLINE
-    out[..., :3] = res
-    return out
+LEGS = dict(cloth=trousers, near=lambda rgb: rgb[..., 0] > rgb[..., 1] - 22, legs_from=0.55, boots_from=0.86)
 
 
 def save(cells, name, **kw):
@@ -230,7 +169,7 @@ k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])     # walking as t
 k_fb = k_md * float(np.median([h(p) for p in fb])) / h(md[0])
 idle_front, idle_side, idle_back = [read(md_rgb, p, k) for p, k in zip(md, (k_md, k_md, k_md))]
 A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
-walk_r = [A, B, swap_legs(C), swap_legs(D, 'pass')]
+walk_r = [A, B, swap_legs(C, 'contact', **LEGS), swap_legs(D, 'pass', smooth=3, **LEGS)]
 walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
 walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 5)]
 
