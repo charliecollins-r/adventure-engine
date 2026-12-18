@@ -520,6 +520,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 **Sound and voice**
 - ElevenLabs: use the connector, not the API key. One take per line. Test a small set before a big batch. Use Eleven v4 with acting cues.
+  - **One narrator across every adventure (owner, Dec 18 2026)**: all intro narration and death narration is voiced by The Harvest's death-card narrator, library voice "Older Joe" (`qxePw1S1QmBgjlU3GIy5`), a nod to the old adventure games' death narrator and one consistent voice for the whole platform. Not done yet (no credits until the reset): when voicing next, Blackmarsh's death cards (now "Robert - Measured Thriller Narrator") and The Harvest's opening narration ("Silas") move to him, and every other game's intro and death lines are recorded in his voice (agent guide → Sound and Voices).
   - Cast voices with clear, neutral diction unless the character calls for a quirk (owner, Dec 16 2026: Halfmoon's keeper voice lisps): one short s/sh/th/r test line per candidate, transcribed and compared word for word, before any batch (agent guide → Sound and Voices).
   - Keep the cues in the scenario's `voice_cues*.json`.
   - Install takes with `tools/advkit/voice.py` (a takes file → trimmed, -16 LUFS clips and `audio/voice/voices.json`; attach by exact text, `voice.talk` for lines that follow lines, `--report` for what lost its voice), or a scenario's older installer, which backs up, trims and masters: `install_voice_takes.py`, `tts_intro_lines.py --install`, or Blackmarsh's `install_voice.py`.
