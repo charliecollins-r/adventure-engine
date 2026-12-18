@@ -187,6 +187,27 @@ assert len(p2_p) == 6, f'dot_poses2: {len(p2_p)} figures'
 POSES2 = ['crawl_a', 'crawl_b', 'row', 'fall', 'flat', 'panic']
 step_p2 = (h(p2_p[5]) - 25) / DOT_H                            # the runner, cap to shoes (her raised hands are ~25 above)
 
+# The side walk's far-leg half (walk_legs.swap_legs, Halfmoon Ledge's method): Gemini drew the near (lighter navy)
+# leg in front on both strides, so at every size the second stride (drawn with the near arm forward) trades the legs'
+# colours, the lit leg behind and the shaded one in front, and the second pass its shins (the standing one shaded).
+# Each size is a fresh read of the raw sheet, so the swap runs on each read; a size too small to part the legs keeps
+# its frames as drawn.
+from walk_legs import swap_legs, lum
+
+
+def stockings(rgb, a):
+    """Her navy skirt and stockings (blue well over red and green); the legs start under the skirt (legs_from)."""
+    return (rgb[..., 2] > rgb[..., 0] + 15) & (rgb[..., 2] > rgb[..., 1] + 5)
+
+
+def far_leg_half(stride, pas):
+    kw = dict(cloth=stockings, near=lambda rgb: lum(rgb) > 52, legs_from=0.75, boots_from=0.9, feet_cloth=True)
+    try:
+        return [swap_legs(stride, 'contact', **kw), swap_legs(pas, 'pass', **kw)]
+    except ValueError:
+        return [stride, pas]
+
+
 # walking and standing: the fine ladder (the two read together, so a size's idle and walk frames are one size)
 meta['fine_sizes'] = {}
 for suffix, size in FINE_SIZES.items():
@@ -194,6 +215,7 @@ for suffix, size in FINE_SIZES.items():
     idle = [read(m_rgb, p, step_m * k) for p in m_p]                     # front, side, back
     idle_cells = [idle[0], breath(idle[0]), idle[1], breath(idle[1]), idle[2], breath(idle[2])]
     walk = [read(sw_rgb, p, step_sw * k) for p in sw_p] + [read(fb_rgb, p, step_fb * k) for p in fb_p]
+    walk[2:4] = far_leg_half(walk[2], walk[3])
     allc, W, H = S.cells(idle_cells + walk, anchor='feet', pad=1)
     idle_c, walk_c = allc[:6], allc[6:]
     save([idle_c[0:2], idle_c[2:4], idle_c[4:6]], f'dot_idle{suffix}', frame_rate=1.2)
