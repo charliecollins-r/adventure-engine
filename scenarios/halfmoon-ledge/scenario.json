@@ -102,20 +102,29 @@
         "sprites": [
           {
             "file": "sprites/intro_schooner.png",
-            "frame_width": 70,
-            "frame_height": 80,
+            "frame_width": 66,
+            "frame_height": 76,
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 1.5,
-            "at": [1010, 501],
+            "at": [1010, 562.667],
             "move": {
-              "to": [700, 501],
+              "to": [700, 562.667],
               "seconds": 9.0
             },
             "bob": {
               "amount": 2,
               "period": 2.6
             }
+          },
+          {
+            "file": "sprites/intro_sea_band.png",
+            "frame_width": 220,
+            "frame_height": 11,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [740.0, 573.333]
           }
         ],
         "sounds": [
@@ -276,23 +285,32 @@
           "sprites": [
             {
               "file": "sprites/intro_schooner_lit.png",
-              "frame_width": 139,
-              "frame_height": 159,
+              "frame_width": 131,
+              "frame_height": 152,
               "columns": 1,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [739, 568],
+              "at": [731, 586.667],
               "bob": {
                 "amount": 2,
                 "period": 2.4
               },
               "move": {
-                "to": [1159, 578],
+                "to": [1151, 586.667],
                 "seconds": 7.0,
                 "delay": 0.6
               },
               "until": 6.4,
               "fade": 1.2
+            },
+            {
+              "file": "sprites/intro_sea_band_lit.png",
+              "frame_width": 220,
+              "frame_height": 16,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [740.0, 597.333]
             }
           ],
           "music": "audio/music_finale.mp3",
@@ -396,8 +414,7 @@
         "schooner_light",
         "schooner_light_1",
         "schooner_light_2",
-        "schooner_light_3",
-        "stair_rail"
+        "schooner_light_3"
       ],
       "character": {
         "x": 300,
@@ -405,23 +422,6 @@
         "facing": "down",
         "sprite_set": "idle"
       },
-      "foreground": [
-        {
-          "polygon": [
-            [690, 0],
-            [960, 0],
-            [960, 66],
-            [690, 66]
-          ],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "climbing",
-              "value": "true"
-            }
-          ]
-        }
-      ],
       "walk_area": {
         "floor": [
           [274, 593],
@@ -849,7 +849,6 @@
         "w_schooner_light_1",
         "w_schooner_light_2",
         "w_schooner_light_3",
-        "w_stair_rail",
         "well_glow"
       ],
       "character": {
@@ -859,38 +858,6 @@
         "sprite_set": "idle"
       },
       "ambient_audio": "audio/ambient_watch.mp3",
-      "foreground": [
-        {
-          "polygon": [
-            [640, 676],
-            [912, 676],
-            [912, 720],
-            [640, 720]
-          ],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "in_well",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "polygon": [
-            [680, 0],
-            [960, 0],
-            [960, 42],
-            [680, 42]
-          ],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "climbing",
-              "value": "true"
-            }
-          ]
-        }
-      ],
       "walk_area": {
         "floor": [
           [278, 557],
@@ -1273,23 +1240,6 @@
         "facing": "down",
         "sprite_set": "idle"
       },
-      "foreground": [
-        {
-          "polygon": [
-            [124, 687],
-            [410, 687],
-            [410, 720],
-            [124, 720]
-          ],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "in_hatch",
-              "value": "true"
-            }
-          ]
-        }
-      ],
       "walk_area": {
         "floor": [
           [903, 650],
@@ -5164,11 +5114,6 @@
           "when": [],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "climbing",
-              "value": "true"
-            },
-            {
               "type": "play_sound",
               "sound": "audio/stair_climb.mp3"
             },
@@ -5176,87 +5121,54 @@
               "type": "traverse",
               "path": [
                 [830, 685],
-                [852, 629],
-                [880, 587],
-                [900, 541],
-                [904, 496],
-                [892, 448],
-                [864, 408],
-                [824, 373],
-                [784, 347],
-                [752, 309],
-                [736, 261],
-                [740, 208],
-                [756, 155],
-                [776, 101],
-                [790, 53]
+                [852, 629]
               ],
-              "seconds": 5.6,
+              "seconds": 0.9,
               "sprite_set": "walk",
+              "facing": "up",
               "then": [
                 {
-                  "type": "set_flag",
-                  "flag": "climbing",
-                  "value": "false"
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
                 },
                 {
-                  "type": "set_flag",
-                  "flag": "in_well",
-                  "value": "true"
-                },
-                {
-                  "type": "set_view",
-                  "view": "watch_room",
-                  "at": {
-                    "x": 560,
-                    "y": 652
-                  },
-                  "walk_in": false
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [690, 900],
-                    [690, 668]
-                  ],
-                  "seconds": 1.3,
-                  "sprite_set": "walk",
-                  "then": [
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
                     {
-                      "type": "set_flag",
-                      "flag": "in_well",
-                      "value": "false"
+                      "type": "set_view",
+                      "view": "watch_room",
+                      "at": {
+                        "x": 560,
+                        "y": 652
+                      },
+                      "walk_in": false
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [690, 668],
-                        [560, 652]
+                      "type": "set_character",
+                      "facing": "down"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "been_mid",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 0.6,
-                      "sprite_set": "walk",
-                      "facing": "down",
                       "then": [
                         {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "been_mid",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "set_flag",
-                              "flag": "been_mid",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon."
-                            }
-                          ]
+                          "type": "set_flag",
+                          "flag": "been_mid",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon."
                         }
                       ]
                     }
@@ -6929,7 +6841,7 @@
     {
       "id": "hatch",
       "name": "Hatch",
-      "description": "The hatch down to the keeper’s room.",
+      "description": "The hatch down to the watch room.",
       "position": {
         "x": 128,
         "y": 448
@@ -6962,39 +6874,26 @@
             {
               "type": "traverse",
               "path": [
-                [470, 692]
+                [430, 692]
               ],
               "from_here": true,
+              "facing": "left",
               "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "in_hatch",
-                  "value": "true"
-                },
                 {
                   "type": "play_sound",
                   "sound": "audio/stair_climb.mp3"
                 },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [470, 692],
-                    [304, 684],
-                    [304, 900]
-                  ],
-                  "seconds": 1.4,
-                  "sprite_set": "walk",
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "in_hatch",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "climbing",
-                      "value": "true"
-                    },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
                     {
                       "type": "set_view",
                       "view": "watch_room",
@@ -7005,45 +6904,8 @@
                       "walk_in": false
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [790, 43],
-                        [776, 96],
-                        [756, 155],
-                        [740, 208],
-                        [736, 261],
-                        [752, 309],
-                        [784, 349],
-                        [824, 379],
-                        [864, 416],
-                        [892, 459],
-                        [904, 517],
-                        [892, 571],
-                        [852, 613],
-                        [760, 635],
-                        [672, 645],
-                        [600, 651]
-                      ],
-                      "seconds": 4.8,
-                      "sprite_set": "walk",
-                      "facing": "down",
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "climbing",
-                          "value": "false"
-                        },
-                        {
-                          "type": "traverse",
-                          "path": [
-                            [600, 651],
-                            [560, 652]
-                          ],
-                          "seconds": 0.7,
-                          "sprite_set": "walk",
-                          "facing": "down"
-                        }
-                      ]
+                      "type": "set_character",
+                      "facing": "left"
                     }
                   ]
                 }
@@ -7546,49 +7408,23 @@
                 [600, 651]
               ],
               "from_here": true,
+              "facing": "right",
               "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "climbing",
-                  "value": "true"
-                },
                 {
                   "type": "play_sound",
                   "sound": "audio/stair_climb.mp3"
                 },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [600, 651],
-                    [672, 645],
-                    [760, 635],
-                    [852, 613],
-                    [892, 571],
-                    [904, 517],
-                    [892, 459],
-                    [864, 416],
-                    [824, 379],
-                    [784, 349],
-                    [752, 309],
-                    [736, 261],
-                    [740, 208],
-                    [756, 155],
-                    [776, 96],
-                    [790, 43]
-                  ],
-                  "seconds": 5.2,
-                  "sprite_set": "walk",
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "climbing",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "in_hatch",
-                      "value": "true"
-                    },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
                     {
                       "type": "set_view",
                       "view": "lamp_room",
@@ -7599,51 +7435,27 @@
                       "walk_in": false
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [304, 900],
-                        [304, 684]
+                      "type": "set_character",
+                      "facing": "down"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "been_up",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
                       "then": [
                         {
                           "type": "set_flag",
-                          "flag": "in_hatch",
-                          "value": "false"
+                          "flag": "been_up",
+                          "value": "true"
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [304, 684],
-                            [470, 692]
-                          ],
-                          "seconds": 0.5,
-                          "sprite_set": "walk",
-                          "facing": "down",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "been_up",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "set_flag",
-                                  "flag": "been_up",
-                                  "value": "true"
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames."
-                                }
-                              ]
-                            }
-                          ]
+                          "type": "message",
+                          "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames."
                         }
                       ]
                     }
@@ -7706,39 +7518,26 @@
             {
               "type": "traverse",
               "path": [
-                [560, 652]
+                [600, 651]
               ],
               "from_here": true,
+              "facing": "right",
               "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "in_well",
-                  "value": "true"
-                },
                 {
                   "type": "play_sound",
                   "sound": "audio/stair_climb.mp3"
                 },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [560, 652],
-                    [690, 668],
-                    [690, 900]
-                  ],
-                  "seconds": 1.3,
-                  "sprite_set": "walk",
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "in_well",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "climbing",
-                      "value": "true"
-                    },
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
                     {
                       "type": "set_view",
                       "view": "room",
@@ -7749,34 +7548,8 @@
                       "walk_in": false
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [790, 53],
-                        [776, 101],
-                        [756, 155],
-                        [740, 208],
-                        [736, 261],
-                        [752, 309],
-                        [784, 347],
-                        [824, 373],
-                        [864, 408],
-                        [892, 448],
-                        [904, 496],
-                        [900, 541],
-                        [880, 587],
-                        [852, 629],
-                        [830, 685]
-                      ],
-                      "seconds": 5.0,
-                      "sprite_set": "walk",
-                      "facing": "down",
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "climbing",
-                          "value": "false"
-                        }
-                      ]
+                      "type": "set_character",
+                      "facing": "left"
                     }
                   ]
                 }
@@ -9234,50 +9007,6 @@
       ]
     },
     {
-      "id": "w_stair_rail",
-      "name": "The stair rail",
-      "description": "The stair rail.",
-      "position": {
-        "x": 812.0,
-        "y": 698.7
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/w_stair_rail.png",
-        "frame_width": 136,
-        "frame_height": 262,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "climbing",
-          "value": "true"
-        }
-      ],
-      "layer": "front"
-    },
-    {
       "id": "well_glow",
       "name": "Stairwell glow",
       "description": "Stairwell glow.",
@@ -9465,50 +9194,6 @@
           "value": "true"
         }
       ]
-    },
-    {
-      "id": "stair_rail",
-      "name": "The stair rail",
-      "description": "The stair rail.",
-      "position": {
-        "x": 812.0,
-        "y": 698.7
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/stair_rail.png",
-        "frame_width": 132,
-        "frame_height": 262,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "climbing",
-          "value": "true"
-        }
-      ],
-      "layer": "front"
     },
     {
       "id": "hatch_glow",

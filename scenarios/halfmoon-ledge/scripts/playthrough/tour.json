@@ -415,7 +415,7 @@
     }
   },
   {
-    "name": "climb-behind-rail",
+    "name": "stair-dip-to-black",
     "effects": [
       {
         "type": "set_flag",
@@ -544,12 +544,8 @@
         "verb": "move"
       }
     ],
-    "wait": 2300,
-    "expect": {
-      "visible": [
-        "stair_rail"
-      ]
-    }
+    "wait": 1300,
+    "dark": true
   },
   {
     "name": "watch-room-arrive",
@@ -681,7 +677,7 @@
         "verb": "move"
       }
     ],
-    "wait": 9500,
+    "wait": 3000,
     "expect": {
       "line": "watch room"
     }
@@ -977,7 +973,7 @@
     }
   },
   {
-    "name": "down-the-stairwell",
+    "name": "down-to-keepers-room",
     "effects": [
       {
         "type": "set_flag",
@@ -1128,7 +1124,7 @@
         "verb": "move"
       }
     ],
-    "wait": 1000
+    "wait": 3000
   },
   {
     "name": "climb-to-lamp-room",
@@ -1287,12 +1283,7 @@
         "verb": "move"
       }
     ],
-    "wait": 3200,
-    "expect": {
-      "visible": [
-        "w_stair_rail"
-      ]
-    }
+    "wait": 1500
   },
   {
     "name": "lamp-room-arrive",
@@ -1451,7 +1442,7 @@
         "verb": "move"
       }
     ],
-    "wait": 10000,
+    "wait": 5000,
     "expect": {
       "line": "lamp room"
     }

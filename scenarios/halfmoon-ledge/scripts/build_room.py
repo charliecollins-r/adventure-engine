@@ -116,6 +116,8 @@ end = read('ending_480')
 SHIP = [(300, 176), (330, 104), (356, 72), (364, 60), (402, 54), (424, 54), (438, 60), (438, 172), (432, 176),
         (424, 186), (420, 200), (410, 212), (330, 212), (310, 196)]       # x, y game px round her, sails and hull
 WAKE = (290, 196, 440, 222)                                              # the foam under her
+DROP = 5                                                                 # she sits this many rows lower, in the sea
+WATERLINE = 202 + DROP                                                   # a third of the way up her hull
 
 def ship_mask(img):
     poly = np.zeros(img.shape[:2], np.uint8)
@@ -132,7 +134,7 @@ def turn_ship(img):
     cx2 = xs.min() + xs.max()
     hole = ndimage.binary_dilation(m, iterations=1)
     placed = np.zeros_like(m)
-    placed[ys, cx2 - xs] = True
+    placed[ys + DROP, cx2 - xs] = True
     out = img.copy()
     a, b, c_, d = WAKE
     out[b:d, a:c_] = img[b:d, a:c_][:, ::-1]
@@ -146,7 +148,19 @@ def turn_ship(img):
             if 0 <= sx < img.shape[1] and not hole[y, sx] and not placed[y, sx] and not warm[y, sx]:
                 out[y, x] = img[y, sx]
                 break
-    out[ys, cx2 - xs] = img[ys, xs]
+    out[ys + DROP, cx2 - xs] = img[ys, xs]
+    # her hull in the water (owner, Dec 17 2026: the raw drew her sitting on it, her waterline on the sea's very edge):
+    # she is set DROP rows lower, so the sea shows behind her hull, and below her waterline, a third of the way up her
+    # hull, with a row of swell either way, every pixel of her is the sea beside her, whole pixels from the same row
+    wave = np.round(np.sin(np.arange(img.shape[1]) * 0.55) * 0.75).astype(int)
+    for y, x in zip(*np.nonzero(placed)):
+        if y < WATERLINE + wave[x]:
+            continue
+        for dx in (40, -40, 56, -56, 72, -72, 90, -90, 110, -110):
+            sx = x + dx
+            if 0 <= sx < img.shape[1] and not hole[y, sx] and not placed[y, sx] and not warm[y, sx]:
+                out[y, x] = img[y, sx]
+                break
     return out
 
 save(turn_ship(end), 'ending')

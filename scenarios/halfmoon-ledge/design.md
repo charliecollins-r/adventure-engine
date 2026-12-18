@@ -10,13 +10,13 @@ The point of view is Amos's: dry, unhurried, and fed up with the Board. Haskell 
 
 ## The opening cinematic
 
-About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "Halfmoon Ledge Light, dark for the first time in nineteen years."); a thunderclap and a white flash; then a cut to the keeper's room as play begins, and Amos's three voiced opening lines. The last, unvoiced, sends him up the stair to see the lamp. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`).
+About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "Halfmoon Ledge Light, dark for the first time in nineteen years."); a thunderclap and a white flash; then a cut to the keeper's room as play begins, and Amos's three voiced opening lines. The last, unvoiced, sends him up the stair to see the lamp. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`). The schooner sails in the water, not on it (owner, Dec 17 2026): a band of the shot's own sea is drawn in front of her from her waterline, a third of the way up her hull, so her keel stays under through every bob; the payoff and the win card's ship sit in the sea the same way.
 
 The ending answers it (`setting.cutscenes.lamp_lit`): the same shot with the lamp lit and its beam on the water, the schooner full size and gold in it, going about and running off while her bell rings and the finale plays, then the card.
 
 ## The rooms
 
-Four screens up the tower (Ground Rule 24). The stair is played on screen both ways: he climbs the painted spiral behind its post and near rails (cut from each painting and drawn in front of him while he climbs) and up through the ceiling, comes up out of the stairwell or the hatch with the floor's lip drawn over his legs, and goes down the same way.
+Four screens up the tower (Ground Rule 24). The stairs are short on screen (owner, Dec 17 2026: a whole climb never layered right against the spiral's treads): he walks up the spiral's two lowest treads, or to the stairwell's or the hatch's edge, the picture dips to black, and it comes up on him at the stair's end in the next room.
 
 | View | What's there | Exits |
 | --- | --- | --- |
@@ -92,4 +92,4 @@ Six voiced lines cover the payoffs: three opening lines, the key found, the cat 
 - `node tools/validate-scenario.mjs scenarios/halfmoon-ledge/scenario.json --showcase --strict`: 0 errors, 0 warnings; checklist 20 pass, 0 fail.
 - `python3 scenarios/halfmoon-ledge/scripts/make.py prove`: exhaustive, 1,177 states, 0 soft-locked, a 19-action shortest win.
 - `node tools/playthrough/route-check.mjs halfmoon-ledge`: wins, 23 of 23.
-- `play.cjs` (and `--mouse`), `tour.cjs` (39 stops: the climb in each room, every room, the lamp's states, the climax, the win and all five deaths) and `footsteps.cjs`.
+- `play.cjs` (and `--mouse`), `tour.cjs` (39 stops: the dip to black on the stair, every room, the lamp's states, the climax, the win and all five deaths) and `footsteps.cjs`.

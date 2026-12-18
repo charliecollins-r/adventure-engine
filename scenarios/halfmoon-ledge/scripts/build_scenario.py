@@ -189,68 +189,37 @@ GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
 WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, clear of the crate
 WATCH_MID = (420, 640)          # the watch room's middle, the window and the barometer in view
-WELL_RISE = [(690, 900), (690, 668)]   # up (or down) through the stairwell in the watch room's floor
+STAIR_SIDE = (600, 651)         # the watch room: on the boards at the spiral's foot, by the stairwell
+HATCH_SIDE = (430, 692)         # the lamp room: at the hatch's right edge, about to go down
 GALLERY_IN = (410, 640)         # the gallery: just outside the door
 RAIL_SPOT = (630, 650)          # the gallery: at the near rail, the ledge ahead
 
-# ── the stair, played on screen both ways ────────────────────────────────────────────────────────────────────────
-# Up the painted spiral: from the foot, up the lower flight on the right behind its balusters and the central post
-# (sprites/idle/stair_rail.png, cut from the painting and drawn in front of him while he climbs), round behind the
-# post onto the flight above, and up through the ceiling, where the ceiling (a foreground cut from the painting) takes
-# him (no hide_at_end: that keeps him hidden after the next set_view; the route ends out of the picture, above the
-# ceiling or below the floor, behind a foreground). The watch room halfway up has the same spiral going on up (w_stair_rail) and the stairwell in its floor he
-# comes up out of; the lamp room has the hatch. Down is the same route backwards.
-CLIMB_PATH = [U2(*p) for p in [(415, 257), (426, 236), (440, 220), (450, 203), (452, 186), (446, 168), (432, 153),
-                               (412, 140), (392, 130), (376, 116), (368, 98), (370, 78), (378, 58), (388, 38),
-                               (395, 20)]]
-W_CLIMB = [U2(*p) for p in [(300, 244), (336, 242), (380, 238), (426, 230), (446, 214), (452, 194), (446, 172),
-                            (432, 156), (412, 142), (392, 131), (376, 116), (368, 98), (370, 78), (378, 58),
-                            (388, 36), (395, 16)]]
-# In the lamp room he comes up out of the hatch: straight up from below the floor, the floor in front of the hatch's
-# lip drawn over his legs (a foreground while he is in the hatch), then a step forward onto the floor.
-HATCH_RISE = [(304, 900), (304, 684)]
-def INTO_WATCH(then=()):
-    """Up out of the stairwell into the watch room (from the keeper's room)."""
-    return [SF('in_well'), VIEW('watch_room', at=WATCH_FOOT, walk_in=False),
-            TRAVERSE(WELL_RISE, 1.3, 'walk',
-                     then=[SF('in_well', 'false'),
-                           TRAVERSE([WELL_RISE[-1], WATCH_FOOT], 0.6, 'walk', facing='down', then=[*FIRST_MID, *then])])]
+# ── the stairs: a step or two, then a dip to black (owner, Dec 17 2026) ─────────────────────────────────────────────
+# A whole climb up the painted spiral never layered right (the treads in front of him on one turn, behind him on the
+# next), so the climb is only its first couple of treads, played on him where the stair starts, and then the picture
+# dips to black (advkit FADE: visual_cue fade_to_black, the set_view inside the hold) and comes up on him at the
+# stair's end in the next room. No foreground, no rail cut-outs, no hide_at_end (that keeps him hidden after the
+# next set_view). Going down the stairwell or the hatch is a step to its edge, then the same dip.
+STAIR_STEPS = [U2(415, 257), U2(426, 236)]      # the spiral's two lowest treads in the keeper's room
+def ROOM_CHANGE(view, at, facing, then=()):
+    return FADE([VIEW(view, at=at, walk_in=False), SET_CHAR(facing=facing), *then])
 def UP_STAIRS():
-    """The keeper's room → the watch room."""
-    return [SF('climbing'), *SFX('stair_climb'),
-            TRAVERSE(CLIMB_PATH, 5.6, 'walk',
-                     then=[SF('climbing', 'false'), *INTO_WATCH()])]
+    """The keeper's room → the watch room: up the two lowest treads, then the dip."""
+    return [*SFX('stair_climb'),
+            TRAVERSE(STAIR_STEPS, 0.9, 'walk', facing='up',
+                     then=ROOM_CHANGE('watch_room', WATCH_FOOT, 'down', FIRST_MID))]
 def DOWN_TO_ROOM():
-    """The watch room → the keeper's room: down through the stairwell, then down the spiral to its foot."""
-    return [TRAVERSE([WATCH_FOOT], from_here=True,
-                     then=[SF('in_well'), *SFX('stair_climb'),
-                           TRAVERSE([WATCH_FOOT, WELL_RISE[-1], WELL_RISE[0]], 1.3, 'walk',
-                                    then=[SF('in_well', 'false'), SF('climbing'),
-                                          VIEW('room', at=STAIR_FOOT, walk_in=False),
-                                          TRAVERSE(CLIMB_PATH[::-1], 5.0, 'walk', facing='down',
-                                                   then=[SF('climbing', 'false')])])])]
+    """The watch room → the keeper's room: to the stairwell's lip, then the dip; he comes out at the spiral's foot."""
+    return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('room', STAIR_FOOT, 'left')])]
 def UP_TO_LAMP():
-    """The watch room → the lamp room: up the spiral and out through the hatch."""
-    return [TRAVERSE([W_CLIMB[0]], from_here=True,
-                     then=[SF('climbing'), *SFX('stair_climb'),
-                           TRAVERSE(W_CLIMB, 5.2, 'walk',
-                                    then=[SF('climbing', 'false'), SF('in_hatch'),
-                                          VIEW('lamp_room', at=HATCH_FRONT, walk_in=False),
-                                          TRAVERSE(HATCH_RISE, 1.4, 'walk',
-                                                   then=[SF('in_hatch', 'false'),
-                                                         TRAVERSE([HATCH_RISE[-1], HATCH_FRONT], 0.5, 'walk',
-                                                                  facing='down', then=[*FIRST_UP])])])])]
+    """The watch room → the lamp room: to the spiral's foot, then the dip; he comes up beside the hatch."""
+    return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('lamp_room', HATCH_FRONT, 'down', FIRST_UP)])]
 def DOWN_STAIRS():
-    """The lamp room → the watch room: down the hatch, then down the spiral to the boards."""
-    return [TRAVERSE([HATCH_FRONT], from_here=True,
-                     then=[SF('in_hatch'), *SFX('stair_climb'),
-                           TRAVERSE([HATCH_FRONT, HATCH_RISE[-1], HATCH_RISE[0]], 1.4, 'walk',
-                                    then=[SF('in_hatch', 'false'), SF('climbing'),
-                                          VIEW('watch_room', at=W_CLIMB[0], walk_in=False),
-                                          TRAVERSE(W_CLIMB[::-1], 4.8, 'walk', facing='down',
-                                                   then=[SF('climbing', 'false'),
-                                                         TRAVERSE([W_CLIMB[0], WATCH_FOOT], 0.7, 'walk',
-                                                                  facing='down')])])])]
+    """The lamp room → the watch room: to the hatch's edge, then the dip; he comes down at the spiral's foot."""
+    return [TRAVERSE([HATCH_SIDE], from_here=True, facing='left',
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', STAIR_SIDE, 'left')])]
 def OUT_TO_GALLERY():
     return [*SFX('gallery_door'), VIEW('gallery', at=GALLERY_IN, walk_in=False), SET_CHAR(facing='right'), *FIRST_OUT]
 def IN_FROM_GALLERY():
@@ -629,7 +598,7 @@ up = [
                       "it.")),
         I('talk', SAY("I could shout from the gallery. She'd hear the sea. The light's the only voice she'll hear.")),
     ], walk_to=(*GALLERY_SPOT, 'right')),
-    obj('hatch', 'Hatch', 'The hatch down to the keeper’s room.', *U2(64, 168), 276, 236, [
+    obj('hatch', 'Hatch', 'The hatch down to the watch room.', *U2(64, 168), 276, 236, [
         I('look', SAY("The hatch, and the stair going down to the stove's warm. The light comes up it orange.")),
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
@@ -842,17 +811,13 @@ STAGES = {'schooner_light': [NF('schooner_1')], 'schooner_light_1': [F('schooner
           'schooner_light_3': [F('schooner_3'), NF('lamp_lit')]}
 WHEN = {**STAGES, **{f'{p}{k}': v for p in ('up_', 'w_', 'g_') for k, v in STAGES.items()},
         'up_beam': [F('lamp_lit')], 'lens_lit': [F('lamp_lit')], 'lamp_fire': [F('lamp_lit')],
-        'burner_clean': [F('wick_trimmed')], 'wick_new': [F('wick_fitted')],
-        # the spiral's post and near rails, drawn in front of him while he is on the stair (build_idle_life.py rail())
-        'stair_rail': [F('climbing')], 'w_stair_rail': [F('climbing')]}
+        'burner_clean': [F('wick_trimmed')], 'wick_new': [F('wick_fitted')]}
 for k, o in life.items():
     if k in WHEN:
         o['visible_when'] = WHEN[k]
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
-    if k in ('stair_rail', 'w_stair_rail'):
-        o['layer'] = 'front'
 objects += life.values()
 VIEW_OF = ({o['id']: 'room' for o in down} | {o['id']: 'lamp_room' for o in up} | {o['id']: 'watch_room' for o in mid}
            | {o['id']: 'gallery' for o in out} | {k: v['view'] for k, v in IDLE_LIFE.items()})
@@ -969,6 +934,15 @@ def _landing(sp, at, frames=None):
             'frame_rate': 0 if frames else sp.get('frame_rate', 0), **({'frames': seq} if seq else {}),
             'scale': sp.get('scale', 2.0), 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
 
+def _sea_band(name):
+    """The shot's own sea from the schooner's waterline down past her keel, drawn after her (build_intro.py), so the
+    bottom third of her hull is under the water (owner, Dec 17 2026: she floated above it)."""
+    if name not in INTRO_ART:
+        return []
+    b = INTRO_ART[name]
+    return [{'file': b['file'], 'frame_width': b['frame_width'], 'frame_height': b['frame_height'], 'columns': 1,
+             'frame_rate': 0, 'scale': 2.0, 'at': b['at']}]
+
 def intro_scenes():
     if not INTRO_ART or not have('backgrounds/intro_sea.webp'):
         return []
@@ -977,7 +951,8 @@ def intro_scenes():
            'loop': 'audio/ambient_room.mp3',
            'fade_in': 1.4,
            'sprites': [_isheet('schooner', frame_rate=1.5, at=a['start'],
-                               move={'to': a['end'], 'seconds': 9.0}, bob={'amount': 2, 'period': 2.6})],
+                               move={'to': a['end'], 'seconds': 9.0}, bob={'amount': 2, 'period': 2.6}),
+                       *_sea_band('sea_band')],
            'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.3, 'volume': 0.8},
                       {'file': 'audio/intro_thunder.mp3', 'delay': 7.7}],
            'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 2,
@@ -1006,9 +981,9 @@ def payoff_cutscene():
     a = INTRO_ART['schooner_lit']
     ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
             'frame_rate': 0, 'scale': 2.0, 'at': a['at'], 'bob': {'amount': 2, 'period': 2.4},
-            'move': {'to': [a['at'][0] + 420, a['at'][1] + 10], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
+            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
-                          'fade_in': 0.6, 'sprites': [ship],
+                          'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
                           **({'music': 'audio/music_finale.mp3', 'music_loop': False, 'music_volume': 0.35}
                              if have('audio/music_finale.mp3') else {}),
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
@@ -1162,8 +1137,6 @@ scenario = {
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'room'],
         'character': {'x': BY_WINDOW[0], 'y': BY_WINDOW[1], 'facing': 'down', 'sprite_set': 'idle'},
-        # the ceiling round the stair's hatch, in front of him while he is on the stair, so he goes up through it
-        'foreground': [{'polygon': [[690, 0], [960, 0], [960, 66], [690, 66]], 'when': [F('climbing')]}],
         'walk_area': walk_down,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
@@ -1186,11 +1159,6 @@ scenario = {
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'watch_room'],
         'character': {'x': WATCH_FOOT[0], 'y': WATCH_FOOT[1], 'facing': 'down', 'sprite_set': 'idle'},
         **({'ambient_audio': 'audio/ambient_watch.mp3'} if have('audio/ambient_watch.mp3') else {}),
-        'foreground': [
-            # the boards in front of the stairwell's lip, over his legs while he comes up through it or goes down
-            {'polygon': [[640, 676], [912, 676], [912, 720], [640, 720]], 'when': [F('in_well')]},
-            # the ceiling round the hatch above, as he climbs up into it
-            {'polygon': [[680, 0], [960, 0], [960, 42], [680, 42]], 'when': [F('climbing')]}],
         'walk_area': walk_mid,
         'ambient_lighting': {'flicker': False, 'lights': MID_LIGHTS},
         'sprite_filter': MID_FILTER,
@@ -1211,8 +1179,6 @@ scenario = {
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'lamp_room'],
         **({'ambient_audio': 'audio/ambient_lamp.mp3'} if have('audio/ambient_lamp.mp3') else {}),
         'character': {'x': HATCH_FRONT[0], 'y': HATCH_FRONT[1], 'facing': 'down', 'sprite_set': 'idle'},
-        # the floor in front of the hatch's lip, over his legs while he comes up through it or goes down
-        'foreground': [{'polygon': [[124, 687], [410, 687], [410, 720], [124, 720]], 'when': [F('in_hatch')]}],
         'walk_area': walk_up,
         'ambient_lighting': {'flicker': False, 'lights': UP_LIGHTS},
         'sprite_filter': UP_FILTER,

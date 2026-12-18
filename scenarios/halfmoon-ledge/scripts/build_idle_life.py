@@ -9,10 +9,9 @@ The keeper's room (backgrounds/source/room_low.png):
   lamp_flame        advkit.sprites.flicker: the little reading lamp's flame stutters in the draught
   schooner_light*   the schooner in the window: her lantern far out (one warm pixel riding the swell), then three nearer
                     stages (each lower on the glass and bigger, the last with her hull and sails), one per schooner event
-  stair_rail        the spiral's central post and near rails, cut from the painting, drawn in front of him as he climbs
 
 The watch room halfway up (backgrounds/source/watch_room_low.png):
-  w_schooner_light* the schooner stages in its arched window; w_stair_rail, the spiral in front of him as he climbs;
+  w_schooner_light* the schooner stages in its arched window;
   well_glow         the stove's light coming up the stairwell, breathing
 
 The gallery outside (backgrounds/source/gallery_low.png):
@@ -48,7 +47,6 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 from advkit import sprites
 
-from scipy import ndimage
 
 LOW = os.path.join(SCN, 'backgrounds', 'source', 'room_low.png')     # the keeper's room at game resolution
 UPPER = os.path.join(SCN, 'backgrounds', 'source', 'lamp_low.png')   # the lamp room
@@ -233,45 +231,6 @@ def beam(painting, glass, frames=20, sweep=10):
         out.append(f)
     return out
 
-# the spiral stair's near parts, in front of him while he climbs: the central post (whole: he goes round behind it),
-# the curved handrail and the balusters of the lower flight, and the outer stringer of the flight above, cut from the
-# painting exactly as painted. The treads are left out (dark runs wider than RUN pixels), so he stands on them.
-RAIL_BOX = (340, 0, 472, 262)                                         # x0, y0, x1, y1 (game px) round the spiral
-POST = (391, 0, 409, 246)                                             # the central column, top to its foot
-RAIL_BANDS = [(410, 50, 472, 262), (340, 10, 358, 128)]              # the near rails: lower right, upper left
-RUN = 6
-def rail(painting=LOW, box=RAIL_BOX, post=POST, bands=RAIL_BANDS):
-    lo = np.asarray(sprites.load_rgb(painting)).astype(int)
-    x0, y0, x1, y1 = box
-    f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-    def put(mask, bx0, by0, bx1, by1):
-        part = lo[by0:by1, bx0:bx1]
-        sub = f[by0 - y0:by1 - y0, bx0 - x0:bx1 - x0]
-        sub[mask, :3] = part[mask]
-        sub[mask, 3] = 255
-    def iron(part):                                                   # grey iron: unsaturated and dark (the wall is
-        return (part.max(2) - part.min(2) < 30) & (part.mean(2) < 105)  # blue-violet, the floor brown)
-    px0, py0, px1, py1 = post
-    put(iron(lo[py0:py1, px0:px1]), px0, py0, px1, py1)
-    for bx0, by0, bx1, by1 in bands:
-        part = lo[by0:by1, bx0:bx1]
-        dark = iron(part)
-        wide = np.zeros_like(dark)                                    # the treads: long dark horizontal runs
-        for yy in range(dark.shape[0]):
-            run = 0
-            for xx in range(dark.shape[1] + 1):
-                if xx < dark.shape[1] and dark[yy, xx]:
-                    run += 1
-                    continue
-                if run >= RUN:
-                    wide[yy, xx - run:xx] = True
-                run = 0
-        put(dark & ~wide, bx0, by0, bx1, by1)
-    lab, n = ndimage.label(f[..., 3] > 0, np.ones((3, 3)))            # no specks: cracks in the wall behind it
-    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-    f[np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 8])] = 0
-    return [f]
-
 # ── the lamp room's lamp ────────────────────────────────────────────────────────────────────────────────────────
 # build_room.py painted out Gemini's flame and stamped a burnt stub on the burner (STUB at STUB_AT); these are the
 # lamp's states over it: the stub trimmed away, a new wick in its place, and the flame.
@@ -349,9 +308,6 @@ HATCH_BOX = (66, 218, 200, 258)      # the hatch, lit from the stove below
 WATCH = os.path.join(SCN, 'backgrounds', 'source', 'watch_room_low.png')
 STAGES_WATCH = {0: (146, 114), 1: (144, 115), 2: (143, 115), 3: (139, 113)}   # in its arched window, on its horizon
 WELL_BOX = (323, 212, 452, 258)       # the stairwell in the floor, lit from the stove two floors down
-W_RAIL_BOX = (338, 0, 474, 262)       # the spiral going up through the room, as downstairs
-W_POST = (392, 0, 406, 246)
-W_RAIL_BANDS = [(408, 40, 474, 250), (338, 10, 360, 120)]
 
 # ── the gallery, outside (backgrounds/source/gallery_low.png) ────────────────────────────────────────────────────
 GALLERY = os.path.join(SCN, 'backgrounds', 'source', 'gallery_low.png')
@@ -372,7 +328,6 @@ for n in range(4):
          lantern() if not n else stage(n), STAGES_WATCH[n], 3, 'watch_room')
     save(f'g_schooner_light{"_" + str(n) if n else ""}', 'Schooner lantern' if not n else 'Schooner',
          lantern() if not n else stage(n), STAGES_GAL[n], 3, 'gallery')
-save('w_stair_rail', 'The stair rail', rail(WATCH, W_RAIL_BOX, W_POST, W_RAIL_BANDS), W_RAIL_BOX, 0, 'watch_room')
 save('well_glow', 'Stairwell glow', sprites.pulse(WATCH, WELL_BOX, frames=8, amount=0.16, tint=(255, 170, 90),
                                                  threshold=150), WELL_BOX, 4, 'watch_room')
 save('ledge_spray', 'Surf on the ledge', sprites.pulse(GALLERY, SPRAY_BOX, frames=10, amount=0.4,
@@ -380,7 +335,6 @@ save('ledge_spray', 'Surf on the ledge', sprites.pulse(GALLERY, SPRAY_BOX, frame
 save('up_ship_away_3', 'The schooner going about', away(AWAY_3, (15, 12)), STAGES_UP[3], 2, 'lamp_room')
 save('up_ship_away_2', 'The schooner going about', away(AWAY_2, (9, 8)), STAGES_UP[2], 2, 'lamp_room')
 save('up_beam', 'The beam on the sea', beam(UPPER, GLASS_UP), GLASS_UP, 6, 'lamp_room')
-save('stair_rail', 'The stair rail', rail(), RAIL_BOX, 0)
 save('hatch_glow', 'Hatch glow', sprites.pulse(UPPER, HATCH_BOX, frames=8, amount=0.14, tint=(255, 170, 90),
                                                threshold=150), HATCH_BOX, 4, 'lamp_room')
 save('burner_clean', 'Burner', burner_clean(), STUB_BOX, 0, 'lamp_room')

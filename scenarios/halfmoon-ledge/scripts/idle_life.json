@@ -323,24 +323,6 @@
       368.0
     ]
   },
-  "w_stair_rail": {
-    "name": "The stair rail",
-    "view": "watch_room",
-    "sprite": {
-      "file": "sprites/idle/w_stair_rail.png",
-      "frame_width": 136,
-      "frame_height": 262,
-      "columns": 1,
-      "rows": 1,
-      "frame_rate": 0,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      812.0,
-      698.7
-    ]
-  },
   "well_glow": {
     "name": "Stairwell glow",
     "view": "watch_room",
@@ -429,24 +411,6 @@
     "position": [
       105.0,
       370.7
-    ]
-  },
-  "stair_rail": {
-    "name": "The stair rail",
-    "view": "room",
-    "sprite": {
-      "file": "sprites/idle/stair_rail.png",
-      "frame_width": 132,
-      "frame_height": 262,
-      "columns": 1,
-      "rows": 1,
-      "frame_rate": 0,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      812.0,
-      698.7
     ]
   },
   "hatch_glow": {

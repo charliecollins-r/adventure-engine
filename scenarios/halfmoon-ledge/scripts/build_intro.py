@@ -61,11 +61,20 @@ lum = rgb.mean(2)
 ship = poly.astype(bool) & ((lum < 60) | (rgb[..., 0] - rgb[..., 2] > 40))
 ship = ndimage.binary_fill_holes(ndimage.binary_closing(ship, iterations=1)) & poly.astype(bool)
 ship &= ~((rgb[..., 2] - rgb[..., 0] > 25) & (lum > 45) & (lum < 120))   # the sky between her sails stays sky
+_lab, _n = ndimage.label(ship, structure=np.ones((3, 3)))           # only her: the cloud strokes the outline caught
+ship = _lab == 1 + int(np.argmax(ndimage.sum(ship, _lab, range(1, _n + 1))))   # would sail along with her
 LANTERN = (406, 176, 424, 196)                   # x0, y0, x1, y1: her stern lantern, the one light kept bright
 lantern = np.zeros_like(ship)
 lantern[LANTERN[1]:LANTERN[3], LANTERN[0]:LANTERN[2]] = True
 lantern &= ship & (lum > 120)
-HORIZON = 180                                    # the far sea's edge
+HORIZON = 180                                    # where the fog band sits (the sky's pale foot)
+SEA = 200                                        # the first row of open sea (measured on the picture)
+# Where the sea cuts her hull (owner, Dec 17 2026: she was drawn above the water, floating): about a third of the way
+# up her hull: row 202 of the card's picture (her deck at about 187, her keel at 210), and the game row her waterline
+# sits on in each shot, a few rows into the open sea (row 200 on) so the sea shows behind her hull on both sides; a
+# waterline on the sea's very edge reads as a ship standing on the horizon.
+RAW_WL = 202
+WL_AT = {'schooner': 205, 'schooner_lit': 209}
 
 # ── the beam out of the sky ─────────────────────────────────────────────────────────────────────────────────────────
 # the beam is the only warm thing in this sky (the clouds are blue and violet): every warm pixel right of the lantern
@@ -123,6 +132,7 @@ step = np.clip(step, 0, 0.5)[..., None]
 def fog(img):
     return (img * (1 - step) + FOG * step).round().astype(np.uint8)
 out = fog(out)
+sea_dark = out.copy()
 P.save(P.upscale(out, UP), os.path.join(SCN, 'backgrounds/intro_sea.webp'))
 
 # ── the payoff's picture (setting.cutscenes.lamp_lit): the same shot, the lamp lit (the raw's own lantern) and the
@@ -136,7 +146,8 @@ rim = cone & ~ndimage.binary_erosion(cone, iterations=2)
 BEAM_RGB = np.array([250, 216, 150])
 a = np.where(rim, np.where((xx + yy) % 2 == 0, 0.5, 0.0), np.where(cone, 0.55, 0.0))[..., None]   # a dithered edge
 lit_out = (clean * (1 - a) + BEAM_RGB * a).round().astype(np.uint8)
-P.save(P.upscale(fog(lit_out), UP), os.path.join(SCN, 'backgrounds/intro_sea_lit.webp'))
+sea_lit = fog(lit_out)
+P.save(P.upscale(sea_lit, UP), os.path.join(SCN, 'backgrounds/intro_sea_lit.webp'))
 
 # ── the schooner sprite: a night silhouette, her lantern lit ────────────────────────────────────────────────────────
 x0, x1 = np.nonzero(ship.any(0))[0][[0, -1]]
@@ -178,15 +189,36 @@ full[..., :3] = rgb[y0:y1 + 1, x0:x1 + 1]
 full[..., 3] = np.where(ship[y0:y1 + 1, x0:x1 + 1], 255, 0)
 Image.fromarray(full[:, ::-1]).save(os.path.join(SCN, 'sprites/intro_schooner_lit.png'))
 
-# her run in the opening: in from beyond the right edge toward the ledge, her keel just under the far horizon (she is
-# farther out than the card's ship), 960x720 units, bottom-centre
-WATERLINE = round((HORIZON + 8) * 720 / H)
+# ── the sea in front of her: a band of each shot's own sea, from her waterline down past her keel, drawn after her
+# sprite, so the bottom third of her hull is under the water and a bob (2 units, under a game pixel) never lifts the
+# keel clear. Its top edge rolls a row up and down like the swell; below it the band is the picture itself, so only
+# her hull shows it.
+X_FROM = 260                                     # her runs keep right of this
+def band(pic, wl, keel_rows, name):
+    top, bot = wl - 1, wl + keel_rows + 4
+    xs = np.arange(X_FROM, W)
+    wave = np.round(np.sin(xs * 0.55) * 0.75).astype(int)          # -1, 0 or 1
+    b = np.zeros((bot - top, len(xs), 4), np.uint8)
+    b[..., :3] = pic[top:bot, X_FROM:W]
+    b[..., 3] = np.where(np.arange(top, bot)[:, None] >= wl + wave[None, :], 255, 0)
+    Image.fromarray(b).save(os.path.join(SCN, f'sprites/{name}.png'))
+    return {'file': f'sprites/{name}.png', 'frame_width': len(xs), 'frame_height': bot - top, 'columns': 1,
+            'at': [(X_FROM + len(xs) / 2) * 2, round(bot * 720 / H, 3)]}
+units_y = lambda row: round(row * 720 / H, 3)
+
+# her run in the opening: in from beyond the right edge toward the ledge, her waterline on WL_AT, bottom-centre
+# (960x720 units); the payoff's ship where the card has her, her waterline on the card's
+lit_h = int(y1 - y0 + 1)
+WL_ROW = {'schooner': (RAW_WL - int(y0)) // 2, 'schooner_lit': RAW_WL - int(y0)}   # her waterline, in sheet rows
+far_y = units_y(WL_AT['schooner'] + (fh - WL_ROW['schooner']))
 meta = {'schooner': {'file': 'sprites/intro_schooner.png', 'frame_width': fw, 'frame_height': fh,
                      'columns': 2, 'source': [int(x0), int(y0), int(x1), int(y1)],
-                     'start': [1010, WATERLINE], 'end': [700, WATERLINE]},
+                     'start': [1010, far_y], 'end': [700, far_y]},
         'schooner_lit': {'file': 'sprites/intro_schooner_lit.png', 'frame_width': int(x1 - x0 + 1),
-                         'frame_height': int(y1 - y0 + 1), 'columns': 1,
-                         'at': [round((x0 + x1 + 1) / 2 * 2), round((y1 + 1) * 720 / H)]}}
+                         'frame_height': lit_h, 'columns': 1,
+                         'at': [round((x0 + x1 + 1) / 2 * 2), units_y(WL_AT['schooner_lit'] + (lit_h - WL_ROW['schooner_lit']))]},
+        'sea_band': band(sea_dark, WL_AT['schooner'], fh - WL_ROW['schooner'], 'intro_sea_band'),
+        'sea_band_lit': band(sea_lit, WL_AT['schooner_lit'], lit_h - WL_ROW['schooner_lit'], 'intro_sea_band_lit')}
 json.dump(meta, open(os.path.join(SCN, 'sprites/intro.json'), 'w'), indent=2)
 print(f"wrote backgrounds/intro_sea.webp, sprites/intro_schooner.png: the schooner {fw}x{fh} game pixels, "
       f"{int(fill.sum())} beam pixels taken out of the sky, {int(lit.sum())} lantern pixels darkened")
