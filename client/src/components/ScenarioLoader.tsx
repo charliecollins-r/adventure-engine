@@ -361,7 +361,7 @@ const MENU_SHELL_CSS = `
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
 .ae-lobby-top-mid:empty { flex: 1 1 0; }
 @media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
-.ae-lobby-head { display: grid; gap: 0.2em; }
+.ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
 .ae-lobby-made { margin: 0; font-size: 1.05em; font-style: italic; color: rgba(246,239,225,0.72); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
 .ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
@@ -1210,7 +1210,7 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
             </div>
             <div className="ae-lobby-head">
               <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
-              {/* said once here instead of on every card (owner, Dec 18 2026) */}
+              {/* said once, beside the title, instead of on every card (owner, Dec 18 2026); beside, not under, to keep height for the cards */}
               <p data-lobby-made className="ae-lobby-made">{MAKER_LINE}</p>
             </div>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
