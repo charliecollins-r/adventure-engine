@@ -10,6 +10,7 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **The Build page's "See it in action", rebuilt** (owner, Dec 18 2026: smaller tiles, a modal for the details, every pattern, condition and effect, and a fourth category). 125 small tiles (the picture, the name, the game small: eight to a row at 1440, two on a phone) in four categories: Puzzle patterns 30, Conditions 24, Effects 42 (every working one; `killer_is` and `trigger_event` left out) and More 29. 26 live clips, 10 stills, 68 diagrams; 21 tiles are JSON examples because no game uses the type yet (`add_noise`, `set_noise`, `sense`, `noise_above`, `noise_below`, `patrol_active` and 15 patterns). A click opens a modal (clip or diagram large, line, game and room, JSON, schema link). `make-build-clips.mjs --check` fails when a pattern, working condition or working effect has no tile; `menu.cjs` checks the categories against the header's numbers. 4.61 MB of the 12 MB budget. Halfmoon's chain and stages clips still show its old rooms (refilm with `make-build-clips.mjs` when convenient).
 - **Halfmoon Ledge: short stairs and a schooner in the water** (owner's feedback).
   - **The stairs.** The long stair climbs are gone. They layered badly against the spiral's painted treads. Now:
     - he climbs the spiral's two lowest treads, or walks to the stairwell's or the hatch's edge;
