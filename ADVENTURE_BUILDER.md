@@ -3,9 +3,9 @@
 > How to make a point-and-click adventure for this engine: one JSON file, your pictures and sounds, no programming.
 
 <p align="center">
-  <img src="docs/images/builder-feeding-station.webp" width="800" alt="The Harvest: the Feeding Station, the pilot by the door and the Keth-Vari behind its energy barrier" />
+  <img src="docs/images/builder-spring-pool.webp" width="800" alt="Follow the Water: Nell at the spring pool in the jungle, the water and energy meters at the top left, her lighter in the item strip" />
   <br />
-  <em>The room, the prisoner behind the energy barrier, the floor he walks on, the dialogue and the puzzles are all declared in one JSON file. The showcases also use build scripts to line up their art and write that file; a game of your own needs neither.</em>
+  <em>The room, the hero, the floor she walks on, the meters, the items, the dialogue and the puzzles are all declared in one JSON file. The showcases also use build scripts to line up their art and write that file; a game of your own needs neither.</em>
 </p>
 
 This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
@@ -1768,7 +1768,7 @@ Dev mode auto-enables debug mode (visible hotspot outlines) and skips the intro 
   <img src="docs/images/dev-panel-views.webp" width="400" alt="Dev Panel: the Views tab" />
   <img src="docs/images/dev-panel-objects.webp" width="400" alt="Dev Panel: the Objects inspector" />
   <br />
-  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar holds the <code>setting.dev_skip</code> shortcuts</em>
+  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar also holds the <code>setting.dev_skip</code> shortcuts when a game declares them</em>
 </p>
 
 <p align="center">
@@ -1801,9 +1801,9 @@ Features:
 The editor reads your scenario JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
 
 <p align="center">
-  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: the Feeding Station with hotspots, sprites and the floor outline" />
+  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: Follow the Water's spring pool with hotspots, sprites and the floor outline" />
   <br />
-  <em>Visual Editor showing the Feeding Station: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
+  <em>Visual Editor showing Follow the Water's spring pool: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
 </p>
 
 <p align="center">

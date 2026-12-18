@@ -7,9 +7,9 @@
 > For the project overview, see the [`README`](README.md).
 
 <p align="center">
-  <img src="docs/images/dev-panel-objects.webp" width="800" alt="The ?dev layout: hotspot outlines over the Feeding Station and the Objects inspector" />
+  <img src="docs/images/dev-panel-objects.webp" width="800" alt="The ?dev layout: hotspot outlines over Follow the Water's spring pool and the Objects inspector" />
   <br />
-  <em>Engine internals exposed under <code>?dev</code>: hotspot outlines, the object state inspector with interaction counts, and the <code>dev_skip</code> shortcuts, all driven by the scenario JSON.</em>
+  <em>Engine internals exposed under <code>?dev</code>: hotspot outlines, the meters and score, and the object state inspector with interaction counts (and a game's <code>dev_skip</code> shortcuts when it has them), all driven by the scenario JSON.</em>
 </p>
 
 ---

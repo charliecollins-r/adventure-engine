@@ -121,7 +121,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── review-check.mjs          ← A panel round's quoted word fixes (cuts, rewrites) checked against scenario.json (+ tools/test/)
 │   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts; the Build page's numbers counted from BuildMatrix's lists, in step with schema-keys.json; one repository name everywhere (client/package.json's `repository`); the agent-guide sections the Build page's prompt names still exist; each FEATURES.md row's ids are in its "Built by" module (a driver generator read with its parts folder); no studio, series or console names in the README or a card's words (+ tools/test/)
 │   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
-│   ├── make-readme-hero.py       ← README.md's first picture: a scene from each showcase cut on a slant like the card covers
+│   ├── make-readme-hero.py       ← README.md's first picture: a scene from five of the adventures, cut on a slant like the card covers
 │   ├── make-readme-panel.py      ← README.md's review-panel chart (scores by round from reviews/, the seven panelists)
 │   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit, stand spots; accept.mjs: warnings accepted by class and count for --strict; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
