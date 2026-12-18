@@ -59,6 +59,7 @@ const effect = (root, type, extra = () => true) => deep(root, (o) => o.type === 
 function fmt(v, ind = '', depth = 0) {
   const MAXS = 64, MAXA = 3, W = 74;
   const one = (x, d) => {
+    if (x && typeof x === 'object' && typeof x.__raw === 'string') return x.__raw;   // an elision: "… 2 more"
     if (typeof x === 'string') return JSON.stringify(x.length > MAXS ? `${x.slice(0, MAXS - 1).trimEnd()}…` : x);
     if (x === null || typeof x !== 'object') return JSON.stringify(x);
     if (d > 4) return Array.isArray(x) ? '[…]' : '{…}';
@@ -89,10 +90,15 @@ function snippetText(key, value) {
 
 // ---- the gallery ----------------------------------------------------------------------------------------------------
 // The families, in the order the filter lists them (BuildClips.tsx gives each its colour).
-const FAMILIES = [
-  ['world', 'Rooms and staging'], ['people', 'Characters'], ['story', 'Words and story'], ['puzzles', 'Puzzles'],
-  ['danger', 'Danger and time'], ['look', 'Light, sound and pictures'], ['help', 'Help and play'],
-];
+// The gallery's four categories are the Build page's own numbers (the header's "working effects", "working
+// conditions", "puzzle patterns"), each with a tile for every item in BuildMatrix.tsx's lists, then More: every
+// feature below that isn't one of those (walking, floors, sprites, light, sound, cinematics, passwords, co-op…).
+const FAMILIES = [['patterns', 'Puzzle patterns'], ['conditions', 'Conditions'], ['effects', 'Effects'], ['more', 'More']];
+// the features' own grouping, kept as each More tile's `group` (the search reads it)
+const GROUPS = {
+  world: 'Rooms and staging', people: 'Characters', story: 'Words and story', puzzles: 'Puzzles',
+  danger: 'Danger and time', look: 'Light, sound and pictures', help: 'Help and play',
+};
 
 const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', WR = 'wren-and-the-frozen-flame', HM = 'halfmoon-ledge';
 
@@ -134,7 +140,7 @@ const FEATURES = [
       crop: [420, 260, 480], click: ['black_cat', 'hand'], lead: 0.4, seconds: 6, poster: 3.5 } },
   { key: 'chain', family: 'world', keys: ['then', 'play_pose', 'traverse', 'move_object'], title: 'One click, a little scene',
     what: 'Effects chain with then: he kneels to fill the dish (play_pose), steps back (traverse), and the cat leaps down to it (move_object).',
-    doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', 0, 'kipper'), 'play_pose')],
+    doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', 1, 'kipper'), 'play_pose')],
     film: { scenario: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
   { key: 'stages', family: 'world', keys: ['visible_when', 'object_visible', 'object_hidden', 'events', 'time_after'], title: 'A threat you watch come closer',
     what: 'Timed events set a flag per stage; each schooner sprite has visible_when on its stage, so the ship draws nearer in the window.',
@@ -286,7 +292,7 @@ const FEATURES = [
     film: { scenario: TL, view: 'attic', lead: 0.2, seconds: 5, poster: 2 } },
   { key: 'lighting', family: 'look', keys: ['lighting_variants', 'flash'], title: 'The light comes on',
     what: 'He climbs to the lamp; lighting_variants swap the room\'s lights when lamp_lit is set, a flash cue fires, and the schooner turns away.',
-    doc: 'views', snip: [HM, 'room', 'lighting_variants', (s) => view(s, 'room').lighting_variants],
+    doc: 'views', snip: [HM, 'lamp_room', 'lighting_variants', (s) => view(s, 'lamp_room').lighting_variants],
     film: { scenario: HM, view: 'room', pixel: true, setup: [{ type: 'add_item', item: 'lamp_wick' }, { type: 'add_item', item: 'oil_can_full' }, { type: 'add_item', item: 'dry_matches' }, { type: 'set_flag', flag: 'schooner_1', value: 'true' }],
       at: { x: 880, y: 660, facing: 'right' }, click: ['stair', 'move'], skip: 4.6, lead: 0.2, seconds: 6, poster: 3.6 } },
   { key: 'glow', family: 'look', keys: ['glow', 'set_animation'], title: 'A glow that breathes',
@@ -336,6 +342,205 @@ const FEATURES = [
     doc: null, snip: [WR, null, null, null, 'Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.'] },
 ];
 
+// ---- the toolbox's tiles: every working effect, every working condition, every puzzle pattern ---------------------
+// The lists are BuildMatrix.tsx's own (EFFECTS, CONDITIONS, PLANNED, PATTERNS: the ones the header counts and
+// tools/check-docs.mjs keeps in step with the schema), so --check fails the moment one has no tile. A tile either
+// takes over a feature above (`from`: its clip, still or diagram, its JSON and its words; the feature then leaves
+// More), or shows a real use found in the games (`at`: [scenario, object, verb, item] or found by itself, read from
+// that scenario.json now) drawn as a diagram, or, for the few no game uses yet, a short `example` marked as one.
+const MATRIX = fs.readFileSync(path.join(ROOT, 'client/src/components/BuildMatrix.tsx'), 'utf8');
+const unq = (q, s) => s.replace(new RegExp(`\\\\${q}`, 'g'), q);
+/** One of BuildMatrix's [name, meaning] lists (the same lines check-docs.mjs reads). */
+function matrixList(name) {
+  const at = MATRIX.indexOf(`const ${name}`);
+  const body = MATRIX.slice(at, MATRIX.indexOf('\n];', at));
+  return [...body.matchAll(/\[\s*'([a-z_]+)'\s*,\s*(['"])((?:\\.|(?!\2).)*)\2\s*\]/g)].map((m) => [m[1], unq(m[2], m[3])]);
+}
+const PLANNED = [...(MATRIX.match(/const PLANNED = new Set\(\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+const M_EFFECTS = matrixList('EFFECTS').filter(([t]) => !PLANNED.includes(t));
+const M_CONDITIONS = matrixList('CONDITIONS').filter(([t]) => !PLANNED.includes(t));
+const M_PATTERNS = (() => {
+  const at = MATRIX.indexOf('const PATTERNS');
+  const body = MATRIX.slice(at, MATRIX.indexOf('\n];', at));
+  return [...body.matchAll(/\[\s*(\d+)\s*,\s*'((?:\\.|[^'])*)'\s*,\s*(['"])((?:\\.|(?!\3).)*)\3\s*\]/g)].map((m) => [Number(m[1]), unq("'", m[2]), unq(m[3], m[4])]);
+})();
+
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'scenarios/manifest.json'), 'utf8'));
+const FW = 'follow-the-water', MG = 'wreck-of-the-marguerite', AB = 'as-big-as-it-looks', MP = 'moon-in-the-millpond';
+// where a use is looked for first: the small games read best in a tile
+const SEARCH = [TL, HM, WR, MP, AB, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x));
+const NOT_PLAY = new Set(['dev_skip', 'passwords', 'metadata', 'lint']);   // tester shortcuts aren't a use
+
+/** depth-first, file order, skipping tester shortcuts: the first value `pred` accepts, with its parent array/object */
+function findIn(root, pred) {
+  let hit;
+  // parent: what holds it (an array or an object); owner: the nearest object above it (an event holding a `when`)
+  const walk = (o, parent, owner) => {
+    if (hit || !o || typeof o !== 'object') return;
+    if (!Array.isArray(o) && pred(o)) { hit = { node: o, parent, owner }; return; }
+    const next = Array.isArray(o) || o.type === 'all_of' || o.type === 'any_of' ? owner : o;
+    for (const [k, v] of Array.isArray(o) ? o.map((x, i) => [i, x]) : Object.entries(o)) if (!NOT_PLAY.has(k)) walk(v, o, next);
+  };
+  walk(root, null, null);
+  return hit;
+}
+const roomOfObject = (s, id) => s.views.find((v) => (v.objects ?? []).includes(id))?.id ?? null;
+const firstLine = (x) => findIn(x, (o) => o.type === 'message' && typeof o.text === 'string')?.node.text;
+/** An effect's own fields on one line (its type left out), for the diagram. */
+const argsOf = (e) => Object.entries(e).filter(([k]) => !['type', 'then', 'else', 'effects', 'beats', 'steps', 'voice', 'chain'].includes(k))
+  .map(([k, v]) => `${k}: ${typeof v === 'object' ? (Array.isArray(v) ? `[${v.length}]` : '{…}') : JSON.stringify(v)}`).join(', ');
+const ARG_KEYS = ['flag', 'item', 'object', 'view', 'phase', 'widget', 'patrol', 'pursuer', 'meter', 'cycle', 'checkpoint', 'seconds', 'count', 'threshold'];
+/** A condition on one line: `flag_is lamp_lit`, `object_state door = open`, `meter_below air < 20`. */
+function condLabel(c) {
+  const k = ARG_KEYS.find((x) => c[x] != null);
+  let t = c.type + (k ? ` ${c[k]}` : '');
+  if (c.state) t += ` = ${c.state}`;
+  if (c.flag && c.value != null && c.value !== 'true') t += ` = ${c.value}`;
+  for (const [f, op] of [['below', '<'], ['above', '>'], ['value', '']]) if (!c.flag && c[f] != null && typeof c[f] !== 'object') t += op ? ` ${op} ${c[f]}` : ` ${c[f]}`;
+  return t;
+}
+/** `then` around one effect: the effects before and after it folded to a count. */
+function around(list, e) {
+  const i = list.indexOf(e);
+  if (i < 0) return [e];
+  const out = [];
+  if (i > 0) out.push({ __raw: `… ${i} before` });
+  out.push(e);
+  if (i < list.length - 1) out.push({ __raw: `… ${list.length - 1 - i} more` });
+  return out;
+}
+const containsType = (x, kind, type) => !!findIn(x, (o) => o.type === type);
+const contains = (x, t) => x === t || (!!x && typeof x === 'object' && Object.values(x).some((v) => contains(v, t)));
+/** `x` cut down around `t`: every list on the way to it folded to counts before and after, so the snippet shows it. */
+function focus(x, t) {
+  if (x === t || !x || typeof x !== 'object') return x;
+  if (Array.isArray(x)) { const i = x.findIndex((e) => contains(e, t)); return i < 0 ? x : around(x, x[i]).map((e) => (e === x[i] ? focus(e, t) : e)); }
+  return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, contains(v, t) ? focus(v, t) : v]));
+}
+
+/** A real use of an effect or condition type in the games: the interaction it sits in (or the event, view, item…). */
+function findUse(type, kind, at) {
+  const order = at ? [at[0]] : SEARCH;
+  // first an interaction a player clicks, in any game; then anywhere (an event, a view's entry, an item, a hint)
+  for (const sid of order) {
+    const s = scenario(sid);
+    for (const o of s.objects) {
+      if (at && at[1] && o.id !== at[1]) continue;
+      for (const i of o.interactions ?? []) {
+        if (at && at[2] && i.verb !== at[2]) continue;
+        if (at && at[3] && i.item !== at[3]) continue;
+        const hit = findIn(kind === 'effect' ? i.then : i.when, (x) => x.type === type);
+        if (hit) return { sid, s, o, i, hit, view: roomOfObject(s, o.id) };
+      }
+    }
+  }
+  if (at && at[1]) return null;
+  for (const sid of order) {
+    const s = scenario(sid);
+    const hit = findIn(s, (x) => x.type === type);
+    if (hit) return { sid, s, hit };
+  }
+  return null;
+}
+
+/** The tile's JSON: the interaction cut down to the part that shows the type. */
+function useSnippet(u, kind) {
+  const t = u.hit.node;
+  if (u.i) {
+    const { verb, item, when, then } = u.i;
+    const v = { verb };
+    if (item) v.item = item;
+    if (kind === 'condition') {
+      v.when = focus(when, t);
+      v.then = (then ?? []).length > 1 ? [then[0], { __raw: `… ${then.length - 1} more` }] : then;
+    } else {
+      if (when?.length) v.when = when.length > 2 ? [...when.slice(0, 2), { __raw: `… ${when.length - 2} more` }] : when;
+      v.then = focus(then, t);
+    }
+    return { key: null, value: v };
+  }
+  // outside an interaction: the event, hint or conditional_effect that reads the condition, or the effect itself
+  if (kind === 'condition' && u.hit.owner) {
+    const o = Object.fromEntries(Object.entries(u.hit.owner).filter(([k]) => !['interactions', 'sprite', 'description', 'voice'].includes(k)));
+    return { key: null, value: focus(o, t) };
+  }
+  return { key: null, value: t };
+}
+
+const EX = 'Example';
+const EFFECT_TILES = {
+  message: { from: 'message' }, random_message: {}, set_flag: {}, set_state: { from: 'states' },
+  add_item: { from: 'items' }, remove_item: {}, transform_item: {}, equip_item: { from: 'wearable' },
+  show_object: {}, hide_object: {}, move_object: { from: 'move_object' }, set_animation: {}, play_animation: {},
+  set_view: { from: 'exits' }, show_closeup: { from: 'show_closeup' }, show_dialogue: { from: 'show_dialogue' },
+  open_widget: { from: 'open_widget' }, game_over: { from: 'game_over' }, add_score: { from: 'score' },
+  advance_phase: {}, conditional_effect: { from: 'branches' }, delay_then: {}, sequence: { from: 'sequence' },
+  play_sound: {}, play_cutscene: { from: 'cutscene' }, camera_zoom: { from: 'camera_zoom' }, play_pose: { from: 'pet' },
+  set_character: {}, traverse: { from: 'rope' },
+  add_noise: { example: { verb: 'hand', then: [{ type: 'add_noise', amount: 30 }, { type: 'message', text: 'The crate scrapes across the floor. Too loud.' }] },
+    data: { verb: 'hand', obj: 'Crate', line: 'The crate scrapes across the floor. Too loud.' } },
+  set_noise: { example: { verb: 'hand', when: [{ type: 'noise_above', threshold: 29 }], then: [{ type: 'message', text: 'I squeeze into the empty drawer and lie still.' }, { type: 'set_noise', amount: 10 }] },
+    data: { verb: 'hand', obj: 'Drawer', line: 'I squeeze into the empty drawer and lie still.' } },
+  start_hiding: { from: 'start_hiding' }, stop_hiding: {}, meter_add: { from: 'meters' }, meter_set: {}, meter_transfer: {},
+  set_checkpoint: { from: 'checkpoints' }, clear_checkpoint: {}, pursuer_divert: {}, pursuer_reset: {},
+  sense: { example: { verb: 'talk', then: [{ type: 'sense', radius: 2, kinds: [{ label: 'cold air', views: ['vent_exit'] }, { label: 'the hunter', patrol: 'drone' }], text: 'Nothing I can hear. Nothing I can smell.' }] },
+    data: { verb: 'talk', obj: 'Listen', line: 'Cold air to the north, 2 screens away.' } },
+  visual_cue: { from: 'cues' },
+};
+const CONDITION_TILES = {
+  flag_is: {}, flag_not: {}, object_state: {}, has_item: {}, not_has_item: {}, item_count: {}, view_is: {}, not_in_view: {},
+  phase_is: {}, widget_solved: {}, object_visible: {}, object_hidden: {},
+  noise_above: { example: { id: 'noise_listening', trigger: { type: 'noise_above', threshold: 49 }, one_shot: false, effects: [{ type: 'message', text: 'Footsteps stop overhead. Someone is listening.' }] },
+    data: { cond: 'noise_above 49', yes: 'Footsteps stop overhead. Someone is listening.', no: 'Quiet enough: nothing stirs.' } },
+  noise_below: { example: { verb: 'move', when: [{ type: 'noise_below', threshold: 20 }], then: [{ type: 'message', text: 'Quiet now. I slip past the door.' }] },
+    data: { cond: 'noise_below 20', yes: 'Quiet now. I slip past the door.', no: 'Too much racket to risk the hallway.' } },
+  is_hiding: {}, not_hiding: {}, patrol_near: { from: 'patrols' },
+  patrol_active: { example: { verb: 'look', when: [{ type: 'patrol_active', patrol: 'drones' }], then: [{ type: 'message', text: 'Lights sweep the far corridor. The drones are out.' }] },
+    data: { cond: 'patrol_active drones', yes: 'Lights sweep the far corridor. The drones are out.', no: 'The corridor is dark and still.' } },
+  pursuer_near: { from: 'pursuers' }, meter_below: {}, cycle_is: { from: 'cycles' }, checkpoint_is: {},
+  time_after: { from: 'clock' }, time_before: {},
+};
+
+// The 30 patterns: a real moment from the games where one shows it (`at` as above, or `snip` like a feature's),
+// else the schema's own example. `shape` draws the diagram: rows of steps that run into `end` (`alt`: the rows are
+// two ways to the same thing, lit in turn).
+const P = (rows, end, alt) => ({ rows, end, alt: !!alt });
+const PATTERN_TILES = {
+  1: { at: [TL, 'toy_shelf', 'look', null, 1], shape: P([['Look at the shelf']], 'Something to try'), what: 'No item needed and no condition: the first click is already a small win.' },
+  2: { at: [TL, 'toy_chest', 'use_item', 'little_key'], shape: P([['magnet + yo-yo', 'fish the key', 'open the chest', 'the drawing']], 'the round door'), what: 'Each answer opens the next question: the key comes out of the crack, the key opens the chest, the chest holds the drawing.' },
+  3: { at: [HM, 'lamp', 'look', null, 1], shape: P([['trim the wick', 'fit it'], ['fill the oil']], 'light the lamp'), what: 'Two jobs that can be done in either order, and the lamp only answers once both are done (two conditions in one when).' },
+  4: { at: [TL, 'toy_chest', 'use_item', 'little_key'], shape: P([['open the chest', 'show the drawing', 'read its colours']], 'more of the room'), what: 'Each solved step shows more of the room: show_object brings out what was hidden.' },
+  5: { example: [{ verb: 'use_item', item: 'wire_cutters', then: [{ type: 'set_state', object: 'window', state: 'mesh_cut' }, { type: 'advance_phase', phase: 'almost_free' }] }, { verb: 'move', when: [{ type: 'phase_is', phase: 'almost_free' }], then: [{ type: 'message', text: 'The frame is painted shut. I need something to pry it.' }] }], shape: P([['cut the mesh', 'almost free']], 'painted shut: one more'), what: 'The way out opens onto one more obstacle; advance_phase moves the story to its next stage at that moment.' },
+  6: { example: { id: 'key', name: 'Little Key', examine: [{ verb: 'look', then: [{ type: 'message', text: 'Stamped on the bow: 302.' }, { type: 'set_flag', flag: 'saw_302' }] }] }, shape: P([['the key'], ['its stamp: 302']], 'a drawer and a safe'), what: 'One item, two uses: it opens a drawer, and looking at it gives the safe its code.' },
+  7: { at: [MP], type: 'transform_item', shape: P([['a bucket', 'a water bucket', 'a minnow bucket']], 'the heron\'s toll'), what: 'One thing unfolds in layers: transform_item turns the same item into the next version of itself.' },
+  8: { snip: [TL, null, 'puzzle_widgets', (s) => ({ id: s.puzzle_widgets[0].id, widget_type: s.puzzle_widgets[0].widget_type, solution: s.puzzle_widgets[0].solution ?? s.puzzle_widgets[0].config?.solution })], shape: P([['the drawing\'s balloons']], 'the colour lock'), what: 'Nothing in the hand opens it, only knowing the answer: the lock takes the colours at any time.' },
+  9: { example: { verb: 'use_item', item: 'uv_flashlight', when: [{ type: 'object_state', object: 'poster', state: 'hanging' }], then: [{ type: 'message', text: "Under the UV light, invisible ink glows: '7-4-1-9'" }, { type: 'set_flag', flag: 'found_uv_code' }] }, shape: P([['UV lamp on the poster'], ['on the desk'], ['on the wall']], 'a hidden layer'), what: 'A tool that shows what was hidden: every object with a secret answers use_item with it.' },
+  10: { snip: [MG, null, 'puzzle_widgets', (s) => { const w = s.puzzle_widgets.find((x) => x.widget_type === 'keypad'); return { id: w.id, widget_type: w.widget_type, solution: w.solution ?? w.config?.solution }; }], shape: P([['clue one'], ['clue two']], 'the safe'), what: 'Two clues from two places make the answer; nothing in the JSON joins them but the player.' },
+  11: { example: [{ verb: 'use_item', item: 'nail', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 5 }] }, { verb: 'hand', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 40 }] }], shape: P([['pick it: quiet, slow'], ['smash it: loud, quick']], 'the case open', true), what: 'A loud way and a quiet way to the same thing: two interactions on one object, with different add_noise.' },
+  12: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'safe', state: 'open' }], then: [{ type: 'add_item', item: 'ledger' }, { type: 'set_flag', flag: 'safe_left_open' }] }, shape: P([['open the safe', 'leave it open?']], 'someone notices'), what: 'Solving leaves a trace: the flag it sets is what the danger checks next time.' },
+  13: { at: [HV], type: 'pursuer_divert', shape: P([['the call-stone', 'the Curator goes', 'move now']], 'the office'), what: 'Lure the danger away, then move while it is gone: pursuer_divert sends the hunter off.' },
+  14: { look: 'stages', snip: [HM, null, null, (s) => ({ events: s.events.slice(0, 2).map((e) => ({ ...e, effects: e.effects.slice(0, 1) })) })], shape: P([['the schooner nears']], 'light the lamp in time'), what: 'Time is running out on screen: timed events bring the schooner closer, stage by stage.' },
+  15: { at: [HM, 'reading_lamp', 'use_item', 'oil_can_full'], shape: P([['fill the lit lamp: a warning'], ['fill it again: the end']], 'the obvious move costs', true), what: 'The obvious move works but costs dearly, and it is fairly warned first: the first try warns, the second kills.' },
+  16: { example: [{ verb: 'hand', when: [{ type: 'flag_is', flag: 'radio_playing' }], then: [{ type: 'message', text: 'The radio covers the crack of the drawer.' }, { type: 'add_noise', amount: 8 }] }, { verb: 'hand', then: [{ type: 'add_noise', amount: 35 }] }], shape: P([['radio on: quiet'], ['radio off: loud']], 'the drawer forced', true), what: 'Something louder covers you: while its flag holds, the same act costs less noise.' },
+  17: { example: { verb: 'use_item', item: 'bucket_of_water', when: [{ type: 'object_state', object: 'door', state: 'closed' }], then: [{ type: 'remove_item', item: 'bucket_of_water' }, { type: 'set_flag', flag: 'door_trap_set' }] }, shape: P([['set the bucket', 'wait']], 'the trap springs'), what: 'Prepare the room for what is coming: a flag the danger\'s arrival checks.' },
+  18: { at: [TL, 'floor_crack', 'use_item', 'magnet'], shape: P([['the magnet alone']], 'it teaches what\'s missing'), what: 'A try that fails with a reason: the answer says what is still missing.' },
+  19: { look: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]], shape: P([['a strap'], ['a hook']], 'a grappling line'), what: 'Two odd things make a useful third: a combination with its own line.' },
+  20: { example: [{ verb: 'use_item', item: 'key', then: [{ type: 'set_state', object: 'cabinet', state: 'open' }] }, { verb: 'use_item', item: 'crowbar', then: [{ type: 'set_state', object: 'cabinet', state: 'open' }, { type: 'add_noise', amount: 30 }] }], shape: P([['the key'], ['the crowbar']], 'the cabinet open', true), what: 'More than one way through: each item is its own interaction, with its own cost.' },
+  21: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'wall_clock', state: 'default' }], then: [{ type: 'set_state', object: 'wall_clock', state: 'midnight' }, { type: 'message', text: 'Something clicks in the walls.' }] }, shape: P([['set the clock to midnight']], 'the midnight door opens'), what: 'Break the rule instead of keeping it: change what the lock reads.' },
+  22: { example: { verb: 'hand', when: [{ type: 'all_of', conditions: [{ type: 'object_state', object: 'dial_a', state: '3' }, { type: 'object_state', object: 'dial_b', state: '7' }] }], then: [{ type: 'set_state', object: 'vent', state: 'open' }] }, shape: P([['dial A'], ['dial B']], 'the master switch'), what: 'Devices with no instructions: the master switch reads every dial\'s state.' },
+  23: { example: { verb: 'hand', when: [{ type: 'flag_is', flag: 'fuse_computer' }], then: [{ type: 'set_state', object: 'computer', state: 'powered' }, { type: 'set_flag', flag: 'fuse_lamp', value: 'false' }] }, shape: P([['power the computer'], ['or the lamp']], 'one at a time', true), what: 'Not enough power for everything: powering one thing takes it from another.' },
+  24: { at: [AB, 'letterbox', 'use_item', 'letter'], shape: P([['stand where it looks small']], 'post the letter'), what: 'See it from the right spot: where she stands on the floor (a zone) says how big things look.' },
+  25: { example: [{ text: 'Free her.', then: [{ type: 'set_flag', flag: 'freed_ally' }, { type: 'remove_item', item: 'pliers' }] }, { text: 'Leave her.', then: [{ type: 'set_flag', flag: 'left_ally' }] }], shape: P([['free her: lose the pliers'], ['leave her: keep them']], 'two endings', true), what: 'A choice that costs either way: each answer sets its own flag, and the ending reads it.' },
+  26: { at: [BM, 'preacher_yard', 'use_item', 'kite'], shape: P([['a kite to Preacher', 'his answer']], 'the plan'), what: 'Someone who helps if you help them: talk and use_item on the person carry the exchange.' },
+  27: { example: { verb: 'use_item', item: 'acid', then: [{ type: 'remove_item', item: 'acid' }, { type: 'set_state', object: 'lock', state: 'dissolved' }, { type: 'message', text: 'The lock is gone. So is the acid.' }] }, shape: P([['look first', 'commit']], 'no way back'), what: 'A door that closes behind you: a state with no way back, warned by a Look first.' },
+  28: { at: [BM, 'dummy_in_bunk', 'look'], shape: P([['a dummy in the bunk']], 'the count goes by'), what: 'Hide by blending in: what the guards see looks like nothing has changed.' },
+  29: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'pipe_valve', state: 'closed' }], then: [{ type: 'set_state', object: 'pipe_valve', state: 'open' }, { type: 'set_state', object: 'bathroom_faucet', state: 'running' }] }, shape: P([['a valve here']], 'a tap running there'), what: 'What you do here changes something in another room; the player has to go and see.' },
+  30: { example: { id: 'boarded', trigger: { type: 'all_of', conditions: [{ type: 'time_after', time: 300 }, { type: 'object_state', object: 'window', state: 'cut' }] }, effects: [{ type: 'set_state', object: 'window', state: 'boarded' }] }, shape: P([['wait too long', 'boarded', 'padlocked']], 'harder every visit'), what: 'The world gets worse while you wait: timed events push the obstacle a state further.' },
+};
+
+/** The SCENARIO_SCHEMA heading of a pattern (Pattern N: The …). */
+const patternDoc = (n, anchors) => [...anchors].find((a) => a.startsWith(`pattern-${n}-`)) ?? 'design-patterns';
+
 // ---- arguments ------------------------------------------------------------------------------------------------------
 const args = process.argv.slice(2);
 const opt = { only: '', fps: 15, width: 480, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null, index: false, check: false };
@@ -358,33 +563,138 @@ const scenarioOf = (f) => f.film?.scenario ?? f.snip[0];
 const roomName = (id, v) => (v ? view(scenario(id), v)?.name || v : 'the whole game');
 const files = (f) => (!f.film ? [] : f.film.still ? [`${f.key}.webp`] : ['webm', 'mp4', 'webp'].map((x) => `${f.key}.${x}`));
 
-function buildIndex() {
-  return FEATURES.map((f) => {
-    // [scenario, view, key, get] reads the snippet from the scenario; a fifth entry is words instead, for a feature
-    // that needs no JSON (saves are on by default, co-op is the lobby's)
-    const [sid, sview, skey, get, literal] = f.snip;
-    const value = literal ?? get(scenario(sid));
-    if (value === undefined || value === null) throw new Error(`${f.key}: its snippet is gone from ${sid}/scenario.json`);
-    const filmedIn = f.film ? scenarioOf(f) : sid;
-    const kind = f.film ? (f.film.still ? 'still' : 'clip') : 'demo';
-    const t = {
-      key: f.key, family: f.family, kind, keys: f.keys, title: f.title, what: f.what,
-      scenario: filmedIn, showcase: scenario(filmedIn).metadata?.title || filmedIn, room: roomName(filmedIn, f.film ? f.film.view : sview),
-      doc: f.doc, snippet: { text: literal ?? snippetText(skey, value), note: !!literal, from: `${scenario(sid).metadata?.title || sid}${sview ? ` · ${roomName(sid, sview)}` : ''}` },
-    };
-    if (kind === 'clip') Object.assign(t, { webm: `/menu/clips/${f.key}.webm`, mp4: `/menu/clips/${f.key}.mp4`, poster: `/menu/clips/${f.key}.webp` });
-    if (kind === 'still') t.poster = `/menu/clips/${f.key}.webp`;
-    if (kind === 'demo') {
-      t.demo = f.demo;
-      if (f.data) t.data = f.data(scenario(sid));
-      if (f.poster) t.poster = `/menu/clips/${f.poster}.webp`;
-      if (f.icons) {
-        const [iid, ids] = f.icons;
-        t.icons = ids.map((id) => ({ id, name: item(scenario(iid), id).name, src: `/scenarios/${iid}/${item(scenario(iid), id).icon_file}` }));
-      }
+/** A feature's tile, as it shows in More (or as the media and words a toolbox tile takes over). */
+function featureTile(f) {
+  // [scenario, view, key, get] reads the snippet from the scenario; a fifth entry is words instead, for a feature
+  // that needs no JSON (saves are on by default, co-op is the lobby's)
+  const [sid, sview, skey, get, literal] = f.snip;
+  const value = literal ?? get(scenario(sid));
+  if (value === undefined || value === null) throw new Error(`${f.key}: its snippet is gone from ${sid}/scenario.json`);
+  const filmedIn = f.film ? scenarioOf(f) : sid;
+  const kind = f.film ? (f.film.still ? 'still' : 'clip') : 'demo';
+  const t = {
+    key: f.key, family: 'more', group: GROUPS[f.family], kind, keys: f.keys, title: f.title, what: f.what,
+    scenario: filmedIn, showcase: scenario(filmedIn).metadata?.title || filmedIn, room: roomName(filmedIn, f.film ? f.film.view : sview),
+    doc: f.doc, snippet: { text: literal ?? snippetText(skey, value), note: !!literal, from: `${scenario(sid).metadata?.title || sid}${sview ? ` · ${roomName(sid, sview)}` : ''}` },
+  };
+  Object.assign(t, mediaOf(f));
+  return t;
+}
+/** A feature's picture: its clip, its still, or its diagram (with the diagram's data). */
+function mediaOf(f) {
+  const sid = f.snip[0];
+  if (f.film && !f.film.still) return { kind: 'clip', webm: `/menu/clips/${f.key}.webm`, mp4: `/menu/clips/${f.key}.mp4`, poster: `/menu/clips/${f.key}.webp` };
+  if (f.film) return { kind: 'still', poster: `/menu/clips/${f.key}.webp` };
+  const m = { kind: 'demo', demo: f.demo };
+  if (f.data) m.data = f.data(scenario(sid));
+  if (f.poster) m.poster = `/menu/clips/${f.poster}.webp`;
+  if (f.icons) {
+    const [iid, ids] = f.icons;
+    m.icons = ids.map((id) => ({ id, name: item(scenario(iid), id).name, src: `/scenarios/${iid}/${item(scenario(iid), id).icon_file}` }));
+  }
+  return m;
+}
+const feature = (key) => { const f = FEATURES.find((x) => x.key === key); if (!f) throw new Error(`no feature ${key}`); return f; };
+const titleOf = (sid) => scenario(sid).metadata?.title || sid;
+
+/** An interaction picked by [scenario, object, verb, item, n] (n: the n-th that matches). */
+function pickInteraction([sid, oid, verb, it, n = 0]) {
+  const s = scenario(sid), o = obj(s, oid);
+  const i = (o?.interactions ?? []).filter((x) => (!verb || x.verb === verb) && (!it || x.item === it))[n];
+  if (!i) throw new Error(`${sid}: no ${verb ?? ''} interaction${it ? ` with ${it}` : ''} on ${oid}`);
+  return { sid, s, o, i, view: roomOfObject(s, oid) };
+}
+/** Where a real use sits, as a tile's scenario, room and "from" line. */
+const placeOf = (sid, vid) => ({ scenario: sid, showcase: titleOf(sid), room: vid ? roomName(sid, vid) : 'the whole game', from: `${titleOf(sid)}${vid ? ` · ${roomName(sid, vid)}` : ''}` });
+const EXAMPLE_PLACE = { scenario: null, showcase: EX, room: 'a short example', from: 'An example (no game uses it yet)' };
+
+/** One tile for a working effect or condition. */
+function typeTile(kind, type, meaning) {
+  const spec = (kind === 'effect' ? EFFECT_TILES : CONDITION_TILES)[type];
+  const family = kind === 'effect' ? 'effects' : 'conditions';
+  const base = { key: `${kind === 'effect' ? 'e' : 'c'}_${type}`, family, title: type, keys: [type], doc: kind === 'effect' ? 'effect-types' : 'atomic-conditions' };
+  if (!spec) throw new Error(`the ${kind} ${type} has no tile in make-build-clips.mjs (${kind === 'effect' ? 'EFFECT' : 'CONDITION'}_TILES)`);
+  if (spec.from) {
+    const f = feature(spec.from), t = featureTile(f);
+    if (!f.keys.includes(type)) throw new Error(`${type}: the feature ${f.key} doesn't show it (its keys)`);
+    return { ...t, ...base, keys: [type, ...f.keys.filter((k) => k !== type)], sub: f.title, what: f.what, doc: f.doc ?? base.doc, family, group: undefined, from: f.key };
+  }
+  if (spec.example) {
+    const data = kind === 'effect' ? { type, ...spec.data, args: argsOf(findIn(spec.example, (o) => o.type === type).node) } : spec.data;
+    return { ...base, sub: meaning, what: meaning, ...EXAMPLE_PLACE, example: true, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
+      snippet: { text: snippetText(null, spec.example), note: true, from: EXAMPLE_PLACE.from } };
+  }
+  const u = findUse(type, kind, spec.at);
+  if (!u) throw new Error(`${type}: no game uses it; give its tile an example`);
+  const vid = u.view ?? null;
+  const pl = placeOf(u.sid, vid);
+  const sn = useSnippet(u, kind);
+  let data;
+  if (kind === 'effect') {
+    const line = (type === 'message' || type === 'random_message') ? (u.hit.node.text ?? u.hit.node.messages?.[0]?.text ?? u.hit.node.messages?.[0] ?? firstLine(u.hit.node)) : firstLine(u.i?.then ?? u.hit.node);
+    data = { type, verb: u.i?.verb ?? 'event', obj: u.o?.name ?? (u.i ? '' : u.hit.owner?.id ?? 'the game'), item: u.i?.item ? (item(u.s, u.i.item)?.name ?? u.i.item) : null, args: argsOf(u.hit.node), line: line ?? null };
+  } else {
+    let no = null;
+    if (u.i && u.o) {
+      const list = u.o.interactions, at = list.indexOf(u.i);
+      const next = list.slice(at + 1).find((x) => x.verb === u.i.verb && (x.item ?? null) === (u.i.item ?? null) && !containsType(x.when, kind, type));
+      no = next ? firstLine(next.then) ?? null : null;
     }
-    return t;
-  });
+    const holder = u.hit.owner;
+    const yes = firstLine(u.i?.then ?? holder?.then ?? holder?.effects ?? holder) ?? holder?.text ?? null;
+    data = { cond: condLabel(u.hit.node), verb: u.i?.verb ?? null, obj: u.o?.name ?? null, yes, no: no ?? firstLine(holder?.else) ?? null };
+  }
+  return { ...base, sub: meaning, what: meaning, scenario: pl.scenario, showcase: pl.showcase, room: pl.room, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
+    snippet: { text: snippetText(sn.key, sn.value), note: false, from: pl.from } };
+}
+
+/** One tile for a puzzle pattern. */
+function patternTile([n, name, meaning], anchors) {
+  const spec = PATTERN_TILES[n];
+  if (!spec) throw new Error(`pattern ${n} (${name}) has no tile in make-build-clips.mjs (PATTERN_TILES)`);
+  const base = { key: `p_${n}`, family: 'patterns', title: name, sub: `Pattern ${n}`, n, keys: [`pattern ${n}`, name], what: spec.what ?? meaning, doc: patternDoc(n, anchors),
+    kind: 'demo', demo: 'pattern', data: { n, ...spec.shape } };
+  let pl, value, note = false;
+  if (spec.example) { pl = EXAMPLE_PLACE; value = spec.example; note = true; }
+  else if (spec.snip) { const [sid, vid, , get] = spec.snip; pl = placeOf(sid, vid); value = get(scenario(sid)); }
+  else if (spec.type) {
+    const u = findUse(spec.type, 'effect', spec.at);
+    if (!u) throw new Error(`pattern ${n}: no ${spec.type} in ${spec.at?.[0]}`);
+    pl = placeOf(u.sid, u.view ?? null); value = useSnippet(u, 'effect').value;
+  } else {
+    const u = pickInteraction(spec.at);
+    pl = placeOf(u.sid, u.view);
+    const { verb, item: it, when, then } = u.i;
+    value = { verb, ...(it ? { item: it } : {}), ...(when?.length ? { when } : {}), then: then.length > 3 ? [...then.slice(0, 3), { __raw: `… ${then.length - 3} more` }] : then };
+  }
+  if (value === undefined || value === null) throw new Error(`pattern ${n}: its snippet is gone`);
+  const t = { ...base, scenario: pl.scenario, showcase: pl.showcase, room: pl.room, snippet: { text: snippetText(null, value), note, from: pl.from } };
+  if (note) t.example = true;
+  if (spec.look) Object.assign(t, mediaOf(feature(spec.look)), { look: spec.look });
+  return t;
+}
+
+/** Every tile, in the gallery's order: the patterns, the conditions, the effects, then More. */
+function buildIndex() {
+  const anchors = docAnchors();
+  const tiles = [
+    ...M_PATTERNS.map((p) => patternTile(p, anchors)),
+    ...M_CONDITIONS.map(([t, d]) => typeTile('condition', t, d)),
+    ...M_EFFECTS.map(([t, d]) => typeTile('effect', t, d)),
+  ];
+  const taken = new Set(tiles.map((t) => t.from).filter(Boolean));
+  for (const f of FEATURES) if (!taken.has(f.key)) tiles.push(featureTile(f));
+  return tiles;
+}
+
+/** What the toolbox lists that the gallery doesn't show (empty: every one has its tile). */
+function coverage(index) {
+  const have = new Set(index.map((t) => t.key));
+  return [
+    ...M_PATTERNS.filter(([n]) => !have.has(`p_${n}`)).map(([n, name]) => `pattern ${n} (${name}) has no tile`),
+    ...M_CONDITIONS.filter(([t]) => !have.has(`c_${t}`)).map(([t]) => `the working condition ${t} has no tile`),
+    ...M_EFFECTS.filter(([t]) => !have.has(`e_${t}`)).map(([t]) => `the working effect ${t} has no tile`),
+  ];
 }
 
 function writeIndex() {
@@ -392,8 +702,9 @@ function writeIndex() {
   const out = { families: FAMILIES.map(([id, name]) => ({ id, name })), tiles: index };
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(out, null, 2) + '\n');
   const total = fs.readdirSync(OUT).reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0);
-  const n = (k) => index.filter((t) => t.kind === k).length;
-  console.log(`wrote client/public/menu/clips/index.json: ${index.length} tiles (${n('clip')} clips, ${n('still')} stills, ${n('demo')} demos), ${(total / 1048576).toFixed(2)} MB in all`);
+  const n = (k) => index.filter((t) => t.kind === k && !t.example).length;
+  const per = FAMILIES.map(([id, name]) => `${name} ${index.filter((t) => t.family === id).length}`).join(', ');
+  console.log(`wrote client/public/menu/clips/index.json: ${index.length} tiles (${per}; ${n('clip')} clips, ${n('still')} stills, ${n('demo')} diagrams, ${index.filter((t) => t.example).length} examples), ${(total / 1048576).toFixed(2)} MB in all`);
   return index;
 }
 
@@ -414,7 +725,9 @@ function check() {
   const bad = [];
   let index = [];
   try { index = buildIndex(); } catch (e) { bad.push(String(e.message)); }
+  if (index.length) bad.push(...coverage(index));
   const anchors = docAnchors();
+  for (const t of index) if (t.doc && !anchors.has(t.doc)) bad.push(`${t.key}: no heading #${t.doc} in docs/SCENARIO_SCHEMA.md`);
   for (const f of FEATURES) {
     if (f.doc && !anchors.has(f.doc)) bad.push(`${f.key}: no heading #${f.doc} in docs/SCENARIO_SCHEMA.md`);
     for (const x of files(f)) if (!fs.existsSync(path.join(OUT, x))) bad.push(`${f.key}: ${x} is missing (film it: --only ${f.key})`);
@@ -427,7 +740,7 @@ function check() {
   if (total > BUDGET_MB) bad.push(`the clips are ${total.toFixed(2)} MB, over the ${BUDGET_MB} MB budget`);
   const used = new Set(['index.json', ...FEATURES.flatMap(files)]);
   for (const f of fs.readdirSync(OUT)) if (!used.has(f)) bad.push(`${f} is in clips/ but no tile uses it`);
-  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${FEATURES.length} tiles: snippets found, doc headings exist, files present, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
+  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${index.length} tiles: every working effect (${M_EFFECTS.length}), condition (${M_CONDITIONS.length}) and pattern (${M_PATTERNS.length}) has one; snippets found, doc headings exist, files present, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
   process.exit(bad.length ? 1 : 0);
 }
 

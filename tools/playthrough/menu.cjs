@@ -65,39 +65,52 @@ const overflow = (page) => page.evaluate(() => {
 // every title clipped by its own box (ellipsis or cut)
 const clippedTitles = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent} (${e.clientWidth}/${e.scrollWidth}px)`));
 
-/** The "See it in action" gallery (tools/make-build-clips.mjs): tiles by family, a filter and a search, clips that play
- *  while on screen, a tile opened large with its JSON and its schema link, Esc back to the tile; it scrolls in its tab. */
+/** The "See it in action" gallery (tools/make-build-clips.mjs): small tiles in four categories (every puzzle pattern,
+ *  working condition and working effect, then More), a filter and a search, a clip that plays while hovered, a tile opened
+ *  in a modal with its JSON and its schema link, Esc back to the tile; it scrolls in its tab. */
 async function gallery(page) {
   const index = await page.evaluate(() => fetch('/menu/clips/index.json').then((r) => r.json()));
-  const tiles = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), effect: e.getAttribute('data-clip-effect'), kind: e.getAttribute('data-tile-kind'), text: e.textContent })));
-  check(tiles.length >= 40 && tiles.length === index.tiles.length, 'See it in action shows the whole gallery (40 or more tiles)', `${tiles.length} of ${index.tiles.length}`);
+  const tiles = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), kind: e.getAttribute('data-tile-kind'), family: e.getAttribute('data-family'), name: e.querySelector('[data-tile-name]')?.textContent, example: e.hasAttribute('data-example'), text: e.textContent, w: e.getBoundingClientRect().width })));
+  check(tiles.length >= 100 && tiles.length === index.tiles.length, 'See it in action shows the whole gallery (100 or more tiles)', `${tiles.length} of ${index.tiles.length}`);
   const kinds = new Set(tiles.map((t) => t.kind));
   check(['clip', 'still', 'demo'].every((k) => kinds.has(k)), 'the gallery has filmed clips, stills and diagrams', [...kinds].join(', '));
-  check(tiles.every((t) => t.text.includes(t.effect) && (/·/.test(t.text) || /From /.test(t.text))), 'every tile names its effect and where it comes from (game and room)');
-  check(new Set(index.tiles.map((t) => t.scenario)).size >= 5, 'the tiles come from all five of our games', [...new Set(index.tiles.map((t) => t.showcase))].join(', '));
+  check(tiles.every((t) => t.name && t.text.includes(t.name) && (t.example ? /Example/.test(t.text) : t.text.length > t.name.length)), 'every tile shows its short name and its game (or "Example")');
+  const cols = await page.$eval('[data-clip-grid]', (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+  check(cols >= 6, 'the tiles are small: six or more to a row on a desktop', `${cols} columns`);
+  // four categories, in order, each with its count; the counts match the header's numbers
+  const sections = await page.$$eval('[data-gallery-family]', (els) => els.map((e) => ({ id: e.getAttribute('data-gallery-family'), n: Number(e.querySelector('[data-family-count]')?.textContent), tiles: e.querySelectorAll('[data-clip-tile]').length })));
+  check(sections.map((x) => x.id).join(',') === 'patterns,conditions,effects,more', 'four categories in order: Puzzle patterns, Conditions, Effects, More', sections.map((x) => x.id).join(', '));
+  check(sections.every((x) => x.n === x.tiles), 'each category shows its count', JSON.stringify(sections));
+  const nums = await page.$$eval('[data-build-numbers] > *', (els) => els.map((e) => e.textContent));
+  const head = (label) => Number((nums.find((t) => t.toLowerCase().includes(label)) ?? '').match(/\d+/)?.[0]);
+  const by = Object.fromEntries(sections.map((x) => [x.id, x.n]));
+  check(by.patterns === head('pattern') && by.conditions === head('condition') && by.effects === head('effect'), 'a tile for every pattern, condition and effect the header counts', `patterns ${by.patterns}/${head('pattern')}, conditions ${by.conditions}/${head('condition')}, effects ${by.effects}/${head('effect')}`);
   check(index.tiles.every((t) => t.snippet && t.snippet.text.length > 4 && t.what && (t.doc === null || /^[a-z0-9-]+$/.test(t.doc))), 'every tile has its one line, its JSON and a schema heading');
-  const playing = await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => !v.paused).length);
-  check(playing > 0, 'the clips on screen play (muted, looped)', `${playing} playing`);
-  const far = await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => { const r = v.getBoundingClientRect(); return r.top > window.innerHeight * 2 && !v.paused; }).length);
-  check(far === 0, 'clips far below the fold do not play', `${far} playing off screen`);
+  check(new Set(index.tiles.filter((t) => !t.example).map((t) => t.scenario)).size >= 5, 'the real uses come from five or more of our games', [...new Set(index.tiles.map((t) => t.showcase))].join(', '));
+  check(await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => !v.paused).length) === 0, 'no clip plays until it is hovered or focused');
+  const vtile = await page.$('[data-clip-tile][data-tile-kind="clip"]');
+  await vtile.hover();
+  await page.waitForTimeout(700);
+  check(await vtile.$eval('video', (v) => !v.paused).catch(() => false), 'a hovered clip plays (muted, looped)');
+  await page.mouse.move(2, 2);
   check(await page.$$eval('[data-clip-tile] video', (vs) => vs.every((v) => !!v.getAttribute('poster') && v.muted && v.loop && v.preload === 'none')), 'every clip is muted, looped, lazy and shows its poster first');
   // it scrolls in its tab, not the page
   const sc = await page.$eval('[data-gallery-scroll]', (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, oy: getComputedStyle(e).overflowY }));
   check(sc.sh > sc.ch && sc.oy === 'auto', 'the gallery scrolls inside its tab', JSON.stringify(sc));
   check(await overflow(page) <= 0, 'no sideways scroll on the gallery', `${await overflow(page)} px`);
-  // the family filter and the search
+  // the category filter and the search
   const fams = await page.$$eval('[data-family-filter]', (els) => els.map((e) => e.getAttribute('data-family-filter')));
-  check(fams.length >= 6 && fams[0] === 'all', 'a filter: All and one button per family', fams.join(', '));
-  await page.click(`[data-family-filter="${fams[3]}"]`);
+  check(fams.join(',') === 'all,patterns,conditions,effects,more', 'a filter: All and the four categories', fams.join(', '));
+  await page.click('[data-family-filter="conditions"]');
   await page.waitForTimeout(250);
   const inFam = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => e.getAttribute('data-family')));
-  check(inFam.length > 0 && inFam.every((f) => f === fams[3]), `the "${fams[3]}" filter shows only its tiles`, `${inFam.length} tiles: ${[...new Set(inFam)].join(', ')}`);
+  check(inFam.length === by.conditions && inFam.every((f) => f === 'conditions'), 'the Conditions filter shows only its tiles', `${inFam.length} tiles`);
   await shot(page, '05_build_see_family');
   await page.click('[data-family-filter="all"]');
   await page.fill('[data-gallery-search]', 'patrol');
   await page.waitForTimeout(250);
   const found = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => e.getAttribute('data-clip-tile')));
-  check(found.length > 0 && found.length < tiles.length && found.includes('patrols'), 'the search finds the patrol tiles', found.join(', '));
+  check(found.length > 0 && found.length < tiles.length && found.includes('c_patrol_near'), 'the search finds the patrol tiles', found.join(', '));
   await page.fill('[data-gallery-search]', 'zzzqqq');
   await page.waitForTimeout(200);
   check(!!(await page.$('[data-gallery-empty]')) && !(await page.$('[data-clip-tile]')), 'a search with no match says so');
@@ -131,6 +144,14 @@ async function gallery(page) {
   await page.waitForSelector('[data-tile-open] [data-demo]');
   await page.waitForTimeout(800);
   await shot(page, '05_build_see_demo');
+  await page.click('[data-open-close]');
+  await page.waitForTimeout(200);
+  // an example tile (no game uses it yet) says so in its modal
+  await page.click('[data-clip-tile][data-example]');
+  await page.waitForSelector('[data-tile-open]');
+  await page.waitForTimeout(400);
+  const ex = await page.$eval('[data-tile-open]', (e) => e.textContent);
+  check(/no game uses it yet/.test(ex), 'an example tile\'s modal says no game uses it yet');
   await page.click('[data-open-close]');
   await page.waitForTimeout(200);
 }
@@ -417,7 +438,7 @@ async function phone(browser, w) {
     await shot(page, `p${w}_03_build_${tab}`);
     if (tab === 'see') {
       const cols = await page.$eval('[data-clip-grid]', (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
-      check(cols === 1, 'the gallery is one column of full-width tiles on a phone', `${cols} columns`);
+      check(cols >= 2 && cols <= 3, 'the gallery is two or three small tiles to a row on a phone', `${cols} columns`);
       await page.click('[data-clip-tile]');
       await page.waitForSelector('[data-tile-open]');
       await page.waitForTimeout(500);

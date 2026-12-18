@@ -35,7 +35,103 @@ const Figure = ({ x, y, color = INK, s = 1 }: { x: number; y: number; color?: st
   </g>
 );
 
+/** The verb's cursor, or a little clock for something the game does on its own (an event, a view's entry). */
+function VerbMark({ verb, x, y, size = 34 }: { verb?: unknown; x: number; y: number; size?: number }) {
+  const v = verb === 'use_item' ? 'hand' : String(verb ?? '');
+  if (v in VERB_ICONS) return <image href={VERB_ICONS[v as keyof typeof VERB_ICONS]} x={x} y={y} width={size} height={size} style={{ imageRendering: 'pixelated' }} />;
+  return (
+    <g transform={`translate(${x + size / 2} ${y + size / 2})`}>
+      <circle r={size / 2 - 2} fill="none" stroke={DIM} strokeWidth={2.5} />
+      <line x1={0} y1={0} x2={0} y2={-size / 3} stroke={DIM} strokeWidth={2.5} /><line x1={0} y1={0} x2={size / 4} y2={0} stroke={DIM} strokeWidth={2.5} />
+    </g>
+  );
+}
+/** A rounded box with a line of text in it. */
+const Box = ({ x, y, w, h, stroke, fill, children, size = 12.5, mono, color = INK, cls, style }: {
+  x: number; y: number; w: number; h: number; stroke: string; fill: string; children: ReactNode; size?: number; mono?: boolean; color?: string; cls?: string; style?: CSSProperties;
+}) => (
+  <g className={cls} style={style}>
+    <rect x={x} y={y} width={w} height={h} rx={7} fill={fill} stroke={stroke} strokeWidth={1.5} />
+    <foreignObject x={x + 6} y={y + 2} width={w - 12} height={h - 4}>
+      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: mono ? MONO : UI, fontSize: size, lineHeight: 1.2, color, overflow: 'hidden' }}>{children}</div>
+    </foreignObject>
+  </g>
+);
+const Arrow = ({ x1, y1, x2, y2, color = DIM, cls }: { x1: number; y1: number; x2: number; y2: number; color?: string; cls?: string }) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  return (
+    <g className={cls}>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={2} />
+      <path d={`M${x2} ${y2} L${x2 - h * Math.cos(a - 0.45)} ${y2 - h * Math.sin(a - 0.45)} L${x2 - h * Math.cos(a + 0.45)} ${y2 - h * Math.sin(a + 0.45)} Z`} fill={color} />
+    </g>
+  );
+};
+
 const DEMOS: Record<string, (d: Data, t: Clip) => ReactNode> = {
+  // an effect: a click on a thing (or the game itself) → the effect with its fields → what the player sees
+  fx: (d) => (
+    <>
+      <VerbMark verb={d.verb} x={26} y={40} />
+      <Txt x={68} y={38} w={170} h={20} size={11} mono color={GOLD}>{String(d.verb ?? '')}</Txt>
+      <Txt x={68} y={54} w={190} h={40} size={14}>{cut(d.obj, 40)}{d.item ? <span style={{ color: DIM }}>{` ← ${cut(d.item, 26)}`}</span> : null}</Txt>
+      <Arrow x1={60} y1={98} x2={60} y2={124} cls="dm-s2" />
+      <Box x={26} y={128} w={428} h={50} stroke={GOLD} fill="rgba(242,200,107,0.13)" cls="dm-s2" mono size={11.5} color={DIM}>
+        <span><span style={{ color: GOLD, fontSize: 17, fontWeight: 700 }}>{String(d.type)}</span><br />{cut(d.args, 70)}</span>
+      </Box>
+      {d.line ? <Txt x={26} y={192} w={428} h={60} size={13.5} cls="dm-s3" style={{ fontStyle: 'italic' }}>{`“${cut(d.line, 130)}”`}</Txt> : null}
+    </>
+  ),
+  // a condition: the same click answered two ways, as the condition holds or not
+  cond: (d) => (
+    <>
+      {d.verb ? <VerbMark verb={d.verb} x={24} y={22} size={28} /> : null}
+      <Txt x={d.verb ? 58 : 24} y={26} w={300} h={22} size={13} color={DIM}>{d.obj ? cut(d.obj, 40) : 'when it holds…'}</Txt>
+      <Box x={24} y={56} w={300} h={40} stroke={LAV} fill="rgba(195,168,214,0.16)" mono size={13}>{cut(d.cond, 38)}</Box>
+      <g className="dm-a"><rect x={336} y={60} width={58} height={32} rx={16} fill="rgba(179,196,142,0.3)" stroke={SAGE} /><Txt x={336} y={66} w={58} h={22} size={13} align="center" color={SAGE}>true</Txt></g>
+      <g className="dm-b"><rect x={400} y={60} width={58} height={32} rx={16} fill="rgba(224,144,122,0.25)" stroke={CLAY} /><Txt x={400} y={66} w={58} h={22} size={13} align="center" color={CLAY}>false</Txt></g>
+      <g className="dm-a">
+        <Txt x={24} y={110} w={80} h={18} size={11} mono color={SAGE}>holds</Txt>
+        <Txt x={24} y={126} w={432} h={56} size={13} style={{ fontStyle: 'italic' }}>{d.yes ? `“${cut(d.yes, 110)}”` : 'its effects run'}</Txt>
+      </g>
+      <g className="dm-b">
+        <Txt x={24} y={186} w={80} h={18} size={11} mono color={CLAY}>otherwise</Txt>
+        <Txt x={24} y={202} w={432} h={56} size={13} style={{ fontStyle: d.no ? 'italic' : 'normal' }} color={d.no ? INK : DIM}>{d.no ? `“${cut(d.no, 110)}”` : 'the next interaction answers instead'}</Txt>
+      </g>
+    </>
+  ),
+  // a puzzle pattern's shape: rows of steps that run into one end (alt: two ways to it, lit in turn)
+  pattern: (d) => {
+    const rows = (d.rows as string[][]) ?? [];
+    const top = 34, bottom = 236, rowH = Math.min(62, (bottom - top) / Math.max(1, rows.length));
+    const y0 = (top + bottom) / 2 - (rowH * rows.length) / 2;
+    const endY = (top + bottom) / 2, endX = 344, endW = 120, h = Math.min(46, rowH - 12);
+    let step = 0;
+    return (
+      <>
+        <text x={466} y={258} textAnchor="end" fontFamily={UI} fontSize={44} fontWeight={800} fill="rgba(255,240,210,0.07)">{`#${d.n}`}</text>
+        {rows.map((row, r) => {
+          const cy = y0 + rowH * r + rowH / 2, gap = 22, w = (300 - gap * (row.length - 1)) / row.length;
+          const cls = d.alt ? (r % 2 ? 'dm-b' : 'dm-a') : undefined;
+          return (
+            <g key={r} className={cls}>
+              {row.map((label, k) => {
+                const x = 20 + k * (w + gap), delay = step++ * 0.9;
+                return (
+                  <g key={k}>
+                    {k > 0 && <Arrow x1={x - gap + 2} y1={cy} x2={x - 3} y2={cy} />}
+                    <Box x={x} y={cy - h / 2} w={w} h={h} stroke={r % 2 && d.alt ? CLAY : SAGE} fill="rgba(255,255,255,0.05)" size={row.length > 3 ? 10.5 : 12}
+                      cls={d.alt ? undefined : 'dm-lit'} style={d.alt ? undefined : { animationDelay: `${delay}s` }}>{label}</Box>
+                  </g>
+                );
+              })}
+              <Arrow x1={320} y1={cy} x2={endX - 4} y2={endY + (cy - endY) * 0.25} />
+            </g>
+          );
+        })}
+        <Box x={endX} y={endY - 28} w={endW} h={56} stroke={GOLD} fill="rgba(242,200,107,0.16)" size={13} color={GOLD}>{String(d.end ?? '')}</Box>
+      </>
+    );
+  },
   range: (d) => (
     <>
       <line x1={20} y1={215} x2={460} y2={215} stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
@@ -367,6 +463,13 @@ export function Demo({ tile, play }: { tile: Clip; play: boolean }) {
 export const DEMO_CSS = `
 .dm-root * { transform-box: fill-box; }
 .dm-root:not([data-play]) *, .dm-root:not([data-play]) { animation-play-state: paused !important; }
+@keyframes dm-s2 { 0%, 18% { opacity: 0; } 26%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dm-s3 { 0%, 42% { opacity: 0; } 52%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.dm-s2 { animation: dm-s2 6.5s ease infinite; } .dm-s3 { animation: dm-s3 6.5s ease infinite; }
+@keyframes dm-lit { 0% { opacity: 0.35; } 6%, 40% { opacity: 1; } 52%, 100% { opacity: 0.35; } }
+.dm-lit { animation: dm-lit 7s ease infinite backwards; }
+/* at rest (off screen, or a still) a diagram shows all of itself */
+.dm-root:not([data-play]) .dm-s2, .dm-root:not([data-play]) .dm-s3, .dm-root:not([data-play]) .dm-lit { animation: none; opacity: 1; }
 @keyframes dm-walk { 0%, 8% { transform: translateX(0); } 45%, 100% { transform: translateX(250px); } }
 .dm-walk { animation: dm-walk 6s ease-in-out infinite; transform-box: view-box !important; }
 @keyframes dm-blink { 0%, 4% { opacity: 1; } 8%, 100% { opacity: 0; } }
@@ -453,7 +556,7 @@ export const DEMO_CSS = `
 .dm-p2 { animation: dm-p2 8s ease-in-out infinite; } .dm-p3 { animation: dm-p3 6.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .dm-root *, .dm-root { animation: none !important; }
-  .dm-chip, .dm-step, .dm-step3, .dm-step4, .dm-label5, .dm-drop, .dm-warn, .dm-x, .dm-late, .dm-pop { opacity: 1; }
+  .dm-s2, .dm-s3, .dm-lit, .dm-chip, .dm-step, .dm-step3, .dm-step4, .dm-label5, .dm-drop, .dm-warn, .dm-x, .dm-late, .dm-pop { opacity: 1; }
   .dm-step3 ~ .dm-step3, .dm-step4 ~ .dm-step4, .dm-label5 ~ .dm-label5 { opacity: 0; }
   .dm-red, .dm-white, .dm-dim, .dm-black, .dm-flash, .dm-in-l, .dm-in-r { opacity: 0; }
 }

@@ -1,23 +1,27 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { DISPLAY, UI, INK, DIM, GOLD } from './menuStyle';
 import { Demo, DEMO_CSS } from './BuildDemos';
 
 /**
- * The Build page's "See it in action" gallery: one tile per capability a builder can use, taken from the adventures we
- * ship (tools/make-build-clips.mjs writes client/public/menu/clips/ and its index.json). A tile is a clip filmed live
- * in a game, a still for a feature whose picture says it all, or a small animated diagram (BuildDemos.tsx) where a
- * drawing explains it better than footage. Each names its game and room, says in one line what it does, shows the JSON
- * that makes it (read from that scenario.json) and links its SCENARIO_SCHEMA section in the guide reader. A tile opens
- * large (Esc closes, arrow keys step). The capability map (BuildMatrix.tsx) previews the clips on hover of a chip or a
- * block. Muted, looped, lazy: a poster first, the video only when it is on screen or hovered; under reduced motion the
- * poster alone.
+ * The Build page's "See it in action" gallery, in the header's own four categories: every puzzle pattern, every working
+ * condition and every working effect has a tile, then More (walking, floors, sprites, light, sound, cinematics, saves,
+ * co-op…). tools/make-build-clips.mjs writes client/public/menu/clips/ and its index.json, and --check fails if one
+ * of BuildMatrix's lists has no tile. A tile is small (its picture and its name, the game under it): a clip filmed live
+ * in a game, a still, or a small animated diagram (BuildDemos.tsx) drawn from the tile's data; a few are marked
+ * "Example" (written for the tile, no game uses them yet). A click or Enter opens it in a modal: large, its one line,
+ * the game and room, the JSON that makes it (read from that scenario.json) and its SCENARIO_SCHEMA heading in the guide
+ * reader (Esc closes and gives focus back to the tile, arrow keys step). The capability map (BuildMatrix.tsx) previews
+ * the clips on hover of a chip or a block. Muted, looped, lazy: in the grid a tile plays while hovered or focused (a
+ * diagram at rest shows all of itself), in the modal at once; under reduced motion the poster alone.
  */
 export type Clip = {
   key: string; keys: string[]; title: string; what: string;
   scenario: string; showcase: string; room: string;
   webm?: string; mp4?: string; poster?: string;
   family?: string; kind?: 'clip' | 'still' | 'demo'; demo?: string; doc?: string | null;
+  /** the feature's own name under a type's tile, or a pattern's number; `group`: a More tile's old family */
+  sub?: string; group?: string; example?: boolean;
   snippet?: { text: string; from: string; note?: boolean };
   icons?: { id: string; name: string; src: string }[];
   data?: Record<string, unknown>;
@@ -80,53 +84,35 @@ function Media({ t, play, big }: { t: Clip; play: boolean; big?: boolean }) {
   return <ClipVideo clip={t} play={play} />;
 }
 
-/** Plays while at least half of it is on screen, so a page of tiles only runs what you can see. */
-function useOnScreen<T extends Element>(): [RefObject<T | null>, boolean] {
-  const ref = useRef<T>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = ref.current; if (!el || typeof IntersectionObserver === 'undefined') { setOn(true); return; }
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.5 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, on];
-}
-
-// the families' colours: the menu's warm family (the capability map's five, and two more in the same key)
-const FAMILY_COLOR: Record<string, string> = {
-  world: '#b3c48e', people: '#c3a8d6', story: '#d9a7a0', puzzles: '#d9c79c', danger: '#e0907a', look: '#f0c95a', help: '#a9c7bd',
-};
+// the four categories' colours, in the menu's warm key
+const FAMILY_COLOR: Record<string, string> = { patterns: '#d9c79c', conditions: '#c3a8d6', effects: '#f0c95a', more: '#a9c7bd' };
+/** Effects and conditions are named by their JSON type, in the code face. */
+const isType = (t: Clip) => t.family === 'effects' || t.family === 'conditions';
 const colorOf = (t: Clip) => FAMILY_COLOR[t.family ?? ''] ?? GOLD;
 const KIND_LABEL: Record<string, string> = { clip: '▶ Filmed', still: '◼ Still', demo: '✦ Diagram' };
+const kindLabel = (t: Clip) => (t.example ? '✎ Example' : KIND_LABEL[t.kind ?? 'clip']);
 const docHref = (slug?: string | null) => (slug ? `/?docs=schema#${slug}` : '/?docs=builder');
 
+/** A small tile: its picture and its name, the game under it. Hover or focus plays it; a click opens it. */
 function Tile({ t, onOpen }: { t: Clip; onOpen: (t: Clip, el: HTMLElement) => void }) {
-  const [ref, on] = useOnScreen<HTMLButtonElement>();
   const [hover, setHover] = useState(false);
   const c = colorOf(t);
-  const lines = (t.snippet?.text ?? '').split('\n');
   return (
-    <button ref={ref} data-clip-tile={t.key} data-clip-effect={t.keys[0]} data-tile-kind={t.kind ?? 'clip'} data-family={t.family}
+    <button data-clip-tile={t.key} data-clip-effect={t.keys[0]} data-tile-kind={t.kind ?? 'clip'} data-family={t.family} data-example={t.example ? '' : undefined}
       className="bg-tile" style={{ ...s.tile, ['--fam' as string]: c }} onClick={(e) => onOpen(t, e.currentTarget)}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}
-      aria-label={`${t.title}: ${t.what} Open it large.`}>
-      <div style={s.mediaBox}>
-        <Media t={t} play={on || hover} />
-        <span style={{ ...s.kind, color: c }}>{KIND_LABEL[t.kind ?? 'clip']}</span>
-      </div>
+      title={`${t.title}: ${t.what}`} aria-label={`${t.title}${t.example ? ', an example' : `, in ${t.showcase}`}. Open it.`}>
+      <div style={s.mediaBox}><Media t={t} play={hover} /></div>
       <div style={s.cap}>
-        <div style={s.head}><span style={s.title}>{t.title}</span><code style={{ ...s.code, borderColor: `${c}88` }}>{t.keys[0]}</code></div>
-        <div style={s.what}>{t.what}</div>
-        {t.snippet && <pre data-tile-snippet style={s.snipMini}>{lines.slice(0, 4).join('\n')}{lines.length > 4 ? '\n…' : ''}</pre>}
-        <div style={s.where}>{t.kind === 'demo' ? `From ${t.snippet?.from ?? t.showcase}` : `${t.showcase} · ${t.room}`}</div>
+        <span data-tile-name style={isType(t) ? s.nameCode : s.name}>{t.title}</span>
+        <span style={{ ...s.game, ...(t.example ? { color: c, fontStyle: 'italic' } : null) }}>{t.example ? 'Example' : t.showcase}</span>
       </div>
     </button>
   );
 }
 
 /** A tile opened large: the clip playing, the whole snippet, the schema link. Esc closes, ← → step. */
-function Opened({ t, list, onGo, onClose }: { t: Clip; list: Clip[]; onGo: (t: Clip) => void; onClose: () => void }) {
+function Opened({ t, list, families, onGo, onClose }: { t: Clip; list: Clip[]; families: Record<string, string>; onGo: (t: Clip) => void; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const i = list.findIndex((x) => x.key === t.key);
@@ -157,16 +143,17 @@ function Opened({ t, list, onGo, onClose }: { t: Clip; list: Clip[]; onGo: (t: C
         </div>
         <div style={s.openText}>
           <div style={s.openTop}>
-            <span style={{ ...s.openFamily, color: c }}>{KIND_LABEL[t.kind ?? 'clip']}</span>
+            <span style={{ ...s.openFamily, color: c }}>{families[t.family ?? ''] ?? ''} · {kindLabel(t)}</span>
             <button ref={closeRef} className="ae-round" data-open-close aria-label="Close" onClick={onClose}>✕</button>
           </div>
-          <h3 id="bg-open-title" style={s.openTitle}>{t.title}</h3>
+          <h3 id="bg-open-title" style={isType(t) ? { ...s.openTitle, fontFamily: MONO, fontSize: '25px' } : s.openTitle}>{t.title}</h3>
+          {t.sub && t.sub !== t.what && <div data-open-sub style={s.openSub}>{t.sub}</div>}
           <p style={s.openWhat}>{t.what}</p>
           <div style={s.keyRow}>{t.keys.map((k) => <code key={k} style={{ ...s.code, borderColor: `${c}88` }}>{k}</code>)}</div>
-          <div style={s.openWhere}>{t.kind === 'demo' ? 'Drawn from' : t.kind === 'still' ? 'Seen in' : 'Filmed in'} {t.kind === 'demo' ? t.snippet?.from : `${t.showcase} · ${t.room}`}</div>
+          <div style={s.openWhere}>{t.example ? 'An example, written for this tile: no game uses it yet' : `${t.kind === 'demo' ? 'Drawn from' : t.kind === 'still' ? 'Seen in' : 'Filmed in'} ${t.kind === 'demo' ? t.snippet?.from : `${t.showcase} · ${t.room}`}`}</div>
           {t.snippet && (
             <>
-              <div style={s.snipHead}>{t.snippet.note ? 'In scenario.json, for example' : 'The JSON that makes it'}</div>
+              <div style={s.snipHead}>{t.example ? 'In scenario.json, it would read' : t.snippet.note ? 'In scenario.json, for example' : 'The JSON that makes it'}</div>
               <pre data-open-snippet style={s.snipFull}>{t.snippet.text}</pre>
             </>
           )}
@@ -177,7 +164,8 @@ function Opened({ t, list, onGo, onClose }: { t: Clip; list: Clip[]; onGo: (t: C
   );
 }
 
-/** The "See it in action" tab: every tile, by family, with a filter and a search. It scrolls inside its tab. */
+/** The "See it in action" tab: every tile in the header's four categories, with a filter and a search. It scrolls
+ *  inside its tab. */
 export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
   const { families, tiles } = useGallery();
   const [family, setFamily] = useState('all');
@@ -186,9 +174,10 @@ export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
   const opener = useRef<HTMLElement | null>(null);
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => tiles.filter((t) => (family === 'all' || t.family === family)
-    && (!q || [t.title, t.what, t.showcase, t.room, ...t.keys].some((x) => x.toLowerCase().includes(q)))), [tiles, family, q]);
+    && (!q || [t.title, t.what, t.sub ?? '', t.group ?? '', t.showcase, t.room, ...t.keys].some((x) => x.toLowerCase().includes(q)))), [tiles, family, q]);
+  const names = useMemo(() => Object.fromEntries(families.map((f) => [f.id, f.name])), [families]);
   const fams = families.length ? families : [{ id: '', name: '' }];
-  const games = new Set(tiles.map((t) => t.showcase)).size;
+  const games = new Set(tiles.filter((t) => !t.example).map((t) => t.showcase)).size;
   const count = (id: string) => tiles.filter((t) => t.family === id).length;
   const close = () => { setOpen(null); opener.current?.focus(); };
 
@@ -197,16 +186,16 @@ export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
       <style>{CSS}{DEMO_CSS}</style>
       <div style={s.intro}>
         <span style={s.kicker}>See it in action</span>
-        <span style={s.lead}>{tiles.length ? `${tiles.length} things you can build, shown in our ${games} games. Each is a few lines of scenario.json: open a tile for its JSON.` : 'Each building block, shown in our games.'}</span>
+        <span style={s.lead}>{tiles.length ? `Every puzzle pattern, condition and effect, and ${count('more')} more, shown in our ${games} games. Open a tile for its JSON.` : 'Each building block, shown in our games.'}</span>
       </div>
-      <div data-gallery-filter style={s.filterRow} role="toolbar" aria-label="Show a family of features">
+      <div data-gallery-filter style={s.filterRow} role="toolbar" aria-label="Show a category">
         <button className="bg-fam" aria-pressed={family === 'all'} data-family-filter="all" onClick={() => setFamily('all')} style={{ ...s.fam, ['--fam' as string]: GOLD }}>All <span style={s.famN}>{tiles.length}</span></button>
         {families.map((f) => (
           <button key={f.id} className="bg-fam" aria-pressed={family === f.id} data-family-filter={f.id} onClick={() => setFamily(f.id)} style={{ ...s.fam, ['--fam' as string]: FAMILY_COLOR[f.id] ?? GOLD }}>
             {f.name} <span style={s.famN}>{count(f.id)}</span>
           </button>
         ))}
-        <input data-gallery-search type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: patrol, voice, cat…" aria-label="Search the features" style={s.search} />
+        <input data-gallery-search type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: patrol, voice, cat…" aria-label="Search the gallery" style={s.search} />
       </div>
       {tiles.length === 0 && <div style={s.lead}>The gallery is on its way: it is made by tools/make-build-clips.mjs.</div>}
       {tiles.length > 0 && shown.length === 0 && <div data-gallery-empty style={s.lead}>Nothing matches “{query}”. Try a feature's name, like keypad or meter.</div>}
@@ -215,7 +204,11 @@ export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
         if (!group.length) return null;
         return (
           <section key={f.id || 'all'} data-gallery-family={f.id} style={s.section}>
-            {families.length > 0 && (family === 'all' || q) && <h3 style={{ ...s.famHead, color: FAMILY_COLOR[f.id] ?? GOLD }}><span style={{ ...s.famBar, background: FAMILY_COLOR[f.id] ?? GOLD }} />{f.name}</h3>}
+            {families.length > 0 && (
+              <h3 style={{ ...s.famHead, color: FAMILY_COLOR[f.id] ?? GOLD }}>
+                <span style={{ ...s.famBar, background: FAMILY_COLOR[f.id] ?? GOLD }} />{f.name}<span data-family-count style={s.famCount}>{group.length}</span>
+              </h3>
+            )}
             <div data-clip-grid style={s.grid}>
               {group.map((t) => <Tile key={t.key} t={t} onOpen={(x, el) => { opener.current = el; setOpen(x); }} />)}
             </div>
@@ -223,7 +216,7 @@ export function SeeItInAction({ zoom = 1 }: { zoom?: number }) {
         );
       })}
       {/* over the whole page, outside the tab's zoom */}
-      {open && createPortal(<Opened t={open} list={shown.length ? shown : tiles} onGo={setOpen} onClose={close} />, document.body)}
+      {open && createPortal(<Opened t={open} list={shown.length ? shown : tiles} families={names} onGo={setOpen} onClose={close} />, document.body)}
     </div>
   );
 }
@@ -254,17 +247,17 @@ const s: Record<string, CSSProperties> = {
   section: { display: 'flex', flexDirection: 'column', gap: '10px' },
   famHead: { display: 'flex', alignItems: 'center', gap: '9px', margin: '6px 0 0', fontFamily: UI, fontSize: '12px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase' },
   famBar: { width: '3px', height: '13px', borderRadius: '2px' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(270px, 100%), 1fr))', gap: '14px' },
-  tile: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px', background: 'rgba(10,8,5,0.78)', border: '1px solid rgba(201,165,90,0.32)', borderRadius: '8px', textAlign: 'left', color: INK, fontFamily: UI, minWidth: 0 },
+  famCount: { fontSize: '11px', fontWeight: 700, opacity: 0.65, letterSpacing: '1px' },
+  // small tiles: about seven across on a laptop, two on a phone
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, calc(50% - 5px)), 1fr))', gap: '10px' },
+  tile: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '5px', background: 'rgba(10,8,5,0.78)', border: '1px solid rgba(201,165,90,0.28)', borderRadius: '7px', textAlign: 'left', color: INK, fontFamily: UI, minWidth: 0 },
   mediaBox: { position: 'relative' },
-  kind: { position: 'absolute', left: '6px', top: '6px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.5px', background: 'rgba(8,6,4,0.78)', borderRadius: '999px', padding: '2px 8px', pointerEvents: 'none' },
-  cap: { display: 'flex', flexDirection: 'column', gap: '5px', padding: '0 2px 2px', minWidth: 0 },
-  head: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' },
-  title: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '17px', color: '#f4e6c0', lineHeight: 1.2 },
+  cap: { display: 'flex', flexDirection: 'column', gap: '1px', padding: '0 3px 2px', minWidth: 0 },
+  name: { fontFamily: UI, fontWeight: 600, fontSize: '12.5px', color: '#f4e6c0', lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  nameCode: { fontFamily: MONO, fontWeight: 600, fontSize: '11.5px', color: '#f4e6c0', lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  game: { fontSize: '10.5px', color: '#9a8a68', lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   code: { fontFamily: MONO, fontSize: '11.5px', color: '#f0e2b8', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(201,165,90,0.4)', borderRadius: '4px', padding: '1px 6px' },
-  what: { fontSize: '13.5px', color: '#d8cba8', lineHeight: 1.42 },
-  snipMini: { margin: 0, fontFamily: MONO, fontSize: '10.5px', lineHeight: 1.4, color: '#bfb08c', background: 'rgba(0,0,0,0.42)', borderRadius: '4px', padding: '6px 8px', overflow: 'hidden', whiteSpace: 'pre', maxHeight: '6.6em', maskImage: 'linear-gradient(90deg, #000 80%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 80%, transparent)' },
-  where: { fontSize: '11px', fontWeight: 600, letterSpacing: '1px', color: '#9a8a68', textTransform: 'uppercase' },
+  openSub: { marginTop: '-4px', fontFamily: DISPLAY, fontSize: '17px', color: '#e8d6a8' },
   backdrop: { position: 'fixed', inset: 0, zIndex: 60, fontFamily: UI, color: INK, display: 'grid', placeItems: 'center', padding: '16px', background: 'rgba(4,3,2,0.78)', boxSizing: 'border-box' },
   panel: { display: 'flex', gap: '20px', width: 'min(1240px, 100%)', maxHeight: 'calc(100vh - 32px)', boxSizing: 'border-box', padding: '18px', borderRadius: '16px', border: '1px solid', background: 'rgba(18,14,9,0.94)', overflow: 'hidden' },
   openMedia: { flex: '1.45 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'center' },
