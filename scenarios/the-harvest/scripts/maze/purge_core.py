@@ -409,7 +409,7 @@ OBJECTS += [
                       "hold the lung-sac to it until it fattens.")]),
          I("talk", M("I just breathe."))], walk_to=(360, 590, "left")),
     prop("core_root_swarm", "The brood", 492, 565, SWARM_SPRITE, visible_when=[SEEDED]),
-    EXIT("core_root_back", "Back to the Purge Heart", 0, 600, 200, 110, HEART, {"x": 480, "y": 650, "facing": "up"},
+    EXIT("core_root_back", "Back to the Purge Heart", 0, 600, 200, 110, HEART, {"x": 480, "y": 650, "facing": "down"},   # back out of the still fan, facing the room
          arrow="↓", look="South, back through the still blades."),
     EXIT("core_root_on", "To the Exit Passage", 820, 200, 140, 380, EXIT_V, {"x": 650, "y": 690, "facing": "left"},
          arrow="→", look="A side duct, and a smell of cold metal: the passage to the hatch.",

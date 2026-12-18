@@ -20582,18 +20582,38 @@
           ],
           "then": [
             {
-              "type": "set_view",
-              "view": "act1_ventilation_shaft",
-              "at": {
-                "x": 494,
-                "y": 718,
-                "facing": "down"
-              }
-            },
-            {
               "type": "message",
               "text": "I heave the grate aside and squeeze down into the shaft. Below, everything is red.",
               "voice": "audio/voice/cc_vent_down.mp3"
+            },
+            {
+              "type": "play_pose",
+              "sprite_set": "crouch",
+              "seconds": 0.9,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.5,
+                  "hold": 0.4,
+                  "fade_back": 0.6
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "act1_ventilation_shaft",
+                      "at": {
+                        "x": 494,
+                        "y": 718,
+                        "facing": "down"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -20727,17 +20747,37 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "act1_ventilation_shaft",
-              "at": {
-                "x": 494,
-                "y": 718,
-                "facing": "down"
-              }
-            },
-            {
               "type": "message",
               "text": "I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."
+            },
+            {
+              "type": "play_pose",
+              "sprite_set": "crouch",
+              "seconds": 0.9,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.5,
+                  "hold": 0.4,
+                  "fade_back": 0.6
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "act1_ventilation_shaft",
+                      "at": {
+                        "x": 494,
+                        "y": 718,
+                        "facing": "down"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -29319,9 +29359,9 @@
               "type": "set_view",
               "view": "act1_ventilation_shaft",
               "at": {
-                "x": 542,
-                "y": 598,
-                "facing": "up"
+                "x": 505,
+                "y": 512,
+                "facing": "down"
               }
             },
             {
@@ -29338,9 +29378,9 @@
               "type": "set_view",
               "view": "act1_ventilation_shaft",
               "at": {
-                "x": 542,
-                "y": 598,
-                "facing": "up"
+                "x": 505,
+                "y": 512,
+                "facing": "down"
               }
             },
             {
@@ -34513,9 +34553,9 @@
               "type": "set_view",
               "view": "act1_gut_queen",
               "at": {
-                "x": 480,
+                "x": 220,
                 "y": 630,
-                "facing": "up"
+                "facing": "right"
               }
             }
           ]
@@ -34544,9 +34584,9 @@
               "type": "set_view",
               "view": "act1_gut_queen",
               "at": {
-                "x": 480,
+                "x": 220,
                 "y": 630,
-                "facing": "up"
+                "facing": "right"
               }
             }
           ]
@@ -38406,7 +38446,7 @@
               "at": {
                 "x": 480,
                 "y": 650,
-                "facing": "up"
+                "facing": "down"
               }
             }
           ]
@@ -38421,7 +38461,7 @@
               "at": {
                 "x": 480,
                 "y": 650,
-                "facing": "up"
+                "facing": "down"
               }
             }
           ]

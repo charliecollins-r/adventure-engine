@@ -161,7 +161,7 @@ od_junction_to_scald = way("od_junction_to_scald", "To the Scald Duct", (670, 18
     "My voice runs off down the right tunnel and doesn't come back. Dry air carries a long way.")
 
 od_junction_to_shaft = way("od_junction_to_shaft", "Back up the shaft", (330, 694, 300, 26), "↓",
-    "act1_ventilation_shaft", {"x": 542, "y": 598, "facing": "up"},
+    "act1_ventilation_shaft", {"x": 505, "y": 512, "facing": "down"},   # out of the far tunnel mouth he left by
     "The way I came in, back up to the shaft.",
     "I haul myself back up into the shaft.",
     "\"Anyone up there?\" Nobody I'd want to answer.")

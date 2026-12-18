@@ -479,7 +479,7 @@ gut_brood_young = obj("gut_brood_young", "The Young", "A woven basket full of Ve
         I("hand", [SOUND("vesk_chitter_3"), M("The whole basket of small heads turns and hisses. I keep my hands to myself.")]),
         I("talk", [SOUND("vesk_chitter_2"), M("\"Shh,\" I tell them. The basket hisses back in chorus.")]),
     ])
-gut_brood_to_queen = EXIT("gut_brood_to_queen", "The Queen", 410, 100, 150, 220, QUEEN, at(480, 630, "up"),
+gut_brood_to_queen = EXIT("gut_brood_to_queen", "The Queen", 410, 100, 150, 220, QUEEN, at(220, 630, "right"),   # through the arch at the left, the way back
     look="North, through the arch: the Queen's chamber. The air from it is warm and smells of milk.", arrow="↑",
     when=[GUARDS], blocked="The guards close ranks across the way, slits wide. Not without the colony's greeting.")
 gut_brood_drop = EXIT("gut_brood_drop", "The Drop-hole", 590, 500, 300, 140, VALVE, at(480, 640, "up"),

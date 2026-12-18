@@ -298,6 +298,15 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         I("use_item", M("This door's been opening for me all along. The card's for something fussier."), item="containment_key_card"),
     ])
 
+# Down the vent, seen (transitions audit, Dec 18 2026): he drops to a crouch at the grate where he stands, the picture
+# fades, and the shaft comes up out of the black. It used to cut straight to the shaft, the drop off screen. The line is
+# said first, so it plays over the crouch and carries into the shaft.
+DROP_INTO_SHAFT = {"type": "play_pose", "sprite_set": "crouch", "seconds": 0.9, "then": [
+    {"type": "visual_cue", "cue": "fade_to_black", "seconds": 0.5, "hold": 0.4, "fade_back": 0.6},
+    {"type": "delay_then", "seconds": 0.6, "effects": [
+        VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"})]},
+]}
+
 vent_cover = obj("vent_cover", "Ventilation Grate",
     "A heavy metal grate bolted to the floor. Warm air pulses up through the slats.",
     422, 517, 115, 61, state="sealed", color="rgba(100, 80, 60, 0.3)", label="Vent",
@@ -306,8 +315,8 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("look", M("The grate's bio-locks have released. It can be lifted now. Warm air and red emergency light rise from the shaft.", voice=VO("cc_vent_look_open")), when=[F("security_locks_overridden")]),
         I("move", M("It won't budge. The bio-bolts are part of the lockdown. I'd need to override the security system first."), when=[NF("security_locks_overridden")]),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I heave the grate aside and squeeze down into the shaft. Below, everything is red.", voice=VO("cc_vent_down")),
+            DROP_INTO_SHAFT,
         ], when=[F("security_locks_overridden")]),
         I("hand", M("The bio-locks hold firm. The lockdown that holds the doors holds this too."), when=[NF("security_locks_overridden")]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light."), when=[F("security_locks_overridden")]),
@@ -326,8 +335,8 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.", voice=VO("cc_vent_open_look"))),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."),
+            DROP_INTO_SHAFT,
         ]),
         I("hand", M("The grate's off its bolts and the shaft is wide open. Red light all the way down.")),
         I("talk", M("The shaft keeps quiet. Plenty is answering up here.")),
