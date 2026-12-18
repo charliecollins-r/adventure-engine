@@ -145,161 +145,1031 @@
             "rotate": -15
           },
           {
-            "file": "sprites/dot_walk_35.png",
-            "frame_width": 18,
-            "frame_height": 35,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 411],
-            "move": {
-              "to": [470, 423],
-              "seconds": 0.4
-            },
-            "cue": "line:1",
-            "delay": 0.0,
-            "until": 0.4,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_42.png",
-            "frame_width": 21,
-            "frame_height": 41,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 423],
-            "move": {
-              "to": [470, 438],
-              "seconds": 0.4800000000000001
-            },
-            "cue": "line:1",
-            "delay": 0.4,
-            "until": 0.8800000000000001,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_50.png",
-            "frame_width": 24,
-            "frame_height": 49,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 438],
-            "move": {
-              "to": [470, 456],
-              "seconds": 0.56
-            },
-            "cue": "line:1",
-            "delay": 0.8800000000000001,
-            "until": 1.4400000000000002,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_59.png",
-            "frame_width": 29,
-            "frame_height": 58,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 456],
-            "move": {
-              "to": [470, 476],
-              "seconds": 0.6399999999999999
-            },
-            "cue": "line:1",
-            "delay": 1.4400000000000002,
-            "until": 2.08,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_71.png",
-            "frame_width": 34,
-            "frame_height": 69,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 476],
-            "move": {
-              "to": [470, 501],
-              "seconds": 0.7199999999999998
-            },
-            "cue": "line:1",
-            "delay": 2.08,
-            "until": 2.8,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_84.png",
-            "frame_width": 39,
-            "frame_height": 82,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 501],
-            "move": {
-              "to": [470, 530],
-              "seconds": 0.7999999999999998
-            },
-            "cue": "line:1",
-            "delay": 2.8,
-            "until": 3.5999999999999996,
-            "fade": 0.05
-          },
-          {
             "file": "sprites/dot_walk.png",
             "frame_width": 48,
             "frame_height": 97,
+            "scale": 2.0,
+            "sizes": [
+              {
+                "size": 2.0,
+                "file": "sprites/dot_walk_h192.png",
+                "frame_width": 93,
+                "frame_height": 193
+              },
+              {
+                "size": 1.9583,
+                "file": "sprites/dot_walk_h188.png",
+                "frame_width": 91,
+                "frame_height": 190
+              },
+              {
+                "size": 1.9062,
+                "file": "sprites/dot_walk_h183.png",
+                "frame_width": 87,
+                "frame_height": 185
+              },
+              {
+                "size": 1.8542,
+                "file": "sprites/dot_walk_h178.png",
+                "frame_width": 86,
+                "frame_height": 180
+              },
+              {
+                "size": 1.8021,
+                "file": "sprites/dot_walk_h173.png",
+                "frame_width": 83,
+                "frame_height": 175
+              },
+              {
+                "size": 1.75,
+                "file": "sprites/dot_walk_h168.png",
+                "frame_width": 80,
+                "frame_height": 169
+              },
+              {
+                "size": 1.6979,
+                "file": "sprites/dot_walk_h163.png",
+                "frame_width": 79,
+                "frame_height": 165
+              },
+              {
+                "size": 1.6458,
+                "file": "sprites/dot_walk_h158.png",
+                "frame_width": 75,
+                "frame_height": 160
+              },
+              {
+                "size": 1.5938,
+                "file": "sprites/dot_walk_h153.png",
+                "frame_width": 74,
+                "frame_height": 155
+              },
+              {
+                "size": 1.5521,
+                "file": "sprites/dot_walk_h149.png",
+                "frame_width": 71,
+                "frame_height": 151
+              },
+              {
+                "size": 1.5104,
+                "file": "sprites/dot_walk_h145.png",
+                "frame_width": 71,
+                "frame_height": 147
+              },
+              {
+                "size": 1.4688,
+                "file": "sprites/dot_walk_h141.png",
+                "frame_width": 68,
+                "frame_height": 143
+              },
+              {
+                "size": 1.4271,
+                "file": "sprites/dot_walk_h137.png",
+                "frame_width": 66,
+                "frame_height": 139
+              },
+              {
+                "size": 1.3854,
+                "file": "sprites/dot_walk_h133.png",
+                "frame_width": 64,
+                "frame_height": 134
+              },
+              {
+                "size": 1.3438,
+                "file": "sprites/dot_walk_h129.png",
+                "frame_width": 62,
+                "frame_height": 131
+              },
+              {
+                "size": 1.3021,
+                "file": "sprites/dot_walk_h125.png",
+                "frame_width": 60,
+                "frame_height": 126
+              },
+              {
+                "size": 1.2604,
+                "file": "sprites/dot_walk_h121.png",
+                "frame_width": 58,
+                "frame_height": 123
+              },
+              {
+                "size": 1.2188,
+                "file": "sprites/dot_walk_h117.png",
+                "frame_width": 58,
+                "frame_height": 118
+              },
+              {
+                "size": 1.1875,
+                "file": "sprites/dot_walk_h114.png",
+                "frame_width": 55,
+                "frame_height": 115
+              },
+              {
+                "size": 1.1562,
+                "file": "sprites/dot_walk_h111.png",
+                "frame_width": 54,
+                "frame_height": 112
+              },
+              {
+                "size": 1.125,
+                "file": "sprites/dot_walk_h108.png",
+                "frame_width": 54,
+                "frame_height": 110
+              },
+              {
+                "size": 1.0938,
+                "file": "sprites/dot_walk_h105.png",
+                "frame_width": 51,
+                "frame_height": 106
+              },
+              {
+                "size": 1.0625,
+                "file": "sprites/dot_walk_h102.png",
+                "frame_width": 49,
+                "frame_height": 103
+              },
+              {
+                "size": 1.0312,
+                "file": "sprites/dot_walk_h99.png",
+                "frame_width": 48,
+                "frame_height": 101
+              },
+              {
+                "size": 0.9688,
+                "file": "sprites/dot_walk_h93.png",
+                "frame_width": 46,
+                "frame_height": 95
+              },
+              {
+                "size": 0.9375,
+                "file": "sprites/dot_walk_h90.png",
+                "frame_width": 44,
+                "frame_height": 91
+              },
+              {
+                "size": 0.9062,
+                "file": "sprites/dot_walk_h87.png",
+                "frame_width": 44,
+                "frame_height": 89
+              },
+              {
+                "size": 0.875,
+                "file": "sprites/dot_walk_h84.png",
+                "frame_width": 41,
+                "frame_height": 85
+              },
+              {
+                "size": 0.8542,
+                "file": "sprites/dot_walk_h82.png",
+                "frame_width": 40,
+                "frame_height": 83
+              },
+              {
+                "size": 0.8333,
+                "file": "sprites/dot_walk_h80.png",
+                "frame_width": 39,
+                "frame_height": 81
+              },
+              {
+                "size": 0.8125,
+                "file": "sprites/dot_walk_h78.png",
+                "frame_width": 38,
+                "frame_height": 79
+              },
+              {
+                "size": 0.7917,
+                "file": "sprites/dot_walk_h76.png",
+                "frame_width": 38,
+                "frame_height": 77
+              },
+              {
+                "size": 0.7708,
+                "file": "sprites/dot_walk_h74.png",
+                "frame_width": 37,
+                "frame_height": 75
+              },
+              {
+                "size": 0.75,
+                "file": "sprites/dot_walk_h72.png",
+                "frame_width": 37,
+                "frame_height": 73
+              },
+              {
+                "size": 0.7292,
+                "file": "sprites/dot_walk_h70.png",
+                "frame_width": 36,
+                "frame_height": 71
+              },
+              {
+                "size": 0.7083,
+                "file": "sprites/dot_walk_h68.png",
+                "frame_width": 34,
+                "frame_height": 69
+              },
+              {
+                "size": 0.6875,
+                "file": "sprites/dot_walk_h66.png",
+                "frame_width": 34,
+                "frame_height": 68
+              },
+              {
+                "size": 0.6667,
+                "file": "sprites/dot_walk_h64.png",
+                "frame_width": 32,
+                "frame_height": 66
+              },
+              {
+                "size": 0.6458,
+                "file": "sprites/dot_walk_h62.png",
+                "frame_width": 31,
+                "frame_height": 63
+              },
+              {
+                "size": 0.625,
+                "file": "sprites/dot_walk_h60.png",
+                "frame_width": 30,
+                "frame_height": 61
+              },
+              {
+                "size": 0.6042,
+                "file": "sprites/dot_walk_h58.png",
+                "frame_width": 29,
+                "frame_height": 60
+              },
+              {
+                "size": 0.5833,
+                "file": "sprites/dot_walk_h56.png",
+                "frame_width": 28,
+                "frame_height": 57
+              },
+              {
+                "size": 0.5625,
+                "file": "sprites/dot_walk_h54.png",
+                "frame_width": 27,
+                "frame_height": 56
+              },
+              {
+                "size": 0.5417,
+                "file": "sprites/dot_walk_h52.png",
+                "frame_width": 26,
+                "frame_height": 53
+              },
+              {
+                "size": 0.5208,
+                "file": "sprites/dot_walk_h50.png",
+                "frame_width": 25,
+                "frame_height": 51
+              },
+              {
+                "size": 0.5104,
+                "file": "sprites/dot_walk_h49.png",
+                "frame_width": 25,
+                "frame_height": 50
+              },
+              {
+                "size": 0.5,
+                "file": "sprites/dot_walk_h48.png",
+                "frame_width": 24,
+                "frame_height": 49
+              },
+              {
+                "size": 0.4896,
+                "file": "sprites/dot_walk_h47.png",
+                "frame_width": 23,
+                "frame_height": 48
+              },
+              {
+                "size": 0.4792,
+                "file": "sprites/dot_walk_h46.png",
+                "frame_width": 23,
+                "frame_height": 48
+              },
+              {
+                "size": 0.4688,
+                "file": "sprites/dot_walk_h45.png",
+                "frame_width": 23,
+                "frame_height": 46
+              },
+              {
+                "size": 0.4583,
+                "file": "sprites/dot_walk_h44.png",
+                "frame_width": 22,
+                "frame_height": 45
+              },
+              {
+                "size": 0.4479,
+                "file": "sprites/dot_walk_h43.png",
+                "frame_width": 22,
+                "frame_height": 44
+              },
+              {
+                "size": 0.4375,
+                "file": "sprites/dot_walk_h42.png",
+                "frame_width": 22,
+                "frame_height": 43
+              },
+              {
+                "size": 0.4271,
+                "file": "sprites/dot_walk_h41.png",
+                "frame_width": 21,
+                "frame_height": 42
+              },
+              {
+                "size": 0.4167,
+                "file": "sprites/dot_walk_h40.png",
+                "frame_width": 20,
+                "frame_height": 41
+              },
+              {
+                "size": 0.4062,
+                "file": "sprites/dot_walk_h39.png",
+                "frame_width": 22,
+                "frame_height": 40
+              },
+              {
+                "size": 0.3958,
+                "file": "sprites/dot_walk_h38.png",
+                "frame_width": 21,
+                "frame_height": 39
+              },
+              {
+                "size": 0.3854,
+                "file": "sprites/dot_walk_h37.png",
+                "frame_width": 19,
+                "frame_height": 38
+              },
+              {
+                "size": 0.375,
+                "file": "sprites/dot_walk_h36.png",
+                "frame_width": 20,
+                "frame_height": 37
+              },
+              {
+                "size": 0.3646,
+                "file": "sprites/dot_walk_h35.png",
+                "frame_width": 18,
+                "frame_height": 36
+              },
+              {
+                "size": 0.3542,
+                "file": "sprites/dot_walk_h34.png",
+                "frame_width": 18,
+                "frame_height": 35
+              },
+              {
+                "size": 0.3438,
+                "file": "sprites/dot_walk_h33.png",
+                "frame_width": 17,
+                "frame_height": 34
+              },
+              {
+                "size": 0.3333,
+                "file": "sprites/dot_walk_h32.png",
+                "frame_width": 17,
+                "frame_height": 34
+              },
+              {
+                "size": 0.3229,
+                "file": "sprites/dot_walk_h31.png",
+                "frame_width": 17,
+                "frame_height": 33
+              },
+              {
+                "size": 0.3125,
+                "file": "sprites/dot_walk_h30.png",
+                "frame_width": 16,
+                "frame_height": 31
+              },
+              {
+                "size": 0.3021,
+                "file": "sprites/dot_walk_h29.png",
+                "frame_width": 15,
+                "frame_height": 30
+              },
+              {
+                "size": 0.2917,
+                "file": "sprites/dot_walk_h28.png",
+                "frame_width": 16,
+                "frame_height": 29
+              },
+              {
+                "size": 0.2812,
+                "file": "sprites/dot_walk_h27.png",
+                "frame_width": 15,
+                "frame_height": 29
+              },
+              {
+                "size": 0.2708,
+                "file": "sprites/dot_walk_h26.png",
+                "frame_width": 14,
+                "frame_height": 27
+              },
+              {
+                "size": 0.2604,
+                "file": "sprites/dot_walk_h25.png",
+                "frame_width": 13,
+                "frame_height": 26
+              },
+              {
+                "size": 0.25,
+                "file": "sprites/dot_walk_h24.png",
+                "frame_width": 13,
+                "frame_height": 25
+              },
+              {
+                "size": 0.2396,
+                "file": "sprites/dot_walk_h23.png",
+                "frame_width": 13,
+                "frame_height": 24
+              },
+              {
+                "size": 0.2292,
+                "file": "sprites/dot_walk_h22.png",
+                "frame_width": 12,
+                "frame_height": 23
+              },
+              {
+                "size": 0.2188,
+                "file": "sprites/dot_walk_h21.png",
+                "frame_width": 12,
+                "frame_height": 22
+              },
+              {
+                "size": 0.2083,
+                "file": "sprites/dot_walk_h20.png",
+                "frame_width": 11,
+                "frame_height": 21
+              },
+              {
+                "size": 0.1979,
+                "file": "sprites/dot_walk_h19.png",
+                "frame_width": 11,
+                "frame_height": 20
+              },
+              {
+                "size": 0.1875,
+                "file": "sprites/dot_walk_h18.png",
+                "frame_width": 10,
+                "frame_height": 19
+              },
+              {
+                "size": 0.1771,
+                "file": "sprites/dot_walk_h17.png",
+                "frame_width": 10,
+                "frame_height": 18
+              },
+              {
+                "size": 0.1667,
+                "file": "sprites/dot_walk_h16.png",
+                "frame_width": 10,
+                "frame_height": 17
+              },
+              {
+                "size": 0.1562,
+                "file": "sprites/dot_walk_h15.png",
+                "frame_width": 9,
+                "frame_height": 16
+              },
+              {
+                "size": 0.1458,
+                "file": "sprites/dot_walk_h14.png",
+                "frame_width": 9,
+                "frame_height": 15
+              },
+              {
+                "size": 0.1354,
+                "file": "sprites/dot_walk_h13.png",
+                "frame_width": 9,
+                "frame_height": 14
+              },
+              {
+                "size": 0.125,
+                "file": "sprites/dot_walk_h12.png",
+                "frame_width": 9,
+                "frame_height": 13
+              }
+            ],
             "columns": 4,
             "rows": 3,
             "row": 1,
             "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 530],
-            "move": {
-              "to": [470, 565],
-              "seconds": 0.8799999999999999
-            },
-            "cue": "line:1",
-            "delay": 3.5999999999999996,
-            "until": 4.4799999999999995,
-            "fade": 0.05
-          },
-          {
-            "file": "sprites/dot_walk_119.png",
-            "frame_width": 55,
-            "frame_height": 116,
-            "columns": 4,
-            "rows": 3,
-            "row": 1,
-            "frame_rate": 7,
-            "scale": 2.0,
-            "at": [470, 565],
+            "at": [470, 411],
+            "size": 0.3529,
             "move": {
               "to": [470, 600],
-              "seconds": 0.96
+              "size": 1.3769,
+              "seconds": 5.44
             },
             "cue": "line:1",
-            "delay": 4.4799999999999995,
-            "until": 5.4399999999999995,
+            "delay": 0,
+            "until": 5.44,
             "fade": 0.05
           },
           {
-            "file": "sprites/dot_idle_141.png",
-            "frame_width": 66,
-            "frame_height": 137,
+            "file": "sprites/dot_idle.png",
+            "frame_width": 48,
+            "frame_height": 97,
+            "scale": 2.0,
+            "sizes": [
+              {
+                "size": 2.0,
+                "file": "sprites/dot_idle_h192.png",
+                "frame_width": 93,
+                "frame_height": 193
+              },
+              {
+                "size": 1.9583,
+                "file": "sprites/dot_idle_h188.png",
+                "frame_width": 91,
+                "frame_height": 190
+              },
+              {
+                "size": 1.9062,
+                "file": "sprites/dot_idle_h183.png",
+                "frame_width": 87,
+                "frame_height": 185
+              },
+              {
+                "size": 1.8542,
+                "file": "sprites/dot_idle_h178.png",
+                "frame_width": 86,
+                "frame_height": 180
+              },
+              {
+                "size": 1.8021,
+                "file": "sprites/dot_idle_h173.png",
+                "frame_width": 83,
+                "frame_height": 175
+              },
+              {
+                "size": 1.75,
+                "file": "sprites/dot_idle_h168.png",
+                "frame_width": 80,
+                "frame_height": 169
+              },
+              {
+                "size": 1.6979,
+                "file": "sprites/dot_idle_h163.png",
+                "frame_width": 79,
+                "frame_height": 165
+              },
+              {
+                "size": 1.6458,
+                "file": "sprites/dot_idle_h158.png",
+                "frame_width": 75,
+                "frame_height": 160
+              },
+              {
+                "size": 1.5938,
+                "file": "sprites/dot_idle_h153.png",
+                "frame_width": 74,
+                "frame_height": 155
+              },
+              {
+                "size": 1.5521,
+                "file": "sprites/dot_idle_h149.png",
+                "frame_width": 71,
+                "frame_height": 151
+              },
+              {
+                "size": 1.5104,
+                "file": "sprites/dot_idle_h145.png",
+                "frame_width": 71,
+                "frame_height": 147
+              },
+              {
+                "size": 1.4688,
+                "file": "sprites/dot_idle_h141.png",
+                "frame_width": 68,
+                "frame_height": 143
+              },
+              {
+                "size": 1.4271,
+                "file": "sprites/dot_idle_h137.png",
+                "frame_width": 66,
+                "frame_height": 139
+              },
+              {
+                "size": 1.3854,
+                "file": "sprites/dot_idle_h133.png",
+                "frame_width": 64,
+                "frame_height": 134
+              },
+              {
+                "size": 1.3438,
+                "file": "sprites/dot_idle_h129.png",
+                "frame_width": 62,
+                "frame_height": 131
+              },
+              {
+                "size": 1.3021,
+                "file": "sprites/dot_idle_h125.png",
+                "frame_width": 60,
+                "frame_height": 126
+              },
+              {
+                "size": 1.2604,
+                "file": "sprites/dot_idle_h121.png",
+                "frame_width": 58,
+                "frame_height": 123
+              },
+              {
+                "size": 1.2188,
+                "file": "sprites/dot_idle_h117.png",
+                "frame_width": 58,
+                "frame_height": 118
+              },
+              {
+                "size": 1.1875,
+                "file": "sprites/dot_idle_h114.png",
+                "frame_width": 55,
+                "frame_height": 115
+              },
+              {
+                "size": 1.1562,
+                "file": "sprites/dot_idle_h111.png",
+                "frame_width": 54,
+                "frame_height": 112
+              },
+              {
+                "size": 1.125,
+                "file": "sprites/dot_idle_h108.png",
+                "frame_width": 54,
+                "frame_height": 110
+              },
+              {
+                "size": 1.0938,
+                "file": "sprites/dot_idle_h105.png",
+                "frame_width": 51,
+                "frame_height": 106
+              },
+              {
+                "size": 1.0625,
+                "file": "sprites/dot_idle_h102.png",
+                "frame_width": 49,
+                "frame_height": 103
+              },
+              {
+                "size": 1.0312,
+                "file": "sprites/dot_idle_h99.png",
+                "frame_width": 48,
+                "frame_height": 101
+              },
+              {
+                "size": 0.9688,
+                "file": "sprites/dot_idle_h93.png",
+                "frame_width": 46,
+                "frame_height": 95
+              },
+              {
+                "size": 0.9375,
+                "file": "sprites/dot_idle_h90.png",
+                "frame_width": 44,
+                "frame_height": 91
+              },
+              {
+                "size": 0.9062,
+                "file": "sprites/dot_idle_h87.png",
+                "frame_width": 44,
+                "frame_height": 89
+              },
+              {
+                "size": 0.875,
+                "file": "sprites/dot_idle_h84.png",
+                "frame_width": 41,
+                "frame_height": 85
+              },
+              {
+                "size": 0.8542,
+                "file": "sprites/dot_idle_h82.png",
+                "frame_width": 40,
+                "frame_height": 83
+              },
+              {
+                "size": 0.8333,
+                "file": "sprites/dot_idle_h80.png",
+                "frame_width": 39,
+                "frame_height": 81
+              },
+              {
+                "size": 0.8125,
+                "file": "sprites/dot_idle_h78.png",
+                "frame_width": 38,
+                "frame_height": 79
+              },
+              {
+                "size": 0.7917,
+                "file": "sprites/dot_idle_h76.png",
+                "frame_width": 38,
+                "frame_height": 77
+              },
+              {
+                "size": 0.7708,
+                "file": "sprites/dot_idle_h74.png",
+                "frame_width": 37,
+                "frame_height": 75
+              },
+              {
+                "size": 0.75,
+                "file": "sprites/dot_idle_h72.png",
+                "frame_width": 37,
+                "frame_height": 73
+              },
+              {
+                "size": 0.7292,
+                "file": "sprites/dot_idle_h70.png",
+                "frame_width": 36,
+                "frame_height": 71
+              },
+              {
+                "size": 0.7083,
+                "file": "sprites/dot_idle_h68.png",
+                "frame_width": 34,
+                "frame_height": 69
+              },
+              {
+                "size": 0.6875,
+                "file": "sprites/dot_idle_h66.png",
+                "frame_width": 34,
+                "frame_height": 68
+              },
+              {
+                "size": 0.6667,
+                "file": "sprites/dot_idle_h64.png",
+                "frame_width": 32,
+                "frame_height": 66
+              },
+              {
+                "size": 0.6458,
+                "file": "sprites/dot_idle_h62.png",
+                "frame_width": 31,
+                "frame_height": 63
+              },
+              {
+                "size": 0.625,
+                "file": "sprites/dot_idle_h60.png",
+                "frame_width": 30,
+                "frame_height": 61
+              },
+              {
+                "size": 0.6042,
+                "file": "sprites/dot_idle_h58.png",
+                "frame_width": 29,
+                "frame_height": 60
+              },
+              {
+                "size": 0.5833,
+                "file": "sprites/dot_idle_h56.png",
+                "frame_width": 28,
+                "frame_height": 57
+              },
+              {
+                "size": 0.5625,
+                "file": "sprites/dot_idle_h54.png",
+                "frame_width": 27,
+                "frame_height": 56
+              },
+              {
+                "size": 0.5417,
+                "file": "sprites/dot_idle_h52.png",
+                "frame_width": 26,
+                "frame_height": 53
+              },
+              {
+                "size": 0.5208,
+                "file": "sprites/dot_idle_h50.png",
+                "frame_width": 25,
+                "frame_height": 51
+              },
+              {
+                "size": 0.5104,
+                "file": "sprites/dot_idle_h49.png",
+                "frame_width": 25,
+                "frame_height": 50
+              },
+              {
+                "size": 0.5,
+                "file": "sprites/dot_idle_h48.png",
+                "frame_width": 24,
+                "frame_height": 49
+              },
+              {
+                "size": 0.4896,
+                "file": "sprites/dot_idle_h47.png",
+                "frame_width": 23,
+                "frame_height": 48
+              },
+              {
+                "size": 0.4792,
+                "file": "sprites/dot_idle_h46.png",
+                "frame_width": 23,
+                "frame_height": 48
+              },
+              {
+                "size": 0.4688,
+                "file": "sprites/dot_idle_h45.png",
+                "frame_width": 23,
+                "frame_height": 46
+              },
+              {
+                "size": 0.4583,
+                "file": "sprites/dot_idle_h44.png",
+                "frame_width": 22,
+                "frame_height": 45
+              },
+              {
+                "size": 0.4479,
+                "file": "sprites/dot_idle_h43.png",
+                "frame_width": 22,
+                "frame_height": 44
+              },
+              {
+                "size": 0.4375,
+                "file": "sprites/dot_idle_h42.png",
+                "frame_width": 22,
+                "frame_height": 43
+              },
+              {
+                "size": 0.4271,
+                "file": "sprites/dot_idle_h41.png",
+                "frame_width": 21,
+                "frame_height": 42
+              },
+              {
+                "size": 0.4167,
+                "file": "sprites/dot_idle_h40.png",
+                "frame_width": 20,
+                "frame_height": 41
+              },
+              {
+                "size": 0.4062,
+                "file": "sprites/dot_idle_h39.png",
+                "frame_width": 22,
+                "frame_height": 40
+              },
+              {
+                "size": 0.3958,
+                "file": "sprites/dot_idle_h38.png",
+                "frame_width": 21,
+                "frame_height": 39
+              },
+              {
+                "size": 0.3854,
+                "file": "sprites/dot_idle_h37.png",
+                "frame_width": 19,
+                "frame_height": 38
+              },
+              {
+                "size": 0.375,
+                "file": "sprites/dot_idle_h36.png",
+                "frame_width": 20,
+                "frame_height": 37
+              },
+              {
+                "size": 0.3646,
+                "file": "sprites/dot_idle_h35.png",
+                "frame_width": 18,
+                "frame_height": 36
+              },
+              {
+                "size": 0.3542,
+                "file": "sprites/dot_idle_h34.png",
+                "frame_width": 18,
+                "frame_height": 35
+              },
+              {
+                "size": 0.3438,
+                "file": "sprites/dot_idle_h33.png",
+                "frame_width": 17,
+                "frame_height": 34
+              },
+              {
+                "size": 0.3333,
+                "file": "sprites/dot_idle_h32.png",
+                "frame_width": 17,
+                "frame_height": 34
+              },
+              {
+                "size": 0.3229,
+                "file": "sprites/dot_idle_h31.png",
+                "frame_width": 17,
+                "frame_height": 33
+              },
+              {
+                "size": 0.3125,
+                "file": "sprites/dot_idle_h30.png",
+                "frame_width": 16,
+                "frame_height": 31
+              },
+              {
+                "size": 0.3021,
+                "file": "sprites/dot_idle_h29.png",
+                "frame_width": 15,
+                "frame_height": 30
+              },
+              {
+                "size": 0.2917,
+                "file": "sprites/dot_idle_h28.png",
+                "frame_width": 16,
+                "frame_height": 29
+              },
+              {
+                "size": 0.2812,
+                "file": "sprites/dot_idle_h27.png",
+                "frame_width": 15,
+                "frame_height": 29
+              },
+              {
+                "size": 0.2708,
+                "file": "sprites/dot_idle_h26.png",
+                "frame_width": 14,
+                "frame_height": 27
+              },
+              {
+                "size": 0.2604,
+                "file": "sprites/dot_idle_h25.png",
+                "frame_width": 13,
+                "frame_height": 26
+              },
+              {
+                "size": 0.25,
+                "file": "sprites/dot_idle_h24.png",
+                "frame_width": 13,
+                "frame_height": 25
+              },
+              {
+                "size": 0.2396,
+                "file": "sprites/dot_idle_h23.png",
+                "frame_width": 13,
+                "frame_height": 24
+              },
+              {
+                "size": 0.2292,
+                "file": "sprites/dot_idle_h22.png",
+                "frame_width": 12,
+                "frame_height": 23
+              },
+              {
+                "size": 0.2188,
+                "file": "sprites/dot_idle_h21.png",
+                "frame_width": 12,
+                "frame_height": 22
+              },
+              {
+                "size": 0.2083,
+                "file": "sprites/dot_idle_h20.png",
+                "frame_width": 11,
+                "frame_height": 21
+              },
+              {
+                "size": 0.1979,
+                "file": "sprites/dot_idle_h19.png",
+                "frame_width": 11,
+                "frame_height": 20
+              },
+              {
+                "size": 0.1875,
+                "file": "sprites/dot_idle_h18.png",
+                "frame_width": 10,
+                "frame_height": 19
+              },
+              {
+                "size": 0.1771,
+                "file": "sprites/dot_idle_h17.png",
+                "frame_width": 10,
+                "frame_height": 18
+              },
+              {
+                "size": 0.1667,
+                "file": "sprites/dot_idle_h16.png",
+                "frame_width": 10,
+                "frame_height": 17
+              },
+              {
+                "size": 0.1562,
+                "file": "sprites/dot_idle_h15.png",
+                "frame_width": 9,
+                "frame_height": 16
+              },
+              {
+                "size": 0.1458,
+                "file": "sprites/dot_idle_h14.png",
+                "frame_width": 9,
+                "frame_height": 15
+              },
+              {
+                "size": 0.1354,
+                "file": "sprites/dot_idle_h13.png",
+                "frame_width": 9,
+                "frame_height": 14
+              },
+              {
+                "size": 0.125,
+                "file": "sprites/dot_idle_h12.png",
+                "frame_width": 9,
+                "frame_height": 13
+              }
+            ],
             "columns": 2,
             "rows": 3,
             "frames": [
@@ -309,10 +1179,10 @@
               1
             ],
             "frame_rate": 1.2,
-            "scale": 2.0,
+            "size": 1.3769,
             "at": [470, 600],
             "cue": "line:1",
-            "delay": 5.4399999999999995,
+            "delay": 5.44,
             "fade": 0.05
           }
         ],
@@ -6872,91 +7742,499 @@
         "sizes": [
           {
             "size": 2.0,
-            "file": "sprites/dot_idle_200.png",
+            "file": "sprites/dot_idle_h192.png",
             "frame_width": 93,
             "frame_height": 193
           },
           {
-            "size": 1.4142,
-            "file": "sprites/dot_idle_141.png",
+            "size": 1.9583,
+            "file": "sprites/dot_idle_h188.png",
+            "frame_width": 91,
+            "frame_height": 190
+          },
+          {
+            "size": 1.9062,
+            "file": "sprites/dot_idle_h183.png",
+            "frame_width": 87,
+            "frame_height": 185
+          },
+          {
+            "size": 1.8542,
+            "file": "sprites/dot_idle_h178.png",
+            "frame_width": 86,
+            "frame_height": 180
+          },
+          {
+            "size": 1.8021,
+            "file": "sprites/dot_idle_h173.png",
+            "frame_width": 83,
+            "frame_height": 175
+          },
+          {
+            "size": 1.75,
+            "file": "sprites/dot_idle_h168.png",
+            "frame_width": 80,
+            "frame_height": 169
+          },
+          {
+            "size": 1.6979,
+            "file": "sprites/dot_idle_h163.png",
+            "frame_width": 79,
+            "frame_height": 165
+          },
+          {
+            "size": 1.6458,
+            "file": "sprites/dot_idle_h158.png",
+            "frame_width": 75,
+            "frame_height": 160
+          },
+          {
+            "size": 1.5938,
+            "file": "sprites/dot_idle_h153.png",
+            "frame_width": 74,
+            "frame_height": 155
+          },
+          {
+            "size": 1.5521,
+            "file": "sprites/dot_idle_h149.png",
+            "frame_width": 71,
+            "frame_height": 151
+          },
+          {
+            "size": 1.5104,
+            "file": "sprites/dot_idle_h145.png",
+            "frame_width": 71,
+            "frame_height": 147
+          },
+          {
+            "size": 1.4688,
+            "file": "sprites/dot_idle_h141.png",
+            "frame_width": 68,
+            "frame_height": 143
+          },
+          {
+            "size": 1.4271,
+            "file": "sprites/dot_idle_h137.png",
             "frame_width": 66,
-            "frame_height": 137
+            "frame_height": 139
           },
           {
-            "size": 1.1892,
-            "file": "sprites/dot_idle_119.png",
+            "size": 1.3854,
+            "file": "sprites/dot_idle_h133.png",
+            "frame_width": 64,
+            "frame_height": 134
+          },
+          {
+            "size": 1.3438,
+            "file": "sprites/dot_idle_h129.png",
+            "frame_width": 62,
+            "frame_height": 131
+          },
+          {
+            "size": 1.3021,
+            "file": "sprites/dot_idle_h125.png",
+            "frame_width": 60,
+            "frame_height": 126
+          },
+          {
+            "size": 1.2604,
+            "file": "sprites/dot_idle_h121.png",
+            "frame_width": 58,
+            "frame_height": 123
+          },
+          {
+            "size": 1.2188,
+            "file": "sprites/dot_idle_h117.png",
+            "frame_width": 58,
+            "frame_height": 118
+          },
+          {
+            "size": 1.1875,
+            "file": "sprites/dot_idle_h114.png",
             "frame_width": 55,
-            "frame_height": 116
+            "frame_height": 115
           },
           {
-            "size": 0.8409,
-            "file": "sprites/dot_idle_84.png",
+            "size": 1.1562,
+            "file": "sprites/dot_idle_h111.png",
+            "frame_width": 54,
+            "frame_height": 112
+          },
+          {
+            "size": 1.125,
+            "file": "sprites/dot_idle_h108.png",
+            "frame_width": 54,
+            "frame_height": 110
+          },
+          {
+            "size": 1.0938,
+            "file": "sprites/dot_idle_h105.png",
+            "frame_width": 51,
+            "frame_height": 106
+          },
+          {
+            "size": 1.0625,
+            "file": "sprites/dot_idle_h102.png",
+            "frame_width": 49,
+            "frame_height": 103
+          },
+          {
+            "size": 1.0312,
+            "file": "sprites/dot_idle_h99.png",
+            "frame_width": 48,
+            "frame_height": 101
+          },
+          {
+            "size": 0.9688,
+            "file": "sprites/dot_idle_h93.png",
+            "frame_width": 46,
+            "frame_height": 95
+          },
+          {
+            "size": 0.9375,
+            "file": "sprites/dot_idle_h90.png",
+            "frame_width": 44,
+            "frame_height": 91
+          },
+          {
+            "size": 0.9062,
+            "file": "sprites/dot_idle_h87.png",
+            "frame_width": 44,
+            "frame_height": 89
+          },
+          {
+            "size": 0.875,
+            "file": "sprites/dot_idle_h84.png",
+            "frame_width": 41,
+            "frame_height": 85
+          },
+          {
+            "size": 0.8542,
+            "file": "sprites/dot_idle_h82.png",
+            "frame_width": 40,
+            "frame_height": 83
+          },
+          {
+            "size": 0.8333,
+            "file": "sprites/dot_idle_h80.png",
             "frame_width": 39,
-            "frame_height": 82
+            "frame_height": 81
           },
           {
-            "size": 0.7071,
-            "file": "sprites/dot_idle_71.png",
+            "size": 0.8125,
+            "file": "sprites/dot_idle_h78.png",
+            "frame_width": 38,
+            "frame_height": 79
+          },
+          {
+            "size": 0.7917,
+            "file": "sprites/dot_idle_h76.png",
+            "frame_width": 38,
+            "frame_height": 77
+          },
+          {
+            "size": 0.7708,
+            "file": "sprites/dot_idle_h74.png",
+            "frame_width": 37,
+            "frame_height": 75
+          },
+          {
+            "size": 0.75,
+            "file": "sprites/dot_idle_h72.png",
+            "frame_width": 37,
+            "frame_height": 73
+          },
+          {
+            "size": 0.7292,
+            "file": "sprites/dot_idle_h70.png",
+            "frame_width": 36,
+            "frame_height": 71
+          },
+          {
+            "size": 0.7083,
+            "file": "sprites/dot_idle_h68.png",
             "frame_width": 34,
             "frame_height": 69
           },
           {
-            "size": 0.5946,
-            "file": "sprites/dot_idle_59.png",
+            "size": 0.6875,
+            "file": "sprites/dot_idle_h66.png",
+            "frame_width": 34,
+            "frame_height": 68
+          },
+          {
+            "size": 0.6667,
+            "file": "sprites/dot_idle_h64.png",
+            "frame_width": 32,
+            "frame_height": 66
+          },
+          {
+            "size": 0.6458,
+            "file": "sprites/dot_idle_h62.png",
+            "frame_width": 31,
+            "frame_height": 63
+          },
+          {
+            "size": 0.625,
+            "file": "sprites/dot_idle_h60.png",
+            "frame_width": 30,
+            "frame_height": 61
+          },
+          {
+            "size": 0.6042,
+            "file": "sprites/dot_idle_h58.png",
             "frame_width": 29,
-            "frame_height": 58
+            "frame_height": 60
+          },
+          {
+            "size": 0.5833,
+            "file": "sprites/dot_idle_h56.png",
+            "frame_width": 28,
+            "frame_height": 57
+          },
+          {
+            "size": 0.5625,
+            "file": "sprites/dot_idle_h54.png",
+            "frame_width": 27,
+            "frame_height": 56
+          },
+          {
+            "size": 0.5417,
+            "file": "sprites/dot_idle_h52.png",
+            "frame_width": 26,
+            "frame_height": 53
+          },
+          {
+            "size": 0.5208,
+            "file": "sprites/dot_idle_h50.png",
+            "frame_width": 25,
+            "frame_height": 51
+          },
+          {
+            "size": 0.5104,
+            "file": "sprites/dot_idle_h49.png",
+            "frame_width": 25,
+            "frame_height": 50
           },
           {
             "size": 0.5,
-            "file": "sprites/dot_idle_50.png",
+            "file": "sprites/dot_idle_h48.png",
             "frame_width": 24,
             "frame_height": 49
           },
           {
-            "size": 0.4204,
-            "file": "sprites/dot_idle_42.png",
+            "size": 0.4896,
+            "file": "sprites/dot_idle_h47.png",
+            "frame_width": 23,
+            "frame_height": 48
+          },
+          {
+            "size": 0.4792,
+            "file": "sprites/dot_idle_h46.png",
+            "frame_width": 23,
+            "frame_height": 48
+          },
+          {
+            "size": 0.4688,
+            "file": "sprites/dot_idle_h45.png",
+            "frame_width": 23,
+            "frame_height": 46
+          },
+          {
+            "size": 0.4583,
+            "file": "sprites/dot_idle_h44.png",
+            "frame_width": 22,
+            "frame_height": 45
+          },
+          {
+            "size": 0.4479,
+            "file": "sprites/dot_idle_h43.png",
+            "frame_width": 22,
+            "frame_height": 44
+          },
+          {
+            "size": 0.4375,
+            "file": "sprites/dot_idle_h42.png",
+            "frame_width": 22,
+            "frame_height": 43
+          },
+          {
+            "size": 0.4271,
+            "file": "sprites/dot_idle_h41.png",
             "frame_width": 21,
+            "frame_height": 42
+          },
+          {
+            "size": 0.4167,
+            "file": "sprites/dot_idle_h40.png",
+            "frame_width": 20,
             "frame_height": 41
           },
           {
-            "size": 0.3536,
-            "file": "sprites/dot_idle_35.png",
+            "size": 0.4062,
+            "file": "sprites/dot_idle_h39.png",
+            "frame_width": 22,
+            "frame_height": 40
+          },
+          {
+            "size": 0.3958,
+            "file": "sprites/dot_idle_h38.png",
+            "frame_width": 21,
+            "frame_height": 39
+          },
+          {
+            "size": 0.3854,
+            "file": "sprites/dot_idle_h37.png",
+            "frame_width": 19,
+            "frame_height": 38
+          },
+          {
+            "size": 0.375,
+            "file": "sprites/dot_idle_h36.png",
+            "frame_width": 20,
+            "frame_height": 37
+          },
+          {
+            "size": 0.3646,
+            "file": "sprites/dot_idle_h35.png",
+            "frame_width": 18,
+            "frame_height": 36
+          },
+          {
+            "size": 0.3542,
+            "file": "sprites/dot_idle_h34.png",
             "frame_width": 18,
             "frame_height": 35
           },
           {
-            "size": 0.2973,
-            "file": "sprites/dot_idle_30.png",
+            "size": 0.3438,
+            "file": "sprites/dot_idle_h33.png",
+            "frame_width": 17,
+            "frame_height": 34
+          },
+          {
+            "size": 0.3333,
+            "file": "sprites/dot_idle_h32.png",
+            "frame_width": 17,
+            "frame_height": 34
+          },
+          {
+            "size": 0.3229,
+            "file": "sprites/dot_idle_h31.png",
+            "frame_width": 17,
+            "frame_height": 33
+          },
+          {
+            "size": 0.3125,
+            "file": "sprites/dot_idle_h30.png",
+            "frame_width": 16,
+            "frame_height": 31
+          },
+          {
+            "size": 0.3021,
+            "file": "sprites/dot_idle_h29.png",
             "frame_width": 15,
             "frame_height": 30
           },
           {
+            "size": 0.2917,
+            "file": "sprites/dot_idle_h28.png",
+            "frame_width": 16,
+            "frame_height": 29
+          },
+          {
+            "size": 0.2812,
+            "file": "sprites/dot_idle_h27.png",
+            "frame_width": 15,
+            "frame_height": 29
+          },
+          {
+            "size": 0.2708,
+            "file": "sprites/dot_idle_h26.png",
+            "frame_width": 14,
+            "frame_height": 27
+          },
+          {
+            "size": 0.2604,
+            "file": "sprites/dot_idle_h25.png",
+            "frame_width": 13,
+            "frame_height": 26
+          },
+          {
             "size": 0.25,
-            "file": "sprites/dot_idle_25.png",
+            "file": "sprites/dot_idle_h24.png",
             "frame_width": 13,
             "frame_height": 25
           },
           {
-            "size": 0.2102,
-            "file": "sprites/dot_idle_21.png",
+            "size": 0.2396,
+            "file": "sprites/dot_idle_h23.png",
             "frame_width": 13,
+            "frame_height": 24
+          },
+          {
+            "size": 0.2292,
+            "file": "sprites/dot_idle_h22.png",
+            "frame_width": 12,
+            "frame_height": 23
+          },
+          {
+            "size": 0.2188,
+            "file": "sprites/dot_idle_h21.png",
+            "frame_width": 12,
+            "frame_height": 22
+          },
+          {
+            "size": 0.2083,
+            "file": "sprites/dot_idle_h20.png",
+            "frame_width": 11,
             "frame_height": 21
           },
           {
-            "size": 0.1768,
-            "file": "sprites/dot_idle_18.png",
+            "size": 0.1979,
+            "file": "sprites/dot_idle_h19.png",
             "frame_width": 11,
+            "frame_height": 20
+          },
+          {
+            "size": 0.1875,
+            "file": "sprites/dot_idle_h18.png",
+            "frame_width": 10,
+            "frame_height": 19
+          },
+          {
+            "size": 0.1771,
+            "file": "sprites/dot_idle_h17.png",
+            "frame_width": 10,
             "frame_height": 18
           },
           {
-            "size": 0.1487,
-            "file": "sprites/dot_idle_15.png",
-            "frame_width": 8,
+            "size": 0.1667,
+            "file": "sprites/dot_idle_h16.png",
+            "frame_width": 10,
+            "frame_height": 17
+          },
+          {
+            "size": 0.1562,
+            "file": "sprites/dot_idle_h15.png",
+            "frame_width": 9,
+            "frame_height": 16
+          },
+          {
+            "size": 0.1458,
+            "file": "sprites/dot_idle_h14.png",
+            "frame_width": 9,
             "frame_height": 15
           },
           {
+            "size": 0.1354,
+            "file": "sprites/dot_idle_h13.png",
+            "frame_width": 9,
+            "frame_height": 14
+          },
+          {
             "size": 0.125,
-            "file": "sprites/dot_idle_12.png",
+            "file": "sprites/dot_idle_h12.png",
             "frame_width": 9,
             "frame_height": 13
           }
@@ -6978,91 +8256,499 @@
         "sizes": [
           {
             "size": 2.0,
-            "file": "sprites/dot_walk_200.png",
+            "file": "sprites/dot_walk_h192.png",
             "frame_width": 93,
             "frame_height": 193
           },
           {
-            "size": 1.4142,
-            "file": "sprites/dot_walk_141.png",
+            "size": 1.9583,
+            "file": "sprites/dot_walk_h188.png",
+            "frame_width": 91,
+            "frame_height": 190
+          },
+          {
+            "size": 1.9062,
+            "file": "sprites/dot_walk_h183.png",
+            "frame_width": 87,
+            "frame_height": 185
+          },
+          {
+            "size": 1.8542,
+            "file": "sprites/dot_walk_h178.png",
+            "frame_width": 86,
+            "frame_height": 180
+          },
+          {
+            "size": 1.8021,
+            "file": "sprites/dot_walk_h173.png",
+            "frame_width": 83,
+            "frame_height": 175
+          },
+          {
+            "size": 1.75,
+            "file": "sprites/dot_walk_h168.png",
+            "frame_width": 80,
+            "frame_height": 169
+          },
+          {
+            "size": 1.6979,
+            "file": "sprites/dot_walk_h163.png",
+            "frame_width": 79,
+            "frame_height": 165
+          },
+          {
+            "size": 1.6458,
+            "file": "sprites/dot_walk_h158.png",
+            "frame_width": 75,
+            "frame_height": 160
+          },
+          {
+            "size": 1.5938,
+            "file": "sprites/dot_walk_h153.png",
+            "frame_width": 74,
+            "frame_height": 155
+          },
+          {
+            "size": 1.5521,
+            "file": "sprites/dot_walk_h149.png",
+            "frame_width": 71,
+            "frame_height": 151
+          },
+          {
+            "size": 1.5104,
+            "file": "sprites/dot_walk_h145.png",
+            "frame_width": 71,
+            "frame_height": 147
+          },
+          {
+            "size": 1.4688,
+            "file": "sprites/dot_walk_h141.png",
+            "frame_width": 68,
+            "frame_height": 143
+          },
+          {
+            "size": 1.4271,
+            "file": "sprites/dot_walk_h137.png",
             "frame_width": 66,
-            "frame_height": 137
+            "frame_height": 139
           },
           {
-            "size": 1.1892,
-            "file": "sprites/dot_walk_119.png",
+            "size": 1.3854,
+            "file": "sprites/dot_walk_h133.png",
+            "frame_width": 64,
+            "frame_height": 134
+          },
+          {
+            "size": 1.3438,
+            "file": "sprites/dot_walk_h129.png",
+            "frame_width": 62,
+            "frame_height": 131
+          },
+          {
+            "size": 1.3021,
+            "file": "sprites/dot_walk_h125.png",
+            "frame_width": 60,
+            "frame_height": 126
+          },
+          {
+            "size": 1.2604,
+            "file": "sprites/dot_walk_h121.png",
+            "frame_width": 58,
+            "frame_height": 123
+          },
+          {
+            "size": 1.2188,
+            "file": "sprites/dot_walk_h117.png",
+            "frame_width": 58,
+            "frame_height": 118
+          },
+          {
+            "size": 1.1875,
+            "file": "sprites/dot_walk_h114.png",
             "frame_width": 55,
-            "frame_height": 116
+            "frame_height": 115
           },
           {
-            "size": 0.8409,
-            "file": "sprites/dot_walk_84.png",
+            "size": 1.1562,
+            "file": "sprites/dot_walk_h111.png",
+            "frame_width": 54,
+            "frame_height": 112
+          },
+          {
+            "size": 1.125,
+            "file": "sprites/dot_walk_h108.png",
+            "frame_width": 54,
+            "frame_height": 110
+          },
+          {
+            "size": 1.0938,
+            "file": "sprites/dot_walk_h105.png",
+            "frame_width": 51,
+            "frame_height": 106
+          },
+          {
+            "size": 1.0625,
+            "file": "sprites/dot_walk_h102.png",
+            "frame_width": 49,
+            "frame_height": 103
+          },
+          {
+            "size": 1.0312,
+            "file": "sprites/dot_walk_h99.png",
+            "frame_width": 48,
+            "frame_height": 101
+          },
+          {
+            "size": 0.9688,
+            "file": "sprites/dot_walk_h93.png",
+            "frame_width": 46,
+            "frame_height": 95
+          },
+          {
+            "size": 0.9375,
+            "file": "sprites/dot_walk_h90.png",
+            "frame_width": 44,
+            "frame_height": 91
+          },
+          {
+            "size": 0.9062,
+            "file": "sprites/dot_walk_h87.png",
+            "frame_width": 44,
+            "frame_height": 89
+          },
+          {
+            "size": 0.875,
+            "file": "sprites/dot_walk_h84.png",
+            "frame_width": 41,
+            "frame_height": 85
+          },
+          {
+            "size": 0.8542,
+            "file": "sprites/dot_walk_h82.png",
+            "frame_width": 40,
+            "frame_height": 83
+          },
+          {
+            "size": 0.8333,
+            "file": "sprites/dot_walk_h80.png",
             "frame_width": 39,
-            "frame_height": 82
+            "frame_height": 81
           },
           {
-            "size": 0.7071,
-            "file": "sprites/dot_walk_71.png",
+            "size": 0.8125,
+            "file": "sprites/dot_walk_h78.png",
+            "frame_width": 38,
+            "frame_height": 79
+          },
+          {
+            "size": 0.7917,
+            "file": "sprites/dot_walk_h76.png",
+            "frame_width": 38,
+            "frame_height": 77
+          },
+          {
+            "size": 0.7708,
+            "file": "sprites/dot_walk_h74.png",
+            "frame_width": 37,
+            "frame_height": 75
+          },
+          {
+            "size": 0.75,
+            "file": "sprites/dot_walk_h72.png",
+            "frame_width": 37,
+            "frame_height": 73
+          },
+          {
+            "size": 0.7292,
+            "file": "sprites/dot_walk_h70.png",
+            "frame_width": 36,
+            "frame_height": 71
+          },
+          {
+            "size": 0.7083,
+            "file": "sprites/dot_walk_h68.png",
             "frame_width": 34,
             "frame_height": 69
           },
           {
-            "size": 0.5946,
-            "file": "sprites/dot_walk_59.png",
+            "size": 0.6875,
+            "file": "sprites/dot_walk_h66.png",
+            "frame_width": 34,
+            "frame_height": 68
+          },
+          {
+            "size": 0.6667,
+            "file": "sprites/dot_walk_h64.png",
+            "frame_width": 32,
+            "frame_height": 66
+          },
+          {
+            "size": 0.6458,
+            "file": "sprites/dot_walk_h62.png",
+            "frame_width": 31,
+            "frame_height": 63
+          },
+          {
+            "size": 0.625,
+            "file": "sprites/dot_walk_h60.png",
+            "frame_width": 30,
+            "frame_height": 61
+          },
+          {
+            "size": 0.6042,
+            "file": "sprites/dot_walk_h58.png",
             "frame_width": 29,
-            "frame_height": 58
+            "frame_height": 60
+          },
+          {
+            "size": 0.5833,
+            "file": "sprites/dot_walk_h56.png",
+            "frame_width": 28,
+            "frame_height": 57
+          },
+          {
+            "size": 0.5625,
+            "file": "sprites/dot_walk_h54.png",
+            "frame_width": 27,
+            "frame_height": 56
+          },
+          {
+            "size": 0.5417,
+            "file": "sprites/dot_walk_h52.png",
+            "frame_width": 26,
+            "frame_height": 53
+          },
+          {
+            "size": 0.5208,
+            "file": "sprites/dot_walk_h50.png",
+            "frame_width": 25,
+            "frame_height": 51
+          },
+          {
+            "size": 0.5104,
+            "file": "sprites/dot_walk_h49.png",
+            "frame_width": 25,
+            "frame_height": 50
           },
           {
             "size": 0.5,
-            "file": "sprites/dot_walk_50.png",
+            "file": "sprites/dot_walk_h48.png",
             "frame_width": 24,
             "frame_height": 49
           },
           {
-            "size": 0.4204,
-            "file": "sprites/dot_walk_42.png",
+            "size": 0.4896,
+            "file": "sprites/dot_walk_h47.png",
+            "frame_width": 23,
+            "frame_height": 48
+          },
+          {
+            "size": 0.4792,
+            "file": "sprites/dot_walk_h46.png",
+            "frame_width": 23,
+            "frame_height": 48
+          },
+          {
+            "size": 0.4688,
+            "file": "sprites/dot_walk_h45.png",
+            "frame_width": 23,
+            "frame_height": 46
+          },
+          {
+            "size": 0.4583,
+            "file": "sprites/dot_walk_h44.png",
+            "frame_width": 22,
+            "frame_height": 45
+          },
+          {
+            "size": 0.4479,
+            "file": "sprites/dot_walk_h43.png",
+            "frame_width": 22,
+            "frame_height": 44
+          },
+          {
+            "size": 0.4375,
+            "file": "sprites/dot_walk_h42.png",
+            "frame_width": 22,
+            "frame_height": 43
+          },
+          {
+            "size": 0.4271,
+            "file": "sprites/dot_walk_h41.png",
             "frame_width": 21,
+            "frame_height": 42
+          },
+          {
+            "size": 0.4167,
+            "file": "sprites/dot_walk_h40.png",
+            "frame_width": 20,
             "frame_height": 41
           },
           {
-            "size": 0.3536,
-            "file": "sprites/dot_walk_35.png",
+            "size": 0.4062,
+            "file": "sprites/dot_walk_h39.png",
+            "frame_width": 22,
+            "frame_height": 40
+          },
+          {
+            "size": 0.3958,
+            "file": "sprites/dot_walk_h38.png",
+            "frame_width": 21,
+            "frame_height": 39
+          },
+          {
+            "size": 0.3854,
+            "file": "sprites/dot_walk_h37.png",
+            "frame_width": 19,
+            "frame_height": 38
+          },
+          {
+            "size": 0.375,
+            "file": "sprites/dot_walk_h36.png",
+            "frame_width": 20,
+            "frame_height": 37
+          },
+          {
+            "size": 0.3646,
+            "file": "sprites/dot_walk_h35.png",
+            "frame_width": 18,
+            "frame_height": 36
+          },
+          {
+            "size": 0.3542,
+            "file": "sprites/dot_walk_h34.png",
             "frame_width": 18,
             "frame_height": 35
           },
           {
-            "size": 0.2973,
-            "file": "sprites/dot_walk_30.png",
+            "size": 0.3438,
+            "file": "sprites/dot_walk_h33.png",
+            "frame_width": 17,
+            "frame_height": 34
+          },
+          {
+            "size": 0.3333,
+            "file": "sprites/dot_walk_h32.png",
+            "frame_width": 17,
+            "frame_height": 34
+          },
+          {
+            "size": 0.3229,
+            "file": "sprites/dot_walk_h31.png",
+            "frame_width": 17,
+            "frame_height": 33
+          },
+          {
+            "size": 0.3125,
+            "file": "sprites/dot_walk_h30.png",
+            "frame_width": 16,
+            "frame_height": 31
+          },
+          {
+            "size": 0.3021,
+            "file": "sprites/dot_walk_h29.png",
             "frame_width": 15,
             "frame_height": 30
           },
           {
+            "size": 0.2917,
+            "file": "sprites/dot_walk_h28.png",
+            "frame_width": 16,
+            "frame_height": 29
+          },
+          {
+            "size": 0.2812,
+            "file": "sprites/dot_walk_h27.png",
+            "frame_width": 15,
+            "frame_height": 29
+          },
+          {
+            "size": 0.2708,
+            "file": "sprites/dot_walk_h26.png",
+            "frame_width": 14,
+            "frame_height": 27
+          },
+          {
+            "size": 0.2604,
+            "file": "sprites/dot_walk_h25.png",
+            "frame_width": 13,
+            "frame_height": 26
+          },
+          {
             "size": 0.25,
-            "file": "sprites/dot_walk_25.png",
+            "file": "sprites/dot_walk_h24.png",
             "frame_width": 13,
             "frame_height": 25
           },
           {
-            "size": 0.2102,
-            "file": "sprites/dot_walk_21.png",
+            "size": 0.2396,
+            "file": "sprites/dot_walk_h23.png",
             "frame_width": 13,
+            "frame_height": 24
+          },
+          {
+            "size": 0.2292,
+            "file": "sprites/dot_walk_h22.png",
+            "frame_width": 12,
+            "frame_height": 23
+          },
+          {
+            "size": 0.2188,
+            "file": "sprites/dot_walk_h21.png",
+            "frame_width": 12,
+            "frame_height": 22
+          },
+          {
+            "size": 0.2083,
+            "file": "sprites/dot_walk_h20.png",
+            "frame_width": 11,
             "frame_height": 21
           },
           {
-            "size": 0.1768,
-            "file": "sprites/dot_walk_18.png",
+            "size": 0.1979,
+            "file": "sprites/dot_walk_h19.png",
             "frame_width": 11,
+            "frame_height": 20
+          },
+          {
+            "size": 0.1875,
+            "file": "sprites/dot_walk_h18.png",
+            "frame_width": 10,
+            "frame_height": 19
+          },
+          {
+            "size": 0.1771,
+            "file": "sprites/dot_walk_h17.png",
+            "frame_width": 10,
             "frame_height": 18
           },
           {
-            "size": 0.1487,
-            "file": "sprites/dot_walk_15.png",
-            "frame_width": 8,
+            "size": 0.1667,
+            "file": "sprites/dot_walk_h16.png",
+            "frame_width": 10,
+            "frame_height": 17
+          },
+          {
+            "size": 0.1562,
+            "file": "sprites/dot_walk_h15.png",
+            "frame_width": 9,
+            "frame_height": 16
+          },
+          {
+            "size": 0.1458,
+            "file": "sprites/dot_walk_h14.png",
+            "frame_width": 9,
             "frame_height": 15
           },
           {
+            "size": 0.1354,
+            "file": "sprites/dot_walk_h13.png",
+            "frame_width": 9,
+            "frame_height": 14
+          },
+          {
             "size": 0.125,
-            "file": "sprites/dot_walk_12.png",
+            "file": "sprites/dot_walk_h12.png",
             "frame_width": 9,
             "frame_height": 13
           }
@@ -7089,10 +8775,34 @@
             "frame_height": 190
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_pinch_183.png",
+            "frame_width": 112,
+            "frame_height": 175
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_pinch_168.png",
+            "frame_width": 103,
+            "frame_height": 160
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_pinch_154.png",
+            "frame_width": 97,
+            "frame_height": 147
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_pinch_141.png",
             "frame_width": 87,
             "frame_height": 135
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_pinch_130.png",
+            "frame_width": 81,
+            "frame_height": 124
           },
           {
             "size": 1.1892,
@@ -7101,10 +8811,28 @@
             "frame_height": 113
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_pinch_109.png",
+            "frame_width": 67,
+            "frame_height": 104
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_pinch_92.png",
+            "frame_width": 56,
+            "frame_height": 88
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_pinch_84.png",
             "frame_width": 53,
             "frame_height": 80
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_pinch_77.png",
+            "frame_width": 48,
+            "frame_height": 74
           },
           {
             "size": 0.7071,
@@ -7113,10 +8841,22 @@
             "frame_height": 68
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_pinch_65.png",
+            "frame_width": 42,
+            "frame_height": 62
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_pinch_59.png",
             "frame_width": 37,
             "frame_height": 57
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_pinch_55.png",
+            "frame_width": 34,
+            "frame_height": 52
           },
           {
             "size": 0.5,
@@ -7125,10 +8865,22 @@
             "frame_height": 48
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_pinch_46.png",
+            "frame_width": 30,
+            "frame_height": 44
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_pinch_42.png",
             "frame_width": 27,
             "frame_height": 40
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_pinch_39.png",
+            "frame_width": 25,
+            "frame_height": 38
           },
           {
             "size": 0.3536,
@@ -7137,10 +8889,22 @@
             "frame_height": 34
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_pinch_32.png",
+            "frame_width": 22,
+            "frame_height": 32
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_pinch_30.png",
             "frame_width": 19,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_pinch_27.png",
+            "frame_width": 19,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -7149,10 +8913,22 @@
             "frame_height": 25
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_pinch_23.png",
+            "frame_width": 17,
+            "frame_height": 23
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_pinch_21.png",
             "frame_width": 14,
             "frame_height": 20
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_pinch_19.png",
+            "frame_width": 12,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7161,10 +8937,22 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_pinch_16.png",
+            "frame_width": 12,
+            "frame_height": 16
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_pinch_15.png",
             "frame_width": 12,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_pinch_14.png",
+            "frame_width": 10,
+            "frame_height": 13
           },
           {
             "size": 0.125,
@@ -7194,10 +8982,34 @@
             "frame_height": 139
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_kneel_183.png",
+            "frame_width": 131,
+            "frame_height": 127
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_kneel_168.png",
+            "frame_width": 119,
+            "frame_height": 117
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_kneel_154.png",
+            "frame_width": 109,
+            "frame_height": 107
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_kneel_141.png",
             "frame_width": 101,
             "frame_height": 99
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_kneel_130.png",
+            "frame_width": 93,
+            "frame_height": 90
           },
           {
             "size": 1.1892,
@@ -7206,10 +9018,28 @@
             "frame_height": 83
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_kneel_109.png",
+            "frame_width": 79,
+            "frame_height": 76
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_kneel_92.png",
+            "frame_width": 66,
+            "frame_height": 64
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_kneel_84.png",
             "frame_width": 60,
             "frame_height": 59
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_kneel_77.png",
+            "frame_width": 55,
+            "frame_height": 54
           },
           {
             "size": 0.7071,
@@ -7218,10 +9048,22 @@
             "frame_height": 50
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_kneel_65.png",
+            "frame_width": 47,
+            "frame_height": 46
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_kneel_59.png",
             "frame_width": 44,
             "frame_height": 42
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_kneel_55.png",
+            "frame_width": 41,
+            "frame_height": 38
           },
           {
             "size": 0.5,
@@ -7230,10 +9072,22 @@
             "frame_height": 36
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_kneel_46.png",
+            "frame_width": 34,
+            "frame_height": 32
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_kneel_42.png",
             "frame_width": 32,
             "frame_height": 30
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_kneel_39.png",
+            "frame_width": 28,
+            "frame_height": 27
           },
           {
             "size": 0.3536,
@@ -7242,10 +9096,22 @@
             "frame_height": 26
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_kneel_32.png",
+            "frame_width": 24,
+            "frame_height": 23
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_kneel_30.png",
             "frame_width": 23,
             "frame_height": 21
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_kneel_27.png",
+            "frame_width": 20,
+            "frame_height": 19
           },
           {
             "size": 0.25,
@@ -7254,10 +9120,22 @@
             "frame_height": 19
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_kneel_23.png",
+            "frame_width": 18,
+            "frame_height": 17
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_kneel_21.png",
             "frame_width": 15,
             "frame_height": 15
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_kneel_19.png",
+            "frame_width": 16,
+            "frame_height": 14
           },
           {
             "size": 0.1768,
@@ -7266,10 +9144,22 @@
             "frame_height": 14
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_kneel_16.png",
+            "frame_width": 13,
+            "frame_height": 12
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_kneel_15.png",
             "frame_width": 13,
             "frame_height": 11
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_kneel_14.png",
+            "frame_width": 12,
+            "frame_height": 10
           },
           {
             "size": 0.125,
@@ -7299,10 +9189,34 @@
             "frame_height": 189
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_whistle_183.png",
+            "frame_width": 69,
+            "frame_height": 173
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_whistle_168.png",
+            "frame_width": 64,
+            "frame_height": 159
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_whistle_154.png",
+            "frame_width": 59,
+            "frame_height": 146
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_whistle_141.png",
             "frame_width": 54,
             "frame_height": 134
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_whistle_130.png",
+            "frame_width": 50,
+            "frame_height": 123
           },
           {
             "size": 1.1892,
@@ -7311,10 +9225,28 @@
             "frame_height": 113
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_whistle_109.png",
+            "frame_width": 43,
+            "frame_height": 103
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_whistle_92.png",
+            "frame_width": 35,
+            "frame_height": 87
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_whistle_84.png",
             "frame_width": 32,
             "frame_height": 80
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_whistle_77.png",
+            "frame_width": 31,
+            "frame_height": 73
           },
           {
             "size": 0.7071,
@@ -7323,10 +9255,22 @@
             "frame_height": 67
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_whistle_65.png",
+            "frame_width": 26,
+            "frame_height": 62
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_whistle_59.png",
             "frame_width": 24,
             "frame_height": 57
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_whistle_55.png",
+            "frame_width": 23,
+            "frame_height": 52
           },
           {
             "size": 0.5,
@@ -7335,10 +9279,22 @@
             "frame_height": 47
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_whistle_46.png",
+            "frame_width": 20,
+            "frame_height": 44
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_whistle_42.png",
             "frame_width": 17,
             "frame_height": 40
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_whistle_39.png",
+            "frame_width": 17,
+            "frame_height": 37
           },
           {
             "size": 0.3536,
@@ -7347,10 +9303,22 @@
             "frame_height": 34
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_whistle_32.png",
+            "frame_width": 15,
+            "frame_height": 32
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_whistle_30.png",
             "frame_width": 14,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_whistle_27.png",
+            "frame_width": 12,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -7359,10 +9327,22 @@
             "frame_height": 24
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_whistle_23.png",
+            "frame_width": 11,
+            "frame_height": 23
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_whistle_21.png",
             "frame_width": 9,
             "frame_height": 20
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_whistle_19.png",
+            "frame_width": 10,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7371,10 +9351,22 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_whistle_16.png",
+            "frame_width": 8,
+            "frame_height": 16
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_whistle_15.png",
             "frame_width": 8,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_whistle_14.png",
+            "frame_width": 8,
+            "frame_height": 13
           },
           {
             "size": 0.125,
@@ -7404,10 +9396,34 @@
             "frame_height": 193
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_knock_183.png",
+            "frame_width": 78,
+            "frame_height": 177
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_knock_168.png",
+            "frame_width": 71,
+            "frame_height": 163
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_knock_154.png",
+            "frame_width": 65,
+            "frame_height": 149
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_knock_141.png",
             "frame_width": 60,
             "frame_height": 136
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_knock_130.png",
+            "frame_width": 55,
+            "frame_height": 125
           },
           {
             "size": 1.1892,
@@ -7416,10 +9432,28 @@
             "frame_height": 115
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_knock_109.png",
+            "frame_width": 46,
+            "frame_height": 105
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_knock_92.png",
+            "frame_width": 39,
+            "frame_height": 89
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_knock_84.png",
             "frame_width": 36,
             "frame_height": 82
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_knock_77.png",
+            "frame_width": 34,
+            "frame_height": 75
           },
           {
             "size": 0.7071,
@@ -7428,10 +9462,22 @@
             "frame_height": 69
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_knock_65.png",
+            "frame_width": 28,
+            "frame_height": 63
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_knock_59.png",
             "frame_width": 26,
             "frame_height": 58
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_knock_55.png",
+            "frame_width": 25,
+            "frame_height": 53
           },
           {
             "size": 0.5,
@@ -7440,10 +9486,22 @@
             "frame_height": 49
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_knock_46.png",
+            "frame_width": 21,
+            "frame_height": 45
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_knock_42.png",
             "frame_width": 19,
             "frame_height": 41
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_knock_39.png",
+            "frame_width": 18,
+            "frame_height": 38
           },
           {
             "size": 0.3536,
@@ -7452,10 +9510,22 @@
             "frame_height": 35
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_knock_32.png",
+            "frame_width": 16,
+            "frame_height": 33
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_knock_30.png",
             "frame_width": 13,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_knock_27.png",
+            "frame_width": 13,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -7464,10 +9534,22 @@
             "frame_height": 25
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_knock_23.png",
+            "frame_width": 11,
+            "frame_height": 23
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_knock_21.png",
             "frame_width": 11,
             "frame_height": 21
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_knock_19.png",
+            "frame_width": 11,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7476,10 +9558,22 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_knock_16.png",
+            "frame_width": 8,
+            "frame_height": 17
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_knock_15.png",
             "frame_width": 8,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_knock_14.png",
+            "frame_width": 8,
+            "frame_height": 14
           },
           {
             "size": 0.125,
@@ -7509,10 +9603,34 @@
             "frame_height": 194
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_wave_183.png",
+            "frame_width": 94,
+            "frame_height": 178
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_wave_168.png",
+            "frame_width": 86,
+            "frame_height": 164
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_wave_154.png",
+            "frame_width": 80,
+            "frame_height": 150
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_wave_141.png",
             "frame_width": 73,
             "frame_height": 137
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_wave_130.png",
+            "frame_width": 66,
+            "frame_height": 126
           },
           {
             "size": 1.1892,
@@ -7521,10 +9639,28 @@
             "frame_height": 116
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_wave_109.png",
+            "frame_width": 56,
+            "frame_height": 106
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_wave_92.png",
+            "frame_width": 48,
+            "frame_height": 90
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_wave_84.png",
             "frame_width": 44,
             "frame_height": 82
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_wave_77.png",
+            "frame_width": 41,
+            "frame_height": 76
           },
           {
             "size": 0.7071,
@@ -7533,10 +9669,22 @@
             "frame_height": 69
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_wave_65.png",
+            "frame_width": 34,
+            "frame_height": 64
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_wave_59.png",
             "frame_width": 33,
             "frame_height": 58
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_wave_55.png",
+            "frame_width": 28,
+            "frame_height": 53
           },
           {
             "size": 0.5,
@@ -7545,10 +9693,22 @@
             "frame_height": 49
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_wave_46.png",
+            "frame_width": 24,
+            "frame_height": 45
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_wave_42.png",
             "frame_width": 23,
             "frame_height": 41
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_wave_39.png",
+            "frame_width": 22,
+            "frame_height": 38
           },
           {
             "size": 0.3536,
@@ -7557,10 +9717,22 @@
             "frame_height": 35
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_wave_32.png",
+            "frame_width": 19,
+            "frame_height": 33
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_wave_30.png",
             "frame_width": 18,
             "frame_height": 30
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_wave_27.png",
+            "frame_width": 15,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -7569,10 +9741,22 @@
             "frame_height": 25
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_wave_23.png",
+            "frame_width": 13,
+            "frame_height": 24
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_wave_21.png",
             "frame_width": 11,
             "frame_height": 21
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_wave_19.png",
+            "frame_width": 11,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7581,8 +9765,20 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_wave_16.png",
+            "frame_width": 9,
+            "frame_height": 17
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_wave_15.png",
+            "frame_width": 9,
+            "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_wave_14.png",
             "frame_width": 9,
             "frame_height": 15
           },
@@ -7614,10 +9810,34 @@
             "frame_height": 192
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_letter_183.png",
+            "frame_width": 64,
+            "frame_height": 176
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_letter_168.png",
+            "frame_width": 57,
+            "frame_height": 162
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_letter_154.png",
+            "frame_width": 53,
+            "frame_height": 148
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_letter_141.png",
             "frame_width": 50,
             "frame_height": 136
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_letter_130.png",
+            "frame_width": 46,
+            "frame_height": 124
           },
           {
             "size": 1.1892,
@@ -7626,10 +9846,28 @@
             "frame_height": 114
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_letter_109.png",
+            "frame_width": 38,
+            "frame_height": 105
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_letter_92.png",
+            "frame_width": 32,
+            "frame_height": 89
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_letter_84.png",
             "frame_width": 30,
             "frame_height": 81
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_letter_77.png",
+            "frame_width": 28,
+            "frame_height": 75
           },
           {
             "size": 0.7071,
@@ -7638,10 +9876,22 @@
             "frame_height": 69
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_letter_65.png",
+            "frame_width": 24,
+            "frame_height": 63
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_letter_59.png",
             "frame_width": 21,
             "frame_height": 57
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_letter_55.png",
+            "frame_width": 20,
+            "frame_height": 53
           },
           {
             "size": 0.5,
@@ -7650,10 +9900,22 @@
             "frame_height": 49
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_letter_46.png",
+            "frame_width": 18,
+            "frame_height": 45
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_letter_42.png",
             "frame_width": 15,
             "frame_height": 41
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_letter_39.png",
+            "frame_width": 16,
+            "frame_height": 38
           },
           {
             "size": 0.3536,
@@ -7662,10 +9924,22 @@
             "frame_height": 35
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_letter_32.png",
+            "frame_width": 13,
+            "frame_height": 32
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_letter_30.png",
             "frame_width": 12,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_letter_27.png",
+            "frame_width": 10,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -7674,10 +9948,22 @@
             "frame_height": 25
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_letter_23.png",
+            "frame_width": 9,
+            "frame_height": 23
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_letter_21.png",
             "frame_width": 10,
             "frame_height": 21
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_letter_19.png",
+            "frame_width": 8,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7686,10 +9972,22 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_letter_16.png",
+            "frame_width": 7,
+            "frame_height": 16
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_letter_15.png",
             "frame_width": 7,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_letter_14.png",
+            "frame_width": 7,
+            "frame_height": 14
           },
           {
             "size": 0.125,
@@ -7719,10 +10017,34 @@
             "frame_height": 180
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_row_183.png",
+            "frame_width": 157,
+            "frame_height": 165
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_row_168.png",
+            "frame_width": 143,
+            "frame_height": 151
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_row_154.png",
+            "frame_width": 132,
+            "frame_height": 139
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_row_141.png",
             "frame_width": 121,
             "frame_height": 127
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_row_130.png",
+            "frame_width": 111,
+            "frame_height": 116
           },
           {
             "size": 1.1892,
@@ -7731,10 +10053,28 @@
             "frame_height": 107
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_row_109.png",
+            "frame_width": 94,
+            "frame_height": 99
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_row_92.png",
+            "frame_width": 78,
+            "frame_height": 82
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_row_84.png",
             "frame_width": 73,
             "frame_height": 76
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_row_77.png",
+            "frame_width": 67,
+            "frame_height": 70
           },
           {
             "size": 0.7071,
@@ -7743,10 +10083,22 @@
             "frame_height": 64
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_row_65.png",
+            "frame_width": 57,
+            "frame_height": 59
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_row_59.png",
             "frame_width": 53,
             "frame_height": 54
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_row_55.png",
+            "frame_width": 49,
+            "frame_height": 50
           },
           {
             "size": 0.5,
@@ -7755,10 +10107,22 @@
             "frame_height": 46
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_row_46.png",
+            "frame_width": 41,
+            "frame_height": 42
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_row_42.png",
             "frame_width": 37,
             "frame_height": 39
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_row_39.png",
+            "frame_width": 35,
+            "frame_height": 35
           },
           {
             "size": 0.3536,
@@ -7767,10 +10131,22 @@
             "frame_height": 32
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_row_32.png",
+            "frame_width": 32,
+            "frame_height": 30
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_row_30.png",
             "frame_width": 27,
             "frame_height": 28
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_row_27.png",
+            "frame_width": 24,
+            "frame_height": 25
           },
           {
             "size": 0.25,
@@ -7779,10 +10155,22 @@
             "frame_height": 23
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_row_23.png",
+            "frame_width": 20,
+            "frame_height": 21
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_row_21.png",
             "frame_width": 20,
             "frame_height": 19
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_row_19.png",
+            "frame_width": 19,
+            "frame_height": 18
           },
           {
             "size": 0.1768,
@@ -7791,10 +10179,22 @@
             "frame_height": 17
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_row_16.png",
+            "frame_width": 17,
+            "frame_height": 15
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_row_15.png",
             "frame_width": 14,
             "frame_height": 14
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_row_14.png",
+            "frame_width": 14,
+            "frame_height": 13
           },
           {
             "size": 0.125,
@@ -7824,10 +10224,34 @@
             "frame_height": 186
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_fall_183.png",
+            "frame_width": 222,
+            "frame_height": 171
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_fall_168.png",
+            "frame_width": 204,
+            "frame_height": 157
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_fall_154.png",
+            "frame_width": 191,
+            "frame_height": 144
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_fall_141.png",
             "frame_width": 176,
             "frame_height": 132
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_fall_130.png",
+            "frame_width": 161,
+            "frame_height": 120
           },
           {
             "size": 1.1892,
@@ -7836,10 +10260,28 @@
             "frame_height": 111
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_fall_109.png",
+            "frame_width": 135,
+            "frame_height": 102
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_fall_92.png",
+            "frame_width": 111,
+            "frame_height": 85
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_fall_84.png",
             "frame_width": 102,
             "frame_height": 79
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_fall_77.png",
+            "frame_width": 97,
+            "frame_height": 73
           },
           {
             "size": 0.7071,
@@ -7848,10 +10290,22 @@
             "frame_height": 66
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_fall_65.png",
+            "frame_width": 100,
+            "frame_height": 60
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_fall_59.png",
             "frame_width": 75,
             "frame_height": 56
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_fall_55.png",
+            "frame_width": 68,
+            "frame_height": 51
           },
           {
             "size": 0.5,
@@ -7860,10 +10314,22 @@
             "frame_height": 47
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_fall_46.png",
+            "frame_width": 71,
+            "frame_height": 44
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_fall_42.png",
             "frame_width": 71,
             "frame_height": 40
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_fall_39.png",
+            "frame_width": 49,
+            "frame_height": 37
           },
           {
             "size": 0.3536,
@@ -7872,10 +10338,22 @@
             "frame_height": 33
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_fall_32.png",
+            "frame_width": 49,
+            "frame_height": 31
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_fall_30.png",
             "frame_width": 50,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_fall_27.png",
+            "frame_width": 45,
+            "frame_height": 26
           },
           {
             "size": 0.25,
@@ -7884,10 +10362,22 @@
             "frame_height": 24
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_fall_23.png",
+            "frame_width": 40,
+            "frame_height": 22
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_fall_21.png",
             "frame_width": 36,
             "frame_height": 21
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_fall_19.png",
+            "frame_width": 34,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -7896,10 +10386,22 @@
             "frame_height": 17
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_fall_16.png",
+            "frame_width": 29,
+            "frame_height": 16
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_fall_15.png",
             "frame_width": 27,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_fall_14.png",
+            "frame_width": 23,
+            "frame_height": 13
           },
           {
             "size": 0.125,
@@ -7929,10 +10431,34 @@
             "frame_height": 78
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_flat_183.png",
+            "frame_width": 296,
+            "frame_height": 72
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_flat_168.png",
+            "frame_width": 272,
+            "frame_height": 66
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_flat_154.png",
+            "frame_width": 249,
+            "frame_height": 61
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_flat_141.png",
             "frame_width": 228,
             "frame_height": 56
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_flat_130.png",
+            "frame_width": 210,
+            "frame_height": 51
           },
           {
             "size": 1.1892,
@@ -7941,10 +10467,28 @@
             "frame_height": 47
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_flat_109.png",
+            "frame_width": 176,
+            "frame_height": 43
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_flat_92.png",
+            "frame_width": 148,
+            "frame_height": 36
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_flat_84.png",
             "frame_width": 136,
             "frame_height": 33
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_flat_77.png",
+            "frame_width": 126,
+            "frame_height": 31
           },
           {
             "size": 0.7071,
@@ -7953,10 +10497,22 @@
             "frame_height": 28
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_flat_65.png",
+            "frame_width": 106,
+            "frame_height": 26
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_flat_59.png",
             "frame_width": 97,
             "frame_height": 24
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_flat_55.png",
+            "frame_width": 89,
+            "frame_height": 22
           },
           {
             "size": 0.5,
@@ -7965,10 +10521,22 @@
             "frame_height": 21
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_flat_46.png",
+            "frame_width": 76,
+            "frame_height": 18
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_flat_42.png",
             "frame_width": 70,
             "frame_height": 17
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_flat_39.png",
+            "frame_width": 65,
+            "frame_height": 16
           },
           {
             "size": 0.3536,
@@ -7977,10 +10545,22 @@
             "frame_height": 15
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_flat_32.png",
+            "frame_width": 54,
+            "frame_height": 13
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_flat_30.png",
             "frame_width": 63,
             "frame_height": 12
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_flat_27.png",
+            "frame_width": 46,
+            "frame_height": 11
           },
           {
             "size": 0.25,
@@ -7989,10 +10569,22 @@
             "frame_height": 11
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_flat_23.png",
+            "frame_width": 48,
+            "frame_height": 10
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_flat_21.png",
             "frame_width": 46,
             "frame_height": 10
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_flat_19.png",
+            "frame_width": 43,
+            "frame_height": 9
           },
           {
             "size": 0.1768,
@@ -8001,10 +10593,22 @@
             "frame_height": 8
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_flat_16.png",
+            "frame_width": 27,
+            "frame_height": 7
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_flat_15.png",
             "frame_width": 33,
             "frame_height": 7
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_flat_14.png",
+            "frame_width": 29,
+            "frame_height": 6
           },
           {
             "size": 0.125,
@@ -8034,10 +10638,34 @@
             "frame_height": 194
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_panic_183.png",
+            "frame_width": 125,
+            "frame_height": 177
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_panic_168.png",
+            "frame_width": 182,
+            "frame_height": 162
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_panic_154.png",
+            "frame_width": 167,
+            "frame_height": 150
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_panic_141.png",
             "frame_width": 154,
             "frame_height": 138
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_panic_130.png",
+            "frame_width": 140,
+            "frame_height": 126
           },
           {
             "size": 1.1892,
@@ -8046,10 +10674,28 @@
             "frame_height": 115
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_panic_109.png",
+            "frame_width": 119,
+            "frame_height": 106
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_panic_92.png",
+            "frame_width": 101,
+            "frame_height": 90
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_panic_84.png",
             "frame_width": 91,
             "frame_height": 81
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_panic_77.png",
+            "frame_width": 83,
+            "frame_height": 75
           },
           {
             "size": 0.7071,
@@ -8058,10 +10704,22 @@
             "frame_height": 70
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_panic_65.png",
+            "frame_width": 71,
+            "frame_height": 63
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_panic_59.png",
             "frame_width": 65,
             "frame_height": 58
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_panic_55.png",
+            "frame_width": 60,
+            "frame_height": 54
           },
           {
             "size": 0.5,
@@ -8070,10 +10728,22 @@
             "frame_height": 49
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_panic_46.png",
+            "frame_width": 51,
+            "frame_height": 45
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_panic_42.png",
             "frame_width": 47,
             "frame_height": 42
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_panic_39.png",
+            "frame_width": 43,
+            "frame_height": 38
           },
           {
             "size": 0.3536,
@@ -8082,10 +10752,22 @@
             "frame_height": 36
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_panic_32.png",
+            "frame_width": 36,
+            "frame_height": 32
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_panic_30.png",
             "frame_width": 34,
             "frame_height": 29
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_panic_27.png",
+            "frame_width": 31,
+            "frame_height": 27
           },
           {
             "size": 0.25,
@@ -8094,10 +10776,22 @@
             "frame_height": 25
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_panic_23.png",
+            "frame_width": 27,
+            "frame_height": 23
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_panic_21.png",
             "frame_width": 24,
             "frame_height": 21
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_panic_19.png",
+            "frame_width": 23,
+            "frame_height": 19
           },
           {
             "size": 0.1768,
@@ -8106,10 +10800,22 @@
             "frame_height": 18
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_panic_16.png",
+            "frame_width": 19,
+            "frame_height": 16
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_panic_15.png",
             "frame_width": 18,
             "frame_height": 15
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_panic_14.png",
+            "frame_width": 16,
+            "frame_height": 14
           },
           {
             "size": 0.125,
@@ -8138,10 +10844,34 @@
             "frame_height": 128
           },
           {
+            "size": 1.834,
+            "file": "sprites/dot_crawl_183.png",
+            "frame_width": 199,
+            "frame_height": 117
+          },
+          {
+            "size": 1.6818,
+            "file": "sprites/dot_crawl_168.png",
+            "frame_width": 184,
+            "frame_height": 108
+          },
+          {
+            "size": 1.5422,
+            "file": "sprites/dot_crawl_154.png",
+            "frame_width": 168,
+            "frame_height": 99
+          },
+          {
             "size": 1.4142,
             "file": "sprites/dot_crawl_141.png",
             "frame_width": 154,
             "frame_height": 91
+          },
+          {
+            "size": 1.2968,
+            "file": "sprites/dot_crawl_130.png",
+            "frame_width": 142,
+            "frame_height": 83
           },
           {
             "size": 1.1892,
@@ -8150,10 +10880,28 @@
             "frame_height": 76
           },
           {
+            "size": 1.0905,
+            "file": "sprites/dot_crawl_109.png",
+            "frame_width": 120,
+            "frame_height": 70
+          },
+          {
+            "size": 0.917,
+            "file": "sprites/dot_crawl_92.png",
+            "frame_width": 100,
+            "frame_height": 59
+          },
+          {
             "size": 0.8409,
             "file": "sprites/dot_crawl_84.png",
             "frame_width": 93,
             "frame_height": 54
+          },
+          {
+            "size": 0.7711,
+            "file": "sprites/dot_crawl_77.png",
+            "frame_width": 86,
+            "frame_height": 50
           },
           {
             "size": 0.7071,
@@ -8162,10 +10910,22 @@
             "frame_height": 46
           },
           {
+            "size": 0.6484,
+            "file": "sprites/dot_crawl_65.png",
+            "frame_width": 73,
+            "frame_height": 42
+          },
+          {
             "size": 0.5946,
             "file": "sprites/dot_crawl_59.png",
             "frame_width": 66,
             "frame_height": 38
+          },
+          {
+            "size": 0.5453,
+            "file": "sprites/dot_crawl_55.png",
+            "frame_width": 60,
+            "frame_height": 36
           },
           {
             "size": 0.5,
@@ -8174,10 +10934,22 @@
             "frame_height": 32
           },
           {
+            "size": 0.4585,
+            "file": "sprites/dot_crawl_46.png",
+            "frame_width": 52,
+            "frame_height": 30
+          },
+          {
             "size": 0.4204,
             "file": "sprites/dot_crawl_42.png",
             "frame_width": 48,
             "frame_height": 27
+          },
+          {
+            "size": 0.3856,
+            "file": "sprites/dot_crawl_39.png",
+            "frame_width": 44,
+            "frame_height": 25
           },
           {
             "size": 0.3536,
@@ -8186,10 +10958,22 @@
             "frame_height": 24
           },
           {
+            "size": 0.3242,
+            "file": "sprites/dot_crawl_32.png",
+            "frame_width": 38,
+            "frame_height": 21
+          },
+          {
             "size": 0.2973,
             "file": "sprites/dot_crawl_30.png",
             "frame_width": 34,
             "frame_height": 20
+          },
+          {
+            "size": 0.2726,
+            "file": "sprites/dot_crawl_27.png",
+            "frame_width": 36,
+            "frame_height": 19
           },
           {
             "size": 0.25,
@@ -8198,10 +10982,22 @@
             "frame_height": 16
           },
           {
+            "size": 0.2293,
+            "file": "sprites/dot_crawl_23.png",
+            "frame_width": 27,
+            "frame_height": 15
+          },
+          {
             "size": 0.2102,
             "file": "sprites/dot_crawl_21.png",
             "frame_width": 25,
             "frame_height": 14
+          },
+          {
+            "size": 0.1928,
+            "file": "sprites/dot_crawl_19.png",
+            "frame_width": 24,
+            "frame_height": 13
           },
           {
             "size": 0.1768,
@@ -8210,10 +11006,22 @@
             "frame_height": 12
           },
           {
+            "size": 0.1621,
+            "file": "sprites/dot_crawl_16.png",
+            "frame_width": 22,
+            "frame_height": 11
+          },
+          {
             "size": 0.1487,
             "file": "sprites/dot_crawl_15.png",
             "frame_width": 22,
             "frame_height": 11
+          },
+          {
+            "size": 0.1363,
+            "file": "sprites/dot_crawl_14.png",
+            "frame_width": 18,
+            "frame_height": 9
           },
           {
             "size": 0.125,
@@ -8235,6 +11043,9 @@
       "offset_y": -2
     },
     "walk_speed": 128,
+    "size_change": {
+      "seconds": 0.4
+    },
     "talk_facing": "camera",
     "footsteps": {
       "sounds": [

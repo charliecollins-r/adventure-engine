@@ -1,0 +1,9 @@
+{
+  "file": "sprites/dot_walk_h72.png",
+  "frame_width": 37,
+  "frame_height": 73,
+  "columns": 4,
+  "rows": 3,
+  "frame_rate": 7,
+  "scale": 2.0
+}

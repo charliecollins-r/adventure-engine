@@ -58,19 +58,22 @@ LITTLE = lambda text, **kw: M(text, speaker='Mr. Little', **kw)
 
 # ── Dot: every set at every size (build_sprites.py) ─────────────────────────────────────────────────────────────────
 DOT = side('dot')
-SUFFIXES = sorted(DOT['sizes'], key=lambda s: -DOT['sizes'][s]['size'])          # '_141', '_119', '_100', '_84', ...
+SUFFIXES = sorted(DOT['sizes'], key=lambda s: -DOT['sizes'][s]['size'])          # poses: '_200', '_183', ... '_12'
+FINE = sorted(DOT['fine_sizes'], key=lambda s: -DOT['fine_sizes'][s]['size'])    # walk and idle: '_h192' ... '_h12'
 
 
-def sized(name, sets=True, **kw):
+def sized(name, sets=True, fine=False, **kw):
     """A sprite set (or an object sprite) from its size-1 sheet, with every other drawn size in `sizes` (2 down to
-    1/8, each its own read of the raw drawing)."""
+    1/8, each its own read of the raw drawing). `fine`: the walk and idle ladder, about 3% apart (she grows and
+    shrinks smoothly as she walks the deep lane); poses come in eighth-octave steps."""
     base = S(name, **kw)
+    table, one = (DOT['fine_sizes'], '_h96') if fine else (DOT['sizes'], '_100')
     sizes = []
-    for suf in SUFFIXES:
-        if suf == '_100':
+    for suf in (FINE if fine else SUFFIXES):
+        if suf == one:
             continue
         m = side(f'{name}{suf}')
-        sizes.append({'size': DOT['sizes'][suf]['size'], 'file': m['file'], 'frame_width': m['frame_width'],
+        sizes.append({'size': table[suf]['size'], 'file': m['file'], 'frame_width': m['frame_width'],
                       'frame_height': m['frame_height']})
     base['sizes'] = sizes
     return base
@@ -79,20 +82,22 @@ def sized(name, sets=True, **kw):
 STRIDE = 13 * 2.0                    # her side stride, sheet px x scale (stride to stride on the walk sheet)
 PACE = walk.numbers(STRIDE * 2, columns=4, seconds_across=7.5)
 STEPS = [f'audio/steps/step_{i}.mp3' for i in range(4)]
-IDLE = sized('dot_idle', directions=['down', 'right', 'up'])
+IDLE = sized('dot_idle', fine=True, directions=['down', 'right', 'up'])
 POSE_DIRS = {'pinch': ['right'], 'kneel': ['right'], 'whistle': ['right'], 'knock': ['right'], 'wave': ['down'],
              'letter': ['down'], 'row': ['right'], 'fall': ['right'], 'flat': ['right'], 'panic': ['right']}
 character = {
     'name': 'Dot',
     'sprite_sets': {
         'idle': IDLE,
-        'walk': sized('dot_walk', frame_rate=PACE['frame_rate'], directions=['right', 'down', 'up']),
+        'walk': sized('dot_walk', fine=True, frame_rate=PACE['frame_rate'], directions=['right', 'down', 'up']),
         **{p: sized(f'dot_{p}', directions=d, loop=False) for p, d in POSE_DIRS.items()},
         'crawl': sized('dot_crawl', directions=['right']),        # hands and knees (left is mirrored)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 40, 'height': 8, 'color': 'rgba(30,40,20,0.6)', 'opacity': 0.6, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
+    # a size that jumps where she stands grows or shrinks through the drawn sizes between, never a pop
+    'size_change': {'seconds': 0.4},
     'talk_facing': 'camera',
     **({'footsteps': {'sounds': STEPS, 'volume': 0.3}} if all(have(s) for s in STEPS) else {}),
 }
@@ -858,28 +863,35 @@ def INTRO_SOUND(name, delay, volume=None):
     return [{'file': rel, 'delay': delay, **({'volume': volume} if volume else {})}] if have(rel) else []
 
 
-def walker(suf, at, to, delay, until):
-    m = side('dot_walk' + ('' if suf == '_100' else suf))
-    return {'file': m['file'], 'frame_width': m['frame_width'], 'frame_height': m['frame_height'], 'columns': 4, 'rows': 3,
-            'row': 1, 'frame_rate': 7, 'scale': 2.0, 'at': list(at), 'move': {'to': list(to), 'seconds': until - delay},
-            'cue': 'line:1', 'delay': delay, 'until': until, 'fade': 0.05}
-
-
-# Dot comes up the lane toward us, one drawn size after the next (never a resampled one)
+# Dot comes up the lane toward us: one sprite gliding from the far end to her first spot, growing as the floor says
+# (`size` to `move.size`), its `sizes` the walk's fine ladder, so every frame is one of her drawn sizes, never a
+# resampled one
 D = LANE_DEPTH
-WALK_SIZES = [s for s in SUFFIXES if 0.3 <= DOT['sizes'][s]['size'] <= 1.19]
-WALK_SIZES.reverse()
-YS = [D['far_y'] + (s - D['far']) / (D['near'] - D['far']) * (D['near_y'] - D['far_y'])
-      for s in (DOT['sizes'][x]['size'] for x in WALK_SIZES)]
-stops = []
-T = 0.0
-for i, suf in enumerate(WALK_SIZES):
-    y0 = YS[i]
-    y1 = YS[i + 1] if i + 1 < len(WALK_SIZES) else LANE_START[1]
-    dt = 0.4 + 0.08 * i
-    stops.append(walker(suf, (LANE_START[0], round(y0)), (LANE_START[0], round(min(y1, LANE_START[1]))), T, T + dt))
-    T += dt
-IDLE_END = side('dot_idle_141')
+
+
+def lane_size(y):
+    return D['far'] + (y - D['far_y']) / (D['near_y'] - D['far_y']) * (D['near'] - D['far'])
+
+
+INTRO_FROM_Y = round(D['far_y'] + (0.3536 - D['far']) / (D['near'] - D['far']) * (D['near_y'] - D['far_y']))
+T = 5.44                                   # seconds up the lane (the walk the old size-by-size stops took)
+
+
+def intro_sheet(name, **kw):
+    """An intro sprite from a sized set: the size-1 sheet at `scale` 2 with its `sizes` (the intro picks by `size`)."""
+    base = character['sprite_sets'][name]
+    return {'file': base['file'], 'frame_width': base['frame_width'], 'frame_height': base['frame_height'],
+            'scale': 2.0, 'sizes': base['sizes'], **kw}
+
+
+stops = [intro_sheet('walk', columns=4, rows=3, row=1, frame_rate=7, at=[LANE_START[0], INTRO_FROM_Y],
+                     size=round(lane_size(INTRO_FROM_Y), 4),
+                     move={'to': [LANE_START[0], LANE_START[1]], 'size': round(lane_size(LANE_START[1]), 4),
+                           'seconds': T},
+                     cue='line:1', delay=0, until=T, fade=0.05)]
+IDLE_END = intro_sheet('idle', columns=2, rows=3, frames=[0, 0, 0, 1], frame_rate=1.2,
+                       size=round(lane_size(LANE_START[1]), 4), at=[LANE_START[0], LANE_START[1]],
+                       cue='line:1', delay=T, fade=0.05)
 INTRO_SCENES = [{
     'background': 'backgrounds/lane.webp',
     **({'music': 'audio/music_lane.mp3', 'music_volume': 0.35} if have('audio/music_lane.mp3') else {}),
@@ -889,9 +901,7 @@ INTRO_SCENES = [{
                                                         'rows', 'frame_rate')},
          'at': [-40, 120], 'move': {'to': [KITE_AT[0], KITE_AT[1] + 30], 'seconds': 2.2}, 'rotate': -15},
         *stops,
-        {'file': IDLE_END['file'], 'frame_width': IDLE_END['frame_width'], 'frame_height': IDLE_END['frame_height'],
-         'columns': 2, 'rows': 3, 'frames': [0, 0, 0, 1], 'frame_rate': 1.2, 'scale': 2.0, 'at': [LANE_START[0], LANE_START[1]],
-         'cue': 'line:1', 'delay': T, 'fade': 0.05},
+        IDLE_END,
     ],
     'effects': [{'type': 'shake', 'amount': 3, 'delay': 2.2, 'until': 2.5},
                 {'type': 'particles', 'motion': 'fall', 'area': [600, 120, 160, 120], 'count': 10,

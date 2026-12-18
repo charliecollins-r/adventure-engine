@@ -1,81 +1,522 @@
 {
   "sizes": {
     "_200": {
+      "size": 2.0
+    },
+    "_183": {
+      "size": 1.834
+    },
+    "_168": {
+      "size": 1.6818
+    },
+    "_154": {
+      "size": 1.5422
+    },
+    "_141": {
+      "size": 1.4142
+    },
+    "_130": {
+      "size": 1.2968
+    },
+    "_119": {
+      "size": 1.1892
+    },
+    "_109": {
+      "size": 1.0905
+    },
+    "_100": {
+      "size": 1.0
+    },
+    "_92": {
+      "size": 0.917
+    },
+    "_84": {
+      "size": 0.8409
+    },
+    "_77": {
+      "size": 0.7711
+    },
+    "_71": {
+      "size": 0.7071
+    },
+    "_65": {
+      "size": 0.6484
+    },
+    "_59": {
+      "size": 0.5946
+    },
+    "_55": {
+      "size": 0.5453
+    },
+    "_50": {
+      "size": 0.5
+    },
+    "_46": {
+      "size": 0.4585
+    },
+    "_42": {
+      "size": 0.4204
+    },
+    "_39": {
+      "size": 0.3856
+    },
+    "_35": {
+      "size": 0.3536
+    },
+    "_32": {
+      "size": 0.3242
+    },
+    "_30": {
+      "size": 0.2973
+    },
+    "_27": {
+      "size": 0.2726
+    },
+    "_25": {
+      "size": 0.25
+    },
+    "_23": {
+      "size": 0.2293
+    },
+    "_21": {
+      "size": 0.2102
+    },
+    "_19": {
+      "size": 0.1928
+    },
+    "_18": {
+      "size": 0.1768
+    },
+    "_16": {
+      "size": 0.1621
+    },
+    "_15": {
+      "size": 0.1487
+    },
+    "_14": {
+      "size": 0.1363
+    },
+    "_12": {
+      "size": 0.125
+    }
+  },
+  "fine_sizes": {
+    "_h192": {
       "size": 2.0,
       "frame_width": 93,
       "frame_height": 193
     },
-    "_141": {
-      "size": 1.4142,
+    "_h188": {
+      "size": 1.9583,
+      "frame_width": 91,
+      "frame_height": 190
+    },
+    "_h183": {
+      "size": 1.9062,
+      "frame_width": 87,
+      "frame_height": 185
+    },
+    "_h178": {
+      "size": 1.8542,
+      "frame_width": 86,
+      "frame_height": 180
+    },
+    "_h173": {
+      "size": 1.8021,
+      "frame_width": 83,
+      "frame_height": 175
+    },
+    "_h168": {
+      "size": 1.75,
+      "frame_width": 80,
+      "frame_height": 169
+    },
+    "_h163": {
+      "size": 1.6979,
+      "frame_width": 79,
+      "frame_height": 165
+    },
+    "_h158": {
+      "size": 1.6458,
+      "frame_width": 75,
+      "frame_height": 160
+    },
+    "_h153": {
+      "size": 1.5938,
+      "frame_width": 74,
+      "frame_height": 155
+    },
+    "_h149": {
+      "size": 1.5521,
+      "frame_width": 71,
+      "frame_height": 151
+    },
+    "_h145": {
+      "size": 1.5104,
+      "frame_width": 71,
+      "frame_height": 147
+    },
+    "_h141": {
+      "size": 1.4688,
+      "frame_width": 68,
+      "frame_height": 143
+    },
+    "_h137": {
+      "size": 1.4271,
       "frame_width": 66,
-      "frame_height": 137
+      "frame_height": 139
     },
-    "_119": {
-      "size": 1.1892,
+    "_h133": {
+      "size": 1.3854,
+      "frame_width": 64,
+      "frame_height": 134
+    },
+    "_h129": {
+      "size": 1.3438,
+      "frame_width": 62,
+      "frame_height": 131
+    },
+    "_h125": {
+      "size": 1.3021,
+      "frame_width": 60,
+      "frame_height": 126
+    },
+    "_h121": {
+      "size": 1.2604,
+      "frame_width": 58,
+      "frame_height": 123
+    },
+    "_h117": {
+      "size": 1.2188,
+      "frame_width": 58,
+      "frame_height": 118
+    },
+    "_h114": {
+      "size": 1.1875,
       "frame_width": 55,
-      "frame_height": 116
+      "frame_height": 115
     },
-    "_100": {
+    "_h111": {
+      "size": 1.1562,
+      "frame_width": 54,
+      "frame_height": 112
+    },
+    "_h108": {
+      "size": 1.125,
+      "frame_width": 54,
+      "frame_height": 110
+    },
+    "_h105": {
+      "size": 1.0938,
+      "frame_width": 51,
+      "frame_height": 106
+    },
+    "_h102": {
+      "size": 1.0625,
+      "frame_width": 49,
+      "frame_height": 103
+    },
+    "_h99": {
+      "size": 1.0312,
+      "frame_width": 48,
+      "frame_height": 101
+    },
+    "_h96": {
       "size": 1.0,
       "frame_width": 48,
       "frame_height": 97
     },
-    "_84": {
-      "size": 0.8409,
-      "frame_width": 39,
-      "frame_height": 82
+    "_h93": {
+      "size": 0.9688,
+      "frame_width": 46,
+      "frame_height": 95
     },
-    "_71": {
-      "size": 0.7071,
+    "_h90": {
+      "size": 0.9375,
+      "frame_width": 44,
+      "frame_height": 91
+    },
+    "_h87": {
+      "size": 0.9062,
+      "frame_width": 44,
+      "frame_height": 89
+    },
+    "_h84": {
+      "size": 0.875,
+      "frame_width": 41,
+      "frame_height": 85
+    },
+    "_h82": {
+      "size": 0.8542,
+      "frame_width": 40,
+      "frame_height": 83
+    },
+    "_h80": {
+      "size": 0.8333,
+      "frame_width": 39,
+      "frame_height": 81
+    },
+    "_h78": {
+      "size": 0.8125,
+      "frame_width": 38,
+      "frame_height": 79
+    },
+    "_h76": {
+      "size": 0.7917,
+      "frame_width": 38,
+      "frame_height": 77
+    },
+    "_h74": {
+      "size": 0.7708,
+      "frame_width": 37,
+      "frame_height": 75
+    },
+    "_h72": {
+      "size": 0.75,
+      "frame_width": 37,
+      "frame_height": 73
+    },
+    "_h70": {
+      "size": 0.7292,
+      "frame_width": 36,
+      "frame_height": 71
+    },
+    "_h68": {
+      "size": 0.7083,
       "frame_width": 34,
       "frame_height": 69
     },
-    "_59": {
-      "size": 0.5946,
-      "frame_width": 29,
-      "frame_height": 58
+    "_h66": {
+      "size": 0.6875,
+      "frame_width": 34,
+      "frame_height": 68
     },
-    "_50": {
+    "_h64": {
+      "size": 0.6667,
+      "frame_width": 32,
+      "frame_height": 66
+    },
+    "_h62": {
+      "size": 0.6458,
+      "frame_width": 31,
+      "frame_height": 63
+    },
+    "_h60": {
+      "size": 0.625,
+      "frame_width": 30,
+      "frame_height": 61
+    },
+    "_h58": {
+      "size": 0.6042,
+      "frame_width": 29,
+      "frame_height": 60
+    },
+    "_h56": {
+      "size": 0.5833,
+      "frame_width": 28,
+      "frame_height": 57
+    },
+    "_h54": {
+      "size": 0.5625,
+      "frame_width": 27,
+      "frame_height": 56
+    },
+    "_h52": {
+      "size": 0.5417,
+      "frame_width": 26,
+      "frame_height": 53
+    },
+    "_h50": {
+      "size": 0.5208,
+      "frame_width": 25,
+      "frame_height": 51
+    },
+    "_h49": {
+      "size": 0.5104,
+      "frame_width": 25,
+      "frame_height": 50
+    },
+    "_h48": {
       "size": 0.5,
       "frame_width": 24,
       "frame_height": 49
     },
-    "_42": {
-      "size": 0.4204,
+    "_h47": {
+      "size": 0.4896,
+      "frame_width": 23,
+      "frame_height": 48
+    },
+    "_h46": {
+      "size": 0.4792,
+      "frame_width": 23,
+      "frame_height": 48
+    },
+    "_h45": {
+      "size": 0.4688,
+      "frame_width": 23,
+      "frame_height": 46
+    },
+    "_h44": {
+      "size": 0.4583,
+      "frame_width": 22,
+      "frame_height": 45
+    },
+    "_h43": {
+      "size": 0.4479,
+      "frame_width": 22,
+      "frame_height": 44
+    },
+    "_h42": {
+      "size": 0.4375,
+      "frame_width": 22,
+      "frame_height": 43
+    },
+    "_h41": {
+      "size": 0.4271,
       "frame_width": 21,
+      "frame_height": 42
+    },
+    "_h40": {
+      "size": 0.4167,
+      "frame_width": 20,
       "frame_height": 41
     },
-    "_35": {
-      "size": 0.3536,
+    "_h39": {
+      "size": 0.4062,
+      "frame_width": 22,
+      "frame_height": 40
+    },
+    "_h38": {
+      "size": 0.3958,
+      "frame_width": 21,
+      "frame_height": 39
+    },
+    "_h37": {
+      "size": 0.3854,
+      "frame_width": 19,
+      "frame_height": 38
+    },
+    "_h36": {
+      "size": 0.375,
+      "frame_width": 20,
+      "frame_height": 37
+    },
+    "_h35": {
+      "size": 0.3646,
+      "frame_width": 18,
+      "frame_height": 36
+    },
+    "_h34": {
+      "size": 0.3542,
       "frame_width": 18,
       "frame_height": 35
     },
-    "_30": {
-      "size": 0.2973,
+    "_h33": {
+      "size": 0.3438,
+      "frame_width": 17,
+      "frame_height": 34
+    },
+    "_h32": {
+      "size": 0.3333,
+      "frame_width": 17,
+      "frame_height": 34
+    },
+    "_h31": {
+      "size": 0.3229,
+      "frame_width": 17,
+      "frame_height": 33
+    },
+    "_h30": {
+      "size": 0.3125,
+      "frame_width": 16,
+      "frame_height": 31
+    },
+    "_h29": {
+      "size": 0.3021,
       "frame_width": 15,
       "frame_height": 30
     },
-    "_25": {
+    "_h28": {
+      "size": 0.2917,
+      "frame_width": 16,
+      "frame_height": 29
+    },
+    "_h27": {
+      "size": 0.2812,
+      "frame_width": 15,
+      "frame_height": 29
+    },
+    "_h26": {
+      "size": 0.2708,
+      "frame_width": 14,
+      "frame_height": 27
+    },
+    "_h25": {
+      "size": 0.2604,
+      "frame_width": 13,
+      "frame_height": 26
+    },
+    "_h24": {
       "size": 0.25,
       "frame_width": 13,
       "frame_height": 25
     },
-    "_21": {
-      "size": 0.2102,
+    "_h23": {
+      "size": 0.2396,
       "frame_width": 13,
+      "frame_height": 24
+    },
+    "_h22": {
+      "size": 0.2292,
+      "frame_width": 12,
+      "frame_height": 23
+    },
+    "_h21": {
+      "size": 0.2188,
+      "frame_width": 12,
+      "frame_height": 22
+    },
+    "_h20": {
+      "size": 0.2083,
+      "frame_width": 11,
       "frame_height": 21
     },
-    "_18": {
-      "size": 0.1768,
+    "_h19": {
+      "size": 0.1979,
       "frame_width": 11,
+      "frame_height": 20
+    },
+    "_h18": {
+      "size": 0.1875,
+      "frame_width": 10,
+      "frame_height": 19
+    },
+    "_h17": {
+      "size": 0.1771,
+      "frame_width": 10,
       "frame_height": 18
     },
-    "_15": {
-      "size": 0.1487,
-      "frame_width": 8,
+    "_h16": {
+      "size": 0.1667,
+      "frame_width": 10,
+      "frame_height": 17
+    },
+    "_h15": {
+      "size": 0.1562,
+      "frame_width": 9,
+      "frame_height": 16
+    },
+    "_h14": {
+      "size": 0.1458,
+      "frame_width": 9,
       "frame_height": 15
     },
-    "_12": {
+    "_h13": {
+      "size": 0.1354,
+      "frame_width": 9,
+      "frame_height": 14
+    },
+    "_h12": {
       "size": 0.125,
       "frame_width": 9,
       "frame_height": 13

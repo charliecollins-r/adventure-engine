@@ -22,11 +22,12 @@ room's grid, never a resampled copy; the sizes' sheets have the same columns, ro
     items/raw/items.png             eight icons in two rows of four (prompts/items.txt)
 
 Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build_scenario.py reads):
-    sprites/dot_idle[_200|_141|_119|_84|...|_12].png  2 columns (still, a breath) x 3 rows (down, right, up); the
-                                               suffix is the size in percent (2 and the quarter-octave steps from
-                                               141 down to 12)
-    sprites/dot_walk[...].png                  4 columns (stride, pass, stride, pass) x 3 rows (right, down, up)
-    sprites/dot_<pose>[...].png                one-frame poses at each size (character sets: set_character)
+    sprites/dot_idle[_h192|...|_h12].png      2 columns (still, a breath) x 3 rows (down, right, up); the suffix is
+                                               her height in game pixels (96 is size 1): about 3% apart, at least a
+                                               pixel, from 192 down to 12 (the fine ladder: she grows smoothly)
+    sprites/dot_walk[_h...].png                4 columns (stride, pass, stride, pass) x 3 rows (right, down, up)
+    sprites/dot_<pose>[_200|_183|...|_12].png  one-frame poses at each size, eighth-octave steps (the suffix is the
+                                               size in percent; character sets: set_character)
     sprites/little_walk[...].png               2 columns toward us; little_reach/kite.png at size 1
     sprites/quill*.png, sheep_*.png, kite.png, apple.png, boat.png
     items/<item>.png                           icons on their own grid, drawn 4x
@@ -53,7 +54,28 @@ SIZES = {'': 1.0, **{f'_{round(100 * 2 ** (-i / 4))}': round(2 ** (-i / 4), 4) f
 # drawing's own pixels. Size 2 used to be her size-1 sheet with every pixel doubled, which three panelists caught
 # (round 6: "size 2 is size 1 doubled"). The second pose sheet (the crawl, the boat, the mishaps) is drawn smaller, so
 # at size 2 a few of its rows are read twice (not visible at 100%).
-DOT_SIZES = {'_200': 2.0, '_141': 1.4142, '_119': 1.1892, **SIZES}
+# Her poses come in eighth-octave steps (about 9%: 2 down to 1/8), so a pose she strikes where she stands is drawn
+# within about 4% of her standing size.
+POSE_SIZES = {('' if i == 0 else f'_{round(100 * 2 ** (-i / 8))}'): round(2 ** (-i / 8), 4) for i in range(-8, 25)}
+
+
+def fine_ladder(base=DOT_H, lo=12, hi=2 * DOT_H, ratio=1.03):
+    """The heights (game pixels) she is drawn at while she walks and stands: about 3% apart, never less than one
+    pixel (the owner, Dec 17 2026: "a smooth progression of big and small", not jumps of a fifth). Every one is its
+    own read of the raw drawing, so walking toward the camera she grows a pixel or a few at a time."""
+    up, h = [], base
+    while h < hi:
+        h = min(hi, max(h + 1, round(h * ratio)))
+        up.append(h)
+    down, h = [], base
+    while h > lo:
+        h = max(lo, min(h - 1, round(h / ratio)))
+        down.append(h)
+    return sorted(up + [base] + down, reverse=True)
+
+
+# file suffix -> size for the walk and idle sheets: '_h<height>' (the size-1 sheet has none)
+FINE_SIZES = {('' if h == DOT_H else f'_h{h}'): round(h / DOT_H, 4) for h in fine_ladder()}
 
 
 def figures(path, min_px=3000, row_height=None, group=0):
@@ -165,7 +187,9 @@ assert len(p2_p) == 6, f'dot_poses2: {len(p2_p)} figures'
 POSES2 = ['crawl_a', 'crawl_b', 'row', 'fall', 'flat', 'panic']
 step_p2 = (h(p2_p[5]) - 25) / DOT_H                            # the runner, cap to shoes (her raised hands are ~25 above)
 
-for suffix, size in DOT_SIZES.items():
+# walking and standing: the fine ladder (the two read together, so a size's idle and walk frames are one size)
+meta['fine_sizes'] = {}
+for suffix, size in FINE_SIZES.items():
     k = 1 / size
     idle = [read(m_rgb, p, step_m * k) for p in m_p]                     # front, side, back
     idle_cells = [idle[0], breath(idle[0]), idle[1], breath(idle[1]), idle[2], breath(idle[2])]
@@ -175,7 +199,12 @@ for suffix, size in DOT_SIZES.items():
     save([idle_c[0:2], idle_c[2:4], idle_c[4:6]], f'dot_idle{suffix}', frame_rate=1.2)
     # walk rows: right (side), down (toward us), up (away); steps land on columns 0 and 2
     save([walk_c[0:4], walk_c[4:8], walk_c[8:12]], f'dot_walk{suffix}', frame_rate=7)
-    meta['sizes'][suffix or '_100'] = {'size': size, 'frame_width': W, 'frame_height': H}
+    meta['fine_sizes'][suffix or '_h96'] = {'size': size, 'frame_width': W, 'frame_height': H}
+
+# her poses: the eighth-octave ladder
+for suffix, size in POSE_SIZES.items():
+    k = 1 / size
+    meta['sizes'][suffix or '_100'] = {'size': size}
     for name, p in zip(POSES, po_p):
         cell = read(po_rgb, p, step_po * k)
         (c,), PW, PH = S.cells([cell], anchor='feet', pad=1)
