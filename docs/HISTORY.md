@@ -10,6 +10,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Room changes audited: Follow the Water, Wren, Tilly** (owner, Dec 18 2026: every entry and transition should look right; 4cb5337, d028ea1).
+  - Follow the Water's opening used the canopy painting (the view from the fig's crown), so the Cub went down beyond the burnt ridge, three screens from the wreck. A new establishing picture, `backgrounds/valley.webp` (one Gemini call, $0.067; the game's total is $2.14), shows the valley with the fig as its landmark, and the Cub dives just west of it, where the crash room is. The canopy keeps its own painting, with a Look at the treetops to the west (`cub_below`).
+  - Ridge → trail is played on screen back across the line, and river → cave brings her out of the stream passage, not standing at the mouth.
+  - Wren walks in through each door facing the room (`walk_in`), and Cinder runs out through the barn doors at the win (`move_object`).
+  - Tilly needed nothing. Checks: both games' `make.py check`, prove (0 soft-locked), route-check and play.cjs win.
 - **The Build page's "See it in action", rebuilt** (owner, Dec 18 2026: smaller tiles, a modal for the details, every pattern, condition and effect, and a fourth category). 125 small tiles (the picture, the name, the game small: eight to a row at 1440, two on a phone) in four categories: Puzzle patterns 30, Conditions 24, Effects 42 (every working one; `killer_is` and `trigger_event` left out) and More 29. 26 live clips, 10 stills, 68 diagrams; 21 tiles are JSON examples because no game uses the type yet (`add_noise`, `set_noise`, `sense`, `noise_above`, `noise_below`, `patrol_active` and 15 patterns). A click opens a modal (clip or diagram large, line, game and room, JSON, schema link). `make-build-clips.mjs --check` fails when a pattern, working condition or working effect has no tile; `menu.cjs` checks the categories against the header's numbers. 4.61 MB of the 12 MB budget. Halfmoon's chain and stages clips still show its old rooms (refilm with `make-build-clips.mjs` when convenient).
 - **Halfmoon Ledge: short stairs and a schooner in the water** (owner's feedback).
   - **The stairs.** The long stair climbs are gone. They layered badly against the spiral's painted treads. Now:

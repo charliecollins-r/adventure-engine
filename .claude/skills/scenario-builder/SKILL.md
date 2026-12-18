@@ -61,6 +61,20 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - When a reach pose changes height its hand point moves: re-run the stand-spot preview.
 - A death the card says happened to someone else ("he came up out of his chair roaring") is shown, not told: one frame of that person swapped in before the card.
 - Talk on a thing the line says the hero leans close to needs a `talk_range`, or it is said from across the room.
+- The opening's establishing shot must agree with the map. Never reuse a room's point-of-view painting (the view from the
+  top of a tree, framed by its branches) as the opening's wide shot: the crash then lands wherever the plane sprite
+  happens to dive, not where the rooms put it. Draw one plain establishing picture (no framing foreground) with the
+  rooms' landmarks where the map puts them, and dive the sprite where the first room is (Follow the Water, Dec 18 2026:
+  the Cub used to go down beyond the burnt ridge, three screens from the wreck).
+- A crossing played on screen one way (a rope, a ladder, a passage) is played on screen the other way too: `set_view`
+  with `at` on the arrival end and `walk_in: false`, then a `traverse` of the same path reversed. A fade and a line
+  ("Back down my line…") alone is the move happening off screen.
+- A "creature bounds out" line needs a `move_object` with `hide_at_end` and `fade_out` through the way out, not a
+  `hide_object` where it lay (Wren's Cinder at the win).
+- Turn on `character.walk_in` in every walking game and give each `set_view.at` the facing into the room; a hero who
+  pops in at the jamb facing the wall reads as a teleport.
+- Testing tip: `?view=<id>` skips the opening, so a scenario whose first room's placement is a sitting pose (Follow the
+  Water's crash) shows the hero sliding in seated on a return; play the opening first when filming returns.
 - **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
   - Never a whole climb against painted treads: no foreground stacking gets every tread right.
   - Never `hide_at_end` before a `set_view`.
