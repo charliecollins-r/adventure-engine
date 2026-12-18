@@ -68,6 +68,18 @@ def sand(room):
     return cv2.resize(s.astype(np.uint8), (960, 720), interpolation=cv2.INTER_NEAREST).astype(bool)
 
 
+def water(room):
+    """The river's light-blue pixels, grown two game pixels: the landing box by the boat used to reach into it, and Dot
+    stood up to her ankles in the river when she got out of the boat (the transitions audit, Dec 18 2026)."""
+    from PIL import Image
+    from scipy import ndimage
+    low = np.array(Image.open(os.path.join(SCN, 'backgrounds', 'source', f'{room.split("_")[0]}_low.png'))
+                   .convert('RGB')).astype(int)
+    r, g, b = low[..., 0], low[..., 1], low[..., 2]
+    w = ndimage.binary_dilation((b > 200) & (b > r + 40) & (g > 150), iterations=2)
+    return cv2.resize(w.astype(np.uint8), (960, 720), interpolation=cv2.INTER_NEAREST).astype(bool)
+
+
 # Mrs. Quill stands on the village path: the floor goes round her, never through her (the checker's LOOK, round 5)
 QUILL_BOX = [(418, 528, 74, 44)]
 
@@ -81,7 +93,7 @@ def mask_for(room):
         keep = sand(room)
         for x, y, w, h in ON_SAND[room]:
             keep[y:y + h, x:x + w] = True
-        m &= keep
+        m &= keep & ~water(room)            # the landing stops at the river's edge: she never stands in the water
         from scipy import ndimage           # the sand's ragged pixel edge smoothed, so the traced floor follows it
         m = ndimage.binary_opening(ndimage.binary_closing(m, iterations=6), iterations=5)
     for x, y, w, h in exclude + (QUILL_BOX if room == 'village' else []):

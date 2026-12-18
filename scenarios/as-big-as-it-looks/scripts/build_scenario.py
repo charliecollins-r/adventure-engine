@@ -179,26 +179,39 @@ def INTO_VILLAGE():
 
 
 def OUT_OF_VILLAGE():
-    return CRAWL([(195, 640), (96, 652)], 'left', seconds=1.2, then=FADE([
+    """Down on hands and knees and into the hedge's tunnel mouth at the village's left edge, out of sight; then the lane."""
+    return CRAWL(VILLAGE_OUT, 'left', seconds=1.6, then=FADE([
         VIEW('lane', at=LANE_IN[0], walk_in=False), *CRAWL(LANE_IN, 'right', seconds=1.2)]))
 
 
 def ROW_ACROSS():
     """In the walnut boat across the brook, in the lane, where she is a speck at the far end; then the far bank."""
-    return [*SFX('row'), TRAVERSE(ROW_OUT, seconds=3.0, sprite_set='row', facing='right',
-                                  then=FADE([VIEW('valley', at=(235, 680), walk_in=False),
-                                             SET_CHAR(sprite_set='idle', facing='up')]))]
+    return [TRAVERSE(ROW_BANK, seconds=0.8, facing='right', then=[
+        *SFX('row'), TRAVERSE(ROW_OUT, seconds=3.0, sprite_set='row', facing='right',
+                              then=FADE([VIEW('valley', at=VALLEY_LANDING, walk_in=False),
+                                         SET_CHAR(sprite_set='idle', facing='up')]))])]
 
 
 def ROW_BACK():
     return FADE([VIEW('lane', at=ROW_OUT[-1], walk_in=False), *SFX('row'),
-                 TRAVERSE(list(reversed(ROW_OUT)), seconds=3.0, sprite_set='row', facing='right',
-                          then=[SET_CHAR(sprite_set='idle', facing='down')])])
+                 TRAVERSE(list(reversed(ROW_OUT)), seconds=3.0, sprite_set='row', facing='left',
+                          then=[TRAVERSE(list(reversed(ROW_BANK)), seconds=0.8, facing='down',
+                                         then=[SET_CHAR(sprite_set='idle', facing='down')])])])
 
 
-VILLAGE_IN = [(92, 652), (240, 640)]      # out of the hedge on the mice's side (the floor starts at x 168)
+# the village's way in is the hedge's tunnel mouth at the painting's left edge (screen y 220-390, its floor at y 520):
+# she comes out of the dark from beyond the frame and crawls down onto the path, never over the teapot house
+VILLAGE_IN = [(-50, 518), (50, 526), (120, 588), (240, 640)]
+VILLAGE_OUT = [(195, 640), (120, 588), (50, 526), (-60, 518)]
+# the tunnel is at the back of the path, so she is smaller there, small enough for its arch, and grows to the village's
+# giant size as she crawls out toward us (clamped beyond near_at: the whole floor but its top-left corner is size 2)
+VILLAGE_DEPTH = {'far': 0.45, 'near': 1.0, 'far_at': [70, 522], 'near_at': [190, 600]}
 LANE_IN = [(118, 690), (190, 690)]        # out of the hedge by the mouse door
-ROW_OUT = [(510, 408), (512, 382), (516, 356)]   # from the near bank across the brook (y 350-384) to the far one
+# the boat is IN the brook (its water shows at y 360-378 beside the broken bridge, x 520-600), keel under the
+# waterline's middle, never on the bank (the audit: it used to row up the dry path and over the far verge)
+ROW_BANK = [(510, 412), (542, 390)]              # from her stand spot down to the water's edge beside the bridge
+ROW_OUT = [(548, 377), (563, 373), (578, 369)]    # rowing across and a little downstream, keel in the water
+VALLEY_LANDING = (262, 650)                       # the far bank, on the landing beside the boat, never in the river
 
 # ── the hero herself ───────────────────────────────────────────────────────────────────────────────────────────────
 dot = obj('dot', 'Dot', 'Me.', 0, 0, 1, 1, [
@@ -413,8 +426,8 @@ village_objs = [
     ], look_range=False),
     *[prop(g, 'Home Guard', x, y, S('home_guard', pass_through=True), visible=False, shadow=SHADOW(40))
       for g, (x, y) in GUARD_FROM],
-    obj('back_to_lane', 'Back through the hedge', 'The way back out through the hedge.', 0, 620, 140, 100, [
-        I('look', SAY("Back out through the hedge, to the lane.")),
+    obj('back_to_lane', 'The tunnel through the hedge', 'The way back out through the hedge.', 0, 290, 100, 240, [
+        I('look', SAY("The tunnel I came in by, root-arched and dark. Back out through the hedge, to the lane.")),
         I('move', OUT_OF_VILLAGE()),
         I('hand', OUT_OF_VILLAGE()),
     ], walk_to=(195, 640, 'left'), color=NAV_COLOR),
@@ -542,10 +555,11 @@ valley_objs = [
         I('look', SAY("My walnut boat, with the pencil for an oar.")),
         I('move', ROW_BACK()),
         I('hand', ROW_BACK()),
-    ], sprite=S('boat', hit_min=40), walk_to=(220, 690, 'left'), color=NAV_COLOR),
+    ], sprite=S('boat', hit_min=40), walk_to=(240, 650, 'left'), color=NAV_COLOR),
 ]
 
 LETTERBOX_MID = (478, 198)
+DOOR_EXIT = [(120, 690), (-90, 708)]     # down the path and out of the picture at its bottom-left, toward the gate (off the frame: no hide needed, so she is back in the lane)
 
 
 def POST():
@@ -558,7 +572,11 @@ def POST():
                 BEAT(LITTLE("A fair? With a tea tent? And they want me?"), wait=0.6),
                 BEAT(LITTLE("Dear, dear. I'd better find my good hat."), wait=0.6),
                 BEAT(SAY("He's coming! I'd better be back in the lane before he is."), wait=0.6),
-                BEAT(FADE([VIEW('lane', at=LANE_BACK, walk_in=False)], seconds=0.6, hold=0.6, back=0.9), wait=1.6),
+                # she hurries off down the path, out of the picture on the left, the way she came; then the lane
+                BEAT(TRAVERSE([spot_for(LETTERBOX_MID), *DOOR_EXIT], seconds=1.6, facing='left'),
+                     wait=1.0),
+                BEAT(FADE([VIEW('lane', at=LANE_BACK, walk_in=False)], seconds=0.6, hold=0.6, back=0.9), wait=1.4,
+                     after_voice=False),
                 in_view=False)]
 
 
@@ -795,12 +813,12 @@ views = [
                          'threshold': 170, 'count': 12, 'color': [255, 255, 255], 'opacity': 0.7},
                         motes({'x': 0, 'y': 0, 'width': 960, 'height': 380}, 6)],
           'ambient_lighting': SUN(0.75, 0.12)}),
-    view('village', 'Under the Hedge', village_objs, (240, 640, 'right'), area('village', scale=2),
+    view('village', 'Under the Hedge', village_objs, (240, 640, 'right'), area('village', scale=2, depth_scale=VILLAGE_DEPTH),
          {'particles': [motes({'x': 220, 'y': 0, 'width': 300, 'height': 400}, 10, opacity=0.35), SMOKE, SMOKE_INDOORS],
           'ambient_lighting': {'flicker': False, 'lights': [light(0.34, 0.1, 0.28, [255, 236, 170], 0.18, 0.12, 0.14),
                                                             light(0.715, 0.47, 0.06, [255, 190, 110], 0.8, 0.25, 0.14)]},
           'sprite_filter': 'brightness(0.92)'}),
-    view('valley', 'The Far Side', valley_objs, (235, 680, 'up'),
+    view('valley', 'The Far Side', valley_objs, (*VALLEY_LANDING, 'up'),
          area('valley', depth_scale={'far_y': 340, 'far': 0.2, 'near_y': 710, 'near': 0.6}),
          {'walk_area_variants': [{'when': [NF('sheep_moved')],
                                   'walk_area': area('valley_sheep', depth_scale={'far_y': 340, 'far': 0.2,

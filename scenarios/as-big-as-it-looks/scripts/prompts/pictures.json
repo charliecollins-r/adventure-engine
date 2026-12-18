@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt files joined in order, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one by deleting it and running scripts/make_pictures.py <name>.",
- "total_usd_est": 0.804,
+ "total_usd_est": 0.871,
  "pictures": [
   {
    "out": "backgrounds/raw/lane.png",
@@ -165,6 +165,20 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "her later poses: crawl (two frames), rowing the walnut boat, tumbling, flat on her back, running with arms up"
+  },
+  {
+   "out": "backgrounds/raw/village_hedge_door.png",
+   "prompt": [
+    "scripts/prompts/village_hedge_door.txt"
+   ],
+   "refs": [
+    "backgrounds/edit_masks/village_hedge_door_masked.png",
+    "backgrounds/raw/village.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the hedge's tunnel mouth on the village's left edge, where Dot crawls in from the lane (a masked edit; Gemini redrew the whole frame, so build_rooms.py hedge_door() takes only its tunnel, moved left to the frame's edge and cut in where the pictures match)"
   }
  ]
 }

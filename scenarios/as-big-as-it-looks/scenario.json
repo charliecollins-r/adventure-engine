@@ -1530,7 +1530,13 @@
           [301, 700],
           [806, 700]
         ],
-        "scale": 2
+        "scale": 2,
+        "depth_scale": {
+          "far": 0.45,
+          "near": 1.0,
+          "far_at": [70, 522],
+          "near_at": [190, 600]
+        }
       },
       "hints": [
         {
@@ -1695,22 +1701,22 @@
         "dot"
       ],
       "character": {
-        "x": 235,
-        "y": 680,
+        "x": 262,
+        "y": 650,
         "facing": "up",
         "sprite_set": "idle",
         "object_id": "dot"
       },
       "walk_area": {
         "floor": [
-          [209, 693],
-          [212, 698],
-          [241, 704],
-          [273, 688],
+          [229, 650],
+          [252, 661],
+          [272, 678],
+          [280, 682],
           [292, 671],
           [292, 661],
           [300, 651],
-          [362, 613],
+          [355, 619],
           [415, 566],
           [465, 496],
           [519, 406],
@@ -1765,9 +1771,7 @@
           [437, 526],
           [380, 570],
           [342, 586],
-          [308, 612],
-          [225, 651],
-          [220, 656]
+          [308, 612]
         ],
         "depth_scale": {
           "far_y": 340,
@@ -1879,17 +1883,14 @@
               [380, 570],
               [342, 586],
               [308, 612],
-              [225, 651],
-              [220, 656],
-              [209, 695],
-              [215, 699],
-              [241, 704],
-              [273, 688],
+              [229, 650],
+              [252, 661],
+              [280, 682],
               [292, 671],
               [292, 661],
               [300, 651],
               [355, 619],
-              [410, 571],
+              [415, 566],
               [465, 496]
             ],
             "depth_scale": {
@@ -2419,8 +2420,8 @@
                       "type": "set_view",
                       "view": "village",
                       "at": {
-                        "x": 92,
-                        "y": 652
+                        "x": -50,
+                        "y": 518
                       },
                       "walk_in": false
                     },
@@ -2431,7 +2432,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [92, 652],
+                        [-50, 518],
+                        [50, 526],
+                        [120, 588],
                         [240, 640]
                       ],
                       "seconds": 1.6,
@@ -2495,8 +2498,8 @@
                       "type": "set_view",
                       "view": "village",
                       "at": {
-                        "x": 92,
-                        "y": 652
+                        "x": -50,
+                        "y": 518
                       },
                       "walk_in": false
                     },
@@ -2507,7 +2510,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [92, 652],
+                        [-50, 518],
+                        [50, 526],
+                        [120, 588],
                         [240, 640]
                       ],
                       "seconds": 1.6,
@@ -2586,8 +2591,8 @@
                               "type": "set_view",
                               "view": "village",
                               "at": {
-                                "x": 92,
-                                "y": 652
+                                "x": -50,
+                                "y": 518
                               },
                               "walk_in": false
                             },
@@ -2598,7 +2603,9 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [92, 652],
+                                [-50, 518],
+                                [50, 526],
+                                [120, 588],
                                 [240, 640]
                               ],
                               "seconds": 1.6,
@@ -2682,8 +2689,8 @@
                               "type": "set_view",
                               "view": "village",
                               "at": {
-                                "x": 92,
-                                "y": 652
+                                "x": -50,
+                                "y": 518
                               },
                               "walk_in": false
                             },
@@ -2694,7 +2701,9 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [92, 652],
+                                [-50, 518],
+                                [50, 526],
+                                [120, 588],
                                 [240, 640]
                               ],
                               "seconds": 1.6,
@@ -3311,44 +3320,55 @@
               "text": "Into my walnut boat, and I row across with the pencil."
             },
             {
-              "type": "play_sound",
-              "sound": "audio/row.mp3"
-            },
-            {
               "type": "traverse",
               "path": [
-                [510, 408],
-                [512, 382],
-                [516, 356]
+                [510, 412],
+                [542, 390]
               ],
-              "seconds": 3.0,
-              "sprite_set": "row",
+              "seconds": 0.8,
               "facing": "right",
               "then": [
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
+                  "type": "play_sound",
+                  "sound": "audio/row.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [548, 377],
+                    [563, 373],
+                    [578, 369]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "row",
+                  "facing": "right",
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "valley",
-                      "at": {
-                        "x": 235,
-                        "y": 680
-                      },
-                      "walk_in": false
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
                     },
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "up"
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "valley",
+                          "at": {
+                            "x": 262,
+                            "y": 650
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "up"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -3367,44 +3387,55 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/row.mp3"
-            },
-            {
               "type": "traverse",
               "path": [
-                [510, 408],
-                [512, 382],
-                [516, 356]
+                [510, 412],
+                [542, 390]
               ],
-              "seconds": 3.0,
-              "sprite_set": "row",
+              "seconds": 0.8,
               "facing": "right",
               "then": [
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
+                  "type": "play_sound",
+                  "sound": "audio/row.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [548, 377],
+                    [563, 373],
+                    [578, 369]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "row",
+                  "facing": "right",
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "valley",
-                      "at": {
-                        "x": 235,
-                        "y": 680
-                      },
-                      "walk_in": false
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
                     },
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "up"
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "valley",
+                          "at": {
+                            "x": 262,
+                            "y": 650
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "up"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -3507,44 +3538,55 @@
               "text": "I set the walnut shell on the water and step in. It fits me like a teacup fits a mouse. A few strokes of the pencil and I'm across."
             },
             {
-              "type": "play_sound",
-              "sound": "audio/row.mp3"
-            },
-            {
               "type": "traverse",
               "path": [
-                [510, 408],
-                [512, 382],
-                [516, 356]
+                [510, 412],
+                [542, 390]
               ],
-              "seconds": 3.0,
-              "sprite_set": "row",
+              "seconds": 0.8,
               "facing": "right",
               "then": [
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
+                  "type": "play_sound",
+                  "sound": "audio/row.mp3"
                 },
                 {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [548, 377],
+                    [563, 373],
+                    [578, 369]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "row",
+                  "facing": "right",
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "valley",
-                      "at": {
-                        "x": 235,
-                        "y": 680
-                      },
-                      "walk_in": false
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
                     },
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "up"
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "valley",
+                          "at": {
+                            "x": 262,
+                            "y": 650
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "up"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -4929,19 +4971,19 @@
     },
     {
       "id": "back_to_lane",
-      "name": "Back through the hedge",
+      "name": "The tunnel through the hedge",
       "description": "The way back out through the hedge.",
       "position": {
         "x": 0,
-        "y": 620
+        "y": 290
       },
       "size": {
-        "width": 140,
-        "height": 100
+        "width": 100,
+        "height": 240
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
-        "label": "Back through the hedge"
+        "label": "The tunnel through the hedge"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -4952,7 +4994,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Back out through the hedge, to the lane."
+              "text": "The tunnel I came in by, root-arched and dark. Back out through the hedge, to the lane."
             }
           ]
         },
@@ -4968,9 +5010,11 @@
               "type": "traverse",
               "path": [
                 [195, 640],
-                [96, 652]
+                [120, 588],
+                [50, 526],
+                [-60, 518]
               ],
-              "seconds": 1.2,
+              "seconds": 1.6,
               "sprite_set": "crawl",
               "facing": "left",
               "then": [
@@ -5038,9 +5082,11 @@
               "type": "traverse",
               "path": [
                 [195, 640],
-                [96, 652]
+                [120, 588],
+                [50, 526],
+                [-60, 518]
               ],
-              "seconds": 1.2,
+              "seconds": 1.6,
               "sprite_set": "crawl",
               "facing": "left",
               "then": [
@@ -5101,8 +5147,7 @@
         "x": 195,
         "y": 640,
         "facing": "left"
-      },
-      "name_in_line": "the back through the hedge"
+      }
     },
     {
       "id": "sheep",
@@ -6407,8 +6452,8 @@
                   "type": "set_view",
                   "view": "lane",
                   "at": {
-                    "x": 516,
-                    "y": 356
+                    "x": 578,
+                    "y": 369
                   },
                   "walk_in": false
                 },
@@ -6419,18 +6464,29 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [516, 356],
-                    [512, 382],
-                    [510, 408]
+                    [578, 369],
+                    [563, 373],
+                    [548, 377]
                   ],
                   "seconds": 3.0,
                   "sprite_set": "row",
-                  "facing": "right",
+                  "facing": "left",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "down"
+                      "type": "traverse",
+                      "path": [
+                        [542, 390],
+                        [510, 412]
+                      ],
+                      "seconds": 0.8,
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "down"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -6457,8 +6513,8 @@
                   "type": "set_view",
                   "view": "lane",
                   "at": {
-                    "x": 516,
-                    "y": 356
+                    "x": 578,
+                    "y": 369
                   },
                   "walk_in": false
                 },
@@ -6469,18 +6525,29 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [516, 356],
-                    [512, 382],
-                    [510, 408]
+                    [578, 369],
+                    [563, 373],
+                    [548, 377]
                   ],
                   "seconds": 3.0,
                   "sprite_set": "row",
-                  "facing": "right",
+                  "facing": "left",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "down"
+                      "type": "traverse",
+                      "path": [
+                        [542, 390],
+                        [510, 412]
+                      ],
+                      "seconds": 0.8,
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "down"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -6490,8 +6557,8 @@
         }
       ],
       "walk_to": {
-        "x": 220,
-        "y": 690,
+        "x": 240,
+        "y": 650,
         "facing": "left"
       },
       "sprite": {
@@ -6855,8 +6922,23 @@
                       ]
                     },
                     {
-                      "wait": 1.6,
+                      "wait": 1.0,
                       "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [359, 617],
+                            [120, 690],
+                            [-90, 708]
+                          ],
+                          "seconds": 1.6,
+                          "facing": "left"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.4,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -7012,8 +7094,23 @@
                       ]
                     },
                     {
-                      "wait": 1.6,
+                      "wait": 1.0,
                       "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [359, 617],
+                            [120, 690],
+                            [-90, 708]
+                          ],
+                          "seconds": 1.6,
+                          "facing": "left"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.4,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -7278,8 +7375,23 @@
                       ]
                     },
                     {
-                      "wait": 1.6,
+                      "wait": 1.0,
                       "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [359, 617],
+                            [120, 690],
+                            [-90, 708]
+                          ],
+                          "seconds": 1.6,
+                          "facing": "left"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 1.4,
                       "effects": [
                         {
                           "type": "visual_cue",

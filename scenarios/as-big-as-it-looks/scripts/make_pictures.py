@@ -33,6 +33,10 @@ PICTURES = [
     ('little', 'sprites/raw/little.png', ['little'], [LANE], '16:9', 'Mr. Little: walking toward us, standing, reaching up, holding the kite, peeking'),
     ('cast', 'sprites/raw/cast.png', ['cast'], [LANE], '16:9', 'Mrs. Quill, the sheep, the kite'),
     ('items', 'items/raw/items.png', ['items'], [LANE], '4:3', 'the inventory icons'),
+    ('village_hedge_door', 'backgrounds/raw/village_hedge_door.png', ['village_hedge_door'],
+     ['backgrounds/edit_masks/village_hedge_door_masked.png', 'backgrounds/raw/village.png'], '16:9',
+     "the hedge's tunnel mouth on the village's left edge, where Dot crawls in from the lane (a masked edit: build_rooms.py "
+     'takes only the masked game pixels)'),
 ]
 
 
