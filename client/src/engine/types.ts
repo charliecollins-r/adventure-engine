@@ -1016,8 +1016,9 @@ export interface Effect {
    *  rest of `path` is not used), at the walk speed unless `seconds` is given: a scripted walk to a door that looks
    *  right from any spot. Already there (under 4 units): no walk frames, he turns to `facing` and `then` comes at once. */
   from_here?: boolean;
-  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
-   *  him back. move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
+  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view to another room
+   *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
+   *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];

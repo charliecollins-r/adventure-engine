@@ -10,6 +10,7 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Engine: a room change shows the hero again after `traverse` `hide_at_end`** (Dec 18 2026). The route's end set the hiding mechanic's own flag, which only a walk or a physical action cleared, so a `set_view` with `walk_in: false` left him invisible in the next room (As Big's ending). Now the hide is a pose's hide (`_poseOnly`): a `set_view` to another room ends it (and a pose left standing in his place), `start_hiding` is untouched, and a room change before the route ends cancels its late hide. The reported route-check bug (a sequence beat's traverse whose `then` holds a `set_view` never changing the room) does not reproduce: the room changes with fake timers and with delays applied at once. Tests: `client/src/engine/ScenarioEngine.traverseexit.test.ts`; the CLAUDE.md gotchas for both are gone.
 - **As Big as It Looks: smooth sizes, the hedge tunnel, transitions** (owner, Dec 18 2026; fabb806, 00482d7, c419001, c34a921): smooth sizes (engine `followSize`, `character.size_change`, intro `sizes`/`size`/
   `move.size`; 84 fine walk/idle sizes, eighth-octave pose sizes); the hedge's tunnel mouth (one Gemini edit,
   $0.067, 13 pictures $0.87 of the $3 cap); transitions audit: the village crawl in and out through the tunnel with

@@ -482,8 +482,6 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 - Tour stops are reached through the route's steps, never by setting flags a player can't have together, and each pose, death and win stop has an `expect`.
 
 **Engine and JSON**
-- A `traverse` with `hide_at_end` leaves the hero hidden after a later `set_view` with `walk_in: false` (the engine clears hiding only on a walk or a physical action, though types.ts says the next set_view brings him back): send him off the frame instead, or follow with a walk. As Big's ending had Dot invisible in the lane for the whole climax.
-- In route-check (delays applied at once), a `traverse` whose `then` holds a `set_view`, inside a `sequence` beat, never changed the room (As Big's run off the doorstep); put the room change in the next beat instead. Not yet reproduced in the browser; worth an engine test.
 - `game_over` reads `reason` (and `title`), not `message`; the validator flags a `game_over` without `reason`.
 - `flag_is`/`flag_not` with no `value` compare against `"true"`.
 - Interactions are first-match; hints are last-match: put unconditional hints FIRST (the validator warns).

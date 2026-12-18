@@ -2972,11 +2972,15 @@ export class ScenarioEngine {
           this.chainEpoch++;   // lines still waiting in a chained delay_then stay in the room they were said in
           this._activeWidgetId = null; // moving to another view closes any open puzzle widget
           if (e.view) {
+            const changed = e.view !== this._currentViewId;
             this.viewHistory.push(this._currentViewId);
     this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
             this.dropWakePose();
             this.endHeroPose();
+            // a new room shows him again: he went out through a door (traverse hide_at_end) or a pose stood in his
+            // place in the last room. The hiding mechanic (start_hiding) is left alone.
+            if (changed && this._isHiding && this._poseOnly) this.endHiding();
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
             this._walkIn = null;
             if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
@@ -3048,9 +3052,11 @@ export class ScenarioEngine {
               this.later(total ? secs * at / total : 0, () => { this.objectVisibility[object] = true; });
             }
             if (e.hide_at_end || e.then?.length) {
-              const then = e.then ?? [], hide = !!e.hide_at_end;
+              const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
               this.later(secs, () => {
-                if (hide) this._isHiding = true;
+                // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
+                // the hiding mechanic, and not at all if the room has already changed under the route
+                if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
                 this.asTimed(null, () => this.applyEffects(then));
               });
             }
