@@ -1,20 +1,27 @@
 """A side walk's far-leg half, made in code (Halfmoon Ledge's swap_legs, Dec 16 2026, made general, Dec 18 2026).
 
 In a side view Gemini draws the leg in front as the near, lit leg, whatever the prompt says, so a drawn walk has only
-its near-leg half: the near leg leads on both strides and the far leg only trails. Side-on, the far-leg half has the
-SAME silhouette; only which leg is lit differs. So the second stride and the second pass are the drawn ones with the
-legs' colours traded: each pixel of one leg takes the colour the other leg has at the same rank of brightness
-(quantile matching, so each leg keeps its own shading and only colours already in the frame are used: a pixel-art
-frame stays on its grid). Cloth and footwear are traded separately.
+its near-leg half: the near leg leads on both strides and the far leg only trails (a limp). Side-on, the far-leg half
+has the SAME silhouette; only which leg is lit differs. So the second stride and the second pass are the drawn ones
+with the legs' colours traded: each pixel of one leg takes the colour the other leg has at the same rank of
+brightness, in a few flat bands (so a leg keeps its own light and shade, and only colours already in a frame are
+used: a pixel-art frame stays on its grid). Cloth and footwear are traded separately.
 
-    swap_legs(cell, kind='contact' | 'pass', cloth=<fn>, ...) -> cell
+    swap_legs(cell, kind='contact' | 'pass', cloth=<fn>, near=None | <fn> | 'auto', donor=None, ...) -> cell
+    paint_leg(cell, 'front' | 'back', donor, 'front' | 'back', cloth=<fn>, ...) -> cell
 
 `cell` is an RGBA uint8 array of one figure facing right; `cloth(rgb, alpha)` marks the legs' cloth (trousers,
-stockings or bare skin). The legs are told apart by where they are (the gap between the feet, then a straight line up
-to the crotch) or, when they overlap (a pass), by colour: `near(rgb)` marks the lit leg's cloth. A contact frame
-trades the whole legs from `legs_from` (a fraction of the figure's height, the crotch) down; a pass only below the
-knee unless `whole=True`. Footwear (the band from `boots_from` down, not outline-dark) is traded where the feet stand
-apart.
+stockings or bare skin). The legs are told apart by where they are (the gap between the feet, followed up from the
+soles, then a straight line to the middle of the figure at `legs_from`, the crotch); with `near` (a colour test for
+the lit leg's cloth, or 'auto' for the frame's own split of its legs' brightness) only the front leg's lit cloth and
+the back leg's shaded cloth trade, or, where the legs overlap (a pass, or `by_colour='above_gap'` above the gap's
+apex), they are told apart by colour alone (`smooth` takes a majority vote over a few pixels so they trade as shapes).
+A contact frame trades the legs from `legs_from` down; a pass only below the knee unless `whole=True`. Footwear (the
+band from `boots_from` down that is not cloth or outline-dark) trades where the feet stand apart; `feet_cloth=True`
+lets cloth reach into that band (stockings to the shoe). `donor`: a frame of the same pose from the drawn half (the
+near-leg stride for a stride) whose legs' colours are used, for a frame drawn lighter or darker than its row.
+`paint_leg` recolours one leg as a donor frame's leg: for a sheet drawn with both legs lit alike (the Millpond's
+strides), the far leg's colours from the one frame that shows them.
 """
 import numpy as np
 
