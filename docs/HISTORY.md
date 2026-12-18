@@ -10,6 +10,7 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **The Play page's order** (owner, Dec 18 2026): Follow the Water, the Marguerite, Blackmarsh, As Big as It Looks, Halfmoon Ledge, Tilly, the Millpond, The Harvest, Wren (`scenarios/manifest.json`; the menu and the desktop app read it as is). The Millpond: Tamsin's talking mouth (335f731): the open-mouth frame's patch sat beside her eye; `mouth_at()` now finds the drawn mouth.
 - **Non-walking animation audited across the nine games** (owner, Dec 18 2026; 8856525, 0d18cb1, e008145, 14bba1b, 307c0f5, f1c16a8, 4af6396, b0acaef).
   - The Marguerite: the air line's jank came from the engine: the figure's CSS bob and the tether's SVG bob ran on separate clocks (up to 1.84 px apart) and the line caught up a frame late. Every bob now runs on one document clock (`client/src/bobClock.ts`). Ida's sheets got a per-frame `hose` anchor (`tether.anchor`), every float and swim frame puts the fitting on one pixel of the middle column, float and swim share one bob, boots off and on are played lift and settle poses, and the deaths have a row per facing. Filmed: 0 px between the line's end and the fitting on every afloat frame, four rooms, both ways. (Ida is now being redrawn; the method carries over.)
   - Follow the Water: Nell's faint, sit and get-up stood a pixel above her spot (advkit `align()` pads below too). Wren: the far shin's pale patch on walk frame 3. advkit's cover still now draws the hero's tether; The Harvest's card shows the spacewalk tether.

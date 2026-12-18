@@ -890,8 +890,8 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // the order is scenarios/manifest.json's, the owner's curated order (Dec 16 2026: "put our strengths forward":
-  // Tilly, Follow the Water, Blackmarsh, The Harvest...); a package opened from a file or a fresh stub joins at the end
+  // the order is scenarios/manifest.json's, the owner's curated order (Dec 18 2026: Follow the Water, the Marguerite,
+  // Blackmarsh, As Big as It Looks, Halfmoon, Tilly, the Millpond, The Harvest, Wren); a package opened from a file or a fresh stub joins at the end
   const featured = metas[0];
   const others = metas.slice(1);
   // Workshop adventures too, with friends in: a guest's app gets the host's pick from the Workshop (docs/STEAM.md

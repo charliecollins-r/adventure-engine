@@ -89,7 +89,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   └── package.json
 ├── desktop/                      ← The desktop app (docs/STEAM.md): Electron; main.cjs serves client/dist at app://game, the showcases and local adventure folders (a virtual /scenarios/manifest.json), with a strict CSP and every permission denied; steam.cjs + preload.cjs: Steam lobbies and P2P (steamworks.js 0.4.0, test app 480) as window.adventureSteam, members only, a guest trusting only the host it joined, every Steam call bounded (20 s) and no IPC answer ever rejecting; workshop.cjs: subscribed Workshop items, each folder checked as a stranger's package (no links, scripts, pages or programs; size, count and depth caps; a real adventure) and served as `ws-<item>` with its id pinned, media types only, from inside its real path, under a sandboxing CSP (local adventure folders too); `workshopFetch` gets a lobby host's Workshop pick for a guest (subscribe, download) only when `steam.cjs` `lobbyNames` says the joined lobby's host named it in lobby data (`setLobbyPick`); `ADVENTURE_WORKSHOP_FAKE` stands in for Steam's Workshop (`available/<item>`: on it, not subscribed); store.cjs: DLC ownership and the store overlay (products → App IDs only here, `PRODUCTS` with the Supporter Pack's placeholder; `storeOwned`/`storeBuy` over the preload, each Steam call bounded (5 s)); `ADVENTURE_STEAM_FAKE_DLC` stands in for Steam's answer; tests: `npm test` (plain Node, fakes for Electron and steamworks.js: steam-unit, steam-lifecycle, steam-lobby, steam-p2p, preload-unit, workshop-unit, store-unit; shared steam-harness.cjs; CI runs it) and `xvfb-run -a npm run smoke` (those plus smoke (with a stand-in Workshop item played) and bridge in real Electron); scripts/package-win.cjs builds dist-desktop/AdventureEngine-win32-x64.zip (Windows x64, from any OS)
 ├── scenarios/
-│   ├── manifest.json             ← The scenario ids the menu lists (the three showcases, Wren, Halfmoon Ledge, the Millpond, Follow the Water, the Marguerite and As Big as It Looks)
+│   ├── manifest.json             ← The scenario ids the menu lists, in the Play page's order (owner, Dec 18 2026): Follow the Water, the Marguerite, Blackmarsh, As Big as It Looks, Halfmoon Ledge, Tilly, the Millpond, The Harvest, Wren
 │   ├── the-harvest/              ← Flagship sci-fi horror (see Current State)
 │   ├── tilly-and-the-attic-door/ ← Kids' one-room escape
 │   └── blackmarsh/               ← Pixel-art prison break (generator: scripts/build_scenario.py runs scripts/parts/, one file per room; floors from masks: scripts/build_floors.py → backgrounds/floor_masks/, scripts/floors.json)
@@ -285,7 +285,7 @@ Usage counted across the three live scenarios (H = The Harvest, T = Tilly, B = B
 
 ## Scenarios
 
-`scenarios/manifest.json` lists the three showcases, Wren and the Frozen Flame, The Light at Halfmoon Ledge, The Moon Fell in the Millpond, Follow the Water, The Wreck of the Marguerite and As Big as It Looks; the menu shows them on the Play an adventure page with one `AdventureCard` each.
+`scenarios/manifest.json` lists, in this order (owner, Dec 18 2026), Follow the Water, The Wreck of the Marguerite, Blackmarsh, As Big as It Looks, The Light at Halfmoon Ledge, Tilly and the Attic Door, The Moon Fell in the Millpond, The Harvest and Wren and the Frozen Flame; the menu shows them on the Play an adventure page with one `AdventureCard` each.
 
 | Scenario | Folder | What it is | Built by |
 |----------|--------|-----------|----------|
