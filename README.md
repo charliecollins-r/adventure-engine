@@ -135,10 +135,10 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <br clear="right"/>
 
-**How they are reviewed.** Each build is played start to finish by a panel of seven AI-played personas, who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every persona scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
+**How they are reviewed.** Each build is played start to finish by a panel of eleven AI-played personas, who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every persona scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
 
 <p align="center">
-  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round: each game's average score rising from about 6.6 to between 8.4 and 8.6, with the spread from the lowest persona to the highest, under the bar of 9; and the seven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic" />
+  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for Follow the Water, The Wreck of the Marguerite and Blackmarsh: each average score rising toward the bar of 9 (now 8.64, 8.35 and 8.13), with the spread from the lowest persona to the highest; and the eleven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic, game designer, film director, polish lead, streamer" />
 </p>
 
 Each scenario folder holds its design doc and the scripts that generate its `scenario.json`; `scripts/make.py` rebuilds, checks and proves it. The Harvest and Blackmarsh have a `FEATURES.md` that maps each moment to the schema section and script behind it, and Blackmarsh has a `walkthrough.md` generated from its winning route.
@@ -310,7 +310,7 @@ python3 -m pytest tools/advkit       # advkit tests
 node tools/check-docs.mjs            # the docs still match the schema
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these, the validator on all three showcases and the production build on every push and pull request. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these, the validator and the route checks on the adventures and the production build on every push and pull request. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -353,7 +353,7 @@ reviews/                the review panel's scores, as data
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
 - [x] An agent guide a fresh agent can build a winnable adventure from
 - [x] Packages that play from a single `.zip`
-- [ ] The three showcases to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), its maze and ending voiced (one game, no acts)
+- [ ] Every adventure to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), its maze and ending voiced (one game, no acts)
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
 - [ ] A desktop build for Steam, Workshop publishing and subscribing, and online co-op for up to four ([the plan](docs/STEAM.md))

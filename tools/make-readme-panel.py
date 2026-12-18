@@ -18,7 +18,7 @@ from html import escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "images", "readme-panel.svg")
 
-GAMES = [("the-harvest", "The Harvest"), ("tilly-and-the-attic-door", "Tilly and the Attic Door"),
+GAMES = [("follow-the-water", "Follow the Water"), ("wreck-of-the-marguerite", "The Wreck of the Marguerite"),
          ("blackmarsh", "Blackmarsh Supermax")]
 PANELISTS = [  # (id, name, what they judge)
     ("critic", "Critic", "story and writing"),
@@ -30,6 +30,8 @@ PANELISTS = [  # (id, name, what they judge)
     ("skeptic", "AI skeptic", "hunts for AI tells"),
     ("designer", "Game designer", "setup and payoff"),
     ("director", "Film director", "staging and shots"),
+    ("polish", "Polish lead", "every frame at 200%"),
+    ("streamer", "Streamer", "plays it live"),
 ]
 BAR = 9.0
 Y0, Y1 = 5.5, 10.0          # the score axis
@@ -95,7 +97,7 @@ def main():
     # the panelists
     py = ky + 46
     parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: {len(PANELISTS)} personas play each build in full and score it out of 10; the fixes go in between rounds</text>')
-    per_row = 5             # two rows, so every name fits its chip
+    per_row = 6             # two rows, so every name fits its chip
     cw = (W - 2 * LEFT + 10) / per_row
     for i, (_, name, what) in enumerate(PANELISTS):
         x = LEFT + (i % per_row) * cw
