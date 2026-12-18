@@ -1,0 +1,9 @@
+{
+  "file": "sprites/heron_preen.png",
+  "frame_width": 57,
+  "frame_height": 60,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0
+}

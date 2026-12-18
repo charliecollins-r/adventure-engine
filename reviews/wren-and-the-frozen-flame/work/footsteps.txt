@@ -1,0 +1,4 @@
+Walked 3 times between (40, 699) and (916, 699) at 1920x1080, full screen.
+
+**33 steps, 33 on a plant frame, 0 off.** Footfall about 80.9 game units every 0.73 s; the drawn frame is 293 units tall there, so a step is 0.28 of it (the method: about a quarter of the hero's height, and whatever her art's own stride is, so the planted foot holds still).
+log: reviews/wren-and-the-frozen-flame/work/footsteps/footsteps.md

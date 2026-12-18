@@ -12,20 +12,54 @@ interface KeypadWidgetProps {
   playSound?: (sound: string) => void;
   /** config.reference's picture when its conditions hold (the player has the clue with them). */
   referenceImage?: string;
+  /**
+   * Co-op: one entry for everyone. Keys go to the host, which orders them (two players pressing at once both count, in
+   * the order they reached it) and every screen shows the same entry, each glyph ringed in its presser's colour. The
+   * submit runs on every screen as the last key lands (ScenarioPlayer's coopKeypadPress), so this widget only shows.
+   */
+  shared?: SharedKeypad;
+}
+
+export interface PadPress { i: number; slot: number }
+export interface SharedKeypad {
+  entry: PadPress[];
+  /** a wrong entry, shown red for a moment after the entry itself was cleared */
+  flash: PadPress[] | null;
+  feedback: string | null;
+  /** bumps on every press (the twin keys' glow) */
+  seq: number;
+  onPress(i: number): void;
+  onClear(): void;
+  colour(slot: number): string;
+  /** the other players' pointers resting on a key (by index) */
+  pointers?: { i: number; colour: string; name: string }[];
+  /** driver mode: keys another player suggests (by index), shown as a pulsing glow in their colour */
+  suggested?: { i: number; colour: string; name: string }[];
 }
 
 const normalize = (k: string | KeypadKey): KeypadKey => (typeof k === 'string' ? { value: k, label: k } : k);
+/** A keypad widget's keys, each as an object. */
+export const keypadKeys = (w: PuzzleWidget): KeypadKey[] => (w.config.keys ?? []).map(normalize);
+/** How many keys make an entry. */
+export function keypadLength(w: PuzzleWidget): number {
+  const sol = w.config.solution;
+  return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
+}
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage, shared }: KeypadWidgetProps) {
   const cfg = widget.config;
-  const keys = (cfg.keys ?? []).map(normalize);
-  const sol = cfg.solution;
-  const length = cfg.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
-  const [entry, setEntry] = useState<string[]>([]);
-  const [pressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
+  const keys = keypadKeys(widget);
+  const length = keypadLength(widget);
+  const [ownEntry, setEntry] = useState<string[]>([]);
+  const [ownPressed, setPressed] = useState<KeypadKey[]>([]);   // the keys themselves (two keys may share a value)
   const wood = cfg.look === 'wood';
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [flash, setFlash] = useState(false);
+  const [ownFeedback, setFeedback] = useState<string | null>(null);
+  const [ownFlash, setFlash] = useState(false);
+  const shown = shared ? (shared.flash ?? shared.entry) : null;
+  const entry = shown ? shown.map((p) => keys[p.i]?.value ?? '') : ownEntry;
+  const pressed = shown ? shown.map((p) => keys[p.i]) : ownPressed;
+  const feedback = shared ? shared.feedback : ownFeedback;
+  const flash = shared ? !!shared.flash : ownFlash;
   const [hovered, setHovered] = useState<number | null>(null);
   const [lit, setLit] = useState<{ value: string; seq: number } | null>(null);   // keys sharing the pressed key's value glow together
 
@@ -60,7 +94,16 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
   }, [referenceImage]);
   const side = !!referenceImage && wide;
 
-  const press = (k: KeypadKey) => {
+  // co-op: the last press (anyone's) lights its twin keys, as a press of your own does
+  const lastShared = shared?.entry[shared.entry.length - 1];
+  useEffect(() => {
+    if (!shared || !lastShared) return;
+    const k = keys[lastShared.i];
+    if (k) setLit((l) => ({ value: k.value, seq: (l?.seq ?? 0) + 1 }));
+  }, [shared?.seq]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const press = (k: KeypadKey, index: number) => {
+    if (shared) { if (shared.entry.length < length) shared.onPress(index); return; }
     if (entry.length >= length) return;
     onKeyPress();
     const keySound = k.sound ?? cfg.press_sound;
@@ -101,7 +144,8 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
     <>
       <div style={{ ...styles.display, ...(wood ? woodStyles.display : {}), ...(flash ? styles.displayFail : {}) }}>
         {Array.from({ length }).map((_, i) => (
-          <div key={i} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
+          <div key={i} data-slot-by={shown?.[i]?.slot} style={{ ...styles.slot, ...(wood ? woodStyles.slot : {}),
+            ...(shown?.[i] ? { boxShadow: `inset 0 0 0 3px ${shared!.colour(shown[i].slot)}` } : {}) }}>{entry[i] !== undefined && renderGlyph(pressed[i] ?? byValue(entry[i]), 44)}</div>
         ))}
       </div>
       <div style={styles.feedback}>{feedback ?? '\u00a0'}</div>
@@ -116,24 +160,40 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
             title={k.label ?? k.value}
             aria-label={k.label ?? k.value}
             data-key={k.value}
+            data-key-index={i}
             data-key-lit={lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? lit.seq : undefined}
             style={{ ...styles.key, ...(wood ? woodStyles.key : {}), ...(hovered === i ? (wood ? woodStyles.keyHover : styles.keyHover) : {}),
               ...(lit?.value === k.value && keys.filter((o) => o.value === k.value).length > 1 ? { animation: `ae-key-twin-${lit!.seq % 2} 0.7s ease-out` } : {}) }}
             onMouseEnter={() => setHovered(i)}
             onMouseLeave={() => setHovered(null)}
-            onClick={() => press(k)}
+            onClick={() => press(k, i)}
           >
             {renderGlyph(k, 56)}
+            {shared?.suggested?.filter((p) => p.i === i).slice(0, 1).map((p) => (
+              <span key={`s-${p.name}`} data-key-suggested={p.name} aria-hidden className="ae-key-suggest" style={{ position: 'absolute', inset: -2, borderRadius: 10,
+                boxShadow: `0 0 0 3px ${p.colour}, 0 0 18px ${p.colour}`, pointerEvents: 'none' }}>
+                <span style={{ position: 'absolute', left: '50%', top: -8, transform: 'translate(-50%, -100%)', whiteSpace: 'nowrap', font: '600 11px/1.2 system-ui, sans-serif',
+                  color: '#1a1208', background: p.colour, borderRadius: 4, padding: '1px 5px', zIndex: 2 }}>{p.name} suggests</span>
+              </span>
+            ))}
+            {shared?.pointers?.filter((p) => p.i === i).map((p, n) => (
+              <span key={p.name} data-key-pointer={p.name} aria-hidden style={{ position: 'absolute', inset: -4 - n * 4, borderRadius: 12, border: `3px solid ${p.colour}`, pointerEvents: 'none' }}>
+                {n === 0 && <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translate(-50%, 100%)', whiteSpace: 'nowrap', font: '600 11px/1.2 system-ui, sans-serif',
+                  color: '#1a1208', background: p.colour, borderRadius: 4, padding: '1px 5px', zIndex: 2 }}>{p.name}</span>}
+              </span>
+            ))}
           </button>
         ))}
       </div>
 
-      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')}</style>
+      <style>{[0, 1].map((n) => `@keyframes ae-key-twin-${n} { 0% { transform: scale(1.12); box-shadow: 0 0 22px rgba(255, 230, 150, 0.95); } 100% { transform: scale(1); } }`).join(' ')
+        + ' @keyframes ae-key-suggest { 50% { opacity: 0.45; } } .ae-key-suggest { animation: ae-key-suggest 1.2s ease-in-out infinite; }'
+        + ' @media (prefers-reduced-motion: reduce) { .ae-key-suggest { animation: none; } }'}</style>
     </>
   );
   const actions = (
       <div style={styles.actions}>
-        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
+        <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={() => { if (shared) { shared.onClear(); return; } setEntry([]); setPressed([]); setFeedback(null); }} aria-label="Clear" data-keypad-clear><span aria-hidden style={styles.actionIcon}>↺</span> Clear</button>
         <button style={{ ...styles.action, ...(wood ? woodStyles.action : {}) }} onClick={onClose} aria-label="Step away" data-keypad-close><span aria-hidden style={styles.actionIcon}>✕</span> Step away</button>
       </div>
   );
@@ -201,7 +261,7 @@ const styles: Record<string, CSSProperties> = {
   feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '19px', minHeight: '26px', margin: '8px 0 6px', textAlign: 'center', maxWidth: '360px', textShadow: '0 1px 2px rgba(0,0,0,0.5)' },
   grid: { display: 'grid', gap: '10px', margin: '4px 0 14px' },
   key: {
-    width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0,
+    width: '76px', height: '76px', borderRadius: '12px', cursor: 'pointer', padding: 0, position: 'relative',
     background: 'radial-gradient(circle at 40% 30%, #4a4e4c 0%, #2c302f 70%, #1e2120 100%)',
     border: '1px solid #151817', boxShadow: '0 3px 0 #0b0d0c, inset 0 1px 0 rgba(255,255,255,0.08)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8ff0d6',

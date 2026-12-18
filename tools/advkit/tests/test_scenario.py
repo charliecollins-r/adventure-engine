@@ -48,6 +48,15 @@ class HelperShapes(unittest.TestCase):
         self.assertEqual(peek["steps"], [{"object": "peek", "seconds": 0.3}, {"object": "peek_b", "seconds": 0.5, "sound": "mrrp"}])
         self.assertEqual(peek["instead_of"], ["loaf"])
         self.assertEqual(play_pose("lid", 0.8, sound="creak")["steps"], [{"object": "lid", "seconds": 0.8, "sound": "creak"}])
+        # a step carries its deeds: effects as it shows, or at_frame frames in (tuple, pose_step() or a dict)
+        deed = [{"type": "hide_object", "object": "magnet"}]
+        want = {"object": "reach", "seconds": 1.2, "effects": deed, "at_frame": 3}
+        self.assertEqual(play_pose(steps=[("reach", 1.2, None, deed, 3)])["steps"], [want])
+        self.assertEqual(play_pose(steps=[pose_step("reach", 1.2, effects=deed, at_frame=3)])["steps"], [want])
+        self.assertEqual(play_pose("reach", 1.2, effects=deed, at_frame=3)["steps"], [want])
+        self.assertEqual(play_pose(steps=[dict(want), ("sit", 2)])["steps"][1], {"object": "sit", "seconds": 2})
+        with self.assertRaises(ValueError):
+            pose_step("reach", 1, at_frame=2)
 
     def test_lie_down(self):
         # the way into a hiding pose: steps like play_pose's, then once he is in it, at where he gets up
@@ -367,3 +376,21 @@ def test_card_counts_and_fill_made_stats():
     fill_made_stats(s, {"VOICED_LABEL": "lines voiced"})
     assert s["metadata"]["made_stats"] == [{"n": "2", "label": "ways to die"}, {"n": str(c["VOICED"]), "label": "lines voiced"},
                                            {"n": "12", "label": "points"}]
+
+
+def test_fade_changes_the_room_inside_the_hold():
+    cue, delay = FADE([VIEW("lane")])
+    assert cue == {"type": "visual_cue", "cue": "fade_to_black", "seconds": 0.45, "hold": 0.5, "fade_back": 0.7}
+    assert delay["type"] == "delay_then" and delay["effects"] == [VIEW("lane")]
+    assert cue["seconds"] < delay["seconds"] < cue["seconds"] + cue["hold"]   # the change lands in the black
+    assert FADE([], seconds=1.0)[1]["seconds"] == 1.1
+
+
+def test_warned_kills_only_on_the_second_try():
+    die = [DIE("Swept Away", "The brook won.")]
+    pairs = WARNED("brook_warned", [M("Too quick for me.")], die, when=[HAS("boat")])
+    assert pairs[0] == (die, [HAS("boat"), F("brook_warned")])            # deadly one first: first match wins
+    assert pairs[1] == ([SF("brook_warned"), M("Too quick for me.")], [HAS("boat")])
+    a, b = WARNED("brook_warned", [M("Too quick.")], die, verb="use_item", item="pin")
+    assert (a["verb"], a["item"], a["when"], a["then"]) == ("use_item", "pin", [F("brook_warned")], die)
+    assert b["then"][0] == SF("brook_warned") and b["when"] == []

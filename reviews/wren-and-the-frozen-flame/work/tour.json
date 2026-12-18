@@ -1,0 +1,329 @@
+[
+ {
+  "name": "den-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "workshop-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "workshop"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "warmhouse-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "warmhouse"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "look-plaques",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   }
+  ],
+  "clicks": true,
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "plaques",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "look-hoard",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   },
+   {
+    "type": "set_flag",
+    "flag": "stone_missing",
+    "value": "true"
+   }
+  ],
+  "clicks": true,
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "hoard",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "cabinet-keypad",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "workshop"
+   },
+   {
+    "type": "set_flag",
+    "flag": "plaques_read",
+    "value": "true"
+   }
+  ],
+  "clicks": true,
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "herb_cabinet",
+    "verb": "hand"
+   }
+  ],
+  "wait_for": "widget",
+  "wait": 800
+ },
+ {
+  "name": "pose-jar",
+  "kind": "pose",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   },
+   {
+    "type": "add_item",
+    "item": "empty_jar"
+   }
+  ],
+  "clicks": true,
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cinder",
+    "verb": "use_item",
+    "item": "empty_jar"
+   }
+  ],
+  "wait": 3000,
+  "expect": {
+   "pose": "pose_jar_2",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "pose-pepper",
+  "kind": "pose",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "warmhouse"
+   },
+   {
+    "type": "add_item",
+    "item": "oven_mitts"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "pepper_plant",
+    "verb": "hand"
+   }
+  ],
+  "wait": 3000,
+  "expect": {
+   "pose": "pose_pepper_2",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "pose-hive",
+  "kind": "pose",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "warmhouse"
+   },
+   {
+    "type": "add_item",
+    "item": "smoke_jar"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "beehive",
+    "verb": "use_item",
+    "item": "smoke_jar"
+   }
+  ],
+  "wait": 3000,
+  "expect": {
+   "pose": "pose_hive_2",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "pose-spring",
+  "kind": "pose",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "warmhouse"
+   },
+   {
+    "type": "add_item",
+    "item": "cold_tonic"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "hot_spring",
+    "verb": "use_item",
+    "item": "cold_tonic"
+   }
+  ],
+  "wait": 3000,
+  "expect": {
+   "pose": "pose_spring_2",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "pose-feed",
+  "kind": "pose",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   },
+   {
+    "type": "add_item",
+    "item": "warm_tonic"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cinder",
+    "verb": "use_item",
+    "item": "warm_tonic"
+   }
+  ],
+  "wait": 4000,
+  "expect": {
+   "pose": "pose_feed_2",
+   "heroes": 1
+  },
+  "capture": "on_expect"
+ },
+ {
+  "name": "feed-after",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   },
+   {
+    "type": "add_item",
+    "item": "warm_tonic"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cinder",
+    "verb": "use_item",
+    "item": "warm_tonic"
+   }
+  ],
+  "wait": 9000
+ },
+ {
+  "name": "stone-back",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "den"
+   },
+   {
+    "type": "set_state",
+    "object": "cinder",
+    "state": "cured"
+   },
+   {
+    "type": "hide_object",
+    "object": "cinder_cold"
+   },
+   {
+    "type": "show_object",
+    "object": "cinder_warm"
+   },
+   {
+    "type": "show_object",
+    "object": "hearth_fire"
+   },
+   {
+    "type": "add_item",
+    "item": "frost_stone"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "milk_crock",
+    "verb": "use_item",
+    "item": "frost_stone"
+   }
+  ],
+  "wait": 6000
+ },
+ {
+  "name": "death-pepper",
+  "kind": "death",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "warmhouse"
+   },
+   {
+    "type": "add_item",
+    "item": "fire_pepper"
+   },
+   {
+    "type": "set_flag",
+    "flag": "pepper_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "pepper_plant",
+    "verb": "talk"
+   }
+  ],
+  "wait_for": "game_over",
+  "wait": 1500,
+  "expect": {
+   "game_over": "lose"
+  }
+ }
+]

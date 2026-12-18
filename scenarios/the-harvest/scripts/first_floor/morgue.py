@@ -11,7 +11,7 @@ from ._kit import *
 
 # Perspective: he grows toward the camera (round 12: drawn flat at 0.35 he was a child beside Okafor's slab). The
 # hook-climb poses are drawn at his size where he stands for it (the hook's walk_to, y 612), so nothing jumps.
-MORGUE_DEPTH = {"far_y": 419, "far": 0.85, "near_y": 719, "near": 1.45}
+MORGUE_DEPTH = {"far_y": 419, "far": 0.95, "near_y": 719, "near": 1.65}   # round 13: the slab at his waist
 HOOK_K = MORGUE_DEPTH["far"] + (MORGUE_DEPTH["near"] - MORGUE_DEPTH["far"]) * (612 - MORGUE_DEPTH["far_y"]) / (MORGUE_DEPTH["near_y"] - MORGUE_DEPTH["far_y"])
 
 
@@ -120,7 +120,7 @@ morgue_chemical_cabinet = obj("morgue_chemical_cabinet", "Chemical Storage Cabin
         I("look", M("A cabinet sealed with bio-locks. The triangle-and-circle hazard marks read the same in Choir notation. Some warnings don't need a translator.")),
         I("hand", M("Bio-locks, shaped for broad Choir hands, not fingers. The cabinet can keep its secrets.")),
         I("talk", M("I keep my voice down. Choir locks answer to hands, not words.")),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
+        I("use_item", M("The cabinet wants a palm, not a card. A much bigger palm."), item="containment_key_card"),
         I("use_item", M("I work the tip into the bio-lock. It clenches around the scalpel like a fist, and I only just get the blade back."), item="surgical_probe"),
     ], look_range=120)
 
@@ -129,7 +129,7 @@ morgue_drain_channel = obj("morgue_drain_channel", "Drainage Channel",
     428, 548, 134, 167, color="#1a2a1a", label="Drain",
     interactions=[
         I("look", M("A green channel of runoff flows back into the ship's recycling. Small things glint in the murk. I decide they're pebbles.")),
-        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back and wipe my hand on my leg.")),
+        I("hand", M("Warm, thick, and the hard thing I find is a bit of bone. I drop it back in and don't count the others.")),
         I("talk", M("The channel gurgles as it drains. It sounds uncomfortably like digestion.")),
         I("use_item", M("It's mostly runoff from the vats. I'll find something cleaner to bottle."), item="empty_sample_jar"),
     ], look_range=160)

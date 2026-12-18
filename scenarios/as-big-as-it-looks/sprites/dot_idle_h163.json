@@ -1,0 +1,9 @@
+{
+  "file": "sprites/dot_idle_h163.png",
+  "frame_width": 79,
+  "frame_height": 165,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 1.2,
+  "scale": 2.0
+}

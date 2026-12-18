@@ -99,6 +99,20 @@ describe('look range', () => {
     expect(h.getLookApproach('poster')).toBeNull();      // walking would bring him out of hiding
   });
 
+  it('a Talk out of range gets him out of hiding first, unless the person answers in_place', () => {
+    const talky = (inPlace: boolean) => {
+      const s = scenario({ talk_range: 60 });
+      const poster = s.objects.find((o) => o.id === 'poster')!;
+      poster.interactions.push({ verb: 'talk', when: [], then: [{ type: 'message', text: 'Hi.' }], ...(inPlace ? { in_place: true } : {}) } as never);
+      const e = new ScenarioEngine(s);
+      (e as unknown as { _isHiding: boolean })._isHiding = true;
+      return e;
+    };
+    expect(talky(false).getTalkApproach('poster')).not.toBeNull();   // across the room: he gets up and walks over
+    expect(talky(false).getLookApproach('poster')).toBeNull();       // a Look is still said from where he lies
+    expect(talky(true).getTalkApproach('poster')).toBeNull();        // in_place: answered from the hiding place
+  });
+
   it('cancellation: a look planned mid-walk starts from where he is drawn, and a new click replaces it', () => {
     const e = new ScenarioEngine(scenario());
     const first = e.getLookApproach('label')!;

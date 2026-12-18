@@ -1,0 +1,29 @@
+{
+  "frame_width": 64,
+  "frame_height": 118,
+  "stride_px": 31.5,
+  "mouth": [
+    32,
+    22
+  ],
+  "reach": {
+    "low": {
+      "frame_width": 102,
+      "frame_height": 105,
+      "hand_dx": 97,
+      "hand_dy": 91
+    },
+    "high": {
+      "frame_width": 89,
+      "frame_height": 105,
+      "hand_dx": 84,
+      "hand_dy": 161
+    }
+  },
+  "plate_box": [
+    254,
+    140,
+    292,
+    158
+  ]
+}

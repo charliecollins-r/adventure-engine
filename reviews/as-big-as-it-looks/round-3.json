@@ -1,0 +1,225 @@
+{
+  "scenario": "as-big-as-it-looks",
+  "title": "As Big as It Looks",
+  "date": "2026-12-17",
+  "commit": "a880c98",
+  "round": 3,
+  "status": "yellow",
+  "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the nine personas in turn, on a real-mouse playthrough of the letterbox (before and after), fresh play.cjs (25 steps, win) and tour.cjs (31 stops incl. seven deaths and every transition) screenshots, the script dump and design.md of a880c98",
+  "average": 8.27,
+  "why": "Average 8.27 (7 of 9 ready). The owner's first play found the letter could not be posted: the door's hotspot sat on top of the letterbox, so every click went to the door. Fixed (door first in the list), plus a chalk cross at the spot where the letterbox looks small, a walk there after one missed try, hints that name the place; every transition is played on screen (hedge crawl, rowing, the gate); seven warned KQ5-style deaths; the card sells it to grown-up adventure players. Held under 9 by voices and a recorded theme (the owner's).",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.3,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "Yes. It is a proper adventure now, not a picture book: the danger has teeth and the death cards are the best writing in it. Still silent.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes. Seven fair deaths, every one warned first, Undo on each: this is the KQ5 contract kept. The letterbox now tells you where to stand.",
+      "improvements": [
+        {
+          "title": "One more puzzle with a second solution",
+          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep and the apple on the mice and gets a good line, but never a second way.",
+          "where": "scripts/build_scenario.py",
+          "fix": "Optional: let the frogs or the mice carry one thing across, a second route to one item.",
+          "detail": "Optional: let the frogs or the mice carry one thing across, a second route to one item.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes. The chalk cross and the walk up to it after a missed try mean I can't get stuck where the owner did; the hints name the place by the second press.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes. One generator, every death declared beside its warning (WARNED), transitions as four small helpers. Those helpers belong in advkit.",
+      "improvements": [
+        {
+          "title": "WARNED, FADE and LINE_UP into advkit",
+          "summary": "The first-try-warns pattern, the fade-and-change-room beat and the line-up walk live only in this generator.",
+          "where": "scripts/build_scenario.py → tools/advkit/scenario.py",
+          "fix": "Move them into advkit.scenario with tests (filed in the shared-edits note).",
+          "detail": "Move them into advkit.scenario with tests (filed in the shared-edits note).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.1,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Close. Crawl, row, fall, flat and panic poses are drawn at every size and sit on the grid; the hedge crawl and the row read on screen. Silence and the stand-in theme hold it back.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "A recorded theme",
+          "summary": "The valley's music is the chiptune stand-in; it does its job but the size play deserves a tune of its own.",
+          "where": "audio/music/",
+          "fix": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "detail": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "Show the Home Guard",
+          "summary": "The Pinned card names the mice with sewing pins, but no mouse guard appears on screen: Dot panics alone.",
+          "where": "village, laundry death",
+          "fix": "Draw three small guard mice in code (or one Gemini sheet) and run them in with move_object before the card.",
+          "detail": "Draw three small guard mice in code (or one Gemini sheet) and run them in with move_object before the card.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.1,
+      "potential": 8.8,
+      "ready": true,
+      "verdict": "Yes, narrowly. The owner's letterbox failure was a hotspot under a later hotspot, and nothing in the tools would have caught it: play.cjs clicks by id.",
+      "improvements": [
+        {
+          "title": "Lint covered hotspots",
+          "summary": "A hotspot wholly inside a later (on-top) hotspot can't be clicked; the validator and play.cjs both missed the letterbox under the door.",
+          "where": "tools/lint/ (filed)",
+          "fix": "A validator lint: an object fully covered by one listed after it in the same view; and a real-mouse click mode in play.cjs.",
+          "detail": "A validator lint: an object fully covered by one listed after it in the same view; and a real-mouse click mode in play.cjs.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.7,
+      "potential": 8.6,
+      "ready": false,
+      "verdict": "Not yet. The writing has a voice of its own now (the cards' last lines are dry, not moral), but a silent game with stand-in music still reads as generated.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines now (the deaths and their warnings added about 1,100 characters); the route's lines about 1,700 credits",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true
+        },
+        {
+          "title": "A recorded theme",
+          "summary": "The valley's music is the chiptune stand-in; it does its job but the size play deserves a tune of its own.",
+          "where": "audio/music/",
+          "fix": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "detail": "The owner's recording or a commissioned piece, installed over the stand-in file by file.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.5,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes. Every try at the letterbox teaches something; the warnings set up the deaths and the deaths set up the rules of the valley. Good curve for 20-30 minutes.",
+      "improvements": [
+        {
+          "title": "Teach the chalk earlier",
+          "summary": "The chalk cross is the first floor mark in the game; a small chalk mark by the far apple tree would teach the idea before the doorstep.",
+          "where": "lane",
+          "fix": "Optional: a faint mark where the apple pinch works, named in the lane's look.",
+          "detail": "Optional: a faint mark where the apple pinch works, named in the lane's look.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.4,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes. Transitions are played now (on hands and knees under the hedge, rowing off, the gate), and the letter slides into the slot before the giant comes. The deaths cut a beat early.",
+      "improvements": [
+        {
+          "title": "Hold each death a beat longer",
+          "summary": "Some cards come up before the action has fully landed (the bee chase, the pinned panic).",
+          "where": "scripts/build_scenario.py DEATH delays",
+          "fix": "Hold 0.4 s more on the action before the card.",
+          "detail": "Hold 0.4 s more on the action before the card.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Owner: a voice batch, the route first (about 1,700 credits)",
+    "Owner: a recorded valley theme",
+    "Agent: the Home Guard on screen; deaths held a beat longer",
+    "Shared: a covered-hotspot lint; WARNED/FADE/LINE_UP into advkit"
+  ],
+  "owner_asks": [
+    "A voice batch: the route's lines first (about 1,700 credits), the whole game's about 7,700",
+    "A recorded theme for the valley, when there is one"
+  ]
+}

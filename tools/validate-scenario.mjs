@@ -27,7 +27,7 @@
  *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
  *     take not attached (warning), a voiced line cut off by another said in the same moment (needs ffprobe; warning)
  *   - chained delays (`chain: true`) and `sequence` `in_view` beats that hold state changes (dropped on leaving)
- *   - pixel-art games: a depth_scale (error), sprite scales and backgrounds off the game's pixel grid (warnings)
+ *   - pixel-art games: a depth_scale or walk_area.scale with no hero sizes (warning), a fractional file-less size (error), sprite scales and backgrounds off the game's pixel grid (warnings)
  *   - lint modules (tools/lint/*.mjs): keys and effect/condition types the engine doesn't read (tools/schema-keys.json,
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
@@ -44,7 +44,8 @@
  * a voiced, titled win; payoff lines voiced in a voiced game. It also runs two media checks whose failures are
  * ERRORS: tools/check-pixel-art.py (setting.pixel_art: every picture in whole, hard game pixels) and
  * tools/advkit/audio.py --check (every sound on the loudness table, as heard); --no-media skips them.
- * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning)
+ * And it prints the Showcase Recipe as a checklist (tools/lint/showcase-checklist.mjs): pass, fail (also a warning,
+ * except the opening row: printed only, `warn: false`)
  * or to check by eye, for every recipe item.
  *
  * --strict fails (exit 1) on any warning not accepted by class and count in metadata.lint.accept (or --accept '<JSON>',
@@ -66,6 +67,7 @@ import * as reworded from './lint/reworded.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
 import * as accept from './lint/accept.mjs';
+import { loadSchemaKeys } from './lint/schema-keys.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -169,11 +171,17 @@ function effs(es, ctx) {
     if (e.type === 'transform_item') { checkItem(e.into, ctx); granted.add(e.into); }
     if ((['set_state', 'show_object', 'hide_object', 'set_animation'].includes(e.type) || (e.type === 'start_hiding' && e.object)) && !objIds.has(e.object)) errors.push(`${ctx}: effect "${e.type}" on unknown object "${e.object}"`);
     if (e.type === 'play_pose') {   // the pose objects (steps or object), and the ones shown alongside (also)
-      const ps = [...(e.steps || []).map((p) => p.object), ...(e.object ? [e.object] : []), ...(e.also || [])];
-      if (!e.object && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" (with "seconds") or "steps"`);
+      const ps = [...(e.steps || []).map((p) => p.object).filter(Boolean), ...(e.object ? [e.object] : []), ...(e.also || [])];
+      if (!e.object && !e.sprite_set && !(e.steps || []).length) errors.push(`${ctx}: play_pose needs "object" or "sprite_set" (with "seconds"), or "steps"`);
+      // sprite_set: one of the hero's own sets, played on him where he stands (instead of an object)
+      for (const st of [...(e.steps || []), ...(e.steps?.length ? [] : [e])]) {
+        if (st.object && st.sprite_set) errors.push(`${ctx}: play_pose ${st === e ? '' : 'step '}has both "object" and "sprite_set": name one`);
+        else if (st !== e && !st.object && !st.sprite_set) errors.push(`${ctx}: play_pose step needs "object" or "sprite_set"`);
+        if (st.sprite_set && !s.character?.sprite_sets?.[st.sprite_set]) errors.push(`${ctx}: play_pose sprite_set "${st.sprite_set}" is not one of character.sprite_sets`);
+      }
       for (const o of [...ps, ...(e.instead_of || [])]) if (!objIds.has(o)) errors.push(`${ctx}: play_pose on unknown object "${o}"`);
       for (const st of e.steps || []) if (st.sound && !s.setting?.sounds?.[st.sound] && !existsSync(join(dir, st.sound)))
-        errors.push(`${ctx}: play_pose step "${st.object}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
+        errors.push(`${ctx}: play_pose step "${st.object ?? st.sprite_set}" sound "${st.sound}" is neither a setting.sounds key nor a file`);
     }
     if (e.type === 'start_hiding') {   // the way in (steps): pose objects like play_pose steps
       for (const st of e.steps || []) {
@@ -231,13 +239,14 @@ function effs(es, ctx) {
       (e.beats || []).forEach((b, i) => {
         if (!Array.isArray(b.effects)) errors.push(`${ctx}: sequence beat #${i + 1} has no "effects" list`);
         if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
-        // (a line said inside a conditional_effect branch counts, as in the engine)
-        const voiced = (es) => (es || []).some((d) => (d.type === 'message' && d.voice) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
+        // (a line said inside a conditional_effect branch counts, as in the engine; so does a line with no clip:
+        // after_voice waits its reading time, SCENARIO_SCHEMA → sequence)
+        const voiced = (es) => (es || []).some((d) => (d.type === 'message' && (d.text || d.voice)) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
         // an at_voice beat (a sound on a word mid-line) carries the line before it through (keep_voice): look past it
         let k = i - 1;
         while (k > 0 && e.beats[k].at_voice != null && !voiced(e.beats[k].effects)) k--;
         if (b.after_voice && i > 0 && !voiced(e.beats[k].effects))
-          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a voice (after_voice), but beat #${k + 1} has no voiced line, so it runs at once`);
+          warnings.push(`${ctx}: sequence beat #${i + 1} waits for a line (after_voice), but beat #${k + 1} says none, so it runs at once`);
       });
       if (typeof e.in_view === 'string' && !viewIds.has(e.in_view)) errors.push(`${ctx}: sequence in_view names unknown view "${e.in_view}"`);
     }
@@ -273,6 +282,24 @@ function checkSheet(sp, ctx, fallback = {}) {
       errors.push(`${ctx}.talk: ${sp.talk.file} is ${ts[0]}x${ts[1]}, but ${cols} column(s) x ${tr} row(s) of ${fw}x${fh} frames is ${fw * cols}x${fh * tr} (a talking sheet has the sprite's columns and frame size, one row per mouth shape)`);
   }
   checkSidecar(sp, ctx);
+}
+// sizes (SCENARIO_SCHEMA → Size and perspective): each drawn size of a sheet. A size with its own file is a sheet
+// like any other (same columns and rows); one without a file draws the base sheet at scale x size, which in a
+// pixel-art game only stays crisp at a whole size (2, 3, …).
+function checkSizes(sp, ctx, fallback = {}) {
+  if (sp?.sizes == null) return;
+  if (!Array.isArray(sp.sizes)) { errors.push(`${ctx}.sizes: must be a list of { size, file?, frame_width?, frame_height?, scale? }`); return; }
+  const pixel = !!s.setting?.pixel_art;
+  sp.sizes.forEach((z, i) => {
+    const c = `${ctx}.sizes[${i}]`;
+    if (!(z?.size > 0)) { errors.push(`${c}: "size" must be a positive number (1 is the sheet as drawn)`); return; }
+    if (z.file) {
+      asset(z.file, c);
+      checkSheet({ ...sp, file: z.file, frame_width: z.frame_width ?? sp.frame_width ?? fallback.frame_width, frame_height: z.frame_height ?? sp.frame_height ?? fallback.frame_height, talk: undefined }, c, fallback);
+    } else if (pixel && Math.abs(z.size - Math.round(z.size)) > 0.01) {
+      errors.push(`${c}: size ${z.size} with no file of its own would draw the sheet at a fraction of its pixels in a pixel-art game: give it its own drawn file, or use a whole size`);
+    }
+  });
 }
 // The sheet's sidecar (sprites/<name>.json beside sprites/<name>.png, written by advkit.sprites.save_sheet or
 // run_sheet): the art script's own numbers. A sprite block that says otherwise was copied by hand and has drifted.
@@ -379,6 +406,9 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
     for (const k of ['frame_width', 'frame_height', 'columns', 'frame_rate', 'scale']) if (typeof sp[k] !== 'number') errors.push(`${ctx} sprite #${j + 1}: missing numeric "${k}"`);
     if (!Array.isArray(sp.at) || sp.at.length !== 2) errors.push(`${ctx} sprite #${j + 1}: "at" must be [x, y]`);
     checkSheet(sp, `${ctx} sprite #${j + 1}`);
+    checkSizes(sp, `${ctx} sprite #${j + 1}`);
+    if (sp.size != null && !(sp.size > 0)) errors.push(`${ctx} sprite #${j + 1}: "size" must be a positive number`);
+    if (sp.move?.size != null && !(sp.move.size > 0)) errors.push(`${ctx} sprite #${j + 1}: move.size must be a positive number`);
     (sp.frames || []).forEach(f => { if (f >= sp.columns) errors.push(`${ctx} sprite #${j + 1}: frame ${f} is past column ${sp.columns - 1}`); });
   });
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {
@@ -437,6 +467,7 @@ for (const o of s.objects) {
   if (o.sprite) {
     asset(o.sprite.file, `object ${o.id} sprite`);
     checkSheet(o.sprite, `object ${o.id} sprite`);
+    checkSizes(o.sprite, `object ${o.id} sprite`);
     // frame_sounds: a frame the sheet has, a sound that exists (a setting.sounds key or a file)
     for (const [f, snd] of Object.entries(o.sprite.frame_sounds || {})) {
       const n = (o.sprite.columns || 1);
@@ -509,7 +540,16 @@ const ambient = s.setting?.ambient_audio; (Array.isArray(ambient) ? ambient : am
 if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) {
   asset(ss.file, `character.sprite_sets.${k}`);
   checkSheet(ss, `character.sprite_sets.${k}`, s.character);
+  checkSizes(ss, `character.sprite_sets.${k}`, s.character);
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
+}
+// tether.anchor: a named point some sprite set gives per frame (sprite set `anchors`); none does, and the line only
+// ever clips on at `attach`
+for (const v of s.views || []) {
+  const a = v.character?.tether?.anchor;
+  if (a && !Object.values(s.character?.sprite_sets || {}).some((ss) => ss.anchors?.[a])) {
+    warnings.push(`view ${v.id}: character.tether.anchor "${a}" is a point no sprite set gives (sprite set anchors); the line clips on at attach`);
+  }
 }
 
 // Grants and sets are read from the WHOLE scenario, whatever the scope: an item granted or a flag set only in a view
@@ -530,6 +570,17 @@ for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interacti
 for (const i of required) if (scopedItemRefs.has(i) && !granted.has(i)) warnings.push(`item "${i}" is required somewhere but nothing grants it`);
 // events: their effects set flags and show/hide objects; their triggers read flags
 for (const ev of s.events || []) { effs(ev.effects, `event ${ev.id}`); if (ev.trigger && ev.trigger.type !== 'timer') conds([ev.trigger], `event ${ev.id}`); }
+// an event's trigger is ONE condition (all_of for several); the engine passes a type it doesn't know, so a trigger
+// such as {"type": "condition", "conditions": [...]} fires the event on the first action
+{
+  const condTypes = new Set(loadSchemaKeys()?.kinds?.condition?.types || []);
+  const walk = (c, ctx) => {
+    if (!c || typeof c !== 'object') return;
+    if (c.type !== 'timer' && condTypes.size && !condTypes.has(c.type)) errors.push(`${ctx}: trigger has unknown condition type "${c.type}", which the engine treats as always true, so the event fires on the first action (a trigger is one condition: use all_of for several)`);
+    for (const x of c.conditions || []) walk(x, ctx);
+  };
+  for (const ev of s.events || []) if (ev.trigger) walk(ev.trigger, `event ${ev.id}`);
+}
 [].concat(s.setting?.dev_skip ?? []).forEach((d, i) => effs(d.effects, `setting.dev_skip[${i}]`));
 // passwords (setting.passwords): their states and reveal conditions name real things; the codes can be typed and told
 // apart (tools/lint/passwords.mjs); the warnings are in the lint pass below
@@ -563,6 +614,8 @@ for (const p of s.patrols || []) {
     for (const q of st.path || []) if (!Array.isArray(q) || q.length !== 2) errors.push(`${sc}: path points must be [x, y]`);
   });
 }
+for (const v of s.views || []) for (const wa of [v.walk_area, ...(v.walk_area_variants || []).map(x => x.walk_area)])
+  for (const z of wa?.zones || []) if (typeof z.flag === 'string') flagsSet.add(z.flag);   // a floor zone sets its flag
 for (const [f, ctx] of flagsRead) if (!flagsSet.has(f)) warnings.push(`flag "${f}" is read (${ctx}) but never set or initialised`);
 // declared flags nothing reads (dead weight), anywhere in the file: one warning listing them
 {
@@ -607,6 +660,7 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
     if (e.type) out.push(e);
     for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) deepTypes(e[k], out);
     for (const b of e.beats || []) deepTypes(b.effects, out);
+    for (const st of e.steps || []) deepTypes(st?.effects, out);
     for (const ch of e.choices || []) deepTypes(ch.then, out);
   }
   return out;
@@ -661,10 +715,12 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
       else if (x.type === 'game_over') {
         // a card voiced through its parts (no voice of its own, a part with one: the engine plays the first shown part's)
         // is not a reason waiting for its take
-        // voice_parts: the reason's take reads the reason alone, each part's take reads its part alone
+        // voice_parts: the reason's take reads the reason alone, each part's take reads its part alone; with no
+        // take of its own the reason may be read by a part's take with that part (a name the player learned: one
+        // joined take per variant, said first)
         if (x.voice_parts) {
           line(x.reason, x.voice, c);
-          for (const p of x.epilogue || []) if (p) line(p.text, p.voice, `${c} epilogue part`);
+          for (const p of x.epilogue || []) if (p) line(p.text, p.voice, `${c} epilogue part`, false, x.voice ? [] : [`${x.reason} ${p.text}`]);
           for (const [k, v] of Object.entries(x)) if (k !== 'epilogue') walk(v, c);
           return;
         }
@@ -754,7 +810,12 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
     const unit = 960 / pa.width;   // 960x720 units per game pixel
     const offGrid = [];
     const sc = (scale, ctx) => { const k = unit / (scale ?? 1); if (Math.abs(k - Math.round(k)) > 0.01 || Math.round(k) < 1) offGrid.push(`${ctx} (scale ${scale ?? 1})`); };
-    for (const v of s.views) if (v.walk_area?.depth_scale) errors.push(`view ${v.id}: walk_area.depth_scale in a pixel-art game resamples the hero to in-between sizes and blurs him; leave it out`);
+    // a size change in pixel art draws one of the hero's drawn sizes (sprite_sets[].sizes), never a resample
+    const heroSized = Object.values(s.character?.sprite_sets || {}).some((ss) => Array.isArray(ss.sizes) && ss.sizes.length);
+    if (!heroSized) for (const v of s.views) {
+      const wa = v.walk_area;
+      if (wa?.depth_scale || (wa?.scale != null && wa.scale !== 1)) warnings.push(`view ${v.id}: walk_area ${wa.depth_scale ? 'depth_scale' : 'scale'} in a pixel-art game, but the hero's sprite sets have no "sizes": he stays at one size here (give the sets drawn sizes, SCENARIO_SCHEMA → Size and perspective)`);
+    }
     if (s.character) {
       sc(s.character.scale, 'character');
       for (const [k, ss] of Object.entries(s.character.sprite_sets || {})) if (ss.scale != null) sc(ss.scale, `character.sprite_sets.${k}`);
@@ -899,6 +960,12 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
       if (b.some((p) => !W.strictlyInsideOutline(pt(p), wa.floor))) errors.push(`${ctx}.blocked[${bi}]: must lie strictly inside the floor (not touching its outline)`);
       (wa.blocked || []).forEach((o, oi) => { if (oi !== bi && b.some((p) => W.strictlyInsideOutline(pt(p), o))) errors.push(`${ctx}.blocked[${bi}] overlaps blocked[${oi}]`); });
     });
+    (wa.zones || []).forEach((z, zi) => {
+      const c = `${ctx}.zones[${zi}]`;
+      if (!z?.flag || typeof z.flag !== 'string') errors.push(`${c}: needs a "flag" name`);
+      if (!Array.isArray(z?.region) || z.region.length < 3 || !z.region.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))) errors.push(`${c}: "region" must be a polygon of at least three [x, y] points`);
+      else if (!z.region.some((q) => W.isOnFloor(wa, pt(q))) && !wa.floor.some((q) => W.strictlyInsideOutline(pt(q), z.region))) warnings.push(`${c}: its region doesn't touch the floor, so he can never stand in it`);
+    });
     const ds = wa.depth_scale;
     const pair = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
     if (ds && (!(ds.far > 0) || !(ds.near > 0))) warnings.push(`${ctx}.depth_scale: expects far > 0 and near > 0`);
@@ -980,9 +1047,18 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 }
 // the Showcase Recipe as a checklist (pass, fail, or to check by eye); a fail is also a warning
 if (showcase) {
-  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0 });
+  // the winning route's lines and their voices (route-check replays scripts/playthrough/route.json in the engine)
+  let routeVoices = null;
+  if (existsSync(join(dir, 'scripts', 'playthrough', 'route.json'))) {
+    const { mkdtempSync } = await import('fs');
+    const { tmpdir } = await import('os');
+    const out = join(mkdtempSync(join(tmpdir(), 'route-voices-')), 'voices.json');
+    spawnSync(process.execPath, [join(dirname(new URL(import.meta.url).pathname), 'playthrough', 'route-check.mjs'), file, '--voice-json', out], { encoding: 'utf8', timeout: 120000 });
+    try { routeVoices = JSON.parse(readFileSync(out, 'utf8')); } catch { /* no route replayed: no row */ }
+  }
+  const rows = showcaseChecklist(sScoped, { dir, prefix, scoped: !!prefix || excludes.length > 0, routeVoices });
   console.log(formatChecklist(rows).join('\n') + '\n');
-  const fails = rows.filter((r) => r.status === 'fail');
+  const fails = rows.filter((r) => r.status === 'fail' && r.warn !== false);   // warn false: printed, not a warning (the opening row)
   if (fails.length) warnings.push(`showcase checklist: ${fails.length} item(s) fail: ${fails.map((r) => r.item.split(' (')[0]).join('; ')}`);
 }
 for (const e of errors) console.log('ERROR   ', e);

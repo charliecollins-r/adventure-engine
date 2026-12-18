@@ -101,6 +101,23 @@ class Runbook(unittest.TestCase):
         self.assertTrue(any(l.startswith("+One picture now.") for l in diff))
         self.assertTrue(any(l.startswith("-Two pictures") for l in diff))
 
+    def test_check_with_no_path_reads_the_scenario_runbook(self):
+        # `runbook.py scripts/runbook.json --check` with no path used to crash (IndexError); it reads RUNBOOK.md in
+        # the scenario folder (the declaration's root), not one beside the declaration in scripts/
+        import contextlib, io
+        md = os.path.join(self.root, "RUNBOOK.md")
+        self.assertEqual(os.path.normpath(R.default_md(self.decl)), os.path.normpath(md))
+        R.build(self.decl, md=md, log=lambda *_: None)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(R.main(["runbook.py", self.decl, "--check"]), 0)
+        self.assertIn("up to date", out.getvalue())
+        self.assertEqual(R.check_md(self.decl), [])
+        spec = json.load(open(self.decl)); spec["intro"] = "One picture now."
+        json.dump(spec, open(self.decl, "w"))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(R.main(["runbook.py", self.decl, "--check"]), 1)          # drift, found without a path
+        self.assertIn("RUNBOOK.md: DRIFT", out.getvalue())
+
     def test_done_when_drops_a_step(self):
         os.makedirs(os.path.join(self.root, "backgrounds/edit_raw"))
         open(os.path.join(self.root, "backgrounds/edit_raw/door.webp"), "wb").close()

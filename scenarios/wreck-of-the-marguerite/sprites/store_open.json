@@ -1,0 +1,13 @@
+{
+  "file": "sprites/store_open.png",
+  "frame_width": 154,
+  "frame_height": 93,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    626.0,
+    458.7
+  ]
+}

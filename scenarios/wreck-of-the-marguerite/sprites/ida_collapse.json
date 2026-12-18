@@ -1,0 +1,61 @@
+{
+  "file": "sprites/ida_collapse.png",
+  "frame_width": 118,
+  "frame_height": 94,
+  "columns": 3,
+  "rows": 3,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "directions": [
+    "right",
+    "down",
+    "up"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          56,
+          11
+        ],
+        [
+          81,
+          28
+        ],
+        [
+          104,
+          76
+        ]
+      ],
+      [
+        [
+          60,
+          10
+        ],
+        [
+          81,
+          28
+        ],
+        [
+          104,
+          76
+        ]
+      ],
+      [
+        [
+          58,
+          10
+        ],
+        [
+          81,
+          28
+        ],
+        [
+          104,
+          76
+        ]
+      ]
+    ]
+  }
+}

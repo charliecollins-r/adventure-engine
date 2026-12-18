@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // The menu and splash, checked in a real browser: splash → menu → each door → back, the Build tabs, the agent prompt
 // (copy and the full view), the guide reader (desktop and phone), the keyboard (focus stays on the page you can see),
-// the title theme, no console errors and no sideways scroll at phone width.
+// the title theme, the lobby (seats, the Workshop tile, ?lobbyDemo's host and guest), the Supporter Pack banner and the
+// Cursors panel (?cursorDemo stands in for Steam), no console errors and no sideways
+// scroll at phone width.
 //
 //   node tools/playthrough/menu.cjs [out-dir] [--base url]     (dev server running; exits 1 on any failure)
 //
@@ -63,6 +65,102 @@ const overflow = (page) => page.evaluate(() => {
 // every title clipped by its own box (ellipsis or cut)
 const clippedTitles = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.textContent} (${e.clientWidth}/${e.scrollWidth}px)`));
 
+/** The "See it in action" gallery (tools/make-build-clips.mjs): small tiles in four categories (every puzzle pattern,
+ *  working condition and working effect, then More), a filter and a search, a clip that plays while hovered, a tile opened
+ *  in a modal with its JSON and its schema link, Esc back to the tile; it scrolls in its tab. */
+async function gallery(page) {
+  const index = await page.evaluate(() => fetch('/menu/clips/index.json').then((r) => r.json()));
+  const tiles = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), kind: e.getAttribute('data-tile-kind'), family: e.getAttribute('data-family'), name: e.querySelector('[data-tile-name]')?.textContent, example: e.hasAttribute('data-example'), text: e.textContent, w: e.getBoundingClientRect().width })));
+  check(tiles.length >= 100 && tiles.length === index.tiles.length, 'See it in action shows the whole gallery (100 or more tiles)', `${tiles.length} of ${index.tiles.length}`);
+  const kinds = new Set(tiles.map((t) => t.kind));
+  check(['clip', 'still', 'demo'].every((k) => kinds.has(k)), 'the gallery has filmed clips, stills and diagrams', [...kinds].join(', '));
+  check(tiles.every((t) => t.name && t.text.includes(t.name) && (t.example ? /Example/.test(t.text) : t.text.length > t.name.length)), 'every tile shows its short name and its game (or "Example")');
+  const cols = await page.$eval('[data-clip-grid]', (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+  check(cols >= 6, 'the tiles are small: six or more to a row on a desktop', `${cols} columns`);
+  // four categories, in order, each with its count; the counts match the header's numbers
+  const sections = await page.$$eval('[data-gallery-family]', (els) => els.map((e) => ({ id: e.getAttribute('data-gallery-family'), n: Number(e.querySelector('[data-family-count]')?.textContent), tiles: e.querySelectorAll('[data-clip-tile]').length })));
+  check(sections.map((x) => x.id).join(',') === 'patterns,conditions,effects,more', 'four categories in order: Puzzle patterns, Conditions, Effects, More', sections.map((x) => x.id).join(', '));
+  check(sections.every((x) => x.n === x.tiles), 'each category shows its count', JSON.stringify(sections));
+  const nums = await page.$$eval('[data-build-numbers] > *', (els) => els.map((e) => e.textContent));
+  const head = (label) => Number((nums.find((t) => t.toLowerCase().includes(label)) ?? '').match(/\d+/)?.[0]);
+  const by = Object.fromEntries(sections.map((x) => [x.id, x.n]));
+  check(by.patterns === head('pattern') && by.conditions === head('condition') && by.effects === head('effect'), 'a tile for every pattern, condition and effect the header counts', `patterns ${by.patterns}/${head('pattern')}, conditions ${by.conditions}/${head('condition')}, effects ${by.effects}/${head('effect')}`);
+  check(index.tiles.every((t) => t.snippet && t.snippet.text.length > 4 && t.what && (t.doc === null || /^[a-z0-9-]+$/.test(t.doc))), 'every tile has its one line, its JSON and a schema heading');
+  check(new Set(index.tiles.filter((t) => !t.example).map((t) => t.scenario)).size >= 5, 'the real uses come from five or more of our games', [...new Set(index.tiles.map((t) => t.showcase))].join(', '));
+  check(await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => !v.paused).length) === 0, 'no clip plays until it is hovered or focused');
+  const vtile = await page.$('[data-clip-tile][data-tile-kind="clip"]');
+  await vtile.hover();
+  await page.waitForTimeout(700);
+  check(await vtile.$eval('video', (v) => !v.paused).catch(() => false), 'a hovered clip plays (muted, looped)');
+  await page.mouse.move(2, 2);
+  check(await page.$$eval('[data-clip-tile] video', (vs) => vs.every((v) => !!v.getAttribute('poster') && v.muted && v.loop && v.preload === 'none')), 'every clip is muted, looped, lazy and shows its poster first');
+  // it scrolls in its tab, not the page
+  const sc = await page.$eval('[data-gallery-scroll]', (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, oy: getComputedStyle(e).overflowY }));
+  check(sc.sh > sc.ch && sc.oy === 'auto', 'the gallery scrolls inside its tab', JSON.stringify(sc));
+  check(await overflow(page) <= 0, 'no sideways scroll on the gallery', `${await overflow(page)} px`);
+  // the category filter and the search
+  const fams = await page.$$eval('[data-family-filter]', (els) => els.map((e) => e.getAttribute('data-family-filter')));
+  check(fams.join(',') === 'all,patterns,conditions,effects,more', 'a filter: All and the four categories', fams.join(', '));
+  await page.click('[data-family-filter="conditions"]');
+  await page.waitForTimeout(250);
+  const inFam = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => e.getAttribute('data-family')));
+  check(inFam.length === by.conditions && inFam.every((f) => f === 'conditions'), 'the Conditions filter shows only its tiles', `${inFam.length} tiles`);
+  await shot(page, '05_build_see_family');
+  await page.click('[data-family-filter="all"]');
+  await page.fill('[data-gallery-search]', 'patrol');
+  await page.waitForTimeout(250);
+  const found = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => e.getAttribute('data-clip-tile')));
+  check(found.length > 0 && found.length < tiles.length && found.includes('c_patrol_near'), 'the search finds the patrol tiles', found.join(', '));
+  await page.fill('[data-gallery-search]', 'zzzqqq');
+  await page.waitForTimeout(200);
+  check(!!(await page.$('[data-gallery-empty]')) && !(await page.$('[data-clip-tile]')), 'a search with no match says so');
+  await page.fill('[data-gallery-search]', '');
+  await page.waitForTimeout(250);
+  // a tile opened large, by keyboard: its media, the whole JSON, the schema link; arrows step, Esc closes
+  const first = await page.$('[data-clip-tile][data-tile-kind="clip"]');
+  const firstKey = await first.getAttribute('data-clip-tile');
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-tile-open]');
+  await page.waitForTimeout(600);
+  const opened = await page.evaluate(() => ({ key: document.querySelector('[data-tile-open]').getAttribute('data-tile-open'),
+    video: !!document.querySelector('[data-tile-open] video, [data-tile-open] img'), snippet: document.querySelector('[data-open-snippet]')?.textContent ?? '',
+    doc: document.querySelector('[data-open-doc]')?.getAttribute('href') ?? '', focus: document.activeElement?.hasAttribute('data-open-close') }));
+  check(opened.key === firstKey && opened.video, 'Enter on a tile opens it large with its clip', opened.key);
+  check(opened.snippet.length > 10 && /^\/\?docs=(schema#[a-z0-9-]+|builder)$/.test(opened.doc), 'the opened tile shows its JSON and links its schema section', opened.doc);
+  check(opened.focus, 'the opened tile takes the keyboard (its close button has focus)');
+  await shot(page, '05_build_see_open');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(250);
+  const next = await page.$eval('[data-tile-open]', (e) => e.getAttribute('data-tile-open'));
+  check(next !== firstKey, '→ steps to the next tile', next);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  const back = await page.evaluate(() => ({ open: !!document.querySelector('[data-tile-open]'), tile: document.activeElement?.getAttribute('data-clip-tile') }));
+  check(!back.open && back.tile === firstKey, 'Esc closes it and the keyboard goes back to the tile', JSON.stringify(back));
+  check(await pageOpen(page) === 'build', 'Esc on an opened tile leaves the Build page open');
+  // a diagram, opened
+  // a diagram reads at tile size: its thumbnail (a picture and a few big words) on the tile, the whole diagram opened
+  const thumbs = await page.$$eval('[data-clip-tile][data-tile-kind="demo"]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), demo: e.querySelector('[data-demo]')?.getAttribute('data-demo'), thumb: !!e.querySelector('[data-demo-thumb]') })));
+  const bare = thumbs.filter((x) => !x.thumb && !['cues', 'coop'].includes(x.demo)).map((x) => x.key);
+  check(thumbs.length > 0 && bare.length === 0, 'every diagram tile shows its thumbnail, not the full diagram', bare.join(', '));
+  await page.click('[data-clip-tile][data-tile-kind="demo"]');
+  await page.waitForSelector('[data-tile-open] [data-demo]');
+  await page.waitForTimeout(800);
+  check(!(await page.$('[data-tile-open] [data-demo-thumb]')), 'an opened diagram shows the whole diagram');
+  await shot(page, '05_build_see_demo');
+  await page.click('[data-open-close]');
+  await page.waitForTimeout(200);
+  // an example tile (no game uses it yet) says so in its modal
+  await page.click('[data-clip-tile][data-example]');
+  await page.waitForSelector('[data-tile-open]');
+  await page.waitForTimeout(400);
+  const ex = await page.$eval('[data-tile-open]', (e) => e.textContent);
+  check(/no game uses it yet/.test(ex), 'an example tile\'s modal says no game uses it yet');
+  await page.click('[data-open-close]');
+  await page.waitForTimeout(200);
+}
+
 async function desktop(browser) {
   console.log('\n1920x1080: splash, doors, keyboard, Build page');
   const { ctx, page, errors } = await newPage(browser, 1920, 1080, { permissions: ['clipboard-read', 'clipboard-write'] });
@@ -70,11 +168,14 @@ async function desktop(browser) {
   await page.waitForSelector('[data-splash]');
   // strictly in order: the prompt stays fully transparent until the typed line has finished, then fades in
   const seq = await page.evaluate(() => new Promise((resolve) => {
-    const t0 = performance.now(), bad = [];
+    // times run from the splash's first painted frame: on a loaded machine the first frame alone can come 0.3-0.9 s
+    // late, which is the browser's wait, not the reveal's (Dec 17 2026)
+    let t0 = null; const bad = [];
     let typedAt = null, goAt = null, titleAt = null;
     const full = document.querySelector('[data-menu-question]').getAttribute('aria-label');
-    const tick = () => {
-      const t = Math.round(performance.now() - t0);
+    const tick = (now) => {
+      if (t0 === null) t0 = now;
+      const t = Math.round(now - t0);
       const typed = document.querySelector('[data-menu-question] > span')?.textContent ?? '';
       const go = Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity);
       const box = Number(getComputedStyle(document.querySelector('[data-splash-box]')).opacity);
@@ -90,7 +191,7 @@ async function desktop(browser) {
   }));
   check(seq.typedAt !== null && seq.goAt !== null && seq.goAt >= seq.typedAt && !seq.bad.length,
     `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
-  check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title box is up within a second', `${seq.titleAt} ms`);
+  check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title is up within a second', `${seq.titleAt} ms`);
   await shot(page, '01_splash_done');
   const art = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).backgroundImage);
   check(/\/menu\/splash\.webp/.test(art), 'the splash shows its own 16:9 painting', art.slice(0, 80));
@@ -110,7 +211,9 @@ async function desktop(browser) {
   check(skip.reveal === 'done' && skip.typed && skip.go > 0.95, 'a key during the reveal finishes it at once (line and prompt shown)', JSON.stringify(skip));
   await shot(page, '02_splash_skipped');
   await page.keyboard.press('Space');            // begins
-  await page.waitForTimeout(1200);
+  // the splash leaves in 0.3 s; a loaded machine can take a second more to run the timer and paint (3 s cap)
+  await page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(300);
   check(!(await page.$('[data-splash]')), 'the next key goes on to the menu');
   check((await page.$$('[data-doors][inert]')).length === 0, 'the doors are live once the splash is gone');
   let a = await active(page);
@@ -138,8 +241,32 @@ async function desktop(browser) {
   const cards = await page.$$('[data-adventure-card]');
   check(cards.length >= 3, `the adventure grid shows every adventure (${cards.length})`);
   check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
-  const workshop = await page.$$eval('body *', (els) => els.filter((e) => e.children.length === 0 && /Steam Workshop/.test(e.textContent || '')).length);
-  check(workshop === 0, 'no Steam Workshop "coming soon" on the Play page (round 7)', `${workshop} mentions`);
+  // the Steam Workshop is the row's last tile (the owner's approved lobby mockups, Dec 2026; round 7 had no Workshop
+  // tile): it says it is coming, and its button answers with a notice, never a dead click
+  check(!!(await page.$('[data-adventure-grid] > [data-workshop-card]:last-child')), 'the Steam Workshop tile ends the row of cards');
+  // more than three adventures turn in one row (owner, Dec 16 2026): three in view, the next faded at the right edge
+  if (cards.length > 3) {
+    const inView = () => page.$$eval('[data-carousel-slot]', (els) => els.filter((e) => !e.inert)
+      .sort((a, b) => Number(a.dataset.carouselSlot) - Number(b.dataset.carouselSlot))
+      .map((e) => e.querySelector('[data-adventure-card]')?.getAttribute('data-adventure-card')));
+    const before = await inView();
+    check(before.length === 3, `three adventures in view, the next one faded (${before.length})`);
+    await page.click('[data-carousel-next]');
+    await page.waitForTimeout(1500);
+    const after = await inView();
+    check(after.length === 3 && after[0] === before[1], 'the next arrow turns the row one card on', `${before} → ${after}`);
+    await page.click('[data-carousel-prev]');
+    await page.waitForTimeout(1500);
+  }
+  await page.click('[data-workshop-browse]');
+  await page.waitForTimeout(300);
+  const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
+  check(/desktop app/i.test(toast), 'Browse the Workshop says where the Workshop is (no dead click)', toast);
+  await page.click('[data-lobby-toast] button').catch(() => {});
+  // the seat bar: you, and three empty seats that say co-op needs the desktop app (a browser has no Steam)
+  const seats = await page.$$eval('[data-lobby-seats] [role="listitem"], [data-lobby-seats] button', (els) => els.map((e) => e.getAttribute('data-seat-empty') ?? (e.hasAttribute('data-seat-you') ? 'you' : 'seat')));
+  check(seats.length === 4 && seats[0] === 'you' && seats.slice(1).every((x) => x === 'desktop'), 'the seat bar shows you and three "Desktop app" seats in a browser', seats.join(', '));
+  check(!!(await page.$('[data-community-more] [data-load-file]')), 'Load an adventure file is on the Play page');
   // every card's tag row: the chips that fit, then a visible "+N" for the rest (round 2: the count was clipped away)
   const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
     const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
@@ -149,12 +276,15 @@ async function desktop(browser) {
     return { shown, total: r.querySelector('[data-tag-ruler]')?.children.length ?? chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
   }));
   check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
-  // each card's maker line is its own metadata.made_by (the three showcases share the owner's words)
-  const makers = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => [c.getAttribute('data-showcase-card') !== null, c.querySelector('[data-card-maker]')?.textContent ?? '']));
-  const maker = [...new Set(makers.filter(([sc]) => sc).map(([, t]) => t))];
-  check(maker.length === 1 && /^Made by /.test(maker[0]), 'the Showcase cards say their maker line (metadata.made_by)', maker.join(' | '));
-  const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.hasAttribute('data-under-construction')));
-  check(order.indexOf(true) === -1 || order.slice(order.indexOf(true)).every(Boolean), 'finished adventures come before ones still being built (round 7)', JSON.stringify(order));
+  // who made them is said once, under the title; each shipped card shows its own spoiler-free tagline (owner, Dec 18 2026)
+  check(/^Made by an AI agent, plus some human love$/.test(await page.$eval('[data-lobby-made]', (e) => e.textContent).catch(() => '')), 'the Play page says once, under its title, who made the adventures');
+  const blurbs = await page.$$eval('[data-adventure-card][data-showcase-card] [data-card-maker]', (els) => els.map((e) => ({ t: e.textContent, blurb: e.hasAttribute('data-card-blurb'), made: /^Made by/.test(e.textContent) })));
+  check(blurbs.length > 0 && blurbs.every((b) => b.blurb && !b.made), 'the shipped cards show a tagline, no maker line', JSON.stringify(blurbs.map((b) => b.t)));
+  // the Play page follows scenarios/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own
+  const manifest = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../scenarios/manifest.json'), 'utf8'));
+  const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.getAttribute('data-adventure-card')));
+  const known = order.filter((id) => manifest.includes(id));
+  check(known.every((id, k) => k === 0 || manifest.indexOf(id) > manifest.indexOf(known[k - 1])), 'the adventures are in the manifest order', JSON.stringify(order));
   const status = await page.$$eval('[data-card-status-note]', (els) => els.map((e) => ({ t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })));
   check(status.every((x) => !x.cut), "an under-construction card's cover note is whole (its first sentence)", JSON.stringify(status));
   const badgesOnCover = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => c.querySelectorAll('[data-card-construction]').length));
@@ -182,9 +312,9 @@ async function desktop(browser) {
   check(/role=tab/.test(a.attrs) && /aria-selected=true/.test(a.attrs), 'the open Build tab has focus', a.attrs);
   check(!!(await page.$('[data-build-tab="ways"] [data-start-here]')), 'START HERE is on the tab that opens first');
   const nums = await page.$$eval('[data-build-numbers] > div', (els) => els.map((e) => e.textContent));
-  for (const tab of ['ways', 'make', 'guides']) {
+  for (const tab of ['ways', 'see', 'make', 'guides']) {
     await page.click(`[data-build-tab="${tab}"]`);
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(tab === 'see' ? 1500 : 600);
     check(await page.$eval(`[data-build-tab="${tab}"]`, (e) => e.getAttribute('aria-selected')) === 'true', `the "${tab}" tab opens`);
     await shot(page, `05_build_${tab}`);
     if (tab === 'make') {
@@ -195,6 +325,20 @@ async function desktop(browser) {
       check(/Like Tilly/.test(await page.$eval('[data-genre-example]', (e) => e.textContent).catch(() => '')), 'the map opens on a kind of game we ship, naming it (round 8)');
       const plannedLit = await page.$$eval('[data-chip="trigger_event"], [data-chip="killer_is"]', (els) => els.map((e) => getComputedStyle(e).borderStyle));
       check(plannedLit.every((b) => b === 'dashed'), 'planned chips are dashed in every state (round 8)', JSON.stringify(plannedLit));
+    }
+    if (tab === 'see') await gallery(page);
+    if (tab === 'make') {
+      // a chip with a clip shows it on hover, naming the game and room (the owner, Dec 12 2026)
+      const chip = await page.$('[data-chip][data-has-clip]');
+      check(!!chip, 'at least one lit chip in the capability map has a filmed example');
+      if (chip) {
+        await chip.hover();
+        await page.waitForTimeout(500);
+        check(!!(await page.$('[data-tip] [data-tip-clip] video, [data-tip] [data-tip-clip] img')), 'hovering a chip with a clip shows the clip in its card');
+        await shot(page, '05_build_make_clip');
+        await page.mouse.move(2, 2);
+      }
+      check(!!(await page.$('[data-block-clip]')), 'the block panel plays the example block\'s clip');
     }
     if (tab === 'guides') {
       const tools = await page.$$eval('[data-build-guides] [data-tool]', (els) => els.map((e) => e.getAttribute('data-tool')));
@@ -278,9 +422,9 @@ async function phone(browser, w) {
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(150);
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(1100);
   check(!(await page.$('[data-splash]')), 'two taps go past the splash');
-  const clipped = await clippedTitles(page, '[data-chip-title]');
-  check(clipped.length === 0, "the Play door's adventure names are whole (The Harvest's badges wrap under it)", clipped.join(', '));
-  const widths = await page.$$eval('[data-chip-title]', (els) => els.map((e) => `${e.textContent}: ${e.clientWidth}px`));
+  const clipped = await clippedTitles(page, '[data-door-name]');
+  check(clipped.length === 0, 'the doors\' names are whole', clipped.join(', '));
+  const widths = await page.$$eval('[data-door-name]', (els) => els.map((e) => `${e.textContent}: ${e.clientWidth}px`));
   check(await overflow(page) <= 0, 'no sideways scroll on the menu', `${await overflow(page)} px`);
   await shot(page, `p${w}_01_menu`);
   await page.click('[data-door="community"]');
@@ -292,15 +436,163 @@ async function phone(browser, w) {
   await page.waitForTimeout(700);
   await page.click('[data-door="build"]');
   await page.waitForTimeout(900);
-  for (const tab of ['ways', 'make', 'guides']) {
+  for (const tab of ['ways', 'see', 'make', 'guides']) {
     await page.click(`[data-build-tab="${tab}"]`);
     await page.waitForTimeout(500);
     check(await overflow(page) <= 0, `no sideways scroll on the Build "${tab}" tab`, `${await overflow(page)} px`);
     await shot(page, `p${w}_03_build_${tab}`);
+    if (tab === 'see') {
+      const cols = await page.$eval('[data-clip-grid]', (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+      check(cols >= 2 && cols <= 3, 'the gallery is two or three small tiles to a row on a phone', `${cols} columns`);
+      await page.click('[data-clip-tile]');
+      await page.waitForSelector('[data-tile-open]');
+      await page.waitForTimeout(500);
+      const fit = await page.$eval('[data-tile-open] [role="dialog"]', (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: window.innerWidth }; });
+      check(fit.l >= 0 && fit.r <= fit.w, 'an opened tile fits the phone\'s width', JSON.stringify(fit));
+      check(await overflow(page) <= 0, 'no sideways scroll with a tile open (phone)', `${await overflow(page)} px`);
+      await shot(page, `p${w}_03_build_see_open`);
+      await page.click('[data-open-close]');
+      await page.waitForTimeout(200);
+    }
   }
   check(!errors.length, 'no console errors (phone)', errors.slice(0, 3).join(' | '));
   console.log(`        (names: ${widths.join(', ')})`);
   await ctx.close();
+}
+
+/** The lobby with friends (?lobbyDemo, the dev server's sample lobby: no Steam needed). */
+async function lobbyDemo(browser) {
+  console.log('\nThe lobby with friends (?lobbyDemo): host chooses and begins, a guest suggests and waits');
+  for (const [w, h] of [[1440, 900], [390, 844], [844, 390]]) {
+    const { ctx, page, errors } = await newPage(browser, w, h);
+    await page.goto(`${base}/?menu&framed&lobbyDemo=host`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+    check(/Leave/.test(await page.$eval('[data-menu-back]', (e) => e.textContent)), `${w}: with a friend in, the way out says Leave`);
+    check(await page.$$eval('[data-lobby-seats] [data-seat]', (els) => els.length) === 2 && !!(await page.$('[data-seat-invited]')) && !!(await page.$('[data-seat-empty="invite"]')),
+      `${w}: the host's seats: two players, one invited, an Invite seat`);
+    check(!!(await page.$('[data-adventure-card][data-selected] [data-card-player-tag]')), `${w}: the chosen card is lifted and carries Sam's suggestion`);
+    // a card a page past the pick is reached by turning the row (it used to snap back to the pick, so it never came)
+    if (await page.$('[data-adventure-carousel]:not([data-adventure-carousel="row"])')) {
+      const blackmarshInView = () => page.$eval('[data-adventure-card="blackmarsh"]', (e) => !e.closest('[inert]'));
+      for (let i = 0; i < 9 && !(await blackmarshInView()); i++) { await page.click('[data-carousel-next]'); await page.waitForTimeout(900); }
+      check(await blackmarshInView(), `${w}: the arrows turn the row past the pick to any card`);
+    }
+    await page.click('[data-adventure-card="blackmarsh"] [data-play-community]');
+    await page.waitForTimeout(300);
+    check(await page.$eval('[data-adventure-card="blackmarsh"]', (e) => e.hasAttribute('data-selected')), `${w}: Choose moves the pick`);
+    check(/Blackmarsh/.test(await page.$eval('[data-lobby-dock]', (e) => e.textContent)) && !!(await page.$('[data-lobby-begin]:not(:disabled)')), `${w}: the dock names the pick, with Begin for everyone`);
+    check(await overflow(page) <= 0, `${w}: no sideways scroll in the host's lobby`, `${await overflow(page)} px`);
+    await shot(page, `lobby_${w}_host`);
+    await page.goto(`${base}/?menu&framed&lobbyDemo=guest`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+    check(/Charlie's lobby/.test(await page.$eval('[data-lobby-title]', (e) => e.textContent)), `${w}: a guest sees the host's lobby`);
+    check(/Waiting for Charlie/.test(await page.$eval('[data-lobby-dock]', (e) => e.textContent)), `${w}: a guest waits for the host to begin`);
+    check(!!(await page.$('[data-adventure-card][data-selected] [data-card-have]')), `${w}: the host's pick says "You have it"`);
+    check(await overflow(page) <= 0, `${w}: no sideways scroll in a guest's lobby`, `${await overflow(page)} px`);
+    await shot(page, `lobby_${w}_guest`);
+    check(!errors.length, `no console errors (lobby, ${w})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+}
+
+/**
+ * The Supporter Pack (CursorPanel.tsx, cursorChoice.ts): the banner on the Play page in a browser (no store: it says
+ * the pack is in the desktop app), as the desktop app sees it before and after buying (?cursorDemo=locked|owned, the
+ * dev server's stand-in for Steam's answer), the Cursors panel from the foot and from the banner, Wear, the set
+ * remembered and worn in a game, and the page still one screen with the banner on it.
+ */
+async function supporter(browser) {
+  console.log('\nThe Supporter Pack: the banner, the Cursors panel, a set worn in a game');
+  const openPlay = async (page, q) => {
+    await page.goto(`${base}/?menu&framed${q}`);
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-menu-page="community"]');
+    await page.waitForTimeout(700);
+  };
+  const fits = (page) => page.evaluate(() => {
+    const f = document.querySelector('.ae-lobby-frame');
+    const cards = document.querySelector('[data-adventure-grid]')?.getBoundingClientRect();
+    return { scroll: f ? f.scrollHeight - f.clientHeight : -1, cardsBottom: cards ? Math.round(cards.bottom) : -1, h: innerHeight };
+  });
+  const svgCursor = (page) => page.evaluate(() => decodeURIComponent([...document.querySelectorAll('*')].map((e) => getComputedStyle(e).cursor).find((c) => /svg/.test(c)) || ''));
+  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 600], [390, 844]]) {
+    const { ctx, page, errors } = await newPage(browser, w, h);
+    await openPlay(page, '');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')).catch(() => null) === 'browser', `${w}: the Play page shows the Supporter Pack banner, in its browser form`);
+    check(await page.$eval('[data-supporter-get]', (e) => e.disabled && /desktop app/i.test(e.textContent)).catch(() => false), `${w}: in a browser its button says the pack is in the desktop app (no dead click)`);
+    const words = await page.$eval('[data-supporter-banner]', (e) => e.textContent);
+    check(/Support Adventure Engine/.test(words) && /never the play/.test(words) && !/\b(studio|Sierra|LucasArts|Nintendo|PlayStation|Xbox)\b/i.test(words), `${w}: the banner says what it is and that it is cosmetic, with no studio or console names`, words.slice(0, 120));
+    const f = await fits(page);
+    if (w > 760) check(f.scroll <= 0 && f.cardsBottom <= f.h, `${w}x${h}: with the banner the Play page is still one screen`, JSON.stringify(f));
+    check(await overflow(page) <= 0, `${w}: no sideways scroll with the banner`, `${await overflow(page)} px`);
+    await shot(page, `supporter_${w}_browser`);
+    // Preview opens the Cursors panel: every set, the paid one locked
+    await page.click('[data-supporter-cursors]');
+    await page.waitForSelector('[data-cursor-panel]');
+    const sets = await page.$$eval('[data-cursor-set]', (els) => els.map((e) => `${e.getAttribute('data-cursor-set')}${e.hasAttribute('data-owned') ? '' : ' (locked)'}${e.hasAttribute('data-wearing') ? ' (wearing)' : ''}`));
+    check(sets.join() === 'classic (wearing),moonsilver (locked)', `${w}: the Cursors panel lists every set, the Supporter Pack's locked`, sets.join(', '));
+    check(await page.$$eval('[data-cursor-set="moonsilver"] [data-cursor-preview]', (els) => els.length) === 10, `${w}: each set previews its five cursors on a dark and a light strip`);
+    check(!(await page.$('[data-cursor-wear="moonsilver"]')), `${w}: a set not owned can't be worn`);
+    check(/desktop app/i.test(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.textContent)), `${w}: and the panel says where to get it`);
+    await shot(page, `supporter_${w}_panel`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    check(!(await page.$('[data-cursor-panel]')) && await pageOpen(page) === 'community', `${w}: Esc closes the panel and leaves the Play page open`);
+    // ✕ hides the banner for this session; the cards stay
+    await page.click('[data-supporter-hide]');
+    await page.waitForTimeout(200);
+    check(!(await page.$('[data-supporter-banner]')) && (await page.$$('[data-adventure-card]')).length >= 3, `${w}: ✕ hides the banner, the cards stay`);
+    await openPlay(page, '');
+    check(!(await page.$('[data-supporter-banner]')), `${w}: and it stays hidden for this session`);
+    check(!errors.length, `no console errors (supporter, ${w})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  // the desktop app before buying, then after (the dev server's stand-in for Steam's answer)
+  {
+    const { ctx, page, errors } = await newPage(browser, 1440, 900);
+    await openPlay(page, '&cursorDemo=locked');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'for-sale' && await page.$eval('[data-supporter-get]', (e) => !e.disabled && /Get the Supporter Pack/.test(e.textContent)),
+      'in the desktop app, not owned: the banner offers Get the Supporter Pack');
+    await shot(page, 'supporter_locked');
+    await openPlay(page, '&cursorDemo=owned');
+    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'owned' && /Thank you/.test(await page.$eval('[data-supporter-banner]', (e) => e.textContent)),
+      'owned: the banner becomes a small thanks');
+    await shot(page, 'supporter_owned');
+    // the foot's Cursors pill opens the same panel; Wear puts the set on, and it is remembered
+    await page.click('[data-menu-back]');
+    await page.waitForTimeout(500);
+    await page.click('[data-menu-cursors]');
+    await page.waitForSelector('[data-cursor-panel]');
+    await page.click('[data-cursor-wear="moonsilver"]');
+    await page.waitForTimeout(200);
+    check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')), 'owned: Wear puts Moonsilver on');
+    check(await page.evaluate(() => localStorage.getItem('ae.cursorSet')) === 'moonsilver', 'the choice is remembered (localStorage)');
+    await shot(page, 'supporter_panel_owned');
+    await page.click('[data-cursor-panel-close]');
+    // in a game: the room's cursor is Moonsilver's (its cool outline), and ☰ → Cursors opens the same panel
+    await page.goto(`${base}/?play=tilly-and-the-attic-door&skipIntro&framed&cursorDemo=owned`);
+    await page.waitForTimeout(3500);
+    check(/0d1018/i.test(await svgCursor(page)), 'in a game the pointer is the worn set (Moonsilver’s cool outline)', (await svgCursor(page)).slice(0, 60));
+    await shot(page, 'supporter_in_game');
+    const open = await page.$('[data-cursors-open]');
+    if (open) {
+      await open.click();
+      await page.waitForSelector('[data-cursor-panel]');
+      check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')), 'the game’s Cursors opens the same panel');
+      await page.keyboard.press('Escape');
+    } else check(false, 'the game has a Cursors button');
+    // not owned any more (a refund): the default is worn again, the choice kept
+    await page.goto(`${base}/?play=tilly-and-the-attic-door&skipIntro&framed&cursorDemo=locked`);
+    await page.waitForTimeout(3500);
+    const after = await svgCursor(page);
+    check(!/0d1018/i.test(after) && /e0b440/i.test(after), 'not owned (refunded): the default set is worn again');
+    check(!errors.length, 'no console errors (supporter, desktop stand-in)', errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
 }
 
 async function reducedMotion(browser) {
@@ -313,6 +605,15 @@ async function reducedMotion(browser) {
     go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity),
     typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label') }));
   check(st.reveal === 'done' && st.typed && st.go > 0.99, 'with reduced motion, title, line and prompt show at once', JSON.stringify(st));
+  await page.mouse.click(640, 400); await page.waitForTimeout(150);
+  await page.mouse.click(640, 400); await page.waitForTimeout(600);
+  await page.click('[data-door="build"]');
+  await page.waitForTimeout(600);
+  await page.click('[data-build-tab="see"]');
+  await page.waitForSelector('[data-clip-tile]');
+  await page.waitForTimeout(400);
+  const rm = await page.evaluate(() => ({ videos: document.querySelectorAll('[data-clip-tile] video').length, posters: document.querySelectorAll('[data-clip-tile] img[data-clip-poster]').length }));
+  check(rm.videos === 0 && rm.posters > 0, 'with reduced motion, the gallery shows posters, no video', JSON.stringify(rm));
   check(!errors.length, 'no console errors (reduced motion)', errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
@@ -399,6 +700,17 @@ async function reader(browser) {
     check(!errors.length, `no console errors (reader, ${w})`, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
+  // every gallery tile's schema link lands on a heading in the reader
+  {
+    const { ctx, page } = await newPage(browser, 1440, 900);
+    const index = await fetch(`${base}/menu/clips/index.json`).then((r) => r.json()).catch(() => ({ tiles: [] }));
+    await page.goto(`${base}/?docs=schema`);
+    await page.waitForSelector('[data-docs] h1', { timeout: 10000 });
+    const ids = new Set(await page.$$eval('[data-docs] [id]', (els) => els.map((e) => e.id)));
+    const missing = [...new Set(index.tiles.map((t) => t.doc).filter(Boolean))].filter((d) => !ids.has(d));
+    check(index.tiles.length > 0 && missing.length === 0, 'every gallery tile\'s schema link lands on a heading in the reader', missing.join(', '));
+    await ctx.close();
+  }
   const raw = await fetch(`${base}/guide/AGENT_GUIDE.md`).then((r) => r.text()).catch(() => '');
   check(/Scenario Builder/.test(raw), 'an agent can fetch the agent guide raw (/guide/AGENT_GUIDE.md)');
 }
@@ -409,6 +721,8 @@ async function reader(browser) {
     await desktop(browser);
     await footExtras(browser);
     for (const w of [390, 360]) await phone(browser, w);
+    await lobbyDemo(browser);
+    await supporter(browser);
     await reducedMotion(browser);
     await reader(browser);
     await backFromGame(browser);

@@ -4,8 +4,7 @@ the Curator sighting cutscene, the dev skips, the player character, the declared
 
 build_first_floor.py merges these into scenario.json, with the opening's own parts (opening.py: tutorial, prologue,
 narration, wake, the abduction cutscene, the eva sprite sets; its wake-up line and flag are used here). The maze's
-generators own the rest of setting (build_vent_maze_v6.py / vent_story_v6.py: actions, max_score, the audio/vents/
-sound names).
+generator owns the rest of setting (build_maze.py from scripts/maze/: actions, max_score, the maze's sound names).
 """
 from ._kit import *  # noqa: F401,F403
 from . import opening
@@ -17,6 +16,9 @@ FIRST_FLOOR_ROOMS = ["act1_stasis_hold", "act1_cataloguer_closeup", "act1_proces
 
 SETTING = {
     "initial_view": "act1_stasis_hold",
+    # Tally the Cataloguer's three stalls (bonus points, out of max_score)
+    "max_bonus": 3,
+    "bonus_format": "Tally stalled: {bonus} of {max_bonus}",
     "ambient_text": "A subsonic hum vibrates through my bones. Amber fluid drains from my cracked pod, pooling on the organic-metallic floor. Bioluminescent veins pulse in the walls. Somewhere, something clicks. Precise, mechanical, patient.",
     "room_style": {"background_color": "#050a0f", "wall_color": "#0a1a15", "floor_color": "#0c0e12"},
     "ambient_audio": "audio/ambient_ship_drone.mp3",
@@ -173,129 +175,70 @@ CUTSCENES = {"curator_glimpse": [
     ]}
 
 # Testing shortcuts under ?dev (the soft-lock search starts from them: make.py prove).
+# Where each maze zone puts him on arrival (the zone modules' entry spots, REVAMP.md).
+MAZE_ENTRY = {"gut": {"x": 160, "y": 660, "facing": "right"}, "core": {"x": 480, "y": 660, "facing": "up"}}
+
+# The first floor's items and flags as the vents begin (the maze's milestones build on them).
+_UPSTAIRS = [
+    *[{"type": "add_item", "item": i} for i in ("surgical_probe", "containment_key_card", "stasis_fluid_vial", "grappling_line",
+                                                 "nutrient_paste_tube", "pod_glass_shard", "specimen_tag",
+                                                 "data_crystal_personal_log", "ventilation_map", "wedding_ring")],
+    *[{"type": "set_flag", "flag": f, "value": "true"} for f in ("security_locks_overridden", "terminal_unlocked", "alarm_hunters_out",
+                                                               "prisoner_freed", "lab_code_known", "gap_crossed", "cat_petted",
+                                                               "promised_freedom")],
+    {"type": "hide_object", "object": "vent_cover"},
+    {"type": "show_object", "object": "vent_cover_open"},
+]
+# Through the Outer Ducts (REVAMP.md, the Outer Ducts' hand-on): in the vents, the Keth-Vari's helmet on, the lever down.
+_OUTER_DONE = [
+    {"type": "set_flag", "flag": "in_vents", "value": "true"},
+    {"type": "set_flag", "flag": "od_lever_pulled", "value": "true"},
+    {"type": "set_flag", "flag": "od_done", "value": "true"},
+]
+# (route-neutral, so the proofs cover every way: no Keth-Vari helmet, which the bay's suit locker then gives, and no
+# optional pickups such as Vera's patch)
+# Kin to the colony (the Gut's hand-on): the tag hollowed, the Queen's gifts, the valve open.
+_GUT_DONE = [
+    {"type": "set_flag", "flag": "gut_kin", "value": "true"},
+    {"type": "set_flag", "flag": "gut_tag_hollowed", "value": "true"},
+    {"type": "set_flag", "flag": "gut_valve_open", "value": "true"},
+    {"type": "transform_item", "item": "specimen_tag", "into": "hollowed_tag"},
+    *[{"type": "add_item", "item": i} for i in ("lung_sac", "call_stone", "queen_egg")],
+]
+# The Core done (its hand-on): the Heart jammed, the egg on the Root.
+_CORE_DONE = [
+    {"type": "set_flag", "flag": "core_heart_jammed", "value": "true"},
+    {"type": "set_flag", "flag": "core_root_seeded", "value": "true"},
+    {"type": "remove_item", "item": "queen_egg"},
+]
+
+# Testing shortcuts under ?dev (the soft-lock search starts from them: make.py prove). 0-2 and 8 are the maze's
+# milestones (REVAMP.md, Milestones); 3-7 the first floor's (their numbers are used by make.py prove and the passwords).
 DEV_SKIP = [
     {
-        "label": "Skip: maze",
+        "label": "Skip: into the vents",
         "effects": [
-            {"type": "add_item", "item": "surgical_probe"},
-            {"type": "add_item", "item": "containment_key_card"},
-            {"type": "add_item", "item": "stasis_fluid_vial"},
-            {"type": "add_item", "item": "grappling_line"},
-            {"type": "add_item", "item": "nutrient_paste_tube"},
-            {"type": "add_item", "item": "pod_glass_shard"},
-            {"type": "add_item", "item": "specimen_tag"},
-            {"type": "add_item", "item": "data_crystal_personal_log"},
-            {"type": "add_item", "item": "ventilation_map"},
-            {"type": "add_item", "item": "wedding_ring"},
-            {"type": "set_flag", "flag": "security_locks_overridden", "value": "true"},
-            {"type": "set_flag", "flag": "terminal_unlocked", "value": "true"},
-            {"type": "set_flag", "flag": "alarm_hunters_out", "value": "true"},
-            {"type": "set_flag", "flag": "prisoner_freed", "value": "true"},
-            {"type": "set_flag", "flag": "lab_code_known", "value": "true"},
-            {"type": "set_flag", "flag": "gap_crossed", "value": "true"},
-            {"type": "set_flag", "flag": "cat_petted", "value": "true"},
-            {"type": "set_flag", "flag": "promised_freedom", "value": "true"},
-            {"type": "hide_object", "object": "vent_cover"},
-            {"type": "show_object", "object": "vent_cover_open"},
+            *_UPSTAIRS,
             {"type": "set_view", "view": "act1_ventilation_shaft", "at": {"x": 494, "y": 718, "facing": "down"}},
-            {
-                "type": "message",
-                "text": "Skipped to the maze (testing only): you carry the items so far, and the Keth-Vari was promised its freedom (its helmet waits at the junction).",
-            },
+            {"type": "message", "text": "Skipped to the vents (testing only): you carry the first floor's items, and the Keth-Vari was promised its freedom."},
         ],
     },
     {
-        "label": "Skip: Gut",
+        "label": "Skip: the Gut",
         "effects": [
-            {"type": "add_item", "item": "surgical_probe"},
-            {"type": "add_item", "item": "containment_key_card"},
-            {"type": "add_item", "item": "stasis_fluid_vial"},
-            {"type": "add_item", "item": "grappling_line"},
-            {"type": "add_item", "item": "nutrient_paste_tube"},
-            {"type": "add_item", "item": "pod_glass_shard"},
-            {"type": "add_item", "item": "specimen_tag"},
-            {"type": "add_item", "item": "data_crystal_personal_log"},
-            {"type": "add_item", "item": "ventilation_map"},
-            {"type": "add_item", "item": "wedding_ring"},
-            {"type": "set_flag", "flag": "security_locks_overridden", "value": "true"},
-            {"type": "set_flag", "flag": "terminal_unlocked", "value": "true"},
-            {"type": "set_flag", "flag": "alarm_hunters_out", "value": "true"},
-            {"type": "set_flag", "flag": "prisoner_freed", "value": "true"},
-            {"type": "set_flag", "flag": "lab_code_known", "value": "true"},
-            {"type": "set_flag", "flag": "gap_crossed", "value": "true"},
-            {"type": "set_flag", "flag": "cat_petted", "value": "true"},
-            {"type": "hide_object", "object": "vent_cover"},
-            {"type": "show_object", "object": "vent_cover_open"},
-            {"type": "set_flag", "flag": "in_vents", "value": "true"},
-            {"type": "set_flag", "flag": "lever_pulled", "value": "true"},
-            {"type": "set_flag", "flag": "keth_marks", "value": "true"},
-            {"type": "add_item", "item": "crew_datapad"},
-            {"type": "set_view", "view": "act1_v6_warren_ledge", "at": {"x": 160, "y": 660, "facing": "right"}},
-            {"type": "set_character", "sprite_set": "idle"},
-            {"type": "set_flag", "flag": "keth_gave_helmet", "value": "true"},
-            {"type": "set_flag", "flag": "helmet_torn", "value": "true"},
-            {"type": "set_flag", "flag": "in_thin_air", "value": "true"},
-            {"type": "meter_set", "meter": "breath", "value": "max"},
+            *_UPSTAIRS, *_OUTER_DONE,
+            {"type": "set_view", "view": "act1_gut_ledge", "at": MAZE_ENTRY["gut"]},
             {"type": "set_checkpoint", "id": "gut", "text": "the Warren ledge", "no_undo": True},
-            {
-                "type": "message",
-                "text": "Skipped to the Gut (testing only): the items so far, the lever pulled, helmet torn off at the Warren ledge, full breath.",
-            },
+            {"type": "message", "text": "Skipped to the Gut (testing only): the first floor's items, the Keth-Vari's helmet, the lever pulled."},
         ],
     },
     {
-        "label": "Skip: Core",
+        "label": "Skip: the Purge Core",
         "effects": [
-            {"type": "add_item", "item": "surgical_probe"},
-            {"type": "add_item", "item": "containment_key_card"},
-            {"type": "add_item", "item": "stasis_fluid_vial"},
-            {"type": "add_item", "item": "grappling_line"},
-            {"type": "add_item", "item": "nutrient_paste_tube"},
-            {"type": "add_item", "item": "pod_glass_shard"},
-            {"type": "add_item", "item": "specimen_tag"},
-            {"type": "add_item", "item": "data_crystal_personal_log"},
-            {"type": "add_item", "item": "ventilation_map"},
-            {"type": "add_item", "item": "wedding_ring"},
-            {"type": "set_flag", "flag": "security_locks_overridden", "value": "true"},
-            {"type": "set_flag", "flag": "terminal_unlocked", "value": "true"},
-            {"type": "set_flag", "flag": "alarm_hunters_out", "value": "true"},
-            {"type": "set_flag", "flag": "prisoner_freed", "value": "true"},
-            {"type": "set_flag", "flag": "lab_code_known", "value": "true"},
-            {"type": "set_flag", "flag": "gap_crossed", "value": "true"},
-            {"type": "set_flag", "flag": "cat_petted", "value": "true"},
-            {"type": "hide_object", "object": "vent_cover"},
-            {"type": "show_object", "object": "vent_cover_open"},
-            {"type": "set_flag", "flag": "in_vents", "value": "true"},
-            {"type": "set_flag", "flag": "lever_pulled", "value": "true"},
-            {"type": "set_flag", "flag": "keth_marks", "value": "true"},
-            {"type": "set_flag", "flag": "keth_gave_helmet", "value": "true"},
-            {"type": "set_flag", "flag": "helmet_torn", "value": "true"},
-            {"type": "set_flag", "flag": "in_thin_air", "value": "true"},
-            {"type": "set_flag", "flag": "vesk_greeting_known", "value": "true"},
-            {"type": "set_flag", "flag": "guard_greeted", "value": "true"},
-            {"type": "set_flag", "flag": "vera_fate", "value": "name"},
-            {"type": "set_flag", "flag": "tag_hollowed", "value": "true"},
-            {"type": "set_flag", "flag": "vesk_allied", "value": "true"},
-            {"type": "set_flag", "flag": "vesk_vow", "value": "swore"},
-            {"type": "add_item", "item": "crew_datapad"},
-            {"type": "add_item", "item": "mission_patch"},
-            {"type": "transform_item", "item": "specimen_tag", "into": "hollowed_tag"},
-            {"type": "add_item", "item": "lung_sac"},
-            {"type": "add_item", "item": "call_stone"},
-            {"type": "add_item", "item": "queen_egg"},
-            {"type": "add_item", "item": "claw_ring"},
-            {"type": "meter_set", "meter": "lungsac", "value": "max"},
-            {"type": "meter_set", "meter": "callstone", "value": "max"},
-            {"type": "set_character", "sprite_set": "idle"},
-            {"type": "set_view", "view": "act1_v6_9_11", "at": {"x": 480, "y": 688, "facing": "down"}},
-            {"type": "set_flag", "flag": "in_core", "value": "true"},
-            {"type": "meter_set", "meter": "breath", "value": "max"},
-            {"type": "pursuer_reset", "pursuer": "v6_curator"},
-            {"type": "set_checkpoint", "id": "core", "text": "where you entered the Purge Core", "no_undo": True},
-            {
-                "type": "message",
-                "text": "Skipped to the Purge Core (testing only): allied with the Vesk (sworn), the Queen's gifts (lung-sac, call-stone, egg), the claw ring, Vera's patch, full breath.",
-            },
+            *_UPSTAIRS, *_OUTER_DONE, *_GUT_DONE,
+            {"type": "set_view", "view": "act1_core_duct", "at": MAZE_ENTRY["core"]},
+            {"type": "set_checkpoint", "id": "core", "text": "the Core Duct", "no_undo": True},
+            {"type": "message", "text": "Skipped to the Purge Core (testing only): kin to the colony, the Queen's gifts, Vera's patch."},
         ],
     },
     {
@@ -433,22 +376,67 @@ DEV_SKIP += [
 # Passwords (SCENARIO_SCHEMA → Passwords): a code at each proven milestone, for players. Each state is its shortcut's
 # effects above without the tester's lines ("Skipped to … (testing only)"), so make.py prove's legs and maze zones
 # prove it; softlock-search --from-password <id> checks one on its own. Codes read like the ship's glyphs.
+DEV_SKIP += [
+    {
+        "label": "Skip: the Airlock Bay",
+        "effects": [
+            *_UPSTAIRS, *_OUTER_DONE, *_GUT_DONE, *_CORE_DONE,
+            {"type": "set_view", "view": "act1_airlock_bay", "at": {"x": 497, "y": 634, "facing": "left"}},
+            {"type": "message", "text": "Skipped to the Airlock Bay (testing only): the Heart jammed, the Queen's egg on the Root."},
+        ],
+    },
+]
+
+
 def _state(i):
     return [e for e in DEV_SKIP[i]["effects"] if e.get("type") != "message"]
 
 
-PASSWORDS = [
-    {"id": "across_gap", "title": "Across the gap in the Stasis Hold", "code": "KHAR 24", "effects": _state(4),
-     "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
-    {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
-     "reveal_when": [{"type": "flag_is", "flag": "override_settled", "value": "true"}]},
-    {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59", "effects": _state(0),
-     "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
-    {"id": "gut", "title": "The Gut: the Warren ledge, no helmet", "code": "THRAX 68", "effects": _state(1),
-     "reveal_when": [{"type": "checkpoint_is", "value": "gut"}]},
-    {"id": "core", "title": "The Purge Core, the Vesk at my side", "code": "VREN 93", "effects": _state(2),
-     "reveal_when": [{"type": "flag_is", "flag": "in_core", "value": "true"}]},
-]
+def _zone_points(*zones):
+    """The points a maze zone's main path gives (every non-bonus add_score its module declares, once per id), as
+    add_score effects: a password into the next zone starts with them, as a player who got there would."""
+    import importlib
+
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("type") == "add_score" and x.get("id") and not x.get("bonus"):
+                yield x
+            for v in x.values():
+                yield from walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from walk(v)
+    out = {}
+    for z in zones:
+        m = importlib.import_module(f"maze.{z}")
+        for e in walk([m.VIEWS, m.OBJECTS, getattr(m, "EVENTS", [])]):
+            out.setdefault(e["id"], {"type": "add_score", "points": e["points"], "id": e["id"]})
+    return list(out.values())
+
+
+_OVERRIDE_POINTS = [e for e in _state(5) if e.get("type") == "add_score"]
+
+
+def passwords():
+    """setting.passwords (a function: the maze passwords count the maze modules' points, and maze/ imports this
+    package, so they are read only when the build asks, after both have loaded)."""
+    return [
+        {"id": "across_gap", "title": "Across the gap in the Stasis Hold", "code": "KHAR 24", "effects": _state(4),
+         "reveal_when": [{"type": "flag_is", "flag": "gap_crossed", "value": "true"}]},
+        {"id": "override", "title": "The security locks are overridden", "code": "ZOTH 37", "effects": _state(5),
+         "reveal_when": [{"type": "flag_is", "flag": "override_settled", "value": "true"}]},
+        # the maze shortcut's state, with the points the override's state already holds (the score is no part of the
+        # proof's state, so the maze zone that proves shortcut 0 proves this code too); round 13: it used to start on 0
+        {"id": "vents", "title": "Into the vents: the Ventilation Shaft", "code": "OSSK 59",
+         "effects": _OVERRIDE_POINTS + _state(0),
+         "reveal_when": [{"type": "view_is", "view": "act1_ventilation_shaft"}]},
+        {"id": "gut", "title": "The Gut: the colony's ledge", "code": "THRAX 68",
+         "effects": _OVERRIDE_POINTS + _zone_points("outer_ducts") + _state(1),
+         "reveal_when": [{"type": "checkpoint_is", "value": "gut"}]},
+        {"id": "core", "title": "The Purge Core, kin to the colony", "code": "VREN 93",
+         "effects": _OVERRIDE_POINTS + _zone_points("outer_ducts", "gut") + _state(2),
+         "reveal_when": [{"type": "checkpoint_is", "value": "core"}]},
+    ]
 
 # The pilot. opening.py adds the eva sprite sets (the Gut's soft steps are per-floor, declared by the maze build).
 # The helmet (the Keth-Vari's gift in the vents) is a wearable on the item that follows his head: each set he wears it
@@ -548,8 +536,6 @@ FLAGS = {
     "convergence_history_known": "false",
     "feeding_station_visited": "false",
     "morgue_visited": "false",
-    "airlock_visited": "false",
-    "outrider_gone_known": "false",
     "security_hacked": "false",
     "corridor_visited": "false",
     "lab_visited": "false",
@@ -560,6 +546,8 @@ FLAGS = {
     "prisoner_spoken": "false",
     "prisoner_bond": "none",
     "keth_talking": "false",
+    "keth_facing": "false",
+    "glimpse_done": "false",
     "keth_missed": "false",
     "airlock_hinted": "false",
     "choir_nature_known": "false",
@@ -572,7 +560,6 @@ FLAGS = {
     "curator_glimpsed": "false",
     "hub_screens_on": "false",
     "earth_revealed": "false",
-    "earth_seen": "false",
     "ring_taken": "false",
     "orchid_spore": "false",
     "orchid_stirring": "false",
@@ -631,14 +618,15 @@ RETIRED_SPRITE_SETS = ['idle_helmet', 'walk_helmet']
 # than two figure widths from the thing: the floor (rule 16: open floor only) stops short of it, so he stands at the
 # nearest open floor beside it, facing it (each one's walk_to). Written to metadata.lint.stand_spot.
 STAND_SPOT = {
-    "instrument_rack": "the owner's place for the scalpel (714, 448) at the far end of the right-hand table; he takes it from the floor at the table's near end, the closest open floor (checked in the browser, Dec 4 2026)",
     "cataloguer_robot": "across the gap: his Hand lines say he can't reach it from this side, so he speaks to it from the near ledge",
     "morgue_drawers": "the drawers are in the left wall behind the human body's slab; the floor stops at the slab, so he reaches from its end",
     "fan_mechanism": "the drive is in the duct wall above the gas tanks; the floor is the duct's bottom, and he stands at its right edge",
     "collapse_scratches": "the scratches are high on the left wall beyond the rubble; he looks from the floor's left edge",
     "archive_benches": "the benches stand beyond the reading pedestal, off the painted floor; he hides from the floor's right end, where the pedestal screens him",
     "morgue_carcass_hook": "the hook hangs three of his heights up the drawer wall, past the floor's end at the slab: he stands at the floor's nearest point and climbs the drawer fronts to it (play_pose steps, the owner's hook-climb sheet)",
-    "look:restraint_straps": "his walk toward the straps' spot crosses where the alarm's lab drone hovers, and that drone is only there after the override, when a Look at the straps is the last thing on his mind",
+    "instrument_rack": "the scalpel tray lies on the near table, past the open floor's right edge (rule 16: never between the tables), so he reaches from that edge beside it, facing it",
+    "restraint_straps": "the straps are on the near table, past its bone end; the open floor stops at that end (rule 16: never between the tables), so he reaches from the floor's right edge beside it, facing it",
+    "core_heart_drive": "the Purge Heart's drive is painted high in the chamber wall above the pit; the floor stops at the pit's lip, so he works the spindle from its nearest point",
 }
 
 # Poses that play away from the hero's stand spot on purpose (tools/lint/pose-fit.mjs). Written to metadata.lint.pose_fit.
@@ -652,7 +640,7 @@ RETIRED_TOP = ['killer', 'win_conditions', 'lose_conditions', 'solution_paths']
 
 # One character reads the same in every room (tools/lint/characters.mjs): the Keth-Vari is drawn with two arms
 # (sprites/caged_prisoner.png) and described upstairs by its "long hands" and "long limbs", so no line may give it four.
-# Its cage object is "Caged Creature", so it is named here; v6_keth names it by its id. Written to metadata.lint.characters.
+# Its cage object is "Caged Creature", so it is named here. Written to metadata.lint.characters.
 LINT_CHARACTERS = {
     'keth': {'names': ['Keth-Vari'], 'objects': ['caged_prisoner'],
              'forbid': ['four-armed', 'four arms', 'four hands', 'four-handed', 'of its four']}}
@@ -671,7 +659,7 @@ LOCALE = "en-GB"
 # The card's two short lines, written here so a rebuild keeps them (the menu panel, Dec 11 2026: the old tagline read as
 # marketing copy, and the status note's first sentence was cut on the card)
 TAGLINE = "A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold."
-STATUS_NOTE = "Playable to the airlock. The vent maze and the way off the ship are not finished yet."
+STATUS_NOTE = "Playable from the spacewalk to the way home. The maze and the ending are new and not yet voiced."
 # the rest of the card's words (round 12: they were hand edits in the built file; now the drift check covers them)
 CARD = {
     "description": "A repair pilot on a routine spacewalk is plucked out of orbit by a living harvester ship. He wakes in a cracked pod among a thousand stolen specimens. Earth is next on the list. Get out, and get home.",
@@ -687,7 +675,7 @@ CARD = {
         "style: painterly"
     ],
     "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", composed for this game by its maker with ElevenLabs Music.",
-    "made_by": "an AI agent, with some human love"
+    "made_by": "an AI agent, plus some human love"
 }
 
 
@@ -705,7 +693,7 @@ def card_stats(s):
                 deep(x, out)
         return out
     views = [v for v in s['views'] if v['id'].startswith(('act1', 'intro'))]
-    hand = [v for v in views if not v['id'].startswith('act1_v6')]
+    hand = views   # every screen is placed by hand since the revamp (REVAMP.md): no generated maze
     objs = {o['id']: o for o in s['objects']}
     nodes = []
     for v in views:
@@ -719,12 +707,11 @@ def card_stats(s):
     deaths = {n.get('title') for n in nodes if n.get('type') == 'game_over' and n.get('result') != 'win'}
     paintings = {v['background_file'] for v in views if v.get('background_file')}
     from advkit import voice as _voice
-    rv, rt = _voice.coverage_total(s, "act1", ["act1_v6"])
+    rv, rt = _voice.coverage_total(s, "act1", [])
     stats = [
         {"n": str(len(hand)), "label": "rooms and close-ups"},   # not "hand-built": agents built them (round 12, AI Skeptic)
-        {"n": str(len(views) - len(hand)), "label": "screens in a generated maze"},
         {"n": str(len(paintings)), "label": "paintings"},
-        # the same count as `voice.py --report scenario.json --views act1 --exclude act1_v6` (each line once)
+        # the same count as `voice.py --report scenario.json --views act1` (each line once)
         # each line counted once (the report also prints a bigger number that counts a repeated line each time it is said);
         # kept short: the About panel cut "so far" off the end
         {"n": str(rv), "label": f"of {rt} lines voiced"},
@@ -732,7 +719,8 @@ def card_stats(s):
         {"n": str(s['setting'].get('max_score', 0)), "label": "points to earn"},
     ]
     # the About panel's words, in the same hand as the other two showcases' ("a person"), with the counted screens
-    note = (f"A horror adventure in the Sierra mould: {len(hand)} screens on and around the ship and a vent maze "
-            f"of {len(views) - len(hand)} more. A person chose the story, made and picked every "
-            "picture in Gemini, cast the voices and played it through; AI agents wrote, built and tested the rest.")
-    return f"{len(hand)} + a vent maze", stats, note
+    note = (f"A point-and-click horror adventure: {len(hand)} screens on and around the ship, from a spacewalk to "
+            "the specimen hold, through the vents where a parasite colony lives, to an airlock over Earth. A person chose "
+            "the story, made and picked most pictures in Gemini, cast the voices and played it through; AI agents wrote, "
+            "built, painted the rest and tested it.")
+    return f"{len(hand)}", stats, note

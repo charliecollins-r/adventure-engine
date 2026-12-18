@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The Community card's cover: the attic as the game starts, with Tilly on her start spot and every sprite that shows
-(tools/advkit/cover.py room_as_played: the magnet on the shelf, the yo-yo on the horse, the key glinting in the crack,
-Biscuit on his cushion, the rain on the window), so the cover never gives away which things are pickups. Writes
-covers/cover.webp (1920x1080, metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it
-live for the hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
+"""The card's cover: the attic door: a close shot of the round door and its colour lock, with no one in it, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
+(centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
+Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
+hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
 from advkit.cover import cover_main
@@ -11,7 +11,10 @@ from advkit.cover import cover_main
 SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
-    "panels": [{"view": "attic", "centre": 960, "hero": True}],   # one panel: the whole attic
+    "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
+    "panels": [{"view": "attic", "centre": 830, "middle": 560, "zoom": 1.5, "hero": False}],
+    # close on the round attic door and its colour lock, the game's title, no Tilly (owner, Dec 17 2026: the row of
+    # cards read as one template with the same hero standing in every room; each card now has its own subject)
 }
 
 if __name__ == '__main__':

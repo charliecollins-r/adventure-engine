@@ -28,10 +28,12 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 | `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly"). `coverage(scenario, runbook)` / `--coverage scripts/runbook.json [scenario.json] [--strict]`: every item icon, `play_pose` sprite, speaker with silent lines and room painting still on a stand-in (a path with "standin" or "placeholder") or missing that no step owns (by its text, a voice step's `speaker`, or a step's `covers`: `item:<id>`, `pose:<object>`, `voice:<speaker>`, `painting:<view>`); an `unvoiced` step with `speaker` gathers only that character's lines (`"hero"`: lines with none), and one with no line left drops out |
 | `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt; `walk_guide(height_px)`, the guide attached to a walk ask (head, chin and sole lines, one cell per frame with the feet of the standard cycle from `gait()`) |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `stamp_speakers()` (`message.speaker` from who each clip is recorded in, so `setting.speakers` frames it), `talk()` lines that wait for each other (skippable by default; `lock=True` for a staged moment, `beat()` a silence with a sound before a line, `hold_pose_until_end`), `report()` what lost its voice, clip `seconds()` |
-| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard |
-| `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts rooms on a slant, `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
+| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard; `seamless_loop` cuts a recorded piece into a loop with no jump (`loop_point` on the beat, `make_loop` crossfades, `seam_steps` reads the seam) |
+| `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts the card cover (`layout: "card"`: one room fading into the card's dark; also rooms on a slant, `"stack"`/`"row"`), `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
+| `advkit/progress.py` | The status file behind a scenario's one-page progress dashboard (the agent guide's "Progress Dashboard"): counted from `scenario.json` (rooms, items, points, voiced lines, the cost to finish: unvoiced payoff lines, hints and nudges, the rest, in characters and credits) plus the agent's notes (`scripts/progress.json`: phase, steps, checks, issues, spend, room pictures); `python3 tools/advkit/progress.py scenarios/<id> [--out status.json]`; the page is `.claude/skills/scenario-builder/progress/index.html` |
 | `advkit/keying.py` | Soft chroma keys for painterly sheets on a flat blue or green screen: `screen_key(rgb, screen=, soft=(lo, width) or hard=, despill=, despill_where="all"/"edge", despill_lead=)` returns despilled colour and a 0..1 alpha; `rgba()`, `key_file(path)`, `drop_specks(img, min_px)` (`sprites.key_blue` stays the hard mask for pixel art) |
 | `advkit/edits.py` | A generated edit merged back into its painting, only where it was meant to change: `magenta(mask)`, `align()` (ORB + RANSAC on the parts that did not change, crop placement), `warp()`, `changed_near()` (what the model drew past the patch), `weight()`, `blend()`, and `merge()` in one call (grow, feather, sharpen, residual check); `region_from_mask()` |
+| `advkit/imagegen.py` | A picture from a Gemini image model: `generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False)` saves the first picture in the reply (PNG, WebP or JPEG by extension) and logs model, prompt, refs and its cost (`PRICE`, per 1K picture) to `imagegen-log.jsonl` beside it; `budget=` (or `ADVKIT_IMAGE_BUDGET_USD`) refuses a call that would take the scenario over it, and `spent(root)` totals a scenario's logs; a reply with no picture raises `ImageGenError` with the model's words; `image_models()` lists the image models the key can call (free). Default model `gemini-2.5-flash-image` (`ADVKIT_IMAGE_MODEL`) |
 | `advkit/walk.py` | A walking hero's numbers, pace first (about 9 s across 960 units, changed 10% at a time): `numbers(drawn_footfall_units, columns=4, seconds_across=9.0, width=960)` -> `{walk_speed, frame_rate, slide_pct, footfall, steps_per_second, seconds_across}` (frame rate capped at `MAX_STEPS_PER_SECOND` 3.35 steps a second; `numbers(19.8)` is The Harvest's pilot, 107 at 6.7 fps), `measure(frames)` per frame of a keyed row (planted sole x, its move, its lift, the swinging foot's lift), `footfall(measures, plants=(0, 2), scale=)` the drawn footfall in game units |
 | `advkit/wiring.py` | Sounds declared at the moment that plays them: `with_death_sound(game_over, {title: clip})` (only a recorded clip, else the generic sting), `wire_deaths(scenario, rules)` over a whole file, `step_set()` and `set_footsteps(scenario, view_ids, steps)` for a floor that sounds different |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
@@ -52,7 +54,7 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `SHOW(obj)` `HIDE(obj)` | `INV(view)` view_is, `NOT_IN(view)` | `combo(a, b, result, message, consumes=True, then=)` |
 | `VIEW(view, at=(x, y))` | `ANY(*c)` `ALL(*c)` | `H(text, when=, nudge=, voice=, nudge_voice=)` hint (voices may reuse a clip whose words match) |
 | `SCORE(id, pts)` `DELAY(s, effects)` | | `sprite(file, fw, fh, columns, rows, fps, scale, **kw)`; `sprite_file(path, columns, rows, fps, scale, root=, **kw)` reads fw, fh from the PNG; `sheet(path, root=, at=False, **kw)` reads everything from its sidecar |
-| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=, instead_of=, sound=)` |
+| `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=, instead_of=, sound=, effects=, at_frame=)` `pose_step(obj, seconds, sound=, effects=, at_frame=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 | `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
 | `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
@@ -78,7 +80,9 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `steps=[("tilly_climb", 0.75), ("tilly_sit", 5.4), ("tilly_climb_down", 0.8)]` plays poses in turn;
   `hide_player=False` plays someone else's sheets in sequence (Biscuit's three-sheet trot); `instead_of=["biscuit_loaf"]`
   hides what the pose stands in for and brings it back after; a step `(obj, seconds, sound)` (or `sound=`) plays a
-  sound as it shows. Prefer it for new work; a sound on a looping sheet's frame is the sprite's `frame_sounds`.
+  sound as it shows, and `pose_step(obj, seconds, effects=[HIDE("magnet")], at_frame=3)` (or a 4th/5th tuple element)
+  runs its deeds as it shows or that many frames in. Prefer it for new work; a sound on a looping sheet's frame is the
+  sprite's `frame_sounds`.
 - `CH(label, then, say=clip)` is a choice the hero says aloud: a `SEQ` whose first beat is his line (the label without
   quotes, or `words=` for an action label like "[Just nod]") with the choice's state effects, and whose second beat
   (`after_voice`) holds the answer, sounds and staging. `words=` without `say=` is a line not recorded yet. Without
@@ -94,6 +98,21 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   bowl) and the hero is never on screen twice; `hero_pose(obj)` is the same start for a pose held by hand (its own
   `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
   assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
+
+### Warned deaths and played room changes
+
+**`WARNED(flag, warn, die, when=(), verb=None, item=None)`**: King's Quest fair danger on one verb. The first careless
+try only warns (its effects `warn` and `SF(flag)`), the second runs `die`. Returns the deadly interaction first (first
+match wins): as `(effects, conditions)` pairs, or with `verb=` (and `item=` for `use_item`) as two `I()` interactions.
+
+**`FADE(then, seconds=0.45, hold=0.5, back=0.7)`**: a short dip to black with `then` (a `VIEW`, a room change) run
+inside the hold: `CUE("fade_to_black", ...)` plus a `DELAY` just past the fade, so the new room comes up out of the
+black instead of cutting.
+
+```python
+brook_moves = WARNED("brook_warned", [M("Too quick and too wide for me.")], [DIE("Swept Away", "...")], verb="move")
+FADE([VIEW("village", at=(118, 676))])
+```
 
 ### Lying down, walk-outs, copied answers and fallbacks
 

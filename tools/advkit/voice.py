@@ -198,6 +198,11 @@ def marks(voice_dir="audio/voice", file="marks.json"):
     name to {word: seconds into the clip}, e.g. {"floor_crack_4": {"CLINK": 4.7}}, measured by ear from the take and
     kept next to it, so a new take is re-marked where it lives. Returns a function: mark("floor_crack_4", "CLINK") ->
     4.7. A mark past the end of its clip (or a missing clip or word) raises, so a shorter re-take can't drift silently.
+
+    A mark can name its word instead of a time, so a re-take re-times itself: {"floor_crack_4": {"CLINK": {"word":
+    "CLINK", "nth": 1, "seconds": 4.7}}} is read from the clip's word timings, audio/voice/<clip>.words.json (a list of
+    {"text", "start", "end"} in seconds into the installed clip: the alignment the take came with, shifted by its cut),
+    the nth time the word is said (matched without case or punctuation); without timings it falls back to "seconds".
     """
     path = os.path.join(voice_dir, file)
     with open(path, encoding="utf-8") as f:
@@ -206,12 +211,31 @@ def marks(voice_dir="audio/voice", file="marks.json"):
     def mark(clip, word):
         if clip not in table or word not in table[clip]:
             raise KeyError(f"{path}: no mark {word!r} for {clip}")
-        at = float(table[clip][word])
+        at = _resolve_mark(voice_dir, clip, word, table[clip][word], path)
         audio = os.path.join(voice_dir, f"{clip}.mp3")
         if os.path.exists(audio) and at >= seconds(audio):
             raise ValueError(f"{path}: {clip} {word} at {at} s is past the end of the clip ({seconds(audio):.2f} s)")
         return at
     return mark
+
+
+def _resolve_mark(voice_dir, clip, name, value, path):
+    """A mark's time: a number as it is, or {"word", "nth", "seconds"} from the clip's word timings (else seconds)."""
+    if not isinstance(value, dict):
+        return float(value)
+    timings = os.path.join(voice_dir, f"{clip}.words.json")
+    if os.path.exists(timings):
+        with open(timings, encoding="utf-8") as f:
+            words = json.load(f)
+        norm = lambda t: re.sub(r"[^a-z0-9']+", "", str(t).lower())
+        want, nth = norm(value.get("word", name)), int(value.get("nth", 1))
+        hits = [w for w in words if norm(w.get("text", "")) == want]
+        if len(hits) >= nth:
+            return float(hits[nth - 1]["start"])
+        raise KeyError(f"{timings}: {value.get('word', name)!r} is said {len(hits)} time(s), not {nth} (re-mark {clip})")
+    if "seconds" in value:
+        return float(value["seconds"])
+    raise KeyError(f"{path}: {clip} {name}: no word timings ({timings}) and no \"seconds\" to fall back on")
 
 
 # ── lines that wait for each other ────────────────────────────────────────────────────────────────────────────────

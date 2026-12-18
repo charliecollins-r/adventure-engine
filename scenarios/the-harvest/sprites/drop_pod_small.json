@@ -1,0 +1,10 @@
+{
+  "file": "sprites/drop_pod_small.png",
+  "frame_width": 48,
+  "frame_height": 72,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 1.0,
+  "note": "the pod 72 px tall at scale 1, for the launch across Earth (move_object)"
+}

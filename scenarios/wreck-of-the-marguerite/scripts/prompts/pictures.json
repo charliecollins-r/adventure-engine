@@ -1,0 +1,492 @@
+{
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
+ "total_usd_est": 2.417,
+ "count": 39,
+ "pictures": [
+  {
+   "at": "2026-12-16T21:03:18Z",
+   "out": "backgrounds/raw/bow.png",
+   "prompt": "scripts/prompts/bow.txt",
+   "refs": [
+    "backgrounds/raw/refs/ref_grid_480_blackmarsh.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bow on the sand: the style anchor (Blackmarsh's 480 grid attached for pixel size only)"
+  },
+  {
+   "at": "2026-12-16T21:06:08Z",
+   "out": "backgrounds/raw/ballroom.png",
+   "prompt": "scripts/prompts/ballroom.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the ballroom"
+  },
+  {
+   "at": "2026-12-16T21:06:09Z",
+   "out": "backgrounds/raw/staircase.png",
+   "prompt": "scripts/prompts/staircase.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the grand staircase"
+  },
+  {
+   "at": "2026-12-16T21:06:10Z",
+   "out": "backgrounds/raw/funnel.png",
+   "prompt": "scripts/prompts/funnel.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the fallen funnel"
+  },
+  {
+   "at": "2026-12-16T21:06:11Z",
+   "out": "backgrounds/raw/stern.png",
+   "prompt": "scripts/prompts/stern.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the stern, the screws and the charge"
+  },
+  {
+   "at": "2026-12-16T21:06:11Z",
+   "out": "backgrounds/raw/promenade.png",
+   "prompt": "scripts/prompts/promenade.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the promenade deck, the netted porthole"
+  },
+  {
+   "at": "2026-12-16T21:06:11Z",
+   "out": "backgrounds/raw/descent.png",
+   "prompt": "scripts/prompts/descent.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the shot line down through blue water"
+  },
+  {
+   "at": "2026-12-16T21:07:53Z",
+   "out": "backgrounds/raw/wireless.png",
+   "prompt": "scripts/prompts/wireless.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the wireless room"
+  },
+  {
+   "at": "2026-12-16T21:07:54Z",
+   "out": "backgrounds/raw/music.png",
+   "prompt": "scripts/prompts/music.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the music salon and the dictating machine"
+  },
+  {
+   "at": "2026-12-16T21:07:56Z",
+   "out": "backgrounds/raw/purser.png",
+   "prompt": "scripts/prompts/purser.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the purser's office and the safe"
+  },
+  {
+   "at": "2026-12-16T21:07:57Z",
+   "out": "backgrounds/raw/dining.png",
+   "prompt": "scripts/prompts/dining.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the dining saloon"
+  },
+  {
+   "at": "2026-12-16T21:07:57Z",
+   "out": "backgrounds/raw/galley.png",
+   "prompt": "scripts/prompts/galley.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the galley"
+  },
+  {
+   "at": "2026-12-16T21:07:57Z",
+   "out": "backgrounds/raw/cabin14.png",
+   "prompt": "scripts/prompts/cabin14.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "cabin 14"
+  },
+  {
+   "at": "2026-12-16T21:08:38Z",
+   "out": "backgrounds/raw/boiler.png",
+   "prompt": "scripts/prompts/boiler.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the boiler room and the air pocket"
+  },
+  {
+   "at": "2026-12-16T21:08:40Z",
+   "out": "backgrounds/raw/engine.png",
+   "prompt": "scripts/prompts/engine.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the engine room"
+  },
+  {
+   "at": "2026-12-16T21:08:40Z",
+   "out": "backgrounds/raw/intro_sea.png",
+   "prompt": "scripts/prompts/intro_sea.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening: the sea over the wreck"
+  },
+  {
+   "at": "2026-12-16T21:08:41Z",
+   "out": "backgrounds/raw/bridge.png",
+   "prompt": "scripts/prompts/bridge.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bridge"
+  },
+  {
+   "at": "2026-12-16T21:08:41Z",
+   "out": "backgrounds/raw/launch.png",
+   "prompt": "scripts/prompts/launch.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the salvage launch on the surface: the first room and the hub up top"
+  },
+  {
+   "at": "2026-12-16T21:08:42Z",
+   "out": "backgrounds/raw/hold.png",
+   "prompt": "scripts/prompts/hold.txt",
+   "refs": [
+    "backgrounds/raw/refs/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the cargo hold and the motor car"
+  },
+  {
+   "at": "2026-12-16T21:10:28Z",
+   "out": "sprites/raw/ida_model.png",
+   "prompt": "scripts/prompts/ida_model.txt",
+   "refs": [
+    "sprites/raw/refs/refs/bow-bc8c20b4b6.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Ida's model sheet in the diving dress"
+  },
+  {
+   "at": "2026-12-16T21:11:14Z",
+   "out": "sprites/raw/ida_side_walk.png",
+   "prompt": "scripts/prompts/ida_side_walk.txt",
+   "refs": [
+    "sprites/raw/refs/ida_model.png",
+    "sprites/raw/refs/ref_pose_guide.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "Ida's side walk"
+  },
+  {
+   "at": "2026-12-16T21:11:17Z",
+   "out": "sprites/raw/ida_poses.png",
+   "prompt": "scripts/prompts/ida_poses.txt",
+   "refs": [
+    "sprites/raw/refs/ida_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "use": "Ida's poses (kneel, pry, hammer, reach, rope, spanner, float, swim)"
+  },
+  {
+   "at": "2026-12-16T21:11:18Z",
+   "out": "items/raw/items_a.png",
+   "prompt": "scripts/prompts/items_a.txt",
+   "refs": [
+    "items/raw/refs/refs/bow-bc8c20b4b6.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.039,
+   "use": "item icons, sheet A"
+  },
+  {
+   "at": "2026-12-16T21:11:19Z",
+   "out": "sprites/raw/ida_front_back.png",
+   "prompt": "scripts/prompts/ida_front_back.txt",
+   "refs": [
+    "sprites/raw/refs/ida_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "Ida's walk toward and away"
+  },
+  {
+   "at": "2026-12-16T21:11:19Z",
+   "out": "sprites/raw/launch_people.png",
+   "prompt": "scripts/prompts/launch_people.txt",
+   "refs": [
+    "sprites/raw/refs/refs/launch-39f1be8d51.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "Teo and Odile, with portraits"
+  },
+  {
+   "at": "2026-12-16T21:11:20Z",
+   "out": "sprites/raw/boats.png",
+   "prompt": "scripts/prompts/boats.txt",
+   "refs": [
+    "sprites/raw/refs/refs/launch-39f1be8d51.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the liner and the launches for the opening"
+  },
+  {
+   "at": "2026-12-16T21:11:20Z",
+   "out": "items/raw/items_b.png",
+   "prompt": "scripts/prompts/items_b.txt",
+   "refs": [
+    "items/raw/refs/refs/bow-bc8c20b4b6.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.039,
+   "use": "item icons, sheet B"
+  },
+  {
+   "at": "2026-12-16T21:11:21Z",
+   "out": "sprites/raw/sea_life.png",
+   "prompt": "scripts/prompts/sea_life.txt",
+   "refs": [
+    "sprites/raw/refs/refs/bow-bc8c20b4b6.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.039,
+   "use": "Sully the shark, the grouper, turtle, ray, the lamp"
+  },
+  {
+   "at": "2026-12-16T21:33:21Z",
+   "out": "backgrounds/edit_raw/promenade_net.png",
+   "prompt": "scripts/prompts/edit_promenade_net.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/promenade-ecd69f5167.png",
+    "backgrounds/edit_raw/refs/refs/promenade_net-132f632ff4.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)"
+  },
+  {
+   "at": "2026-12-16T21:33:29Z",
+   "out": "backgrounds/edit_raw/wireless_card.png",
+   "prompt": "scripts/prompts/edit_wireless_card.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/wireless-1d149fe27b.png",
+    "backgrounds/edit_raw/refs/refs/wireless_card-29b0591e88.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the wireless room wall without its Morse card (card_gone)"
+  },
+  {
+   "at": "2026-12-16T21:33:37Z",
+   "out": "backgrounds/edit_raw/engine_open.png",
+   "prompt": "scripts/prompts/edit_engine_open.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/engine-cb3ccc2c04.png",
+    "backgrounds/edit_raw/refs/refs/engine_open-4290c0dfd0.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)"
+  },
+  {
+   "at": "2026-12-16T21:33:44Z",
+   "out": "backgrounds/edit_raw/purser_safe.png",
+   "prompt": "scripts/prompts/edit_purser_safe.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/refs/purser-8727cb8cc6.png",
+    "backgrounds/edit_raw/refs/refs/purser_safe-2f23a713c7.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the purser's safe open (safe_open)"
+  },
+  {
+   "at": "2026-12-17T01:56:36Z",
+   "out": "backgrounds/raw/backgrounds/raw/win.png",
+   "prompt": "scripts/prompts/win.txt",
+   "refs": [
+    "backgrounds/raw/launch.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the ending: the launch at sunset"
+  },
+  {
+   "at": "2026-12-17T19:12:49Z",
+   "out": "backgrounds/raw/backgrounds/raw/death_grouper.png",
+   "prompt": "scripts/prompts/death_grouper.txt",
+   "refs": [
+    "backgrounds/raw/ballroom.png",
+    "sprites/grouper.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "death_grouper"
+  },
+  {
+   "at": "2026-12-18T03:18:02Z",
+   "out": "sprites/raw/sprites/raw/ida_model2.png",
+   "prompt": "scripts/prompts/ida_model2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_ida_size.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_model2"
+  },
+  {
+   "at": "2026-12-18T03:21:21Z",
+   "out": "sprites/raw/sprites/raw/ida_sheet2.png",
+   "prompt": "scripts/prompts/ida_sheet2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_ida.png",
+    "sprites/raw/ida_model2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_sheet2"
+  },
+  {
+   "at": "2026-12-18T03:23:14Z",
+   "out": "sprites/raw/sprites/raw/ida_sheet3.png",
+   "prompt": "scripts/prompts/ida_sheet3.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_ida.png",
+    "sprites/raw/ida_model2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_sheet3"
+  },
+  {
+   "at": "2026-12-18T03:24:05Z",
+   "out": "sprites/raw/sprites/raw/poses_people2.png",
+   "prompt": "scripts/prompts/poses_people2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_poses.png",
+    "sprites/raw/ida_sheet3.png",
+    "sprites/raw/launch_people.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "poses_people2"
+  },
+  {
+   "at": "2026-12-18T03:24:46Z",
+   "out": "sprites/raw/sprites/raw/poses_people3.png",
+   "prompt": "scripts/prompts/poses_people3.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_poses.png",
+    "sprites/raw/poses_people2.png",
+    "sprites/raw/launch_people.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "poses_people3"
+  }
+ ]
+}

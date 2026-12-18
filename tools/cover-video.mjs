@@ -3,7 +3,7 @@
 // animating, lights flickering), cut on the same slant as the still and looped seamlessly. The card plays it while
 // the pointer is over it (AdventureCard.tsx, metadata.cover_video).
 //
-//   node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width 960] [--keep <dir>]
+//   node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>]
 //                              [--base http://localhost:5173]
 //
 // Reads the panels from the scenario's scripts/build_cover.py (`--spec`: the same views, slice centres, hero spots
@@ -12,7 +12,7 @@
 // game in the panel's state (object visibility and states, flags, the hero on his spot or out of the picture), hides
 // the HUD and any camera move, then steps the clock one frame at a time and screenshots the 960x540 picture at 2x.
 // advkit's compose_loop() cuts the slices, cross-fades the end into the start (--fade seconds) and writes
-// <video>.mp4 (H.264) and <video>.webm (VP9), muted, --width px wide. Needs the dev server (cd client && npm run
+// <video>.mp4 (H.264) and <video>.webm (VP9), muted, --width px wide (default: 960, a card cover its own width). Needs the dev server (cd client && npm run
 // dev), Playwright, Python 3 with Pillow and NumPy, and ffmpeg. Prints each file's size; aim for under 1.5 MB.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,10 +23,10 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width 960] [--keep <dir>] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>] [--base http://localhost:5173]';
 
 const args = process.argv.slice(2);
-const opt = { seconds: 6, fps: 25, fade: 0.8, width: 960, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null };
+const opt = { seconds: 6, fps: 25, fade: 0.8, width: 0, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null };
 const pos = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -119,7 +119,7 @@ const outBase = path.join(dir, spec.video);
 const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, 'tools'))})
 from advkit.cover import compose_loop
 spec = json.loads(sys.argv[1])
-print('\\n'.join(compose_loop(spec, json.loads(sys.argv[2]), sys.argv[3], fps=${opt.fps}, fade=${opt.fade}, width=${opt.width}, pixel=${pixel ? 'True' : 'False'})))`;
+print('\\n'.join(compose_loop(spec, json.loads(sys.argv[2]), sys.argv[3], fps=${opt.fps}, fade=${opt.fade}, width=${opt.width || 'None'}, pixel=${pixel ? 'True' : 'False'})))`;
 const files = execFileSync('python3', ['-c', py, JSON.stringify(spec), JSON.stringify(dirs), outBase], { encoding: 'utf8' }).trim().split('\n');
 for (const f of files) console.log(`wrote ${path.relative(ROOT, f)} (${(fs.statSync(f).size / 1048576).toFixed(2)} MB)`);
 if (!opt.keep) fs.rmSync(work, { recursive: true, force: true });

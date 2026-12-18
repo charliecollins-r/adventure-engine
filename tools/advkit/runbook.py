@@ -65,6 +65,7 @@ title or voice gives. Done steps count (the asset arrived; wiring it in is the a
 
     python3 tools/advkit/runbook.py --coverage scripts/runbook.json [scenario.json] [--strict]   # exit 1 under --strict
     python3 tools/advkit/runbook.py scripts/runbook.json --check RUNBOOK.md   # exit 1 if RUNBOOK.md has drifted
+    python3 tools/advkit/runbook.py scripts/runbook.json --check              # the same: RUNBOOK.md in the scenario folder
 """
 import base64
 import html
@@ -508,11 +509,18 @@ def format_coverage(gaps):
     return "\n".join(out)
 
 
-def check_md(spec_path, md):
+def default_md(spec_path):
+    """Where the runbook lives when no path is given: RUNBOOK.md in the scenario folder (the declaration's root)."""
+    return os.path.join(load(spec_path)["root"], "RUNBOOK.md")
+
+
+def check_md(spec_path, md=None):
     """Is the committed RUNBOOK.md what the declaration makes now? Returns the unified diff lines ([] when it is):
     a declaration edited without `make.py runbook`, or a step whose result arrived, leaves the doc stale.
-    Writes nothing (no masks or references are made: the ones the doc shows must already exist)."""
+    Writes nothing (no masks or references are made: the ones the doc shows must already exist).
+    `md` defaults to RUNBOOK.md in the scenario folder (default_md)."""
     import difflib
+    md = md or default_md(spec_path)
     spec = load(spec_path)
     want = render_md(spec, open_steps(spec), os.path.dirname(os.path.abspath(md)))
     have = open(md, encoding="utf-8").read() if os.path.exists(md) else ""
@@ -559,7 +567,9 @@ def main(argv):
         print(format_coverage(gaps))
         return 1 if gaps and "--strict" in argv else 0
     if "--check" in argv:
-        md = opt("--check")
+        i = argv.index("--check")
+        nxt = argv[i + 1] if i + 1 < len(argv) else None
+        md = nxt if nxt and not nxt.startswith("--") else default_md(argv[1])   # no path: RUNBOOK.md in the scenario
         diff = check_md(argv[1], md)
         if diff:
             print(f"{md}: DRIFT, {sum(1 for l in diff[2:] if l[:1] in '+-')} lines differ from {argv[1]} "

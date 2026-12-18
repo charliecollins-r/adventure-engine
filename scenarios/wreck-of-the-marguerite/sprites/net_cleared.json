@@ -1,0 +1,13 @@
+{
+  "file": "sprites/net_cleared.png",
+  "frame_width": 100,
+  "frame_height": 71,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    552.0,
+    224.0
+  ]
+}

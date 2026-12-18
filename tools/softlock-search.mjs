@@ -14,10 +14,16 @@
  *                      (win = any winning game_over effect or matching win_conditions entry: the usual goal)
  *   --max <n>          State cap (default 2,000,000)
  *   --verbose          Print the cone-of-influence variables
+ *   --all-deaths       Search every death too: an interaction or event that can end the game counts as relevant, so
+ *                      what gates it (a "warned" flag the first careless try sets) joins the state. By default a death
+ *                      whose moves change nothing the goal needs is outside the search (the proof's answers don't need
+ *                      it), so "deaths reachable" lists only the deaths on the way, and a line says how many groups
+ *                      that can end the game were left out. More states; soft-lock and win answers are the same.
  *   --ignore-meters    Meters never cost or run out (sound when running out only ever ends in a death that a checkpoint
  *                      recovers from: then breath can't soft-lock, and leaving it out keeps the state space small)
- *   --then '<json>'    With --from-dev-skip: then run these effects (a JSON array) to set up a later start, e.g. a zone's
- *                      checkpoint (search a maze zone by zone when one-way doors separate them)
+ *   --then '<json>'    Run these effects (a JSON array) after the start (the game's, a --from-dev-skip shortcut's or a
+ *                      --from-password state) to set up a later start, e.g. a zone's checkpoint (search a maze zone by
+ *                      zone when one-way doors separate them). With --milestones: after every segment's start.
  *   --from-dev-skip    Start from the state setting.dev_skip sets up (e.g. the top of the vent maze) instead of the
  *                      scenario's start: search one section on its own
  *   --dev-skip N       With --from-dev-skip, when setting.dev_skip is a list: which shortcut (default 0, the first)
@@ -36,7 +42,7 @@
  *                      --order), each segment searched from one shortcut to the state of the next (goal skip:N), the
  *                      last one to --goal (default win). Every segment is its own child process with this one's heap
  *                      (node --max-old-space-size=…) and the other options (--views, --exclude, --max, --ignore-meters,
- *                      --no-layers, --no-fold, --no-inline, --no-retire, --no-por, --check-por). Prints one table; exits 1 if any
+ *                      --no-layers, --no-fold, --no-fold-warn, --no-inline, --no-retire, --no-por, --check-por, --then). Prints one table; exits 1 if any
  *                      segment soft-locks or can't reach its goal.
  *   --order <list>     With --milestones: the shortcuts in play order, e.g. "start,2,1,0" ("start" is the scenario's
  *                      start; a shortcut with no effects is the start too). Default: ordered by progress (a shortcut
@@ -52,6 +58,9 @@
  *   --summary-json <f> Also write the result as JSON (used by --milestones; with --hint-trail: routeUnvoiced; with
  *                      --milestones: every segment's, for a later --compare)
  *   --no-fold          Keep first-time flags in the state (see "Exact reductions" below)
+ *   --no-fold-warn     Fold first-time flags by the older rules only, not "warn, then kill" hazards whose death is staged
+ *                      (a pose or traverse ending in the card), sits in a player action, or whose move also sets a flag
+ *                      an unconditional answer of the same object sets (a cross-check; see "Exact reductions" below)
  *   --no-inline        Keep open dialogues and keypads as states (see "Exact reductions" below)
  *   --no-retire        Keep retired variables in the state (see "Exact reductions" below)
  *   --no-por           Run every move from every state (see "Partial-order reduction" below)
@@ -122,7 +131,10 @@
  *    deaths and whether the goal can be reached are unchanged; the route is replayed to put the warning clicks back.
  *    A first line said on the way counts too (a door that says "...The Choir." the first time and "the humming
  *    corridor" after): a conditional anywhere whose then only sets the flag and whose else does nothing that counts.
- *    Reads in hints and lighting_variants don't count (they change only what is shown). Flags no relevant condition
+ *    And a hazard, "warn, then kill" (the first careless try warns and sets the flag, the second plays the death and
+ *    the lose card): the warning is a stutter, so a state wins with it heard iff it wins without it, and the death stays
+ *    an edge, reachable and reported (the comment at "warn, then kill" below; --no-fold-warn leaves these to the
+ *    older rules). Reads in hints and lighting_variants don't count (they change only what is shown). Flags no relevant condition
  *    reads at all (written, never read: flavour) never enter the state in the first place (the cone of influence).
  *  - Inlined dialogues and keypads: a conversation the player can always walk away from (DISMISS, CLOSE) is not kept
  *    as a state; the move that opens it runs on into each choice. A soft-locked conversation leaves a soft-locked
@@ -179,6 +191,7 @@ const excludePrefix = arg('--exclude', '');   // skip views with this prefix (e.
 const goalExpr = arg('--goal');
 const MAX = +arg('--max', 2000000);
 const verbose = args.includes('--verbose');
+const allDeaths = args.includes('--all-deaths');   // every interaction group that can end the game is relevant
 const fromPassword = arg('--from-password', '');
 const fromDevSkip = args.includes('--from-dev-skip') || !!fromPassword;
 const ignoreMeters = args.includes('--ignore-meters');
@@ -227,6 +240,19 @@ function newEngine() {
   e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
   return e;
 }
+// ---- walk_area.zones: flags set by where the hero stands (SCENARIO_SCHEMA → Size and perspective) ----------------
+// The engine sets them when he comes to rest (a walk, an arrival, a Hand or a use's stand spot). The player can walk
+// anywhere on the floor at any time, so in a room with zones the search adds one move per zone value ("STAND
+// size=big"), standing him on a spot inside it (ScenarioEngine.zoneSpots). They are never folded or retired.
+const ZONE_FLAGS = new Map();   // flag -> the values its zones give (and "false")
+const ZONE_VIEWS = new Set();
+for (const v of scenario.views || []) for (const wa of [v.walk_area, ...(v.walk_area_variants || []).map((w) => w.walk_area)]) {
+  for (const z of wa?.zones || []) if (z?.flag) {
+    ZONE_VIEWS.add(v.id);
+    if (!ZONE_FLAGS.has(z.flag)) ZONE_FLAGS.set(z.flag, new Set(['false']));
+    ZONE_FLAGS.get(z.flag).add(z.value ?? 'true');
+  }
+}
 // ---- milestones: the state a setting.dev_skip shortcut sets up ------------------
 /** Everything a game effect can ever write (setting.dev_skip itself left out): what a milestone's facts may ask for. */
 const WRITABLE = (() => {
@@ -242,6 +268,7 @@ const WRITABLE = (() => {
   };
   walk(scenario);
   for (const c of scenario.combinations || []) w.add(`item:${c.result}`);
+  for (const [f, vs] of ZONE_FLAGS) for (const v of vs) w.add(`flag:${f}=${v}`);
   return w;
 })();
 /** The facts of setting.dev_skip i: flags and object states it changes, the items it leaves held, and its view.
@@ -314,13 +341,14 @@ const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
 // ---- the logic fingerprint (--cache) -----------------------------------------------------------------------------
 // What the search can see of a scenario: conditions, effects, views, objects, items, events, widgets, meters, cycles.
 // Left out, because no move can depend on them (the search never walks, draws or plays a sound): where things are
-// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards. Words, voices,
+// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards, the opening
+// cinematic (`setting.intro_scenes`: it plays before the game begins and changes no state). Words, voices,
 // names and sound ids are kept only as "the same as / different from" each other (the engine compares a line's text
 // and voice, e.g. a sequence waits for a voice by id, so two lines becoming one text must still count): rewording a
 // line keeps the fingerprint, making two lines say the same thing changes it. Anything not named here counts.
 const FP_DROP = new Set(['position', 'size', 'walk_to', 'walk_area', 'walk_area_variants', 'depth_scale', 'shadow', 'ambient_lights',
   'lighting_variants', 'particles', 'cctv', 'screen_feed', 'foreground', 'camera_drift', 'enter_camera', 'cover', 'cover_video', 'credits',
-  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds']);
+  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds', 'intro_scenes', 'intro_title']);
 const FP_CLASS = new Set(['text', 'voice', 'nudge', 'nudge_voice', 'response', 'name', 'description', 'speaker', 'portrait', 'image',
   'background', 'background_key', 'sound', 'title', 'reason', 'tagline', 'prompt', 'label', 'back_label', 'status_note']);
 /** x with what can't change a move left out (see above); `words`: keep every word as it is. */
@@ -481,6 +509,12 @@ for (const o of scenario.objects) if (scopeObjs.has(o.id)) {
   for (const [k, list] of Object.entries(byKey)) addGroup(o.id + '|' + k, list, ['vis:' + o.id, ...(list[0].item ? ['item:' + list[0].item] : [])]);
 }
 for (const it of scenario.items) if (it.examine?.length) addGroup('#' + it.id, it.examine, ['item:' + it.id]);
+if (ZONE_FLAGS.size) {
+  const zoneW = [...ZONE_FLAGS.keys()].map((f) => 'flag:' + f);
+  const inZoneView = new Set((scenario.views || []).filter((v) => ZONE_VIEWS.has(v.id)).flatMap((v) => v.objects || []));
+  for (const [k, g] of groups) { const [o, v] = k.split('|'); if (inZoneView.has(o) && (v === 'hand' || v === 'use_item')) zoneW.forEach((x) => g.w.add(x)); }
+  for (const vid of ZONE_VIEWS) groups.set('^' + vid, { r: new Set(), w: new Set(zoneW) });
+}
 // setting.actions (hold your breath, squeeze the lung-sac): buttons the player can press anywhere they are shown
 for (const a of scenario.setting.actions || []) { const r = new Set(), w = new Set(); condReads(a.when, r); effRW(a.effects, r, w); groups.set('!' + a.id, { r, w }); }
 // events (scenario.events): the engine runs them after every move, so one that changes what counts (or ends the game:
@@ -503,6 +537,12 @@ const obtainable = new Set();
   for (const o of scenario.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) sources.push([it.item, grants(it.then)]);
   for (const it of scenario.items) for (const x of it.examine || []) sources.push([it.id, grants(x.then)]);
   for (const ph of scenario.phases || []) if (ph.id === base0Phase) sources.push([null, grants(ph.on_enter)]);
+  // items given by events, and the starts a run can take (a dev_skip, a password, --then): too generous only costs speed,
+  // too strict prunes a real use_item move and reports false soft-locks (the Purge Core's gifts came from an event)
+  for (const ev of scenario.events || []) sources.push([null, grants(ev.effects)]);
+  for (const d of [].concat(scenario.setting?.dev_skip ?? [])) sources.push([null, grants(d.effects)]);
+  for (const pw of [].concat(scenario.setting?.passwords ?? [])) sources.push([null, grants(pw.effects)]);
+  if (arg('--then', '')) sources.push([null, grants(JSON.parse(arg('--then', '')))]);
   let more = true;
   while (more) {
     more = false;
@@ -525,7 +565,7 @@ while (grew) {
   grew = false;
   for (const [k, g] of groups) {
     if (relevant.has(k)) continue;
-    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && k[0] === '@'))) {
+    if ([...g.w].some(x => cone.has(x) || x === 'view' || x.startsWith('meter:') || (x === 'gameover' && (k[0] === '@' || allDeaths)))) {
       relevant.add(k); grew = true;
       for (const x of g.r) cone.add(x);
     }
@@ -666,10 +706,85 @@ if (!args.includes('--no-fold')) {
     for (const [k, y] of Object.entries(x)) if (y && typeof y === 'object') onTheWay(y, inHints || SHOWN_ONLY.has(k));
   };
   onTheWay(scenario, false);
+  // ---- "warn, then kill" (--no-fold-warn switches this part off) ----
+  // A hazard: the first careless try only warns (a line, and the flag set), the second kills (The Marguerite's HAZARD:
+  // the plates, the rail, the grouper, boots off in open water). The site is a conditional_effect
+  //     when [flag_not x v]   then: lines and set x = v   else: lines, sounds, poses and a losing game_over
+  // in an interaction's then or a player action's effects (setting.actions), or under a dialogue choice. Exactness:
+  // from u (x not yet v) the site's move lands on c(u) (x = v) itself, a stutter; from c(u) the same move dies, a
+  // terminal edge u can take too, one click later. Every other move does the same from u and from c(u) but for x,
+  // since nothing else reads x. So a winning path from c(u) never takes the site (it would end lost) and u can follow
+  // it move for move; and a winning path from u that takes the site is the same path from c(u) without that one
+  // click. A state wins with the warning heard iff it wins without it: the search starts with x = v, the soft-locks and
+  // whether the goal can be reached are unchanged, and the deaths stay edges, reachable and reported. The older rules
+  // above catch a hazard only when the conditional is the one thing that counts in an interaction, or under a choice
+  // with the card right in its else; this one also opens poses and traverses that end in the card (the death staged
+  // in the room), takes player actions, and allows what the move does beside the hazard when an unconditional answer
+  // of the same object does exactly that too (the grouper: a Hand that warns also sets met_grouper, which Talk sets
+  // on its own; from c(u) Talk then lands where the warning did, so nothing reachable is lost).
+  if (!args.includes('--no-fold-warn')) {
+    // a staged death: null = something here counts (not a hazard), true = it certainly ends the game lost, false = only
+    // staging (a line, a sound, a cue, a pose, the hero's sprite set). Anything before the card is moot (a lost game is
+    // terminal), but only staging is allowed, so the rule stays plain.
+    const deathList = (list) => { let end = false; for (const e of list || []) { const r = deathStep(e); if (r === null) return null; end = end || r; } return end; };
+    const deathStep = (e) => {
+      if (!e || typeof e !== 'object') return false;
+      switch (e.type) {
+        case 'game_over': return e.result === 'win' ? null : true;
+        case 'set_character': return false;
+        case 'play_pose': case 'traverse': {
+          if ((e.steps || []).some((st) => !(st?.effects || []).every(neutral))) return null;
+          return deathList(e.then);
+        }
+        case 'delay_then': return deathList(e.effects);
+        case 'sequence': { let end = false; for (const b of e.beats || []) { const r = deathList(b.effects); if (r === null) return null; end = end || r; } return end; }
+        case 'conditional_effect': { const t = deathList(e.then), f = deathList(e.else); return t === null || f === null ? null : t && f; }
+        default: return neutral(e) ? false : null;
+      }
+    };
+    const hazard = (e) => {
+      const c = e?.type === 'conditional_effect' && (e.when || []).length === 1 ? e.when[0] : null;
+      return c?.type === 'flag_not' && onlySets(e.then, c.flag, c.value ?? 'true') && deathList(e.else) === true ? c : null;
+    };
+    // the first answer of each plain verb on an object, when it answers unconditionally: its counting set_flags
+    const coverOf = (o) => {
+      const out = [];
+      for (const verb of ['look', 'hand', 'talk', 'move']) {
+        const first = (o.interactions || []).find((it) => it.verb === verb && !it.item);
+        if (!first || (first.when || []).length) continue;
+        const c = counting(first.then);
+        if (c.every((x) => x.type === 'set_flag' && typeof x.add !== 'number')) out.push(c.map((x) => `${x.flag}=${x.value ?? 'true'}`).sort().join('|'));
+      }
+      return out;
+    };
+    const site = (list, o) => {
+      const top = counting(list);
+      const found = top.map((e) => [e, hazard(e)]).filter(([, c]) => c);
+      if (found.length !== 1) return;
+      const [ce, c] = found[0];
+      const others = top.filter((e) => e !== ce);
+      if (others.length) {
+        // beside the hazard: only plain flag sets, and an unconditional answer of the same object sets exactly those
+        if (!o || !others.every((x) => x.type === 'set_flag' && typeof x.add !== 'number' && x.flag !== c.flag)) return;
+        const want = others.map((x) => `${x.flag}=${x.value ?? 'true'}`).sort().join('|');
+        if (!coverOf(o).includes(want)) return;
+      }
+      addSite(c.flag, c);
+    };
+    for (const o of scenario.objects) for (const it of o.interactions || []) site(it.then, o);
+    for (const a of scenario.setting?.actions || []) site(a.effects, null);
+    const choiceSites = (x) => {
+      if (Array.isArray(x)) { x.forEach(choiceSites); return; }
+      if (!x || typeof x !== 'object') return;
+      if (x.type === 'show_dialogue') for (const ch of x.choices || []) site(ch.then, null);   // the choice closes it: c(u) then DISMISS
+      for (const y of Object.values(x)) if (y && typeof y === 'object') choiceSites(y);
+    };
+    choiceSites(scenario.objects);
+  }
   const protectedFlags = new Set([...goalVars.filter((g) => g.startsWith('flag:')).map((g) => g.slice(5)), ...[...CLUE.values()].map(([f]) => f)]);
   if (goalFacts) for (const f of goalFacts) if (f.kind === 'flag') protectedFlags.add(f.name);
   for (const f of coneFlags) {
-    if (protectedFlags.has(f)) continue;
+    if (protectedFlags.has(f) || ZONE_FLAGS.has(f)) continue;
     const ws = new Set(writes.get(f) || []);
     if (ws.size !== 1) continue;
     const v = [...ws][0];
@@ -688,7 +803,7 @@ console.log(`cone of influence: ${coneFlags.length} flags, ${coneStates.length} 
 // ---- compact state <-> engine ------------------------------------------
 // delayed effects (a line coming back, a guard catching you) happen in the same step; no patrols; a cutscene's `then`
 // effects apply at once (newEngine)
-/** The start of the search: the scenario's start, or the state a setting.dev_skip shortcut (and --then) sets up. */
+/** The start of the search: the scenario's start or the state a setting.dev_skip shortcut sets up, then --then's effects. */
 function startEngine() {
   const e = newEngine();
   if (fromPassword) {
@@ -707,10 +822,10 @@ function startEngine() {
     const which = Number(arg('--dev-skip', '0'));
     if (!DEV_SKIPS[which]) { console.error(`--from-dev-skip: the scenario has no setting.dev_skip ${which}`); process.exit(1); }
     e.runEffects(DEV_SKIPS[which].effects);
-    const then = arg('--then', '');
-    if (then) e.runEffects(JSON.parse(then));
-    e._closeupImage = null; e._messages = [];
   }
+  const then = arg('--then', '');
+  if (then) e.runEffects(JSON.parse(then));
+  if (fromDevSkip || then) { e._closeupImage = null; e._messages = []; }
   return e;
 }
 const base = startEngine();
@@ -936,7 +1051,8 @@ if (RETIRE) {
     if (v[0] === 'i') { const i = v.slice(2); return gained.has(i) && !lost.has(i) ? true : lost.has(i) && !gained.has(i) ? false : base.inventory.includes(i); }
     const ws = new Set(writes.filter((w) => w.v === v).map((w) => w.value)); return ws.size === 1 ? [...ws][0] : cur(base, v);
   };
-  RET.candidates = cand.filter((c) => c.v[0] === 'i' || !(c.v[0] === 'f' ? RET.guardFlags : RET.guardStates).has(c.v.slice(2)))
+  RET.candidates = cand.filter((c) => !(c.v[0] === 'f' && ZONE_FLAGS.has(c.v.slice(2))))
+    .filter((c) => c.v[0] === 'i' || !(c.v[0] === 'f' ? RET.guardFlags : RET.guardStates).has(c.v.slice(2)))
     .map((c) => ({ ...c, kind: c.v[0], flag: c.v[0] === 'f', name: c.v.slice(2), canon: oneValue(c.v) }));
   const guardList = [...[...RET.guardFlags].map((f) => 'f:' + f), ...[...RET.guardStates].map((o) => 's:' + o)];
   const retiredCache = new Map();
@@ -1009,6 +1125,7 @@ viewI.id(''); widgetI.id(0); solvedI.id('');
 
 const coneFlagIdx = new Map(coneFlags.map((n, i) => [n, i])), coneStateIdx = new Map(coneStates.map((n, i) => [n, i]));
 const fcodes = new Int32Array(coneFlags.length), scodes = new Int32Array(coneStates.length);
+let encVis = 0, encInv = 0;   // where the last encodeTo wrote the visibility and item bits (read by layerOfCodes)
 /** Write engine e's state into buf; returns the length. With `t` (the template e was made from), flags and object
  * states the move didn't write (not own properties of e's objects) keep the parent's codes without a lookup. */
 function encodeTo(e, buf, t) {
@@ -1028,8 +1145,10 @@ function encodeTo(e, buf, t) {
   for (let i = 0; i < coneFlags.length; i++) put(fcodes[i]);
   for (let i = 0; i < coneStates.length; i++) put(scodes[i]);
   for (let b = 0; b < VIS_BYTES; b++) buf[p + b] = 0;
+  encVis = p;
   for (let i = 0; i < coneVis.length; i++) if (e.objectVisibility[coneVis[i]] !== false) buf[p + (i >> 3)] |= 1 << (i & 7);
   p += VIS_BYTES;
+  encInv = p;
   for (let b = 0; b < INV_BYTES; b++) buf[p + b] = 0;
   for (const it of e.inventory) { const i = coneItemBit.get(it); if (i !== undefined) buf[p + (i >> 3)] |= 1 << (i & 7); }
   p += INV_BYTES;
@@ -1208,6 +1327,7 @@ for (const k of relevant) {
   else if (['look', 'move', 'hand', 'talk'].includes(v) && !it) { if (!OBJ_VERBS.has(o)) OBJ_VERBS.set(o, []); OBJ_VERBS.get(o).push([v, `${v.toUpperCase()} ${o}`]); }
 }
 for (const l of OBJ_VERBS.values()) l.sort((x, y) => ['look', 'move', 'hand', 'talk'].indexOf(x[0]) - ['look', 'move', 'hand', 'talk'].indexOf(y[0]));
+const ZONE_SPOTS = new Map();   // walk area -> its zoneSpots(), worked out once
 function actions(e) {
   const out = [];
   if (e._activeWidgetId) {
@@ -1238,6 +1358,12 @@ function actions(e) {
     for (let j = i + 1; j < inv.length; j++) { const b = inv[j]; if (COMBOS.has(a + '+' + b)) out.push([`COMBINE ${a} + ${b}`, x => x.combineItems(a, b)]); }
   }
   if (e.canGoBack() && VIEWBACK.has(e._currentViewId)) out.push(['BACK', x => x.navigateBack()]);
+  if (ZONE_VIEWS.has(e._currentViewId) && relevant.has('^' + e._currentViewId)) {
+    const area = e.getWalkArea();
+    let spots = area && ZONE_SPOTS.get(area);
+    if (area && !spots) { spots = e.zoneSpots(); ZONE_SPOTS.set(area, spots); }
+    for (const sp of spots || []) out.push([`STAND ${sp.label} AT ${sp.x},${sp.y}`, x => x.setCharacterPosition({ x: sp.x, y: sp.y })]);
+  }
   for (const a of e.getActions ? e.getActions() : []) if (relevant.has('!' + a.id)) out.push([`ACTION ${a.id}`, x => x.runAction(a.id)]);
   return out;
 }
@@ -1316,10 +1442,12 @@ function oneWayCandidates() {
   walk(scenario);
   for (const c of scenario.combinations || []) { note(itemDir, c.result, 1); if (c.consumes) for (const i of c.items) note(itemDir, i, 0); }
   const out = [];
-  for (const f of coneFlags) { const vs = flagVals.get(f); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); } }
-  for (const o of coneStates) { const vs = stateVals.get(o); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'state:' + o, done: (e) => e.objectStates[o] === v }); } }
-  for (const o of coneVis) { const d = visDir.get(o); if (d?.size === 1) { const show = d.has(1); out.push({ name: 'vis:' + o, done: (e) => (e.objectVisibility[o] !== false) === show }); } }
-  for (const it of coneItems) { const d = itemDir.get(it); if (d?.size === 1) { const gain = d.has(1); out.push({ name: 'item:' + it, done: (e) => e.inventory.includes(it) === gain }); } }
+  // `fast`: the same test read off the state's codes (see layerOfCodes in search()): k 0 a flag's code, 1 an object
+  // state's code, 2 a visibility bit, 3 an item bit; equal to `c` when done
+  for (const [i, f] of coneFlags.entries()) { const vs = flagVals.get(f); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'flag:' + f, done: (e) => e.flags[f] === v, fast: { k: 0, i, c: flagI[i].id(v) } }); } }
+  for (const [i, o] of coneStates.entries()) { const vs = stateVals.get(o); if (vs?.size === 1) { const v = [...vs][0]; out.push({ name: 'state:' + o, done: (e) => e.objectStates[o] === v, fast: { k: 1, i, c: stateI[i].id(v) } }); } }
+  for (const [i, o] of coneVis.entries()) { const d = visDir.get(o); if (d?.size === 1) { const show = d.has(1); out.push({ name: 'vis:' + o, done: (e) => (e.objectVisibility[o] !== false) === show, fast: { k: 2, i, c: show ? 1 : 0 } }); } }
+  for (const it of coneItems) { const d = itemDir.get(it); if (d?.size === 1) { const gain = d.has(1); out.push({ name: 'item:' + it, done: (e) => e.inventory.includes(it) === gain, fast: { k: 3, i: coneItemBit.get(it), c: gain ? 1 : 0 } }); } }
   // tests only: force a flag in as one-way (to check that a wrong guess is caught and dropped)
   const force = process.env.SOFTLOCK_TEST_FORCE_ONE_WAY;
   if (force) { const [f, v] = force.slice(5).split('='); out.unshift({ name: 'flag:' + f, done: (e) => e.flags[f] === v }); }
@@ -1505,6 +1633,7 @@ function routeSteps(labels) {
     else if ((m = l.match(/^CHOOSE "(.*)"$/s))) steps.push({ do: 'choose', label: m[1] });
     else if ((m = l.match(/^ENTER (\S+) = /)) && !l.endsWith('(wrong)') && WIDGETS[m[1]]) steps.push({ do: 'keypad', keys: widgetSolution(WIDGETS[m[1]]) });
     else if ((m = l.match(/^CLOSE (\S+)$/))) steps.push({ do: 'closewidget' });
+    else if ((m = l.match(/^STAND .* AT (-?\d+),(-?\d+)$/))) steps.push({ do: 'walk', to: [+m[1], +m[2]] });
     else { unknown.push(l); steps.push({ do: 'note', text: `(no route step for "${l}": take it by hand)` }); }
   }
   return { steps, unknown };
@@ -1538,6 +1667,23 @@ function search(oneWay) {
     return L;
   };
   const pBits = new Uint8Array(W);
+  // The same layer read off codes instead of the engine (exact: the codes are the state's own, made from the same
+  // engine; reading the engine went through the recorders' getters and was the search's hottest spot): `fc`, `sc` the
+  // flag and object-state codes, `bits(k, i)` a visibility (k 2) or item (k 3) bit. Used when every candidate has one.
+  const FAST = W > 0 && oneWay.every((w) => w.fast);
+  const layerOfCodes = (fc, sc, bits, into, was) => {
+    let L = 0;
+    for (let i = 0; i < W; i++) {
+      const { k, i: j, c } = oneWay[i].fast;
+      const d = (k === 0 ? fc[j] : k === 1 ? sc[j] : bits(k, j)) === c ? 1 : 0;
+      if (was && was[i] && !d) throw new NotOneWay(oneWay[i]);
+      if (into) into[i] = d;
+      L += d;
+    }
+    return L;
+  };
+  /** The layer of the state encodeTo just wrote into buf (with `was`: checks no done bit cleared). */
+  const layerOfBuf = (buf, was) => layerOfCodes(fcodes, scodes, (k, j) => k === 2 ? (buf[encVis + (j >> 3)] >> (j & 7)) & 1 : (buf[encInv + (j >> 3)] >> (j & 7)) & 1, null, was);
   // per state, global: how it was first reached (shortest), its distance, its edges
   const parent = new Vec(Int32Array), via = new Vec(Int32Array), dist = new Vec(Int32Array), mark = new Vec(Uint8Array);
   const estart = new Vec(Float64Array), elen = new Vec(Uint16Array), edges = new Vec(Int32Array, 1 << 16);
@@ -1623,8 +1769,9 @@ function search(oneWay) {
         mark.a[qi] |= EXPANDED; expandedCount++;
         if (expandedCount >= nextProgress) { nextProgress += progressEvery; process.stderr.write(`  … expanded ${expandedCount.toLocaleString()} of ${total.toLocaleString()} states (layer ${L}), ${(process.memoryUsage().rss / 2 ** 30).toFixed(2)} GB, ${((Date.now() - t0) / 1000).toFixed(0)} s\n`); }
         const [bytes, off] = st.bytes(local);
-        const vals = template(unpackBytes(bytes, off));
-        if (W) layerOf(materialize(vals), pBits);
+        const u = unpackBytes(bytes, off), vals = template(u);
+        if (FAST) { const inv = new Set(u.inv); layerOfCodes(u.fc, u.sc, (k, j) => k === 2 ? u.v[j] : inv.has(coneItemList[j]) ? 1 : 0, pBits, null); }
+        else if (W) layerOf(materialize(vals), pBits);
         succ.length = 0;
         // One move, and (inlined) the dialogue or keypad it opens: see "Dialogues and keypads" below
         // `X`: the record of the move this is (a branch of), under the partial-order reduction: what it read and wrote, the
@@ -1672,8 +1819,8 @@ function search(oneWay) {
             if (!open.has(k)) {
               // go on from the conversation as the search would from a kept state (its tracked variables), without keeping it
               const n = encodeTo(c, inlineBuf, tmpl);
+              if (FAST) layerOfBuf(inlineBuf, pBits); else if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               const sub = template(unpackBytes(inlineBuf, 0));
-              if (W) layerOf(c, null, pBits);   // still checks no one-way variable went back
               open.add(k);
               const m = materialize(sub);
               REC = X ? X.rw : null;
@@ -1685,7 +1832,8 @@ function search(oneWay) {
             }
           }
           if (X && X.ok && changesAll(c, X.t0, guardsMoved)) X.ok = false;
-          const id = intern(c, encodeTo(c, scratch, tmpl), qi, label, d, term, W ? layerOf(c, null, pBits) : 0);
+          const n = encodeTo(c, scratch, tmpl);
+          const id = intern(c, n, qi, label, d, term, FAST ? layerOfBuf(scratch, pBits) : W ? layerOf(c, null, pBits) : 0);
           if (X) X.br.push(labelI.id(label), id === qi ? -1 : id);
           if (id !== qi) succ.push(id);
         };
@@ -1837,8 +1985,11 @@ if (!win[0]) {
   console.log('  cone flags never changed:', coneFlags.filter((_, j) => seen.flags[j].size < 2).join(', ') || '(none)');
   if (goalFacts) console.log('  goal facts never true in any explored state:', goalFacts.filter((_, j) => !seen.facts[j]).map(factKey).join(', ') || '(none: each held somewhere, just never all at once)');
 }
-console.log(`\ndeaths reachable (${deaths.size}):`);
+console.log(`\ndeaths reachable (${deaths.size})${allDeaths ? ', every death searched (--all-deaths)' : ' on the way to the goal'}:`);
 for (const [t, [, l]] of deaths) console.log(`  ☠ ${l} — ${t.slice(0, 110)}`);
+// deaths outside the search: interaction groups that can end the game but change nothing the goal needs
+const unsearchedDeaths = allDeaths ? [] : [...groups].filter(([k, g]) => !relevant.has(k) && g.w.has('gameover') && !g.w.has('win')).map(([k]) => k);
+if (unsearchedDeaths.length) console.log(`  (+ ${unsearchedDeaths.length} move(s) that can end the game left outside the search, since they change nothing the goal needs: ${unsearchedDeaths.slice(0, 6).map((k) => k.replace(/\|+$/, '').replace(/\|/g, ' ')).join(', ')}${unsearchedDeaths.length > 6 ? ', …' : ''}; --all-deaths searches them too)`);
 const peakBytes = process.resourceUsage().maxRSS * 1024;
 const mbPerMillion = N >= 100000 ? (peakBytes - rss0) / 2 ** 20 / (N / 1e6) : null;
 console.log(`\nsearch: ${R.searchSeconds.toFixed(1)} s, ${edgeCount.toLocaleString()} transitions, peak memory ${(peakBytes / 2 ** 30).toFixed(2)} GB` +
@@ -1881,7 +2032,7 @@ if (hintTrail) {
 if (summaryJson) writeFileSync(summaryJson, JSON.stringify({
   states: N, exhaustive: !capped, capped, locked: locked.length, canWin: !!win[0], shortest: best >= 0 ? dist.a[best] : null,
   seconds: R.searchSeconds, transitions: edgeCount, moves: R.moves, porSkipped: R.porSkipped, peakBytes, startBytes: rss0, mbPerMillion,
-  dooming: [...doom.keys()], deaths: deaths.size,
+  dooming: [...doom.keys()], deaths: deaths.size, deathsUnsearched: unsearchedDeaths.length,
   factsNeverMet: goalFacts && !win[0] ? goalFacts.filter((_, j) => !seen.facts[j]).map(factKey) : [],
   hintWarnings: trail ? trail.counts : null,
   routeUnvoiced: trail ? trail.unvoiced : null,
@@ -2068,14 +2219,18 @@ async function runMilestones() {
   }
   order = order.map((t) => (t !== 'start' && isStartSkip(t) ? 'start' : t));
   const segs = [];
+  // a final goal of skip:N is milestone N: the segment is the same one a longer --order would search (same label, same
+  // cache entry), so a proof can run as two queues side by side (--order start,4,2 --goal skip:1, and --order 1,5,0)
+  const lastSkip = /^skip:(\d+)$/.exec(finalGoal);
+  if (lastSkip && !DEV_SKIPS[Number(lastSkip[1])]) { console.error(`--goal ${finalGoal}: no setting.dev_skip ${lastSkip[1]}`); process.exitCode = 1; return; }
   for (let k = 0; k < order.length; k++) {
-    const from = order[k], to = k + 1 < order.length ? order[k + 1] : null;
+    const from = order[k], to = k + 1 < order.length ? order[k + 1] : lastSkip ? Number(lastSkip[1]) : null;
     segs.push({ from, to, label: `${name(from)} → ${to === null ? finalGoal : name(to)}`, goal: to === null ? finalGoal : `skip:${to}` });
   }
   // pass the search options on; each child gets this process's node options (its heap size)
   const pass = [];
-  for (const f of ['--views', '--exclude', '--max', '--progress', '--time-budget']) if (arg(f) !== undefined) pass.push(f, arg(f));
-  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes']) if (args.includes(f)) pass.push(f);
+  for (const f of ['--views', '--exclude', '--max', '--progress', '--time-budget', '--then']) if (arg(f) !== undefined) pass.push(f, arg(f));
+  for (const f of ['--ignore-meters', '--no-layers', '--no-fold', '--no-fold-warn', '--no-inline', '--no-retire', '--no-por', '--check-por', '--keep-event-bits', '--verbose', '--fair-keypads', '--guess-codes', '--all-deaths']) if (args.includes(f)) pass.push(f);
   if (PROFILE) pass.push('--profile');
   if (arg('--clue') !== undefined) pass.push('--clue', arg('--clue'));
   const tmp = mkdtempSync(join(tmpdir(), 'milestones-'));
@@ -2086,7 +2241,7 @@ async function runMilestones() {
   if (cache) {
     const words = args.includes('--fair-keypads');
     const common = { logic: logicFingerprint(words), engine: engineHash(), tool: sha(readFileSync(self, 'utf8')),
-      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', '') })) };
+      options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', ''), ...(allDeaths ? { allDeaths: true } : {}), ...(arg('--then') !== undefined ? { then: arg('--then') } : {}) })) };
     const skipForm = (i) => sha(JSON.stringify(logicForm(DEV_SKIPS[i].effects || [], words)));
     for (const s of segs) {
       s.parts = { ...common, start: s.from === 'start' ? 'start' : skipForm(s.from), goal: s.to === null ? s.goal : `skip:${skipForm(s.to)}` };

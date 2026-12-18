@@ -27,7 +27,8 @@ def build(scenario_id, log=None, route_file=None, intro=None, people_like=None, 
     item = {i['id']: i.get('name', i['id']) for i in s.get('items', [])}
     person = next((o.get('visual', {}).get('color') for o in s.get('objects', []) if o['id'] == people_like), None)
     people = {o['id'] for o in s.get('objects', []) if person and o.get('visual', {}).get('color') == person}
-    the = lambda oid: '' if oid in people else 'the '
+    # no article before a person, or a name that has its own ("The gate", "A ladder"): never "the **The gate**"
+    the = lambda oid: '' if oid in people or re.match(r'(the|a|an) ', str(obj.get(oid, oid)), re.I) else 'the '
 
     said = {}
     if log:   # step number -> first line it printed

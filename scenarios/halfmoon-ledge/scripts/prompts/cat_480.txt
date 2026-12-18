@@ -1,0 +1,13 @@
+Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached lighthouse room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: Commodore, a big, heavy old brown tabby tomcat, easy to read at a small size: bold dark-brown stripes on a warm tan coat, a white muzzle, a white chest and white paws, two pointed ears (the left one torn at the tip), a thick tail with dark rings. A dark one-pixel outline goes all the way round the cat in every frame, and his head, ears, eyes, legs and tail are each clearly separate shapes. Every frame is a side view, the cat facing RIGHT.
+
+Layout: one horizontal row of 6 frames, evenly spaced, the cat the same size in every frame, wide clear blue space between them:
+frame 1: lying in a tight loaf, paws tucked under him, head up, ears up, eyes half open, his tail curled along his side;
+frame 2: the same loaf, eyes closed;
+frame 3: the same loaf, eyes closed, one ear flicked back;
+frame 4: leaping through the air to the right, his body stretched out long, front legs reaching forward and down, back legs stretched out behind, tail streaming;
+frame 5: crouched low on all four paws, his head down in profile, his nose at the ground in front of his front paws, eating;
+frame 6: the same crouch, his head lifted a little, chewing.
+
+He is lit like the attached room: warm amber lamplight from the upper left, cold blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the cat, from edge to edge, with no blue anywhere on the cat, no shadow on the ground, no floor, no box, no dish, no scenery. No text, no letters, numbers or labels.

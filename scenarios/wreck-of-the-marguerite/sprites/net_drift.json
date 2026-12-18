@@ -1,0 +1,13 @@
+{
+  "file": "sprites/net_drift.png",
+  "frame_width": 82,
+  "frame_height": 57,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    506.0,
+    245.3
+  ]
+}

@@ -4,11 +4,16 @@
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]
+//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]
 //
 // Each step goes through the player's own click handlers (window.__playerClick and friends in ScenarioPlayer), as a
 // click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
 // --engine acts through the engine directly instead (the older, faster way: no walking; route-check.mjs is that, in Node).
+// --mouse clicks each interact step's object with the real mouse instead, where a player would: at the point of its
+// box nearest the middle that a click really reaches (the top element there is the object's own hotspot), after
+// right-clicks that turn the cursor to the step's verb. A hotspot another box covers (a letterbox listed before its
+// door) fails the step ("a real click can't reach it") and is then acted on by id, so the rest of the route still
+// plays. Item uses are hit-tested the same way, then clicked by id with the item (no inventory clicking).
 //
 // route.json defaults to scenarios/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
@@ -29,6 +34,9 @@
 //   {"do": "closewidget", "within": 5000}                                      close an open puzzle widget the way a player
 //                                                                              does (its Step away button, else Escape);
 //                                                                              waits up to `within` ms for one to open first
+//   {"do": "rhythm", "within": 5000}                                           play the open rhythm widget right: waits for
+//                                                                              it, shows it, then solves it through the engine
+//                                                                              (finishRhythm(true), its on_solve; logged as such)
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
@@ -94,11 +102,43 @@ function routeStart(scenario, step) {
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]';
+
+/** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
+ *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
+ *  the object's own hotspots; else what takes the clicks at its middle. Runs in the page. */
+function reachPoint(obj) {
+  const els = [...document.querySelectorAll('[data-object-hotspot]')].filter((el) => el.dataset.objectId === obj);
+  if (!els.length) return { none: true };
+  const owner = (el) => { const h = el && el.closest('[data-object-hotspot]'); return h ? h.dataset.objectId : null; };
+  const isHero = (el) => !!(el && el.closest('[data-character]'));
+  // what a click here would hit if the hero weren't standing on it
+  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el)) || null;
+  const name = (el) => !el ? 'nothing' : owner(el) ? `\`${owner(el)}\`` : `<${el.tagName.toLowerCase()}${[...el.attributes].filter((a) => a.name.startsWith('data-')).map((a) => ' ' + a.name).join('')}>`;
+  let middle = null, underHero = false;
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (!middle) middle = name(beneath(cx, cy));
+    const pts = [];
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) pts.push([r.left + r.width * (i + 0.5) / 9, r.top + r.height * (j + 0.5) / 9]);
+    pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+    for (const [x, y] of pts) {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const top = document.elementFromPoint(x, y);
+      if (owner(top) === obj && !isHero(top)) return { x, y };
+      if (isHero(top) && owner(beneath(x, y)) === obj) underHero = true;
+    }
+  }
+  // only the hero is in the way (he stands on it): a player walks aside first; anything else covers it for good
+  return { blocked: underHero ? 'hero' : (middle || 'nothing (it has no size on screen)') };
+}
 
 async function main(argv) {
   const direct = argv.includes('--engine');   // act through the engine, not the player's click path
-  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine'), USAGE, { settle: 3000 });
+  const mouse = !direct && argv.includes('--mouse');   // click with the real mouse where a player would
+  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine' && a !== '--mouse'), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -139,7 +179,7 @@ async function main(argv) {
     }, 1000);
   });
 
-  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps, ${direct ? 'through the engine (--engine)' : "through the player's clicks"}.`, ''];
+  const log = [`# ${title} playthrough`, '', `Route: ${path.basename(routeFile)}, ${route.length} steps, ${direct ? 'through the engine (--engine)' : mouse ? 'with the real mouse (--mouse)' : "through the player's clicks"}.`, ''];
   const state = () => page.evaluate(() => {
     const e = window.__engine;
     const d = e.getDialogue();
@@ -260,6 +300,25 @@ async function main(argv) {
       if (step.shot !== false) await shot(`${sid}.png`);
       continue;
     }
+    if (step.do === 'rhythm') {
+      // the widget claps on the beat; a route can't clap in time, so it is shown and then solved through the engine
+      const open = await page.waitForFunction(() => !!window.__engine.getRhythmSetup(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      if (open) {
+        await page.waitForTimeout(800);
+        if (step.shot !== false) await shot(`${sid}a-rhythm.png`);
+        await page.evaluate(() => { window.__engine.finishRhythm(true); window.__bump && window.__bump(); });
+      } else failures += 1;
+      await page.waitForTimeout(step.wait ?? 1200);
+      const st = await state();
+      log.push(`**${sid}. plays the rhythm widget right** (in \`${st.view}\`; solved through the engine: the route doesn't clap)`);
+      if (!open) log.push('> ROUTE ERROR: no rhythm widget opened');
+      for (const m of fresh(st.messages)) log.push(`> ${m}`);
+      logOver(st);
+      log.push('');
+      if (step.shot !== false) await shot(`${sid}.png`);
+      continue;
+    }
     if (step.do === 'keypad') {
       const pressed = [];
       let err = null;
@@ -289,7 +348,33 @@ async function main(argv) {
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
       step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
     }
-    const result = await page.evaluate(([s, direct]) => {
+    // --mouse: an interact step is a real click where a player would click (see reachPoint); a covered hotspot fails
+    let mouseResult = null;
+    const mouseNotes = [];   // logged under the step's heading
+    if (mouse && step.do === 'interact') {
+      const at = await page.evaluate(reachPoint, step.obj);
+      if (at.blocked === 'hero') {
+        // he stands over it (where the last step left him): a player clicks the floor beside it first
+        mouseNotes.push(`> ROUTE WARNING: a real click can't reach \`${step.obj}\` while the hero stands over it (a player has to walk aside first; acted on by id)`);
+      } else if (at.blocked) {
+        failures += 1;
+        mouseNotes.push(`> ROUTE ERROR: a real click can't reach \`${step.obj}\`: ${at.blocked} takes the clicks on it (acted on by id)`);
+      } else if (at.x !== undefined && !step.item) {
+        // turn the cursor to the step's verb with right-clicks, as a player does (the verb chip reads it)
+        const want = step.verb === 'auto' ? '' : step.verb.charAt(0).toUpperCase() + step.verb.slice(1);
+        const label = () => page.evaluate(() => (document.querySelector('[data-verb-label]')?.textContent || '').trim());
+        await page.mouse.move(at.x, at.y);
+        for (let k = 0; k < 6 && (await label()) !== want; k++) { await page.mouse.click(at.x, at.y, { button: 'right' }); await page.waitForTimeout(80); }
+        if ((await label()) === want) {
+          const locked = await page.evaluate(() => !!(window.__inputLocked && window.__inputLocked()));
+          if (!locked) {
+            await page.mouse.click(at.x, at.y);
+            mouseResult = await page.evaluate(() => { window.__bump && window.__bump(); return { ok: true, said: window.__engine.getMessages() }; });
+          }
+        } else mouseNotes.push(`> ROUTE WARNING: the cursor never turned to ${step.verb} (acted on by id)`);
+      }
+    }
+    const result = mouseResult || await page.evaluate(([s, direct]) => {
       const e = window.__engine;
       // the player's click path (ScenarioPlayer's __playerClick …), unless --engine or an older player without it
       const click = !direct && typeof window.__playerClick === 'function';
@@ -314,6 +399,11 @@ async function main(argv) {
           if (r && r.success === false) return { error: `${s.a} and ${s.b} don't combine: ${(r.messages || []).join(' ')}`, said: e.getMessages() };
         }
         else if (s.do === 'examine') { if (click) window.__playerExamine(s.item); else r = e.examineItem(s.item, s.verb || 'look'); }
+        else if (s.do === 'walk') {
+          if (click && window.__playerWalk) { if (!window.__playerWalk(s.to[0], s.to[1])) return { error: 'the walk was refused (he is mid-crossing or can\'t walk here)' }; }
+          else e.setCharacterPosition({ x: s.to[0], y: s.to[1] });
+          r = {};
+        }
         else if (s.do === 'back') { if (!e.canGoBack()) return { error: 'no back button here' }; if (click) window.__playerBack(); else e.navigateBack(); r = {}; }
         else if (s.do === 'choose') {
           const d = e.getDialogue();
@@ -343,6 +433,7 @@ async function main(argv) {
       : step.do === 'combine' ? `combine ${step.a} + ${step.b}` : step.do === 'examine' ? `look at ${step.item}`
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
+    log.push(...mouseNotes);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero

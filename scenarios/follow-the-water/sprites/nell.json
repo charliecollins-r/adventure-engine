@@ -1,0 +1,181 @@
+{
+  "frame_width": 45,
+  "frame_height": 89,
+  "stride_px": 23.5,
+  "mouth": [
+    22,
+    18
+  ],
+  "poses": {
+    "kneel": {
+      "frame_width": 64,
+      "frame_height": 61
+    },
+    "chop_up": {
+      "frame_width": 73,
+      "frame_height": 90
+    },
+    "chop_down": {
+      "frame_width": 106,
+      "frame_height": 84
+    },
+    "reach_high": {
+      "frame_width": 45,
+      "frame_height": 92
+    },
+    "rope": {
+      "frame_width": 98,
+      "frame_height": 81
+    },
+    "mirror": {
+      "frame_width": 73,
+      "frame_height": 84
+    },
+    "drink": {
+      "frame_width": 37,
+      "frame_height": 88
+    },
+    "sit": {
+      "frame_width": 98,
+      "frame_height": 86
+    },
+    "torch": {
+      "frame_width": 74,
+      "frame_height": 87
+    },
+    "collapse": {
+      "frame_width": 106,
+      "frame_height": 86
+    },
+    "getup": {
+      "frame_width": 98,
+      "frame_height": 86
+    }
+  },
+  "hands": {
+    "nell_idle": [
+      [
+        [
+          10.1,
+          45.5
+        ],
+        [
+          10.1,
+          45.0
+        ]
+      ],
+      [
+        [
+          21.4,
+          46.1
+        ],
+        [
+          21.4,
+          45.6
+        ]
+      ],
+      [
+        [
+          33.5,
+          44.3
+        ],
+        [
+          33.5,
+          43.9
+        ]
+      ]
+    ],
+    "nell_walk": [
+      [
+        [
+          10.2,
+          45.5
+        ],
+        [
+          19.9,
+          46.9
+        ],
+        [
+          9.6,
+          45.3
+        ],
+        [
+          17.3,
+          45.7
+        ]
+      ],
+      [
+        [
+          9.8,
+          44.9
+        ],
+        [
+          9.7,
+          44.1
+        ],
+        [
+          10.7,
+          44.1
+        ],
+        [
+          11.2,
+          44.4
+        ]
+      ],
+      [
+        [
+          33.2,
+          46.0
+        ],
+        [
+          33.4,
+          44.0
+        ],
+        [
+          33.3,
+          46.2
+        ],
+        [
+          33.4,
+          44.0
+        ]
+      ]
+    ],
+    "nell_talk": [
+      [
+        [
+          10.1,
+          45.5
+        ],
+        [
+          10.1,
+          45.5
+        ],
+        [
+          10.1,
+          45.5
+        ]
+      ]
+    ]
+  },
+  "torch": {
+    "frame_width": 10,
+    "frame_height": 30,
+    "pivot": [
+      4.5,
+      26.2
+    ]
+  },
+  "tito": [
+    57,
+    61
+  ],
+  "capuchin": [
+    40,
+    25
+  ],
+  "launch": [
+    100,
+    45
+  ]
+}

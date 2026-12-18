@@ -17,6 +17,8 @@
 //   back       a close-up with a back button.
 //   keypad     a keypad is open: the keys are entered (submitted every solution-length keys, as the widget does).
 //   closewidget  closes an open widget (nothing open is fine).
+//   rhythm     a rhythm widget is open: it is played right (finishRhythm(true), the widget's on_solve), so a route
+//              can pass a song without clapping it.
 //   waitcycle  advances the game clock (up to `timeout` ms, default 20 s) until the cycle is in the phase.
 //   answers    from then on, a dialogue whose prompt starts with a key is answered with that choice.
 //   reach      the last step of a route that proves a part of the game, not the win (The Harvest's first floor, to
@@ -28,7 +30,8 @@
 //   note, wait nothing to check.
 // Before every action step no dialogue may be open (a player can't act past one), as in play.cjs.
 // Passwords: at the step a password's reveal_when first holds, its state must have the route's counters (every flag a
-// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check.
+// set_flag `add` changes: the day on Blackmarsh's status chip); a code that starts on another day fails the check. A
+// code that starts with fewer points than the route has there is a warning (more points, other items: a note).
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
 // the route ends anywhere but a win; 0 with a one-line summary otherwise.
 //
@@ -37,7 +40,7 @@
 //              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
 //              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
 //              there (the password's reveal_when: the code is shown where it starts).
-import { readFileSync, existsSync, mkdtempSync, statSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, statSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
 import { createRequire } from 'module';
@@ -47,9 +50,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');
 const stateMode = args.includes('--state');
+const voiceJsonAt = args.indexOf('--voice-json');   // --voice-json <file>: the lines said along the route and their voices
 const revealAt = args.indexOf('--reveal');
 const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
-const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1));
+const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1) && !(voiceJsonAt >= 0 && i === voiceJsonAt + 1));
 if (!pos.length) {
   console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
   process.exit(2);
@@ -89,10 +93,25 @@ if (start && route.slice(0, startAt).some((s) => !['note', 'answers'].includes(s
 }
 const startPoint = start ? routeStart(scenario, start) : null;
 if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): ${startPoint.error}`); process.exit(1); }
+// every line said along the route, with its voice or none (--voice-json; the showcase checklist's route row)
+const said = [];
+let stepNow = 0;
+{
+  const apply = e.applyEffects;
+  e.applyEffects = function (effects) {
+    for (const x of effects || []) {
+      if (!x || typeof x !== 'object') continue;
+      if (x.type === 'message' && x.text && x.spoken !== false) said.push({ step: stepNow, text: x.text, voice: x.voice || null });
+      if (x.type === 'show_dialogue' && x.prompt) said.push({ step: stepNow, text: x.prompt, voice: x.voice || null });
+      if (x.type === 'game_over' && x.reason) said.push({ step: stepNow, text: x.reason, voice: x.voice || (x.epilogue || []).find((p) => p?.voice)?.voice || null });
+    }
+    return apply.call(this, effects);
+  };
+}
 if (startPoint?.password) e.startFromPassword(startPoint.password);
 else if (start || !scenario.setting?.prologue) e.beginGame();
 
-const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad']);
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad', 'rhythm']);
 const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
   : s.do === 'combine' ? `combine ${s.a} + ${s.b}` : s.do === 'examine' ? `look at ${s.item}`
   : s.do === 'reach' ? `reach ${s.view ?? ''}` : s.do === 'choose' ? `choose "${s.label ?? s.id}"` : s.do === 'keypad' ? `keypad ${(s.keys || []).join(', ')}` : s.do);
@@ -122,8 +141,9 @@ function answers(objId, verb, item) {
 }
 
 // A password must start where the route is when its code is shown: the counters a status line counts (a flag any
-// set_flag `add` changes, Blackmarsh's day) checked at the step its reveal_when first holds (round 13 found three
-// Blackmarsh codes starting on the wrong day). Checked for passwords whose code the route reaches.
+// set_flag `add` changes, Blackmarsh's day), the score (without bonus points) and the items in hand, checked at the
+// step its reveal_when first holds (round 13 found three Blackmarsh codes starting on the wrong day; round 17 one
+// starting with fewer points). Checked for passwords whose code the route reaches.
 const counters = new Set();
 (function walk(x) {
   if (Array.isArray(x)) x.forEach(walk);
@@ -132,8 +152,9 @@ const counters = new Set();
 const pwList = [].concat(scenario.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
 const pwSeen = new Set(pwList.filter((p) => e.conditionsHold(p.reveal_when)).map((p) => p.id));
 const pwProblems = [];
+const pwNotes = [];
+const pwWarnings = [];
 function checkPasswords(n) {
-  if (!counters.size) return;
   for (const p of pwList) {
     if (pwSeen.has(p.id) || !e.conditionsHold(p.reveal_when)) continue;
     pwSeen.add(p.id);
@@ -144,13 +165,30 @@ function checkPasswords(n) {
       const here = String(e.flags[f] ?? ''), there = String(pe.flags[f] ?? '');
       if (here !== there) pwProblems.push(`password "${p.id}" starts with ${f} = ${there || '(unset)'}, but the route has ${f} = ${here || '(unset)'} at step ${n}, where its code is shown`);
     }
+    // the score (bonus points are kept apart: a route may find more or fewer secrets); the items in hand only as a
+    // note (a route-neutral password may hold another route's items)
+    const main = (x) => x.getScore();
+    // fewer points than the route: a player who types the code loses points he had earned (a warning until every
+    // showcase passes, then an error); more: the code holds points from steps this route skips (a note)
+    if (main(pe) < main(e)) pwWarnings.push(`password "${p.id}" starts with ${main(pe)} point(s), but the route has ${main(e)} at step ${n}, where its code is shown`);
+    else if (main(pe) > main(e)) pwNotes.push(`password "${p.id}" starts with ${main(pe)} point(s), more than the route's ${main(e)} at step ${n} (points from steps this route skips?)`);
+    const held = new Set(pe.getInventoryIds()), route = new Set(e.getInventoryIds());
+    const missing = [...route].filter((i) => !held.has(i)), extra = [...held].filter((i) => !route.has(i));
+    if (missing.length || extra.length) pwNotes.push(`password "${p.id}" holds other items than the route at step ${n}, where its code is shown:${missing.length ? ` missing ${missing.join(', ')}` : ''}${extra.length ? `${missing.length ? ';' : ''} extra ${extra.join(', ')}` : ''}`);
   }
 }
 
 let answersMap = {};
 let n = 0;
+const writeVoices = () => {
+  if (voiceJsonAt < 0) return;
+  const seen = new Map();
+  for (const l of said) if (!seen.has(l.text) || l.voice) seen.set(l.text, l);
+  writeFileSync(args[voiceJsonAt + 1], JSON.stringify({ lines: [...seen.values()], voiced: [...seen.values()].filter((l) => l.voice).length }, null, 1));
+};
+process.on('exit', writeVoices);
 for (const step of route) {
-  n += 1;
+  n += 1; stepNow = n;
   if (step.do === 'answers') { answersMap = { ...answersMap, ...(step.map || {}) }; continue; }
   if (step.do === 'note' || step.do === 'wait' || step.do === 'start') continue;
   if (step.do === 'reach') {
@@ -158,6 +196,9 @@ for (const step of route) {
     if (step.view && view() !== step.view) fail(n, step, `the route is in ${view()}, not ${step.view}`);
     if (step.when && !e.conditionsHold(step.when)) fail(n, step, `its conditions don't hold: ${JSON.stringify(step.when)}`);
     if (over()) fail(n, step, 'the game is already over');
+    if (stateMode) break;   // --state: the state where the route's part of the game ends
+    for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
+    for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
     if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
     console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
     process.exit(0);
@@ -206,6 +247,12 @@ for (const step of route) {
       if (!e.canGoBack()) fail(n, step, 'no back button here');
       e.navigateBack();
       break;
+    case 'walk': {
+      // walk across the floor to a point; he ends on the nearest floor point, as a click on the floor does
+      if (!Array.isArray(step.to) || step.to.length !== 2) fail(n, step, 'a walk step needs "to": [x, y]');
+      e.setCharacterPosition({ x: step.to[0], y: step.to[1] });
+      break;
+    }
     case 'keypad': {
       const w = e.getActiveWidget();
       if (!w) fail(n, step, 'no keypad is open');
@@ -218,6 +265,10 @@ for (const step of route) {
     }
     case 'closewidget':
       if (e.getActiveWidget()) e.closeWidget();
+      break;
+    case 'rhythm':
+      if (!e.getRhythmSetup()) fail(n, step, 'no rhythm widget is open');
+      else e.finishRhythm(true);
       break;
     case 'waitcycle': {
       const cap = (step.timeout ?? 20000) / 1000;
@@ -273,6 +324,8 @@ if (stateMode) {
   console.log(JSON.stringify(stateEffects()));
   process.exit(0);
 }
+for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
+for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
 if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
 const end = over();
 if (!end) {
@@ -280,3 +333,7 @@ if (!end) {
   process.exit(1);
 }
 console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
+// a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
+// them all (a warning, not a failure: the soft-lock search's --goal win says which)
+{ const max = scenario.setting?.max_score;
+  if (typeof max === 'number' && e.getScore() < max) console.log(`route-check: warning: the route wins with ${e.getScore()} of ${max} points: put the missing points on the route, or check that a player can still earn them all before winning`); }

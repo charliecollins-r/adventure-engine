@@ -1,0 +1,429 @@
+[
+  {
+    "do": "note",
+    "text": "The crash: the opening"
+  },
+  {
+    "do": "wait",
+    "ms": 16000
+  },
+  {
+    "do": "interact",
+    "obj": "cub",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "cub",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "tin",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "fire_pit",
+    "verb": "look"
+  },
+  {
+    "do": "note",
+    "text": "The creek: a bamboo pot, creek water, bananas"
+  },
+  {
+    "do": "interact",
+    "obj": "to_creek",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "bamboo",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "creek_water",
+    "verb": "use_item",
+    "item": "bamboo_tube"
+  },
+  {
+    "do": "interact",
+    "obj": "bananas_plant",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "creek_water",
+    "verb": "look"
+  },
+  {
+    "do": "note",
+    "text": "The falls: the river, far below"
+  },
+  {
+    "do": "interact",
+    "obj": "creek_to_falls",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "far_river",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "falls_to_creek",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "creek_to_crash",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The fig: tinder, rope, water, the monkey"
+  },
+  {
+    "do": "interact",
+    "obj": "to_fig",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "capuchin",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "termite_nest",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "lianas",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "water_vine",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "water_vine",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "capuchin",
+    "verb": "use_item",
+    "item": "bananas"
+  },
+  {
+    "do": "interact",
+    "obj": "mirror_ground",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "Up the fig"
+  },
+  {
+    "do": "interact",
+    "obj": "fig_tree",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "burnt_ridge",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "camp_smoke",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "sun",
+    "verb": "look"
+  },
+  {
+    "do": "back"
+  },
+  {
+    "do": "note",
+    "text": "Back at the crash: fire, boiled water"
+  },
+  {
+    "do": "interact",
+    "obj": "fig_to_crash",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "fire_pit",
+    "verb": "use_item",
+    "item": "tinder"
+  },
+  {
+    "do": "interact",
+    "obj": "fire_pit",
+    "verb": "use_item",
+    "item": "lighter"
+  },
+  {
+    "do": "interact",
+    "obj": "fire_pit",
+    "verb": "use_item",
+    "item": "tube_creek"
+  },
+  {
+    "do": "note",
+    "text": "Don Tito"
+  },
+  {
+    "do": "interact",
+    "obj": "to_trail",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "\"Which way to the river?\""
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "\"How do I get across the gully?\""
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "\"Will anyone come looking for me?\""
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "\"What should I watch out for?\""
+  },
+  {
+    "do": "interact",
+    "obj": "tito",
+    "verb": "talk"
+  },
+  {
+    "do": "choose",
+    "label": "\"Thank you, Don Tito.\""
+  },
+  {
+    "do": "interact",
+    "obj": "champa",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "ceiba",
+    "verb": "use_item",
+    "item": "liana"
+  },
+  {
+    "do": "interact",
+    "obj": "hand_line",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The ridge: ocote"
+  },
+  {
+    "do": "interact",
+    "obj": "berries",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "stump",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "ridge_to_trail",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "trail_to_crash",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "fire_pit",
+    "verb": "use_item",
+    "item": "ocote"
+  },
+  {
+    "do": "interact",
+    "obj": "to_trail",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "hand_line",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ridge_to_cave",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The cave"
+  },
+  {
+    "do": "interact",
+    "obj": "crack",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "note",
+    "text": "Back through the cave twice: running dry on the way never carries her off (the owner's Dec 16 bug: the second crossing landed her at the crash)"
+  },
+  {
+    "do": "interact",
+    "obj": "overhang",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "interact",
+    "obj": "overhang",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "passage",
+    "verb": "move"
+  },
+  {
+    "do": "wait",
+    "ms": 6000
+  },
+  {
+    "do": "note",
+    "text": "The river"
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "snake",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "wait",
+    "ms": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "use_item",
+    "item": "torch"
+  },
+  {
+    "do": "interact",
+    "obj": "cane",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "driftwood",
+    "verb": "use_item",
+    "item": "green_leaves"
+  },
+  {
+    "do": "wait",
+    "ms": 12000
+  },
+  {
+    "do": "interact",
+    "obj": "launch_look",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "launch_look",
+    "verb": "use_item",
+    "item": "mirror"
+  },
+  {
+    "do": "wait",
+    "ms": 12000
+  }
+]

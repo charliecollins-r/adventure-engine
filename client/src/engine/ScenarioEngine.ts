@@ -1,6 +1,7 @@
 import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
 import { passwordEffects, passwordList } from './passwords';
+import { inRegion } from './sizes';
 import type {
   Facing,
   PointXY,
@@ -55,6 +56,8 @@ export interface EngineSnapshot {
   objectAnimations: Record<string, string>; inventory: string[]; noise: number; viewHistory: string[];
   objectPositions?: Record<string, { x: number; y: number }>; objectFlips?: Record<string, boolean>;
   gameOver: GameOverResult | null; phase: string | null; hiding: boolean; hidePose?: string | null; poseOnly?: boolean; characterOverride: Partial<CharacterPlacement> | null;
+  /** A play_pose sprite_set held on its last frame under the end card (one still playing is timed work, not state). */
+  heroPose?: { set: string; frame?: number };
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; bonus?: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
@@ -141,6 +144,11 @@ export class ScenarioEngine {
   /** Every object the scenario ever shows in the hero's place (start_hiding.object, play_pose steps without
    *  hide_player: false): only one of them is shown at a time (showHeroPose). */
   private heroPoses = new Set<string>();
+  /** play_pose with `sprite_set`: the hero's own set played on him where he stands (a collapse); `frame` once the game
+   *  ended under it (the death card shows him on its last frame). Null: his own look. */
+  private _heroPose: { set: string; frame?: number } | null = null;
+  /** Counts the hero-set poses put on him: a pose goes on only while its own is still the one on him. */
+  private _heroPoseRun = 0;
   private _closeupImage: string | null;
   private _characterOverride: Partial<CharacterPlacement> | null;
   /** Where the character stands in the current view after walking or a set_view `at`; null = the view's placement. */
@@ -164,12 +172,14 @@ export class ScenarioEngine {
   /** delay_then `chain: true`: bumped by every set_view and every new chained delay; a chained delay only runs if it still matches. */
   private chainEpoch = 0;
   /** sequence beats waiting for a voiced line to finish (`after_voice`): the clip, and what to run when it ends. */
-  private voiceWaiters: { voice: string; run: () => void; chain?: number }[] = [];
+  private voiceWaiters: { voice: string; run: () => void; chain?: number; now?: () => void }[] = [];
   /** sequence beats placed inside a voiced line (`at_voice`): re-timed from the moment its clip starts playing. */
   private voiceStarters: { voice: string; run: () => void }[] = [];
   /** Timed lines (a message fired by a timer, an event, a patrol...) waiting for the line being said to finish.
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
-  private lineQueue: { effect: Effect; stale: () => boolean; chain: number }[] = [];
+  /** Timed lines waiting for the line being said. In co-op each is timed work (`g`): the host's game says when it is
+   *  said, since when a voice ends is each screen's own (a guest's clip that started late held its next line back). */
+  private lineQueue: { effect: Effect; stale: () => boolean; chain: number; g?: { trigger: (v?: number) => void; skip: () => void } }[] = [];
   // ── Skippable talk (SCENARIO_SCHEMA → Skipping talk). Every player action (interact, combine, examine, a dialogue
   // choice) starts a "chain": the lines it says now and the ones its sequences and chained delays say later.
   /** The last chain number handed out, and the chain of the player's latest action. */
@@ -194,7 +204,20 @@ export class ScenarioEngine {
   private beatUnvoiced: string[] = [];
   /** `after_voice` beats waiting out an unvoiced line's reading time: a skip of that line (or a new action that cuts
    *  its chain's talk) brings them on at once, like a voiced wait. */
-  private readingWaiters: { chain: number; lines: string[]; run: () => void }[] = [];
+  private readingWaiters: { chain: number; lines: string[]; run: () => void; now?: () => void }[] = [];
+  // ── Co-op timing (coop/session.ts). In a shared game one game keeps time for everyone: the host's ('lead') runs
+  // its timed work (delays, sequence beats, traverse ends, a walk arriving) on its own clock and voices and reports
+  // each piece as it runs; every other game ('follow') holds its own timed work until the host's word for it comes
+  // (hostRan), so it runs at the same point between the same two commands on every screen. Each piece has an id
+  // made from where it was scheduled (the command, the clock step or the timed work that scheduled it, and its
+  // number there), so the ids agree on every machine without being sent. 'none': a game of one, as always.
+  private timing: 'none' | 'lead' | 'follow' = 'none';
+  private onTimed: ((id: string, v: number) => void) | null = null;
+  private gateScope = { id: 'x', n: 0 };
+  /** follow: timed work waiting for the host's word; `due`: its own timer or voice has come (it is late, not idle). */
+  private held = new Map<string, { kind: string; run: (v: number) => void; due: boolean }>();
+  /** follow: timed work run here at once (`now`) whose word from the host hasn't come yet (the last few dozen). */
+  private ranHere = new Set<string>();
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -276,6 +299,26 @@ export class ScenarioEngine {
   private objectIndex: Map<string, ScenarioObject>;
   private itemIndex: Map<string, Item>;
 
+  /** The engine's dice (random_message, the fallback pools): Math.random until seeded. A co-op game seeds every
+   *  player's engine alike and hands the state over with a resync, so the same click picks the same line everywhere. */
+  private rngState: number | null = null;
+
+  private random(): number {
+    if (this.rngState === null) return Math.random();
+    // mulberry32
+    this.rngState = (this.rngState + 0x6d2b79f5) >>> 0;
+    let t = this.rngState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  /** Seed the dice (a whole number), or null for Math.random again. */
+  setRandomState(state: number | null): void { this.rngState = state === null ? null : state >>> 0; }
+
+  /** Where the seeded dice are now (null: not seeded), to hand to another engine with setRandomState. */
+  getRandomState(): number | null { return this.rngState; }
+
   /** `begin: false` leaves the game unbegun (no first phase's on_enter): startFromPassword, which skips the opening. */
   constructor(scenario: Scenario, opts: { begin?: boolean } = {}) {
     this.scenario = scenario;
@@ -330,6 +373,7 @@ export class ScenarioEngine {
 
     for (const m of scenario.meters ?? []) this.meterValues[m.id] = m.initial ?? m.max;
     for (const p of scenario.pursuers ?? []) this.pursuerState[p.id] = { distance: p.start_distance, humming: false, hum: 0 };
+    this.syncZones();   // walk_area.zones: the flags for where he starts
 
     // With a playable prologue, the game proper (the first phase's on_enter) begins when the prologue ends: beginGame().
     if (!scenario.setting.prologue && opts.begin !== false) this.beginGame();
@@ -343,8 +387,98 @@ export class ScenarioEngine {
     this.gameBegun = true;
     if (this._currentPhaseId && this.scenario.phases?.[0]?.on_enter) {
       this._messages = [];
-      this.applyEffects(this.scenario.phases[0].on_enter);
+      const on = this.scenario.phases[0].on_enter;
+      this.withGateScope('begin', () => this.applyEffects(on));
     }
+  }
+
+  /** Co-op timing (see `timing`): 'lead' reports each piece of timed work to `onRan` as it runs; 'follow' holds it
+   *  for hostRan. Leaving 'follow' runs what was held and already due here. */
+  setTiming(mode: 'none' | 'lead' | 'follow', onRan?: (id: string, v: number) => void): void {
+    const was = this.timing;
+    this.timing = mode;
+    this.onTimed = mode === 'lead' ? onRan ?? null : null;
+    if (was === 'follow' && mode !== 'follow') {
+      const due = [...this.held.values()].filter((h) => h.due);
+      this.held.clear();
+      for (const h of due) h.run(0);
+    }
+  }
+
+  getTiming(): 'none' | 'lead' | 'follow' { return this.timing; }
+
+  /** Run `fn` with timed work it schedules named from `name` (a command's number, say), the same on every machine. */
+  withGateScope<T>(name: string, fn: () => T): T {
+    const outer = this.gateScope;
+    this.gateScope = { id: name, n: 0 };
+    try { return fn(); } finally { this.gateScope = outer; }
+  }
+
+  /** follow: the host's game ran timed work `id` (`v`: which way it went). Runs it here now; false if there is none
+   *  by that id (it was cancelled, or this game took the host's state since); true, doing nothing, for work both games
+   *  ran at once (`now`). */
+  hostRan(id: string, v = 0): boolean {
+    const h = this.held.get(id);
+    if (!h) return this.ranHere.delete(id);
+    h.run(v);
+    return true;
+  }
+
+  /** Timed work in this game held (follow) for the host's word, and how many of those are already due here. */
+  getHeldWork(): { held: number; due: number } {
+    let due = 0;
+    for (const h of this.held.values()) if (h.due) due++;
+    return { held: this.held.size, due };
+  }
+
+  /**
+   * A piece of timed work under the co-op gate. `trigger`: its own timer or voice has come (in 'follow' that only
+   * marks it due, and it waits for hostRan); `now`: run it at once in every mode (a command that decides the same way
+   * on every machine, like cutTalk); `drop`: never run it. It runs once at most. In 'none' it simply runs.
+   */
+  private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void; skip: () => void } {
+    if (this.timing === 'none') {
+      let ran = false;
+      const run = (v = 0) => { if (!ran) { ran = true; fn(v); } };
+      return { trigger: run, now: run, drop: () => { ran = true; }, skip: () => { ran = true; } };
+    }
+    const id = gateId(`${this.gateScope.id}/${++this.gateScope.n}`);
+    let done = false;
+    const run = (v: number) => {
+      if (done) return;
+      done = true;
+      this.held.delete(id);
+      if (this.timing === 'lead') this.onTimed?.(id, v);
+      this.withGateScope(id, () => fn(v));
+    };
+    const h = { kind, run, due: false };
+    if (this.timing === 'follow') this.held.set(id, h);
+    return {
+      trigger: (v = 0) => { if (done) return; if (this.timing === 'follow' && this.held.has(id)) h.due = true; else run(v); },
+      now: (v = 0) => {
+        // decided here at the same point as on the host (a walk of no length): the host's word for it still comes,
+        // and is no news (it used to read as work this game didn't have, and the guest asked for the host's state)
+        if (!done && this.timing === 'follow') this.ranNow(id);
+        run(v);
+      },
+      drop: () => { done = true; this.held.delete(id); },
+      // not done here, and the host's word for it is no news either (a waiting line the queue let go: the host's
+      // screen may have said it, by its own voice's timing)
+      skip: () => { if (!done && this.timing === 'follow') this.ranNow(id); done = true; this.held.delete(id); },
+    };
+  }
+
+  private ranNow(id: string): void {
+    this.ranHere.add(id);
+    if (this.ranHere.size > 64) this.ranHere.delete(this.ranHere.values().next().value!);
+  }
+
+  /** A piece of timed work the UI owns (a walk arriving, and the click it was for), under the co-op gate like the
+   *  engine's own: `trigger` when it happens here, `now` when every machine decides it at the same point (a walk of
+   *  no length), `cancel` when a later command makes it moot. */
+  deferred(kind: string, fn: () => void): { trigger: () => void; now: () => void; cancel: () => void } {
+    const g = this.gate(kind, () => fn());
+    return { trigger: () => g.trigger(0), now: () => g.now(0), cancel: () => g.drop() };
   }
 
   get currentViewId(): string {
@@ -443,7 +577,20 @@ export class ScenarioEngine {
       placed.y = this._characterPos.y;
       if (this._characterPos.facing) placed.facing = this._characterPos.facing;
     }
+    // play_pose sprite_set: his own set, played where he stands (a frame of set_character's never freezes it)
+    if (this._heroPose) {
+      placed.sprite_set = this._heroPose.set;
+      if (this._heroPose.frame !== undefined) placed.frame = this._heroPose.frame; else delete placed.frame;
+    }
     return placed;
+  }
+
+  /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
+  getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+
+  /** A hero-set pose ends (a walk, a physical action, a room change, a hiding): he is back in his own look. */
+  private endHeroPose(): void {
+    if (this._heroPose) { this._heroPose = null; this._heroPoseRun++; }
   }
 
   // ── Walking (docs/WALKABLE_AREAS.md) ──────────────────────────────────────
@@ -462,6 +609,60 @@ export class ScenarioEngine {
   /** Record where the character now stands in the current view (called when a walk ends). */
   setCharacterPosition(pos: StandPoint | null): void {
     this._characterPos = pos ? { x: pos.x, y: pos.y, ...(pos.facing ? { facing: pos.facing } : {}) } : null;
+    this.syncZones();
+  }
+
+  /**
+   * walk_area.zones (SCENARIO_SCHEMA → Size and perspective): each flag the current floor's zones name becomes the
+   * value of the first of its zones holding his feet, else "false". Run wherever he comes to rest: a walk's end, a
+   * room's arrival spot, a traverse, set_character, and the stand spot a Hand or a use walks him to first.
+   */
+  private syncZones(): void {
+    const view = this.scenario.views?.find((v) => v.id === this._currentViewId);
+    if (!view?.walk_area?.zones?.length && !view?.walk_area_variants?.some((w) => w.walk_area?.zones?.length)) return;
+    const zones = this.getWalkArea()?.zones;
+    if (!zones?.length) return;
+    const at = this._characterPos ?? this.getCharacterPlacement();
+    if (!at) return;
+    const done = new Set<string>();
+    for (const z of zones) {
+      if (!z?.flag || done.has(z.flag)) continue;
+      done.add(z.flag);
+      const hit = zones.find((q) => q?.flag === z.flag && Array.isArray(q.region) && q.region.length >= 3 && inRegion(q.region, at.x, at.y));
+      const v = hit ? (hit.value ?? 'true') : 'false';
+      if (this.flags[z.flag] !== v) this.flags[z.flag] = v;
+    }
+  }
+
+  /**
+   * One spot to stand on for each value the current floor's zones can give their flags (and one outside them all,
+   * where the floor has room): what a player can reach by clicking the floor. The soft-lock search and route tools
+   * walk him there (setCharacterPosition); empty without zones.
+   */
+  zoneSpots(): { label: string; x: number; y: number }[] {
+    const area = this.getWalkArea();
+    const zones = area?.zones;
+    if (!area || !zones?.length) return [];
+    const xs = area.floor.map((p) => p[0]), ys = area.floor.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const onFloor: { x: number; y: number }[] = [];
+    for (let y = y0; y <= y1; y += 8) for (let x = x0; x <= x1; x += 8) {
+      const p = nearestFloorPoint(area, { x, y });
+      if (Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5) onFloor.push(p);
+    }
+    const flags = [...new Set(zones.map((z) => z?.flag).filter(Boolean))];
+    const key = (p: { x: number; y: number }) => flags.map((f) => {
+      const hit = zones.find((q) => q?.flag === f && Array.isArray(q.region) && q.region.length >= 3 && inRegion(q.region, p.x, p.y));
+      return `${f}=${hit ? (hit.value ?? 'true') : 'false'}`;
+    }).join(',');
+    // the floor point of each combination nearest the middle of that combination's points (a spot well inside it)
+    const groups = new Map<string, { x: number; y: number }[]>();
+    for (const p of onFloor) { const k = key(p); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(p); }
+    return [...groups].map(([label, pts]) => {
+      const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      const best = pts.reduce((a, p) => ((p.x - cx) ** 2 + (p.y - cy) ** 2 < (a.x - cx) ** 2 + (a.y - cy) ** 2 ? p : a));
+      return { label, x: Math.round(best.x), y: Math.round(best.y) };
+    });
   }
 
   getCharacterPosition(): StandPoint | null {
@@ -527,6 +728,31 @@ export class ScenarioEngine {
     return 'look';
   }
 
+  /** Does using `itemId` on this object do something now: run one of its own interactions with an effect beyond words
+   *  and sound (a flag, an item, a state, a room, a pose...)? A try that only gets a line (a fallback, or an
+   *  answer-only "that won't fit") keeps the item in hand for the next try (SCENARIO_SCHEMA → Interaction Verbs). */
+  itemUseActs(objectId: string, itemId: string): boolean {
+    const obj = this.objectIndex.get(objectId);
+    const m = obj ? this.findMatchingInteraction(obj.interactions, 'use_item', itemId) : null;
+    return !!m && !ScenarioEngine.wordsOnly(m.then ?? []);
+  }
+
+  private static readonly WORD_EFFECTS = new Set(['message', 'random_message', 'play_sound', 'visual_cue']);
+
+  /** True when these effects only say, play or flash something (nested conditional, delayed and sequenced ones too). */
+  private static wordsOnly(effects: unknown): boolean {
+    if (!Array.isArray(effects)) return true;
+    return effects.every((e) => {
+      const x = e as Record<string, unknown>;
+      if (!x || typeof x !== 'object') return true;
+      if (ScenarioEngine.WORD_EFFECTS.has(x.type as string)) return true;
+      if (x.type === 'conditional_effect') return ScenarioEngine.wordsOnly(x.then) && ScenarioEngine.wordsOnly(x.else);
+      if (x.type === 'delay_then') return ScenarioEngine.wordsOnly(x.effects);
+      if (x.type === 'sequence') return Array.isArray(x.beats) && x.beats.every((bt) => ScenarioEngine.wordsOnly((bt as Record<string, unknown>)?.effects));
+      return false;
+    });
+  }
+
   /** Does this object have any interaction for `verb`? */
   hasInteraction(objectId: string, verb: string): boolean {
     const obj = this.scenario.objects.find((o) => o.id === objectId);
@@ -590,12 +816,15 @@ export class ScenarioEngine {
    * A Look on this object: null when it can run from where he stands (`from`, default his placement), or the floor
    * point where he comes within range on his way to the object's stand point (getApproach), facing it. The player
    * walks him there and runs the look on arrival; any click on the way replaces it, like every walk. A hero in
-   * hiding looks from his hiding place (walking would bring him out).
+   * hiding looks from his hiding place (walking would bring him out, and a patrol may be near). A Talk out of range
+   * gets him up first (the player shows the hiding pose's exit_steps, then the walk), unless the person answers that
+   * talk `in_place`: nobody talks to a face at the door from across the cell.
    */
   getLookApproach(objectId: string, from?: { x: number; y: number }, verb: 'look' | 'talk' = 'look'): StandPoint | null {
     const range = this.getLookRange(objectId, verb);
     const area = this.getWalkArea();
-    if (range === null || !area || this._isHiding) return null;
+    if (range === null || !area) return null;
+    if (this._isHiding && (verb === 'look' || this.actsInPlace(objectId, verb))) return null;
     const stand = this.getApproach(objectId);
     const here = from ?? this.getCharacterPlacement();
     if (!stand || !here) return null;
@@ -671,6 +900,7 @@ export class ScenarioEngine {
   /** This game is over for good (Main menu, Restart): nothing timed fires any more, and nobody is told of changes. */
   dispose(): void {
     this.epoch++;
+    this.held.clear();
     this.clearLineQueue();
     this.changeListener = null;
   }
@@ -885,12 +1115,13 @@ export class ScenarioEngine {
     this._messages = [];
     if (!c || this.stagedChains.has(c) || this.hushedChains.has(c)) return;
     this.hushedChains.add(c);
-    for (const q of this.lineQueue) if (q.chain === c && q.effect.text) this.logLine(q.effect.text, q.effect.journal);
+    for (const q of this.lineQueue) if (q.chain === c) { if (q.effect.text) this.logLine(q.effect.text, q.effect.journal); q.g?.skip(); }
     this.lineQueue = this.lineQueue.filter((q) => q.chain !== c);
     const due = this.voiceWaiters.filter((w) => w.chain === c);
     this.voiceWaiters = this.voiceWaiters.filter((w) => w.chain !== c);
-    for (const w of due) w.run();
-    for (const w of this.readingWaiters.filter((r) => r.chain === c)) w.run();
+    // a new action decides the same way on every machine: these carry on now everywhere (`now`, not the host's word)
+    for (const w of due) (w.now ?? w.run)();
+    for (const w of this.readingWaiters.filter((r) => r.chain === c)) (w.now ?? w.run)();
   }
 
   /** Run effects that a timer (not the player's click) fired: their lines wait for the line being said (deliverLine).
@@ -911,13 +1142,15 @@ export class ScenarioEngine {
 
   /** A timed line waits its turn: behind the line being said and any lines already waiting. The same words already
    *  waiting are not queued twice (a repeating warning), and the queue keeps only the newest few. */
-  private queueLine(e: Effect): void {
-    if (this.lineQueue.some((q) => q.effect.text === e.text)) return;
+  private queueLine(e: Effect, g: ReturnType<ScenarioEngine['gate']> | null, holder: { q?: ScenarioEngine['lineQueue'][number] }): void {
+    if (this.lineQueue.some((q) => q.effect.text === e.text)) { g?.skip(); return; }
     const epoch = this.epoch;
     const stale = this.timedStale;
     const chain = this.talkChain;
-    this.lineQueue.push({ effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) });
-    while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift();
+    const q: (typeof this.lineQueue)[number] = { effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) };
+    if (g) { q.g = g; holder.q = q; }
+    this.lineQueue.push(q);
+    while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift()!.g?.skip();
     this.scheduleLineFlush();
   }
 
@@ -932,11 +1165,20 @@ export class ScenarioEngine {
 
   /** Say the next waiting line, if nothing is being said; lines that went stale are dropped. */
   private flushLines(): void {
-    this.lineQueue = this.lineQueue.filter((q) => !q.stale());
+    this.lineQueue = this.lineQueue.filter((q) => { if (!q.stale()) return true; q.g?.skip(); return false; });
     if (!this.lineQueue.length) return;
     if (this.isTalking()) { this.scheduleLineFlush(); return; }
-    const next = this.lineQueue.shift()!;
-    this.inChain(next.chain, () => this.deliverLine(next.effect, true));
+    const next = this.lineQueue[0];
+    // following the host: its word says the line now (hostRan), wherever this screen's own voice has got to
+    if (next.g) next.g.trigger(); else this.sayQueued(next);
+  }
+
+  /** A waiting line's turn has come: it goes on screen, and the next one waits for it. */
+  private sayQueued(q: (typeof this.lineQueue)[number]): void {
+    const i = this.lineQueue.indexOf(q);
+    if (i < 0) return;
+    this.lineQueue.splice(i, 1);
+    this.inChain(q.chain, () => this.deliverLine(q.effect, true));
     this.changeListener?.();
     this.scheduleLineFlush();
   }
@@ -951,7 +1193,7 @@ export class ScenarioEngine {
     const own = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
     const theirs = own ? null : this.speakerPortrait(e.speaker);
     if (own ?? theirs) this.linePortraits.set(e.text, (own ?? theirs)!); else this.linePortraits.delete(e.text);
-    const named = theirs ? theirs.name ?? e.speaker : e.speaker;
+    const named = theirs ? theirs.name ?? this.speakerName(e.speaker) : this.speakerName(e.speaker);
     if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
     this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
@@ -963,15 +1205,23 @@ export class ScenarioEngine {
     if (e.voice) { this._pendingSounds.push(e.voice); this.talkVoice = e.voice; }
   }
 
-  /** setting.speakers: a speaker's portrait now (the first variant whose `when` holds, else the default), named by
-   *  the speaker unless the portrait has its own name. Null for no speaker, or one with no portrait. */
+  /** setting.speakers: a speaker's portrait now (the first variant whose `when` holds, else the default), captioned
+   *  with the portrait's own name, else the speaker's `name`, else the speaker id. Null for no speaker, or one with
+   *  no portrait. */
   speakerPortrait(speaker?: string | null): Portrait | null {
     const def = speaker ? this.scenario.setting.speakers?.[speaker] : undefined;
     if (!def) return null;
     const p = def.variants?.find((v) => this.evaluateConditions(v.when))?.portrait ?? def.portrait;
     if (!p) return null;
     const pic = typeof p === 'string' ? { image: p } : p;
-    return { ...pic, name: pic.name ?? speaker! };
+    return { ...pic, name: pic.name ?? this.speakerName(speaker)! };
+  }
+
+  /** The name a speaker is shown by: setting.speakers.<id>.name, else the id itself; undefined for no speaker. */
+  speakerName(speaker?: string | null): string | undefined {
+    if (!speaker) return undefined;
+    const n = this.scenario.setting.speakers?.[speaker]?.name;
+    return typeof n === 'string' && n.trim() ? n : speaker;
   }
 
   /** character.talk_facing: he says his own line facing the camera or side-on instead of with his back to us.
@@ -1107,10 +1357,9 @@ export class ScenarioEngine {
     return items;
   }
 
-  /** True when the interaction this click would run is done where he is (`in_place`) while he hides: the player then
-   *  neither walks him over nor shows him getting up, and the engine keeps him hiding. */
+  /** True when the interaction this click would run is done where he is (`in_place`): the player then neither walks
+   *  him over nor, while he hides, shows him getting up, and the engine keeps him hiding. */
   actsInPlace(objectId: string, verb: string, itemId?: string): boolean {
-    if (!this._isHiding) return false;
     const obj = this.objectIndex.get(objectId);
     if (!obj) return false;
     const v = verb === 'use' && itemId ? 'use_item' : verb;
@@ -1137,6 +1386,13 @@ export class ScenarioEngine {
     }
 
     const actualVerb = verb === 'use' && itemId ? 'use_item' : verb;
+    // A floor with zones: a Hand or a use is done from its stand spot, so the zone flags are the ones he has there
+    // (the player walks him there first; the engine places him itself, so the soft-lock search sees the same)
+    if ((actualVerb === 'hand' || actualVerb === 'take' || actualVerb === 'use_item') && this.getWalkArea()?.zones?.length
+        && !this.actsInPlace(objectId, verb, itemId)) {
+      const ap = this.getApproach(objectId);
+      if (ap) { this._characterPos = ap; this.syncZones(); }
+    }
     // Doing anything physical brings you out of hiding (looking and talking don't), unless the interaction is done in
     // place (`in_place`: clicking the blanket he lies under asks its question with him still lying there).
     if (actualVerb !== 'look' && actualVerb !== 'talk' && !this.actsInPlace(objectId, verb, itemId)) this.endHiding();
@@ -1152,8 +1408,9 @@ export class ScenarioEngine {
         this._messages = [obj.description];
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
-      const itemName = itemId ? this.scenario.items.find((i) => i.id === itemId)?.name : undefined;
-      const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, itemName, obj.fallbacks);
+      const item = itemId ? this.itemIndex.get(itemId) : undefined;
+      const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, item?.name, obj.fallbacks,
+        { objectInLine: obj.name_in_line, itemInLine: item?.name_in_line, itemFallback: item?.fallback });
       const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
       this.showMessage(msg, own?.voice);
       return {
@@ -1189,6 +1446,7 @@ export class ScenarioEngine {
     this._currentViewId = viewId;
     this.dropWakePose();
     this._characterPos = null;
+    this.syncZones();
     this._messages = [];
   }
 
@@ -1207,6 +1465,7 @@ export class ScenarioEngine {
     if (previous) {
       this._currentViewId = previous;
       this._characterPos = prevPos;
+      this.syncZones();
       this._messages = [];
       this.runEvents();   // stepping back out of a close-up is an action too (an event can notice what was missed)
     }
@@ -1519,6 +1778,12 @@ export class ScenarioEngine {
 
   /** Seconds of play so far. */
   getClock(): number { return this._clock; }
+  /** follow: the host's clock, which this game's clock is set to before it takes the host's next steps. A clock
+   *  step names the timed work it schedules from the clock (advanceClock), so the two must agree to the bit: a
+   *  guest whose clock had come apart by a hair named an event's delay differently and waited for it forever. */
+  followClock(t: number): void {
+    if (this.timing === 'follow' && Number.isFinite(t) && t >= 0) this._clock = t;
+  }
 
   isHiding(): boolean { return this._isHiding; }
 
@@ -1540,6 +1805,7 @@ export class ScenarioEngine {
 
   /** Hiding ends (walking, a physical action, stop_hiding): put away the pose shown in his place. */
   private endHiding(): void {
+    this.endHeroPose();
     this._isHiding = false;
     this._poseOnly = false;
     if (this._hidePose) { this.objectVisibility[this._hidePose] = false; this._hidePose = null; }
@@ -1581,7 +1847,8 @@ export class ScenarioEngine {
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     this.pendingWork++;
-    return setTimeout(() => { this.pendingWork--; fn(); }, ms);
+    const g = this.gate('later', () => { this.pendingWork--; fn(); });
+    return setTimeout(() => g.trigger(), ms);
   }
 
   /**
@@ -1606,6 +1873,7 @@ export class ScenarioEngine {
   isAtRest(): boolean {
     if (this.isTalking() || this.lineQueue.length > 0 || this.voiceWaiters.length > 0 || this.voiceStarters.length > 0) return false;
     if (this.chainWork.size > 0 || this._posing.size > 0) return false;
+    for (const h of this.held.values()) if (h.due) return false;   // follow: its time has come here, not the host's word yet
     if (this._pendingCutscene || this._traverse || this._walkIn || this._lineRider !== null || this.getObjectMoves().length > 0) return false;
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
   }
@@ -1633,7 +1901,8 @@ export class ScenarioEngine {
     this.voiceStopped(voice);
     const due = this.voiceWaiters.filter((w) => !voice || w.voice === voice);
     if (!due.length) return;
-    this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
+    // following the host: the waiting beats are its to run (each takes itself off the list when it does)
+    if (this.timing !== 'follow') this.voiceWaiters = this.voiceWaiters.filter((w) => !due.includes(w));
     for (const w of due) w.run();
   }
 
@@ -1661,7 +1930,10 @@ export class ScenarioEngine {
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
         this.pendingWork++;
         this.addChainWork(chain, 1);
-        const go = () => {
+        // v 1: the clip ended first (a later after_voice beat need not wait); 0: the mark's time came
+        const g = this.gate('mark', (v) => { if (v === 1) ended = true; goNow(); });
+        const go = () => g.trigger(0);
+        const goNow = () => {
           if (done) return;
           done = true;
           this.pendingWork--;
@@ -1679,10 +1951,10 @@ export class ScenarioEngine {
         const startAt = this.voicePlaying && voice && this.voicePlaying.file === voice ? this.voicePlaying.at : Date.now();
         const arm = (from: number) => { if (timer) clearTimeout(timer); timer = setTimeout(go, Math.max(0, from + mark - Date.now())); };
         const restart = () => arm(Date.now());
-        const end = () => { ended = true; go(); };   // the clip ended first: a later after_voice beat need not wait
+        const end = () => g.trigger(1);   // the clip ended first: a later after_voice beat need not wait
         arm(startAt);
         if (voice) {
-          this.voiceWaiters.push({ voice, run: end, chain });
+          this.voiceWaiters.push({ voice, run: end, chain, now: () => g.now(1) });
           if (!(this.voicePlaying && this.voicePlaying.file === voice)) this.voiceStarters.push({ voice, run: restart });
         }
         return out;
@@ -1702,8 +1974,10 @@ export class ScenarioEngine {
           if (wait <= 0) { go(); return; }
           // a pause skipLine can cut short (the player asked for the next line)
           let fired = false;
+          const g = this.gate('wait', () => fireNow());
+          const fire = () => g.trigger();
           const entry = { chain, run: () => fire() };
-          const fire = () => {
+          const fireNow = () => {
             if (fired) return;
             fired = true;
             clearTimeout(t);
@@ -1722,16 +1996,27 @@ export class ScenarioEngine {
           let done = false;
           this.pendingWork++;
           this.addChainWork(chain, 1);
-          const once = () => { if (!done) { done = true; this.pendingWork--; this.addChainWork(chain, -1); afterWait(); } };
-          this.voiceWaiters.push({ voice: voice!, run: once, chain });
+          const g = this.gate('voice', () => {
+            if (done) return;
+            done = true;
+            // following: the host's voice has ended, so the line has here too, whatever this screen's clip is doing
+            // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
+            if (this.timing === 'follow') this.voiceStopped(voice!);
+            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
+            this.pendingWork--; this.addChainWork(chain, -1); afterWait();
+          });
+          const once = () => g.trigger();
+          this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
           const readSeconds = lineReadingSeconds(said);
-          setTimeout(() => { this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once); once(); }, readSeconds * 1000);
+          setTimeout(once, readSeconds * 1000);
         } else if (forReading) {
           // the previous beat's line has no voice: wait as long as it takes to read (skippable like a voiced wait)
           let done = false;
           const lines = said.split('\n');
-          const entry = { chain, lines, run: () => once() };
-          const once = () => {
+          const g = this.gate('read', () => onceNow());
+          const once = () => g.trigger();
+          const entry = { chain, lines, run: () => once(), now: () => g.now() };
+          const onceNow = () => {
             if (done) return;
             done = true;
             clearTimeout(t);
@@ -1771,8 +2056,8 @@ export class ScenarioEngine {
     const out: string[] = [];
     const still = (o: string) => run === this._hideRun && this._isHiding && this._hidePose === o;
     const show = (st: PoseStep) => {
-      this.showHeroPose(st.object);
-      this._posing.add(st.object);
+      this.showHeroPose(st.object!);
+      this._posing.add(st.object!);
       if (st.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[st.sound] ?? st.sound);
     };
     const settle = (last: string) => {
@@ -1783,7 +2068,7 @@ export class ScenarioEngine {
       if (then.length) out.push(...this.asTimed(null, () => this.applyEffects(then)));
     };
     const step = (i: number) => {
-      const cur = steps[i].object;
+      const cur = steps[i].object!;
       this.later(steps[i].seconds, () => {
         if (!still(cur)) { this._posing.delete(cur); return; }
         if (i + 1 < steps.length) {
@@ -1800,19 +2085,47 @@ export class ScenarioEngine {
 
   /** play_pose: show each step's sprite object in turn (in the hero's place while he hides, unless hide_player is
    *  false), the `also` objects for the whole pose, then put everything away, bring him back and run `then`. If he
-   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs. */
+   *  came out of hiding meanwhile (he walked off), the remaining steps are skipped; `then` still runs.
+   *  A step with `sprite_set` plays one of his own sets on him where he stands (getCharacterPlacement draws him in it):
+   *  it ends as the pose does, or when he walks, acts, hides or changes room. If the game has ended by then, or ends
+   *  in `then`, he stays on the set's last frame under the end card. */
   private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[] }): string[] {
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
     for (const o of stoodIn) this.objectVisibility[o] = false;
-    const show = (o: string, sound?: string) => {
-      if (run.hero) { this._isHiding = true; this.showHeroPose(o); this._hidePose = o; }
-      this.objectVisibility[o] = true;
-      this._posing.add(o);
-      if (sound) this._pendingSounds.push(this.scenario.setting.sounds?.[sound] ?? sound);
+    const sets = this.scenario.character?.sprite_sets ?? {};
+    let heroRun = -1;   // the _heroPoseRun of the set this pose put on him
+    let inPlace: string | null = null;   // the object step this pose showed in his place last
+    const show = (st: PoseStep) => {
+      if (st.sprite_set) {
+        // on the hero himself: an object pose of this play_pose in his place is put away first, so he is drawn
+        if (inPlace && this._hidePose === inPlace) this.endHiding();
+        inPlace = null;
+        this._heroPose = { set: st.sprite_set };
+        heroRun = ++this._heroPoseRun;
+      } else if (st.object) {
+        const o = st.object;
+        if (run.hero) { this.endHeroPose(); this._isHiding = true; this.showHeroPose(o); this._hidePose = o; inPlace = o; }
+        this.objectVisibility[o] = true;
+        this._posing.add(o);
+      }
+      if (st.sound) this._pendingSounds.push(this.scenario.setting.sounds?.[st.sound] ?? st.sound);
     };
-    const still = (o: string) => !run.hero || (this._isHiding && this._hidePose === o);
+    const still = (st: PoseStep) => st.sprite_set
+      ? heroRun === this._heroPoseRun && this._heroPose?.set === st.sprite_set
+      : !run.hero || (this._isHiding && this._hidePose === st.object);
+    const putAway = (st: PoseStep) => {
+      if (!st.object) return;   // a hero set: the next step (or the end) replaces it
+      this.objectVisibility[st.object] = false;
+      this._posing.delete(st.object);
+    };
+    /** Hold the hero on the set's last frame (the game ended under the pose). */
+    const hold = (set: string) => {
+      const ss = sets[set];
+      this._heroPose = { set, frame: Math.max(0, (ss?.columns ?? 1) - 1) };
+      heroRun = this._heroPoseRun;
+    };
     const out: string[] = [];
     // steps[].effects: run as the step shows (or at_frame frames in), once; a pose cut short runs the rest at its end
     const ran = new Set<number>();
@@ -1826,33 +2139,48 @@ export class ScenarioEngine {
     const cueStep = (i: number, timed: boolean) => {
       const st = run.steps[i];
       if (!st?.effects?.length) return;
-      const fps = this.objectIndex.get(st.object)?.sprite?.frame_rate ?? 0;
+      const fps = st.sprite_set ? sets[st.sprite_set]?.frame_rate ?? 6 : this.objectIndex.get(st.object ?? '')?.sprite?.frame_rate ?? 0;
       const at = st.at_frame && fps > 0 ? Math.min(st.at_frame / fps, st.seconds) : 0;
       if (at > 0) this.later(at, () => cue(i, true)); else cue(i, timed);
     };
-    const finish = (last: string) => {
+    const finish = (last: PoseStep) => {
       for (let i = 0; i < run.steps.length; i++) cue(i, true);
-      this.objectVisibility[last] = false;
-      this._posing.delete(last);
+      let held: string | null = null;
+      if (last.sprite_set) {
+        if (still(last)) {
+          // the game ended while he fell: he stays down under the card
+          if (this._gameOver) hold(last.sprite_set);
+          else { held = last.sprite_set; this.endHeroPose(); }
+        }
+      } else if (last.object) {
+        this.objectVisibility[last.object] = false;
+        this._posing.delete(last.object);
+        if (run.hero && this._hidePose === last.object) this.endHiding();
+      }
       for (const o of run.also) this.objectVisibility[o] = false;
       for (const o of stoodIn) this.objectVisibility[o] = true;
-      if (run.hero && this._hidePose === last) this.endHiding();
+      const room = this._currentViewId;
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
-      out.push(...this.asTimed(null, () => this.applyEffects(run.then)));
+      out.push(...this.asTimed(null, () => {
+        const before = this._gameOver;
+        const msgs = this.applyEffects(run.then);
+        // `then` ended the game in the same room: the death card shows him on the set's last frame
+        if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
+        return msgs;
+      }));
     };
     const step = (i: number) => {
-      const cur = run.steps[i].object;
-      this.later(run.steps[i].seconds, () => {
+      const cur = run.steps[i];
+      this.later(cur.seconds, () => {
         if (i + 1 < run.steps.length && still(cur)) {
-          this.objectVisibility[cur] = false;
-          this._posing.delete(cur);
-          show(run.steps[i + 1].object, run.steps[i + 1].sound);
+          putAway(cur);
+          show(run.steps[i + 1]);
           cueStep(i + 1, true);
           step(i + 1);
         } else finish(cur);
       });
     };
-    show(run.steps[0].object, run.steps[0].sound);
+    show(run.steps[0]);
     cueStep(0, false);
     step(0);
     return out;
@@ -1959,6 +2287,11 @@ export class ScenarioEngine {
   advanceClock(seconds: number): boolean {
     if (this._gameOver || seconds <= 0) return false;   // the player's loop checks isClockHeld() before calling this
     this._clock += seconds;
+    // timed work a clock step schedules (an event's delay) is named from the clock, the same on every machine
+    return this.timing === 'none' ? this.clockStep(seconds) : this.withGateScope(`k${this._clock}`, () => this.clockStep(seconds));
+  }
+
+  private clockStep(seconds: number): boolean {
     let changed = this.advanceCycles();
     if (this.hasTimeEvents()) {
       const before = this._messages.length;
@@ -2150,10 +2483,11 @@ export class ScenarioEngine {
     if (!combo) {
       const own = this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks?.combine;
       const pool = own?.length ? own : this.scenario.setting.fallbacks?.combine;
-      const name = (id: string) => (this.scenario.items.find(i => i.id === id)?.name ?? id).toLowerCase();
-      const got = pool?.length ? ScenarioEngine.fallbackText(ScenarioEngine.pick(pool)) : null;
+      const named = (id: string) => this.itemIndex.get(id)?.name ?? id;
+      const name = (id: string) => ScenarioEngine.inLine(named(id), this.itemIndex.get(id)?.name_in_line);
+      const got = pool?.length ? ScenarioEngine.fallbackText(this.pick(pool)) : null;
       const line = got?.text
-        ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB))
+        ? got.text.replace(/\{a\}/g, name(itemA)).replace(/\{b\}/g, name(itemB)).replace(/\{A\}/g, named(itemA)).replace(/\{B\}/g, named(itemB))
         : "Those items can't be combined.";
       this.showMessage(line, got?.text ? got.voice : undefined);
       return { success: false, messages: [line], noiseGenerated: 0 };
@@ -2285,6 +2619,19 @@ export class ScenarioEngine {
   pressWidgetKey(): void {
     const w = this.getActiveWidget();
     if (w?.noise_per_interaction) this._noiseLevel = Math.min(100, this._noiseLevel + w.noise_per_interaction);
+  }
+
+  /** What submitWidget(entry) would answer, without doing it (a co-op player's keypad shows its answer at once while
+   *  the host plays the real submit for everyone). */
+  previewWidgetSubmit(entry: string[]): { solved: boolean; feedback: string | null } {
+    const w = this.getActiveWidget();
+    if (!w || this._gameOver) return { solved: false, feedback: null };
+    const sol = w.config.solution;
+    const expected = typeof sol === 'string' ? sol.split('') : (sol ?? []).map(String);
+    if (entry.length === expected.length && entry.every((v, i) => v === expected[i])) return { solved: true, feedback: null };
+    const n = (this.widgetAttempts[w.id] ?? 0) + 1;
+    const texts = w.config.fail_text ?? [];
+    return { solved: false, feedback: texts.length ? texts[(n - 1) % texts.length] : null };
   }
 
   /**
@@ -2532,8 +2879,13 @@ export class ScenarioEngine {
     else this.beatUnvoiced.push(e.text);
     // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt
     // (message.interrupt, or a line that comes with the game's end). The player's own clicks always interrupt.
-    if (this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending
-      && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e); return; }
+    const mayWait = this.timedDepth > 0 && !this.immediateDelays && !e.interrupt && !ending;
+    // co-op: whether it waits hangs on this screen's own voice, so its turn is timed work either way (named alike in
+    // every game): said now on the host, its word lets a guest that is still talking say it too
+    const holder: { q?: ScenarioEngine['lineQueue'][number] } = {};
+    const g = mayWait && this.timing !== 'none' ? this.gate('line', () => { if (holder.q) this.sayQueued(holder.q); }) : null;
+    if (mayWait && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e, g, holder); return; }
+    g?.now();
     messages.push(e.text);
     this.deliverLine(e, this.timedDepth > 0);
   }
@@ -2553,7 +2905,7 @@ export class ScenarioEngine {
           // one of `messages`, said exactly as a message is (its voice from `voices` at the same index, its speaker,
           // waiting its turn when a timer brings it)
           if (e.messages && e.messages.length > 0) {
-            const i = Math.floor(Math.random() * e.messages.length);
+            const i = Math.floor(this.random() * e.messages.length);
             const { messages: _m, voices: _v, ...rest } = e;
             const voice = e.voices?.[i];
             this.sayMessage({ ...rest, type: 'message', text: e.messages[i], ...(voice ? { voice } : {}) }, ending, messages);
@@ -2620,13 +2972,19 @@ export class ScenarioEngine {
           this.chainEpoch++;   // lines still waiting in a chained delay_then stay in the room they were said in
           this._activeWidgetId = null; // moving to another view closes any open puzzle widget
           if (e.view) {
+            const changed = e.view !== this._currentViewId;
             this.viewHistory.push(this._currentViewId);
     this.posHistory.push(this._characterPos);
             this._currentViewId = e.view;
             this.dropWakePose();
+            this.endHeroPose();
+            // a new room shows him again: he went out through a door (traverse hide_at_end) or a pose stood in his
+            // place in the last room. The hiding mechanic (start_hiding) is left alone.
+            if (changed && this._isHiding && this._poseOnly) this.endHiding();
             this._characterPos = e.at ? { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) } : null;
             this._walkIn = null;
             if (e.at && e.walk_in !== false) this.planWalkIn(e.at);
+            this.syncZones();
             this._transitionSound = 'sound' in e ? (e.sound ?? null) : undefined;
             const decay = this.scenario.setting.noise_decay ?? 0;
             if (decay > 0) this._noiseLevel = Math.max(0, this._noiseLevel - decay);
@@ -2672,6 +3030,7 @@ export class ScenarioEngine {
             const still = path.length < 2 || pathLength(path) < TRAVERSE_MIN_LENGTH;
             if (still) path = [path[path.length - 1]];
             this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}) };
+            this.syncZones();
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
             const lens = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
@@ -2693,9 +3052,11 @@ export class ScenarioEngine {
               this.later(total ? secs * at / total : 0, () => { this.objectVisibility[object] = true; });
             }
             if (e.hide_at_end || e.then?.length) {
-              const then = e.then ?? [], hide = !!e.hide_at_end;
+              const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
               this.later(secs, () => {
-                if (hide) this._isHiding = true;
+                // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
+                // the hiding mechanic, and not at all if the room has already changed under the route
+                if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
                 this.asTimed(null, () => this.applyEffects(then));
               });
             }
@@ -2814,13 +3175,14 @@ export class ScenarioEngine {
           break;
 
         case 'start_hiding': {
+          this.endHeroPose();
           this._isHiding = true;
           this._poseOnly = false;
           const run = ++this._hideRun;
           if (e.object) this.heroPoses.add(e.object);
           if (e.at) this._characterPos = { x: e.at.x, y: e.at.y, ...(e.at.facing ? { facing: e.at.facing } : {}) };
           const steps = (e.steps ?? []).filter((st) => st?.object);
-          for (const st of steps) this.heroPoses.add(st.object);
+          for (const st of steps) this.heroPoses.add(st.object!);
           if (steps.length) {
             // the way in (sit on the edge, swing the legs up): each step's pose in his place in turn, then the
             // hiding pose itself and `then` (SCENARIO_SCHEMA → Getting into and out of a hiding pose)
@@ -2870,8 +3232,16 @@ export class ScenarioEngine {
         }
 
         case 'play_pose': {
-          const steps: PoseStep[] = e.steps?.length ? e.steps : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }] : [];
-          if (e.hide_player !== false) for (const st of steps) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
+          const steps: PoseStep[] = (e.steps?.length ? e.steps
+            : e.object ? [{ object: e.object, seconds: e.seconds ?? 0 }]
+            : e.sprite_set ? [{ sprite_set: e.sprite_set, seconds: e.seconds ?? 0 }] : [])
+            .filter((st) => st && (st.object || (st.sprite_set && this.scenario.character?.sprite_sets?.[st.sprite_set])));
+          if (e.hide_player !== false) for (const st of steps) if (st.object) this.heroPoses.add(st.object);   // one run from outside the scenario (a test, a tour)
+          // on the hero where he stands: he turns first (`facing`), as set_character turns him
+          if (e.facing && steps.some((st) => st.sprite_set)) {
+            if (this._characterPos) this._characterPos = { ...this._characterPos, facing: e.facing };
+            else this._characterOverride = { ...this._characterOverride, facing: e.facing };
+          }
           if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [] }));
           break;
         }
@@ -2917,6 +3287,7 @@ export class ScenarioEngine {
               x: e.x ?? this._characterPos.x, y: e.y ?? this._characterPos.y,
               ...((e.facing ?? this._characterPos.facing) ? { facing: e.facing ?? this._characterPos.facing } : {}),
             };
+            if (e.x !== undefined || e.y !== undefined) this.syncZones();
           }
           break;
         }
@@ -3063,6 +3434,7 @@ export class ScenarioEngine {
       objectAnimations: this.objectAnimations, inventory: this.inventory, noise: this._noiseLevel, viewHistory: this.viewHistory,
       objectPositions: this.objectPositions, objectFlips: this.objectFlips,
       gameOver: this._gameOver, phase: this._currentPhaseId, hiding: this._isHiding, hidePose: this._hidePose, poseOnly: this._poseOnly, characterOverride: this._characterOverride,
+      heroPose: this._heroPose?.frame !== undefined ? this._heroPose : undefined,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
@@ -3070,6 +3442,63 @@ export class ScenarioEngine {
       hintsNudged: [...this.hintsNudged],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
     });
+  }
+
+  /**
+   * What is open on screen now and not in snapshot(): a puzzle widget, a dialogue, a close-up. Co-op sends it with the
+   * game's state, so a player who joins or resyncs while one is open sees the same thing (and the next key or choice
+   * means the same on every screen). Plain ids and texts only: openState() never carries effects.
+   */
+  openState(): { widget: string | null; dialogue: string | null; closeup: string | null; choices?: string[] } {
+    return { widget: this._activeWidgetId, dialogue: this._dialoguePrompt, closeup: this._closeupImage,
+      // the question's every answer (shown or not): two questions can share a prompt (Blackmarsh's bunk at night,
+      // lying in it or standing), and only the answers tell them apart
+      ...(this._dialoguePrompt ? { choices: this._dialogueChoices.map((c) => c.label) } : {}) };
+  }
+
+  /**
+   * Open what another game's openState() names, after restore(). It comes from another computer, so each is only taken
+   * when the adventure itself has it: a widget by its id, a dialogue and a close-up by a show_dialogue or show_closeup
+   * effect somewhere in this scenario with that prompt or picture (their choices and layers are this file's own).
+   */
+  restoreOpen(o: unknown): void {
+    if (!o || typeof o !== 'object') return;
+    const { widget, dialogue, closeup, choices } = o as Record<string, unknown>;
+    const labels = Array.isArray(choices) && choices.every((c) => typeof c === 'string') ? (choices as string[]).join('\n') : null;
+    if (typeof widget === 'string' && this.scenario.puzzle_widgets?.some((w) => w.id === widget)) this._activeWidgetId = widget;
+    if (typeof dialogue === 'string' || typeof closeup === 'string') {
+      const found = this.findEffects((e) => (e.type === 'show_dialogue' && e.prompt === dialogue && !!e.choices) || (e.type === 'show_closeup' && e.image === closeup));
+      // the question with this prompt and these answers (a prompt alone can name two questions: the first otherwise)
+      const asks = found.filter((e) => e.type === 'show_dialogue');
+      const d = asks.find((e) => labels !== null && e.choices!.map((c) => c.label).join('\n') === labels) ?? asks[0];
+      if (typeof dialogue === 'string' && d) {
+        this._dialoguePrompt = d.prompt!;
+        this._dialogueChoices = d.choices!;
+        this._dialoguePortrait = d.portrait ? (typeof d.portrait === 'string' ? { image: d.portrait } : d.portrait) : this.speakerPortrait(d.speaker);
+        this._dialogueVoice = null;   // joined mid-prompt: the prompt shows without its voice starting over
+      }
+      const c = found.find((e) => e.type === 'show_closeup');
+      if (typeof closeup === 'string' && c) {
+        this._closeupImage = c.image!;
+        this._closeupLayers = (c.layers ?? []).filter((l) => this.evaluateConditions(l.when)).map((l) => l.image);
+      }
+    }
+  }
+
+  /** Every effect anywhere in the scenario (nested ones too) that `match` accepts. */
+  private findEffects(match: (e: Effect) => boolean): Effect[] {
+    const out: Effect[] = [];
+    const seen = new Set<unknown>();
+    const walk = (v: unknown) => {
+      if (!v || typeof v !== 'object' || seen.has(v)) return;
+      seen.add(v);
+      if (Array.isArray(v)) { for (const x of v) walk(x); return; }
+      const r = v as Record<string, unknown>;
+      if (typeof r.type === 'string' && match(r as unknown as Effect)) out.push(r as unknown as Effect);
+      for (const k in r) walk(r[k]);
+    };
+    walk(this.scenario);
+    return out;
   }
 
   /** Put the game back exactly as it was when `snapshot()` was taken. With `patrolGrace` (seconds; the player's Undo),
@@ -3081,6 +3510,7 @@ export class ScenarioEngine {
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
     this.objectPositions = s.objectPositions ?? {}; this.objectFlips = s.objectFlips ?? {}; this._objectMoves = [];
     this._gameOver = s.gameOver; this._currentPhaseId = s.phase; this._isHiding = s.hiding; this._hidePose = s.hidePose ?? null; this._poseOnly = !!s.poseOnly; this._characterOverride = s.characterOverride;
+    this._heroPose = s.heroPose ?? null; this._heroPoseRun++;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
     this._score = s.score; this._bonus = s.bonus ?? 0; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
@@ -3102,6 +3532,7 @@ export class ScenarioEngine {
 
   /** Nothing waits to be said and nothing is being said (an undo, a restart: every sound has been cut). */
   private clearLineQueue(): void {
+    for (const q of this.lineQueue) q.g?.skip();
     this.lineQueue = [];
     this.hurries = [];
     if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
@@ -3157,8 +3588,8 @@ export class ScenarioEngine {
     }
   }
 
-  private static pick<T>(pool: T[]): T {
-    return pool[Math.floor(Math.random() * pool.length)];
+  private pick<T>(pool: T[]): T {
+    return pool[Math.floor(this.random() * pool.length)];
   }
 
   /** An engine line in the scenario's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
@@ -3179,9 +3610,17 @@ export class ScenarioEngine {
   /** A line from the scenario's own `setting.fallbacks` (in its hero's voice), or null to use the engine's.
    *  `where`: undefined = an object, "empty" = a click on nothing, "self" = a click on the player character.
    *  `objectFallbacks`: the clicked object's own `fallbacks` (verb pools), which win over the view's and the scenario's.
-   *  `{object}` and `{item}` are filled in at every level (lower case); an `{item}` line needs an item in hand. */
+   *  `{object}` and `{item}` are filled in at every level (mid-sentence case, `inLine`; `{Object}`/`{Item}` as named);
+   *  an `{item}` line needs an item in hand. */
   fallbackLine(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): string | null {
     return this.fallbackEntry(verb, where, objectName, itemName, objectFallbacks)?.text ?? null;
+  }
+
+  /** How a name reads mid-sentence: its own `name_in_line`, else the name in lower case, keeping a possessive
+   *  ("Dunleavy's marker", "the Queen's egg") or an all-capitals word ("PVC pipe") as written. */
+  static inLine(name: string, own?: string): string {
+    if (own) return own;
+    return name.split(/(\s+)/).map((w) => (/['\u2019]s$/.test(w) || /^[A-Z0-9-]{2,}$/.test(w) ? w : w.toLowerCase())).join('');
   }
 
   /** A pool entry as words and an optional voice: a plain string, or `{text, voice}`. */
@@ -3191,10 +3630,13 @@ export class ScenarioEngine {
 
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
-  fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools): { text: string; voice?: string } | null {
-    // Pool by pool: the object's own `fallbacks`, then the current view's, then the scenario's `setting.fallbacks`.
+  fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string } | null {
+    // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
+    // the current view's, then the scenario's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
       where ? undefined : objectFallbacks,
+      !where && verb === 'use_item' && extra.itemFallback?.length ? { use_item: extra.itemFallback } : undefined,
       this.scenario.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.scenario.setting.fallbacks,
     ];
@@ -3202,12 +3644,14 @@ export class ScenarioEngine {
     for (const fb of fbs) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(ScenarioEngine.fallbackText).filter((l) => l.text);
-      const usable = itemName ? p : p?.filter((l) => !l.text.includes('{item}'));
+      const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
       if (usable?.length) { pool = usable; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
-    const got = ScenarioEngine.pick(pool);
-    const text = got.text.replace(/\{object\}/g, objectName.toLowerCase()).replace(/\{item\}/g, itemName.toLowerCase());
+    const got = this.pick(pool);
+    const text = got.text
+      .replace(/\{object\}/g, ScenarioEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
+      .replace(/\{item\}/g, ScenarioEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
     return got.voice ? { text, voice: got.voice } : { text };
   }
 
@@ -3218,14 +3662,14 @@ export class ScenarioEngine {
     const lower = name ? (/^(my|your|his|her|its|our|their|the|a|an) /i.test(name) ? name.toLowerCase() : `the ${name.toLowerCase()}`) : 'it';
     switch (verb) {
       case 'move':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't go that way.`,
           `That doesn't lead anywhere.`,
           `There's no passage through ${lower}.`,
           `${objectName} isn't an exit.`,
         ]);
       case 'hand':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't do anything useful with ${lower} right now.`,
           `${objectName} doesn't budge.`,
           `You reach for ${lower}, but nothing happens.`,
@@ -3233,13 +3677,13 @@ export class ScenarioEngine {
           `You prod ${lower}. Nothing useful comes of it.`,
         ]);
       case 'take':
-        return ScenarioEngine.pick([
+        return this.pick([
           `You can't take ${lower}.`,
           `${objectName} won't come loose.`,
           `You tug at ${lower}, but it's firmly in place.`,
         ]);
       case 'talk':
-        return ScenarioEngine.pick([
+        return this.pick([
           `Talking to ${lower} doesn't accomplish anything.`,
           `${objectName} has nothing to say.`,
           `You mutter at ${lower}. Unsurprisingly, no response.`,
@@ -3247,18 +3691,31 @@ export class ScenarioEngine {
         ]);
       case 'use':
       case 'use_item':
-        return ScenarioEngine.pick([
+        return this.pick([
           `That doesn't seem to work.`,
           `You try it on ${lower}, but nothing happens.`,
           `You try, but nothing happens.`,
           `Nothing useful comes of that.`,
         ]);
       default:
-        return ScenarioEngine.pick([
+        return this.pick([
           `Nothing happens.`,
           `That doesn't do anything.`,
           `Nothing useful comes of that.`,
         ]);
     }
   }
+}
+
+/** A short, stable id for a piece of co-op timed work (cyrb53 of where it was scheduled, base 36). */
+function gateId(s: string): string {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }

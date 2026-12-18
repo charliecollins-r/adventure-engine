@@ -1,0 +1,61 @@
+{
+  "file": "sprites/ida_sink.png",
+  "frame_width": 162,
+  "frame_height": 98,
+  "columns": 3,
+  "rows": 3,
+  "frame_rate": 2.5,
+  "scale": 2.0,
+  "directions": [
+    "right",
+    "down",
+    "up"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          81,
+          13
+        ],
+        [
+          103,
+          32
+        ],
+        [
+          126,
+          80
+        ]
+      ],
+      [
+        [
+          81,
+          13
+        ],
+        [
+          103,
+          32
+        ],
+        [
+          126,
+          80
+        ]
+      ],
+      [
+        [
+          81,
+          13
+        ],
+        [
+          103,
+          32
+        ],
+        [
+          126,
+          80
+        ]
+      ]
+    ]
+  }
+}

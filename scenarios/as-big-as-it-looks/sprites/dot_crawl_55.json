@@ -1,0 +1,9 @@
+{
+  "file": "sprites/dot_crawl_55.png",
+  "frame_width": 60,
+  "frame_height": 36,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

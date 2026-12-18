@@ -1,0 +1,224 @@
+{
+ "scenario": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "date": "2026-12-17",
+ "commit": "47b7942",
+ "round": 1,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn (no sub-agent tool in this session), on a fresh play.cjs run (106 steps, a win, screenshots), the script dump and the proof table of 47b7942",
+ "average": 7.79,
+ "why": "Average 7.79 (3 of 9 ready); under the 8.0 first-look gate. A handsome, fair, proven game held back by agent-fixable words (a 'twenty-one years' tic, order-like hints, tooltips that restate their names), a still finale, and the missing voices.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 7.9,
+   "potential": 8.6,
+   "ready": false,
+   "verdict": "A real story with a point of view: a daughter, a blamed father, a rival who owes him his life, told through objects (the telegraph on FULL AHEAD, the different ink, the watch at 11:52). The prose leans on tics: 'twenty-one years' fifteen times.",
+   "improvements": [
+    {
+     "title": "Cut the 'twenty-one years' tic",
+     "summary": "The phrase appears 15 times; it stops meaning anything by the galley.",
+     "where": "build_scenario.py: spoon, crock, cylinder rack, oilskin, master door, air pocket, tin, store key, fallback",
+     "fix": "Keep it three times (the opening, Pomme's bunk, the locket epilogue); say the rest in plain detail.",
+     "detail": "Keep it three times (the opening, Pomme's bunk, the locket epilogue); say the rest in plain detail.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Item tooltips repeat their names",
+     "summary": "'Hose clamp: A brass hose clamp.' and twelve like it.",
+     "where": "items[].description",
+     "fix": "Give each a short line that adds a fact.",
+     "detail": "Give each a short line that adds a fact.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.1,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "Fair, clued and layered: the doll's secret, the grouper's knock, grease-then-spanner, a five-digit safe from two clues in two rooms, and STOP in Morse to a man who can hear iron. Boots on/off is a fresh verb that earns its place.",
+   "improvements": [
+    {
+     "title": "Hints read like orders in a few rooms",
+     "summary": "'Now float through the porthole.' 'Hammer on the funnel:'.",
+     "where": "view hints",
+     "fix": "First person, 'I should\u2026', as the rest do.",
+     "detail": "First person, 'I should\u2026', as the rest do.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 7.6,
+   "potential": 8.2,
+   "ready": false,
+   "verdict": "Gorgeous and kind, but it is all reading: not a voice in it, and the lines are long. The boots toggle on Ida herself is discoverable once the porthole tells you.",
+   "improvements": [
+    {
+     "title": "Voice the cylinder and the payoffs",
+     "summary": "Anton's last words are read off a subtitle, the most important moment in the game.",
+     "where": "sunset FINALE, the payoff lines",
+     "fix": "ElevenLabs batch, about 300 credits for Anton first (owner ask: credits).",
+     "detail": "ElevenLabs batch, about 300 credits for Anton first (owner ask: credits).",
+     "gain": 0.5,
+     "effort": "M",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.1,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "One generator, floors from masks, a route that the CI check replays, four milestones proven exhaustively, passwords per milestone, cover and hover loop from scripts. A builder could read it.",
+   "improvements": [
+    {
+     "title": "make.py and the scripts README",
+     "summary": "The one-command rebuild is being written by a helper.",
+     "where": "scripts/make.py, scripts/README.md",
+     "fix": "Finish them so check --strict runs in CI.",
+     "detail": "Finish them so check --strict runs in CI.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 7.6,
+   "potential": 8.4,
+   "ready": false,
+   "verdict": "The 480 grid is consistent across 18 rooms and the sunset card; fish, turtles and rays keep every room alive; the hose follows her. Sound is stand-in chiptune and code effects, and no voice.",
+   "improvements": [
+    {
+     "title": "A recorded theme and the voices",
+     "summary": "Stand-in music under the most emotional ending in the set.",
+     "where": "audio/",
+     "fix": "Owner ask: a recorded theme and the voice batch.",
+     "detail": "Owner ask: a recorded theme and the voice batch.",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true
+    },
+    {
+     "title": "The finale is a still deck",
+     "summary": "Anton's recording plays over an unmoving picture.",
+     "where": "sunset",
+     "fix": "Push the camera in on the phonograph for his lines and out to the Corbetts' launch for Sully.",
+     "detail": "Push the camera in on the phonograph for his lines and out to the Corbetts' launch for Sully.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 7.9,
+   "potential": 8.5,
+   "ready": false,
+   "verdict": "An agent built this in a day for about $2 of pictures: a strong case for the guide. Where it struggled is worth writing down: close-up sub-views opened from inside close-ups trapped the proof, the engine ignores phases.starts_when, and route-check can't take a rhythm step.",
+   "improvements": [
+    {
+     "title": "Engine and tool requests",
+     "summary": "phases.starts_when unread; no item_equipped condition; route-check has no action/rhythm step; the after_voice lint ignores reading time.",
+     "where": "engine, tools",
+     "fix": "Filed in the report for the engine owners.",
+     "detail": "Filed in the report for the engine owners.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 7.1,
+   "potential": 8.0,
+   "ready": false,
+   "verdict": "The pictures are the strongest of the agent-made set, but the words give it away: the same phrase counted out over and over, simile after simile ('like a' 22 times), tooltips that restate their names, and 'Made by an AI agent' on the card.",
+   "improvements": [
+    {
+     "title": "The 'twenty-one years' tic and the similes",
+     "summary": "A tic counted out 15 times reads as a template.",
+     "where": "build_scenario.py",
+     "fix": "Cut to three; drop a few similes.",
+     "detail": "Cut to three; drop a few similes.",
+     "gain": 0.4,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Hints as orders",
+     "summary": "A few hints are commands, not Ida.",
+     "where": "hints",
+     "fix": "Rewrite in her voice.",
+     "detail": "Rewrite in her voice.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.2,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "The structure is good: an open middle (the cabin thread, the deep thread, the safe thread) that converges on the tin, a ticking dusk that only arrives once the cylinder is dry, and an air meter that teaches the boiler-room pocket. Every item is used.",
+   "improvements": [
+    {
+     "title": "Dusk arrives on a flag",
+     "summary": "The dusk is set by the cylinder, not by time; fine, but say so on the status line.",
+     "where": "phases",
+     "fix": "Optional.",
+     "detail": "Optional.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 7.6,
+   "potential": 8.4,
+   "ready": false,
+   "verdict": "Good blocking on the wreck (the hose line, the grouper's lunge, the net drifting off), and a fine sunset picture; but the ending is a still frame with text and the camera never moves.",
+   "improvements": [
+    {
+     "title": "Stage the recording",
+     "summary": "The camera should go to the phonograph when Anton speaks and to Sully's launch when he answers.",
+     "where": "sunset FINALE",
+     "fix": "camera_zoom beats.",
+     "detail": "camera_zoom beats.",
+     "gain": 0.3,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Cut the 'twenty-one years' tic to three; give the tooltips facts",
+  "Hints in Ida's first person",
+  "Stage the finale with the camera"
+ ],
+ "owner_asks": [
+  "ElevenLabs batch for Anton's cylinder (about 300 credits), then the payoff lines and the ending",
+  "Optional: a recorded theme to replace the chiptune stand-in"
+ ]
+}

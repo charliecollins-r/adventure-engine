@@ -1,0 +1,220 @@
+[
+  {
+    "do": "note",
+    "text": "The keeper's room: the opening"
+  },
+  {
+    "do": "wait",
+    "ms": 20000
+  },
+  {
+    "do": "interact",
+    "obj": "window",
+    "verb": "look"
+  },
+  {
+    "do": "examine",
+    "item": "wet_matches"
+  },
+  {
+    "do": "interact",
+    "obj": "stove",
+    "verb": "use_item",
+    "item": "wet_matches"
+  },
+  {
+    "do": "interact",
+    "obj": "notice",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "table",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "scissors",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "use_item",
+    "item": "wick_scissors",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "oil_tap",
+    "verb": "use_item",
+    "item": "oil_key",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "plate",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "cat",
+    "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "dish",
+    "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "stove",
+    "verb": "use_item",
+    "item": "kipper"
+  },
+  {
+    "do": "interact",
+    "obj": "dish",
+    "verb": "use_item",
+    "item": "kipper",
+    "wait": 5000
+  },
+  {
+    "do": "interact",
+    "obj": "wick_box",
+    "verb": "hand",
+    "wait": 3500
+  },
+  {
+    "do": "interact",
+    "obj": "matches_spot",
+    "verb": "hand"
+  },
+  {
+    "do": "note",
+    "text": "Up the spiral to the watch room"
+  },
+  {
+    "do": "interact",
+    "obj": "stair",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "barometer",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "oil_can_spot",
+    "verb": "hand",
+    "wait": 2500
+  },
+  {
+    "do": "note",
+    "text": "Down to fill the can"
+  },
+  {
+    "do": "interact",
+    "obj": "stairwell",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "oil_tap",
+    "verb": "use_item",
+    "item": "oil_can",
+    "wait": 3500
+  },
+  {
+    "do": "note",
+    "text": "Up two flights to the lamp room"
+  },
+  {
+    "do": "interact",
+    "obj": "stair",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "w_stair",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "lamp",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "logbook",
+    "verb": "look"
+  },
+  {
+    "do": "note",
+    "text": "Out on the gallery"
+  },
+  {
+    "do": "interact",
+    "obj": "gallery",
+    "verb": "move",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "ledge",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "g_sea",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "g_door",
+    "verb": "move",
+    "wait": 2000
+  },
+  {
+    "do": "note",
+    "text": "The lamp: trim, wick, fill, light"
+  },
+  {
+    "do": "interact",
+    "obj": "lamp",
+    "verb": "use_item",
+    "item": "wick_scissors"
+  },
+  {
+    "do": "interact",
+    "obj": "lamp",
+    "verb": "use_item",
+    "item": "lamp_wick"
+  },
+  {
+    "do": "interact",
+    "obj": "lamp",
+    "verb": "use_item",
+    "item": "oil_can_full",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
+    "obj": "lamp",
+    "verb": "use_item",
+    "item": "dry_matches",
+    "wait": 20000
+  }
+]

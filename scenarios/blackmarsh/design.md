@@ -6,7 +6,7 @@ whole design; nothing here lives only somewhere else.
 
 | In this package | What it is |
 | --- | --- |
-| `scenario.json` | The game. Generated: edit `scripts/build_scenario.py`, never the JSON |
+| `scenario.json` | The game. Generated: edit `scripts/parts/` (run by `scripts/build_scenario.py`), never the JSON |
 | `walkthrough.md` | The whole escape, step by step and day by day (spoilers), generated from the playthrough route |
 | `puzzle-graph.md` | The main puzzle chain as a Mermaid chart: what each step needs, does and gives |
 | `FEATURES.md` | A learner's map: each thing you see or hear, its id in `scenario.json`, its schema section and the generator function that writes it |
@@ -69,7 +69,7 @@ sentence, son. Just a different judge."), so Danny's letter pays off something s
 | `cell_night` | The same cell after lights out: Preacher's cover, the dummy, the cut, the way in |
 | `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
 | `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
-| `chow_hall` | Three evenings once the step-down request is approved. Optional: Ruiz (a second way to pay Dunleavy), Tank, and kitchen steel the metal detector catches |
+| `chow_hall` | Three evenings once the step-down request is approved (the same evening if it was written that morning). The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event), the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: a near miss, then the Food Fight death). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
 | `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
@@ -77,7 +77,19 @@ bunk moves time on, so every room comes round again and nothing can be missed fo
 (the marker) and a source of trouble, never the only way. Showers aren't optional: on a shower morning, knocking or heading for the bunk brings Kroll
 to the door (`forced_shower()`), staged so it reads as his doing: the slot bangs, his face fills the window with "Shower,
 Mulvaney. Hands through the slot.", the door clunks and Gus walks to it, and the picture fades while Kroll marches him
-off. Yard and chow are always the player's choice (Dunleavy asks, and "Not today" is an answer).
+off. The first step-down evening is staged the same way (`forced_chow()`, owner, Dec 15 2026: players who never
+knocked never met Ruiz, so the debt and the marker made no sense): the slot bangs, Dunleavy's face fills the window
+("That's not a question, first night."), and he walks Gus down. Every path reaches it (owner, Dec 17 2026: "it's
+letting me just not go to chow"): a request written in the morning is approved by that evening (the slip comes with
+Dunleavy), one written later at the next wake; that morning the bunk offers only "Sleep till chow", which wakes him for
+it; on that evening the bunk, the blanket and the door are the forced walk itself (`chow_now()`), so nothing can end the
+evening first. The yard and the second and third chow evenings are the player's choice (Dunleavy asks, and "Not today"
+is an answer). The neighbour's cough comes once, on his first walk back into the cell, never over Shoes at the slot.
+
+Context for the plan's makings (Dec 15 2026): Preacher's answer, once read, is followed by Gus working out the night
+he will need ("Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll
+of paper: a head"), which is what opens the shower block's makings; and a player who has overheard the debt but never
+been to chow hears from Shoes who Ruiz is (his chow-hall line, voiced).
 
 ## The puzzle chain
 
@@ -138,7 +150,7 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
-Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `build_scenario.py`, 100-220 units, no
+Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
 from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
 a close-up on every Look, Shoes at the glass in the morning excepted). Long looks (the door, the slit window, the

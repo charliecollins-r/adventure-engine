@@ -1,0 +1,327 @@
+{
+  "scenario": "the-harvest",
+  "title": "The Harvest",
+  "date": "2026-12-17",
+  "commit": "3bbff75",
+  "round": 16,
+  "status": "red",
+  "average": 7.8,
+  "why": "The revamp is in: a hand-shaped three-zone maze (the Outer Ducts, the Gut, the Purge Core) and a staged ending, proved and played to the win in the browser. The average rose from 6.89 to 7.80. What holds it under 8 is the silence past the first floor (no credits were to be spent) and a route that wins with 85 of 141 points.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 7.9,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "A real game now. The maze is a place with people in it (Vera, the Queen, the Archivist), and the ending pays off the beams. It falls silent the moment you leave the first floor.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.1,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Three zones with a cycle crossing, a greeting learnt and used, a lure and a jam, and a pod launch: honest Sierra puzzles. Every hazard warns first. I want the full score to be reachable and seen.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Doors that answer Hand as well as Move",
+          "summary": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "detail": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "where": "the first floor's nav_* objects",
+          "fix": "Agent decision: keep the voiced Hand lines (they are voiced takes) and accept the lint, or make Hand go through after the line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 7.7,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "I never got lost: about 25 rooms, hints that point the right way, deaths that warn. The knocking song with the Queen was the highlight. I missed the voice I had upstairs.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "One generator per zone in the first floor's style, a proof in four milestones, passwords with the route's points, and the CI route to the win. The maze is now something a builder can read and copy.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Doors that answer Hand as well as Move",
+          "summary": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "detail": "20 first-floor doorways go through only on Move; Hand gets a crafted, voiced flavour line instead (\"The membrane door quivers under my palm…\"). The maze's ways answer both. A veteran clicking Hand on a door gets a joke instead of a door.",
+          "where": "the first floor's nav_* objects",
+          "fix": "Agent decision: keep the voiced Hand lines (they are voiced takes) and accept the lint, or make Hand go through after the line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.4,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The new maze paintings hold one style and the pod falling across Earth lands. Sound is stand-in beds under silent captions, and a few rooms read dim.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "The Siphon Root and the Gut's darker corners",
+          "summary": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "detail": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "where": "act1_core_root, act1_gut_queen, audio/maze/",
+          "fix": "Owner: a recorded score cue for the Gut and the Core (optional); agent: lift the court's sprite filter a step.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "Stand-in beds stay until the owner records a cue."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.0,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The maze kit (zone modules, route-neutral shortcuts, hint ladders proven by --hint-trail) is the model a next agent should copy. Lessons: shortcuts must be route-neutral; after_voice needs a voiced line.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.3,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Less generated-looking than the 180 cells were, and the people have points of view. Captions-only past the first floor still reads as unfinished, and a few lines still lean on lists.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 7.9,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The middle now has a structure: learn the greeting, earn the colony's trust, use it in the Core. Setup and payoff connect. The score gap and the silence soften the last act.",
+      "improvements": [
+        {
+          "title": "A full-score route",
+          "summary": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "detail": "The CI route is the proof's shortest win: 85 of 141 points, 26 score ids. The 30 it skips are all side paths, checked in this round: the kind way with the Keth-Vari (feed it, promise its freedom, 7 points), the lab terminal and archive reader (10), the hologram, the cat, Okafor's body and ring, and five bonus finds (Tally's stalls, Jo's rings, the Outrider's arm). Not yet proved: that a player who takes every side path can still win with all of them, since the first floor stays behind once he is in the vents.",
+          "where": "scripts/playthrough/route.json, the bonus scores",
+          "fix": "Agent: a second, full-score route.json (the kind path and every look) replayed by route-check, so CI proves 141 of 141 can be reached.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "The agent does it."
+        },
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 7.7,
+      "potential": 9.0,
+      "ready": false,
+      "verdict": "The ending is staged on screen (beams dark, the pod's fall, then the card). The Queen's scene wants a voice and a closer shot; the court is dim on arrival.",
+      "improvements": [
+        {
+          "title": "Voice the maze and the ending, payoff lines first",
+          "summary": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "detail": "Past the shaft every line is a caption: 0 of about 830 lines in the 25 maze and ending rooms have a voice, while the Stasis Hold has 86 of 96. The win card has no voice either, the one checklist FAIL left. The step down from a voiced first floor to a silent maze is the biggest drop in the game.",
+          "where": "act1_vent_*, act1_gut_*, act1_core_*, act1_airlock_bay, act1_earth_closeup, the win card",
+          "fix": "Owner: buy credits and give the go. The agent writes the cues and installs the takes (62 payoff lines first, about 6,000-8,000 credits).",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits.",
+          "prompt_label": "Voice batch (maze and ending)",
+          "attach": [],
+          "result": "The owner records it; the agent installs it with tools/advkit/voice.py."
+        },
+        {
+          "title": "The Siphon Root and the Gut's darker corners",
+          "summary": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "detail": "The Root painting stands in on the old seam painting if its own is missing, and the Queen's court reads very dark at first sight (the room fade lands on a 25% frame). The maze's beds are stand-ins from make_maze_audio.py.",
+          "where": "act1_core_root, act1_gut_queen, audio/maze/",
+          "fix": "Owner: a recorded score cue for the Gut and the Core (optional); agent: lift the court's sprite filter a step.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "",
+          "prompt_label": "",
+          "attach": [],
+          "result": "Stand-in beds stay until the owner records a cue."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "A full-score route (agent)",
+    "Voice batch for the maze and the ending on the owner's go (payoff lines first)",
+    "Panel round 17 after the voices"
+  ],
+  "owner_asks": [
+    "Voice batch: The Harvest, the maze and the ending (payoff lines first). Read the takes file the agent writes (scenarios/the-harvest/scripts/voice_cues_maze.json, written on your go: one take per voice and room, Eleven v4, the pilot as \"Brian\", Vera, the Queen and the Archivist cast from two library samples each, which the agent proposes with an s/sh/th/r test line). 62 payoff lines first (scoring, deaths, the win), about 6,000-8,000 credits; the whole maze and ending, about 14,000-16,000. Top up ElevenLabs first: the balance is about 75 credits."
+  ],
+  "scope": "The whole game: the opening, the first floor with Tally and the Keth-Vari's escape, the three-zone maze (25 rooms) and the Airlock Bay ending.",
+  "method": "One agent playing the nine personas in turn. Material: play.cjs through route.json in the browser (88 steps, a win, 0 route errors), the ending filmed, validator --showcase (0 errors; one checklist FAIL: the win's voice), the maze proof (4 milestones, 1,145 states, 0 soft-locked), --hint-trail on the maze (fixed to 0 warnings in this round), voice.py --report."
+}

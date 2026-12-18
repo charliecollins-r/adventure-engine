@@ -1,0 +1,14 @@
+{
+  "file": "sprites/hero_idle.png",
+  "frame_width": 55,
+  "frame_height": 114,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "directions": [
+    "down",
+    "right",
+    "up"
+  ]
+}

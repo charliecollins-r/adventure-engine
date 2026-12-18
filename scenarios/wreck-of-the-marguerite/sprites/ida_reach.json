@@ -1,0 +1,19 @@
+{
+  "file": "sprites/ida_reach.png",
+  "frame_width": 56,
+  "frame_height": 96,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchors": {
+    "hose": [
+      [
+        [
+          38,
+          30
+        ]
+      ]
+    ]
+  }
+}

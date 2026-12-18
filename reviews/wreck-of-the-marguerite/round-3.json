@@ -1,0 +1,244 @@
+{
+ "scenario": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "date": "2026-12-17",
+ "commit": "820e337+",
+ "round": 3,
+ "status": "yellow",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn, on the owner's new direction (King's Quest V danger: real, fair deaths; a game for grown-up adventure players): play.cjs over the whole route (106 steps, wins 37 of 37), the 58-stop tour with a stop for every death, the script dump, make.py check --strict",
+ "average": 8.07,
+ "why": "Average 8.07 (6 of 9 ready). The owner's danger direction is in: seven fair deaths, first warned then fatal; the panel asked for them to be seen in the room and for dusk to look like dusk.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.3,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The death cards are the best new writing in the game: dry, first-person, each ending on the lesson (\"Cut a net, never swim through one\"). The story still holds; it would sit better with Anton's voice.",
+   "improvements": [
+    {
+     "title": "Voice Anton's cylinder, then the payoffs",
+     "summary": "The last words of the game are read off a subtitle.",
+     "where": "the finale, then each payoff line",
+     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": true,
+   "verdict": "This is the change it needed. Seven deaths and every one is fair in the Sierra way: the plates are called sharp, the rail groans, the grouper snaps first, Teo shouts about the boots. I now hesitate before I poke things, which is the point. But the deaths are a card over a diver standing still, and dusk on the reef still looks like noon.",
+   "improvements": [
+    {
+     "title": "Show the deaths in the room",
+     "summary": "Each death is a card over Ida standing unharmed.",
+     "where": "every hazard",
+     "fix": "Stage each before its card: she shoots up out of frame for the cork, bubbles boil from the cut hose and the net, silt pours from the rail, the room shakes and dims.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Stage each before its card: she shoots up out of frame for the cork, bubbles boil from the cut hose and the net, silt pours from the rail, the room shakes and dims."
+    },
+    {
+     "title": "Dusk that looks like dusk",
+     "summary": "Teo says the light's going while the reef shines like noon.",
+     "where": "outside views at dusk",
+     "fix": "A dusk lighting variant on every outside view.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A dusk lighting variant on every outside view."
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 7.7,
+   "potential": 8.3,
+   "ready": false,
+   "verdict": "Gentle story, kind hints, and now it can kill me, which made me careful and a little anxious. Undo and the checkpoints mean I never lost much. Still a lot of reading with no voices.",
+   "improvements": [
+    {
+     "title": "Voice Anton's cylinder, then the payoffs",
+     "summary": "The last words of the game are read off a subtitle.",
+     "where": "the finale, then each payoff line",
+     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.2,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "Every hazard is one HAZARD() line in the generator, and the tour films each death with an expect. The proof copes with the warning flags through a scenario copy in make.py (proof_json), which is honest and documented, but it is a scenario-side workaround for a fold the search tool should do itself.",
+   "improvements": [
+    {
+     "title": "Fold warn-then-die flags in the search",
+     "summary": "make.py proves a copy with every hazard's warning heard.",
+     "where": "tools/softlock-search.mjs",
+     "fix": "Tool request (filed in the shared edits): fold these flags like first-time flags.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Tool request (filed in the shared edits): fold these flags like first-time flags."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 7.9,
+   "potential": 8.5,
+   "ready": false,
+   "verdict": "The rooms are still the best in the set. The deaths have no picture or sound of their own beyond the end card's sting, and dusk is not lit as dusk. Still stand-in chiptune and no voices.",
+   "improvements": [
+    {
+     "title": "Dusk lighting and staged deaths",
+     "summary": "Dusk looks like noon; deaths have no moment in the room.",
+     "where": "outside views; hazards",
+     "fix": "A dusk lighting variant; a shake, dim and burst before each card.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A dusk lighting variant; a shake, dim and burst before each card."
+    },
+    {
+     "title": "Voice Anton's cylinder, then the payoffs",
+     "summary": "The last words of the game are read off a subtitle.",
+     "where": "the finale, then each payoff line",
+     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+    },
+    {
+     "title": "A recorded theme",
+     "summary": "The chiptune stand-in under the most emotional ending in the set.",
+     "where": "audio/music_*",
+     "fix": "Owner ask: a recorded theme to replace the stand-in.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner ask: a recorded theme to replace the stand-in."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.0,
+   "potential": 8.5,
+   "ready": true,
+   "verdict": "Seven deaths added in an afternoon with one helper, proven, filmed and written down. The lesson for the guide: warn-then-die flags double the soft-lock search per hazard.",
+   "improvements": [
+    {
+     "title": "Engine and tool requests",
+     "summary": "phases.starts_when unread; route-check has no rhythm step; the search should fold warn-then-die flags.",
+     "where": "engine, tools",
+     "fix": "For the engine and tools owners (shared edits).",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "For the engine and tools owners (shared edits)."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 7.6,
+   "potential": 8.3,
+   "ready": false,
+   "verdict": "The death cards read like a person enjoying themselves, which helps. The rest is unchanged: tidy rather than surprising in places, nobody speaks, and two or three similes still stack up.",
+   "improvements": [
+    {
+     "title": "Voice Anton's cylinder, then the payoffs",
+     "summary": "The last words of the game are read off a subtitle.",
+     "where": "the finale, then each payoff line",
+     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+    },
+    {
+     "title": "Thin the similes",
+     "summary": "'shining like a kettle', 'curved like a cello', 'big as a cottage' twice.",
+     "where": "mirrors, stern_hull, boilers",
+     "fix": "Cut or rewrite them.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Cut or rewrite them."
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The danger is well judged for King's Quest V: every hazard sits on a thing the player is already curious about, none is on the main path, each warns once, and the checkpoints are placed at the zone starts. The Air meter's second empty now kills, which gives the deep its weight.",
+   "improvements": [
+    {
+     "title": "Say the slow Morse in the hint",
+     "summary": "The card-on-the-hull way through Morse is hidden.",
+     "where": "stern",
+     "fix": "A hint after a failed tap.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A hint after a failed tap."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.0,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "The deaths cut straight to a card with the diver still standing in the room; the dusk climax is lit like midday. The ending still lands best of the set.",
+   "improvements": [
+    {
+     "title": "Stage the deaths",
+     "summary": "No moment in the room before the card.",
+     "where": "hazards",
+     "fix": "Shake, dim, a burst of bubbles or silt, the cork's rise, then the card.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Shake, dim, a burst of bubbles or silt, the cork's rise, then the card."
+    },
+    {
+     "title": "Voice Anton's cylinder, then the payoffs",
+     "summary": "The last words of the game are read off a subtitle.",
+     "where": "the finale, then each payoff line",
+     "fix": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits).",
+     "gain": 0.4,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "ElevenLabs: about 300 credits for Anton's three lines first, then the payoff lines and the ending (owner ask: credits)."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Agent: stage the deaths, dusk lighting, the slow-Morse hint, thin the similes, then re-review",
+  "Owner: Anton's cylinder takes (about 300 credits), then the payoff lines",
+  "Owner (optional): a recorded theme"
+ ],
+ "owner_asks": [
+  "ElevenLabs batch for Anton's cylinder (about 300 credits), then the payoff lines and the ending",
+  "Optional: a recorded theme to replace the chiptune stand-in"
+ ]
+}

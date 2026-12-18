@@ -1,0 +1,9 @@
+{
+  "file": "sprites/miller.png",
+  "frame_width": 72,
+  "frame_height": 77,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 1,
+  "scale": 2.0
+}

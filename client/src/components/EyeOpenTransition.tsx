@@ -7,6 +7,8 @@ interface EyeOpenTransitionProps {
   blink?: boolean;
   /** Milliseconds of black before the eyes start to open. Default 200. */
   holdMs?: number;
+  /** Start already open: no black at all (an intro that cuts straight onto the room). onComplete still runs. */
+  clear?: boolean;
   onComplete?: () => void;
 }
 
@@ -16,9 +18,9 @@ const BLINK_KEYFRAMES = `@keyframes eye-blink-open {
 
 const DEFAULT_FADE_MS = 4000;
 
-export function EyeOpenTransition({ active, durationMs, blink, holdMs = 200, onComplete }: EyeOpenTransitionProps) {
-  const fadeDuration = durationMs ?? DEFAULT_FADE_MS;
-  const [phase, setPhase] = useState<'black' | 'fading' | 'done'>('black');
+export function EyeOpenTransition({ active, durationMs, blink, holdMs = 200, clear, onComplete }: EyeOpenTransitionProps) {
+  const fadeDuration = clear ? 0 : durationMs ?? DEFAULT_FADE_MS;
+  const [phase, setPhase] = useState<'black' | 'fading' | 'done'>(clear ? 'fading' : 'black');
 
   useEffect(() => {
     if (!active) return;

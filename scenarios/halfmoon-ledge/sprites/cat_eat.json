@@ -1,0 +1,17 @@
+{
+  "file": "sprites/cat_eat.png",
+  "frame_width": 55,
+  "frame_height": 27,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "sequence": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+  ]
+}

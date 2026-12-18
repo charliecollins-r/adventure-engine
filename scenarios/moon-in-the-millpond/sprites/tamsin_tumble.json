@@ -1,0 +1,13 @@
+{
+  "file": "sprites/tamsin_tumble.png",
+  "frame_width": 143,
+  "frame_height": 121,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "loop": false
+}

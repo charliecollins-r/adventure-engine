@@ -1,0 +1,238 @@
+{
+ "scenario": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-16",
+ "commit": "61f4195",
+ "round": 4,
+ "status": "red",
+ "bar": "green = all nine personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the nine personas in turn, each fresh, on play.cjs, tour.cjs and intro.cjs screenshots, the script dump, the audio facts and design.md",
+ "average": 8.32,
+ "why": "Red at 8.32: up 0.21 on round 3. Every agent-doable finding from round 3 is fixed (the torch worn and posed, the drink, the canopy smoke, Tito's flame lesson, the passage remembered, the crash impact). What stands between it and 9 is the owner's: the route's 41 unvoiced lines and a recorded score; and one engine feature (a pose where the hero stands, for the collapses).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.3,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Tito now carries through the middle: his ocote line on the trail sets up the cave, and the cave remembers she's been through. What still holds it below 9 is the silent heroine: her discoveries are subtitles while Tito and the climax speak.",
+   "improvements": [
+    {
+     "title": "Voice the route",
+     "summary": "Nell's discoveries along the route are subtitles; only the opening, Tito and the climax speak.",
+     "where": "41 unvoiced route lines (about 4,700 characters)",
+     "fix": "A voice batch of about 4,700 credits when the owner has budget.",
+     "detail": "A voice batch of about 4,700 credits when the owner has budget.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.5,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "The flame test is set up, played and remembered. Fair from start to finish; the crash is a real impact now, not a cut.",
+   "improvements": [
+    {
+     "title": "Nothing agent-side",
+     "summary": "What's left is voice and music.",
+     "where": "-",
+     "fix": "Owner work.",
+     "detail": "Owner work.",
+     "gain": 0.0,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.4,
+   "potential": 8.7,
+   "ready": true,
+   "verdict": "I could see the torch in her hand, so I knew what to do in the cave without a hint. The drink at the vine looks like a drink.",
+   "improvements": [
+    {
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and a finale cue (owner).",
+     "detail": "A recorded jungle theme and a finale cue (owner).",
+     "gain": 0.3,
+     "effort": "L",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.5,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "POSED is the single source for every pose spot and asserts walk_to agrees; the torch is a schema wearable cut from her own pose sheet by build_sprites.py; the canopy edit merges from its mask in build_rooms.py with its call logged. Clean.",
+   "improvements": [
+    {
+     "title": "A lint for unused pose cells",
+     "summary": "Cells cut from a pose sheet and never wired go unnoticed.",
+     "where": "tools (report)",
+     "fix": "A validator warning for sprites in sprites/ cut by a build script but never referenced.",
+     "detail": "A validator warning for sprites in sprites/ cut by a build script but never referenced.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.2,
+   "potential": 8.7,
+   "ready": false,
+   "verdict": "The torch is in her hand from the fire to the signal and gone when it feeds the fire; held up at the crack it reads instantly. Grey smoke rises over the canopy. The music is still stand-in chiptune, and the collapse is still told, not shown.",
+   "improvements": [
+    {
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and a finale cue (owner).",
+     "detail": "A recorded jungle theme and a finale cue (owner).",
+     "gain": 0.3,
+     "effort": "L",
+     "needs_owner": true
+    },
+    {
+     "title": "Engine: a pose where the hero stands",
+     "summary": "The Water and Energy collapses say 'I sit down where I am' with no sit shown: a pose can't be placed where she happens to be.",
+     "where": "engine (report)",
+     "fix": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "detail": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.2,
+   "potential": 8.6,
+   "ready": true,
+   "verdict": "The lessons this round are writable: 'a line that says she holds or drinks needs a pose' and 'cut cells must be wired'. The one gap the tools can't close is a pose at the hero's feet.",
+   "improvements": [
+    {
+     "title": "Engine: a pose where the hero stands",
+     "summary": "The Water and Energy collapses say 'I sit down where I am' with no sit shown: a pose can't be placed where she happens to be.",
+     "where": "engine (report)",
+     "fix": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "detail": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.0,
+   "potential": 8.5,
+   "ready": false,
+   "verdict": "My three screenshots are gone: she holds the torch, she drinks, the smoke is smoke. What's left is the silent heroine and stand-in music, which read as budget, not as AI.",
+   "improvements": [
+    {
+     "title": "Voice the route",
+     "summary": "Nell's discoveries along the route are subtitles; only the opening, Tito and the climax speak.",
+     "where": "41 unvoiced route lines (about 4,700 characters)",
+     "fix": "A voice batch of about 4,700 credits when the owner has budget.",
+     "detail": "A voice batch of about 4,700 credits when the owner has budget.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true
+    },
+    {
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and a finale cue (owner).",
+     "detail": "A recorded jungle theme and a finale cue (owner).",
+     "gain": 0.3,
+     "effort": "L",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": true,
+   "verdict": "Setup and payoff are complete now: Tito's flame lesson on the trail, the test in the cave, the passage line after. The engagement curve holds.",
+   "improvements": [
+    {
+     "title": "Engine: a pose where the hero stands",
+     "summary": "The Water and Energy collapses say 'I sit down where I am' with no sit shown: a pose can't be placed where she happens to be.",
+     "where": "engine (report)",
+     "fix": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "detail": "play_pose at: 'hero' (drawn at her feet, her facing); then the sit and drink cells on her sheet.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.4,
+   "potential": 8.8,
+   "ready": false,
+   "verdict": "The crash has weight now (a shake, sparks, dark smoke) and the cave beat is staged with the torch raised. A real score under the rescue would carry the last minute.",
+   "improvements": [
+    {
+     "title": "A recorded score",
+     "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+     "where": "audio/music_*.mp3",
+     "fix": "A recorded jungle theme and a finale cue (owner).",
+     "detail": "A recorded jungle theme and a finale cue (owner).",
+     "gain": 0.3,
+     "effort": "L",
+     "needs_owner": true
+    },
+    {
+     "title": "Voice the route",
+     "summary": "Nell's discoveries along the route are subtitles; only the opening, Tito and the climax speak.",
+     "where": "41 unvoiced route lines (about 4,700 characters)",
+     "fix": "A voice batch of about 4,700 credits when the owner has budget.",
+     "detail": "A voice batch of about 4,700 credits when the owner has budget.",
+     "gain": 0.3,
+     "effort": "M",
+     "needs_owner": true
+    }
+   ]
+  }
+ ],
+ "next": "Stop the loop here: every remaining improvement needs the owner (voices, music) or the engine (play_pose at the hero). A re-review without them would gain under 0.1.",
+ "owner_asks": [
+  {
+   "title": "Voice the route",
+   "summary": "Nell's discoveries along the route are subtitles; only the opening, Tito and the climax speak.",
+   "where": "41 unvoiced route lines (about 4,700 characters)",
+   "fix": "A voice batch of about 4,700 credits when the owner has budget.",
+   "detail": "A voice batch of about 4,700 credits when the owner has budget.",
+   "gain": 0.3,
+   "effort": "M",
+   "needs_owner": true
+  },
+  {
+   "title": "A recorded score",
+   "summary": "The jungle and finale loops are code-made stand-ins; the rescue needs a real cue.",
+   "where": "audio/music_*.mp3",
+   "fix": "A recorded jungle theme and a finale cue (owner).",
+   "detail": "A recorded jungle theme and a finale cue (owner).",
+   "gain": 0.3,
+   "effort": "L",
+   "needs_owner": true
+  }
+ ]
+}

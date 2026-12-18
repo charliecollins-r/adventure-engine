@@ -1,0 +1,100 @@
+{
+ "phase": "Four rooms; Tamsin redressed for the village (Dec 17); round 8: 8.68, 10 of 11 ready; voices, a lullaby and the badge are the owner's",
+ "grid": "480x270",
+ "steps": [
+  {
+   "name": "Design and generator",
+   "state": "done",
+   "note": "built one-shot in 50 minutes (Dec 16)"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "41 Gemini calls in all, $2.35 (the 480x270 redraw, two rooms, Tamsin's redress $0.43, Hob's roar $0.04)"
+  },
+  {
+   "name": "Opening cinematic",
+   "state": "done",
+   "note": "the Moon tumbles into the pond"
+  },
+  {
+   "name": "Payoff voices",
+   "state": "done",
+   "note": "5 lines, 292 credits"
+  },
+  {
+   "name": "Deaths (KQ5 style)",
+   "state": "done",
+   "note": "six, each warned first and each shown on screen before its card (Hob's roar added Dec 17)"
+  },
+  {
+   "name": "Two more rooms",
+   "state": "done",
+   "note": "the bee garden (the ladle) and the mill race (the sieve), Dec 17"
+  },
+  {
+   "name": "Tamsin redressed",
+   "state": "done",
+   "note": "cream nightgown and plum shawl, every sheet redrawn (11 calls, $0.43)"
+  },
+  {
+   "name": "Proof and route",
+   "state": "done",
+   "note": "exhaustive, 0 soft-locked; route wins (52 steps)"
+  },
+  {
+   "name": "Panel rounds 1-8",
+   "state": "done",
+   "note": "8.68 (10 of 11 ready; round 8 the first with the Polish Lead and the Streamer)"
+  },
+  {
+   "name": "Owner: voices and lullaby",
+   "state": "blocked",
+   "note": "the Moon's and heron's lines first; Tamsin recast younger"
+  }
+ ],
+ "issues": [
+  "Tamsin's voice sounds about 14, old for ten: recast (3 lines re-recorded)",
+  "Only five lines voiced"
+ ],
+ "spend": {
+  "gemini_usd": 2.35,
+  "gemini_cap_usd": null,
+  "gemini_calls": 41,
+  "voice_credits": 292
+ },
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "finish_extra": [
+  {
+   "part": "Re-record Tamsin's three lines in a younger voice",
+   "lines": 3,
+   "chars": 319
+  }
+ ],
+ "other_cost": [
+  {
+   "item": "Music: a lullaby (harp and low flute, 3/4)",
+   "count": 1,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "pond": "/_blob/b7c2904cf42f9f265b4983b8aabf558c",
+  "mill": "/_blob/62a606507d7d31806d225e7a549b5354",
+  "garden": "/_blob/2b43d7bb34abe074da1ef0753ed03063",
+  "race": "/_blob/bc4c611da177a4944d96e7b62adafa63"
+ },
+ "checks": {
+  "validator": "0 errors, 0 warnings, showcase bar 20 pass (Dec 17)",
+  "proof": "2,417 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 52 steps, 22 points (Dec 17)",
+  "play.cjs": "wins in the browser, 52 steps, 0 errors (Dec 17)",
+  "hint trail": "0 warnings on the shortest win (Dec 17)",
+  "footsteps": "12 of 12 on a plant frame (Dec 17)",
+  "tour": "25 stops, 0 errors (Dec 17)"
+ }
+}

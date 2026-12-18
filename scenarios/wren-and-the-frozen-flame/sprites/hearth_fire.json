@@ -1,0 +1,11 @@
+{
+  "file": "sprites/hearth_fire.png",
+  "frame_width": 34,
+  "frame_height": 30,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "pass_through": true,
+  "filter": "none"
+}

@@ -1,0 +1,9 @@
+Pixel art prop sprite sheet for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: Commodore, a big, heavy, old grey tabby tomcat with a white chest and white paws, a torn left ear and a broad, unimpressed face. Seen from the side, facing LEFT, in the same three-quarter view and light as the room.
+
+Layout: one horizontal row of 6 frames, evenly spaced, the cat the same size in every frame, clear blue space between them:
+frames 1 to 4: he lies in a tight loaf with his paws tucked under him, as if on top of a small box (draw no box): frame 1 eyes half open, calm; frame 2 eyes closed; frame 3 eyes closed, his torn ear flicked back; frame 4 eyes closed, the tip of his tail lifted.
+frames 5 and 6: he crouches low on all four paws with his head down, eating from the ground in front of him (draw no dish): frame 5 his nose down at the ground; frame 6 his head lifted a little, chewing.
+
+Lit like the attached room: warm lamp light from the left, cool blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the cat, from edge to edge, with no blue anywhere on the cat, no shadow on the ground, no floor, no box, no dish, no scenery. No text, no letters, numbers or labels.

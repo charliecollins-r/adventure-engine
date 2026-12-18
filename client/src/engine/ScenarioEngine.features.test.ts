@@ -265,6 +265,37 @@ describe('object.fallbacks', () => {
   });
 });
 
+describe('names in templated lines and item fallbacks', () => {
+  const make = () => new ScenarioEngine({
+    schema_version: '1.0', metadata: { id: 'names', title: 'Names' },
+    setting: { initial_view: 'a', fallbacks: { use_item: ['No use putting the {item} on the {object}.'],
+      combine: ['The {a} and the {b}? No.', '{A} + {B}'] } },
+    flags: {}, items: [
+      { id: 'marker', name: "Dunleavy's Marker", description: '', icon: '' },
+      { id: 'letter', name: 'Letter to Danny', name_in_line: 'letter to Danny', description: '', icon: '' },
+      { id: 'scalpel', name: 'Surgical Scalpel', description: '', icon: '', fallback: ['The scalpel is too fine for the {object}.'] },
+    ],
+    views: [{ id: 'a', background_key: 'a', objects: ['crate', 'preacher'] }],
+    objects: [obj('crate', [], { name: 'Wooden Crate' }), obj('preacher', [], { name: 'Preacher', name_in_line: 'Preacher' })],
+  } as unknown as Scenario);
+  it('keeps a possessive, all capitals and name_in_line as written; {Item} as named', () => {
+    expect(ScenarioEngine.inLine("Dunleavy's Marker")).toBe("Dunleavy's marker");
+    expect(ScenarioEngine.inLine("The Queen's Egg")).toBe("the Queen's egg");
+    expect(ScenarioEngine.inLine('PVC Pipe')).toBe('PVC pipe');
+    const e = make();
+    e.runEffects([{ type: 'add_item', item: 'marker' }, { type: 'add_item', item: 'letter' }] as never);
+    expect(e.interact('crate', 'use', 'marker').messages).toEqual(["No use putting the Dunleavy's marker on the wooden crate."]);
+    expect(e.interact('preacher', 'use', 'letter').messages).toEqual(['No use putting the letter to Danny on the Preacher.']);
+    expect(e.fallbackLine('use_item', undefined, 'Crate', 'Spork', { use_item: ['{Item} stays a {item}.'] })).toBe('Spork stays a spork.');
+  });
+  it("an item's own fallback answers before the view's and the scenario's, after an object's own pool", () => {
+    const e = make();
+    e.runEffects([{ type: 'add_item', item: 'scalpel' }] as never);
+    expect(e.interact('crate', 'use', 'scalpel').messages).toEqual(['The scalpel is too fine for the wooden crate.']);
+    expect(e.fallbackLine('use_item', undefined, 'Crate', 'Surgical Scalpel', { use_item: ['Mine first.'] })).toBe('Mine first.');
+  });
+});
+
 describe('tiered hints and the status line', () => {
   const make4 = () => new ScenarioEngine({
     schema_version: '1.0', metadata: { id: 'hints', title: 'Hints' },

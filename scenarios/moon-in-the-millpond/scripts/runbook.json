@@ -1,0 +1,38 @@
+{
+ "title": "The Moon Fell in the Millpond: what's left for the owner",
+ "intro": "Nothing is waiting on the owner: every picture in this game was made by the agent through the Gemini API (scripts/prompts/, the raw pictures and their imagegen-log.jsonl beside them), and the lines that carry the game (the opening, the heron's receipt, the Moon's cure and the win) were recorded by the agent through ElevenLabs. The one step left is optional: the rest of the lines, read on screen today to keep the voice budget under 500 credits. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
+ "steps": [
+  {
+   "id": "other_lines",
+   "kind": "unvoiced",
+   "title": "Optional: Tamsin's other lines",
+   "why": "Only the opening, the receipt, the cure and the win are voiced (a budget under 500 credits); every other line is read on screen. Voicing Tamsin's would make the whole millpond speak.",
+   "speaker": "hero",
+   "voice": "Tamsin Reed, a fourteen-year-old miller's apprentice in a storybook English village: bright, quick, wry and warm, a clear young British voice (the voice of the recorded lines, scripts/voice_takes.json)",
+   "model": "Eleven v4",
+   "scenario": "scenario.json",
+   "default_cue": "bright, wry",
+   "batch": "hero_v2",
+   "result": "Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario)."
+  },
+  {
+   "id": "other_voices",
+   "kind": "unvoiced",
+   "title": "Optional: the Moon, Sir Gideon, Mister Hob and the frog",
+   "why": "Each of the others has one payoff line recorded at most; the rest of their lines are read on screen, to keep the voice budget under 500 credits.",
+   "speaker": "Moon",
+   "voice": "The Moon: a warm, unhurried older British woman, fond and a little embarrassed (the voice of the recorded cure line); Sir Gideon: a pompous, precise British magistrate (the receipt); Mister Hob: an old miller mumbling in his sleep; the frog: croaks",
+   "model": "Eleven v4",
+   "scenario": "scenario.json",
+   "default_cue": "warm",
+   "batch": "cast_v2",
+   "covers": [
+    "voice:Moon",
+    "voice:Sir Gideon",
+    "voice:Mister Hob",
+    "voice:Frog"
+   ],
+   "result": "Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario)."
+  }
+ ]
+}

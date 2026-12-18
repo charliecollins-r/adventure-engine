@@ -4,6 +4,7 @@ import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, ScenarioObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
+import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
 import { ParticleCanvas } from './ParticleCanvas';
@@ -14,7 +15,7 @@ import { ObjectRunner } from './ObjectRunner';
 import { ObjectLineEl } from './ObjectLineEl';
 import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
-import { VERB_CURSORS } from '../cursors';
+import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 
@@ -35,6 +36,11 @@ interface GameViewProps {
   onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
+  /** Where the pointer is over the picture, in the scenario's 960x720 space (co-op cursors). */
+  /** co-op: where the pointer is, and the thing under it (its hotspot's object id), for the other players' screens */
+  onPointerWorld?: (point: { x: number; y: number }, obj?: string, key?: number) => void;
+  /** Drawn over the picture in the same 960x720 space (co-op: the other players' cursors). */
+  overlay?: React.ReactNode;
   /** While walking: position, facing and sprite set that override the engine's placement. */
   characterPose?: Partial<CharacterPlacement> | null;
   /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
@@ -207,6 +213,8 @@ export function GameView({
   onNavigateBack,
   onFrameSound,
   onClickPoint,
+  onPointerWorld,
+  overlay,
   characterPose,
   heroStandIn = null,
   fadeRooms = true,
@@ -218,6 +226,7 @@ export function GameView({
   reveal = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
+  const verbCursors = useCursors().verbs; // the worn cursor set (cursorChoice.ts)
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -283,11 +292,41 @@ export function GameView({
   const scenarioId = engine.getScenario().metadata.id;
   const cursor = selectedItem
     ? itemCursor
-    : VERB_CURSORS[activeVerb] ?? 'default';
+    : verbCursors[activeVerb] ?? 'default';
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
     : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
+
+  // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
+  // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
+  const viewRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef(onPointerWorld);
+  pointerRef.current = onPointerWorld;
+  const following = !!onPointerWorld;
+  useEffect(() => {
+    if (!following) return;
+    const move = (e: PointerEvent) => {
+      const el = viewRef.current;
+      const cb = pointerRef.current;
+      if (!el || !cb) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const top = document.elementFromPoint(e.clientX, e.clientY);
+      // over a keypad key: which one (the others see it ringed in this player's colour)
+      const keyEl = top?.closest('[data-key-index]');
+      const key = keyEl ? Number(keyEl.getAttribute('data-key-index')) : undefined;
+      if (key === undefined && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) return;
+      // the thing under the pointer, only when nothing but the room (or the clear input lock over it) is on top:
+      // a panel over the room (a keypad, a close-up, a menu) is not a click on what is behind it
+      const onRoom = !!top && (el.contains(top) || !!top.closest('[data-input-locked]'));
+      const hit = onRoom ? document.elementsFromPoint(e.clientX, e.clientY).find((n) => el.contains(n) && n.closest('[data-object-id]')) : undefined;
+      cb({ x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W, y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H },
+        hit?.closest('[data-object-id]')?.getAttribute('data-object-id') ?? undefined, Number.isInteger(key) ? key : undefined);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, [following]);
 
   const toWorld = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -331,6 +370,7 @@ export function GameView({
       shadowZ={layered && charConfig?.draw_order === 'front' ? CHAR_FRONT_Z - 1 : undefined}
       depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
       roomFilter={withGrain(roomFilter === 'none' ? undefined : roomFilter, !!grain)}
+      viewKey={currentViewId}
     />
   ) : null;
   // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
@@ -344,12 +384,24 @@ export function GameView({
       }} />
     )) : null;
   // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
+  // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
+  const authored = (id: string) => engine.getScenario().objects.find((o) => o.id === id)?.position;
+  const pixelArt = !!engine.getScenario().setting.pixel_art;
+  const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
+    const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
+    if (!home) return obj.sprite!;
+    const k = depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1);
+    // Size and perspective (engine/sizes.ts): the nearest size the art exists at (`sizes`); in a pixel-art game
+    // only those sizes, never in between
+    const sp = obj.sprite!, pick = pickSize(sp, k, pixelArt);
+    return { ...sp, file: pick.file, frame_width: pick.frame_width, frame_height: pick.frame_height, scale: pick.scale };
+  };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
-      sprite={obj.sprite!}
+      sprite={depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y)}
       shadow={obj.shadow}
       scenarioId={scenarioId}
       x={at?.x ?? obj.position.x}
@@ -419,6 +471,7 @@ export function GameView({
   return (
     <PixelGrid.Provider value={pixelGridOf(engine.getScenario().setting.pixel_art)}>
     <div
+      ref={viewRef}
       data-game-view
       style={{
         ...styles.viewport,
@@ -755,6 +808,7 @@ export function GameView({
           }}
         />
       )}
+      {overlay}
     </div>
     </PixelGrid.Provider>
   );

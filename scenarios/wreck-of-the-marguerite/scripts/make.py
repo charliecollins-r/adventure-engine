@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""The Wreck of the Marguerite: rebuild, check, prove and play it, one command a step.
+
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py art              # every picture the ART scripts make, in order
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py audio            # stand-in sounds and music (make_audio.py)
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py scenario         # scenario.json from build_scenario.py, the cover, the route
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict
+                                                                    # (metadata.lint.accept), the route in Node,
+                                                                    # every floor proved against its mask, pixel art,
+                                                                    # the proof's cache status
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
+                                                                    # committed scenario.json and route.json match their scripts
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py prove            # the soft-lock search in milestones (setting.dev_skip),
+                                                                    # cached in scripts/proof_cache.json
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py cover            # covers/cover.webp only
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py tourjson         # scripts/playthrough/tour.json from TOUR below
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py play [dir]       # dev server running: route, tour, footsteps, audio facts, every line
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py tour [dir]       # dev server running: the tour alone
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py pack             # packages/wreck-of-the-marguerite.zip
+    python3 scenarios/wreck-of-the-marguerite/scripts/make.py all              # art, audio, scenario, check, prove
+
+Steps run in this order whatever order you name them in. Run from anywhere. PLAYTHROUGH_BASE (or --base in the shared
+harness) points play and tour at a dev server on another port.
+"""
+import difflib, json, os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+
+
+def _engine_root():
+    """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit."""
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, '../../..'))
+
+
+ROOT = _engine_root()
+SCRIPTS = HERE
+JSON = os.path.join(SCN, 'scenario.json')
+ID = 'wreck-of-the-marguerite'
+PT = os.path.join(SCRIPTS, 'playthrough')
+ROUTE = os.path.join(PT, 'route.json')
+TOUR_JSON = os.path.join(PT, 'tour.json')
+CACHE = os.path.join(SCRIPTS, 'proof_cache.json')
+OUT = os.path.join(ROOT, 'playthrough-out', ID)
+
+
+def run(cmd, cwd=ROOT, **kw):
+    print(f'\n$ {" ".join(cmd)}', flush=True)
+    return subprocess.run(cmd, cwd=cwd, check=True, **kw)
+
+
+def py(script, *args):
+    """The scenario's scripts read and write paths relative to the scenario folder: run them from there."""
+    run([sys.executable, os.path.join(SCRIPTS, script), *args], SCN)
+
+
+# The art scripts, in the order their inputs need (scripts/README.md has the table): the rooms on their own grid
+# (backgrounds/source/<room>_low.png, read by everything after), the gulls drawn in code, the sprites and icons, the
+# rooms' changed states cut from the edits (they read the rooms' game pixels and items/spanner.png), the close-ups
+# (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
+ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_overlays.py', 'build_closeups.py',
+       'build_floors.py', 'log_pictures.py']
+
+
+def art():
+    for f in ART:
+        py(f)
+
+
+def audio():
+    # recorded takes first, once there are any (tools/advkit/voice.py: trim, -16 LUFS, audio/voice/voices.json; an
+    # installed clip is left alone), then the stand-in sounds and music
+    takes = os.path.join(SCRIPTS, 'voice_takes.json')
+    if os.path.exists(takes):
+        run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
+    py('make_audio.py')
+
+
+def cover():
+    py('build_cover.py')        # the cover draws the built room, as the game starts
+
+
+def scenario():
+    py('build_scenario.py', JSON)
+    cover()
+    py('make_route.py')         # scripts/playthrough/route.json, then replayed by `check`
+
+
+def readme_lists_every_script():
+    """scripts/README.md must name every script here (playthrough/ too) and every ART step, so a new script can't
+    slip in undocumented."""
+    readme = open(os.path.join(SCRIPTS, 'README.md'), encoding='utf-8').read()
+    names = {f for d, ds, fs in os.walk(SCRIPTS) for f in fs if f.endswith(('.py', '.cjs', '.mjs'))
+             and '__pycache__' not in d} | set(ART)
+    missing = sorted(n for n in names if f'`{n}`' not in readme)
+    if missing:
+        sys.exit(f'scripts/README.md does not mention: {", ".join(missing)} (add a row: what it reads and writes)')
+    print(f'scripts/README.md names all {len(names)} scripts')
+
+
+def _same(committed, rebuilt, what, how):
+    a, b = open(committed, encoding='utf-8').read(), open(rebuilt, encoding='utf-8').read()
+    if a != b:
+        print(f'\nDRIFT: {what} is not what {how} makes (edit the script, then `make.py scenario`):')
+        for line in list(difflib.unified_diff(a.splitlines(), b.splitlines(), 'committed', 'rebuilt', n=0, lineterm=''))[:20]:
+            print('  ' + line[:150])
+        sys.exit(1)
+    print(f'No drift: {what} matches {how}.')
+
+
+def no_drift():
+    """scenario.json and route.json rebuilt in a temp dir must equal the committed files (no hand edits)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = os.path.join(tmp, 'scenario.json')
+        run([sys.executable, os.path.join(SCRIPTS, 'build_scenario.py'), t], SCN, stdout=subprocess.DEVNULL)
+        _same(JSON, t, 'scenario.json', 'build_scenario.py')
+    before = open(ROUTE, encoding='utf-8').read()
+    py('make_route.py')
+    after = open(ROUTE, encoding='utf-8').read()
+    if before != after:
+        open(ROUTE, 'w', encoding='utf-8').write(before)
+        sys.exit('\nDRIFT: playthrough/route.json is not what make_route.py makes (edit make_route.py, then `make.py scenario`)')
+    print('No drift: playthrough/route.json matches make_route.py.')
+
+
+def floors():
+    """Every walking room's floor proved against its mask (CLAUDE.md rule 16): the room's walk_area, and in the rooms
+    where she floats with her boots off, the floating floor (the view's walk_area) against <room>_float.png and the
+    boots-on floor (walk_area_variants) against <room>.png; a stand spot up in the water is off the boots-on floor by
+    design (she floats to it), so only the mask's own edge counts there. Exit 1 listing every floor that fails."""
+    s = json.load(open(JSON, encoding='utf-8'))
+    masks = os.path.join(SCN, 'backgrounds', 'floor_masks')
+    shots = os.path.join(OUT, 'floors')
+    os.makedirs(shots, exist_ok=True)
+    bad, n = [], 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for v in s['views']:
+            if not v.get('walk_area'):
+                continue
+            room = v['id']
+            fl = os.path.join(masks, f'{room}_float.png')
+            checks = []
+            if os.path.exists(fl):
+                checks.append((f'{room} (afloat)', fl, None))
+                for k, var in enumerate(v.get('walk_area_variants') or []):
+                    side = os.path.join(tmp, f'{room}_{k}.json')
+                    var = var.get('walk_area', var)
+                    wa = {key: var[key] for key in ('floor', 'blocked') if key in var}
+                    json.dump({room: wa}, open(side, 'w'))
+                    checks.append((f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
+            else:
+                checks.append((room, os.path.join(masks, f'{room}.png'), None))
+            for label, mask, side in checks:
+                n += 1
+                if not os.path.exists(mask):
+                    bad.append(f'{label}: no mask {os.path.relpath(mask, ROOT)}')
+                    continue
+                cmd = ['node', 'tools/preview-hotspots.mjs', JSON, room, '--check', '--mask', mask, '--clean', '--ghosts',
+                       '--out', os.path.join(shots, label.replace(' ', '_').replace('(', '').replace(')', '') + '.png')]
+                if side:
+                    cmd += ['--floors', side]
+                r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+                floor_lines = [l for l in r.stdout.splitlines() if l.startswith('FLOOR')]
+                if side and r.returncode and floor_lines and all('is off the floor' in l for l in floor_lines):
+                    # the boots-on floor: stand spots up in the water (the porthole, the bunk, the air pocket) are
+                    # reached afloat, and the floating floor above was proved to hold them
+                    continue
+                if r.returncode:
+                    said = [l for l in (r.stdout + r.stderr).splitlines() if l.strip() and not l.startswith(('LOOK', 'Wrote'))]
+                    bad.append(f'{label}:\n    ' + '\n    '.join(said[-12:]))
+    if bad:
+        sys.exit('\nFloors that fail their masks:\n  ' + '\n  '.join(bad))
+    print(f'\nAll {n} floors proved against their masks (pictures in {os.path.relpath(shots, ROOT)}).')
+
+
+def check(strict=False):
+    if strict:
+        readme_lists_every_script()
+        no_drift()
+    # the showcase bar and checklist under --strict: a warning not accepted by class and count in
+    # metadata.lint.accept (build_scenario.py) fails the step; the media checks (pixel art, loudness) are errors
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase', '--strict'])
+    run(['node', 'tools/playthrough/route-check.mjs', ID])
+    floors()
+    run([sys.executable, 'tools/check-pixel-art.py', JSON])
+    # the proof's status, no search: each segment proven (date) or STALE (what changed)
+    with proof_json() as pj:
+        run(['node', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters', '--cache', CACHE, '--cache-status'])
+
+
+def hazard_flags(s):
+    """The warning flags of the game's hazards (build_scenario.py HAZARD): a conditional_effect that reads
+    `flag_not F` and sets F in its `then` (the first careless try, a warning) and ends the game lost in its `else`."""
+    out = set()
+
+    def loses(x):
+        # a lose card anywhere in the else, staged behind a delay, a pose or a traverse included
+        if isinstance(x, list):
+            return any(loses(y) for y in x)
+        if isinstance(x, dict):
+            if x.get('type') == 'game_over' and x.get('result') == 'lose':
+                return True
+            return any(loses(y) for y in x.values())
+        return False
+
+    def walk(x):
+        if isinstance(x, list):
+            for y in x:
+                walk(y)
+        elif isinstance(x, dict):
+            if x.get('type') == 'conditional_effect' and len(x.get('when') or []) == 1:
+                c = x['when'][0]
+                sets = [e for e in x.get('then') or [] if e.get('type') == 'set_flag' and e.get('flag') == c.get('flag')]
+                dies = loses(x.get('else') or [])
+                if c.get('type') == 'flag_not' and sets and dies:
+                    out.add(c['flag'])
+            for y in x.values():
+                walk(y)
+    walk(s)
+    return sorted(out)
+
+
+class proof_json:
+    """scenario.json as the proof reads it: every hazard's warning already heard (its flag set at the start). Exact:
+    a warning only says a line and sets its flag (a stutter), so a state where it has been heard can win exactly when
+    the same state where it hasn't can; the second try, the death, stays reachable and is reported. Without this each
+    warning doubles the states (seven of them: 128 times), and the proof would not fit in a run."""
+    def __enter__(self):
+        s = json.load(open(JSON, encoding='utf-8'))
+        flags = hazard_flags(s)
+        s['flags'] = {**(s.get('flags') or {}), **{f: 'true' for f in flags}}
+        self.tmp = tempfile.TemporaryDirectory()
+        path = os.path.join(self.tmp.name, 'scenario.json')
+        json.dump(s, open(path, 'w', encoding='utf-8'), indent=2)
+        print(f'proof: hazard warnings heard at the start ({len(flags)}): {", ".join(flags)}')
+        return path
+
+    def __exit__(self, *a):
+        self.tmp.cleanup()
+
+
+def prove():
+    # every setting.dev_skip segment, start → the next milestone → the win, exhaustive; two segments at a time.
+    # --ignore-meters is sound here: an empty Air meter only ends the game or revives her in place (Teo pumps her
+    # back once, then it kills); it gates nothing. A segment whose logic is
+    # unchanged since its last exhaustive pass is skipped (--cache); rewording, voices and art re-prove nothing.
+    # The hazards' warnings are heard at the start (proof_json: exact, see there).
+    with proof_json() as pj:
+        run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters',
+             '--max', '6000000', '--jobs', '2', '--cache', CACHE])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The tour: every room in every state, every person and pose, the death and the win. Each stop starts from the state
+# the winning route has at an anchor (route-check.mjs --state on the route cut there, so no stop holds flags a player
+# can't have together), then plays its own steps. Anchors: ('start',) a fresh game; ('before', 'note text') the route
+# up to that note; ('after', obj, verb[, item]) the route up to and including that step (its first match).
+def I(o, verb, item=None):
+    return {'do': 'interact', 'obj': o, 'verb': verb, **({'item': item} if item else {})}
+
+
+AFLOAT = [{'type': 'set_flag', 'flag': 'afloat', 'value': 'true'}]
+TOUR = [
+    # the launch
+    dict(name='launch-morning', at=('start',), wait=1500, expect={'visible': ['teo', 'odile']}),
+    dict(name='launch-talk-teo', at=('start',), steps=[I('teo', 'talk')], wait_for='dialogue', wait=600),
+    dict(name='launch-pomme-home', at=('after', 'basket_line', 'use_item', 'pomme'), go='launch', wait=1500,
+         expect={'visible': ['odile_doll']}),
+    dict(name='launch-dusk', at=('before', 'Up the shot line'), go='launch', wait=1500),
+    # the reef and the bow
+    dict(name='descent', at=('after', 'descent_to_bow', 'move'), go='descent', wait=1500),
+    dict(name='bow-leak', at=('after', 'descent_to_bow', 'move'), wait=1500),
+    dict(name='bow-basket-down', at=('after', 'descent_to_bow', 'move'), steps=[I('basket_line', 'hand')], wait=4000),
+    dict(name='bow-plate-closeup', at=('after', 'ida', 'use_item', 'clamp'), steps=[I('bow_plate', 'look')],
+         wait=1500),
+    # the promenade
+    dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
+    dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), wait=1500,
+         expect={'visible': ['net_cleared']}),
+    dict(name='promenade-net-cut', at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')], wait=2000,
+         expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
+    # the funnel and the stern
+    dict(name='funnel', at=('after', 'promenade_to_funnel', 'move'), wait=1500),
+    dict(name='pose-funnel-hammer', at=('after', 'promenade_to_funnel', 'move'),
+         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=4000, capture='on_expect',
+         expect={'pose': 'funnel_obj_hammer', 'heroes': 1}),
+    dict(name='funnel-grouper-out', at=('after', 'promenade_to_funnel', 'move'),
+         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=2500),   # Bartholomew swims out (a move_object run)
+    dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
+    dict(name='stern-dusk-charge', at=('after', 'funnel_to_stern', 'move'), wait=1500,
+         expect={'visible': ['charge', 'sully_charge']}),
+    dict(name='pose-stern-hammer', at=('after', 'funnel_to_stern', 'move'),
+         steps=[I('stern_hull', 'use_item', 'hammer')], wait=4000, capture='on_expect',
+         expect={'pose': 'stern_hull_hammer', 'heroes': 1}),
+    dict(name='stern-morse-widget', at=('after', 'funnel_to_stern', 'move'),
+         steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
+    dict(name='stern-charge-lifted', at=('after', 'stern_hull', 'use_item', 'morse_card'), wait=3000),
+    # inside: the stair hall and the ballroom
+    dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), wait=1500),
+    dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
+         wait=1500),
+    dict(name='ballroom-grouper', at=('after', 'to_ballroom', 'move'), wait=1500, expect={'visible': ['grouper']}),
+    dict(name='ballroom-roost', at=('after', 'funnel_obj', 'use_item', 'hammer'), go='ballroom', wait=1500,
+         expect={'visible': ['grouper_roost']}),
+    dict(name='cabin14-pomme', at=('after', 'to_cabin14', 'move'), wait=1500, expect={'visible': ['pomme_doll']}),
+    dict(name='cabin14-photo', at=('after', 'to_cabin14', 'move'), steps=[I('anton_photo', 'look')], wait=1500),
+    dict(name='cabin14-empty', at=('after', 'bunk', 'hand'), wait=1500, expect={'hidden': ['pomme_doll']}),
+    dict(name='dining', at=('after', 'to_dining', 'move'), wait=1500),
+    dict(name='galley-hatch', at=('after', 'dining_to_galley', 'move'), wait=1500),
+    dict(name='music', at=('after', 'to_music', 'move'), wait=1500),
+    dict(name='music-tag', at=('after', 'to_music', 'move'), steps=[I('dictating', 'look')], wait=1500),
+    dict(name='purser', at=('after', 'music_to_purser', 'move'), wait=1500),
+    dict(name='purser-ledger', at=('after', 'music_to_purser', 'move'), steps=[I('ledger', 'look')],
+         wait=1500),
+    dict(name='purser-safe-lock', at=('after', 'ledger', 'hand'), steps=[I('safe', 'hand')], wait_for='widget', wait=600),
+    dict(name='purser-safe-open', at=('after', 'safe_open', 'hand'), wait=1500, expect={'visible': ['safe_open']}),
+    # up the ventilator
+    dict(name='wireless', at=('after', 'shaft', 'hand'), wait=1500),
+    dict(name='wireless-card-gone', at=('after', 'morse_chart', 'hand'), wait=1500, expect={'visible': ['card_gone']}),
+    dict(name='bridge', at=('after', 'to_bridge', 'move'), wait=1500),
+    dict(name='bridge-door-plate', at=('after', 'to_bridge', 'move'), steps=[I('master_door', 'look')],
+         wait=1500),
+    dict(name='bridge-log', at=('after', 'to_bridge', 'move'), steps=[I('log', 'look')], wait=1500),
+    # below: the hold, the engine room, the boiler room (the lamp on her helmet)
+    dict(name='hold', at=('after', 'hatch', 'move'), wait=1500),
+    dict(name='pose-hold-kneel', at=('after', 'hatch', 'move'), steps=[I('motor_car', 'hand')], wait=4000,
+         capture='on_expect', expect={'pose': 'motor_car_kneel', 'heroes': 1}),
+    dict(name='engine', at=('after', 'hold_to_engine', 'move'), wait=1500),
+    dict(name='pose-engine-store', at=('after', 'hold_to_engine', 'move'), steps=[I('store', 'use_item', 'store_key')],
+         wait=4000, capture='on_expect', expect={'pose': 'store_reach', 'heroes': 1}),
+    dict(name='pose-engine-grease', at=('after', 'store', 'hand'), steps=[I('boiler_hatch', 'use_item', 'lard')],
+         wait=4000, capture='on_expect', expect={'pose': 'boiler_hatch_kneel', 'heroes': 1}),
+    dict(name='pose-engine-spanner', at=('after', 'boiler_hatch', 'use_item', 'lard'),
+         steps=[I('boiler_hatch', 'use_item', 'spanner')], wait=4000, capture='on_expect',
+         expect={'pose': 'boiler_hatch_spanner', 'heroes': 1}),
+    dict(name='engine-hatch-open', at=('after', 'boiler_hatch', 'use_item', 'spanner'), wait=2500,
+         expect={'visible': ['store_open', 'hatch_open']}),
+    dict(name='boiler', at=('after', 'boiler_hatch', 'move'), wait=1500),
+    dict(name='pose-boiler-pry', at=('after', 'air_pocket', 'hand'), steps=[I('grating', 'use_item', 'crowbar')],
+         wait=4000, capture='on_expect', expect={'pose': 'grating_pry', 'heroes': 1}),
+    dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
+    # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
+    # (the first time is a warning)
+    dict(name='caught-hauled-up', kind='death', at=('after', 'motor_car', 'hand'), go='stern',
+         extra=[{'type': 'set_flag', 'flag': 'sully_grace', 'value': 'true'}], patrols=True, advance=45,
+         wait_for='game_over', wait=1500, expect={'game_over': 'lose', 'reason': 'Sully Corbett'}),
+    # the deaths (the owner's King's Quest V danger): each hazard warns on the first careless try and kills on the
+    # second, so each stop makes the try twice
+    dict(name='death-cut-line', kind='death', clicks=True, at=('after', 'descent_to_bow', 'move'), go='descent',
+         steps=[I('old_wreck', 'hand'), I('old_wreck', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'hose like a letter'}),
+    dict(name='death-up-like-a-cork', kind='death', clicks=True, at=('after', 'descent_to_bow', 'move'),
+         steps=[I('ida', 'hand'), I('ida', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'Fifteen fathoms'}),
+    dict(name='death-fouled', kind='death', clicks=True, at=('after', 'ida', 'hand'),
+         steps=[I('porthole', 'move'), I('porthole', 'move')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'ghost net'}),
+    dict(name='death-gilt-edge', kind='death', clicks=True, at=('after', 'porthole', 'hand'),
+         steps=[I('balustrade', 'hand'), I('balustrade', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'bracket'}),
+    dict(name='death-grouper', kind='death', clicks=True, at=('after', 'to_ballroom', 'move'),
+         steps=[I('grouper', 'hand'), I('grouper', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'grouper'}),
+    dict(name='death-out-of-air', kind='death', at=('after', 'hatch', 'move'),
+         extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
+         steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
+         expect={'game_over': 'lose', 'reason': 'hand pump'}),
+    dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
+         steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'firing wire'}),
+    # the win: up the shot line with the cylinder, into the gold
+    dict(name='win-sunset', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
+         until_end_card=150, expect={'game_over': 'win'}),   # ten unvoiced lines: over 90 s before the card
+]
+
+
+def _route_cut(route, at):
+    if at[0] == 'start':
+        return []
+    for k, st in enumerate(route):
+        if at[0] == 'before' and st.get('do') == 'note' and st['text'].startswith(at[1]):
+            return route[:k]
+        if at[0] == 'after' and st.get('do') == 'interact' and st.get('obj') == at[1] and st.get('verb') == at[2] \
+                and (len(at) < 4 or st.get('item') == at[3]):
+            return route[:k + 1]
+    sys.exit(f'tour: no route step for anchor {at} (route.json changed: fix TOUR in make.py)')
+
+
+def _state(cut, cache={}):
+    """The effects that build the route's state where it is cut (route-check.mjs --state), the phase entered first
+    (--state leaves the phase out; build_scenario.py enters each phase with advance_phase where its flag is set)."""
+    key = json.dumps(cut)
+    if key not in cache:
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+            json.dump(cut, f)
+        try:
+            r = subprocess.run(['node', 'tools/playthrough/route-check.mjs', ID, f.name, '--state'], cwd=ROOT,
+                               capture_output=True, text=True)
+        finally:
+            os.unlink(f.name)
+        if r.returncode:
+            sys.exit(f'tour: route-check --state failed for a cut of {len(cut)} steps:\n{r.stdout}{r.stderr}')
+        eff = json.loads(r.stdout.strip().splitlines()[-1])
+        flags = {e['flag']: e['value'] for e in eff if e['type'] == 'set_flag'}
+        phase = None
+        for flag, ph in (('funnel_rung', 'noon'), ('key_found', 'afternoon'), ('cylinder_sealed', 'dusk')):
+            if flags.get(flag) == 'true':
+                phase = ph
+        cache[key] = ([{'type': 'advance_phase', 'phase': phase}] if phase else []) + eff
+    return cache[key]
+
+
+def tourjson():
+    route = json.load(open(ROUTE, encoding='utf-8'))
+    stops = []
+    for t in TOUR:
+        eff = list(_state(_route_cut(route, t['at'])))
+        eff += t.get('extra', [])
+        if t.get('go'):
+            eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': t['go']}]
+        stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
+        for k in ('steps', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
+                  'expect'):
+            if k in t:
+                stop[k] = t[k]
+        stops.append(stop)
+    with open(TOUR_JSON, 'w', encoding='utf-8') as f:
+        json.dump(stops, f, indent=2)
+        f.write('\n')
+    print(f'wrote {os.path.relpath(TOUR_JSON, ROOT)}: {len(stops)} stops')
+
+
+def tour(out=None):
+    out = out or OUT
+    run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), TOUR_JSON])
+
+
+def play(out=None):
+    # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it
+    out = out or OUT
+    run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), ROUTE])
+    tour(out)
+    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'launch', os.path.join(out, 'footsteps')])
+    run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
+    run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
+    run([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])
+
+
+def pack():
+    # the package players download (packages/<id>.zip): voices and effects compacted, a budget so it can only shrink
+    # (pack.json in the scenario folder, when there is one, holds the options instead)
+    if os.path.exists(os.path.join(SCN, 'pack.json')):
+        run(['node', 'tools/pack-scenario.mjs', SCN])
+    else:
+        run(['node', 'tools/pack-scenario.mjs', SCN, '--compact-audio', '--budget', '9'])   # measured 7.97 MB + 1
+
+
+ORDER = ['art', 'audio', 'scenario', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']
+ALL = ['art', 'audio', 'scenario', 'check', 'prove']
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if not args or args[0] in ('-h', '--help'):
+        sys.exit(__doc__)
+    strict = '--strict' in args
+    args = [a for a in args if a != '--strict']
+    if 'all' in args:
+        args = [a for a in args if a != 'all'] + ALL
+    out = args.pop() if len(args) > 1 and args[-2] in ('play', 'tour') else None
+    bad = [a for a in args if a not in ORDER]
+    if bad:
+        sys.exit(f'unknown step: {", ".join(bad)} (steps: {", ".join(ORDER)}, all)')
+    for name in [n for n in ORDER if n in args]:
+        print(f'\n=== {name} ===', flush=True)
+        if name == 'check': check(strict)
+        elif name in ('play', 'tour'): globals()[name](out)
+        else: globals()[name]()
+    print('\nAll steps passed.')

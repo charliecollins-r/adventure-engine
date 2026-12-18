@@ -66,8 +66,34 @@ export function latestSave(id: string): SaveEntry | null {
   return listSaves(id).reduce<SaveEntry | null>((a, e) => (!a || e.at > a.at ? e : a), null);
 }
 
-/** Is there anything to Continue? (The menu's card asks.) */
-export const hasSave = (id: string) => latestSave(id) !== null;
+/** A finished adventure (owner, Dec 17 2026: a won game shouldn't offer Continue; the card says Play again and the
+ *  best score). Kept under `ae.done.<scenario id>`; the autosave is dropped at the win, named slots are kept. */
+export interface Finish { at: string; score: number; best: number; max?: number }
+const doneKey = (id: string) => `ae.done.${id}`;
+
+export function lastFinish(id: string): Finish | null {
+  try {
+    const raw = window.localStorage.getItem(doneKey(id));
+    const f = raw ? JSON.parse(raw) as Finish : null;
+    return f && typeof f.at === 'string' && typeof f.score === 'number' ? { ...f, best: typeof f.best === 'number' ? f.best : f.score } : null;
+  } catch { return null; }
+}
+
+/** The player won: remember it (and the best score) and drop the autosave, so the card starts a fresh game. */
+export function recordFinish(id: string, score: number, max?: number, at = new Date().toISOString()): void {
+  const prev = lastFinish(id);
+  const f: Finish = { at, score, best: Math.max(score, prev?.best ?? 0), ...(max ? { max } : {}) };
+  try { window.localStorage.setItem(doneKey(id), JSON.stringify(f)); } catch { /* no storage: nothing kept */ }
+  deleteSave(id, 'auto');
+}
+
+/** Is there anything to Continue? Only a save made after the last win (the menu's card asks). */
+export const hasSave = (id: string) => {
+  const s = latestSave(id);
+  if (!s) return false;
+  const f = lastFinish(id);
+  return !f || s.at > f.at;
+};
 
 /** A save this scenario can still load: its room and items still exist (an adventure updated since may have moved on). */
 export function saveFits(scenario: Scenario, e: SaveEntry): boolean {

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/croc.png",
+  "frame_width": 34,
+  "frame_height": 6,
+  "columns": 12,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

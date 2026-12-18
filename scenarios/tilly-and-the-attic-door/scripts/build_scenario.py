@@ -28,6 +28,7 @@ OPEN_LOCK_AFTER (her line, then the colour lock). Lines that follow lines are SE
 that wait for the voice (after_voice) or land at a mark inside it (at_voice, audio/voice/marks.json): no delay here is
 timed to a recording.
 """
+import itertools
 import json
 import os
 import sys
@@ -121,6 +122,7 @@ TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 # Biscuit's mid-game moment: she opens her eyes, looks, and closes them again, with her "mrrp" (biscuit_peek: the
 # loaf's own frames, 12 steps at 4 fps, build_sprites.py; round 12). Shown in her loaf's place, then the loaf again.
 PEEK = TROT["peek"]
+LOAF_FRAMES = [i for i in range(20) if i not in (14, 15)]   # the loaf's 20 frames without the half-blink
 PEEK_S = round(PEEK["columns"] / PEEK["fps"], 2)
 # Tilly petting Biscuit (build_walkout_poses.py): kneeling against the pouf, her fingers behind Biscuit's ear
 PET = TROT["pet"]
@@ -143,7 +145,7 @@ NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
 # the cookies in the painting (chocolate chips) first; a player who never turned Grandpa's drawing over still gets his
 # note, under her words; one who read it on the back of the drawing doesn't get it twice.
 # Round 16: the card is said in turn (game_over.voice_parts): her win line (win_cocoa) reads the reason, then the
-# note part in her own voice (win_note: master_audio.py cuts it from the take that reads the back of the drawing).
+# note part in her own voice (win_note: a cut in voice_takes.json from the take that reads the back of the drawing).
 # The raisin and chair captions have no take yet (an owner ask): they show on the card and are not counted as voiced.
 NOTE_SAID = f"{NOTE} ...He knew I'd do it!"
 WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
@@ -208,8 +210,16 @@ round_door = obj(
 
 # taking the magnet off the shelf, whichever way she asks (Hand, or the yo-yo held up to it)
 # round 16 (the skeptic): the magnet reaches Items as it leaves the shelf in her hand, not as she starts to reach
-TAKE_MAGNET = [play_pose("tilly_reach_shelf", REACH_S),
-               DELAY(REACH["magnet_gone"], [HIDE("magnet_on_shelf"), ADD("magnet"), SCORE("magnet", 2)]),
+# Round 18 (the AI Agent): the deed rides on the pose (a step's effects at_frame), never on a delay timed beside it, so
+# a pose cut short still hands her the magnet
+def pose_deed(pose, at_frame, effects):
+    """play_pose of one step whose `effects` run `at_frame` frames into the step's sprite."""
+    e = play_pose(steps=[pose])
+    e["steps"][0].update(at_frame=at_frame, effects=list(effects))
+    return e
+
+TAKE_MAGNET = [pose_deed(("tilly_reach_shelf", REACH_S), round(REACH["magnet_gone"] * REACH["fps"]),
+                         [HIDE("magnet_on_shelf"), ADD("magnet"), SCORE("magnet", 2)]),
                SS("toy_shelf", "empty"), ANIM("toy_shelf")]
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
@@ -223,7 +233,9 @@ toy_shelf = obj(
         # build_walkout_poses.py), then she holds it to her chest
         I("hand", [SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1"), *TAKE_MAGNET],
            [ST("toy_shelf", "has_magnet")]),
-        I("hand", [SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"), SOUND("audio/sfx/top_spin.mp3")]),
+        # round 22 (the Polish Lead): the top is seen to spin (top_spin, build_top_spin.py: its rings smear, then settle)
+        I("hand", [SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"), SOUND("audio/sfx/top_spin.mp3"),
+                   SHOW("top_spin"), DELAY(1.6, [HIDE("top_spin")])]),
         I("talk", [SAY("\"At ease, soldiers.\" They look very relieved."), GIGGLE("soldiers")]),
         # round 12: its line promised the magnet and didn't give it; now the yo-yo held up to it is the Hand, line and
         # all (her recorded line: a payoff where points are scored is voiced)
@@ -251,10 +263,10 @@ rocking_horse = obj(
                         lock=True),
                     SOUND("audio/sfx/rocker_creak.mp3"),
                     play_pose("tilly_ride", 6.2, also=["pepper_gone"]), GIGGLE("ride")]),
-        # round 15: the creak of one rock as she says "she rocks" (3.9 s into rocking_horse_3, between "Well, she
-        # rocks." and "Same thing.")
-        I("talk", [SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3"),
-                   DELAY(3.9, [SOUND("audio/sfx/rocker_nod.mp3")])]),
+        # round 15: the creak of one rock as she says "she rocks" (between "Well, she rocks." and "Same thing.");
+        # round 18: a mark in the recording (marks.json), not a delay beside the line
+        I("talk", SEQ(BEAT(SAY("\"Good girl, Pepper.\" She nods. Well, she rocks. Same thing.", "rocking_horse_3")),
+                      BEAT(SOUND("audio/sfx/rocker_nod.mp3"), at_voice=MARK("rocking_horse_3", "rocks")))),
         U("magnet", SAY("Pepper isn't metal, silly magnet. But my yo-yo up on her nose strap has a really long string!"),
             [ST("rocking_horse", "has_yoyo")]),
         U("yoyo", SAY("I could hang my yo-yo back on Pepper's nose strap... but I think I need it.")),
@@ -285,9 +297,10 @@ floor_crack = obj(
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),
-        # round 17: the gap answers as her shout ends (crack_echo: the tail of her own shout, dulled, make_sfx.py)
+        # round 17: the gap answers (crack_echo: the tail of her own shout, dulled, make_sfx.py); round 18 (the
+        # skeptic): once her whole line is said, so the echo answers her narration instead of being heard, then read out
         I("talk", SEQ(BEAT(SAY("\"Hello down there!\" ...Hello down there, says the echo.", "floor_crack_3")),
-                      BEAT(SOUND("audio/sfx/crack_echo.mp3"), at_voice=MARK("floor_crack_3", "echo")))),
+                      BEAT(SOUND("audio/sfx/crack_echo.mp3"), after_voice=True, wait=0.3))),
         # fishing: she kneels (tilly_fish, 21 steps at 3 fps); the key comes up at the CLINK in her line (a mark in
         # the recording, audio/voice/marks.json): the glint goes out and the clink sounds right then. Round 13: the key
         # reaches her Items only when the pose ends and she has it in her hand (the pose's then), not before the CLINK.
@@ -339,9 +352,9 @@ toy_chest = obj(
             SAY("Star key, star lock. Click! The lid pops open.", "toy_chest_3"),
             SS("toy_chest", "open"), REM("little_key"),
             # her hands on the lid as the key turns (the tug pose, briefly), then the lid pops
-            play_pose("tilly_tug", 1.0),
-            DELAY(0.8, [SOUND("audio/chest_open.mp3"),
-                        SHOW("chest_lift"), DELAY(0.85, [SHOW("chest_open"), HIDE("chest_lift")])]),
+            # the lid pops on the tug's third frame (round 18: on the pose, not a delay beside it)
+            pose_deed(("tilly_tug", 1.0), 2, [SOUND("audio/chest_open.mp3"), SHOW("chest_lift"),
+                                              DELAY(0.85, [SHOW("chest_open"), HIDE("chest_lift")])]),
             ANIM("toy_chest", "glimmer"), SCORE("chest", 2)),
             BEAT(VIEW("chest_closeup"), after_voice=True, wait=0.3), in_view=False), [ST("toy_chest", "locked")]),
         U("magnet_on_string", SAY("The magnet sticks to the lock. Sticking isn't the same as opening.")),
@@ -361,7 +374,9 @@ biscuit_cat = obj(
         # she kneels against the pouf and scratches behind Biscuit's ear (tilly_pet: a smile, eyes shut at the purr,
         # a laugh at the motorboat; the owner's sheet, build_walkout_poses.py)
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
-                               "biscuit_cat_2"), play_pose("tilly_pet", PET_S), GIGGLE("pet")),
+                               "biscuit_cat_2"),
+                           play_pose("tilly_pet", PET_S),
+                           GIGGLE("pet")),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
         # round 14: her line has Biscuit answer, and the loaf answered nothing; she opens her eyes at "yawn" (no yawn
         # frames yet: an owner ask)
@@ -456,24 +471,31 @@ attic_art = [
     prop("window_rain", "Rain on the window", 834, 253, desc="Raindrops racing down the glass.",
          spr=art("window_rain", 140, 140, 8, 8, scale=1)),
     prop("yoyo_on_horse", "The yo-yo on Pepper's nose strap", 561.6, 447.2, spr=art("yoyo_on_horse", 52, 126)),
-    prop("door_open", "The round door, open", 422.1, 478.1, visible=False,
-         spr=art("door_open", 308, 225, fade_in=1.2), layer="floor"),   # under Tilly as she walks into the doorway
-    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 422.1, 478.1,
-         visible=False, spr=art("door_rim_front", 308, 225), layer="front"),
+    # round 21: the door swings: a half-open frame, then open, played once (door_swing.png, build_paint_edits.py),
+    # hinged on the ring's LEFT edge, away from its knob (it used to open on its own knob side over the lock panel)
+    prop("door_open", "The round door, open", 355.8, 478.1, visible=False,
+         spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False, grain=False), layer="floor"),   # under Tilly in the doorway
+    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 355.8, 478.1,
+         visible=False, spr=art("door_rim_front", 308, 225, grain=False), layer="front"),
+    # the top on the shelf spinning (build_top_spin.py prints this anchor); a piece of the painting, so no grain
+    prop("top_spin", "The spinning top, spinning", 182.1, 245.6, visible=False,
+         spr=art("top_spin", 66, 62, 12, 8, loop=False, grain=False)),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
-    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197)),
+    prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
-         spr=art("chest_lift", 310, 197, 3, 6, loop=False,
+         spr=art("chest_lift", 310, 197, 3, 6, loop=False, grain=False,
                  frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
     prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
-         spr=art("pepper_gone", 347, 295), layer="floor"),
+         spr=art("pepper_gone", 347, 295, grain=False), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
     prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
          spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
-    # her size is build_walkout_poses.py's (the trot starts from this loaf frame)
+    # her size is build_walkout_poses.py's (the trot starts from this loaf frame). Rounds 18-19 (Art and Sound): the
+    # loaf plays without its half-blink (frames 14-15 read as a cross stare at this size), so she sleeps content
+    # all game; her one look up is the peek
     prop("biscuit_loaf", "Biscuit, lying on her cushion", *PEEK["position"],
-         spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"]), shadow=LOAF_SHADOW),
+         spr=art("biscuit_loaf", 318, 320, 20, 2, scale=TROT["loaf_scale"], sequence=LOAF_FRAMES), shadow=LOAF_SHADOW),
     # the loaf's own frames in the loaf's place and size (build_sprites.py), so only her eyes change when it swaps in
     prop("biscuit_peek", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
          spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
@@ -514,7 +536,7 @@ attic_art = [
 # Seeing the drawing (Look, Hand or Talk) sets drawing_seen and stops both glimmers. The colours are then on screen,
 # so make.py prove's goal flag:drawing_seen=true shows a player can find the code (not only guess it).
 SEEN_DRAWING = [SF("drawing_seen"), ANIM("balloon_drawing"), ANIM("toy_chest")]
-TAKE_ALONG = SAY("I'll take it with me.", "drawing_take_along")
+UNPIN_HEAD = "I unpin Grandpa's drawing."
 UNPIN = SAY("I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me.",
             "drawing_unpin")
 
@@ -531,10 +553,10 @@ balloon_drawing = obj(
         # taken after a Look has already said the balloons: just the unpinning (round 11: no near-repeat of the Look;
         # the head and tail of the drawing_unpin take)
         # (the BISCUIT code is shown once her last word is said: drawing_taken, its reveal_when)
-        I("hand", SEQ(BEAT(SAY("I unpin Grandpa's drawing.", "drawing_unpin_head"),
+        # round 19 (the critic): one line, not two halves of one take (the tail "I'll take it with me." is retired)
+        I("hand", SEQ(BEAT(SAY(UNPIN_HEAD, "drawing_unpin_head"),
                            ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)),
-                      BEAT(TAKE_ALONG, after_voice=True, wait=0.1),
-                      AFTER(TAKE_ALONG, SF("drawing_taken")), in_view=False),
+                      AFTER(SAY(UNPIN_HEAD), SF("drawing_taken")), in_view=False),
           [F("drawing_seen")]),
         # one smart click lands here, so the pickup carries the clue too; the empty lid (build_lid_lining.py) shows
         I("hand", SEQ(BEAT(UNPIN, ADD("grandpas_drawing"), SHOW("lid_lining"), *SEEN_DRAWING, SCORE("drawing", 2)),
@@ -570,7 +592,7 @@ toy_boat = obj(
 # The order of the objects list is the order of the file (hotspots, then close-up things, then the art).
 # the chest lid with the drawing gone (the owner's repaint, merged by build_lid_lining.py): its numbers are the ones that script prints
 lid_lining = prop("lid_lining", "The chest lid, its drawing taken", 503.9, 443.4, visible=False,
-                  spr=sprite("sprites/lid_lining.png", 576, 360, 1, 1, 0, 0.7031, pass_through=True))
+                  spr=sprite("sprites/lid_lining.png", 576, 360, 1, 1, 0, 0.7031, pass_through=True, grain=False))
 
 objects = [round_door, toy_shelf, rocking_horse, floor_crack, toy_chest, biscuit_cat, round_window, armchair,
            lantern, wall_lamp, balloon_drawing, teddy_bear, toy_boat, *attic_art, lid_lining]
@@ -620,7 +642,7 @@ combinations = [
      "then": [SCORE("rod", 3)]},
 ]
 
-PROUD = "Left to right, just like reading! Grandpa's going to be so proud."
+DING = "Red, yellow, blue, green... DING! The little round door swings open. I did it!"
 FIRST_RED = "The first balloon is red! Then I go right, one balloon at a time."
 
 def key(colour, hex_colour, note=None, label=None):
@@ -656,12 +678,10 @@ color_lock = {
     "on_solve": [
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
         SCORE("door", 4),
-        # the DING, then (once it is said, if she hasn't set off) how she did it; Grandpa's note waits for the ending
-        SEQ(BEAT(SAY("Red, yellow, blue, green... DING! The little round door swings open. I did it!", "door_solved"),
-                 DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")])),
-            BEAT(IF([NF("walking_out")], [SAY(PROUD)]), after_voice=True, wait=0.5),
-            # and Grandpa calls up from the kitchen (round 12), if she hasn't set off yet
-            AFTER(SAY(PROUD), IF([NF("walking_out")], [GRANDPA("That's my puzzle-solver! The cocoa's on the stove!")]))),
+        # the DING, then Grandpa calls up from the kitchen (round 12), if she hasn't set off yet; his note waits for
+        # the ending. Round 18 (the critic): her "so proud" beat between them is cut, five celebrations were too many
+        SEQ(BEAT(SAY(DING, "door_solved"), DELAY(0.2, [SOUND("audio/sfx/door_chime.mp3")])),
+            AFTER(SAY(DING), IF([NF("walking_out")], [GRANDPA("That's my puzzle-solver! The cocoa's on the stove!")]))),
     ],
     # A ladder of misses (round 11): the first gets a word from her; the second, once she has seen the drawing, names
     # the first balloon (FIRST_RED; the hints climb the same rungs: lock_missed, then lock_missed2); the third is
@@ -717,7 +737,7 @@ attic = {
     "name": "Grandpa's Attic",
     "background_key": "attic",
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
-                "armchair", "window_rain", "yoyo_on_horse", "door_open", "magnet_on_shelf", "key_glint", "chest_open",
+                "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
@@ -777,22 +797,36 @@ attic = {
         "depth_scale": {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1},
     },
     "lighting_variants": [
-        {"when": [ST("floor_crack", "empty")], "lighting": {"flicker": True, "lights": [LANTERN, LAMP, WINDOW]}},
+        # round 18 (Art and Sound): the glint's light goes out with the glint at the CLINK, not when the pose ends
+        {"when": [{"type": "object_hidden", "object": "key_glint"}],
+         "lighting": {"flicker": True, "lights": [LANTERN, LAMP, WINDOW]}},
     ],
 }
 
 
 def _gemini_pictures():
     """The pictures a person made in Gemini, counted from the folders that keep them: every raw
-    generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted),
-    plus the painting installed as it came, which has no raw copy (closeups/grandpas_drawing.webp is cut from the
-    close-up by build_drawing_item.py, so it isn't counted: round 16, the builder)."""
+    generation (the true-size `ref_*` pictures attached to prompts are the agent's, not counted, and neither are the
+    agent's own Gemini API edits, listed in an imagegen-log.jsonl beside them: round 21). The close-up painting as it
+    came is kept in backgrounds/source/ (closeups/grandpas_drawing.webp is cut from the close-up by
+    build_drawing_item.py, so it isn't counted: round 16, the builder)."""
     root = os.path.dirname(HERE)
     raw = ["backgrounds/source", "backgrounds/edit_raw", "sprites/raw", "closeups/raw"]
-    n = sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
-            if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_"))
-    as_made = ["backgrounds/chest_closeup.webp"]
-    return n + sum(os.path.exists(os.path.join(root, f)) for f in as_made)
+    return sum(1 for d in raw for f in os.listdir(os.path.join(root, d))
+               if f.endswith((".webp", ".png", ".jpg")) and not f.startswith("ref_")
+               and f"{d}/{f}" not in _agent_pictures())
+
+
+def _agent_pictures():
+    """The pictures the agent made itself through the Gemini API (tools/advkit/imagegen.py logs each one)."""
+    root = os.path.dirname(HERE)
+    out = set()
+    for d, _, fs in os.walk(root):
+        if "imagegen-log.jsonl" in fs:
+            for line in open(os.path.join(d, "imagegen-log.jsonl")):
+                if line.strip():
+                    out.add(json.loads(line)["out"])   # relative to the scenario folder
+    return out
 
 
 chest_closeup = {
@@ -835,7 +869,7 @@ metadata = {
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
     # the Community card: keep these honest
-    "made_by": "an AI agent, with some human love",
+    "made_by": "an AI agent, plus some human love",
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable "
                  "draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures "
@@ -858,10 +892,11 @@ metadata = {
     "play_time": "5–15 min",
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
-               "Secret Round Door\", made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. "
-               "Footsteps and the other effects: made for this game.",
-    "made_prompt": "A one-room escape room made for a kid to solve. Sierra-style background, easy difficulty, just a "
-                   "couple of items and a couple of puzzles.",
+               "Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: "
+               "SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    # the owner's rule (Dec 12): no studio named in public copy, so the prompt's "Sierra-style" reads as the style it meant
+    "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy "
+                   "difficulty, just a couple of items and a couple of puzzles.",
     # the visual editor refuses to save into a generated scenario (the next build would wipe the edit)
     "generated_by": "scripts/build_scenario.py",
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
@@ -893,21 +928,26 @@ setting = {
     "ambient_audio": "audio/attic_rain.mp3",
     # her own catch-all lines, so no click falls through to the engine's generic ones
     "fallbacks": {
-        "hand": ["I wiggle the {object}. Nothing happens.", "I poke the {object}. Boop. Nothing.",
-                 "Hmm. The {object} doesn't do anything when I touch it."],
-        "talk": ["\"Hello, {object}!\" It doesn't say anything back.", "I tell the {object} a secret. It keeps it.",
-                 "The {object} is a very good listener. A very quiet one."],
+        # round 18 (the AI Agent, the skeptic): no {object} or {item} in any catch-all, so each can carry a recorded
+        # voice ({text, voice}) once the owner records them (RUNBOOK); the talk lines no longer repeat the
+        # thing-doesn't-answer joke the voiced talk lines already make
+        "hand": ["I give it a wiggle. Nothing happens.", "I poke it. Boop. Nothing.",
+                 "Hmm. It doesn't do anything when I touch it."],
+        # round 19 (the critic, the casual player): a joke that lands, and no reaction the picture doesn't show
+        "talk": ["I ask it for the door's colors. It keeps the secret.", "\"Psst!\" No answer. Wrong listener.",
+                 "Grandpa says everything up here has a story. Not this one, I guess."],
         # round 12: "I can't go in there" read oddly on the cat
         # round 17: no {object} here (names read oddly mid-sentence); the way out is always the round door
-        "move": ["I can't walk through that, silly! The way out is the round door.",
+        # round 19 (the critic): not a copy of Biscuit's voiced move line
+        "move": ["Bonk! Not that way. Grandpa's round door goes down to the cocoa.",
                  "That's not a door. The door is the round one!"],
-        "use_item": ["Hmm. My {item} doesn't do anything there.", "I try my {item}. Nope! That's not what it's for.",
-                     "My {item} and that? They don't go together."],
+        "use_item": ["Hmm. That doesn't do anything there.", "Nope! That's not what it's for.",
+                     "Those two don't go together."],
         "empty": {   # clicks on nothing
             "look": ["Nothing special there. Just attic. And some dust bunnies.", "Nothing there. Just the rain going pitter-patter.",
                      "I look and look. Nope, nothing."],
             "hand": ["I wave at nothing. Hi, nothing!", "My hand finds only air.", "Nothing there to grab."],
-            "talk": ["\"Hello?\" The attic is quiet. Just the rain.", "\"Anybody there?\" Only Biscuit, and she's busy."],
+            "talk": ["\"Hello?\" The attic is quiet. Just the rain.", "\"Anybody there?\" Just me and the raindrops."],
             "use_item": ["There's nothing there to use it on.", "I need to use it ON something!"],
         },
         "self": {    # clicks on Tilly
@@ -920,9 +960,16 @@ setting = {
     "max_score": 20,   # the stars on the way out; the six secret giggles are bonus points, on their own line
     "score_format": "{score} of {max} stars!",
     "max_bonus": len(GIGGLES),
+    # round 21 (the Game Designer): the giggles are found during play, not only on the end card: the chip at the top
+    # left counts them from the first one found. One entry per set of giggles found, read off the giggle flags
+    # themselves (a counter flag would be one more thing for a password to carry)
+    "status_line": [{"when": [F(f"giggle_{g}") if g in found else NF(f"giggle_{g}") for g in GIGGLES],
+                     "text": f"Secret giggles: {len(found)} of {len(GIGGLES)}"}
+                    for k in range(len(GIGGLES), 0, -1) for found in itertools.combinations(GIGGLES, k)],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
     # none found: an invitation, never "0 of 6" (round 13's panel)
-    "bonus_none": f"Secret giggles: none yet. There are {['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][len(GIGGLES)]} hiding up here.",
+    # round 18 (the skeptic): the card shows once she is downstairs, so no "yet" and no "up here"
+    "bonus_none": f"Secret giggles: none found. {['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][len(GIGGLES)]} are still hiding in the attic.",
     # round 13: a child didn't find the Items tab; it pulses (with the new thing's picture) every time she gets one,
     # and the first tip says where it is
     "item_tab_pulse": "every",
@@ -931,6 +978,8 @@ setting = {
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
     # round 16 (Art and Sound, the skeptic: "a clean cartoon sticker on a gouache room"): paper grain on her and every
     # sprite, inside the outlines and lit like the room (0.35 already reads dirty on her face at 1920)
+    # round 22: not on the pieces cut from the painting itself (the open chest and door, the empty lid, Pepper's empty
+    # spot): they carry the gouache already, and the grain on top read as a stippled patch on the lid's flat blue
     "sprite_grain": 0.3,
     "subtitle_style": "soft",   # outlined words over the room, no dark box (owner: the band covered her); bigger for beginner readers
     "music": "audio/music_attic.mp3",   # the owner's "Attic Door Adventure", looped (make_music.py)
@@ -986,6 +1035,80 @@ character = {
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},
 }
 
+# ── the opening cinematic (setting.intro_scenes, about 12 s; owner, Dec 16 2026: every game opens on what happened) ──
+# Gentle, for a young child: no Gemini picture, only the attic painting and the room's own sprites. Shot 1 starts on
+# the round window, rain falling outside, and pans down to the round door as Grandpa's lock clicks shut (a tiny shake,
+# a twinkle on the colour buttons) and his steps creak off down the stairs. Shot 2 continues from that framing (a cut
+# on the same picture): the camera pulls back to the whole attic as Tilly walks over from the window (she was up here
+# all along), at her own pace and step sounds, and stops where play starts her (attic's character spot), facing us. It lands on the
+# attic with transition "cut", so the room and her spoken opening start from the same picture. Sounds: the attic's
+# rain, lock_click and the stair creak (make_sfx.py), the sparkle, her wood steps. The card already named the game,
+# so no title card. Her lines say the premise (the puzzle, the cocoa): the intro only shows the door being locked.
+_ROOM_SPRITES = []      # the attic's sprites as play starts, so the cut to the room changes nothing
+for _oid in ("window_rain", "yoyo_on_horse", "magnet_on_shelf", "key_glint", "biscuit_loaf"):
+    _o = next(o for o in objects if o["id"] == _oid)
+    _sp = _o["sprite"]
+    _s = {"file": _sp["file"], "frame_width": _sp["frame_width"], "frame_height": _sp["frame_height"],
+          "columns": _sp.get("columns", 1), "frame_rate": _sp.get("frame_rate", 0), "scale": _sp["scale"],
+          "at": [_o["position"]["x"], _o["position"]["y"]]}
+    if _sp.get("sequence"):
+        _s["frames"] = _sp["sequence"]
+    if _sp.get("filter"):
+        _s["filter"] = _sp["filter"]
+    _ROOM_SPRITES.append(_s)
+_DOOR_SHOT = {"zoom": 1.8, "x": -64, "y": 10}            # the round door and its colour buttons (centre ~416, 370)
+_WALK = character["sprite_sets"]["walk"]
+_IDLE = character["sprite_sets"]["idle"]
+_START = (488, 640)                                      # the attic's character spot
+# round 21 (the critic): she used to walk in from the left edge, as if up some stairs there, which left a child
+# asking why she can't go back down them. She has been up here all along, watching the rain at the round window
+# (shot 1 starts there): she walks over from the window side, out of frame until the camera pulls back
+_WALK_FROM = (705, 624)
+_WALK_S = round(((_WALK_FROM[0] - 488) ** 2 + (_WALK_FROM[1] - 640) ** 2) ** 0.5 / 130, 2)   # her walk_speed (130)
+_STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
+# The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
+# intro mixer's 0.7, about -23.5 LUFS as heard: too hot for a bed, whose range is -40 to -28). 0.3 lands it near -31.
+_INTRO_RAIN = {"file": "audio/attic_rain.mp3", "loop": True, "volume": 0.3}
+INTRO = [{
+    "background": "backgrounds/attic.webp",
+    "fade_in": 1.5,
+    "camera": {"from": {"zoom": 2.0, "x": 240, "y": -180}, "to": _DOOR_SHOT, "seconds": 4.5},
+    "ambient_lighting": attic["ambient_lighting"],
+    "sprites": _ROOM_SPRITES,
+    "effects": [
+        {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
+         "size": 1.4, "alpha": 0.55, "speed": 140},                          # rain past the round window
+        {"type": "shake", "amount": 2, "cue": "line:2", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
+        {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
+         "size": 2.2, "alpha": 0.8, "cue": "line:2", "delay": 0.25},       # the colour buttons twinkle: a puzzle
+    ],
+    "sounds": [_INTRO_RAIN,
+               {"file": "audio/sfx/lock_click.mp3", "cue": "line:2", "volume": 0.4},   # heard ~-25, mid effect range
+               {"file": "audio/sfx/sparkle.mp3", "cue": "line:2", "delay": 0.35, "volume": 0.7},
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:2", "delay": 1.5, "volume": 0.6}],
+    "lines": [{"text": "A rainy evening at Grandpa's house.", "pause": 1.0},
+              {"text": "Click! Grandpa locks the round door and creaks off downstairs.", "pause": 0.6}],
+    "hold": 8, "tail": 0.4, "transition": "cut",
+}, {
+    "background": "backgrounds/attic.webp",
+    "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
+    "ambient_lighting": attic["ambient_lighting"],
+    "sprites": _ROOM_SPRITES + [
+        {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
+         "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
+         "at": list(_WALK_FROM), "move": {"to": list(_START), "seconds": _WALK_S}, "flip": True,
+         "until": _WALK_S, "fade": 0.05},
+        {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
+         "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
+         "at": list(_START), "delay": _WALK_S, "fade": 0.05},
+    ],
+    "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
+               for i in range(int(_WALK_S / _STEP))],
+    "hold": 3.8, "tail": 0, "transition": "cut",
+}]
+setting["intro_title"] = False      # the card already named the game: the intro opens on the rain
+setting["intro_scenes"] = INTRO
+
 # The opening is the room itself: her three intro lines, voiced, one sequence beat by beat. The first two hold clicks
 # (the premise must be heard); the third plays while she can already click.
 phases = [{
@@ -1018,6 +1141,13 @@ events = [{
     "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
     "trigger": ALL(HAS("magnet"), HAS("yoyo")),
     "effects": [DELAY(45, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
+}, {
+    "id": "sparkle_nudge",
+    "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her "
+                   "point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+    "trigger": ALL(INV("attic")),
+    "one_shot": True,
+    "effects": [DELAY(40, [IF([KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"), NF("walking_out")], [SAY(SPARKLE)])])],
 }, {
     "id": "kettle",
     "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",

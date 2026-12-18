@@ -40,6 +40,7 @@ const said = (es) => {
     if (e.type === 'message' && e.text) return e.text;
     for (const k of ['then', 'effects']) { const t = Array.isArray(e[k]) && said(e[k]); if (t) return t; }
     for (const b of e.beats || []) { const t = said(b.effects); if (t) return t; }
+    for (const st of e.steps || []) { const t = said(st?.effects); if (t) return t; }
   }
   return '';
 };

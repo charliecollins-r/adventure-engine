@@ -45,7 +45,7 @@ act1_feeding_station = {
           nudge="That dispenser's still working. Breakfast, maybe. Maybe not for me."),
         H("The morgue through the left passage and the archive to the right may both hold things I need.", when=[HAS("nutrient_paste_tube"), NF("morgue_visited")],
           nudge="I haven't been through the left passage yet."),
-        H("I haven't found a way off this deck yet, so I search the morgue and the archive properly.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("airlock_visited")],
+        H("I haven't found a way off this deck yet, so I search the morgue and the archive properly.", when=[HAS("nutrient_paste_tube"), F("morgue_visited"), NF("security_locks_overridden")],
           nudge="I've seen most of this end. Have I looked properly, though?"),
         H("The caged creature wants something from me, so I Talk to it again.", when=[F("prisoner_spoken"), NF("promised_freedom"), NF("prisoner_freed")],
           nudge="The Keth-Vari keeps watching me. I don't think it's finished talking."),
@@ -53,6 +53,8 @@ act1_feeding_station = {
           nudge="I made a promise. Whatever opens the locks on this deck opens that cage."),
         H("The cage is open, and the creature left scratches on its floor for me to Look at.", when=[F("prisoner_freed"), NF("vent_route_known"), ANY(F("promised_freedom"), F("prisoner_fed"))],
           nudge="The cage is empty. Not quite empty: something's scratched into the floor."),
+        H("The override opened the grate in the corridor floor. That's my way down.", when=[F("security_locks_overridden"), ANY(F("vent_route_known"), NF("prisoner_freed"))],
+          nudge="Every lock on the deck let go. The corridor floor included."),
         H("The drone is coming: out to the morgue or the archive until it passes.", when=[NEAR("hunter_patrol")]),
     ],
     "character": {"x": 161, "y": 637, "facing": "right", "sprite_set": "idle"},
@@ -137,13 +139,13 @@ def KETH_CHOIR():
 
 def CHOIR_HANDS():
     # the pilot squares "they are the ship" with the Choir hands, skulls and officers the floor shows (unvoiced)
-    return M("So the tall one, and whatever hands these locks were shaped for: fingers of the same thing.")
+    return M("So every lock shaped for those broad hands, every one of them I meet: fingers on one body. And I'm walking around inside it.")
 
 # Feeding it (the dialogue's choice and the paste used on it): the item goes at once, its thanks wait for his line.
 def FEED_PASTE():
     return SEQ(
         BEAT(M("I push the paste through the gap at the barrier's base. It sniffs, then wolfs it down.", voice=VO("pilot_keth_paste")),
-             SF("prisoner_fed"), SCORE("prisoner_fed", 3), REM("nutrient_paste_tube"), SF("keth_talking", "false")),
+             SF("prisoner_fed"), SCORE("prisoner_fed", 3), REM("nutrient_paste_tube"), SF("keth_talking", "false"), SF("keth_facing", "false")),
         # the gulp on "then wolfs it down" (the take's pauses: "It sniffs," ends 4.38 s, "then wolfs" starts 4.72 s)
         BEAT(SOUND("throat_gulp"), at_voice=4.9),
         BEAT(M("Warm. Thank you. You have a friend in this place now.", style="telepathic", voice="audio/voice/keth_fed.mp3"), after_voice=True),
@@ -156,7 +158,7 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
     # 2026: its walking in place looked wrong), turns to face the pilot on frame 3 from his first word until he picks
     # what to say (keth_talking); a head taller than him (332 px x 0.35), inside the barrier's frame
     sprite=sprite_file("sprites/caged_prisoner.png", columns=4, frame_rate=2, scale=0.35, sequence=[0],
-                       frame_when=[{"when": [F("keth_talking")], "frame": 3}],
+                       frame_when=[{"when": [ANY(F("keth_talking"), F("keth_facing"))], "frame": 3}],
                        # lit by its cage: the room's light, and a slow violet rim from the energy barrier around it
                        # (round 12; sprite.glow, not a drop-shadow in the filter, which the sprite-light lint can't read)
                        filter="brightness(0.85) saturate(0.85)",
@@ -204,20 +206,22 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
             ]), after_voice=True),
             in_view=True,
         ), when=[NF("prisoner_spoken")]),
-        # it stops pacing and faces him while the choices are open (keth_talking: every choice clears it with its
-        # deeds, and keth_talk_dropped if he walks out with the choices open)
-        I("talk", [SF("keth_talking"), DLG("The Keth-Vari turns to me, chain swinging.", [
+        # it faces him while the choices are open (keth_facing: every choice clears it with its deeds, and
+        # keth_face_dropped if he walks out with the choices open). Its own flag, not keth_talking: nothing but the
+        # sprite reads it, so the soft-lock search keeps it out of the state and folds the once-only choices
+        # (airlock_hinted, choir_nature_known) again (segment 1 had grown about 3x without that)
+        I("talk", [SF("keth_facing"), DLG("The Keth-Vari turns to me, chain swinging.", [
             CH(WAY_OUT, SEQ(
-                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_talking", "false"), SF("airlock_hinted")),
+                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_facing", "false"), SF("airlock_hinted")),
                 BEAT(KETH_WAY(), after_voice=True),
             ), when=[NF("airlock_hinted")]),
             CH(WHAT_ARE_THEY, SEQ(
-                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_talking", "false"), SF("choir_nature_known")),
+                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_facing", "false"), SF("choir_nature_known")),
                 BEAT(KETH_CHOIR(), after_voice=True),
                 BEAT(CHOIR_HANDS(), after_voice=True),
             ), when=[NF("choir_nature_known")]),
             CH(DUCTS, SEQ(
-                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_talking", "false"), SF("purge_warned"), SF("keth_sleep_water_told")),
+                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_facing", "false"), SF("purge_warned"), SF("keth_sleep_water_told")),
                 BEAT(M("The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.", style="telepathic", voice="audio/voice/keth_purge.mp3"), after_voice=True),
                 # the stasis fluid's "for later": plants the Heart Valve in the Gut
                 BEAT(M("And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches.", style="telepathic", journal=True, voice=VO("keth_sleep_water")), after_voice=True),
@@ -226,17 +230,17 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
                     F("prisoner_bond", "silent")),
             ]),
             CH(PROMISE, SEQ(
-                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("keth_talking", "false"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
+                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("keth_facing", "false"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
                 BEAT(M("Many have said this. I will believe you. Do not make me sorry, small one.", style="telepathic", voice="audio/voice/keth_promise.mp3"), after_voice=True),
             ), when=[NF("promised_freedom")]),
             CH("[Offer it the nutrient paste]", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")]),
             CH(GO, SEQ(
-                BEAT(ASK(GO, "pilot_keth_go"), SF("keth_talking", "false")),
+                BEAT(ASK(GO, "pilot_keth_go"), SF("keth_facing", "false")),
                 BEAT(M("Go. I will be here. I am always here.", style="telepathic", voice="audio/voice/keth_go.mp3"), after_voice=True),
             )),
         ])], when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("use_item", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")], item="nutrient_paste_tube"),
-        I("use_item", M("The shard sparks off the static and nearly takes my eyebrows with it."), item="pod_glass_shard"),
+        I("use_item", M("I hold up the shard. The Keth-Vari's three eyes follow it, then me. It's seen braver plans."), item="pod_glass_shard"),
         I("use_item", M("I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."), item="surgical_probe"),
         # it answers the likely items in its own (telepathic) voice; the rest get its fallback below
         I("use_item", M("Someone's promise. Carry it home for them, small one.", style="telepathic"), item="wedding_ring"),

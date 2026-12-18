@@ -1,0 +1,875 @@
+{
+  "scenario": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-16",
+  "commit": "b40c175",
+  "round": 2,
+  "status": "red",
+  "bar": "green = all nine personas ready and every score 9 or more",
+  "reviewers": "nine independent sub-agents, one per persona, each on fresh play, tour, script and audio material",
+  "average": 8.08,
+  "why": "Six of nine ready, Critic 8.2. Left: the climax beam reads as fog and the payoff happens in an empty room; the window says hull and sails over a dot (often behind his hat); the climb floats in front of the stair; the eating cat is lit and sized unlike the loaf; Regulation Fifteen is said to be stencilled on a bare barrel; and round 1's lessons are not yet in the agent guide.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.2,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it: a ten-minute free game with a real character in it. Amos's dry war with an inspector who never appears ('It's the only nail in this house he's ever driven'), Commodore ('A cat at peace with his crimes', 'He becomes heavier. He can do that') and the Regulation 14 joke are written, not generated. Round 1's big points have mostly landed. The window now brightens after the climb (climax-beam.png). The schooner has three window looks. The never-cut-book setup is on the main route (book.hand, oil_key.examine). Commodore gets the last line on the card. What keeps it from a 9 is small, and all of it shows: the one voiced puzzle payoff still contradicts the line before it; 'I can count her sails now' plays over a window with no sails in it; the Mary Pell stake is raised and then dropped; and the ending tells the same image twice and gives its punchline away beforehand.",
+      "improvements": [
+        {
+          "title": "Cut 'never cut since the day it was printed' out of the key clip",
+          "detail": "On the main route (play log steps 007 and 009) the player first reads book.hand: 'near the front one fold has been slit and pasted shut again, over something flat and hard'. Seconds later the voiced key_found line says 'Page fourteen, never cut since the day it was printed. And sealed inside it, a brass key.' Back to back, those two lines contradict each other, and it happens at the game's best payoff. The follow-up line ('Haskell slit the fold, slid his key in and pasted it shut again') only shows if the player uses the scissors twice. No new recording is needed. Cut the clause out of audio/voice/key_found.mp3 at its word timings, and match the text: 'Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.'",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The voiced key line says the page was 'never cut', right after the book line said Haskell slit and pasted it.",
+          "where": "book.use_item[wick_scissors] {!key_found} (audio/voice/key_found.mp3) in scripts/build_scenario.py",
+          "fix": "- Find the clause's start and end with ElevenLabs word timings (or a silence detector) and cut it out with ffmpeg (a 20 ms crossfade).\n- Re-master the clip to -16 LUFS.\n- Change the line's text in the generator to 'Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.' and update voices.json so the clip still attaches.\n- Run the validator (voice-text match).",
+          "attach": []
+        },
+        {
+          "title": "Show the sails Amos says he can count",
+          "detail": "schooner-3.png: 'I can count her sails now. She can't see the rock under her.' The window shows rain, waves and at most the same small lantern dot, with no ship at all. The threat is the game's only tension, and its last escalation is said, not seen. The same goes for schooner_2's 'rolling hard'. The win picture already has a good pixel schooner. A small sail silhouette in the window, growing over the three stages, would make the clock real.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "At the last warning Amos counts her sails, but the window shows no ship.",
+          "where": "schooner_light object and window view; events schooner_2/schooner_3; scripts/prompts/",
+          "fix": "- Generate one small pixel sheet (2 frames: a far and a near schooner silhouette with a lit lantern) through imagegen.py, in the room's palette, on #0000FF. Or cut the ship from the win picture and shrink it on the grid.\n- Show frame 0 from schooner_2 and frame 1 from schooner_3 (set_state, or visible_when per flag), clipped to the window.\n- On lamp_lit, run it off to the left with move_object and fade_out.",
+          "attach": []
+        },
+        {
+          "title": "Stop the ending saying the same thing twice",
+          "detail": "After the climb, the room beat is 'The beam is on the water. Out on the swell, her lantern is swinging away to port.' A few seconds later the voiced card opens with 'Out past the ledge, the schooner's lantern swung hard to port, and away.' That is the same image in the same words, twice in ten seconds, at the climax. The in-room beat is unvoiced, so it is free to change. Use it for what only the room can show, and give the card the telling.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The room line and the voiced win card both say her lantern swings away to port, back to back.",
+          "where": "stair.move sequence beat 2 (traverse then), and window.look {lamp_lit=true}",
+          "fix": "- Make beat 2 something seen from below: 'Light comes down the stair from ninety-one steps up. Through the glass, her lantern stops, hangs a moment, and leans away.' (or drop the beat and keep the window flash).\n- Leave the window.look {lamp_lit} line as it is.",
+          "attach": []
+        },
+        {
+          "title": "Pay off the Mary Pell",
+          "detail": "The game raises a personal stake three times. cat.look: 'Ship's cat off the Mary Pell'. window.look {schooner_2}: 'Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.' The self-look: 'My brother sailed the Mary Pell; when she was sold, her cat came ashore with me.' The ending never touches it. One epilogue part would turn a mechanical rescue into a small, felt one, and the card already has room for it. No voice is needed: epilogue parts are unvoiced captions.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The brother and the Mary Pell are set up as the reason this ship matters, then forgotten at the end.",
+          "where": "stair.move game_over epilogue",
+          "fix": "Add an epilogue part, shown on the flag set by the schooner_2 window look (or always): 'I wrote my brother that night too. That letter I finished.' Or tie it to the cat: 'Commodore was back on the wick box by midnight, the way he used to sleep on the Mary Pell's chart locker.'",
+          "attach": []
+        },
+        {
+          "title": "Don't tell the punchline before the ending",
+          "detail": "The last line, 'I left out the part about the key', is the game's sign-off joke. ledger.look {key_found} gives it away beforehand almost word for word: 'A new paragraph about Haskell is writing itself. I'll leave out how I found the key.' oil_key.examine already gives the setup ('I'd have to tell them I never cut their book'). The ledger line should build toward the joke, not tell it.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The ledger look tells the ending's last line before the ending does.",
+          "where": "ledger.look {key_found=true}",
+          "fix": "Rewrite it as: 'My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March.'",
+          "attach": []
+        },
+        {
+          "title": "Rename the bonus so it fits the story",
+          "detail": "The end card reads 'Small mercies: none found. There are 5 in this room.' The five bonuses are the table's wreck story, the ledger, the shelf's whale book, the notice-burning line and Commodore's ear. Those are character beats, not mercies, so the label reads like a template. 'None found' on a winning card also scolds a player who just saved a ship.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Small mercies' doesn't name what the five bonuses are, and 'none found' scolds a winner.",
+          "where": "setting.bonus_format / bonus_none",
+          "fix": "- bonus_format: 'Keeper's asides heard: {bonus} of {max_bonus}'\n- bonus_none: 'Amos had {max_bonus} more things to say about this room, if you'd asked.'",
+          "attach": []
+        },
+        {
+          "title": "Thin the counted motifs once more",
+          "detail": "'Nineteen years' appears in stove.hand, stair.look, a look fallback, the talk fallback and wick_scissors.examine. 'Ninety-one steps' appears in intro_4, stair.look, the stair.move beat and the last hint. 'Regulation Fifteen' is named in six places. Each is good once or twice, and together they read as a tic. Every line involved is unvoiced except intro_4.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "'Nineteen years', 'ninety-one steps' and 'Regulation Fifteen' are repeated until they wear thin.",
+          "where": "stove.hand, fallbacks.look/talk, wick_scissors.examine, stair.look, hint {all three items}",
+          "fix": "- stove.hand: 'Hot. I knew it was hot. I touched it anyway.'\n- fallbacks.talk: 'I've talked to worse on this rock, but not tonight.'\n- wick_scissors.examine: 'They've trimmed every wick on this rock. Tonight they cut paper.'\n- Last hint: 'Up the stairs, and light it.'\n- Keep 'nineteen years' in stair.look and the look fallback only.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.5,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today as a fair, tidy ten-minute puzzle box. Most of round 1's points are fixed. Item-on-item tries now get real answers ('Light a wick in my fist?'). The years add up ('Nineteen years trimming wicks'). The key was 'slit and pasted shut again'. Regulation Fifteen is stenciled on the butt and the first match only stops his hand. The table's Look names the scissors and the can. Every hint now opens with a nudge. The uncut-book aha is still the highlight, and the single death is warned three times. What keeps it under 9 for me is a handful of small fairness and readability slips. The opening's fifth line solves the first puzzle outright. The drying matchbox is a 3x4-pixel grey speck that Amos stands in front of while it dries (shots 005, 019). The shelf's Look names four books but not the one that matters. Hand on the stove ignores the matches on it. It is also shallow: three parallel threads of one to three steps each, and every one of them is named in a Look.",
+      "improvements": [
+        {
+          "title": "Let the player see the matches dry",
+          "detail": "stove walk_to is (200,692,'up'), so Amos stands squarely in front of the stove top. In play shot 005 'The matchbox on the stove has stopped steaming.' appears while his body covers the box and its steam, and in 019 he covers it again as he takes them. Even in the clear (tour matches-drying.png) the box is a grey 3x4-game-pixel speck on dark iron. The puzzle's only feedback is a timed change that the player can't see. Move the stand spot to the stove's right flank, about (262,692,'left'), so he faces the stove and leaves the top in view. Then draw matches_wet_prop / matches_prop a size up, with a red-headed match or two showing, so they read against the iron.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The matches dry behind Amos's back, and the box is too small to see on the stove.",
+          "where": "Keeper's Room, stove and matches_spot walk_to (scripts/build_scenario.py), sprites matches_wet_prop / matches_prop",
+          "fix": "- Stove and matches_spot walk_to: about (262,692,'left'), clear of the stove top.\n- Redraw the drying matchbox prop larger, with visible match heads (props are cut in code from items.png).\n- Re-run the tour stop matches-drying and check the steam and the box are visible while he stands there.",
+          "attach": []
+        },
+        {
+          "title": "Don't solve the first puzzle in the opening",
+          "detail": "Opening beat 5, unvoiced: 'The matches first. They're soaked, and they'll want the stove before they want anything.' That is the whole matches puzzle, given away before the player has clicked anything. The clues are already in the room: wet_matches.examine ('soaked through'), stove.look ('Still hot, and it'll stay hot till morning'), and the matches hint ladder ('Wet matches want heat, and I know what's hot in here'). Reword beat 5 to point without solving: 'The matches first. Soaked through, the lot of them.' The voiced beats 1-4 stay as they are.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The opening tells the player exactly where to dry the matches, so the first puzzle is never a puzzle.",
+          "where": "Opening, beat 5 (scripts/build_scenario.py, opening sequence)",
+          "fix": "- Beat 5: 'The matches first. Soaked through, the lot of them.'\n- Run --hint-trail and confirm the matches nudge still comes first.",
+          "attach": []
+        },
+        {
+          "title": "Put the Instructions on the shelf's Look, and make the right green book unambiguous",
+          "detail": "The notice sends the player to 'Instructions to Light-Keepers'. A player who Looks at the shelf (hotspot 498,168 88x104) gets 'Tide tables, a Bible, the Coast Pilot, and a book about whales I've read eleven times.' It lists four books, and the one the notice just named isn't among them, which reads as 'not here'. The painting also shows two green spines side by side at the shelf's right end, and the hint says 'the tall green book at the end of the shelf'. Add it to shelf.look: 'Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.' Then check the book hotspot (586,172 50x96) covers both green spines, or name the taller one in book.look.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Looking at the shelf lists every book except the one the notice points to.",
+          "where": "Keeper's Room, shelf.look and book hotspot (scripts/build_scenario.py)",
+          "fix": "- shelf.look adds '…and the Board's green Instructions, never opened.' (unvoiced).\n- Check with preview-hotspots that the book box covers both green spines.",
+          "attach": []
+        },
+        {
+          "title": "Hand on the stove should know the matches are on it",
+          "detail": "Once the matches are drying, the stove (190x260) still answers Hand with 'Hot. I knew it was hot. I touched it anyway.' The matchbox hotspot is only 36x34 and sits inside the stove's box. A player who clicks the stove to collect the matches gets a burn joke, and may decide they aren't ready. Add conditional stove.hand lines before the default. While matches_drying and not matches_dry: 'Not yet. They're still steaming.' While matches_dry and the matchbox is still there: run the same effects as matches_spot.hand. This is the standard 'pick up from the parent' courtesy.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Clicking the stove to take the dried matches gets 'Hot. I knew it was hot.'",
+          "where": "Keeper's Room, stove.hand (scripts/build_scenario.py)",
+          "fix": "- stove.hand [matches_drying, !matches_dry]: 'Not yet. They're still steaming.'\n- stove.hand [matches_dry, matchbox visible]: the matches_spot.hand effects.\n- Re-run make.py prove (nothing new is granted, just another way to take them).",
+          "attach": []
+        },
+        {
+          "title": "Make the padlock read as a padlock",
+          "detail": "The notice and the tap's Look both talk about Haskell's padlock, but at the tap (room-start.png, around 1400,860 at 1920 wide) there is only a brass tap with a dark grey blob under it. Nothing in the picture says 'locked'. A veteran Looks at it anyway, but a padlock you can see is the clue, and its dropping open is the payoff of the longest thread. Draw a small brass padlock prop with a shackle, hung through the tap handle, two or three game pixels bigger than now. Swap it for the hanging-open frame when oil_tap goes to open. It can be cut from items.png like the other props, or drawn in code on the 320x180 grid.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The padlock the whole oil thread is about is hard to see on the tap.",
+          "where": "Keeper's Room, oil_tap (sprite prop), scripts/build_room.py or build_props",
+          "fix": "- A visible brass padlock prop through the tap handle while oil_tap is locked; an open-shackle version once unlocked.\n- Check on the pixel grid with check-pixel-art.py.",
+          "attach": []
+        },
+        {
+          "title": "Answer the last natural item tries",
+          "detail": "Item coverage is 43% (51 of 119). The combinations and the big pairs are covered, but a few tries a veteran makes still fall through to 'The {item} won't help there.' Suggested lines:\n- lamp_wick on oil_tap: 'Soak it now and I'll drip kerosene up every step. It goes in dry.'\n- wick_scissors on wick_box: 'The new ones are trimmed at the works. The Board saw to that much.'\n- wick_scissors on stove: 'Scissors on a hot stove. I'll want to hold them again.'\n- wet_matches on coat_hook: 'Back under the leak? That's how they got this way.'\n- kipper on barrel / oil_tap: 'Kipper in kerosene. Even Commodore has standards.' (the tap has it; the barrel doesn't).\n- dry_matches on table: 'Not near my letter. Not yet, anyway.'",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "A few obvious tries (wick in the oil tap, wet matches back on the hook) still get the generic catch-all.",
+          "where": "TRIES table in scripts/build_scenario.py",
+          "fix": "- Add the six answer-only lines above (message only, nothing consumed).\n- Re-run validate --showcase and check the item-coverage matrix.",
+          "attach": []
+        },
+        {
+          "title": "One more layer of thinking somewhere on the path",
+          "detail": "Every step is a single hop that a Look names outright. The scissors say 'or a page', the table names the can, the cat says 'he eats from his dish', and the oil can sparkles with a glow on a floor the table's Look already points to. Only the book asks the player to connect two things (the notice's Regulation 14 to the uncut book). Two cheap ways to add one deduction without adding length. (1) Drop the glow on oil_can_spot: the table's Look already names it, and the sparkle makes it a gimme. (2) Let Commodore not leave for a cold kipper in a cold dish: warm it on the stove first (stove.use_item[kipper] already jokes about warming it). This only works if the line is rewritten to point that way, it is checked in the proof, and the hint gets a rung. Option 1 is S. Option 2 is M and is a design call, so offer it rather than impose it.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Apart from the book, every puzzle is solved by reading the Look that names it.",
+          "where": "oil_can_spot sprite glow; cat/dish/stove thread (scripts/build_scenario.py)",
+          "fix": "- Remove glow=GLOW from oil_can_spot (the table's Look names the can).\n- Optional: kipper must be warmed on the stove before Commodore will leave the box; rewrite stove.use_item[kipper] and dish.use_item[kipper] lines, add a hint rung, re-prove.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.4,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today. Almost every round-1 complaint has been fixed, and the first five minutes are now about as friendly as a point-and-click gets. Four voiced opening lines give me the whole job ('New wick, full can, dry match. Then ninety-one steps.'), and the fifth tells me where to start ('The matches first'). verb_nudge is on. The oil can glows under the table, and the table's Look lists the scissors and the can. Steam rises off the stove while the matches dry, and they're ready in 14 s. Hand on the green book now ends 'Those pages want cutting'. The match-near-the-oil death warns me first and has Undo. The schooner lines in the window turn up the pressure without a fail timer. The ? hints are a nudge then an answer and never leave me stuck. The cat-and-kipper trade (the leap, the thump, 'dropped sea bag') is still the bit I'd tell a friend about. What still costs points is all small. The climax doesn't show the schooner turning: the lantern dot barely moves and the room just goes pale green. The wick, oil can and matches stay in my item strip while the lamp is lit upstairs. The drying matchbox is a tiny dark speck on the stove. The scissors don't glow the way the oil can does. And the end card tells me about 5 'small mercies' I never knew I was collecting.",
+      "improvements": [
+        {
+          "title": "Show the schooner actually turn away at the climax",
+          "summary": "The game ends on 'her lantern is swinging away to port', but in the window the lantern dot hardly moves and the glass just goes pale green.",
+          "detail": "In climax-beam.png the window is lit with a pale green wash. The schooner's lantern dot sits at about (632,490) of 1920, against about (680,500) before (climb-stairs.png). For a casual player that is not 'swinging hard to port'. This is the moment the whole game builds to, and the win card's picture shows the beam on the ship more clearly than the game does. Two or three seconds of the lantern sliding left and fading, with a beam sweeping across the glass, would make the payoff land before the card.",
+          "where": "View room, the window (282,176 110x240); the stair.move sequence beat 2 ('The beam is on the water...'); tour shot climax-beam.png",
+          "fix": "- Add a small lantern sprite object (a 2-3 game-pixel yellow dot) over the painted one in the window, shown when lamp_lit is set.\n- In beat 2, run move_object on it 30-40 units left and a little down over about 2.5 s, with fade_out at the end.\n- Add a view.particles flash in the window region with when lamp_lit and every [1.5, 2] (or a pulsing lighting_variants light), so the beam reads as sweeping instead of a static wash.\n- Hold beat 2 about 1 s longer before the card. Check it with tour.cjs's climax-beam stop.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        },
+        {
+          "title": "Empty the item strip when he takes the three things up",
+          "summary": "During the climb and the beam beat, Lamp Wick, Full Oil Can and Dry Matches are still in my items, though the lamp is lit with them.",
+          "detail": "climb-stairs.png and climax-beam.png both show the three items in the strip on the right while the line says the beam is on the water. It's a small continuity slip, but it's the last thing I see before the card, and it makes the climb feel like a cut rather than a deed.",
+          "where": "stair.move (the winning interaction), scripts/build_scenario.py",
+          "fix": "When the climb starts (the traverse's then, before beat 2), add remove_item for lamp_wick, oil_can_full and dry_matches. Nothing after the climb needs them, so this can't soft-lock. Re-run route-check.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        },
+        {
+          "title": "Make the drying matchbox easy to spot, and the moment it's dry",
+          "summary": "The matchbox on the stove is a dark speck about 10 px across, and when it dries nothing changes on screen apart from the line.",
+          "detail": "In matches-drying.png the box sits at about (410,690) of 1920, dark on dark iron. The steam wisps help while it dries. But once 'The matchbox on the stove has stopped steaming.' plays, a player who wandered off to the cat has nothing to look for. The hotspot (matches_spot 190,440 36x34) is fine; it's the reading that's weak.",
+          "where": "Objects matches_wet_prop, matches_prop, matches_spot; the stove.use_item[wet_matches] delay_then",
+          "fix": "Give matches_prop the same sprite.glow the oil can has, until it is taken. Add a short tick or hiss play_sound in the delay_then beside the 'stopped steaming' line, so the change is heard as well as read. Optionally brighten the box's sprite one step so it separates from the stove top.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        },
+        {
+          "title": "Give the wick scissors the oil can's glow",
+          "summary": "The oil can glows, but the scissors are a thin dark shape at the table's edge, right beside his head in the first shot.",
+          "detail": "In 000-start.png the scissors sit at about (785,660), a small dark X against the table edge right next to Amos's face. The table's Look names them, which helps, but a casual player who reads the notice and the book's 'Those pages want cutting' still has to find a 6-pixel object. Matching the oil can's treatment would be consistent: every needed pickup glows until taken.",
+          "where": "Object scissors_prop; the hero's start spot",
+          "fix": "Add sprite.glow (the same values as the oil can) to scissors_prop until it is taken. Optionally start Amos about 40 units further left, so nothing on the table sits beside his head in the first frame.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        },
+        {
+          "title": "Tell me when I find a small mercy",
+          "summary": "The end card says 'Small mercies: none found. There are 5 in this room.', but nothing during play ever told me they exist.",
+          "detail": "The five bonus points (the table's history, the letter, the whale book, talking to Commodore, an off-path try at the notice) are a nice replay hook, but they're invisible. I only learn about them on the card, after the game is over. A small cue the first time one is found would teach the idea while I can still go looking, and make me poke at more things in a one-room game.",
+          "where": "add_score with bonus: true (table.hand and the four others); win card bonus_none",
+          "fix": "On each bonus add_score, play a soft chime (a stand-in from tools/sfx.py), and on the first one show a short toast or subtitle: 'A small mercy (1 of 5).' Alternatively, mention them once in the item_tip or the last opening line's hint. Keep the card text as it is.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        },
+        {
+          "title": "Voice the three schooner warnings",
+          "summary": "After the opening, Amos goes nearly silent; the schooner's approach, the game's only pressure, is unvoiced text.",
+          "detail": "Only 7 clips exist: the four opening lines, the cat's leap, the key and the win. The three timed events ('The schooner's lantern is nearer. She hasn't turned.', 'Closer. I can see her hull now...', and the schooner_3 line that changes with what's missing) are the lines that most keep a casual player moving. Hearing them in the same voice as the opening keeps the stakes alive. About 400 characters for the base lines, more for the four schooner_3 variants. Credits are scarce, so voice the first two and the most common schooner_3 variant first.",
+          "where": "events schooner_1, schooner_2, schooner_3 (scripts/build_scenario.py)",
+          "fix": "Batch these lines in the opening's voice and settings, one take each, installed with advkit voice.py. Skip if the credit reserve won't allow it; the game works without them.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.5,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "Yes: still the cleanest small package in the repo, and round 1's two big gaps are closed. CI now runs the validator, route-check, `make.py check --strict` and prove. `scripts/prompts/pictures.json` lists every picture with its prompt, references in order, model, aspect and cost. I rebuilt every art script on a copy and got byte-identical output except one file, and the packed zip is a lean 2.08 MB. What keeps it from a 9: the build boilerplate is copied into every script (two still break outside the repo), prove reports 'deaths reachable (0)' for a game with a death, the art isn't checked for drift, and it still skips the one engine feature the game most needs to show, a close-up of its clue.",
+      "improvements": [
+        {
+          "title": "Prove says 'deaths reachable (0)' in a game with a death",
+          "detail": "`make.py prove` prints 'deaths reachable (0)', but Regulation Fifteen is a real death: the tour's death.png, and the oil butt's second dry-match try in scenario.json near line 2702 (`game_over` 'Regulation Fifteen'). The cause is the soft-lock search's cone of influence (tools/softlock-search.mjs around line 518-530). With `--goal win` it drops the oil-butt interactions because they don't touch a win variable, so the death report counts only deaths inside the cone. A builder reading the proof would conclude the warned death can't happen, or that it was never wired. That is the wrong lesson from the showcase that teaches 'one fair, warned death' (design.md → Death).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The proof says no death is reachable, but the game has one.",
+          "where": "tools/softlock-search.mjs (cone of influence, the 'deaths reachable' report); scenarios/halfmoon-ledge/scripts/make.py prove()",
+          "fix": "- Always put `gameover` writes in the cone, or run a second cone-free pass that only lists reachable `game_over` lose cards.\n- Failing that, print 'deaths reachable (in the goal's cone): 0; N game_over effects outside it not searched'.\n- Add a test in tools/test/ on a one-room fixture with a warned death outside the win's cone.",
+          "attach": []
+        },
+        {
+          "title": "One shared bootstrap, and fix the two scripts that ignore ADVENTURE_ENGINE",
+          "detail": "Round 1 asked for a shared make runner, and the copying has spread. The 12-line `_engine_root()` (ADVENTURE_ENGINE, else walk up to tools/advkit) is pasted into seven scripts: make.py, build_scenario.py, build_cover.py, build_floors.py, build_idle_life.py and make_audio.py among them. build_room.py:24 and build_sprites.py:28 skip it and hardcode `../../../tools`. I copied the folder out of the repo and set ADVENTURE_ENGINE: both died with `ModuleNotFoundError: No module named 'advkit'`, while the other scripts ran. Workshop builders will keep their scenario outside this checkout, so that is the case that has to work. make.py's docstring still says 'Tilly's make.py, as a starting point', and its body is Tilly's runner with the names changed.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Every build script carries its own copy of the same setup code, and two of them only work inside this repo.",
+          "where": "scenarios/halfmoon-ledge/scripts/*.py; tools/advkit (new module); tools/new-scenario.mjs template",
+          "fix": "- Add `tools/advkit/bootstrap.py`, or a 3-line `scripts/_engine.py` the scaffold writes, that finds the engine root and sets sys.path.\n- Every script does `import _engine`.\n- Make make.py a thin call into `advkit.make.run(ID, art=[...], steps=...)`, shared with Tilly and Blackmarsh.\n- Fix build_room.py and build_sprites.py now.\n- Add a CI step that copies the folder to a temp dir and runs `make.py art scenario check` there with ADVENTURE_ENGINE set.",
+          "attach": []
+        },
+        {
+          "title": "Check the art for drift too, not just scenario.json",
+          "detail": "`check --strict` rebuilds only scenario.json. I ran build_room, build_sprites, build_idle_life and build_floors on a copy. Every output came back byte-identical except backgrounds/floor_masks/room.png: 2,340 pixels differ around (1116-1182, 480-564), where the notice is. The floor itself is the same (216,648 magenta pixels in both), but the painting under it predates the later reprint of the notice. Harmless here. It shows, though, that nothing proves the committed art is what the scripts make. On the first game sold on 'every picture made by the agent, reproducibly', that is the claim that most needs a check.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing checks that the committed pictures are what the build scripts make, and one is already stale.",
+          "where": "scenarios/halfmoon-ledge/scripts/make.py check(); backgrounds/floor_masks/room.png",
+          "fix": "- Commit the rebuilt floor mask.\n- Add an `art` leg to `check --strict`: copy the scenario to a temp dir, run the ART scripts, then compare every file they write against the committed file. List the files that differ and exit 1.\n- It takes seconds for this room, so CI can run it.",
+          "attach": []
+        },
+        {
+          "title": "Show the clue: a close-up of Haskell's notice",
+          "detail": "The whole puzzle turns on the notice ('The key is kept per Regulation 14, Instructions to Light-Keepers'), but on screen it is a small sheet of grey lines with a red seal (every tour shot; notice.png). The words arrive only as a subtitle quoting it. `show_closeup` is a headline engine feature, and the game uses 25 effect types without it. A close-up with the print drawn in code (build_room.py `notice()` already prints it on the room) would show builders how to make a readable clue picture without hoping Gemini spells it. Page fourteen with the key is the natural second close-up. Round 1 raised this, and it still holds.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The clue everything depends on is unreadable grey lines on the wall; its words only appear as a subtitle.",
+          "where": "Haskell's notice object (scenario.json); scripts/build_room.py notice(); scripts/build_scenario.py",
+          "fix": "- Render a 320x180 close-up of the notice in build_room.py from the same code-drawn print, in a pixel font on the paper with the red seal. This is code, not a Gemini call, so it costs nothing.\n- Look on the notice → `show_closeup` with Amos's quoted line underneath.\n- Optionally do the same for the slit page fourteen with the key in it, using one cheap Gemini picture plus code-drawn text.\n- Add both to `metadata.lint.picture_facts`, so `--showcase` crops them beside their facts.",
+          "attach": []
+        },
+        {
+          "title": "Fix the drift between design.md and CLAUDE.md (13 calls, $0.84 vs 9 pictures, $0.60)",
+          "detail": "design.md, pictures.json (`total_usd_est` 0.843) and the card's credits all say 13 Gemini calls, about $0.84. CLAUDE.md's Scenarios table still says '9 pictures, about $0.60'. The cost of agent-made art is the headline fact other builders will quote, so the figures must agree. check-docs.mjs could read it from pictures.json.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The project's own docs give two different counts and costs for the game's pictures.",
+          "where": "CLAUDE.md → Scenarios table; tools/check-docs.mjs",
+          "fix": "- Change CLAUDE.md to '13 Gemini calls (3 superseded, 1 try-out), about $0.84'.\n- In check-docs.mjs, fail when a doc's figure for a scenario differs from its `scripts/prompts/pictures.json` `total_usd_est` or count.",
+          "attach": []
+        },
+        {
+          "title": "A `make.py gen <picture>` step that re-makes a picture from pictures.json",
+          "detail": "pictures.json now records everything needed to re-make each picture. A builder still has to assemble the command by hand: `imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>`, and the README row still writes `--ref ...`. One step that reads the manifest would make the agent-art pipeline something a builder runs, not reads. Logging it back into pictures.json would also keep `total_usd_est` honest.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Re-making a picture still means hand-typing a command from a manifest.",
+          "where": "scenarios/halfmoon-ledge/scripts/make.py; tools/advkit/imagegen.py; scripts/README.md (the prompts row)",
+          "fix": "- Add `imagegen.py from-manifest scripts/prompts/pictures.json <out> [--budget]`, wired as `make.py gen <out|all-current>`.\n- Skip superseded entries, refuse to overwrite a raw without `--force`, and append the new cost to the manifest.\n- Update the README row and the agent guide's 'Making the Pictures Yourself' to point at it.",
+          "attach": []
+        },
+        {
+          "title": "Drop or qualify the 'feature: voiced' tag",
+          "detail": "metadata.tags has 'feature: voiced', but 7 of about 150 lines are voiced. The showcase checklist says '7 of 26 route lines voiced'. These tags become Workshop tags (docs/STEAM.md), so a player filtering for voiced adventures would get a mostly subtitled one. The credits line is honest ('seven payoff lines'), but the tag oversells.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The card's tag says the game is voiced; almost all of it is subtitles.",
+          "where": "scripts/build_scenario.py metadata.tags; tools/lint/tags.mjs",
+          "fix": "- Replace the tag with 'feature: voiced moments', or drop it.\n- In tools/lint/tags.mjs, warn when 'feature: voiced' is on a game whose `voice.py --report` coverage is under about 60%.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 7.8,
+      "potential": 8.9,
+      "ready": true,
+      "verdict": "A real step up from round 1 (7.2). The keeper's room is still the best thing here: one 320x180 VGA picture with a stove, an arched storm window, a green rulebook, the oil butt and an iron spiral stair, and Amos sits on the same grid at scale 3, darkened by sprite_filter into the lamp and stove light. Round 1's staging complaints are mostly gone. Amos no longer stands on Commodore: in play 017 the cat eats at the dish and Amos stands clear to its right. The kneels are real kneels with a hand at the dish, the tap and the box (tour kneel-dish, kneel-tap, kneel-box). Haskell's notice now has a header, lines of type and a red seal. The climb shows him going up the stair with his head lost behind the ceiling foreground (climb-stairs). Both required pickups glow. The game is consistent, readable and calm, and I'd recommend it as a free five-minute piece. What still keeps it under 9 is the payoff, plus some finish. The 'beam' when the lamp catches is a full-window pale green-grey wash (tour climax-beam). It reads as fog rolling in, not a beam on the water, and it flattens the waves the line talks about. The eating cat is filtered to brightness(0.5), so next to the stove, the warmest spot in the room, he goes darker and muddier than the loaf on the box and looks like a different cat. He is also 48 px long against a 25 px loaf. The lightning is a soft round disc in the window, like a moon or a lamp, on a random 9-18 s timer. The thunder is baked into the 48 s bed at 11.0 s and 33.5 s, so flash and thunder never match. Picking up the matches parks Amos in front of the stove, hiding the firebox, the left half's only light (play 019). The matchbox on the stove is still about 4x6 game pixels. The death is a dimmed room under a title card with no flash, shake or picture. Sound is clean and on the loudness table (`advkit/audio.py --check`: 0 off-table; bed heard at -39, music at -34, voices at -17). But it is all stand-in: a chiptune shanty, a noise storm bed and code-made foley. The music cuts at the climb (`music_variants` → null), and the lamp catching and the win have only a 1.4 s whoomph and a 2.4 s brass chord. The one emotional beat in the game has no score.",
+      "improvements": [
+        {
+          "title": "Make the lamp's beam a beam, not fog",
+          "detail": "tour climax-beam.png: once lamp_lit is set, the `beam` object (sprites/idle/beam.png, 36x60, 20 frames) covers the whole window with a pale green-grey haze. The storm clouds and waves go flat grey, and the schooner's lantern is still a single orange dot. The line over it says 'The beam is on the water. Out on the swell, her lantern is swinging away to port.' Neither the beam nor the water shows it. This is the only payoff the room has.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "When the light comes on, the window just goes foggy; you never see a beam cross the sea.",
+          "where": "Keeper's Room window, object `beam` (sprites/idle/beam.png, built by scripts/build_idle_life.py)",
+          "fix": "- Redraw beam.png in build_idle_life.py as a narrow pale-yellow wedge (palette colours only, 2-3 shades, hard pixel edges) that sweeps left to right across the sea band (lower third of the window). Leave the sky alone; at most a faint lift where the cone meets the clouds.\n- As the wedge passes, light the wave crests it crosses one shade brighter.\n- On the frames the beam passes the schooner, show her hull and sails as a two-shade silhouette (the ending.webp ship at window size), so 'swinging away to port' is seen.\n- Keep the window's own colours outside the wedge. Check with tour climax-beam.",
+          "attach": []
+        },
+        {
+          "title": "Light the eating cat like the loaf, and shrink him to the loaf's size",
+          "detail": "play 017, tour cat-landed/cat-eating: `cat_eating` and `cat_leap` carry `filter: brightness(0.5) saturate(0.85)`. The loaf `cat` on the wick box uses the room's brightness(0.72). Same sheet colours (I compared cat_loaf.png and cat_eat.png side by side), but on the floor by the stove he reads as a darker brown cat, the wrong way round for the warmest spot in the room. cat_eat.png is 48 px long and cat_leap 46 px against a 25 px loaf: stretched out he is about 105 cm of cat next to an 82 px man.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "When Commodore jumps down to eat, he turns into a darker, much longer cat.",
+          "where": "objects cat_eating, cat_leap (scripts/build_scenario.py); sprites/cat_eat.png, sprites/cat_leap.png",
+          "fix": "- Drop the 0.5 filter from cat_eating and cat_leap so they take the room's sprite_filter like the loaf. If anything, give the eating cat a touch of the stove's warmth (brightness 0.8, a slight sepia).\n- Re-cut cat_eat and cat_leap at about 34-36 px long, tail included: crop and redraw the tail shorter on the pixel grid, never resample. Then nose-to-dish and tail fit between the dish and the table leg.",
+          "attach": []
+        },
+        {
+          "title": "Lightning that lights the window, then thunder",
+          "detail": "The `flash` particle (region 288,186 98x140, size 20-34, every 9-18 s) draws a soft round disc in the window: a moon or a lamp, not lightning (visible in tour cat-landed and play 017's neighbours). The thunder is baked into ambient_room.mp3 at 11.0 s and 33.5 s of a 48 s loop (make_audio.py `sfx.at(rumble…)`), so the two never line up.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The lightning is a round blob in the window and the thunder comes at random times.",
+          "where": "view.particles[0] (kind flash), audio/ambient_room.mp3 (scripts/make_audio.py)",
+          "fix": "- Make the flash fill the window: size about the region's width, low opacity 0.18-0.25, short.\n- Time it to the bed: `first: 10`, then the 48 s loop's two rumbles (flashes about 1 s before 11.0 and 33.5, i.e. every [22.5, 25.5] alternating). If the particle can't follow a fixed schedule, drop the rumbles from the bed and let a clock or condition event play a thunder clip 1-2 s after a scripted `visual_cue` flash on the window.\n- If neither is possible, take the thunder out of the bed. Lightning with no sound is better than thunder with no lightning.",
+          "attach": []
+        },
+        {
+          "title": "Write a win cue and a lamp-lit swell (stand-in, from the shanty)",
+          "detail": "music_variants sets music to null while `climbing`, so from the stairs to the end card the score is silent. The lamp catching gets lamp_lit.mp3 (1.4 s whoomph) and the card gets win.mp3, a 2.4 s brass arpeggio, then Amos's 12.2 s win line over the storm bed alone. The game's one emotional beat has no music of its own.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The lighthouse comes back on and the game ends without any music.",
+          "where": "scripts/make_audio.py (song block), setting.sounds.win, the stair.move sequence",
+          "fix": "- Make a second chiptune.write song in make_audio.py: the room shanty's harmonica tune moved to D major, slower (60), harmonica over a held pad, about 25-30 s, not looped, ending on a long D chord.\n- Start it on the lamp_lit beat (play_sound or a music_variants entry on lamp_lit) so it swells under 'The beam is on the water…' and carries into the end card under Amos's win line. Keep win.mp3 as the first note.\n- It stays a stand-in until the owner's recorded cue below lands.",
+          "attach": []
+        },
+        {
+          "title": "Don't park Amos in front of the stove's fire",
+          "detail": "play 019 ('Dry matches. One strike's all I'll need…'): to take the matches he stands at about x 205 and covers the stove's firebox, the left half of the room's only warm light, so the stove goes black behind him. The same spot is used to put the wet matches on.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "When he takes the matches he blocks the stove fire, and the left side of the room goes dark.",
+          "where": "objects matches_spot and stove walk_to (scripts/build_scenario.py)",
+          "fix": "Move the walk_to to the stove's right flank (about x 262, y 690, facing left) so he reaches across the stove top without covering the firebox. Re-check with `preview-hotspots.mjs … --stands` and the stand-spot lint.",
+          "attach": []
+        },
+        {
+          "title": "Make the matchbox on the stove readable",
+          "detail": "tour matches-drying.png: prop_wet_matches (4x5) and prop_matches (4x6) sit on the stove top as a dark 12x15 screen-px fleck. Without the glow you can't tell it's a matchbox, and the drying puzzle hangs on it.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The matches drying on the stove are a tiny speck.",
+          "where": "sprites/prop_wet_matches.png, sprites/prop_matches.png (scripts/build_sprites.py), position 207,472",
+          "fix": "Redraw both at about 7x4 game px: a red-and-yellow 1890s Lucifer box on its side with the white match heads showing at one end, wet version one shade darker and bluish. Keep the steam drift above the wet one and the glow on the dry one.",
+          "attach": []
+        },
+        {
+          "title": "Give the explosion a moment before the card",
+          "detail": "tour death.png: the second dry match at the butt goes straight to game_over ('Regulation Fifteen') with boom.mp3 over a calm, dimmed room, Amos standing and the oil can still glowing. No flash, no shake, no picture. game_over takes `image` and visual_cue has flash and shake.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Blowing up the oil looks like nothing happened; the death card just appears.",
+          "where": "barrel and oil_tap use_item[dry_matches] (second interaction), scripts/build_scenario.py",
+          "fix": "Put a `visual_cue` flash (orange-white, 0.5 s) plus shake before the game_over, with game_over in a short `sequence` after it so the boom lands on the flash. Optionally a small game_over image: one Gemini call at the room's 320x180 grid, the keeper's room in orange glare, no people, a few cents.",
+          "attach": []
+        },
+        {
+          "title": "Owner ask: a recorded theme and finale cue",
+          "detail": "music_room.mp3 is a 50 s chiptune loop (D minor, bass, harmonica and pad from tools/chiptune.py) under the whole game, and the credits say so. In a one-room game the music carries most of the mood, and a real recording would help the room more than anything else in the soundtrack. Two pieces: the room loop and the lamp-lit/win cue.",
+          "gain": 0.35,
+          "effort": "M",
+          "needs_owner": true,
+          "summary": "The music is a code-made stand-in; the game deserves a real sea-shanty theme and a finale.",
+          "where": "audio/music_room.mp3 (setting.music), the lamp-lit beat and end card (stair.move sequence, setting.sounds.win)",
+          "fix": "Record or generate two pieces from the prompt. The agent masters them to -22 LUFS (advkit.audio.master), installs them in make_audio.py's place and wires the second to start on lamp_lit.",
+          "prompt_label": "Prompt (music)",
+          "prompt": "Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either.",
+          "attach": [],
+          "result": "Drop the two files (WAV or MP3) into this chat; the agent masters them to the loudness table, replaces audio/music_room.mp3 and wires the finale to the lamp-lit beat and the end card, then updates the credits."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 7.9,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "Close, but not yet. The game is better than in round 1, but what made it better isn't written down where the next agent will look: the round-1 staging fixes (show the climax, a threat you can see coming, hands on what he touches, warn before the death) are in commit 80981ca and in no doc. The hand-contact solution was built inside this scenario and not put in advkit. CI is green while RUNBOOK.md asks for lines the game no longer says, and the tour 'proved' a cat leap it never photographed. A fresh agent would build round 1 again, not this.",
+      "improvements": [
+        {
+          "title": "Write round 1's staging lessons into the agent guide",
+          "detail": "Commit 80981ca fixed the climax (the climb with the music dropping out, a flash, the lantern running off, a card without confetti), the schooner approaching in three visible stages, stand spots worked out from hand points, a cat that visibly jumps, a first match at the oil butt that only warns, and answer-only combinations. Not one line of this reached .claude/skills/scenario-builder/SKILL.md or docs/HISTORY.md: `git show --stat 80981ca` touches only scenarios/halfmoon-ledge/. HISTORY's only Halfmoon entry is the first build. grep in SKILL.md finds nothing on putting the climax on screen or on a timed threat the player can see. CLAUDE.md says 'Write the lessons down as you go'. Without them the next one-room game will come in at round 1's 7.76 again.",
+          "gain": 0.4,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The fixes that lifted this game from round 1 are in its code but not in the guide, so the next agent repeats the same mistakes.",
+          "where": ".claude/skills/scenario-builder/SKILL.md (Ground Rules, and a '(Halfmoon round 1)' entry beside the Blackmarsh round-14 lessons near line 287); docs/HISTORY.md",
+          "fix": "Add these lessons to SKILL.md:\n- The climax happens on screen, in the room. Show the deed (a pose or a traverse), a cue (a flash, the music dropping out) and the world answering (move_object on what was threatened), then the card. Never only a fade.\n- A timed threat must be seen getting closer. Each event that says 'nearer' sets a flag, and that flag shows the next stage through visible_when (Halfmoon's STAGE_WHEN). The Look on the threat follows the same stages.\n- The first try at a deadly act only warns. The second kills (Halfmoon's match at the oil butt).\n- A kneel or reach pose is placed from the hand point on the sheet, not by eye (build_scenario.py spot()).\nAlso add a Dec 16 round-1/round-2 entry to docs/HISTORY.md.",
+          "attach": []
+        },
+        {
+          "title": "Fail check --strict when RUNBOOK.md drifts (Halfmoon and the new-scenario scaffold)",
+          "detail": "RUNBOOK.md is stale. Its voice batch still asks for 'Thirty years trimming wicks with these', 'Dry as a sermon, and warm from the stove', 'The oil butt is padlocked. Someone left a notice about that.' and 'Regulation 14 … That book is on my shelf.', but the game now says 'Nineteen years…', 'Dry, and warm from the stove. Not near the oil…', 'Haskell left word about it somewhere on the wall.' and 'Haskell's book has never been opened…'. `python3 tools/advkit/runbook.py scripts/runbook.json --check RUNBOOK.md` reports the drift, but Halfmoon's make.py check runs only `--coverage`, not `--check`. Tilly's make.py runs `--check` (line 129). The scaffold in tools/new-scenario.mjs doesn't, so every new scenario inherits the gap, and CI passed. A side bug: `runbook.py … --check` with no path crashes with an IndexError (line 553) instead of defaulting to RUNBOOK.md.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The owner's voice runbook asks for lines the game no longer says, and nothing caught it.",
+          "where": "scenarios/halfmoon-ledge/scripts/make.py check(); tools/new-scenario.mjs (the make.py it writes); tools/advkit/runbook.py argv handling",
+          "fix": "- In check(strict), run `runbook.py scripts/runbook.json --check RUNBOOK.md` (cwd = the scenario), as Tilly does.\n- Add the same call to the make.py that new-scenario.mjs writes.\n- Make `--check` with no argument default to RUNBOOK.md beside the declaration's root.\n- Run `make.py runbook` and commit the refreshed RUNBOOK.md.",
+          "attach": []
+        },
+        {
+          "title": "Move hand points and reach spots into advkit, and add a pose-contact lint",
+          "detail": "Round 1 asked for advkit.anchors.hand_points and a pose-contact lint. Neither exists. Instead the scenario built them itself: build_sprites.py measures head_width() to scale the kneel sheet to the walk sheet, takes the rightmost column of the kneel frame as the hand, and writes hand_dx/hand_dy into keeper.json. build_scenario.py spot() then places each kneel so the hands land on DISH_HANDS/TAP_HANDS/BOX_HANDS. It works (kneel-dish.png and kneel-box.png show his hands at the dish rim and the box lid), but it is about 40 lines that only Halfmoon has. The showcase checklist still says '[look] Contact: hands on what they grab'. The next agent will either rebuild this or skip it.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The trick that puts Amos's hands on the dish, tap and box lives in one scenario's scripts, not in the kit or the validator.",
+          "where": "tools/advkit/anchors.py, tools/advkit/sprites.py, tools/advkit/scenario.py, tools/lint/ (new pose-contact.mjs), showcase-checklist.mjs; scenarios/halfmoon-ledge/scripts/build_sprites.py lines 128-157, build_scenario.py spot()",
+          "fix": "- anchors.hand_point(frame, facing='right', inset=1) returns [x, y] in frame pixels. save_sheet then writes `hand` per frame into the sidecar.\n- sprites.match_scale(sheet_frame, ref_frame, by='head') generalises head_width().\n- scenario.reach_spot(target_xy, sidecar, frame, facing, scale) is spot().\n- lint pose-contact.mjs: for every play_pose started by a Hand or use, place the last frame at its object's position and warn when the hand is more than about 8 units outside the hotspot it acts on. That turns the checklist's Contact row from by-eye to pass/fail.\n- Switch Halfmoon to the helpers. scenario.json should come out byte-identical.",
+          "attach": []
+        },
+        {
+          "title": "Let the tour shoot a move_object mid-run, and fail stops that expect nothing",
+          "detail": "The tour stop 'cat-midair' (scripts/playthrough/tour.json) has no `expect` and a hand-guessed `wait: 2650`. Its screenshot (tour/cat-midair.png) shows Commodore already eating at the dish, so the leap the round-1 panel asked to see was never photographed, and the tour still passed (0 step errors), because only stops named death-/pose-/win- need an expect. tour.cjs also has no way to say 'while this object is running'. A smaller bug: tour/index.md gives the climb-stairs, climax-beam and win stops all the caption 'Ninety-one steps…', though climax-beam.png shows 'The beam is on the water…'. The caption is a stale last line, which misleads reviewers who read the index.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The tour claims to show the cat in mid-leap but photographs him after he has landed, and nothing failed.",
+          "where": "tools/playthrough/tour.cjs (expect, kinds, index captions); scenarios/halfmoon-ledge/scripts/playthrough/tour.json stop cat-midair",
+          "fix": "- Add `expect.running: \"<object id>\"`, which holds while that object is in a move_object or traverse run, with `capture: \"on_expect\"` and an optional `at: 0.5` (a fraction of the run).\n- Treat any stop with steps that start a run or a pose as a kind that needs an expect.\n- Caption the index from the subtitle on screen at the shot, not the last line logged.\n- Change cat-midair to {expect: {running: 'cat_leap', at: 0.5}, capture: 'on_expect'}.",
+          "attach": []
+        },
+        {
+          "title": "Make stand-spot catch the hero covering the thing he is describing",
+          "detail": "When the player looks at the window at schooner stage 3 (tour/schooner-3.png), Amos walks into look range and his cap sits over the bottom of the window, right where schooner_light_3 is drawn. He says 'I can count her sails now', and the ship is behind his head. At stage 2 only the lantern pixel clears his cap. The stand-spot lint compares his figure only against sprites 'at his depth', and the schooner is a far sprite inside the window, so nothing warned. Any game with a view through a window, a screen or a picture on the wall has the same trap.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "He says he can count her sails while his head hides the ship.",
+          "where": "tools/lint/stand-spot.mjs; scenarios/halfmoon-ledge/scripts/build_scenario.py (the window's look_range / walk_to)",
+          "fix": "- In stand-spot.mjs, for a Look (or a look_range walk) on object O, warn when the hero's figure at the spot where he ends up covers more than 15% of any visible sprite whose anchor lies inside O's hotspot, whatever its depth. Message: 'his figure covers <sprite> while he describes <O>'.\n- Halfmoon: give the window a walk_to to one side of the sill (about x 250, y 690, facing right), or look_range false, so the stages stay clear.",
+          "attach": []
+        },
+        {
+          "title": "A path preview for traverse and move_object",
+          "detail": "Every path that carries art across the painting is hand-typed: CLIMB_PATH (nine points up the spiral), the cat's leap [(560,486),(440,520),(352,612)], RUN_OFF's four lantern runs, STEP_BACK, and the hatch foreground polygon. preview-hotspots.mjs draws hotspots, floors, ghosts and stand spots, but not paths. tour/climb-stairs.png shows the result: Amos's back is drawn over the spiral's front rail, so he reads as floating in front of the stair rather than on it, because the rail isn't a foreground. An agent can't see this without a frame-by-frame look.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The climb and the cat's leap are drawn along hand-typed paths that no tool shows over the painting.",
+          "where": "tools/preview-hotspots.mjs (new --paths), the agent guide's Build Scripts section",
+          "fix": "- Add `preview-hotspots.mjs <scenario> <view> --paths`: for every traverse and move_object reachable in the view, draw the polyline, and the sprite at its scaled size every N units (ghosts). Shade the view.foreground polygons, so where he passes behind or in front of the painting shows in one PNG.\n- Add `--paths --check`: warn on a ghost whose feet leave the walk_area when the path's set is 'walk', unless the path is marked `off_floor: true` (stairs, a leap).\n- For Halfmoon: add the spiral's front rail as a view.foreground polygon while `climbing`.",
+          "attach": []
+        },
+        {
+          "title": "A voice-credit planner, so a small budget covers the lines heard most",
+          "detail": "The showcase checklist says 7 of 26 lines on the route are voiced. The silent ones include the opening's last line 'The matches first…', every window Look on the schooner, and 'Lucifers, soaked through…'. Meanwhile RUNBOOK.md asks for a flat 150-line batch with no order. Round 1 asked for `voice.py --plan`, and it doesn't exist. With very few credits left, the choice of which 20 lines to record decides how voiced the game feels.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Most of the lines every player hears are silent, and nothing says which ones to record first with the few credits left.",
+          "where": "tools/advkit/voice.py (new --plan), tools/advkit/runbook.py (the order of the unvoiced batch), agent guide Sound and Voices",
+          "fix": "- Add `voice.py --plan --credits N <scenario.json> [--route-json f]`. Score each unvoiced line as times heard per character: the route lines from route-check --voice-json, the catch-alls weighted by how many things they answer, and payoff lines (from --payoff) doubled. Print the set that fits N credits, and write a voice_takes.json stub.\n- Have runbook.py order the 'unvoiced' step by that score, with a 'record these first' cut.\n- Add one paragraph to the guide: 'On a small budget, the route's short lines and the catch-alls come before flavour.'",
+          "attach": []
+        },
+        {
+          "title": "Teach words-picture the approach phrases",
+          "detail": "The schooner now visibly comes nearer, which is good. But the lint that would have caught round 1's 'nearer three times while the pixel never moves' still has no approach words: CHANGE_PHRASES in tools/lint/words-picture.mjs covers 'goes dark', 'swings open' and the like, but not 'nearer', 'closer', 'is coming', 'getting bigger', 'has turned'. The next game with a timed approach (a storm, a patrol boat, a rising tide) gets no warning.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Nothing would warn a future game whose lines say something is coming closer while the picture stays the same.",
+          "where": "tools/lint/words-picture.mjs CHANGE_PHRASES; tools/test/lint.test.mjs",
+          "fix": "- Add `(?:is|are|she's|he's|it's)? ?(?:nearer|closer)(?: now)?`, `(?:is|are) (?:still )?coming`, `(?:getting|grows|growing) (?:bigger|nearer|closer|louder)`, `has (?:turned|come about)`.\n- Treat a line from an event (not a Look) as covered when the event's own effects change a flag that a visible_when or lighting_variants reads (Halfmoon's SCHOONER events pass).\n- Add a test with a fixture where the line says 'nearer' and nothing changes in the picture.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 7.5,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "Better than round 1, and some of it would get past me as hand-made: Haskell hiding the key inside the rule that says where it's kept, the ink that 'dried on Haskell', the oak table from the '74 wreck, 'He becomes heavier. He can do that.', 'Some nights they count back.' It's one consistent pixel room, the ending picture now shows the schooner turning away, the lamp's beam reaches the window, and the book logic holds. But a hostile first session still comes away with screenshots worth mocking. The words describe things the picture doesn't show: Regulation Fifteen is 'stenciled on the butt' seven times, and the barrel is plain wood. The schooner's 'hull' and 'sails' are a two-pixel dot. During the climb Amos floats in front of the spiral stair with his legs through the rail. The cat on the floor is a different cat from the one on the box. The tics (Haskell 24 times, Commodore 20, 'nineteen years' 5) read like a formula. Not ready yet.",
+      "improvements": [
+        {
+          "title": "Paint Regulation Fifteen on the oil butt",
+          "detail": "Seven lines say Regulation Fifteen is stenciled on the butt: barrel.look ('Regulation Fifteen stenciled on the staves'), both fire warnings ('stenciled right there on the butt'), dry_matches.examine, book.use_item[wick_scissors] after the key ('it's stenciled on the butt'), and the design's whole death warning (design.md: 'Regulation Fifteen is stenciled on the butt (its Look reads it out)'). Zoomed in, the barrel (room.webp, about x 1350-1650, y 670-960 on screen) is plain brown staves with iron hoops and no marking at all. This is the game's only death, and its fair warning points at something that isn't there. A skeptic would crop that barrel next to the line.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos keeps saying the fire rule is stenciled on the oil barrel, but the barrel has no marking on it.",
+          "where": "Room, the oil butt (barrel, oil_tap); backgrounds/room.webp",
+          "fix": "- Draw the stencil in code on the room's own pixel grid (no Gemini text): pale cream paint, slightly broken like a real stencil. Put a 3x5 '15' or 'REG XV' and a small crossed-out flame on the barrel head, above the tap and clear of the hoops. Merge it into room.webp with advkit.edits (or add a sprite object sitting flat on the barrel, lit by the room's sprite_filter).\n- Check it with check-pixel-art.py and a tour shot.\n- If you don't draw it, re-point the lines at the notice instead ('Regulation Fifteen, it's on Haskell's notice'). Drawing it is the better fix.",
+          "attach": [
+            {
+              "label": "The room painting",
+              "path": "backgrounds/room.webp",
+              "role": "attach"
+            }
+          ]
+        },
+        {
+          "title": "Stage the climb on the stair, not in front of it",
+          "detail": "climb-stairs.png (tour): during 'Ninety-one steps. My knees have an opinion about every one of them.', Amos's back-view sprite hangs at the top right, in front of the whole spiral. His legs pass in front of the treads and rail, his feet rest on no step, and his head is cut off by the ceiling. Nothing occludes him. It's the climax's first shot and the single most mockable frame in the game.",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "When Amos climbs, he floats in front of the spiral staircase instead of walking up it.",
+          "where": "Room, stair.move (traverse); tour climb-stairs.png",
+          "fix": "- Cut the stair's near rail and treads out of room.webp as a view.foreground layer (a mask over the front half of the spiral), so he passes behind the near rail.\n- Run the traverse path along the lowest visible treads, with depth scale off (pixel art), and fade or hide_at_end him once he is two turns up, well before the ceiling.\n- Or keep him small: one turn of the stair, then fade_to_black into the beam shot.\n- Check with tour.cjs at three points of the climb.",
+          "attach": []
+        },
+        {
+          "title": "Let the window show what the lines describe",
+          "detail": "The schooner lines build: schooner_2 'I can see her hull now', the Look 'Nearer, and rolling hard', schooner_3 'I can count her sails now' and 'Close enough to hail'. In the window (schooner-1/2/3.png) she is always a 2-3 pixel yellow dot that only moves. At schooner-3 the dot sits behind Amos's hat: his Look stand spot puts his head right in front of the window, so the payoff of the clock is hidden by the hero. The game's only tension is told, not shown.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos says he can see the ship's hull and count her sails, but the window only ever shows a tiny dot, often hidden behind his own head.",
+          "where": "Room, window object and the schooner_1-3 events; tour schooner-1/2/3.png",
+          "fix": "- Add two small pixel schooner sprites in the window (a mid-distance hull with a lantern for schooner_2, a nearer one with readable sails for schooner_3). Make them as one cheap Gemini sheet on #0000FF in the ending picture's style, keyed and snapped to the room grid. Show them with visible_when on the flags, with rocking via sprite frames or a 1-px bob.\n- Move the window's Look stand spot (look_range false or a stand spot left of the window) so his head never covers the glass.\n- Cheapest fallback: rewrite the three lines to lantern-only ('Her lantern's bigger now, and swinging as she rolls').",
+          "attach": []
+        },
+        {
+          "title": "Make Commodore one cat, and let us see him eat",
+          "detail": "The cat on the wick box (cat_loaf.png) is tan with a white face patch. The cat that leaps and eats (cat_leap.png, cat_eat.png) is a dark brown tabby with no white, nearly the colour of the floorboards. A skeptic sees two different cats from two different generations. In cat-eating.png Amos stands right in front of the dish, so the 'Eighteen pounds of cat' payoff (the game's best-voiced gag) is a dark smear behind his trousers.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The sleeping cat and the eating cat are different colours, and Amos stands in front of the cat while it eats.",
+          "where": "sprites/cat_leap.png, sprites/cat_eat.png; the dish.use_item[kipper] stand spot",
+          "fix": "- Palette-map cat_leap and cat_eat onto cat_loaf's colours in code (tan body, the white face and chest patch), pixel for pixel with no resampling, and lift the value a step so he reads against the floor.\n- After the kneel, walk Amos back a couple of figure widths (to the right of the table leg, or toward the window) before the cat lands, so the leap and the eating are in clear view.\n- Check with the stand-spot lint and the cat-landed and cat-eating tour stops.",
+          "attach": []
+        },
+        {
+          "title": "Thin the tics and the stock phrases",
+          "detail": "Counts over the script: Haskell 24, Commodore 20, the Board 13, Regulation Fifteen 7, nineteen years 5, ninety-one 4, 'standards' twice ('I have some standards', 'Even Commodore has standards'). Stock phrases: 'My knees have an opinion about every one of them' and 'A cat at peace with his crimes'. One room can't carry that many returns of the same joke. All the lines below are unvoiced, so nothing loses a clip.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The same few jokes (Haskell, Regulation Fifteen, 'nineteen years', 'ninety-one steps') come back so often they read as a formula.",
+          "where": "scripts/lines.py / build_scenario.py (unvoiced lines only)",
+          "fix": "- oil_tap.use_item[kipper]: 'Kipper in kerosene. Commodore would never forgive me.'\n- stove.hand: 'Hot. I knew it was hot. I touched it anyway. Every night I still check.'\n- fallbacks.look: 'Nothing there I haven't looked at a thousand times.'\n- fallbacks.talk: 'Alone on a rock long enough, you talk to anything. Not tonight.'\n- stair.use_item[oil_key]: 'The tower's never had a lock. Nobody's ever wanted in.'\n- stove.use_item[oil_key]: 'Melt the key? Then the oil stays shut for good.'\n- book.use_item[kipper]: 'The pages would smell of herring till Easter.'\n- dry_matches.examine: 'Dry, and warm from the stove. Not near the oil, mind.'\n- combine dry_matches + oil_can_full: 'A match and a can of kerosene in the same two hands. That's how keepers end up a line in the Board's report.'\n- the room hint for the stairs: 'Up the stairs. The lamp's waiting.'\n- the climb line: 'Up I go. I stop at the fortieth step to let my knees catch up.'\n- dish.look after feeding: 'Commodore, eating my supper with his eyes shut.'\n- Keep the good ones: 'Some nights they count back', 'Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently', 'He becomes heavier. He can do that.'\n- Then run the repetition lint.",
+          "attach": []
+        },
+        {
+          "title": "Don't overclaim the voice; keep the death card clean",
+          "detail": "metadata.tags includes 'feature: voiced', but 7 of 162 lines are voiced (4%): the opening, the key, the cat's leap and the win. Anyone who meets the silent subtitles two minutes in will quote that tag back. The credits themselves are honest ('seven payoff lines; the other lines are subtitles'), so the tag is the only overclaim. On the death card, 'Small mercies: none found. There are 5 in this room.' sits under the explosion joke and reads like a template bolted on.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The card's tags call the game voiced when almost none of it is, and the death screen advertises hidden bonus points.",
+          "where": "scenario.json metadata.tags (build_scenario.py); setting.bonus_none on the lose card",
+          "fix": "- Drop 'feature: voiced' (or say 'feature: voiced moments').\n- Show the bonus line only on the win card: set bonus_none only for wins, or an engine/schema switch so a lose card has no bonus line. If that's engine work, file it with the shared agent.",
+          "attach": []
+        },
+        {
+          "title": "Give him a chair to have dozed off in",
+          "detail": "Still open from round 1. The game opens on 'Mm. Dozed off over my letter to the Board.' and the ledger says 'That's where I fell asleep.' The table (room.webp) has no chair, stool or crate anywhere near it, so he dozed off standing.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos wakes up having dozed off at his table, but there is nothing to sit on.",
+          "where": "Room, behind or beside the table; a new sprite",
+          "fix": "- Generate one small pixel-art Windsor chair or a ship's stool (one Gemini call, or on the same sheet as the window schooners), keyed and snapped to the grid, lit by sprite_filter.\n- Place it at the table's left end, half tucked under, with a view.foreground lip if he walks behind it.\n- Opening beat 1: start him beside it.",
+          "prompt": "Low-resolution 1990 VGA pixel art, a single plain wooden Windsor chair for a lighthouse keeper's room, 3/4 view facing left, worn dark oak like a ship's furniture, hard pixel edges, a small limited palette matching warm lamplight on dark wood, on a pure #0000FF background, no blue in the object, no cast shadow, no people, no text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, agent-run)",
+          "attach": [
+            {
+              "label": "The room painting (style reference)",
+              "path": "backgrounds/room.webp",
+              "role": "attach"
+            }
+          ]
+        },
+        {
+          "title": "Make the oil can lie where the words put it",
+          "detail": "table.look says 'under it, where it rolled, the oil can', and oil_can_spot.look says 'under the table where it rolled'. The sprite (prop_oil_can.png) stands upright in the open, in front of the table's left leg, with a permanent glow halo. Round 1 called it 'floating'. It no longer floats, but a rolled can doesn't stand to attention in the lamplight.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The oil can is described as having rolled under the table, but it stands upright in plain view.",
+          "where": "sprites/prop_oil_can.png; object oil_can_spot",
+          "fix": "- Rotate the sprite 90 degrees (exact for pixels) so it lies on its side with the spout up, and move its anchor about 30-40 units under the table into the table's shadow (the sprite_filter darkens it).\n- Keep its pickup sparkle, but softer.\n- Or change both lines to 'by the table leg, where I set it down'.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.2,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "Yes, I'd recommend it today as a tight, warm five-minute micro-adventure. The opening states the goal in four voiced lines, three threads run in parallel, the key-in-Regulation-14 reveal is a real aha, the cat set piece is the best reward, and there is no dead stretch. It stays under 9 for two reasons. The climax still plays itself: the wick, the oil and the match are never used on anything, the stair just checks that you hold them. And the ending's punchline about the key is spent twice before the card says it.",
+      "improvements": [
+        {
+          "title": "Make the climax playable: light the lamp yourself at the top",
+          "detail": "Round 1's top point still holds. Move on the stair with all three items starts stair.move: a 6 s traverse, then set_flag lamp_lit, the flash, the beam in the window (tour climax-beam.png) and the card. The three items the whole game is about are never used. They are possession checks (the stair.move refusals 'No wick, no light…', 'And fill the lamp with what?…'). The player's last real act is 'hand matches_spot' (play step 019). Everything after that is watched. A designer would give the final 30 seconds to the player: arrive in the lantern room, fit the wick, pour the oil, strike the match. The beam then sweeps the sea and the schooner turns because of the player's own click. All of it is agent work. One Gemini picture (about $0.10, 320x180 grid, drawn against room.webp as the style reference) for a close-up view `lantern_room` with no walking: three hotspots (burner, oil font, the glass door to the sea) and three use_items in a fixed order, each with its own line and sound. The burner refuses oil before a wick ('Oil on a bare burner just drips.'). The match on the full lamp runs today's lamp_lit sequence and the card. Keep the climb traverse as the transition: after it, set_view lantern_room with a fade, and drop the stair's three-item check, since the wick, can and matches now prove themselves. Re-run the soft-lock search, because the items are now consumed.",
+          "gain": 0.5,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "At the end the game lights the lamp for you. The wick, oil and match you worked for are never actually used.",
+          "where": "stair.move (the climb's sequence) in scripts/build_scenario.py; a new close-up view lantern_room",
+          "fix": "- Generate one picture of the lantern room (prompt below) with tools/advkit/imagegen.py, reading the result on its own grid.\n- After the climb traverse, set_view lantern_room.\n- Three use_items in order: lamp_wick on the burner, oil_can_full on the font, dry_matches on the trimmed, filled lamp. The last one runs today's lamp_lit beats (flash, beam, schooner turn, card).\n- Remove the possession-only check from stair.move, and keep the refusals as hints.\n- Re-prove with make.py prove and --hint-trail.",
+          "prompt": "Low-resolution 1990 VGA pixel art, 320x180 pixels, on exactly the same pixel grid, palette and lighting as the attached keeper's room painting. Inside the lantern room at the top of a small 1890s Maine lighthouse at night, in a storm. In the centre, from about 25% to 80% down, a brass Fresnel lens on its pedestal with an unlit kerosene burner inside it: a flat empty wick holder at its heart and a brass oil font below. Behind it, curved storm glass panes in an iron frame, rain streaking them and a dark heaving sea beyond, with one tiny warm schooner lantern low on the horizon at about 30% from the left. Clear iron floor grating from 80% down. Cold blue-violet storm light; the only warm colour is the schooner's distant lantern. No people, no living creatures. No text, no numbers or labels.",
+          "prompt_label": "Prompt (Gemini, agent-run via imagegen.py)",
+          "attach": [
+            {
+              "label": "Style and grid reference: the keeper's room",
+              "path": "backgrounds/room.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "The agent keys nothing (it is a background). It reads the picture on its grid, places the three hotspots from the frame fractions, and wires the view in the generator."
+        },
+        {
+          "title": "Stop spending the ending's punchline early",
+          "detail": "The last line of the game is 'In the morning I finished my letter to the Board. I left out the part about the key.' That is the design's planned payoff (design.md: 'the joke pays off on the last line'). But ledger.look {key_found} already says 'A new paragraph about Haskell is writing itself. I'll leave out how I found the key.' So a player who checks the letter after the reveal hears the punchline before the card. oil_key.examine ('To tell the Board where I found it, I'd have to tell them I never cut their book') is good setup, because it gives the motive without the decision. Keep that one. Cut the decision out of the ledger line. Neither line is voiced, so nothing is lost.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The letter already tells you Amos will leave out the key, so the last line of the game lands as a repeat.",
+          "where": "ledger look after key_found (scripts/build_scenario.py line ~245)",
+          "fix": "Rewrite the ledger's key_found Look as: \"My letter to the Board. A new paragraph about Haskell is writing itself. The key's a harder paragraph.\" Keep oil_key.examine as the setup.",
+          "attach": []
+        },
+        {
+          "title": "Let the player make the scissors connection",
+          "detail": "The game's one real deduction is notice → book → scissors. The book's Hand line explains the whole thing: '…near the front one fold has been slit and pasted shut again, over something flat and hard. Those pages want cutting.' book.look after the notice adds 'Regulation 14 says where the oil key is kept, and the Board never cut the pages… One fold near the front has been pasted shut.' scissors.look sets up 'Sharp enough to part a hair, or a page.' Between them the clue is already fair. The extra instruction 'Those pages want cutting.' turns the aha into a to-do. With no wall anywhere in the game, this is the one step that can carry a small 'I figured it out', and the hint ladder already covers players who get stuck ('the wick scissors on the table will open page fourteen'). Unvoiced, so free.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Picking up the rulebook tells you outright to cut its pages, so the game's one clever step is solved for you.",
+          "where": "book hand (scripts/build_scenario.py)",
+          "fix": "Cut the final sentence 'Those pages want cutting.' from book.hand. Keep 'over something flat and hard' as the itch. The hint ladder stays as the safety net.",
+          "attach": []
+        },
+        {
+          "title": "Make the schooner's approach something you see, not only read",
+          "detail": "The ticking clock is the game's only pressure, and it now has three stages (schooner_1/2/3 at 80/190/320 s), a matching window Look and an epilogue branch. In the picture, though, the stages differ by a few pixels of a lantern dot low in the window. In schooner-3.png Amos's hat stands right over it at the window's lower left, so the moment he says 'I can count her sails now' shows no sails. A quick player sees one stage, and nobody sees a hull. For stage 2, cut a tiny dark hull-and-sails silhouette (a few game pixels) from ending_b.png's schooner, on the room's grid, and grow it a little at stage 3 under the lantern, so 'Closer. I can see her hull now' is true on screen. Also keep the lantern clear of the hero's usual spots (the room's stand spots near the stove and table put his head in front of the window), or raise its stage-3 spot.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos says he can see her hull and count her sails, but the window only ever shows one small dot, sometimes hidden behind his hat.",
+          "where": "schooner_light_2/_3 objects and the schooner events; scripts/build_idle_life.py",
+          "fix": "- Cut a small schooner silhouette from backgrounds/raw/ending_b.png on the 320x180 grid (no resampling: read cells).\n- Show it with schooner_light_2 and a larger one with _3, under the lantern.\n- Move the stage-3 lantern so the hero's head can't cover it from the stand spots by the stove and table.",
+          "attach": [
+            {
+              "label": "Source of the silhouette",
+              "path": "backgrounds/raw/ending_b.png",
+              "role": "attach"
+            }
+          ]
+        },
+        {
+          "title": "Give the climb one beat of earned tension",
+          "detail": "The beat chart is good. 0:00-0:25 the voiced opening and goal. About 0:40 matches on the stove (the onboarding gimme, which teaches use_item). 1:20 schooner stage 1. About 2:00 the key reveal (voiced, the midpoint). About 2:30 padlock and oil (kneel poses). 3:10 stage 2. About 3:30 the cat's refusal and then the leap set piece (voiced). About 3:50 the wick and matches. About 4:00 the climb and the card. There is no dead stretch. The structure has no last-act squeeze, though: the moment all three items are in hand, the climb is a free walk. One line in the climb's first beat that reads the clock would raise the stakes at almost no cost: if schooner_3 is set, 'Ninety-one steps, and she's nearer with every one.'; otherwise today's knees joke. That ties the timer to the climax without adding a fail state, which this all-ages game rightly avoids.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Once you have everything, the climb up the stairs is a stroll; the approaching ship doesn't press on the final moment.",
+          "where": "stair.move, beat 1 message",
+          "fix": "Put the beat-1 message in a conditional_effect on schooner_3: when set, \"Ninety-one steps, and she's nearer with every one.\"; else the current knees line.",
+          "attach": []
+        },
+        {
+          "title": "Let the player know small mercies exist before the card",
+          "detail": "The five bonus 'small mercies' are a good replay hook, and the card's 'Small mercies: none found. There are 5 in this room.' is a fine nudge (win.png). The trouble is that the first a player hears of them is on the end card, after the game is over. It's a one-room game, so the cheapest fix is a one-time line or chip on the first mercy found ('A small mercy. There'll be others in this room.'). The engine's bonus_format could also show on the ☰ or score chip, so a player poking around mid-game knows that wandering pays.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The hidden bonus 'small mercies' are only mentioned once the game is over, so nobody goes looking for them.",
+          "where": "SCORE(..., bonus=True) calls in scripts/build_scenario.py (b_table, b_letter, b_whales, b_cat, the notice try)",
+          "fix": "On the first bonus scored (a flag first_mercy), add a short unvoiced line or subtitle: \"A small mercy. There'll be others in this room.\" Keep the card's count.",
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 7.7,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "The set is a lovely, readable single shot, and Amos and the absent Haskell give it a voice. Round 2 fixed the cat (cat-midair.png: a clean leap clear of Amos) and the climb (Amos goes up the spiral). The film's two big beats still happen in words, though. We never see the dark tower or the ship in danger, and the payoff is a pale flash in an empty room, then an 8.5-second hold on nothing, then a card. That card carries the one great image, ending.webp. Close, but I wouldn't sign it yet.",
+      "improvements": [
+        {
+          "title": "Cut outside for the payoff, and kill the 8.5 s dead hold",
+          "detail": "stair.move: 'Ninety-one steps…' (unvoiced), then a 6 s traverse up the spiral, then the flash (0.8 s) and the lantern dot sliding left. At +1.4 s comes 'The beam is on the water. Out on the swell, her lantern is swinging away to port.', then a wait of 8.5 s before game_over. In climax-beam.png the 'beam' is a flat green-grey wash over the window. The room is empty and the lantern is a 3-pixel dot. For about ten seconds at the most important moment of the game there is nothing to look at. The best image in the game, ending.webp (the tower's beam crossing to a schooner under sail), only ever appears as a thumbnail on the card. The game builds to 'the lamp caught on the first match', and that moment is never on screen.",
+          "gain": 0.55,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "The light the whole game is about is never shown: we get a flash in an empty room, ten quiet seconds, then a card.",
+          "where": "The Keeper's Room, stair.move (last interaction), the sequence after the traverse; backgrounds/ending.webp; setting.cutscenes",
+          "fix": "- Keep the flash. 1.0 s after it, play_cutscene a two-shot sequence in setting.cutscenes:\n- Shot 1 (about 2.5 s): the lantern room. Amos's back at the big lens, a match flaring, the lens catching, with lamp_lit.mp3 on the flare. Generate it with the Gemini API on the 320x180 grid, with room.webp attached as the style reference; one picture costs a few cents.\n- Shot 2 (about 5 s): ending.webp full-frame, with a slow camera_drift toward the schooner. Run the beam as a sprite (a soft wedge, sprite.glow) sweeping once, and say 'The beam is on the water…' over it. The music comes back in on this cut.\n- Then the card. Cut the 8.5 s wait to about 1.5 s after the shot.\n- If the cutscene slips, at least cut the 8.5 s hold to 3 s.",
+          "attach": [
+            {
+              "label": "The ending picture (shot 2)",
+              "path": "backgrounds/ending.webp",
+              "role": "attach"
+            },
+            {
+              "label": "The room (style reference for shot 1)",
+              "path": "backgrounds/room.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Agent work: generate shot 1 and the beam sprite, add the cutscene and retime the sequence, then re-run tour.cjs climax-beam/win and route-check."
+        },
+        {
+          "title": "Open on the dark tower: an establishing shot that the ending rhymes with",
+          "detail": "Still open from round 1. The game opens inside on a 2 s wake fade (room-start.png). The premise lives outside: a dark tower, and a schooner steering for a light that isn't there. On screen it is only a 3-pixel dot in the window, and intro_3 has to tell us about it. One exterior shot of the ending's frame with the lantern dark, before the wake, sets the stakes in a picture. It also turns the ending into a true rhyme: the same frame, dark and then lit.",
+          "gain": 0.35,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "We never see the dark lighthouse or the ship heading for the rocks; the stakes are only said.",
+          "where": "setting.intro_scenes (new), before the wake into The Keeper's Room; backgrounds/ending.webp",
+          "fix": "- Make a Gemini edit of ending.webp with the lantern room black and no beam. The schooner is smaller and further out, with only her deck lantern lit, bow toward the rocks. Merge it inside a mask with advkit.edits so the grid matches.\n- Show it as one intro scene of about 4 s, with rain particles, a slow camera_drift and the storm bed only, no music.\n- Cut to black, then the existing wake. intro_2 ('the light's out up top') and intro_3 then land on a picture we have already seen.",
+          "attach": [
+            {
+              "label": "The ending picture (the frame to darken)",
+              "path": "backgrounds/ending.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Agent work: one Gemini edit (a few cents), merge it, add setting.intro_scenes, and check the opening with tour.cjs."
+        },
+        {
+          "title": "Show the schooner coming: the window says 'hull' and 'sails' over a single dot",
+          "detail": "The ticking clock is the schooner. Its stages are told in lines: 'I can see her hull now' (schooner_2), 'I can count her sails now. She can't see the rock under her' (window.look, schooner_3), 'I can see her sails now' (event). In the window crops of room-start, schooner-1, schooner-2 and schooner-3 the only change is a 2-3 pixel lantern dot moving a little lower. In schooner-3.png the dot is hidden behind Amos's hat. The picture contradicts the words, and the pressure never reaches the eye.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": false,
+          "summary": "Amos says he can see her hull and count her sails, but the window only ever shows one tiny dot.",
+          "where": "The Keeper's Room window; objects schooner_light, schooner_light_1/2/3; events schooner_1-3; window.look",
+          "fix": "- Generate one Gemini sheet on the 320x180 grid, keyed on #0000FF: a tiny dark schooner silhouette at three sizes (about 6, 10 and 16 game pixels long), each with her lantern lit.\n- Replace the three lantern-dot objects with these sprites at their stages, clipped to the window opening, keeping the bob from build_idle_life.py.\n- At schooner_3 she should clearly fill part of the glass, with the bow toward the ledge.\n- On the lamp_lit beat, run the largest one off left (move_object facing left) instead of a dot fading.",
+          "attach": [
+            {
+              "label": "The room (style and grid reference)",
+              "path": "backgrounds/room.webp",
+              "role": "attach"
+            }
+          ],
+          "result": "Agent work: one sheet, keyed with advkit.keying, wired in the generator. Check it with check-pixel-art.py and the tour's schooner stops."
+        },
+        {
+          "title": "Get Amos out of the window, and stage 'dozed off'",
+          "detail": "The start spot (330, 688, facing down) puts his hat and shoulders over the window's lower edge, the one part of the frame that tells the story (opening-line.png, schooner-3.png). He also opens standing to attention while his first line is 'Mm. Dozed off over my letter to the Board.' A man who has just woken should be found at his table.",
+          "gain": 0.3,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "He starts standing in front of the window, covering the ship, and looks wide awake as he says he dozed off.",
+          "where": "views[room].character (x 330, y 688); phases.start on_enter (intro_1)",
+          "fix": "- Move the start spot clear of the window: right of the table (about x 640) or left by the stove (about x 200). Check it with preview-hotspots --stands.\n- Better: open on a short play_pose, 'asleep in his chair at the table, head on his arm', then he straightens up on intro_1. That needs a 2-3 frame pose from one Gemini picture on his sheet's grid, with keeper_idle.png attached as the true-size reference.\n- Let him turn to the window (set_character facing up) on intro_3, 'There's a schooner out past the ledge…', so the eye follows his look to the ship.",
+          "attach": [
+            {
+              "label": "Keeper idle sheet (true-size reference)",
+              "path": "sprites/keeper_idle.png",
+              "role": "attach"
+            }
+          ],
+          "result": "Agent work: move the spot in build_scenario.py and optionally add the dozing pose; re-run tour room-start and opening-line."
+        },
+        {
+          "title": "Score the countdown: the music never tightens as she nears",
+          "detail": "music_room.mp3 loops unchanged from the wake through all three schooner stages (music_variants only drops it while climbing). The stage events are silent text. The tension curve is flat to the ear, and the music dropping out on the climb (good) has no build to release.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The same calm loop plays while the ship gets closer and closer; the sound never says 'hurry'.",
+          "where": "setting.music_variants; events schooner_1-3; audio/",
+          "fix": "- Add a ship's bell stinger (tools/sfx.py) to each schooner event: one strike at stage 1, two at stage 2, a hurried clang at stage 3.\n- Add a music_variants entry on schooner_2 with a tenser stand-in from tools/chiptune.py: same key, quicker, a low pulse. Or drop to the storm bed alone at schooner_3, so the silence presses.\n- Keep the drop-out on the climb, and bring a short resolve in on the beam shot.",
+          "attach": [],
+          "result": "Agent work: generate the stand-ins, wire them in the generator and check loudness with advkit/audio.py --check."
+        },
+        {
+          "title": "Voice the two payoff lines between the voiced opening and the voiced card",
+          "detail": "The four opening lines, the key, the cat and the win card are voiced. The two lines at the climax are not: 'Ninety-one steps. My knees have an opinion about every one of them.' and 'The beam is on the water. Out on the swell, her lantern is swinging away to port.' So the voice drops out exactly where the performance matters most, then returns on the card. That is about 150 characters in the same voice, one take.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "Amos's voice goes silent for the climb and the lit lamp, then comes back for the card.",
+          "where": "stair.move: the first message and the 'beam is on the water' beat",
+          "fix": "- Record both lines in one take with Amos's voice (Eleven v4). Cue the first one tired and wry, mid-climb; cue the second quiet and relieved, half to himself.\n- Cut the take at the word timings and install it with advkit/voice.py.\n- About 150 credits. If credits can't cover it, at least the beam line.",
+          "attach": [],
+          "result": "Agent work: one small take through the ElevenLabs connector, installed with advkit/voice.py; voice.py --report should then show the payoff lines voiced."
+        },
+        {
+          "title": "Stage the death beat before the card",
+          "detail": "The second match at the oil butt goes straight to game_over with boom.mp3. In death.png the card fades in over the room with Amos still standing calmly. There is no flash, no shake and no cut. The line 'I saw it very well, for about a second' deserves that second on screen.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "summary": "The explosion is only a sound; the room just dims to the card.",
+          "where": "barrel / oil_tap use_item[dry_matches] (second time)",
+          "fix": "Before game_over, add: the reach-low pose at the tap (kneel_tap) for about 0.4 s, then visual_cue flash in a warm orange, then shake (0.6 s) with boom.mp3 on the flash, then fade_to_black of about 0.8 s, then the card.",
+          "attach": [],
+          "result": "Agent work: a few effects in build_scenario.py; re-run the tour's death stop."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "A real beam wedge sweeping the sea and a small schooner silhouette in the window that grows per stage and turns away",
+    "The climb behind the spiral's front rail (view.foreground); the eating cat lit and sized like the loaf; the stencil painted on the butt",
+    "Round 1-2 staging lessons into the agent guide; runbook drift fails check --strict"
+  ],
+  "owner_asks": [
+    "Optional: a recorded room theme and finale cue (art_sound's prompt)"
+  ]
+}

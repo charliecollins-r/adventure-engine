@@ -5,9 +5,10 @@ import type { CharacterPlacement, DevSkip, Facing, Password, Scenario, ScenarioO
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { ScenarioEngine, type EngineSnapshot } from '../engine/ScenarioEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView, VERB_CURSORS } from './GameView';
+import { GameView } from './GameView';
 import { clickActionKey, isNextLineClick } from '../clickAction';
-import { VERB_ICONS } from '../cursors';
+import { useCursors } from '../cursors';
+import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
 import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
@@ -22,7 +23,7 @@ import { currentMusic } from '../engine/music';
 import { PortraitFrame } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
-import { KeypadWidget } from './KeypadWidget';
+import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
@@ -31,10 +32,19 @@ import { VerbNudge } from './VerbNudge';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
-import { bonusLine } from '../scoreLines';
+import { endBonusLine } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
+import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
+import type { Transport } from '../coop/transport';
+import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } from '../coop/protocol';
+import { OPENING, SUGGESTABLE } from '../coop/protocol';
+import { PLAYER_COLOURS } from '../coop/protocol';
+import { scenarioHash, stateHash } from '../coop/stateHash';
+import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
+import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
+import { CoopWaiting } from '../coop/CoopWaiting';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface ScenarioPlayerProps {
@@ -44,6 +54,28 @@ interface ScenarioPlayerProps {
   startSave?: boolean;
   /** Start from this password (setting.passwords id): a fresh game in its state, past the opening. */
   startPassword?: string;
+  /** Play together (docs/STEAM.md → Part 3): this player hosts, or follows `hostId`'s game, from the start. */
+  coop?: CoopSetup;
+  /** Offered in ☰ when this game can start hosting mid-game (the desktop app with Steam): a session, or null. */
+  startCoop?: () => Promise<CoopSetup | null>;
+  /** What ☰'s Exit and the end card's Main menu say ("Back to the lobby" in a lobby game). */
+  exitLabel?: string;
+}
+
+export interface CoopSetup {
+  transport: Transport;
+  role: 'host' | 'guest';
+  name: string;
+  hostId?: string;
+  /** Host: open the invite (Steam's overlay); absent where there is nothing to open. */
+  onInvite?: () => void;
+  /** The session ended or the player left co-op. */
+  onEnd?: (reason: string) => void;
+  /** Host: the players to wait for (the lobby's, by transport id) before the game and its opening start. */
+  expect?: { id: string; name: string }[];
+  /** Host: how the group plays. 'driver' (the default): one player drives, the others' clicks are suggestions the
+   * driver can take; the wheel is passed around. 'free': everyone's clicks play. */
+  mode?: 'driver' | 'free';
 }
 
 /** A fresh engine: the game's start, or a password's state (past the opening, see ScenarioEngine.startFromPassword). */
@@ -331,7 +363,7 @@ function fadeAudio(a: HTMLAudioElement, to: number, ms: number, stop = false): v
   (a as unknown as { _fade?: number })._fade = id;
 }
 
-export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: ScenarioPlayerProps) {
+export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coop: coopAtStart, startCoop, exitLabel }: ScenarioPlayerProps) {
   const startPw = useRef(startPassword ? startingPassword(scenario, startPassword) : null).current;
   // Continue (the card): the newest save, if this version of the adventure can still load it
   const startSv = useRef((() => {
@@ -340,7 +372,15 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return e && saveFits(scenario, e) ? e : null;
   })()).current;
   const engineRef = useRef<ScenarioEngine>(null as unknown as ScenarioEngine);
-  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap) : freshEngine(scenario, startPw);
+  // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
+  if (!engineRef.current) engineRef.current = startSv ? restoredEngine(scenario, startSv.snap)
+    : (coopAtStart || scenario.setting.intro_scenes?.length) && !startPw ? new ScenarioEngine(scenario, { begin: false })
+    : freshEngine(scenario, startPw);
+  /** Co-op's start gate: 'waiting' until every player is here; 'open' when the game starts with them all (the whole
+   *  opening plays on every screen), 'late' for a player who joined a game already under way (no opening). */
+  const [coopGate, setCoopGate] = useState<'off' | 'waiting' | 'open' | 'late'>(() => (coopAtStart ? 'waiting' : 'off'));
+  const coopGateRef = useRef(coopGate);
+  const gateWaiting = coopGate === 'waiting';
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -524,7 +564,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return () => window.removeEventListener('resize', fit);
   }, [fullscreen]);
   const [eyeOpen, setEyeOpen] = useState(false);
-  const [skipEyeTransition] = useState(() => dev.skipIntro);
+  const [skipEyeTransition, setSkipEyeTransition] = useState(() => dev.skipIntro);
   // A paged intro staged over the start room with the player standing in it ends on the room itself: no fade from black.
   const [stagedIntro] = useState(() => !!(scenario.setting.intro_text?.length && !scenario.setting.intro_scenes?.length && !scenario.setting.prologue
     && scenario.setting.intro_backdrop !== false && scenario.setting.intro_figure !== false
@@ -628,6 +668,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
 
   const engine = engineRef.current;
   const itemCursor = useItemCursor(engine, selectedItem);
+  const cursorSet = useCursors(); // the worn cursor set (cursorChoice.ts): cosmetic only
+  const [cursorsOpen, setCursorsOpen] = useState(false);
+  const closeCursors = useCallback(() => setCursorsOpen(false), []);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -704,7 +747,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   }, [scenario]);
 
   // Without a prologue to play (none, or skipped by ?skipIntro/?view/?dev), the game proper begins now.
-  useEffect(() => { if (!prologueActive) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // In co-op it waits for the start gate (openCoopGate).
+  // An opening cinematic (setting.intro_scenes) plays first: the game begins when it ends or is skipped
+  // (handleIntroComplete, skipPrologue), so the first phase's lines, voices and music never play under it.
+  const introHolds = showIntro && !!scenario.setting.intro_scenes?.length;
+  useEffect(() => { if (!prologueActive && !introHolds && !coopGateRef.current.startsWith('w')) { engine.beginGame(); bump(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (dev.startView) {
@@ -715,7 +762,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
 
   const wakeViewRef = useRef<string | null>(null);   // the room he wakes in (the stand-up plays only there)
   useEffect(() => {
-    if (!showIntro && wakeArmed && !eyeOpen && timingReady) {
+    if (!showIntro && wakeArmed && !eyeOpen && timingReady && !gateWaiting) {
       if (standupSet) {
         wakeViewRef.current = engine.getCurrentView().id;
         engine.setCharacterOverride({ sprite_set: 'standup', frame: 0 });
@@ -723,7 +770,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       }
       setEyeOpen(true);
     }
-  }, [showIntro, wakeArmed, eyeOpen, engine, bump, scenario, standupSet, timingReady]);
+  }, [showIntro, wakeArmed, eyeOpen, engine, bump, scenario, standupSet, timingReady, gateWaiting]);
 
   useEffect(() => {
     if (!eyeOpen || standingUp || !standupSet) return;
@@ -736,15 +783,19 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return () => clearTimeout(timer);
   }, [eyeOpen, standingUp, engine, bump, standupSet, standupDelayMs]);
 
+  // An intro whose last scene cuts (transition "cut") lands on the first room's own picture: the wake-up then starts
+  // from the room, not from black (no hold, no fade), so the cut is seamless. A prologue comes between them otherwise.
+  const introScenes = scenario.setting.intro_scenes;
+  const introCuts = !!introScenes?.length && introScenes[introScenes.length - 1].transition === 'cut' && !scenario.setting.prologue;
+  const wakeHoldMs = introCuts ? 0 : (wake?.hold_seconds ?? 0.2) * 1000;
   // The wake-up opens on pure black: its first line (the narration's text) waits until the narrator starts speaking
   // (wake.voice_delay), or at least until the black hold ends, so no subtitle floats over the black on its own.
   const [wakeTextReady, setWakeTextReady] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeTextReady(false); return; }
-    const holdMs = (wake?.hold_seconds ?? 0.2) * 1000;
-    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(holdMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
+    const t = window.setTimeout(() => setWakeTextReady(true), Math.max(wakeHoldMs, scenario.setting.sounds?.intro_voice ? voiceDelayMs : 0));
     return () => clearTimeout(t);
-  }, [eyeOpen, wake, voiceDelayMs, scenario]);
+  }, [eyeOpen, wakeHoldMs, voiceDelayMs, scenario]);
   const wakeQuiet = wakeArmed && !skipEyeTransition && !wakeTextReady;
   // The wake-up's black hold (wake.hold_seconds) is the game's first beat: only sound (the music, the room bed). Nothing
   // shows on the picture or around it (no status line, ☰, items, verb nudge, tips) and clicks do nothing, until the
@@ -752,10 +803,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   const [wakeHoldDone, setWakeHoldDone] = useState(false);
   useEffect(() => {
     if (!eyeOpen) { setWakeHoldDone(false); return; }
-    const t = window.setTimeout(() => setWakeHoldDone(true), (wake?.hold_seconds ?? 0.2) * 1000);
+    const t = window.setTimeout(() => setWakeHoldDone(true), wakeHoldMs);
     return () => clearTimeout(t);
-  }, [eyeOpen, wake]);
+  }, [eyeOpen, wakeHoldMs]);
   const wakeBlack = wakeArmed && !skipEyeTransition && !stagedIntro && !wakeHoldDone;
+  /** The wake-up's fade from black has finished (co-op: the opening isn't over, so no state check, until it has). */
+  const [wakeFaded, setWakeFaded] = useState(false);
+  useEffect(() => { if (!eyeOpen) setWakeFaded(false); }, [eyeOpen]);
+  const onWakeFaded = useCallback(() => setWakeFaded(true), []);
   (window as unknown as Record<string, unknown>).__wakeBlack = wakeBlack;
 
   // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
@@ -772,7 +827,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   /** Nothing from the rooms plays under a cinematic, nor from the start view in the moment before a prologue takes over. */
   /** view.enter_camera.quiet_seconds: the opening shot plays in silence until this clears. */
   const [cameraQuiet, setCameraQuiet] = useState(() => prologueActive && !!scenario.views.find((v) => v.id === prologue?.view)?.enter_camera?.quiet_seconds);
-  const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet;
+  const roomAudioHeld = cinematicUp || (prologueActive && !prologueEntered) || cameraQuiet || gateWaiting;
   // Room sound comes and goes with fades, never a hard cut: a long fade in when it returns after a cinematic or the
   // quiet before the game (the wake-up after the intro), a short one between rooms.
   // A browser that blocks sound until the player interacts (a game opened from a link) refuses the room's first
@@ -1023,7 +1078,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   // Leaving the game (Main menu, a new scenario) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
   // (Deferred a tick, so React's development double-mount, an unmount followed at once by a mount, cuts nothing.)
-  useEffect(() => {
+  // A layout effect, so the gate opens before any of this component's ordinary effects run: the room's ambience and
+  // music start in effects declared above this one, and their play() used to reach a gate the last game's exit had
+  // closed, so a second game in one session (New game, Continue, any replay) began without its rain and music.
+  useLayoutEffect(() => {
     clearTimeout(pendingExit);
     openGate();
     return () => { pendingExit = window.setTimeout(() => { engineRef.current.dispose(); closeGate(); stopAllAudio(); }, 0); };
@@ -1085,6 +1143,9 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   }, [standingUp, wakeArmed, engine, bump, scenario]);
 
   // A patrol's warn_cue: the picture jiggles and pulses faintly red while it comes (drained with the sounds).
+  // While a fade to black plays, the picture takes no clicks: the player can't see what he would click (asleep in
+  // the bunk, a click in the dark walked him to the toilet before the morning came). The host refuses such commands.
+  const darkUntilRef = useRef(0);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1096,7 +1157,10 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     for (const s of sounds) playSound(s);
     engine.clearPendingSounds();
     const cue = engine.takeScreenCue();
-    if (cue) setScreenCue(cue);
+    if (cue) {
+      setScreenCue(cue);
+      if (cue.fade) darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+    }
   }, [engine, playSound]);
   /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
    *  player's last action? */
@@ -1193,16 +1257,22 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   // The clock runs only while the player is in control: not during the intro or the wake-up, and it
   // stops for dialogue, puzzle widgets, close-up overlays, death screens and a hidden tab.
   useEffect(() => { if (dev.noPatrols) engine.patrolsEnabled = false; }, [engine, dev.noPatrols]);
-  const clockOn = !cinematicUp && !prologueActive && (!standupSet || standingUp);
+  const clockOn = !cinematicUp && !prologueActive && (!standupSet || standingUp) && !gateWaiting;
   useEffect(() => {
     if (!clockOn) return;
     let last = performance.now();
     let lastSecond = Math.floor(engine.getClock());
-    let frame = 0;
+    let frame = 0, timer = 0;
     const step = (now: number) => {
-      const dt = Math.min(0.25, (now - last) / 1000);
+      // Co-op: the host's game keeps the clock for everyone (its steps reach the others as `tick`s, in order with
+      // its commands), so a guest's game never moves its own clock, and the host's runs on while its window is hidden,
+      // its journal or code screen open: those are one player's, not the game's
+      const sess = coopRef.current;
+      const shared = !!sess && sess.isStarted;
+      if (shared && sess!.role === 'guest') { last = now; schedule(); return; }
+      const dt = Math.min(shared ? 1 : 0.25, Math.max(0, (now - last) / 1000));
       last = now;
-      const paused = document.hidden || journalOpenRef.current || codeScreenOpenRef.current || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
       if (scenario.setting.clock?.hold_for_voice) {
         const a = voiceRef.current;
@@ -1212,14 +1282,27 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       // the moment before the clock moves on is the one to go back to.
       if (!paused && !undoRef.current && !engine.isGameOver()) undoRef.current = engine.snapshot();
       if (!paused && !engine.isClockHeld()) {
-        if (engine.advanceClock(dt)) { playPendingSounds(); bump(); }
+        // in steps of at most a quarter second (a hidden window's timers come once a second), each sent before it runs
+        let changed = false;
+        for (let left = dt; left > 1e-6 && !engine.isGameOver();) {
+          const d = Math.min(0.25, left);
+          left -= d;
+          if (shared) sess!.clockStep(d);
+          if (engine.advanceClock(d)) changed = true;
+        }
+        if (changed) { playPendingSounds(); bump(); }
         else if (engine.getPatrolSightings().length || engine.hasCycleSprites() || Math.floor(engine.getClock()) !== lastSecond) bump();
         lastSecond = Math.floor(engine.getClock());
       }
-      frame = requestAnimationFrame(step);
+      schedule();
     };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    // a shared game's clock runs on timers too, which keep going (slowly) in a hidden window; animation frames stop
+    const schedule = () => {
+      if (coopRef.current) timer = window.setTimeout(() => step(performance.now()), 16);
+      else frame = requestAnimationFrame(step);
+    };
+    schedule();
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [clockOn, engine, bump, playPendingSounds, scenario]);
 
   // view.enter_camera: zoomed in on a point, easing out to the whole room (the first visit, unless every_time).
@@ -1287,11 +1370,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
 
   useEffect(() => {
     if (nudgeMode) {
-      if (showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
+      if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
       const t = setTimeout(() => setNudgeReady(true), 2500);
       return () => clearTimeout(t);
     }
-    if (showIntro || wakeBlack || !tutorialSteps.length) return;
+    if (gateWaiting || showIntro || wakeBlack || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
     if ((dev.isDev || dev.skipIntro) && !dev.forceTutorial) return;
@@ -1303,7 +1386,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     const t = setTimeout(() => setTutIndex((i) => (i === null ? first : i)), standupSet && !prologueActive ? standupAnimMs + 1200 : 1500);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showIntro, standingUp, wakeBlack]);
+  }, [showIntro, standingUp, wakeBlack, gateWaiting]);
   useEffect(() => { if (inventoryOpen) tutorialEvent('items_opened'); }, [inventoryOpen, tutIndex, tutorialEvent]);
 
   // A loud action is heard: play setting.sounds.noise when the noise level jumps by 3 or more.
@@ -1353,23 +1436,26 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         if (useSound) playSound(useSound);
       }
       playPendingSounds();
-      // a traverse effect (a rope, a ladder): animate him along its route
-      const route = engine.takeTraverse();
-      if (route) traverseRef.current(route);
-      const walkIn = engine.takeWalkIn();
-      if (walkIn) walkInRef.current(walkIn);
+      takeMoves();
       bump();
     },
     [engine, bump, playPendingSounds, playSound, scenario, tutorialEvent],
   );
   const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
+  /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
+   *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
+   *  so the new room never shows him at the walk-in's end first (a choice whose effects change the room used to). */
+  function takeMoves() {
+    const e = engineRef.current;
+    const route = e.takeTraverse();
+    if (route) traverseRef.current(route);
+    const walkIn = e.takeWalkIn();
+    if (walkIn) walkInRef.current(walkIn);
+  }
   const onEngineChangeRef = useRef<() => void>(() => {});
   onEngineChangeRef.current = () => {
-    const route = engine.takeTraverse();
-    if (route) traverseRef.current(route);
-    const walkIn = engine.takeWalkIn();
-    if (walkIn) walkInRef.current(walkIn);
+    takeMoves();
     playPendingSounds();
     bump();
   };
@@ -1399,16 +1485,33 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
+    /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
+     *  the host's moment on every screen; `done` once it has. */
+    gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
+    done?: boolean;
   }
   const [pose, setPose] = useState<Partial<CharacterPlacement> | null>(null);
+  const poseRef = useRef(pose);
+  poseRef.current = pose;
   const walkRef = useRef<WalkJob | null>(null);
+  // Co-op: the command being played and how the host's game saw it (where the hero stood, "next line"): every game
+  // plays a command from the host's view, never from its own animation's timing (coop/session.ts)
+  const coopStampRef = useRef<{ at?: { x: number; y: number; f?: Facing }; next?: boolean } | null>(null);
+  /** Where he is drawn right now (mid-walk too); while a co-op command plays, where the host's game had him. */
+  const drawnAt = (): Pt | null => {
+    const at = coopStampRef.current?.at;
+    if (at) return { x: at.x, y: at.y };
+    const p = poseRef.current;
+    return walkRef.current && p?.x !== undefined && p?.y !== undefined ? { x: p.x, y: p.y } : null;
+  };
   // for the playthrough harness's idle(): the player is still animating something (a walk, a traverse, a lock_input
   // line, a cinematic); with engine.isBusy() it says when the game has come to rest
   // Getting out of a hiding pose before a walk (object.exit_steps): the pose shown in his place right now, and the
   // walk the last click asked for, which starts when the steps end. Presentation only: the engine ended the hiding.
   const [standIn, setStandIn] = useState<ScenarioObject | null>(null);
-  const exitRef = useRef<{ target: Pt; pending: WalkJob['pending']; finalFacing?: Facing; timer: number } | null>(null);
-  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp;
+  const exitRef = useRef<{ job: WalkJob; timer: number } | null>(null);
+  (window as unknown as Record<string, unknown>).__uiBusy = () => !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp
+    || performance.now() < darkUntilRef.current;
   const rafRef = useRef(0);
   const clickPointRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -1455,8 +1558,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     cancelAnimationFrame(rafRef.current);
     const job = walkRef.current;
     walkRef.current = null;
-    if (job && pose && pose.x !== undefined && pose.y !== undefined && engine.getCurrentView().id === job.viewId) {
-      engine.setCharacterPosition({ x: pose.x, y: pose.y, facing: pose.facing });
+    job?.gate?.cancel();
+    // co-op: where the host's game had him (the engine's position is already set to it)
+    const at = coopStampRef.current?.at ? null : pose;
+    if (job && at && at.x !== undefined && at.y !== undefined && engine.getCurrentView().id === job.viewId) {
+      engine.setCharacterPosition({ x: at.x, y: at.y, facing: at.facing });
     }
     setPose(null);
   }, [engine, pose]);
@@ -1469,24 +1575,51 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       walkRef.current = null; setPose(null); bump();
       return;
     }
+    if (job.gate) {
+      // co-op: the arrival is the host's to time. Following it, he stands at the end until its word comes.
+      if (!job.done) {
+        job.gate.trigger();
+        if (!job.done && walkRef.current === job) {
+          // still ticking, so a room change or the end lets the walk go as it does on the host
+          const end = walkEndFacing(job), p = poseRef.current;
+          if (p?.x !== end.x || p?.y !== end.y || p?.frame !== undefined) setPose({ x: end.x, y: end.y, facing: end.facing });
+          rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+        }
+      }
+      return;
+    }
+    arriveRef.current(job);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, bump, scenario]);
+  /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
+  const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
     const end = job.path[job.path.length - 1];
     const prev = job.path.length > 1 ? job.path[job.path.length - 2] : end;
     const dx = end.x - prev.x;
     const idle = engine.getCharacterPlacement()?.sprite_set ?? '';
     const want = job.finalFacing ?? (job.path.length > 1 ? facingFromDelta(dx, end.y - prev.y) : engine.getCharacterPlacement()?.facing ?? 'right');
-    engine.setCharacterPosition({ x: end.x, y: end.y, facing: resolveFacing(want, directionsOf(idle), dx) });
-    walkRef.current = null;
+    return { x: end.x, y: end.y, facing: resolveFacing(want, directionsOf(idle), dx) };
+  };
+  /** A walk has ended: his position, then the click it was for. Once only; in co-op at the host's moment. */
+  const arriveRef = useRef<(job: WalkJob) => void>(() => {});
+  arriveRef.current = (job: WalkJob) => {
+    if (job.done) return;
+    job.done = true;
+    if (walkRef.current === job) { cancelAnimationFrame(rafRef.current); walkRef.current = null; }
+    if (exitRef.current?.job === job) { window.clearTimeout(exitRef.current.timer); exitRef.current = null; setStandIn(null); }
+    if (engine.getCurrentView().id !== job.viewId || engine.isGameOver()) { setPose(null); bump(); return; }
+    engine.setCharacterPosition(walkEndFacing(job));
     setPose(null);
     if (job.pending) runRef.current(job.pending.objectId, job.pending.verb, job.pending.itemId);
     else bump();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, bump, scenario]);
+  };
 
   const tick = useCallback((now: number) => {
     const job = walkRef.current;
     if (!job) return;
     if (engine.getCurrentView().id !== job.viewId || engine.isGameOver()) {
       walkRef.current = null;
+      job.gate?.cancel();
       setPose(null);
       return;
     }
@@ -1538,61 +1671,87 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   /** Walk to `target` (snapped onto the floor), then run `pending` if given. Returns false if he can't walk here. */
   const startWalk = useCallback(
     (target: { x: number; y: number }, pending: WalkJob['pending'], finalFacing?: Facing): boolean => {
-      if (walkRef.current?.locked) return true;   // crossing a rope: ignore clicks until he's across
+      if (walkRef.current?.locked) {
+        // crossing a rope: ignore clicks until he's across. A co-op command came from a screen where he is across:
+        // he is here too (the engine put him at the end when it began)
+        if (!coopStampRef.current) return true;
+        finishWalk(walkRef.current);
+      }
       const area = walkableNow();
       if (!area) return false;
+      const superseding = !!exitRef.current;
+      const exit = !walkRef.current && !superseding && !prefersReducedMotion() ? engine.getHidingExit() : null;
+      if (!superseding) engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
+      const placed = engine.getCharacterPlacement()!;
+      const from = drawnAt() ?? { x: placed.x, y: placed.y };
+      const sets = scenario.character?.sprite_sets ?? {};
+      const walkSet = sets[placed.sprite_set]?.walk ?? (sets.walk ? 'walk' : placed.sprite_set);
+      const prev = walkRef.current;
+      const job: WalkJob = {
+        path: findPath(area, from, target), travelled: 0, last: performance.now(),
+        viewId: engine.getCurrentView().id, area, walkSet, pending, finalFacing,
+        stepAt: prev ? prev.stepAt : performance.now() + 60,
+        // a redirect keeps the walk cycle going instead of restarting it
+        walkTime: prev ? prev.walkTime : 0,
+        lastFrame: prev ? prev.lastFrame : -1,
+        shown: 0,
+      };
+      // co-op: the end of the walk is timed by the host's game (it is named by this command, the same everywhere)
+      if (engine.getTiming() !== 'none') job.gate = engine.deferred('walk', () => arriveRef.current(job));
       // getting out of a hiding pose: the walk waits for the steps and goes where the last click says
-      if (exitRef.current) { Object.assign(exitRef.current, { target, pending, finalFacing }); return true; }
-      const exit = !walkRef.current && !prefersReducedMotion() ? engine.getHidingExit() : null;
-      engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
+      if (exitRef.current) {
+        exitRef.current.job.gate?.cancel();
+        exitRef.current.job = job;
+        return true;
+      }
+      engine.dismissMessages();
+      if (!pending) tutorialEvent('walked');
       if (exit) {
-        const job = { target, pending, finalFacing, timer: 0 };
-        exitRef.current = job;
+        const holder = { job, timer: 0 };
+        exitRef.current = holder;
         const viewId = engine.getCurrentView().id, epoch = engine.getEpoch();
         const step = (i: number) => {
-          if (exitRef.current !== job) return;
+          if (exitRef.current !== holder) return;
           // something else took over (a new hiding, another room, a restart or undo, the end): no walk
           const over = engine.isHiding() || engine.isGameOver() || engine.getCurrentView().id !== viewId || engine.getEpoch() !== epoch;
           if (over || i >= exit.steps.length) {
             exitRef.current = null;
             setStandIn(null);
-            if (!over) startWalkRef.current(job.target, job.pending, job.finalFacing);
+            if (over) holder.job.gate?.cancel();
+            else beginWalkRef.current(holder.job);
             bump();
             return;
           }
           const st = exit.steps[i];
           setStandIn(st.object);
           if (st.sound) playSound(st.sound);
-          job.timer = window.setTimeout(() => step(i + 1), st.seconds * 1000);
+          holder.timer = window.setTimeout(() => step(i + 1), st.seconds * 1000);
         };
         step(0);
-        engine.dismissMessages();
-        if (!pending) tutorialEvent('walked');
         return true;
       }
-      const placed = engine.getCharacterPlacement()!;
-      const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : { x: placed.x, y: placed.y };
-      cancelAnimationFrame(rafRef.current);
-      const sets = scenario.character?.sprite_sets ?? {};
-      const walkSet = sets[placed.sprite_set]?.walk ?? (sets.walk ? 'walk' : placed.sprite_set);
-      const job: WalkJob = {
-        path: findPath(area, from, target), travelled: 0, last: performance.now(),
-        viewId: engine.getCurrentView().id, area, walkSet, pending, finalFacing,
-        stepAt: walkRef.current ? walkRef.current.stepAt : performance.now() + 60,
-        // a redirect keeps the walk cycle going instead of restarting it
-        walkTime: walkRef.current ? walkRef.current.walkTime : 0,
-        lastFrame: walkRef.current ? walkRef.current.lastFrame : -1,
-        shown: 0,
-      };
-      engine.dismissMessages();
-      if (!pending) tutorialEvent('walked');
-      walkRef.current = job;
-      if (pathLength(job.path) < 0.5) { finishWalk(job); return true; }
-      rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+      prev?.gate?.cancel();
+      beginWalkRef.current(job);
       return true;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [engine, scenario, pose, walkableNow, finishWalk, tutorialEvent, playSound, bump],
   );
+  /** Set a planned walk going (at once, or after the hiding pose's exit steps). */
+  const beginWalkRef = useRef<(job: WalkJob) => void>(() => {});
+  beginWalkRef.current = (job: WalkJob) => {
+    if (job.done) return;   // co-op: the host's game had him there already
+    cancelAnimationFrame(rafRef.current);
+    if (walkRef.current && walkRef.current !== job) walkRef.current.gate?.cancel();
+    job.last = performance.now();
+    walkRef.current = job;
+    if (pathLength(job.path) < 0.5) {
+      // no walk at all: every game decides that the same way, so it ends now everywhere
+      if (job.gate) job.gate.now(); else finishWalk(job);
+      return;
+    }
+    rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
+  };
   const startWalkRef = useRef(startWalk);
   startWalkRef.current = startWalk;
   // leaving the game: no exit step fires after it
@@ -1609,6 +1768,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       return;
     }
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
@@ -1628,6 +1788,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     const area = engine.getWalkArea();
     if (!area || route.path.length < 2) return;
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     const placed = engine.getCharacterPlacement();
     const sets = scenario.character?.sprite_sets ?? {};
     const idle = placed?.sprite_set ?? 'idle';
@@ -1668,21 +1829,39 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
   }, [engine, scenario]);
 
+  /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
+   *  is "next line" (the same click again while its lines are still being said) rather than a new action. */
+  const clickPlanRef = useRef<(objectId: string, verb: string, itemId?: string) => { own: ReturnType<ScenarioEngine['fallbackEntry']>; action: string; next: boolean }>(null!);
+  clickPlanRef.current = (objectId, verb, itemId) => {
+    // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
+    // (and that click is its own action, not the hotspot's: clickAction.ts)
+    const pt = clickPointRef.current;
+    const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+    const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
+    const a = voiceRef.current;
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    return { own, action, next };
+  };
+
   const handleObjectClick = useCallback(
     // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
     (objectId: string, as?: { verb: string; item?: string }) => {
-      if (walkRef.current?.locked) return;   // he's mid-crossing: hands full
+      const stamp = coopStampRef.current;
+      if (walkRef.current?.locked) {
+        if (!stamp) return;   // he's mid-crossing: hands full
+        finishWalk(walkRef.current);   // co-op: he is across on the screen this command came from
+      }
       const itemId = as ? as.item : selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       const cursorVerb = as ? as.verb : activeVerb;
-      // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
-      // (and that click is its own action, not the hotspot's: clickAction.ts)
-      const pt = clickPointRef.current;
-      const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+      const plan = clickPlanRef.current(objectId, verb, itemId);
+      const { own, action } = plan;
+      // A try that only gets a line keeps the item in hand, to try on the next thing (as the classic games did); a use
+      // that does something puts it away. A route's scripted use (`as`) always puts it away.
+      const keepItem = !!itemId && !as && !engine.itemUseActs(objectId, itemId);
       // The same click again while its lines are still being said is "next line", never the whole thing again
-      const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
-      const a = voiceRef.current;
-      if (isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended))) {
+      // (co-op: as the host's game judged it, whatever this screen's voice is doing)
+      if (stamp?.next ?? plan.next) {
         skipTalk(true);
         return;
       }
@@ -1691,11 +1870,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       {
         if (own) {
           if (!itemId) markVerbUsed(cursorVerb);
-          setSelectedItem(null); engine.dismissMessages(); engine.showMessage(own.text, own.voice); playPendingSounds(); bump(); return;
+          if (!keepItem) setSelectedItem(null);
+          engine.dismissMessages(); engine.showMessage(own.text, own.voice); playPendingSounds(); bump(); return;
         }
       }
       if (!itemId) markVerbUsed(cursorVerb);
-      if (itemId) setSelectedItem(null);
+      if (itemId && !keepItem) setSelectedItem(null);
       // The opening has no generic filler lines: a verb a thing doesn't answer to just clears the line (Move still walks).
       if (prologueActive && verb !== 'move' && !scenario.objects.find((o) => o.id === objectId)?.interactions.some((x) => x.verb === verb || (verb === 'hand' && x.verb === 'take'))) {
         engine.dismissMessages(); bump(); return;
@@ -1705,13 +1885,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       if (verb === 'look') {
         // A look range (SCENARIO_SCHEMA → Look range): too far to make it out, so he walks until he can, then looks.
         // Planned from where he is drawn now (mid-walk too); a click on the way replaces it like any walk.
-        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const from = drawnAt() ?? undefined;
         const stop = engine.getLookApproach(objectId, from);
         if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
       }
       if (verb === 'talk') {
         // A talk range (SCENARIO_SCHEMA → Talk range): he walks up to a person before he speaks
-        const from = walkRef.current && pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : undefined;
+        const from = drawnAt() ?? undefined;
         const stop = engine.getTalkApproach(objectId, from);
         if (stop) { startWalk(stop, { objectId, verb, itemId }, stop.facing); bump(); return; }
       }
@@ -1737,7 +1917,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       startWalk(approach, { objectId, verb, itemId }, approach.facing);
       bump();
     },
-    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
+    [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, finishWalk, prologueActive, scenario, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
   );
 
 
@@ -1833,6 +2013,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     }
     setSelectedItem(null);
     playPendingSounds();
+    takeMoves();
     bump();
     return result;
   }, [engine, bump, playPendingSounds, playSound, scenario, cutTalk]);
@@ -1860,6 +2041,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
+      takeMoves();
       bump();
     },
     [engine, bump, playPendingSounds, cutTalk],
@@ -1877,6 +2059,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   const handleUndo = useCallback(() => {
     if (!undoRef.current) return;
     cancelAnimationFrame(rafRef.current);
+    walkRef.current?.gate?.cancel();
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
@@ -1899,6 +2082,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     if (musicRef.current) { musicRef.current.src = ''; musicRef.current = null; }
     setAudioRun((n) => n + 1);
     engineRef.current = freshEngine(scenario, password);
+    armTimingRef.current(engineRef.current);
     engineRef.current.beginGame();   // a restart starts in the ship, past any prologue (a password's game has begun already)
     setActiveVerb(simpleVerbs ? 'auto' : 'look');
     setSelectedItem(null);
@@ -1944,6 +2128,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     restartFrom(null);
     engineRef.current.dispose();
     engineRef.current = restoredEngine(scenario, entry.snap);
+    armTimingRef.current(engineRef.current);
     quietCodes.current = new Set(loadReachedCodes(scenario.metadata.id));
     setCodeToast(`Game restored · ${entry.room}`);
     bump();
@@ -2002,6 +2187,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
       playPendingSounds();
+      takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
     },
     [engine, bump, playPendingSounds, stopVoice],
@@ -2024,6 +2210,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     __playerChoose: (index: number) => handleDialogueSelect(index),
     __playerExamine: (itemId: string) => handleItemExamine(itemId),
     __playerBack: () => handleNavigateBack(),
+    // a walk across the floor to a point (a route's `walk` step: where he stands matters in a game with floor zones)
+    __playerWalk: (x: number, y: number): boolean => {
+      if (walkRef.current?.locked || !walkableNow()) return false;
+      cutTalk('walk');
+      startWalk({ x, y }, null);
+      bump();
+      return true;
+    },
   });
   const handleWidgetKey = useCallback(() => { engine.pressWidgetKey(); }, [engine]);
   const handleWidgetSubmit = useCallback(
@@ -2031,16 +2225,49 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       undoRef.current = engine.snapshot();
       const result = engine.submitWidget(entry);
       playPendingSounds();
+      takeMoves();
       bump();
       return result;
     },
     [engine, bump, playPendingSounds],
   );
   const handleWidgetClose = useCallback(() => { engine.closeWidget(); bump(); }, [engine, bump]);
+
+  // Co-op's shared keypad: one entry for every player, built from the host's ordered `wkey` commands, so every
+  // screen holds the same entry and submits it at the same command (it is UI state, not engine state: a wrong entry
+  // clears at once on every screen, and only its red flash is timed).
+  type Pad = { wid: string | null; entry: PadPress[]; flash: PadPress[] | null; feedback: string | null; seq: number };
+  const padRef = useRef<Pad>({ wid: null, entry: [], flash: null, feedback: null, seq: 0 });
+  const [pad, setPadState] = useState<Pad>(padRef.current);
+  const setPad = (p: Pad) => { padRef.current = p; setPadState(p); };
+  const coopKeypadPress = (i: number, slot: number) => {
+    const e = engineRef.current;
+    const w = e.getActiveWidget();
+    if (!w || w.widget_type !== 'keypad') return;
+    const keys = keypadKeys(w);
+    const k = keys[i];
+    if (!k) return;
+    const p = padRef.current.wid === w.id ? padRef.current : { wid: w.id, entry: [], flash: null, feedback: null, seq: padRef.current.seq };
+    const length = keypadLength(w);
+    if (p.entry.length >= length) return;
+    e.pressWidgetKey();
+    const snd = k.sound ?? w.config.press_sound;
+    if (snd) playSound(scenario.setting.sounds?.[snd] ?? snd);
+    const entry = [...p.entry, { i, slot }];
+    if (entry.length < length) { setPad({ ...p, entry, flash: null, feedback: null, seq: p.seq + 1 }); return; }
+    const r = handleWidgetSubmit(entry.map((x) => keys[x.i].value));
+    if (r.solved) { setPad({ ...p, entry, flash: null, feedback: null, seq: p.seq + 1 }); return; }
+    if (w.config.fail_sound) playSound(scenario.setting.sounds?.[w.config.fail_sound] ?? w.config.fail_sound);
+    const failed: Pad = { wid: w.id, entry: [], flash: entry, feedback: r.feedback ?? 'Nothing happens.', seq: p.seq + 1 };
+    setPad(failed);
+    window.setTimeout(() => { if (padRef.current.flash === failed.flash) setPad({ ...padRef.current, flash: null }); }, 450);
+  };
+  const coopKeypadClear = () => setPad({ ...padRef.current, entry: [], flash: null, feedback: null });
   const handleRhythmFinish = useCallback((solved: boolean) => {
     undoRef.current = engine.snapshot();
     engine.finishRhythm(solved);
     playPendingSounds();
+    takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
   /** setting.actions: a HUD button (hold your breath and listen). */
@@ -2049,6 +2276,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     undoRef.current = engine.snapshot();
     engine.runAction(id);
     playPendingSounds();
+    takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
   /** Death screen: back to the start of the zone (set_checkpoint). */
@@ -2076,7 +2304,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive || !prologue) return;
+    if (!prologueActive || !prologue) {
+      engine.beginGame();   // the game proper starts as the cinematic ends (held back at mount, see introHolds)
+      playPendingSounds();
+      bump();
+      return;
+    }
     engine.runEffects([{ type: 'set_view', view: prologue.view, sound: null }]);
     setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
@@ -2087,11 +2320,32 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     bump();
   }, [engine, prologue, prologueActive, playPendingSounds, bump]);
   // No opening cinematic: the prologue starts at once (its first view can have its own enter_camera move).
-  useEffect(() => { if (prologueActive && !showIntro) handleIntroComplete(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (prologueActive && !showIntro && !coopGateRef.current.startsWith('w')) handleIntroComplete(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Co-op: the session started the game. On time, the opening plays here as it does alone (what the mount effects
+   *  above held back); late, this player is past it and takes the host's state (the session restores it next). */
+  const openCoopGate = (late: boolean) => {
+    if (coopGateRef.current !== 'waiting') return;
+    coopGateRef.current = late ? 'late' : 'open';
+    setCoopGate(coopGateRef.current);
+    if (late) {
+      setShowIntro(false);
+      setPrologueActive(false);
+      setPrologueEntered(true);
+      setCameraQuiet(false);
+      setWakeArmed(false);
+      setSkipEyeTransition(true);
+      setStandingUp(true);
+      return;
+    }
+    if (!prologueActive) { if (!introHolds) engine.beginGame(); }
+    else if (!showIntro) handleIntroComplete();
+    playPendingSounds();
+    bump();
+  };
   /** Skip the prologue (from the intro's skip button or the title-bar button): straight to the real start and the wake-up. */
   const skipPrologue = useCallback(() => {
     setShowIntro(false);
-    if (!prologueActive) return;
+    if (!prologueActive) { engine.beginGame(); playPendingSounds(); bump(); return; }
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
@@ -2108,7 +2362,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     setSelectedItem(null);
     startWake();
     bump();
-  }, [engine, prologueActive, scenario, stopVoice, startWake, bump]);
+  }, [engine, prologueActive, scenario, stopVoice, startWake, playPendingSounds, bump]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -2201,8 +2455,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     return fmt.replace(/\{score\}/g, String(engine.getScore())).replace(/\{max\}/g, String(max ?? ''));
   };
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
-  // it; none found: setting.bonus_none, or no line (scoreLines.ts)
-  const bonusText = (): string | null => bonusLine(scenario.setting, engine.getBonus());
+  // it; none found: setting.bonus_none, or no line (scoreLines.ts); on the win card only
+  const bonusText = (won: boolean): string | null => endBonusLine(scenario.setting, engine.getBonus(), won);
   // item_tip `{text, voice}`: said out loud as it shows (once)
   const itemTipVoice = typeof scenario.setting.item_tip === 'object' && scenario.setting.item_tip ? scenario.setting.item_tip.voice : undefined;
   useEffect(() => {
@@ -2242,6 +2496,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   // the game ends, the end screen comes once there has been time to read it and the voice is done (or on a click or
   // key), so the ending's last words are never dimmed behind the card. The framed (?dev) layout shows it at once.
   const endSig = gameOverResult ? `${gameOverResult.won}|${gameOverResult.title ?? ''}|${gameOverResult.text}` : '';
+  // A win ends the adventure on the menu: no Continue, the card says Play again with the best score (saves.ts)
+  const wonNow = !!gameOverResult?.won;
+  useEffect(() => {
+    if (!wonNow || dev.isDev) return;
+    recordFinish(scenario.metadata.id, engineRef.current.getScore(), scenario.setting.max_score);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wonNow]);
   const [endShown, setEndShown] = useState('');
   useEffect(() => {
     if (!endSig) { setEndShown(''); return; }
@@ -2332,6 +2593,24 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
   const activeWidget = engine.getActiveWidget();
+  // the line beside an open widget fits the room left of its panel as drawn (a keypad with its reference beside the
+  // keys is wider than a plain one), so it never runs over the panel's edge
+  const [besideW, setBesideW] = useState<number | null>(null);
+  const widgetUp = activeWidget?.id ?? null;
+  useLayoutEffect(() => {
+    if (!widgetUp) { setBesideW(null); return; }
+    const measure = () => {
+      const panel = document.querySelector('[data-keypad-look]');
+      const stage = (document.querySelector('[data-lines]') as HTMLElement | null)?.offsetParent;
+      if (!panel || !stage) return;
+      const p = panel.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      setBesideW(Math.max(160, Math.round(p.left - s.left - s.width * 0.02 - 16)));
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);   // the panel scales to fit after its first layout
+    window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure); };
+  }, [widgetUp, messages.length]);
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
   overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen);
@@ -2344,18 +2623,401 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
     bump();
   }, [engine, bump, skipTalk]);
 
+  // ── Co-op (docs/STEAM.md → Part 3) ──────────────────────────────────────
+  // Every click that changes the game goes to the session: the host plays it for everyone, a guest asks the host.
+  // Each game plays a command through the same handlers a local click uses, so walks, lines and poses look the same.
+  // Picking an item, cycling the verb, hints and the keypad's key presses stay on this player's own screen.
+  const [coop, setCoop] = useState<CoopSetup | undefined>(coopAtStart);
+  const coopRef = useRef<CoopSession | null>(null);
+  const [coopPlayers, setCoopPlayers] = useState<Player[]>([]);
+  const [coopStatus, setCoopStatus] = useState<{ text: string; ok: boolean }>({ text: '', ok: true });
+  const [coopCursors, setCoopCursors] = useState<Record<number, RemoteCursor>>({});
+  const [coopSlot, setCoopSlot] = useState(0);
+  const [coopOn, setCoopOn] = useState(!!coopAtStart);
+  // driver mode: who drives, the suggestions on screen (one per player, gone after 8 s or once played) and who asks
+  const [coopCtl, setCoopCtl] = useState<Control | null>(null);
+  const [suggestions, setSuggestions] = useState<ShownSuggestion[]>([]);
+  const [askedBy, setAskedBy] = useState<number | null>(null);
+  const lastSuggestAt = useRef(0);
+  const suggestRef = useRef<(s: Suggestion) => void>(() => {});
+  const noteRef = useRef<(text: string) => void>(() => {});
+  const selectedRef = useRef<string | null>(null);
+  selectedRef.current = selectedItem;
+  const coopApply = useRef<(cmd: Cmd, slot: number, st?: Stamp) => void>(() => {});
+  const coopRestore = useRef<(snap: unknown, rng: number | null, pad?: PadState, open?: OpenState) => boolean>(() => false);
+  /** Guest: each time it took the host's state, and what that changed here (the harness reads it). */
+  const coopHeals = useRef<{ at: number; healed: string[]; why: string }[]>([]);
+  /** Another player's command must not drop the item this player has picked up (unless it's gone). */
+  const keepSelection = (fn: () => void, slot: number) => {
+    const mine = slot === (coopRef.current?.slot ?? 0);
+    const keep = selectedRef.current;
+    fn();
+    if (!mine && keep) setSelectedItem(engineRef.current.getInventoryIds().includes(keep) ? keep : null);
+  };
+  const [introPage, setIntroPage] = useState(0);
+  const openGateRef = useRef(openCoopGate);
+  openGateRef.current = openCoopGate;
+  /** The opening is still playing (or hasn't started): the game isn't at rest, so no state check runs mid-cinematic. */
+  const openingBusyRef = useRef(false);
+  openingBusyRef.current = gateWaiting || showIntro || !!engine.getCutscene() || prologueFade
+    || (wakeArmed && !skipEyeTransition && !stagedIntro && (!eyeOpen || !wakeFaded || (!!standupSet && !standingUp)));
+  /** The session went away while waiting (the host left): the game starts here alone rather than stay on the wait. */
+  useEffect(() => { if (!coopOn && coopGateRef.current === 'waiting') openCoopGate(false); }, [coopOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  // whose action the lines on screen answer: another player's gets a small name chip in their colour on the line
+  const [lineBy, setLineBy] = useState<{ slot: number; msgs: string[] } | null>(null);
+  coopApply.current = (cmd, slot, st) => {
+    // every game plays the command from where the host's game had him, and as it judged the click
+    coopStampRef.current = st ?? {};
+    try {
+      coopSyncPos(st);
+      applyCoopCmd(cmd, slot);
+    } finally {
+      coopStampRef.current = null;
+    }
+    const same = JSON.stringify(cmd);
+    setSuggestions((ss) => (ss.some((x) => JSON.stringify(x.cmd) === same) ? ss.filter((x) => JSON.stringify(x.cmd) !== same) : ss));
+    // a skipped line, a cleared keypad or the opening's steps answer nothing: the chip stays on what is still said
+    if (cmd.k === 'skip' || cmd.k === 'wclear' || cmd.k === 'introdone' || cmd.k === 'cutend' || cmd.k === 'intronext') return;
+    const msgs = engineRef.current.getMessages();
+    setLineBy(msgs.length > 0 ? { slot, msgs: [...msgs] } : null);
+  };
+  /** Co-op: put the engine's hero where the host's game had him as it gave the command (mid-walk too, where only
+   *  the drawing knew). Every game then plans the command (a walk, a look's turn, a click on him) from the same spot. */
+  const coopSyncPos = (st?: Stamp) => {
+    const e = engineRef.current;
+    const at = st?.at;
+    if (!at || !walkableNow() || e.isHiding() || walkRef.current?.locked) return;
+    const cur = e.getCharacterPosition() ?? e.getCharacterPlacement();
+    if (cur && Math.abs(cur.x - at.x) < 0.01 && Math.abs(cur.y - at.y) < 0.01 && (!at.f || cur.facing === at.f)) return;
+    e.setCharacterPosition({ x: at.x, y: at.y, ...(at.f ? { facing: at.f } : cur?.facing ? { facing: cur.facing } : {}) });
+  };
+  /** Host: how its game sees a command as it gives it (coop/session.ts `stamp`): where he is drawn, and for a click on
+   *  a thing whether it is "next line". */
+  const coopStamp = (cmd: Cmd): Stamp | undefined => {
+    const e = engineRef.current;
+    const st: Stamp = {};
+    const placed = e.getCharacterPlacement();
+    const p = poseRef.current;
+    const drawn = walkRef.current && !walkRef.current.locked && p?.x !== undefined && p?.y !== undefined ? { x: p.x, y: p.y, facing: p.facing } : placed;
+    if (drawn && walkableNow() && !e.isHiding() && !walkRef.current?.locked) {
+      st.at = { x: Math.round(drawn.x * 100) / 100, y: Math.round(drawn.y * 100) / 100, ...(drawn.facing ? { f: drawn.facing } : {}) };
+    }
+    if (cmd.k === 'click') {
+      const f = e.getObjectFocus(cmd.obj);
+      clickPointRef.current = cmd.x !== undefined && cmd.y !== undefined ? { x: cmd.x, y: cmd.y } : f ? { x: f.x, y: f.y } : null;
+      coopSyncPos(st);
+      st.next = clickPlanRef.current(cmd.obj, cmd.item ? 'use_item' : cmd.verb, cmd.item).next;
+    }
+    return Object.keys(st).length ? st : undefined;
+  };
+  const coopStampRef2 = useRef(coopStamp);
+  coopStampRef2.current = coopStamp;
+  /** Point the engine's co-op timing at this session: the host's game leads, a guest's follows (or none, alone). */
+  const armTiming = (e: ScenarioEngine) => {
+    const sess = coopRef.current;
+    if (!sess) e.setTiming('none');
+    else if (sess.role === 'host') e.setTiming('lead', (id, v) => coopRef.current?.beat(id, v));
+    else e.setTiming('follow');
+  };
+  const armTimingRef = useRef(armTiming);
+  armTimingRef.current = armTiming;
+  const applyCoopCmd = (cmd: Cmd, slot: number) => {
+    switch (cmd.k) {
+      case 'click': {
+        const f = engineRef.current.getObjectFocus(cmd.obj);
+        clickPointRef.current = cmd.x !== undefined && cmd.y !== undefined ? { x: cmd.x, y: cmd.y } : f ? { x: f.x, y: f.y } : null;
+        keepSelection(() => handleObjectClick(cmd.obj, { verb: cmd.verb === 'use_item' ? 'hand' : cmd.verb, item: cmd.item }), slot);
+        return;
+      }
+      case 'walk': cutTalk('walk'); startWalk({ x: cmd.x, y: cmd.y }, null); bump(); return;
+      case 'combine': keepSelection(() => { combineNow(cmd.a, cmd.b); }, slot); return;
+      case 'examine': handleItemExamine(cmd.item); return;
+      case 'choose': handleDialogueSelect(cmd.i); return;
+      case 'wsubmit': handleWidgetSubmit(cmd.entry); return;
+      case 'wclose': handleWidgetClose(); return;
+      case 'rhythm': handleRhythmFinish(cmd.solved); return;
+      case 'action': handleAction(cmd.id); return;
+      case 'back': handleNavigateBack(); return;
+      case 'skip': handleDismiss(); return;
+      case 'closeup': handleCloseupDismiss(); return;
+      case 'wkey': if (cmd.i !== undefined) coopKeypadPress(cmd.i, slot); return;
+      case 'wclear': coopKeypadClear(); return;
+      // the opening, in step on every screen: the host's game decides when a cinematic has ended
+      case 'introdone': if (showIntro) handleIntroComplete(); return;
+      case 'cutend': if (engineRef.current.getCutscene()) handleCutsceneEnd(); return;
+      case 'intronext': setIntroPage((n) => n + 1); return;
+    }
+  };
+  coopRestore.current = (snap, rng, padIn, openIn) => {
+    if (!snapshotFits(scenario, snap)) return false;
+    // the shared keypad's entry so far comes with the state, so a player who joins mid-entry sees the same keys
+    const takePad = (e: ScenarioEngine) => {
+      const w = e.getActiveWidget();
+      const keys = w?.widget_type === 'keypad' ? keypadKeys(w) : [];
+      const entry = padIn && w && padIn.wid === w.id ? padIn.entry.filter((x) => x.i < keys.length).slice(0, keypadLength(w)) : [];
+      setPad({ wid: w?.id ?? null, entry, flash: null, feedback: null, seq: padRef.current.seq + 1 });
+    };
+    // before the start, the host's game is the adventure's untouched beginning, as this one is: only the seed is new
+    if (coopGateRef.current === 'waiting') { engineRef.current.setRandomState(rng); return true; }
+    try {
+      // what the host's state put right here (tools/playthrough/coop.cjs counts these: a heal is a drift that happened)
+      const mine = engineRef.current.snapshot() as unknown as Record<string, unknown>, theirs = snap as unknown as Record<string, unknown>;
+      const healed: string[] = [];
+      for (const k of Object.keys(theirs)) {
+        if (['clock', 'journal', 'journalSeq', 'journalPinned', 'posHistory', 'patrolStarted', 'patrolShift', 'hintsNudged'].includes(k)) continue;
+        const a = mine[k], b = theirs[k];
+        if (JSON.stringify(a) === JSON.stringify(b)) continue;
+        if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+          for (const kk of new Set([...Object.keys(a), ...Object.keys(b)])) {
+            const x = (a as Record<string, unknown>)[kk], y = (b as Record<string, unknown>)[kk];
+            if (JSON.stringify(x) !== JSON.stringify(y)) healed.push(`${k}.${kk}: ${JSON.stringify(x)} → ${JSON.stringify(y)}`);
+          }
+        } else healed.push(`${k}: ${JSON.stringify(a)?.slice(0, 80)} → ${JSON.stringify(b)?.slice(0, 80)}`);
+      }
+      coopHeals.current.push({ at: Date.now(), healed: healed.slice(0, 12), why: coopRef.current?.asked ?? '' });
+      const e = restoredEngine(scenario, snap);
+      e.setRandomState(rng);
+      if (openIn) e.restoreOpen(openIn);   // the lock, dialogue or close-up open on the host's screen
+      cancelAnimationFrame(rafRef.current);
+      walkRef.current = null;
+      setPose(null);
+      stopVoice();
+      engineRef.current.dispose();
+      engineRef.current = e;
+      armTiming(e);
+      prevViewRef.current = e.currentViewId;
+      undoRef.current = null;
+      setSelectedItem((sel) => (sel && e.getInventoryIds().includes(sel) ? sel : null));
+      takePad(e);
+      bump();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  useEffect(() => {
+    if (!coop) return;
+    const hostEngine = engineRef.current;
+    if (coop.role === 'host') hostEngine.setRandomState((Math.random() * 2 ** 32) >>> 0);
+    let statusTimer = 0;
+    // the constructor may already call back (the host lists itself), before `session` is assigned
+    let session: CoopSession | null = null;
+    session = new CoopSession(coop.transport, {
+      scenarioId: scenario.metadata.id,
+      scenarioHash: scenarioHash(scenario),
+      // a key pressed while a wrong code still flashes red would start the next try with a press nobody saw land:
+      // the host drops it (four players pressing at once spilled two keys into a fresh entry)
+      validate: (cmd) => validateCmd(engineRef.current, cmd, { dark: performance.now() < darkUntilRef.current }) && !(cmd.k === 'wkey' && padRef.current.flash),
+      // a command's timed work is named by its number, the same in every game (ScenarioEngine.withGateScope)
+      apply: (cmd, slot, seq, st) => engineRef.current.withGateScope(`c${seq}`, () => coopApply.current(cmd, slot, st)),
+      stamp: (cmd) => coopStampRef2.current(cmd),
+      beat: (id, v) => {
+        const ok = engineRef.current.hostRan(id, v);
+        if (ok) onEngineChangeRef.current();
+        return ok;
+      },
+      clock: (steps, from) => {
+        const e = engineRef.current;
+        if (from !== undefined) e.followClock(from);
+        let changed = false;
+        for (const d of steps) { if (e.isGameOver()) break; if (e.advanceClock(d)) changed = true; }
+        onEngineChangeRef.current();
+        return changed;
+      },
+      clockNow: () => engineRef.current.getClock(),
+      snapshot: () => {
+        const e = engineRef.current, w = e.getActiveWidget(), p = padRef.current;
+        const pad = w && p.wid === w.id && p.entry.length > 0 ? { wid: w.id, entry: p.entry.map(({ i, slot }) => ({ i, slot })) } : undefined;
+        const o = e.openState();
+        const open = { ...(o.widget ? { widget: o.widget } : {}), ...(o.dialogue ? { dialogue: o.dialogue, ...(o.choices ? { choices: o.choices } : {}) } : {}), ...(o.closeup ? { closeup: o.closeup } : {}) };
+        return { snap: e.snapshot(), rng: e.getRandomState(), ...(pad ? { pad } : {}), ...(Object.keys(open).length ? { open } : {}) };
+      },
+      restore: (snap, rng, pad, open) => coopRestore.current(snap, rng, pad, open),
+      atRest: () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current,
+      // no timed work under way: a state sent now leaves a guest nothing to miss (coop/session.ts payOwed)
+      idle: () => !engineRef.current.isBusy({ lines: false }) && !walkRef.current && !openingBusyRef.current,
+      hash: () => stateHash(engineRef.current.snapshot()),
+    }, {
+      players: (ps) => { setCoopPlayers(ps); setCoopSlot(session ? session.slot : coop.role === 'host' ? 0 : -1); },
+      cursor: (slot, x, y, verb, item, obj, key, cs) => setCoopCursors((c) => ({ ...c, [slot]: { slot, x, y, verb, item, obj, key, cs, at: Date.now() } })),
+      status: (text, ok) => {
+        setCoopStatus({ text, ok });
+        window.clearTimeout(statusTimer);
+        if (ok) statusTimer = window.setTimeout(() => setCoopStatus({ text: '', ok: true }), 5000);
+      },
+      ended: (reason) => { coopRef.current = null; engineRef.current.setTiming('none'); setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); coop.onEnd?.(reason); setCoop(undefined); },
+      started: (late) => openGateRef.current(late),
+      control: (c) => {
+        setCoopCtl(c); setAskedBy(null);
+        if (c.mode === 'free') setSuggestions([]);
+        // say who drives whenever it changes: a player always knows whether a click plays or suggests
+        const me = session ? session.slot : 0;
+        const who = session?.playerList.find((p) => p.slot === c.driver)?.name ?? 'The host';
+        noteRef.current(c.mode === 'free' ? 'Everyone drives now' : c.driver === me ? "You're driving" : `${who} is driving: your clicks are suggestions`);
+      },
+      suggestion: (sg) => suggestRef.current(sg),
+      asks: (by) => setAskedBy(by),
+    }, { role: coop.role, name: coop.name, hostId: coop.hostId, expect: coop.expect, mode: coop.mode ?? 'driver' });
+    const live = session;
+    coopRef.current = live;
+    armTimingRef.current(engineRef.current);
+    setCoopSlot(live.slot);
+    setCoopOn(true);
+    return () => { window.clearTimeout(statusTimer); live.close(); coopRef.current = null; engineRef.current.setTiming('none'); coop.onEnd?.('closed'); };
+  }, [coop]); // eslint-disable-line react-hooks/exhaustive-deps
+  const coopGuest = coopOn && coop?.role === 'guest';
+  /** The host after an undo, restart or restore: every player takes the new state. */
+  const coopResync = () => { if (coopRef.current?.role === 'host') window.setTimeout(() => coopRef.current?.resyncAll(), 0); };
+  const noteTimer = useRef(0);
+  const coopNote = (text: string) => {
+    setCoopStatus({ text, ok: true });
+    window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setCoopStatus((st) => (st.text === text ? { text: '', ok: true } : st)), 4500);
+  };
+  noteRef.current = coopNote;
+  /** Am I driving (or is everyone)? A player who isn't sends suggestions: one every 2 s, the rest of their clicks stay put. */
+  const iDrive = !coopCtl || coopCtl.mode === 'free' || coopCtl.driver === coopSlot;
+  const driverName = coopCtl ? (coopPlayers.find((p) => p.slot === coopCtl.driver)?.name ?? 'The driver') : '';
+  const send = (cmd: Cmd) => {
+    const s = coopRef.current;
+    if (!s) return;
+    if (!iDrive && s.isStarted && !OPENING.has(cmd.k)) {
+      if (!SUGGESTABLE.has(cmd.k)) { if (cmd.k !== 'skip') coopNote(`${driverName} is driving`); return; }
+      const now = Date.now();
+      if (now - lastSuggestAt.current < SUGGEST_MS) { coopNote('One suggestion every 2 seconds'); return; }
+      lastSuggestAt.current = now;
+    }
+    s.request(cmd);
+  };
+  const VERB_SET: readonly string[] = ['look', 'move', 'hand', 'talk'];
+  const onObjectClickUI = coopOn ? (objectId: string) => {
+    if (walkRef.current?.locked) return;
+    const itemId = selectedItem ?? undefined;
+    const raw = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+    const verb = (itemId ? 'use_item' : VERB_SET.includes(raw) ? raw : 'look') as Verb;
+    const pt = clickPointRef.current;
+    if (!itemId) markVerbUsed(activeVerb);
+    else if (engine.itemUseActs(objectId, itemId)) setSelectedItem(null);   // a try that only gets a line keeps it in hand
+    send({ k: 'click', obj: objectId, verb, ...(itemId ? { item: itemId } : {}), ...(pt ? { x: Math.round(pt.x), y: Math.round(pt.y) } : {}) });
+  } : handleObjectClick;
+  const onEmptyClickUI = coopOn ? (point?: { x: number; y: number }) => {
+    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+      markVerbUsed(activeVerb);
+      send({ k: 'walk', x: Math.round(point.x), y: Math.round(point.y) });
+      return;
+    }
+    if (talkingNow()) { send({ k: 'skip' }); return; }
+    handleEmptyClick(point);   // nothing here: a line only this player sees
+  } : handleEmptyClick;
+  const onItemSelectUI = coopOn ? (itemId: string) => {
+    if (selectedItem && selectedItem !== itemId) { setSelectedItem(null); send({ k: 'combine', a: selectedItem, b: itemId }); return; }
+    handleItemSelect(itemId);
+  } : handleItemSelect;
+  const onItemExamineUI = coopOn ? (itemId: string) => send({ k: 'examine', item: itemId }) : handleItemExamine;
+  const choose = (i: number): Cmd => { const q = dialogueKey(engineRef.current); return { k: 'choose', i, ...(q ? { q } : {}) }; };
+  const onDialogueSelectUI = coopOn ? (i: number) => send(choose(i)) : handleDialogueSelect;
+  const onWidgetSubmitUI = coopOn ? (entry: string[]) => {
+    const r = engine.previewWidgetSubmit(entry);
+    send({ k: 'wsubmit', entry });
+    return { solved: r.solved, feedback: r.feedback, messages: [] };
+  } : handleWidgetSubmit;
+  const onWidgetCloseUI = coopOn ? () => send({ k: 'wclose' }) : handleWidgetClose;
+  const onRhythmFinishUI = coopOn ? (solved: boolean) => send({ k: 'rhythm', solved }) : handleRhythmFinish;
+  const onActionUI = coopOn ? (id: string) => send({ k: 'action', id }) : handleAction;
+  const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
+  const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
+  const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
+  const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key, cursorSet.id) : undefined;
+  // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
+  if (coopOn) Object.assign(window as unknown as Record<string, unknown>, {
+    __coop: {
+      click: (obj: string, verb: Verb, item?: string) => {
+        const f = engineRef.current.getObjectFocus(obj);
+        send({ k: 'click', obj, verb, ...(item ? { item } : {}), ...(f ? { x: Math.round(f.x), y: Math.round(f.y) } : {}) });
+      },
+      combine: (a: string, b: string) => send({ k: 'combine', a, b }),
+      examine: (item: string) => send({ k: 'examine', item }),
+      back: () => send({ k: 'back' }),
+      closeup: () => send({ k: 'closeup' }),
+      choose: (i: number) => send(choose(i)),
+      skip: () => send({ k: 'skip' }),
+      walk: (x: number, y: number) => send({ k: 'walk', x, y }),
+      key: (i: number) => send({ k: 'wkey', i }),
+      pass: (slot: number) => coopRef.current?.passTo(slot),
+      ask: () => coopRef.current?.askToDrive(),
+      mode: (m: Mode) => coopRef.current?.setMode(m),
+      state: () => {
+        const e = engineRef.current;
+        return { hash: stateHash(e.snapshot()), seq: coopRef.current?.commandNumber ?? -1, joined: !!coopRef.current?.isJoined,
+          atRest: e.isAtRest() && !walkRef.current, over: e.getGameOverResult(), view: e.currentViewId, items: e.getInventoryIds(),
+          score: e.getScore(), players: coopRef.current?.playerList.length ?? 0, slot: coopRef.current?.slot ?? -1,
+          dialogue: e.getDialogue()?.choices.map((c) => c.label) ?? null, widget: e.getActiveWidget()?.id ?? null,
+          started: !!coopRef.current?.isStarted, gate: coopGateRef.current, opening: openingBusyRef.current,
+          waitingFor: coopRef.current?.waitingFor.map((w) => w.name) ?? [],
+          pad: padRef.current.wid && padRef.current.wid === e.getActiveWidget()?.id ? padRef.current.entry : [],
+          control: coopRef.current?.control ?? null, suggestions: suggestions.map((x) => ({ by: x.by, k: x.cmd.k, text: x.text })),
+          asked: askedBy, status: coopStatus.text, heals: coopHeals.current };
+      },
+    },
+  });
+  // the host's list of who hasn't arrived, refreshed while it waits
+  const [coopWaitingFor, setCoopWaitingFor] = useState<string[]>([]);
+  useEffect(() => {
+    if (!gateWaiting || !coopOn) return;
+    const tick = () => setCoopWaitingFor(coopRef.current?.waitingFor.map((w) => w.name) ?? []);
+    tick();
+    const t = window.setInterval(tick, 500);
+    return () => window.clearInterval(t);
+  }, [gateWaiting, coopOn]);
+  const coopOverlay = coopOn ? (
+    <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
+      itemName={(id) => { const it = scenario.items?.find((i) => i.id === id); return ScenarioEngine.inLine(it?.name ?? id, it?.name_in_line); }}
+      itemIcon={(id) => { const f = scenario.items?.find((i) => i.id === id)?.icon_file; return f ? resolveAsset(scenario.metadata.id, f) : null; }}
+      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: ScenarioEngine.inLine(o.name ?? id, o.name_in_line), smart: engine.smartVerb(o.id) } : null; }} />
+  ) : null;
+  const suggestHelp = {
+    itemName: (id: string) => { const it = scenario.items?.find((i) => i.id === id); return ScenarioEngine.inLine(it?.name ?? id, it?.name_in_line); },
+    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: ScenarioEngine.inLine(o.name ?? id, o.name_in_line), smart: engineRef.current.smartVerb(o.id) } : null; },
+    choice: (i: number) => engineRef.current.getDialogue()?.choices[i]?.label ?? null,
+    key: (i: number) => { const w = engineRef.current.getActiveWidget(); const k = w?.widget_type === 'keypad' ? keypadKeys(w)[i] : undefined; return k ? (k.label ?? k.value) : null; },
+    action: (id: string) => engineRef.current.getActions().find((a) => a.id === id)?.label ?? null,
+  };
+  suggestRef.current = (sg) => {
+    const shown: ShownSuggestion = { ...sg, text: suggestionText(sg.cmd, suggestHelp) || 'Do this', at: Date.now() };
+    setSuggestions((ss) => [...ss.filter((x) => x.by !== sg.by), shown]);
+  };
+  // a suggestion fades after 8 s, and a new room clears them all
+  useEffect(() => {
+    if (suggestions.length === 0) return;
+    const t = window.setTimeout(() => setSuggestions((ss) => ss.filter((x) => Date.now() - x.at < 8000)), 500);
+    return () => window.clearTimeout(t);
+  }, [suggestions]);
+  useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
+  const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
+  const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
+  const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)
+    .map((x) => ({ i: (x.cmd as { i: number }).i, colour: suggestionColour(x.by), name: suggestionName(x.by) }));
+  const coopSuggestions = coopOn && suggestions.some((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose') ? (
+    <SuggestionMarks suggestions={suggestions.filter((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose')} players={coopPlayers}
+      canTake={iDrive && coopCtl?.mode === 'driver'}
+      onTake={(sg) => { setSuggestions((ss) => ss.filter((x) => x.id !== sg.id)); coopRef.current?.request(sg.cmd); }}
+      onDismiss={(id) => setSuggestions((ss) => ss.filter((x) => x.id !== id))} />
+  ) : null;
+
   // The intro and cutscenes play inside the picture box, so the page keeps one layout from the title card to the game.
-  const cinematic = showIntro && scenario.setting.intro_scenes?.length ? (
+  const cinematic = gateWaiting ? null : showIntro && scenario.setting.intro_scenes?.length ? (
     <IntroCinematic
       key="intro"
       embedded
       scenes={scenario.setting.intro_scenes}
       scenarioId={scenario.metadata.id}
       title={scenario.setting.intro_title === false ? undefined : scenario.metadata.title}
-      onComplete={handleIntroComplete}
-      onSkip={skipPrologue}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : handleIntroComplete}
+      onSkip={coopOn ? undefined : skipPrologue}
+      locked={coopOn}
       engine={engine}
-      cursor={VERB_CURSORS[activeVerb]}
+      pixelArt={scenario.setting.pixel_art}
+      cursor={cursorSet.verbs[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
   ) : cutscene && scenario.setting.cutscenes?.[cutscene.id]?.length ? (
@@ -2364,10 +3026,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
       embedded
       scenes={scenario.setting.cutscenes[cutscene.id]}
       scenarioId={scenario.metadata.id}
-      onComplete={handleCutsceneEnd}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'cutend' }); } : handleCutsceneEnd}
       skipLabel={cutscene.wake ? 'skip intro ›' : 'skip ›'}
+      locked={coopOn}
       engine={engine}
-      cursor={VERB_CURSORS[activeVerb]}
+      pixelArt={scenario.setting.pixel_art}
+      cursor={cursorSet.verbs[activeVerb]}
       onCycleVerb={handleCycleVerb}
     />
   ) : null;
@@ -2376,12 +3040,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
   const introFigurePl = scenario.setting.intro_figure !== false && scenario.character ? introStartView?.character : undefined;
   const introBackdrop = scenario.setting.intro_backdrop === false ? null
     : scenario.setting.intro_backdrop ?? scenario.views.find((v) => v.id === scenario.setting.initial_view)?.background_file ?? null;
-  if (showIntro && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
+  if (showIntro && !gateWaiting && !scenario.setting.intro_scenes?.length && scenario.setting.intro_text?.length) {
     return (
       <IntroSequence
         pages={scenario.setting.intro_text}
         title={scenario.metadata.title}
         onComplete={handleIntroComplete}
+        onAdvance={coopOn ? () => send({ k: 'intronext' }) : undefined}
+        advanceSignal={coopOn ? introPage : undefined}
         backdrop={introBackdrop ? resolveAsset(scenario.metadata.id, introBackdrop) : undefined}
         voices={scenario.setting.intro_voices}
         onVoice={playSound}
@@ -2404,6 +3070,12 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
 
   const overlays = (
     <>
+      {gateWaiting && coopOn && (
+        <CoopWaiting title={scenario.metadata.title} isHost={coop?.role === 'host'} here={coopPlayers.map((p) => p.name)}
+          waitingFor={coopWaitingFor} hostName={coopPlayers.find((p) => p.slot === 0)?.name}
+          onStartNow={() => coopRef.current?.startNow()} />
+      )}
+      {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
@@ -2414,7 +3086,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <SaveScreen mode={saveScreen} adventure={scenario.metadata.title} saves={listSaves(scenario.metadata.id)}
           fits={(e) => saveFits(scenario, e)} onClose={() => setSaveScreen(null)}
           onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
-          onRestore={(e) => { setSaveScreen(null); restoreSave(e); }} />
+          onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
       {codeScreenOpenRaw && (
         <PasswordScreen adventure={scenario.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(scenario))}
@@ -2434,7 +3106,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <CloseupOverlay
           imageSrc={resolveAsset(scenario.metadata.id, closeupImage)}
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(scenario.metadata.id, l))}
-          onClose={handleCloseupDismiss}
+          onClose={onCloseupDismissUI}
           lineShowing={engine.getMessages().length > 0}
         />
       )}
@@ -2444,12 +3116,13 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <DialogueOverlay
           prompt={dialogue.prompt}
           choices={dialogue.choices}
-          onSelect={handleDialogueSelect}
+          onSelect={onDialogueSelectUI}
           scale={fullscreen ? stageScale : 1}
           avoid={fullscreen ? heroOnScreen() : null}
           portrait={dialogue.portrait}
           scenarioId={scenario.metadata.id}
           pixelArt={!!scenario.setting.pixel_art}
+          suggested={coopOn ? marked('choose') : undefined}
         />
       )}
 
@@ -2460,10 +3133,20 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           widget={activeWidget}
           scenarioId={scenario.metadata.id}
           onKeyPress={handleWidgetKey}
-          onSubmit={handleWidgetSubmit}
-          onClose={handleWidgetClose}
+          onSubmit={onWidgetSubmitUI}
+          onClose={onWidgetCloseUI}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
+          shared={coopOn ? {
+            ...(pad.wid === activeWidget.id ? pad : { entry: [], flash: null, feedback: null, seq: pad.seq }),
+            onPress: (i) => send({ k: 'wkey', i }),
+            onClear: () => send({ k: 'wclear' }),
+            colour: (slot) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length],
+            // the other players' pointers on a key, ringed in their colour with their name
+            pointers: Object.values(coopCursors).filter((c) => c.key !== undefined && Date.now() - c.at < 4000)
+              .map((c) => ({ i: c.key!, colour: PLAYER_COLOURS[c.slot % PLAYER_COLOURS.length], name: coopPlayers.find((p) => p.slot === c.slot)?.name ?? `Player ${c.slot + 1}` })),
+            suggested: marked('wkey'),
+          } : undefined}
         />
       )}
 
@@ -2471,26 +3154,40 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         <RhythmWidget
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
+          scale={fullscreen ? stageScale : 1}
           playSound={(k) => playSound(scenario.setting.sounds?.[k] ?? k)}
-          onFinish={handleRhythmFinish}
+          onFinish={onRhythmFinishUI}
         />
       )}
 
       {/* Game over: the end screen (components/EndScreen.tsx) */}
+      {(coopOn || (coop && coopStatus.text)) && (
+        <CoopChip players={coopOn ? coopPlayers : []} mySlot={coopSlot} status={coopStatus.text} statusOk={coopStatus.ok}
+          role={coop?.role ?? 'host'} onInvite={coopOn ? coop?.onInvite : undefined}
+          control={coopOn && coopCtl ? coopCtl : undefined}
+          onPass={(slot) => coopRef.current?.passTo(slot)}
+          onAsk={() => { coopRef.current?.askToDrive(); coopNote(`Asked ${driverName} for the wheel`); }}
+          onMode={coop?.role === 'host' ? (m: Mode) => coopRef.current?.setMode(m) : undefined}
+          asking={askedBy !== null && iDrive && coopCtl?.mode === 'driver' ? { slot: askedBy, name: suggestionName(askedBy) } : undefined}
+          onGive={(slot) => { setAskedBy(null); coopRef.current?.passTo(slot); }}
+          onDecline={() => setAskedBy(null)}
+          onLeave={() => { coopRef.current?.close(); coopRef.current = null; engineRef.current.setTiming('none'); setCoopOn(false); setCoopCursors({}); setSuggestions([]); setCoopCtl(null); setCoopStatus({ text: '', ok: true }); coop?.onEnd?.('left'); setCoop(undefined); }} />
+      )}
       {gameOverResult && endCardUp && (
         <EndScreen
           result={gameOverResult}
           scenarioId={scenario.metadata.id}
           scoreLine={(scenario.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
-          bonusLine={bonusText()}
+          bonusLine={bonusText(gameOverResult.won)}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
-          onCheckpoint={handleCheckpoint}
-          onUndo={scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? handleUndo : null}
-          onRestore={savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
-          onRestart={handleRestart}
+          onCheckpoint={coopGuest ? undefined : () => { handleCheckpoint(); coopResync(); }}
+          onUndo={!coopGuest && scenario.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? () => { handleUndo(); coopResync(); } : null}
+          onRestore={!coopGuest && savesOn(scenario) && listSaves(scenario.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
+          onRestart={coopGuest ? null : () => { handleRestart(); coopResync(); }}
           onExit={onExit}
+          exitLabel={exitLabel}
         />
       )}
 
@@ -2534,25 +3231,44 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
               style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
-              onClick={() => handleAction(a.id)}>
+              onClick={() => onActionUI(a.id)}>
               {a.label}
             </button>
           ))}
           {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
-          {savesOn(scenario) && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+          {savesOn(scenario) && !coopGuest && !cinematicUp && !prologueActive && !engine.isGameOver() && (
             <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
               Save game
             </button>
           )}
-          {savesOn(scenario) && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
+          {savesOn(scenario) && !coopGuest && !cinematicUp && !prologueActive && listSaves(scenario.metadata.id).length > 0 && (
             <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
               Restore game
             </button>
           )}
+          {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
+          {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+            <button data-coop-start style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => {
+                setHudMenuOpen(false);
+                setCoopStatus({ text: 'Opening a game for friends…', ok: true });
+                void startCoop().then((c) => { if (c) setCoop(c); else setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }); },
+                  () => setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }));
+              }}>
+              Play together
+            </button>
+          )}
+          {/* Cursors (CursorPanel.tsx): the player's cursor set, cosmetic only, in any game (co-op too) */}
+          {!cinematicUp && (
+            <button data-cursors-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setCursorsOpen(true); }}>
+              Cursors
+            </button>
+          )}
           {/* passwords (setting.passwords): the password screen, players' too */}
-          {hasPasswords && !cinematicUp && !prologueActive && (
+          {hasPasswords && !coopOn && !cinematicUp && !prologueActive && (
             <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCodeScreenOpen(true); }}>
               Enter a code
@@ -2631,7 +3347,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
               (e.target as HTMLElement).style.borderColor = '#2a2018';
             }}
           >
-            Menu
+            {exitLabel ?? 'Menu'}
           </button>
         </div>
   );
@@ -2670,12 +3386,14 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           selectedItem={selectedItem}
           debugMode={debugMode}
           walkthroughHighlights={walkthroughHighlights}
-          onObjectClick={handleObjectClick}
-          onEmptyClick={handleEmptyClick}
+          onObjectClick={onObjectClickUI}
+          onEmptyClick={onEmptyClickUI}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={handleNavigateBack}
+          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(scenario.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
+          onPointerWorld={onPointerWorld}
+          overlay={coopOverlay || coopSuggestions ? <>{coopOverlay}{coopSuggestions}</> : null}
           characterPose={pose}
           heroStandIn={standIn}
           fadeRooms={!seamlessCut}
@@ -2695,8 +3413,11 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           const f = screenCue.fade, total = f.down + f.hold + f.up;
           const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
           return (
-            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30,
-              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}>
+            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30,
+              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}
+              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+              onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
             </div>
           );
@@ -2715,8 +3436,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           <VerbNudge cycles={verbCycles} visible={nudgeReady && (simpleVerbs ? verbCycles < 3 : usedVerbs.length < 4) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
-        {verbFlash && !simpleVerbs && VERB_ICONS[activeVerb] && createPortal(
-          <img key={verbFlash.n} data-verb-flash={activeVerb} src={VERB_ICONS[activeVerb]} alt="" aria-hidden width={56} height={56}
+        {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
+          <img key={verbFlash.n} data-verb-flash={activeVerb} src={cursorSet.icons[activeVerb]} alt="" aria-hidden width={56} height={56}
             style={{ position: 'fixed', left: verbFlash.x + 26, top: verbFlash.y - 34, zIndex: 300, pointerEvents: 'none', imageRendering: 'pixelated',
               filter: 'drop-shadow(0 0 6px rgba(240,200,90,0.7)) drop-shadow(0 2px 3px #000)', animation: 'ae-verb-flash 1s ease-out forwards' }} />, document.body,
         )}
@@ -2777,7 +3498,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
         )}
         {/* A line the player must hear (lock_input) is playing: the picture quietly ignores clicks until it is done (the cursor stays the verb cursor, no wait spinner) */}
         {inputLocked && (
-          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : VERB_CURSORS[activeVerb] }}
+          <div data-input-locked aria-hidden style={{ ...styles.inputLock, cursor: selectedItem ? itemCursor : cursorSet.verbs[activeVerb] }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();
@@ -2809,7 +3530,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
 
         {/* Eye-open animation scoped to viewport */}
         {prologueFade && <EyeOpenTransition active durationMs={(engine.getCurrentView().enter_camera?.fade_in ?? 0.9) * 1000} holdMs={(engine.getCurrentView().enter_camera?.hold ?? 0) * 1000} onComplete={endPrologueFade} />}
-        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink} holdMs={(wake?.hold_seconds ?? 0.2) * 1000} />}
+        {!skipEyeTransition && !stagedIntro && wakeArmed && <EyeOpenTransition key={prologuePlayed ? 'after-prologue' : 'start'} active={eyeOpen} durationMs={fadeDurationMs} blink={!!wake?.blink && !introCuts} holdMs={wakeHoldMs} clear={introCuts} onComplete={onWakeFaded} />}
       </div>
 
     </>
@@ -2819,8 +3540,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
             items={inventory}
             selectedItem={selectedItem}
             scenarioId={scenario.metadata.id}
-            onItemSelect={handleItemSelect}
-            onItemExamine={handleItemExamine}
+            onItemSelect={onItemSelectUI}
+            onItemExamine={onItemExamineUI}
             showCombineTip={!combinedOnce && itemTip !== 'done'}
           />
   );
@@ -2868,12 +3589,18 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           // the box names who speaks, unless the portrait beside it already says so; the soft and band styles name
           // only someone who isn't the hero (character.name), e.g. Grandpa calling up the stairs
           const said = shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? null;
-          const named = boxSubs ? said : said && said !== scenario.character?.name ? said : null;
+          const hero = scenario.character?.name;
+          const named = boxSubs ? said : said && said !== hero && said !== engine.speakerName(hero) ? said : null;
           const speaker = named && named !== portrait?.name ? named : null; const band = (
           <div data-subtitle-style={subStyle} style={{ ...styles.messagePanel, ...(fullscreen ? { ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`, ...(softSubs ? styles.fsSoftPanel : null) } : {}), width: fullscreen && softSubs ? 'auto' : '100%', ...(fullscreen && softSubs ? { maxWidth: '100%', margin: '0 auto' } : null),
             ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * (speaker ? 0.35 : 0.5))}px ${Math.round(fsLine * 0.8)}px ${Math.round(fsLine * 0.5)}px`,
               ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null),
-            ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={handleDismiss}>
+            ...(portrait ? { flex: '1 1 auto', minWidth: 0 } : {}) }} onClick={onDismissUI}>
+            {coopOn && lineBy && lineBy.slot !== coopSlot && shownLines.some((m) => lineBy.msgs.includes(m)) && (() => {
+              const who = coopPlayers.find((p) => p.slot === lineBy.slot)?.name ?? `Player ${lineBy.slot + 1}`;
+              return <div data-line-by={who} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'Inter, system-ui, sans-serif', fontSize: `${Math.max(11, Math.round(fsLine * 0.55))}px`, color: '#f4ecd8', background: 'rgba(10,8,6,0.72)', borderRadius: 999, padding: '2px 10px 2px 7px', marginBottom: Math.round(fsLine * 0.15), textShadow: 'none' }}>
+                <span aria-hidden style={{ width: 9, height: 9, borderRadius: '50%', background: PLAYER_COLOURS[lineBy.slot % PLAYER_COLOURS.length] }} />{who}
+              </div>; })()}
             {speaker && <div data-subtitle-speaker style={{ ...styles.fsBoxSpeaker, fontSize: `${Math.max(11, Math.round(fsLine * 0.68))}px`, marginBottom: Math.round(fsLine * 0.12) }}>{speaker}</div>}
             {shownLines.map((msg, i) => {
               const ls = engine.getLineStyle(msg);
@@ -2924,7 +3651,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
             <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
               {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
-                <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => handleAction(a.id)}>{a.label}</button>
+                <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => onActionUI(a.id)}>{a.label}</button>
               ))}
               <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
             </div>
@@ -2997,8 +3724,8 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
                 items={inventory}
                 selectedItem={selectedItem}
                 scenarioId={scenario.metadata.id}
-                onItemSelect={handleItemSelect}
-                onItemExamine={handleItemExamine}
+                onItemSelect={onItemSelectUI}
+                onItemExamine={onItemExamineUI}
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
                 labelPx={hudPx}
@@ -3016,7 +3743,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave }: S
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
-              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>

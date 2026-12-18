@@ -1,0 +1,278 @@
+{
+  "scenario": "moon-in-the-millpond",
+  "title": "The Moon Fell in the Millpond",
+  "date": "2026-12-17",
+  "commit": "29162ac",
+  "round": 8,
+  "status": "red",
+  "bar": "green = all eleven personas ready and every score 9 or more",
+  "reviewers": "one reviewer playing the eleven personas in turn on play.cjs (52 steps, win), tour.cjs (25 stops, 0 errors: all four rooms, each pose, Hob's roar, every death card, the song and the win), footsteps.cjs (12 of 12 on a plant frame), the floor and stand-spot previews of all four rooms, and the script dump of 29162ac",
+  "average": 8.68,
+  "why": "Average 8.68 (10 of 11 ready), up from 8.52 on nine personas: four rooms, six warned deaths each shown on screen, Tamsin redressed to belong in the village, Hob's legs and roar. Every open item is the owner's (voices, a recorded lullaby, the badge) or shared (a larger rhythm panel, the tour's 'at' check), so the loop stops here as in round 7.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Four rooms now, and the two new ones earn their place: the bees' news custom and the glow-worms 'for whoever's lost' are the warmest writing in the game. The redressed Tamsin finally looks like she lives in this village.",
+      "improvements": [
+        {
+          "title": "Five voiced lines in a four-room game",
+          "summary": "The Moon, Sir Gideon and Mister Hob speak in captions almost everywhere; the voice cast for Tamsin sounds about 14, old for a ten-year-old.",
+          "where": "voices",
+          "fix": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "detail": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Six warned deaths, each funny on its card and now each shown before it; the footbridge is a proper KQ5 trap. The order still runs one way.",
+      "improvements": [
+        {
+          "title": "One road through the puzzles",
+          "summary": "The ladle and sieve now live in their own rooms, so the order opens up a little, but each puzzle still has one answer and no decoy.",
+          "where": "design",
+          "fix": "Optional: a second step or a decoy on one puzzle (the honey cure or the toll); a design change for the owner to want.",
+          "detail": "Optional: a second step or a decoy on one puzzle (the honey cure or the toll); a design change for the owner to want.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Easy to follow, the hints answer in her voice, and the garden and race give you somewhere to wander. The song panel is still small on a big screen.",
+      "improvements": [
+        {
+          "title": "The song panel is small",
+          "summary": "The Rising Song's rhythm panel sits at about a third of the screen's width at 1080p; the circles are small to read at a glance.",
+          "where": "client RhythmWidget (shared)",
+          "fix": "Shared: a larger rhythm overlay (filed in the shared notes); nothing in the scenario can size it.",
+          "detail": "Shared: a larger rhythm overlay (filed in the shared notes); nothing in the scenario can size it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Everything is generator-made and proved (2,417 states, 0 soft-locked); a redress of every sheet went through the same build with one changed constant per hand point.",
+      "improvements": [
+        {
+          "title": "The song panel is small",
+          "summary": "The Rising Song's rhythm panel sits at about a third of the screen's width at 1080p; the circles are small to read at a glance.",
+          "where": "client RhythmWidget (shared)",
+          "fix": "Shared: a larger rhythm overlay (filed in the shared notes); nothing in the scenario can size it.",
+          "detail": "Shared: a larger rhythm overlay (filed in the shared notes); nothing in the scenario can size it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.7,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Tamsin's cream nightgown and plum shawl sit in the moonlit palette at last; Hob has legs and a roar. What's left is sound: a stand-in score and five voices.",
+      "improvements": [
+        {
+          "title": "A stand-in chiptune under a fairy tale",
+          "summary": "The pond, mill, garden and race share code-made music; a recorded lullaby would carry the night.",
+          "where": "audio/music_pond.mp3",
+          "fix": "Owner: a recorded lullaby (prompt in owner_asks); the agent masters and installs it.",
+          "detail": "Owner: a recorded lullaby (prompt in owner_asks); the agent masters and installs it.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "attach": []
+        },
+        {
+          "title": "Five voiced lines in a four-room game",
+          "summary": "The Moon, Sir Gideon and Mister Hob speak in captions almost everywhere; the voice cast for Tamsin sounds about 14, old for a ten-year-old.",
+          "where": "voices",
+          "fix": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "detail": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.7,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Two rooms, a redress and a new death frame added cold from the guide, each checked by the floor, stand-spot and route tools. The tour's arrays for 'at' were silently ignored: the tools could say so.",
+      "improvements": [
+        {
+          "title": "A tour 'at' given as an array is ignored without a word",
+          "summary": "set_view.at must be {x, y}; tour.json used [x, y] in three stops and the hero stayed at the room's default.",
+          "where": "tools/playthrough/tour.cjs or the validator (shared)",
+          "fix": "Shared: reject or convert an array 'at' (filed in the shared notes); fixed in this tour.",
+          "detail": "Shared: reject or convert an array 'at' (filed in the shared notes); fixed in this tour.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.5,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Hard to call this slop: the deaths are written, the rooms have a point of view, and the girl now belongs to the place. The badge and the near-silent cast still give it away.",
+      "improvements": [
+        {
+          "title": "The card's 'Made entirely by AI' highlight",
+          "summary": "The skeptic reads the badge as a boast before the game has said a word.",
+          "where": "metadata.highlight",
+          "fix": "Owner's call: keep, reword ('Made by an AI agent') or drop it (in owner_asks).",
+          "detail": "Owner's call: keep, reword ('Made by an AI agent') or drop it (in owner_asks).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "attach": []
+        },
+        {
+          "title": "Five voiced lines in a four-room game",
+          "summary": "The Moon, Sir Gideon and Mister Hob speak in captions almost everywhere; the voice cast for Tamsin sounds about 14, old for a ten-year-old.",
+          "where": "voices",
+          "fix": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "detail": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "The four rooms spread the gathering well (ladle in the garden, sieve at the race) and the bees' tune foreshadows the song. Still one answer per puzzle.",
+      "improvements": [
+        {
+          "title": "One road through the puzzles",
+          "summary": "The ladle and sieve now live in their own rooms, so the order opens up a little, but each puzzle still has one answer and no decoy.",
+          "where": "design",
+          "fix": "Optional: a second step or a decoy on one puzzle (the honey cure or the toll); a design change for the owner to want.",
+          "detail": "Optional: a second step or a decoy on one puzzle (the honey cure or the toll); a design change for the owner to want.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Every death now plays on screen before its card (the tumble, the splash, Hob up roaring), and the Moon rising is a real climax. Captions where a voice should land are the gap.",
+      "improvements": [
+        {
+          "title": "Five voiced lines in a four-room game",
+          "summary": "The Moon, Sir Gideon and Mister Hob speak in captions almost everywhere; the voice cast for Tamsin sounds about 14, old for a ten-year-old.",
+          "where": "voices",
+          "fix": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "detail": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "At 200%: feet on painted floor in all four rooms (proved), 12 of 12 footsteps on plant frames, the cap on her curls in every pose, the grater on the table, Hob's shins and slippers, her bee-whisper beside the bench instead of over a skep. Left: she talks to camera, not to the skeps (no side talk frames).",
+      "improvements": [
+        {
+          "title": "She whispers to the bees facing us",
+          "summary": "Her talk frames are front-on only, so any line turns her to camera.",
+          "where": "sprites/tamsin_talk.png",
+          "fix": "Optional: a side talk sheet (one Gemini call) and talk_facing side; small next to voices.",
+          "detail": "Optional: a side talk sheet (one Gemini call) and talk_facing side; small next to voices.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": []
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Chat laughs at every death card and asks for the heron by name. 'Made entirely by AI' on the card starts the argument before the first click; the silent cast keeps it going.",
+      "improvements": [
+        {
+          "title": "The card's 'Made entirely by AI' highlight",
+          "summary": "The skeptic reads the badge as a boast before the game has said a word.",
+          "where": "metadata.highlight",
+          "fix": "Owner's call: keep, reword ('Made by an AI agent') or drop it (in owner_asks).",
+          "detail": "Owner's call: keep, reword ('Made by an AI agent') or drop it (in owner_asks).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true,
+          "attach": []
+        },
+        {
+          "title": "Five voiced lines in a four-room game",
+          "summary": "The Moon, Sir Gideon and Mister Hob speak in captions almost everywhere; the voice cast for Tamsin sounds about 14, old for a ten-year-old.",
+          "where": "voices",
+          "fix": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "detail": "Owner's go: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits; the full prompt is in owner_asks).",
+          "gain": 0.3,
+          "effort": "M",
+          "needs_owner": true,
+          "attach": []
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Owner: recast Tamsin younger and voice the Moon's and Sir Gideon's main lines (about 400 credits)",
+    "Owner: a recorded lullaby",
+    "Owner: keep, reword or drop the 'Made entirely by AI' highlight",
+    "Shared: a larger rhythm overlay; reject an array 'at' in tours"
+  ],
+  "owner_asks": [
+    "Owner ask: recast Tamsin younger and voice the main lines. Prompt (ElevenLabs, Eleven v4): Tamsin is a ten-year-old miller's girl in a moonlit fairy-tale village: a light, clear, young voice, quick and a little breathless, wry rather than cute, neutral British English, clean s and th sounds. Record her three existing payoff lines again in that voice, then the Moon (a sleepy, warm, slightly hiccupping older woman) and Sir Gideon the heron (a pompous, nasal magistrate who says 'madam') for their main lines. About 400 credits; one take per line. Then say go: the agent installs the takes with tools/advkit/voice.py and re-runs the checks.",
+    "Owner ask (optional): a recorded lullaby. Prompt (any music generator or a musician): A gentle night lullaby for a small pixel-art fairy tale: a girl helps the Moon out of a millpond. Harp and low wooden flute in 3/4, about 66 bpm, in F major, with soft held strings underneath; hushed and a little playful, like a village at midnight. 60-90 seconds, a seamless loop (it must end where it starts, no fade), no vocals, no percussion, narrow and mid-range so pond and frog sounds sit over it. Drop the file into the chat; the agent masters it to -22 LUFS and installs it as audio/music_pond.mp3.",
+    "Owner's call: the card's highlight 'Made entirely by AI'. Keep it, reword it (for example 'Made by an AI agent'), or drop it; say which and the agent changes metadata.highlight in build_scenario.py."
+  ]
+}

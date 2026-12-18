@@ -1,0 +1,27 @@
+{
+  "file": "sprites/hedgehog.png",
+  "frame_width": 18,
+  "frame_height": 11,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "sequence": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0
+  ]
+}

@@ -100,7 +100,7 @@ corridor_pipes = {
     "initially_visible": True,
     "interactions": [
         I("look", M("Overhead conduits pulse with green fluid. The ship's veins, more or less.")),
-        I("hand", M("Warm, pulsing, and far too much like skin. I wipe my palm down my leg and don't touch it again.")),
+        I("hand", M("Warm, pulsing, and far too much like skin. I take my hand back and don't touch it again.")),
         I("move", M("I hug the pipes and heave. They pulse warmly back. I let go before this turns into a relationship.")),
         I("talk", M("Ear to the pipe: a wet, steady gurgle, about sixty to the minute. Close enough to a resting pulse.")),
     ],
@@ -217,7 +217,7 @@ nav_act1_containment_corridor_to_act1_stasis_hold = obj("nav_act1_containment_co
         ], when=[F("alarm_hunters_out"), NF("door_warned_stasis")]),
         I("look", M("The archway back to the Stasis Hold, where I woke up. Amber pod-light spills out.")),
         I("move", [
-            VIEW("act1_stasis_hold", at={"x": 243, "y": 466, "facing": "down"}),
+            VIEW("act1_stasis_hold", at={"x": 240, "y": 490, "facing": "down"}),
             M("I head back into the Stasis Hold."),
         ]),
         I("hand", M("The archway is warm and damp, like the inside of a throat.")),
@@ -237,7 +237,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
         I("look", M("The left door: the Processing Lab, with its straps and its terminal."), when=[F("lab_visited")]),
         I("look", M("A heavy armoured door on the left wall. Through its viewport: examination tables and specimen jars.")),
         I("move", [
-            VIEW("act1_processing_lab", at={"x": 589, "y": 457, "facing": "left"}),
+            VIEW("act1_processing_lab", at={"x": 445, "y": 612, "facing": "down"}),   # the floor's back edge, toward the far door (the aisle between the tables is not floor)
             M("The heavy door grinds open. The chemical stink hits me at once."),
             IF([F("lab_visited"), NF("lab_drag_marks_revealed")], [
                 SHOW("corridor_drag_marks"),
@@ -252,7 +252,7 @@ nav_act1_containment_corridor_to_act1_processing_lab = obj("nav_act1_containment
         ]),
         I("hand", M("The membrane door yields with a wet suck.")),
         I("talk", M("An acid, organic smell drifts out of the doorway, like a school biology room in August.")),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
+        I("use_item", M("The lab door opened for me the first time without asking. It doesn't want a card now either."), item="containment_key_card"),
     ])
 
 nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containment_corridor_to_act1_feeding_station", "Far End",
@@ -272,7 +272,7 @@ nav_act1_containment_corridor_to_act1_feeding_station = obj("nav_act1_containmen
         ]),
         I("hand", M("Warmer that way. The walls are slick with condensation, I hope.")),
         I("talk", M("A distant mechanical churning, like machinery built to keep something alive.")),
-        I("use_item", M("The doors here open for anyone. This card is for something with a slot."), item="containment_key_card"),
+        I("use_item", M("The far end isn't even a door. Nothing here to swipe it on."), item="containment_key_card"),
     ])
 
 nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_corridor_to_act1_security_hub", "Right Door",
@@ -280,14 +280,14 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
     720, 128, 109, 432, color="rgba(70, 130, 180, 0.25)",
     interactions=[
         I("move", [
-            M("The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel, slowly."),
+            M("The Security panels twitch. Something in there is tapping at them from the inside. I take my hand off the panel."),
             SF("door_warned_hub"),
             SOUND("patrol_far"),
         ], when=[F("alarm_hunters_out"), NF("door_warned_hub")]),
         I("look", M("The right door: the Security Hub, with the console and the big red button."), when=[F("hub_visited")]),
         I("look", M("A door with translucent panels on the right wall. Screens glow faintly beyond it.")),
         I("move", [
-            VIEW("act1_security_hub", at={"x": 497, "y": 620, "facing": "down"}),
+            VIEW("act1_security_hub", at={"x": 497, "y": 612, "facing": "down"}),
             # the first time, the three big screens are dark: the Curator sighting wakes them (shared.py curator_glimpse)
             IF([NF("hub_screens_on")], [M("The panels part with a wet hiss. A small control room: a few side monitors glowing, three big screens dark over the console.")],
                [M("The panels part with a wet hiss. The control room, its three big screens still watching.")]),
@@ -295,8 +295,17 @@ nav_act1_containment_corridor_to_act1_security_hub = obj("nav_act1_containment_c
         ]),
         I("hand", M("Faint grooves beside the door. Alien signage, maybe, worn smooth.")),
         I("talk", M("An electronic hum from the right. Screens are still running in there.")),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), item="containment_key_card"),
+        I("use_item", M("This door's been opening for me all along. The card's for something fussier."), item="containment_key_card"),
     ])
+
+# Down the vent, seen (transitions audit, Dec 18 2026): he drops to a crouch at the grate where he stands, the picture
+# fades, and the shaft comes up out of the black. It used to cut straight to the shaft, the drop off screen. The line is
+# said first, so it plays over the crouch and carries into the shaft.
+DROP_INTO_SHAFT = {"type": "play_pose", "sprite_set": "crouch", "seconds": 0.9, "then": [
+    {"type": "visual_cue", "cue": "fade_to_black", "seconds": 0.5, "hold": 0.4, "fade_back": 0.6},
+    {"type": "delay_then", "seconds": 0.6, "effects": [
+        VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"})]},
+]}
 
 vent_cover = obj("vent_cover", "Ventilation Grate",
     "A heavy metal grate bolted to the floor. Warm air pulses up through the slats.",
@@ -306,14 +315,14 @@ vent_cover = obj("vent_cover", "Ventilation Grate",
         I("look", M("The grate's bio-locks have released. It can be lifted now. Warm air and red emergency light rise from the shaft.", voice=VO("cc_vent_look_open")), when=[F("security_locks_overridden")]),
         I("move", M("It won't budge. The bio-bolts are part of the lockdown. I'd need to override the security system first."), when=[NF("security_locks_overridden")]),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I heave the grate aside and squeeze down into the shaft. Below, everything is red.", voice=VO("cc_vent_down")),
+            DROP_INTO_SHAFT,
         ], when=[F("security_locks_overridden")]),
         I("hand", M("The bio-locks hold firm. The lockdown that holds the doors holds this too."), when=[NF("security_locks_overridden")]),
         I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light."), when=[F("security_locks_overridden")]),
         I("talk", M("Air moves through the grate in slow gusts. In, out. The ship breathes through these vents.")),
         I("use_item", M("I work the tip into a bio-bolt. It's like trying to pick a knuckle. This lock is held from somewhere else."), when=[NF("security_locks_overridden")], item="surgical_probe"),
-        I("use_item", M("The card pulses against it and nothing answers. This lock isn't the card kind."), when=[NF("security_locks_overridden")], item="containment_key_card"),
+        I("use_item", M("Flush steel, no slot. Whatever holds this grate holds it from somewhere else."), when=[NF("security_locks_overridden")], item="containment_key_card"),
         I("use_item", M("No edge to hook. The grate's flush with the floor, and locked besides."), when=[NF("security_locks_overridden")], item="grappling_line"),
     ])
 
@@ -326,10 +335,10 @@ vent_cover_open = obj("vent_cover_open", "Open Vent",
     interactions=[
         I("look", M("The grate is off. The shaft below glows red and the air is moving. Everything on this deck is coming for me. Down it is.", voice=VO("cc_vent_open_look"))),
         I("move", [
-            VIEW("act1_ventilation_shaft", at={"x": 494, "y": 718, "facing": "down"}),
             M("I drop to my knees at the open hole and squeeze down into the shaft. Below, everything is red."),
+            DROP_INTO_SHAFT,
         ]),
-        I("hand", M("The released grate lifts with a groan. The shaft drops away into red emergency light.")),
+        I("hand", M("The grate's off its bolts and the shaft is wide open. Red light all the way down.")),
         I("talk", M("The shaft keeps quiet. Plenty is answering up here.")),
     ])
 

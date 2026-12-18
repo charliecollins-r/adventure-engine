@@ -1,0 +1,301 @@
+# Follow the Water — design
+
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): eleven fair Sierra deaths, each
+warned or seen first, never on the way to winning; no gore. **Art:** low-resolution 1990 VGA
+pixel art at the 1993 density, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (the owner raised it from 320x180
+on Dec 16 2026: "a bit too janky"), every picture made by the agent through the Gemini API
+(`tools/advkit/imagegen.py`, budget US$5.00 for the whole game). **Spelling:** en-US. **Length:** 20-30 minutes,
+difficulty about 5 of 10: the jungle can kill you, fairly.
+
+## The owner's brief (condensed)
+
+Start in one area and choose to go left, right or up; it works like a maze with people and items along the way, but it
+must not look like a maze: open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based:
+items used the way real survival uses them, creatively but conventionally, nothing made up. A river, or something to
+escape the jungle. An elaborate visual showcase of a several-screen adventure, items used in the right ways, no pixel
+hunting, not a thousand items. Realistic and solvable, with a survival mechanism.
+
+## Story
+
+March 1953. Nell Ferris, 34, flies the mail in a Piper Super Cub from Flores, in the Petén, to the Caribbean coast. Over
+the Maya Mountains the engine coughs and quits, and she puts the Cub into the canopy of a valley nobody has a name for.
+She wakes under the wing, alive, thirsty, with an empty lighter in her pocket and a survival course in her head (the
+Air Force's tropic survival school at Albrook Field, Panama, 1951: "Sergeant Pruitt's rules": water, fire, get found).
+Nobody knows where she came down, and the mail isn't missed till Thursday.
+
+Her one plan is the oldest one in the jungle: **follow the water downhill**. Creeks find rivers, rivers find people.
+The creek beside the crash goes over a cliff; the way down is over the ridge and through the cave the hill's stream runs
+into. On the way she meets Don Tito, an old chiclero (a chicle tapper) camped on the trail, who has spent forty
+seasons in this forest; and a white-faced capuchin that raided her survival tin before she woke and sits in the fig tree
+flashing her signal mirror. At the river, a mission launch runs up to the sawmill in the mornings. She has to make it
+see her.
+
+The climax plays in the room: a driftwood fire on the gravel bar, green leaves heaped on it for white smoke, the launch
+rounding the bend, the mirror's flash aimed through her fingers, the horn, the launch turning in.
+
+## The map (9 screens on the way: left, right or up from the crash; five side views below)
+
+```
+                               [canopy] (close-up lookout, up the fig's hollow)
+                                   |
+  [falls] -- [creek] -- [CRASH] -- [fig]
+                           |
+                        [trail]  Tito's camp; the gully cuts across it (rope)
+                           |      (far bank)
+                        [ridge]  burnt pines, the ocote stump, the red berries
+                           |
+                        [cave]   dark without a torch; two passages, the draft picks one
+                           |
+                        [river]  the gravel bar: fire, smoke, mirror, the launch
+```
+
+| View | What it is | Why it's there | Gate in |
+| --- | --- | --- | --- |
+| `crash` | The Cub nosed into a clearing it tore in the canopy; the pried-open survival tin; a dry nook under a huge buttress root (the fire) | The hub: machete, fire, boiling water | — |
+| `creek` | A clear rocky creek, green bamboo, wild bananas, leeches in the shallows | Water (to boil), the bamboo pot, food | — |
+| `falls` | The creek pours off a cliff; far below, through spray, the river's sheen | Her first instinct (follow the water) ends here; she sees the river, the goal | — |
+| `fig` | A giant strangler fig with a hollow lattice core; a termite nest on its trunk; lianas; the water vine; the capuchin with her mirror | Tinder, rope, water on the go, the trade | — |
+| `canopy` | Close-up from the top of the fig: the sea of treetops, the ridge, the river beyond it, smoke from Tito's camp | Navigation: the sun says which way north is; the creek sinks into the hill under the burnt ridge | costs 1 Energy to climb |
+| `trail` | The game trail to Tito's raised palm-thatch shelter; a steep muddy gully with a stream cuts across it; a ceiba at its lip | Tito's knowledge; the rope crossing (`walk_area_variants`, `object.line` + `traverse.along`) | — |
+| `ridge` | A sunny clearing on the ridge where lightning burned the old pines; a charred stump fat with resin; a bush of red berries | Ocote (fatwood) for the torch; the warned death | the gully hand line |
+| `cave` | Limestone mouth; the stream runs in; daylight at the front, black at the back; two passages | Light, water with you, and reading the draft | a lit torch and boiled water in the bamboo |
+| `river` | The stream comes out onto a sunny gravel bar of a wide brown river; bleached driftwood; green wild cane | The signal and the rescue | through the cave |
+
+No dead-end mazes and no wandering: every exit is a named path the hero describes, every screen has a job. The only dead
+end, the falls, is the point: it shows the river and why she can't go that way.
+
+## The five side views (owner, Dec 18 2026: "more vast", open from the start)
+
+The owner asked for five more views, open almost from the first minute, two of them dangerous, the rest for the beauty
+of the place, so the first adventure most people try feels bigger. None is on the main path; each hangs off a room of
+the first minutes and is reached on screen (she walks off toward it and arrives from the matching side):
+
+```
+       [pool]                          [ruin] -- [aguada]
+         |                               |
+      [creek] -- [CRASH] -- [fig] -------+
+  [chicle] -- [trail]   |
+                     [swath]
+```
+
+| View | Reached from | What it is | Danger or gift |
+| --- | --- | --- | --- |
+| `pool` The Spring Pool | the creek's side stream, behind the bamboo | where a stream rises out of limestone: jade water over white sand, dripping fern ledges, orchids | beauty; Pruitt's lesson on spring water (bonus); she can fill the bamboo here too |
+| `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus) |
+| `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
+| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair |
+| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile's eyes in the open water (drawn in code) | danger: the crocodile at the water's edge (owner, Dec 18 2026: get too close to the edge and it gets you): the clay path is the floor and safe; the grass bank is the edge, walked onto only on a Move, Hand or the bamboo on the bank or the pond; a Look at the bank reads the slide marks |
+
+No item moved: the main chain stays as short as it was. The fruit is a second way to Energy, not a gate.
+
+## Items (10 to carry, 12 ids): each one a real piece of survival practice
+
+| Item | Where | Used for (real technique) |
+| --- | --- | --- |
+| `lighter` Zippo, out of fuel | her pocket at the start | The flint wheel still throws sparks. Tiny sparks only catch tinder as fine as dust: the termite-nest crumbs. (Several uses: the fire; tried on everything else with honest answers.) |
+| `machete` | strapped behind the Cub's seat (bush pilots in Central America carried one) | Cuts the bamboo pot, the bananas, the liana, the termite nest, the water vine, splits the ocote, cuts green leaves. Used seven ways. |
+| `tinder` termite-nest crumbs | the arboreal termite nest on the fig | Arboreal termite nests are built of chewed wood; the inside stays dry in rain and is classic tropical tinder (and a mosquito smudge, Tito says). |
+| `bamboo_tube` / `tube_creek` / `tube_boiled` | cut from the green bamboo at the creek: one joint, cut below the node so the node is its bottom | A green bamboo joint is a pot: water inside keeps it under 100 °C so it doesn't burn through while the water boils (a long-standing jungle technique). Fill at the creek, boil at the fire (a rolling boil kills the bugs that make creek water dangerous), carry it, drink it. Used again and again. |
+| `bananas` | the wild banana plants at the creek | Known safe food (never eat what you can't name). Eaten for Energy, and traded to the capuchin. |
+| `mirror` | the capuchin has it; trade a banana | Capuchins are notorious for snatching shiny things and will swap them for food. A signal mirror is the best daytime signal there is; you aim it through a V of your fingers at the target. |
+| `liana` | the lianas hanging from the fig | Lianas (the chicleros' *bejuco*) are used as rope as they are. Tied round the ceiba at the lip of the gully it is a hand line down a mud bank you could not walk. |
+| `ocote` fatwood | the lightning-burned pine stump on the ridge | Resin-soaked pine heartwood (*ocote*, sold in every Central American market as kindling) burns bright and long even damp: a torch. It wants a flame, not a spark. |
+| `torch` lit ocote | ocote held in the camp fire | Light in the cave; later it lights the signal fire. Two uses. |
+| `green_leaves` | the green wild cane on the gravel bar | Green leaves on a hot fire make thick white smoke: a smoke signal by day. |
+
+Water vine (fig) is drunk where it grows: cut high first, then low (or the water runs back up the vine), and drink only
+if it runs clear; milky sap is poison (both real). Raw creek water is refused: "Giardia, leptospirosis, and whatever
+lives upstream."
+
+## The chain (main path)
+
+1. Wreck → **machete**. (The survival tin is open and empty: the mirror's gone, small hand prints in the mud.)
+2. Fig → machete on the termite nest → **tinder**. Machete on the lianas → **liana**.
+3. Crash → tinder on the dry nook under the buttress (spruce splinters from the Cub's broken wing spar laid over it),
+   then the lighter: sparks → **fire** (lit for good).
+4. Creek → machete on the green bamboo → **bamboo tube**; tube on the creek → **creek water**; back at the fire → **boiled
+   water** (drink: use it on herself; refill and boil again any time).
+5. Creek → machete on the bananas → **bananas**. Fig → bananas on the capuchin → it drops the **mirror** and comes down
+   for the banana; take the mirror.
+6. Trail → liana on the ceiba → the **hand line**; Hand the line → down the mud bank, across the stream, up the roots on
+   the far side (`traverse.along` the line, then a path). Up to the ridge.
+7. Ridge → machete on the stump → **ocote**. Back to the fire (the line takes her back across) → ocote in the fire →
+   **torch**.
+8. Cave → with the torch and boiled water in the bamboo she goes in (the water is asked for the first time only;
+   after that she knows the way); the torch flame leans toward the left passage (air
+   moving out), the stream runs that way: left → **river**. (Right: a dead end, she comes back.)
+9. River → a fer-de-lance sleeps at the foot of the driftwood (its Look, Tito's warning; the first reach only
+   warns, the second is a bite): machete on the driftwood raps the heap from the near end and it slides off to the river
+   (`move_object`). Then torch on the driftwood → **fire**; machete on the cane → **green leaves**; leaves on the fire → **white
+   smoke**. The launch rounds the bend and idles mid-river, looking. Mirror on the launch → the flash, the horn, it
+   turns in. Card.
+
+Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
+
+## The survival mechanism: Water and Energy meters (schema only, no engine code)
+
+- **Water** (max 12, starts at 8: she woke thirsty). `cost_per_move` 1 for every walk to another screen (the canopy
+  close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
+  repeatable). On empty: with boiled water on her she sits down and drinks it where she stands; without, **she collapses and
+  comes to where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on
+  her, it kills her (Dry Season). Never moved: until Dec 16 2026 the
+  collapse carried her back to the crash, from the river too, which the owner met as a bug on a second cave crossing
+  (the route now crosses the cave twice more to keep it fixed). (Tuned on the route: at max 10, starting at 6, a player who walks the whole map
+  before the first fire collapsed once; at 12/8 the route needs two vine drinks and never runs dry.)
+- **Energy** (max 5, starts at 4). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
+  ocote. Warning at 1. Refill: eat bananas (to full). On empty: she sits down in the leaves till her legs come back
+  (Energy 2). Never a death.
+- Neither meter can doom the game short of death (every refill is repeatable and the first collapse recovers), so the soft-lock search
+  runs **with the meters in its state**, exactly.
+
+## People
+
+- **Don Tito** (trail): an old chiclero who taps chicle in this valley every rainy season. Sits on the edge of his
+  champa, a palm-thatch shelter on stilts ("off the ground: snakes, ants, the creek in a flood"). Dry, kind, unhurried.
+  He can't walk her out: his mules come Thursday and the chicle won't bleed itself. He tells her, if asked: the cave
+  route and the ocote; termite nest tinder; boil in green bamboo; the bejuco hand line round the ceiba; the launch that
+  looks for smoke on the bar; capuchins trade. Everything he says is something she will need, said before she needs it;
+  but nothing is gated on talking to him (the hero's Albrook course covers the basics; Looks carry every clue).
+- **The capuchin** ("cara blanca") (fig): sits on a low branch flashing her mirror in a shaft of sun. Swaps it for a
+  banana. Out of reach, and it bites.
+- **The boatman** (river): one shouted line from the launch.
+
+## The deaths (warned, King's Quest V style)
+
+The owner's direction (Dec 17 2026): the jungle should make the player a little hesitant, with fair deaths. Each
+hazard is said or seen first, the first careless try only warns (a flag), the second is the card, and the card says
+what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brings her straight back.
+
+| Death | Where | The warning | The second try |
+| --- | --- | --- | --- |
+| Pretty Berries | ridge, the red berries | "never eat what you can't name" | she eats them |
+| Clear as Gin | creek (Hand), or the creek water used on herself | she stops with it at her lips | she drinks it raw |
+| Follow the Water | falls, Hand the lip | her boot slides on the moss | over the falls |
+| Mud Season | trail, the gully without the line | she grabs a root and hauls back | the mud takes her |
+| Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
+| Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
+| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
+| Ancient History | ruin, Hand or Move on the stair | a block rocks under her boot and bounces down past her | the stair comes down with her |
+| Water Lily | old reservoir, walking onto the bank at the water's edge (Move, Hand or the bamboo on the bank or the pond) | the bank's slide marks (Look); the first time onto the edge the crocodile comes for the bank and she backs off up the path | the crocodile |
+| Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
+
+Don Tito warns about the snake, raw water and the river ("What should I watch out for?").
+
+## Score
+
+21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
+white smoke 1, the flash 2) and eight bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
+the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit) as `bonus: true` points.
+
+## The intro (about 12 s, `setting.intro_scenes`)
+
+The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Scene 1 is
+the canopy painting pushed in on its left two thirds: "Maya Mountains, British Honduras, 1953." The yellow Cub
+(`sprites/plane.png`, one Gemini call) crosses the valley with its engine droning, coughs (the sheet's stopped-propeller
+frame flickers in), dies; a nose-down copy dives into the trees; the crash, a shake, leaves thrown up, birds flushed
+out, a column of smoke. "The engine coughed. Then it quit." Scene 2 is the crash room itself, smoke off the cowling, the
+engine ticking as it cools: "The pilot, Nell Ferris, walked away from it. Just." It cuts (`transition: "cut"`) onto the
+same room as play begins, and her first voiced line follows. Sounds by code (`scripts/make_intro_audio.py`); tested in
+the browser by `scripts/playthrough/intro.cjs`.
+
+## Engine features shown
+
+meters (two, with warnings and a recovery), `object.line` (the liana hand line, drawn by the engine) + `traverse` with
+the rope pose (the gully), `view.particles` (motes in the light shafts, spray, drips, smudge smoke, the white signal
+smoke, river glitter), `lighting_variants` (the camp fire, the torch in the cave, the signal fire) and a breathing light
+in every room, `music_variants` (cave, finale), `camera_drift` (the canopy), `move_object` (the falling mirror, the
+launch), `sprite.glow` (the two fires only: never on items or pickups), `play_pose` with steps (the deed lands on the
+blade's down stroke), `sequence` (the climax), `show_dialogue` with choices, `character.object_id` (eating and drinking:
+use the item on her), a traverse out at the end (she walks to the launch). Small life drawn by code on the game grid:
+morpho and sulphur butterflies resting on flowers, a red-eyed tree frog that blinks (two in every walking room).
+
+## Engine requests
+
+None so far. Eating and drinking use `character.object_id` (a click on the hero runs her object's interactions).
+
+## Art list (Gemini API, as made; every call is in `scripts/prompts/pictures.json`)
+
+| # | Picture | Model | US$ |
+| --- | --- | --- | --- |
+| 1-10 | the ten rooms at 320x180 (first pass: crash with Halfmoon's room attached, the rest with crash) | 3.1 flash | 0.670 |
+| 11-14 | Nell: model sheet, side walk (with `pose_guide.py`'s mannequins), toward and away, nine poses | 3.1 flash | 0.268 |
+| 15-18 | Don Tito + portrait, the capuchin, twelve item icons, the launch | 2.5 flash | 0.156 |
+| | (one failed call, no picture, no charge) | | 0 |
+| 19-20 | two tries at redrawing the 320 crash room on a 480 grid (as edits of it): both came back on the 320 grid; discarded | 3.1 flash | 0.134 |
+| 21 | the crash room again, fresh from text alone, Blackmarsh's cell attached for its pixel size only: a true 480 grid | 3.1 flash | 0.067 |
+| 22-30 | the other eight rooms and the win card at 480x270, each with the new crash attached (the win card with the river) | 3.1 flash | 0.603 |
+| 31 | the opening's valley (Dec 18 2026) | 3.1 flash | 0.067 |
+| 32-36 | the five side views (Dec 18 2026), each with the crash attached, each first try on the 2.865 grid | 3.1 flash | 0.335 |
+| | **Spent** | | **about 2.47** of the 5.00 cap (the side views: 0.34 of their 1.00 cap) |
+
+The sprite sheets were not re-made for 480x270: they were drawn far finer than the game reads them (Nell is 125-170
+drawn blocks tall; the game reads her 87), so `build_sprites.py` reads the same sheets again at the finer step.
+
+What we learned about the grid (exact numbers, for the agent guide): Gemini 3.1 Flash Image returns 1376x768 for 16:9.
+A room drawn with a 320x180 room of the same game attached comes back on a 4.3-pixel grid (1376 / 4.3 = 320 cells),
+and it stays there even when asked for 480x270 and given a 480 reference: two edits, one with Blackmarsh's 1920x1080
+room (a 2.0-pixel grid) attached for pixel size, one with that reference first and our room scaled to 1376x774
+nearest-neighbour, both came back at 4.3 (pixgrid also finds a 3.28-3.30 harmonic if limited to 2.5-3.3; it isn't
+the drawing's grid). The model copies the block size of an attached room of its own game. A fresh room from text,
+with the 480x270 opening ("drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels
+to 1920x1080: every pixel is a clearly visible 4x4 block, exactly the size of the pixel blocks in the attached picture") and only a 480 room of
+another game attached, came back on a 2.865-pixel grid: 1376 / 2.865 = 480.3 cells, a true 480 grid. Every later room
+drawn with that new room attached landed on 2.865 too (ten of ten). To change a game's grid, start a fresh anchor room
+from text with a pixel-size reference at the target grid, never an edit of a room on the old one.
+
+Fires, smoke, flames, drips, glints, the butterflies, the frog and the mouth are drawn by code on the game grid.
+
+## Sound
+
+Stand-ins by code (`tools/chiptune.py`, `tools/sfx.py`): a jungle theme (marimba-like pluck and bell over bass, 90 bpm),
+a cave variant, a river finale; beds: jungle (insects, synthesised bird calls), creek, falls, cave drips, river; effects
+for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch engine, mirror flash).
+
+## Voices (ElevenLabs, Eleven v4; 1,238 credits of the 1,250 budget)
+
+Cast after a one-line s/sh/th/r test each (clear diction, no lisp): **Nell** "Heather Arrington" (35 credits for the
+test), **Don Tito** "Luis - Narrator" (36), **the boatman** "Ernesto" (24). Then one generation per take, never retried,
+cut at the take's word timings (`scripts/voice_takes.json`, installed by `tools/advkit/voice.py` at -16 LUFS):
+
+| Take | Lines | Credits |
+| --- | --- | --- |
+| Nell | the opening (3), the fire catching, the mirror back, the smoke, the launch, the flash, the win | 551 |
+| Tito | his greeting, the river answer and the ocote, fire, water, the gully, the rescue, his goodbye | 549 |
+| The boatman | his one shouted line (radio-ish band-pass and a little echo across the water) | 43 |
+
+Still subtitles: Nell's other lines (looks, item answers, hints), Tito's monkey, "walk me out" and item answers, and
+the catch-alls (`metadata.lint.voice_pending`).
+
+## Painted facts (480x270 rooms, what the script relies on)
+
+- `crash`: the yellow Cub nose-down at the left, its prop in the dirt; a ring of stones under the big tree's buttress
+  roots (right of centre); the open survival tin in the front ferns; the game trail climbs in stone steps behind the
+  Cub's tail; a shaft of light through the canopy hole.
+- `creek`: the creek running left over stones; a thick clump of green bamboo at the centre; wild bananas (a yellow-green
+  bunch) at the right.
+- `falls`: a mossy ledge where the creek pours over; the brown river winding far below at the left, a rainbow in the
+  spray.
+- `fig`: a strangler fig's lattice of roots; a round brown termite nest on the trunk; a low branch reaching left (the
+  capuchin's perch); lianas hanging right; a twisted water vine on a small tree at the left.
+- `canopy`: the burnt ridge's black pines at the left, the falls' spray in the middle distance, a thread of smoke
+  (Tito's camp), the sun low on the right (east).
+- `trail`: Tito's palm-thatch shelter on stilts with a hammock and a pot; his smudge ring of stones; a pale ceiba at the
+  lip of a red-mud gully with a stream at the bottom; the trail climbing on beyond it.
+- `ridge`: black lightning-killed pines, a charred stump with an amber resin heart; a bush of shiny red berries; a cliff
+  edge at the left where the path drops.
+- `cave`: a limestone arch with stone teeth; a low passage where the stream goes in, a tall narrow crack at the right.
+- `pool`: a round jade pool with white sand boiling at its centre, gray fern-hung ledges behind with a trickle at the
+  left, a big tree with pink orchids at the right, the outflow over rocks at the bottom left; pale sand in front.
+- `swath`: a lane of snapped trunks leading away to a blue valley, a yellow fabric strip in a broken tree at top left, a
+  fallen trunk at the right.
+- `chicle`: three sapodilla trunks slashed in zigzags with sap bags at their feet, a notched pole on the left one, a
+  black cauldron steaming on stones at the right, fallen fruit by the middle tree.
+- `ruin`: a stepped mound with a broken stair to a doorway, fig roots down its right side, a carved stela on the left,
+  fallen blocks on the plaza.
+- `aguada`: a dark lily pond across the middle, old stone blocks on the far bank at the right, a gap of blue sky above.
+- `river`: the stream comes out under rock at the left; a gravel bar with a heap of bleached driftwood; green cane at
+  the right; the brown river beyond.
+
+## Status
+
+See `scripts/README.md` and the timeline in the build report.

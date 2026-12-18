@@ -3,9 +3,9 @@
 > How to make a point-and-click adventure for this engine: one JSON file, your pictures and sounds, no programming.
 
 <p align="center">
-  <img src="docs/images/builder-feeding-station.webp" width="800" alt="The Harvest: the Feeding Station, the pilot by the door and the Keth-Vari behind its energy barrier" />
+  <img src="docs/images/builder-spring-pool.webp" width="800" alt="Follow the Water: Nell at the spring pool in the jungle, the water and energy meters at the top left, her lighter in the item strip" />
   <br />
-  <em>Everything in this scene (the room, the prisoner behind the energy barrier, the floor he walks on, the dialogue, the puzzles) is defined in a single JSON file.</em>
+  <em>The room, the hero, the floor she walks on, the meters, the items, the dialogue and the puzzles are all declared in one JSON file. The showcases also use build scripts to line up their art and write that file; a game of your own needs neither.</em>
 </p>
 
 This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
@@ -63,7 +63,7 @@ scenarios/my-scenario/
     └── rusty_key.png      #   326x273 transparent PNG
 ```
 
-Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. Backgrounds are painted; sprites and icons are pixel art that matches the player character.
+Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. New adventures are VGA pixel art throughout, on a 480x270 grid like a 1993 adventure (rooms, characters, icons on one pixel grid), unless you choose painted rooms.
 
 The engine discovers your scenario by its folder name and reads `scenario.json` from it. The engine itself needs no build step and no compilation: change `scenario.json`, refresh the browser, see the change.
 
@@ -347,7 +347,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ## The Four Verbs
 
-Players interact with the world through four verbs, inspired by King's Quest V:
+Players interact with the world through four verbs, as in the classic painted adventures of the early 90s:
 
 | Verb | Cursor | What It Does | Default Fail Message |
 |------|--------|-------------|---------------------|
@@ -371,7 +371,7 @@ There is no "Use" verb button. Instead:
 
 In your JSON, define inventory-use interactions with `"verb": "use_item"` and `"item": "the_item_id"`.
 
-While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up.
+While an item is selected, the cursor becomes that item: its `icon_file` picture (or its built-in `icon`), with a dark halo so it shows on any painting. Nothing to set up. A try that only gets a line (a fallback, or your own "that won't fit" answer) keeps the item in hand, so it can be tried on the next thing straight away, as in the classic games; a use that does something (sets a flag, gives or takes an item, changes a state or the room, plays a pose) puts it away. A right-click, a click on empty floor or a click on the item again puts it away.
 
 ### Verb Fallback
 
@@ -379,7 +379,7 @@ The engine tries `hand` first. If no interaction matches, it automatically retri
 
 ### Every Click Gets Feedback
 
-Even when an action does nothing, the player gets a King's Quest-style message. You don't need to write fail interactions — the engine provides generic feedback for every verb. But you *can* override the generic message by writing a specific interaction for that verb+state combination.
+Even when an action does nothing, the player gets a line back, as in the classic adventures. You don't need to write fail interactions — the engine provides generic feedback for every verb. But you *can* override the generic message by writing a specific interaction for that verb+state combination.
 
 ---
 
@@ -823,14 +823,14 @@ Effects change the game world. They execute in order within a `then` array.
 | `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
 | `show_object` | `object` | Make a hidden object visible |
 | `hide_object` | `object` | Make an object invisible |
-| `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run |
+| `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run. Give a figure that runs into the distance `sprite.scale_with_depth: true` so it shrinks with the floor's depth like the hero. |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
 | `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`?, `epilogue`? | End the game. `epilogue` (`[{when?, text, voice?}]`) adds parts after `reason` where their conditions hold: an ending that remembers what the player did (Danny's letter, Shoes's radio) in one effect. With no `voice` on the `game_over`, the first shown part's `voice` is the card's (a take reading the reason and that part: one per variant). Or set `voice_parts: true` and record each piece alone: the `game_over`'s `voice` reads the reason, then each shown part's `voice` its part, in turn. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at`, `steps`, `then` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up; `steps` (as `play_pose`'s) show him getting in, `then` runs once he is in the pose, only if he is still hiding |
 | `stop_hiding` | — | Player leaves hiding |
-| `play_pose` | `object` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows, and its `effects` run then (or `at_frame` frames into it: the magnet leaves the shelf as her hand closes); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot |
+| `play_pose` | `object` + `seconds`, `sprite_set` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `facing`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows, and its `effects` run then (or `at_frame` frames into it: the magnet leaves the shelf as her hand closes); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot. A step with `sprite_set` instead of `object` plays one of the hero's own sprite sets on him wherever he stands (his spot, `facing`, depth and sizes): a stumble, a collapse, a fall; a `game_over` in `then` keeps him on its last frame under the death card (SCENARIO_SCHEMA → A pose on the hero where he stands) |
 
 ### Visual & Animation Effects
 
@@ -1071,7 +1071,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
                               (dead end)
 ```
 
-### Mazes (King's Quest–Style)
+### Mazes (Classic Adventure Style)
 
 A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`scenarios/the-harvest/vent-maze-design.md`):
 
@@ -1410,7 +1410,7 @@ Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheet
 
 ### Walkable Areas (click-to-walk)
 
-Give a view a floor and the player can walk around it, King's Quest V style: **Move** on the floor walks there, **Hand** or an item walks over to the object and then acts, **Move** on a door walks to it and then goes through, and **Look**/**Talk** just turn him to face it. Views without a floor keep the character standing still, so walking is entirely optional and per view.
+Give a view a floor and the player can walk around it, classic adventure style: **Move** on the floor walks there, **Hand** or an item walks over to the object and then acts, **Move** on a door walks to it and then goes through, and **Look**/**Talk** just turn him to face it. Views without a floor keep the character standing still, so walking is entirely optional and per view.
 
 ```json
 "walk_area": {
@@ -1424,6 +1424,7 @@ Give a view a floor and the player can walk around it, King's Quest V style: **M
 - **Only open floor**: the character is always drawn over the background, so the painting can never hide him. If the floor reaches behind a table, cabinet, pipe or pod, he looks like he is standing on it. Trace only open floor, with room for his whole body, and let exits sit off the floor (clicking one walks him to the nearest floor point). Full rule: SCENARIO_SCHEMA → Walkable Areas.
 - **Check it**: `node tools/preview-hotspots.mjs scenario.json <view> --grid` draws the floor on the painting, and `--clean --ghosts` draws his sprite at sample spots across it (every figure must look like it stands on the floor); `node tools/validate-scenario.mjs` checks outlines, start spots and that every object can be reached.
 - **Where he stands for an object** is automatic (the floor point nearest the bottom of its hotspot or sprite). Override with `"walk_to": { "x": 525, "y": 640, "facing": "down" }`, or `"walk_to": false` to use it from anywhere.
+- **Size and perspective**: a floor that draws him bigger near the camera and tiny far away can drive puzzles. Give his sprite sets `sizes` (the same sheet drawn at other sizes; required in pixel art, where he changes size in crisp steps, never resampled: draw the walk and idle about 3% apart so the steps read as a smooth progression, and `character.size_change` eases a size that jumps where he stands) and the floor `zones` (regions that set a flag by where he stands: `dot_size` = `big` at the front). With `"in_place": true` an interaction is answered where he stands, so a letterbox far up a door can take a letter only while he looks big enough to reach it. Full spec: SCENARIO_SCHEMA → Size and perspective.
 - **Look range** (off by default): small print, a label, a code or a face behind glass can't be made out from across the room. Give such a thing `"look_range": 140` (game units, from his feet to where he'd stand for it) and a Look from farther away walks him toward it until he's in range, then the look runs; he stops as soon as he's close enough, not at `walk_to`. `setting.look_range` or a view's `look_range` sets a default for every object; `"look_range": false` keeps a window, the sky or a whole machine lookable from anywhere. Exits, close-ups, `walk_to: false` objects and a hero in hiding never walk for a look, and `depth_scale` is taken into account so the back of a deep room isn't penalised. About 100–160 for small details; the validator warns on a small detail with no range (once you use it) and on a big thing that inherits one. Full rule: SCENARIO_SCHEMA → Look range.
 - **Talk range** (off by default): people are talked to face to face. Give a person `"talk_range": 60` (or set `setting.talk_range`) and a Talk from farther away walks him up to them first, exactly like a look range; `false` keeps a voice through a wall talkable from anywhere. Full rule: SCENARIO_SCHEMA → Talk range.
 - **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Blackmarsh's bunk at night gives its prompt from the bed). Full rule: SCENARIO_SCHEMA → Interactions.
@@ -1464,14 +1465,14 @@ Every line the player reads or hears is a `message` effect. A few fields shape h
 - **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
 - **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
 - **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
-- **`portrait`**: a framed talking head beside the subtitle, Sierra style. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
+- **`portrait`**: a framed talking head beside the subtitle, as the classics did it. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
 - **`position: "top"`**: the subtitle sits at the top of the picture, for a moment whose action is in the bottom third (Tilly kneeling at the crack).
 
 Settings for the subtitles, all in `setting`:
 
 | Field | Default | What it does |
 |---|---|---|
-| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a Sierra (King's Quest) talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
+| `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
@@ -1501,7 +1502,7 @@ A thing can have its own too: an object's `fallbacks` (verb lists only) win over
 }
 ```
 
-A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
+Names are filled in as they read mid-sentence: lower case, but a possessive ("Dunleavy's marker") and an all-capitals word stay as written; give a name with a proper noun inside its own `name_in_line` (`"Letter to Danny"` → `"name_in_line": "letter to Danny"`), and write `{Item}` or `{Object}` for the name exactly as written. An item can carry its own catch-all for things it doesn't fit, `"fallback": ["The scalpel's too fine for the {object}."]`, said before the room's and the scenario's. A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
 
 A catch-all line can be voiced: write `{"text": "Nope, that stays put.", "voice": "audio/voice/fb_hand_1.mp3"}` in place of the string. In a fully voiced game these are the clicks a player makes most, so record them too (with the words written out: a take can't say a filled-in `{object}`). `voice.py --report` counts them.
 
@@ -1538,7 +1539,9 @@ Other staging tools:
 | view `camera_drift` | The picture never quite sits still (floating in orbit) | The Harvest's spacewalk |
 | sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; The Harvest's Curator |
 | sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
-| `character.tether` | A safety line from a fixed point to the hero | The Harvest's spacewalk |
+| `character.tether` | A safety line from a fixed point to the hero; its `anchor` names a body point per frame (sprite set `anchors`), so the line stays on his helmet through a fall | The Harvest's spacewalk; the Marguerite's air hose |
+
+**Every adventure opens with a short animated intro** (owner, Dec 16 2026): about 10 seconds of `setting.intro_scenes` that show what happened (a plane crossing the sky and crashing, the Moon dropping into the pond) with a sprite moving along a path or particles, a few sounds and an impact, at most a line of place and year, ending on the first room's painting so play starts on the same picture. Reuse pictures you already have; the player can skip it. Full reference: [SCENARIO_SCHEMA.md → Intro Cinematic](docs/SCENARIO_SCHEMA.md#intro-cinematic); `validate-scenario.mjs --showcase` checks it (the opening row).
 
 **Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; `"camera"` also turns him from a side his talking art has no frames for (Blackmarsh: a talk sheet facing us only), so his mouth moves on every line; a pose or a `set_character` facing in the same click still wins. Full fields: [SCENARIO_SCHEMA.md → Character Sprite](docs/SCENARIO_SCHEMA.md#character-sprite).
 
@@ -1553,14 +1556,14 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 ```
 
 - A win shows a bright card with the score, the ending's `image` framed at the top, and confetti (`celebrate: false` turns it off; `true` gives a joke death some).
-- A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a Sierra punchline with a hint in it.
+- A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a classic adventure punchline with a hint in it.
 - `setting.score_format` words the score line ("{score} of {max} stars!"); extras off the main path are `add_score` with `bonus: true`, shown as their own line (`setting.max_bonus`, `bonus_format`: "Secret giggles found: 2 of 6"; with none found `bonus_none`: "Secret giggles: none yet. There are six hiding up here.", or no line when unset), so a child who wins without them reads "20 of 20 stars!".
 
 ### Young Players and Pixel Art
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 480, "height": 270}`**: the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Blackmarsh is built this way. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 320, "height": 180}`** (the default look for a new adventure; Blackmarsh uses a finer 480x270): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -1581,7 +1584,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 }
 ```
 
-- `cover`: the 16:9 picture. A collage of a few rooms with the hero standing in them sells the game best. Draw each room **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage()` cuts the rooms on a slant. Each showcase's `scripts/build_cover.py` is just a `SPEC` (the panels: view, slice centre, hero, state) and `cover_main(SPEC)`.
+- `cover`: the card's upright picture: one room, the game's first screen as it starts, with the hero on his spot and the hook in the top half, fading into the card's dark (every card the same way; never a later room or a solved puzzle). Draw it **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage(layout="card")` cuts the card's slice and fades it (ART_GUIDE → Cover Pictures). Each scenario's `scripts/build_cover.py` is just a `SPEC` (one panel: view, slice centre, hero, state) and `cover_main(SPEC)`.
 - `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs scenarios/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
@@ -1765,7 +1768,7 @@ Dev mode auto-enables debug mode (visible hotspot outlines) and skips the intro 
   <img src="docs/images/dev-panel-views.webp" width="400" alt="Dev Panel: the Views tab" />
   <img src="docs/images/dev-panel-objects.webp" width="400" alt="Dev Panel: the Objects inspector" />
   <br />
-  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar holds the <code>setting.dev_skip</code> shortcuts</em>
+  <em>Dev Panel: the Views tab with metadata badges (left) and the Objects inspector with hotspot positions, sizes and states (right); the title bar also holds the <code>setting.dev_skip</code> shortcuts when a game declares them</em>
 </p>
 
 <p align="center">
@@ -1798,9 +1801,9 @@ Features:
 The editor reads your scenario JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
 
 <p align="center">
-  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: the Feeding Station with hotspots, sprites and the floor outline" />
+  <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: Follow the Water's spring pool with hotspots, sprites and the floor outline" />
   <br />
-  <em>Visual Editor showing the Feeding Station: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
+  <em>Visual Editor showing Follow the Water's spring pool: labelled hotspot boxes, the sprites, the floor outline and the Objects list</em>
 </p>
 
 <p align="center">
@@ -2189,7 +2192,7 @@ python3 tools/playthrough/walkthrough.py blackmarsh /tmp/blackmarsh/play/log.md 
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
 error**. The run must end with the win and 0 route errors. The walkthrough is generated from the route, so it can never
-describe a route that doesn't win. The seven-persona review panel (agent guide, "The Review Panel") reads these files and
+describe a route that doesn't win. The nine-persona review panel (agent guide, "The Review Panel") reads these files and
 judges what a player sees, hears and reads.
 
 ### Prove it in milestones
@@ -2414,44 +2417,39 @@ For complete documentation of all 30 patterns with JSON examples, see [`docs/SCE
 
 ## Art Direction
 
-The Adventure Engine's visual style follows the **1990s Sierra On-Line King's Quest V / King's Quest VI** aesthetic.
+The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters, portraits and item icons drawn with big, hard, visible pixels on one shared grid (Blackmarsh is built this way). Painted rooms (The Harvest, Tilly) are an option you choose; their prompts are in [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
 ### Style Guidelines
 
-- **2D gouache illustration** with visible brushstrokes
-- Soft color gradients, NOT photorealistic, NOT 3D rendered
-- **16:9 aspect ratio, 1920x1080** resolution (the engine scales to fit)
-- **Low camera angle** — the player character is a small creature at knee-height, looking UP
-- **Saturated colors** even in dark scenes — shadows have visible blue/purple
-- Consistent color palette within each scenario
+- **VGA pixel art**: `setting.pixel_art: {"width": 480, "height": 270}`, each game pixel a 2x2 block on screen, sprites at `scale: 2.0` (320x180 at `scale: 3.0` for a deliberately chunkier, earlier look)
+- A limited palette, flat colour with dithered shading, crisp dark outlines; NOT painterly, NOT 3D rendered
+- **16:9 pictures, 1920x1080**, read on their own pixel grid down to the game size (`tools/advkit/pixgrid.py`) and drawn back up with hard pixels
+- **Saturated colours** even in dark scenes: shadows have visible blue/purple
+- One palette across every room; sprites with exactly the rooms' pixel size
 
 ### Gemini Prompt Formula
 
-For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern:
+For generating backgrounds with Google Gemini (Nano Banana), every prompt should follow this pattern. Paste the prompts into Gemini yourself, or let your agent make the pictures through the Gemini API with `tools/advkit/imagegen.py` (your own API key, billed per picture: about 4 to 13 US cents each); the agent guide's "Making the Pictures Yourself" covers the setup and how to keep the bill small.
 
 **Opening:**
 ```
-2D gouache illustration, game background art in the style of 1990s Sierra On-Line
-King's Quest V and King's Quest VI. Visible brushstrokes, soft color gradients,
-NOT photorealistic, NOT 3D rendered. 16:9 aspect ratio, 1920x1080.
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
 ```
 
 **Middle:**
-*(Your specific scene description — be extremely detailed about what's in the frame, what's visible, what doors/passages exist)*
+*(Your specific scene description: be extremely detailed about what's in the frame, what's visible, what doors/passages exist, and where, as fractions of the frame)*
 
 **Closing:**
 ```
-Low camera angle looking UP from knee-height — [what that means for this scene].
-Saturated colors despite the dark mood — [specific palette]. No text, no UI
-elements, no characters.
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: [name the palette]. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI.
 ```
 
 ### Background Tips
 
-- Be **extremely specific** about doors, passages, and exits in your prompts — the player needs to see where they can go
+- Be **extremely specific** about doors, passages, and exits in your prompts: the player needs to see where they can go
 - Describe **lighting direction** and **color temperature** for consistency
 - Name the **color palette** explicitly (e.g., "amber ceiling lights, teal organic walls, green floor glow")
-- Include "No text, no UI elements, no characters" to keep backgrounds clean for hotspot overlays
+- A picture that comes back smooth or finely pixelled gets a new prompt, never a code fix; `python3 tools/check-pixel-art.py scenario.json` proves every picture is in whole game pixels
 
 ### Creating Sprite Sheets
 
@@ -2463,7 +2461,7 @@ Character and object sprites use **sprite sheets** — a single PNG with animati
 
 When generating sprite frames with AI tools (Gemini, DALL-E, etc.), generate on a **flat pure blue (`#0000FF`) background** and key it out with the repo tool:
 
-1. **Prompt** for VGA pixel art matching your character's fidelity (not painterly), ending with: *"Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text. Absolutely no blue tones anywhere on the object itself."*
+1. **Prompt** for pixel art with the rooms' own pixel size (attach the room; not painterly), ending with: *"Flat solid pure blue (#0000FF) background, no cast shadow, no floor, no text. Absolutely no blue tones anywhere on the object itself."*
 2. **Key, despill and trim:**
    ```bash
    convert input.webp input.png   # if the generator gave you WebP

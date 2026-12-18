@@ -1,0 +1,9 @@
+{
+  "file": "sprites/quill_cough.png",
+  "frame_width": 66,
+  "frame_height": 77,
+  "columns": 5,
+  "rows": 1,
+  "frame_rate": 2.5,
+  "scale": 1.0
+}

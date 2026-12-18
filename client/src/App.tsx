@@ -1,10 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import type { Scenario } from './engine/types';
 import { ScenarioPlayer } from './components/ScenarioPlayer';
 import { ScenarioLoader } from './components/ScenarioLoader';
 import { DocsViewer } from './components/DocsViewer';
 import { unloadPackage } from './engine/assetResolver';
+import type { CoopSetup } from './components/ScenarioPlayer';
+import { LoopbackTransport } from './coop/transport';
+import { useLobby } from './coop/useLobby';
+import { InviteCard } from './coop/InviteCard';
+import { ChatOverlay } from './coop/ChatOverlay';
+import { startCursorChoice } from './cursorChoice';
+
+// ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
+// and testing co-op without Steam (docs/STEAM.md → Part 3). The host tab's id is fixed by the room, a named guest's by
+// the room and its name. &expect=<name>,<name> (host): wait for those guests before starting, as a lobby game does, so
+// the opening plays on every screen together (without it the host starts at once and a guest joins late).
+const ROOM = /^[a-z0-9-]{1,40}$/i;
+function loopbackCoop(): CoopSetup | undefined {
+  const p = new URLSearchParams(window.location.search);
+  const role = p.get('coop'), room = p.get('room') ?? 'local';
+  if ((role !== 'host' && role !== 'join') || !ROOM.test(room)) return undefined;
+  const hostId = `host-${room}`;
+  const delayMs = Number(p.get('lag') ?? 0) || 0;
+  const name = (p.get('name') ?? (role === 'host' ? 'Host' : 'Guest')).slice(0, 32);
+  const guestId = (n: string) => `guest-${room}-${n}`;
+  const transport = new LoopbackTransport(room, { ...(role === 'host' ? { selfId: hostId } : p.get('name') ? { selfId: guestId(name) } : {}), delayMs, jitterMs: delayMs / 2 });
+  const expect = (p.get('expect') ?? '').split(',').map((n) => n.trim().slice(0, 32)).filter(Boolean).map((n) => ({ id: guestId(n), name: n }));
+  return role === 'host' ? { transport, role: 'host', name, ...(expect.length ? { expect } : {}) } : { transport, role: 'guest', name, hostId };
+}
 
 const docsParam = () => new URLSearchParams(window.location.search).get('docs');
 // ?password=<id> (or ?devSkip=<N>, a setting.dev_skip milestone): the first game starts there, past the opening, as a
@@ -18,6 +42,8 @@ const startParam = () => {
 const continueParam = () => new URLSearchParams(window.location.search).has('continue');
 
 function App() {
+  // the cursor set worn (cursorChoice.ts): ownership asked of Steam once at launch, and whenever the window comes back
+  useEffect(() => { startCursorChoice(); }, []);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   // a game started from a password (setting.passwords): its id
   const [password, setPassword] = useState<string | undefined>(undefined);
@@ -25,6 +51,32 @@ function App() {
   const [continueSave, setContinueSave] = useState(false);
   // The menu may jump straight into a game on the first visit only (?play=<id>, ?dev …); leaving a game shows it.
   const [firstVisit, setFirstVisit] = useState(true);
+  // co-op: a session this game starts with (a tab's ?coop=…, or a Steam invite accepted)
+  const [coop, setCoop] = useState<CoopSetup | undefined>(() => loopbackCoop());
+  const [coopKey, setCoopKey] = useState(0);
+  // a game started from the lobby (everyone in it plays it together)
+  const [lobbyGame, setLobbyGame] = useState(false);
+  const lobbyGameRef = useRef(false);
+  lobbyGameRef.current = lobbyGame;
+  // The lobby every player is in on the Play page (useLobby): friends invited, an adventure chosen, begun together
+  const endGameRef = useRef<() => void>(() => {});
+  const lobby = useLobby({
+    inGame: lobbyGame,
+    anyGame: !!scenario,
+    endGame: () => endGameRef.current(),
+    onStart: ({ scenario: s, setup }) => {
+      unloadPackage();
+      setPassword(undefined); setContinueSave(false);
+      setCoop(setup); setLobbyGame(true); lobbyGameRef.current = true;
+      setCoopKey((k) => k + 1);
+      setScenario(s);
+    },
+    onBack: () => {
+      if (!lobbyGameRef.current) return;
+      lobbyGameRef.current = false;
+      setLobbyGame(false); setCoop(undefined); setScenario(null); setFirstVisit(false);
+    },
+  });
   // ?docs=<id>: the creator guides, read in the app
   const [docs, setDocs] = useState<string | null>(docsParam);
   useEffect(() => {
@@ -36,18 +88,29 @@ function App() {
   // a package's files are blob: URLs; once its game has gone (unmounted), revoke them
   useEffect(() => { if (!scenario) unloadPackage(); }, [scenario]);
 
+  // a friend's invitation that would leave something behind (a game, a lobby with others): asked over any screen
+  const inviteCard = lobby.invite && <InviteCard invite={lobby.invite} onJoin={lobby.acceptInvite} onStay={lobby.declineInvite} />;
+
   if (docs !== null) return <DocsViewer docId={docs} />;
 
   if (scenario) {
-    return <ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}`} scenario={scenario} startPassword={password} startSave={continueSave}
-      onExit={() => { setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false); }} />;
+    const exit = () => {
+      if (lobbyGame) lobby.leaveGame(); else coop?.onEnd?.('exit');
+      setCoop(undefined); setLobbyGame(false); lobbyGameRef.current = false; setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false);
+    };
+    endGameRef.current = exit;
+    // a lobby game: the lobby's chat over it (T to talk). Rendered before the player, in the same commit, so its key
+    // listener comes first and keys typed into the chat never reach the game (coop/ChatOverlay.tsx)
+    const chat = lobbyGame ? <ChatOverlay key={`chat:${coopKey}`} lines={lobby.chat} onSend={lobby.sendChat} /> : null;
+    return <>{inviteCard}{chat}<ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
+      coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
   }
 
-  return <ScenarioLoader onLoad={(s, opts) => {
+  return <>{inviteCard}<ScenarioLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {
     setPassword(opts?.password ?? (firstVisit ? startParam() : undefined));
     setContinueSave(!!(opts as { continue?: boolean } | undefined)?.continue || (firstVisit && continueParam()));
     setScenario(s);
-  }} autoLaunch={firstVisit} />;
+  }} autoLaunch={firstVisit} /></>;
 }
 
 export default App;

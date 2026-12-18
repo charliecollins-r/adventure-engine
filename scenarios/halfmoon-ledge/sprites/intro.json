@@ -1,0 +1,52 @@
+{
+  "schooner": {
+    "file": "sprites/intro_schooner.png",
+    "frame_width": 66,
+    "frame_height": 76,
+    "columns": 2,
+    "source": [
+      300,
+      61,
+      430,
+      212
+    ],
+    "start": [
+      1010,
+      562.667
+    ],
+    "end": [
+      700,
+      562.667
+    ]
+  },
+  "schooner_lit": {
+    "file": "sprites/intro_schooner_lit.png",
+    "frame_width": 131,
+    "frame_height": 152,
+    "columns": 1,
+    "at": [
+      731,
+      586.667
+    ]
+  },
+  "sea_band": {
+    "file": "sprites/intro_sea_band.png",
+    "frame_width": 220,
+    "frame_height": 11,
+    "columns": 1,
+    "at": [
+      740.0,
+      573.333
+    ]
+  },
+  "sea_band_lit": {
+    "file": "sprites/intro_sea_band_lit.png",
+    "frame_width": 220,
+    "frame_height": 16,
+    "columns": 1,
+    "at": [
+      740.0,
+      597.333
+    ]
+  }
+}

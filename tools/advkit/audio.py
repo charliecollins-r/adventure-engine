@@ -13,6 +13,8 @@ about -20 alone (about -30 under music), footsteps about -24. A clip under SHORT
 gets its level while it plays, not -inf or -70 (EBU R128 gates on 400 ms blocks, so a clip barely longer than one
 block measures as near silence).
 
+Seamless music loops: `seamless_loop(src, dst, bpm, beats)` (below), `loop_point`, `make_loop`, `seam_steps`.
+
 CLI: python3 tools/advkit/audio.py <file>...                prints each file's loudness (LUFS) and true peak (dBTP)
      python3 tools/advkit/audio.py --check <scenario.json> [--views PREFIX] [--exclude PREFIX[,PREFIX]]
                                                              measures every sound the scenario plays against the
@@ -23,7 +25,11 @@ Needs ffmpeg (and NumPy for master_array).
 
 The loudness table (the one every doc points to: the agent guide, Sound and Voices). "Heard" is the file's loudness
 plus the gain the player plays it at, 20 x log10(volume): voices at 0.9, effects at 0.5, room beds at 0.35, music at
-setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4). Roles: a line in style "radio" is a
+setting.music_volume (default 0.3), footsteps at their `volume` (default 0.4). The intro and cutscenes have their
+own mixer: one-shots at 0.9, loops at 0.7 (or an IntroSound's `volume`), music at the scene's `music_volume`
+(default 0.5); a loop keeps the role the rooms give its file, else it is a bed. They are measured at those gains, so an intro one-shot mastered like a
+room's effect (about -18) is heard 5 dB louder: master it about -23, or give it `volume` 0.5 in the scene's
+`sounds` (a file shared with a room is read as the intro plays it). Roles: a line in style "radio" is a
 radio line (a voice over a speaker); "comms" is the hero on his own helmet radio, so it is a voice, unless its
 `speaker` is someone else. Cutscene lines (lines[] with a voice) are read the same way, by their style.
 
@@ -42,12 +48,15 @@ import subprocess
 import sys
 import tempfile
 
-__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "SHORT_SECS", "sounds_by_role", "check"]
+__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "INTRO_GAIN", "SHORT_SECS", "sounds_by_role", "check",
+           "loop_point", "make_loop", "seam_steps", "seamless_loop"]
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
 TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
            "music": (-38.0, -28.0), "footsteps": (-42.0, -27.0)}
 GAIN = {"voice": 0.9, "radio": 0.9, "effect": 0.5, "bed": 0.35}
+# the intro cinematic's own mixer (client/src/components/IntroCinematic.tsx SOUND_VOLUME, LOOP_VOLUME, MUSIC_VOLUME)
+INTRO_GAIN = {"sound": 0.9, "loop": 0.7, "music": 0.5}
 # clips shorter than this are measured looped (R128 integrates over 400 ms blocks: a 0.42 s clip read -70 LUFS)
 SHORT_SECS = 1.2
 # the names the player itself plays from setting.sounds (always in scope)
@@ -118,6 +127,95 @@ def master_array(samples, sr, dst, lufs_target=-18.0, **kw):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-",
                         wav], input=(x * 32767).astype("<i2").tobytes(), check=True)
         return master(wav, dst, lufs_target, **kw)
+
+
+# ── seamless music loops (from The Harvest's install_music.py, Dec 2026) ─────────────────────────────────────────
+# A recorded piece plays on past a whole bar and often fades out, so `<audio loop>` restarts it with a jump. Cut it at
+# the beat near the end where it sounds most like its own first seconds, then blend the start with what followed the
+# cut, so the wrap carries on the reverb instead of restarting it:
+#
+#     audio.seamless_loop("audio/music/source/hull.mp3", "audio/music/hull.mp3", bpm=70, beats=64, lufs_target=-23)
+
+def _load_stereo(path):
+    import numpy as np
+    import wave
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "x.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ar", "44100", "-ac", "2", wav], check=True)
+        w = wave.open(wav)
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float64) / 32768
+        return x, w.getframerate()
+
+
+def _bands(m, hop=512, n=2048):
+    import numpy as np
+    win = np.hanning(n)
+    S = np.log1p(np.array([np.abs(np.fft.rfft(m[i:i + n] * win)) for i in range(0, len(m) - n, hop)]))
+    edges = np.unique(np.geomspace(2, S.shape[1] - 1, 48).astype(int))
+    return np.stack([S[:, a:b].mean(1) for a, b in zip(edges[:-1], edges[1:])], 1)
+
+
+def loop_point(x, sr, bpm, beats, match_secs=2.0, hop=512):
+    """The sample to cut a loop at: near `beats` beats at `bpm` (searched 6 frames of `hop` samples either side), where
+    the next `match_secs` sound most like the first (log-spectrum bands, frame by frame), then to the sample where the
+    next 50 ms line up best with the first 50 ms. `x`: (n,) mono or (n, channels) float samples."""
+    import numpy as np
+    m = x.mean(1) if x.ndim > 1 else x
+    B = _bands(m, hop)
+    fps = sr / hop
+    W = int(match_secs * fps)
+    z = lambda a: (a - a.mean()) / (a.std() or 1)
+    ref = z(B[:W])
+    f0 = int(beats * 60 / bpm * fps)
+    cands = [f for f in range(f0 - 6, f0 + 7) if 0 < f and f + W <= len(B)]
+    if not cands:
+        raise ValueError(f"{beats} beats at {bpm} BPM ({beats * 60 / bpm:.1f} s) is past the end of the piece")
+    f = max(cands, key=lambda f: (ref * z(B[f:f + W])).mean())
+    s0, k = f * hop, int(0.05 * sr)
+    lags = [d for d in range(-hop, hop + 1) if s0 + d + k <= len(m)]
+    return s0 + max(lags, key=lambda d: float(np.dot(m[s0 + d:s0 + d + k], m[:k])))
+
+
+def make_loop(x, sr, cut, crossfade=1.0):
+    """The loop: the first `cut` samples, its first `crossfade` seconds blended (equal power) with the `crossfade`
+    seconds after the cut, so the last sample runs on into the first."""
+    import numpy as np
+    n = min(int(crossfade * sr), len(x) - cut)
+    out = x[:cut].copy()
+    if n > 0:
+        t = np.linspace(0, np.pi / 2, n)
+        t = t[:, None] if x.ndim > 1 else t
+        out[:n] = x[:n] * np.sin(t) + x[cut:cut + n] * np.cos(t)
+    return out
+
+
+def seam_steps(loop, sr):
+    """How the wrap sounds, played three times: [(seam seconds, dB of 100 ms around it, dB of 4 s around it, largest
+    sample step at it)]. A click shows as a large step, a gap as a 100 ms reading well under the 4 s one."""
+    import numpy as np
+    m = loop.mean(1) if loop.ndim > 1 else loop
+    L = len(m)
+    three = np.concatenate([m, m, m])
+    rms = lambda a: float(20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9))
+    return [(seam / sr, rms(three[seam - int(0.05 * sr):seam + int(0.05 * sr)]), rms(three[max(0, seam - 2 * sr):seam + 2 * sr]),
+             float(np.abs(np.diff(three[seam - 64:seam + 64])).max())) for seam in (L, 2 * L)]
+
+
+def seamless_loop(src, dst, bpm, beats, crossfade=1.0, lufs_target=-23.0, channels=2, bitrate="128k"):
+    """A recorded piece (`src`, any format ffmpeg reads) cut to a seamless loop of about `beats` beats at `bpm`,
+    crossfaded and mastered to `lufs_target` into `dst`. Returns (loop seconds, measured LUFS)."""
+    import numpy as np
+    import wave
+    x, sr = _load_stereo(src)
+    cut = loop_point(x, sr, bpm, beats)
+    loop = make_loop(x, sr, cut, crossfade)
+    os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "loop.wav")
+        with wave.open(wav, "wb") as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(loop, -1, 1) * 32767).astype("<i2").tobytes())
+        return cut / sr, master(wav, dst, lufs_target, channels=channels, bitrate=bitrate)
 
 
 def _in_scope(views, exclude):
@@ -257,6 +355,35 @@ def sounds_by_role(scn, views=None, exclude=None):
     for name, v in named.items():
         if not scoped or name in ENGINE_SOUNDS or name in said:
             add(v, "voice" if name == "intro_voice" else "effect")
+    # the intro and cutscenes (setting.intro_scenes, setting.cutscenes) play through their own mixer
+    # (IntroCinematic.tsx): one-shots at 0.9, loops at 0.7, an IntroSound's own `volume` if it has one, music at the
+    # scene's music_volume (default 0.5). They win over a room's reading of the same file (the intro plays it louder).
+    # A file the intro plays at several gains is read at its loudest.
+    # A loop keeps the role the rooms give the file (a room's bed, a heartbeat played as an effect), else it is a bed.
+    seen = set()
+
+    def intro(path, role, vol):
+        if isinstance(path, str) and path:
+            if role == "loop":
+                role = out[path][0] if path in out and out[path][0] in ("bed", "effect") else "bed"
+            if path in seen:                           # played twice in the intro: read at its loudest
+                role, vol = (role, vol) if vol > out[path][1] else out[path]
+            seen.add(path)
+            out[path] = (role, vol)
+    scenes = list(st.get("intro_scenes") or [])
+    for cs in (st.get("cutscenes") or {}).values():
+        scenes += cs if isinstance(cs, list) else []
+    for sc in scenes:
+        if not isinstance(sc, dict):
+            continue
+        intro(sc.get("sound"), "effect", INTRO_GAIN["sound"])
+        intro(sc.get("loop"), "loop", INTRO_GAIN["loop"])
+        for snd in sc.get("sounds") or []:
+            if isinstance(snd, dict):
+                lp = bool(snd.get("loop"))
+                intro(snd.get("file"), "loop" if lp else "effect", snd.get("volume", INTRO_GAIN["loop" if lp else "sound"]))
+        if sc.get("music"):
+            intro(sc["music"], "music", sc.get("music_volume", INTRO_GAIN["music"]))
     return out
 
 

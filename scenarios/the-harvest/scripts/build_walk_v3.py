@@ -1,16 +1,16 @@
 """The pilot's walk (four frames a direction: stride, pass, stride, pass on the side) on the standard method (the agent guide, "Walking: the standard method (Gus, Blackmarsh)").
 
-The side row is [side_stride_a, side_try2 1, side_try2 3, side_try2 1] (Dec 5 2026, later: side_try2 0's lunge, the
+The side row is [side_stride_a, side_try2 1, side_try2 3, side_try2 1 with the legs' colours traded] (Dec 5 2026, later: side_try2 0's lunge, the
 front heel two boot-lengths ahead and the hips behind, replaced by the owner's short-step redraw): stride with the near leg in front,
-pass, stride with the far leg in front, the same pass. The reach frames (side_try5 2 and 5') are out: in both the
+pass on the near leg, stride with the far leg in front, pass on the far leg (Dec 18 2026: far_leg_pass(), so each leg
+swings through in turn; until then the same pass twice, the far leg swinging forward after both strides). The reach frames (side_try5 2 and 5') are out: in both the
 swinging boot is kicked high and far in front (its sole 22 cell px off the floor, its toe 73 px ahead of the head line,
 shin nearly level), and the owner saw it at once ("that leg sweeps out way too in front of him to look natural"). The
 pass (try2 frame 1: the swinging boot tucked under him beside the standing one, knee bent) is the natural mid-swing
-pose; both halves share it, as Tilly's do. It stands on the lighter near leg, so in the far-leg half the wrong trouser
-leg carries him for one frame (at his size, about 75 px tall on a 1080p screen, it reads by outline, not colour). The
+pose; both halves share its shape. It stands on the lighter near leg, so in the far-leg half its legs' colours are
+traded (far_leg_pass()): the darker leg stands and the lighter one swings through. The
 planted boot moves back 28.6, 28.1, 28.5 and 27.8 cell px over the four frames with SIDE_SHIFT [-1, 1, 0, 1] (10.0
-units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The owner ask for real passing frames on
-each leg: ref_pass_pose.png (build_walk_refs_v3.py --pass) and docs/HISTORY.md (Dec 5 2026). The front and back rows are unchanged (the owner: "looks great").
+units a frame, 19.8 a footfall at scale 0.35), the head within 2 px of still. The front and back rows are unchanged (the owner: "looks great").
 
 Pace (first_floor/game.py): walk_speed 118 at 7.4 fps (Dec 11 2026: 10% faster than 107 at 6.7, the owner; Dec 5 2026: 160 at 12, then 145 at 10, were "a little too fast"; the owner asked for 2/3, then the movement 10% faster), 9 s across the 960-wide screen at depth 1 (where he walks on
 every first-floor floor), against 19 s at 50 and 5 fps ("wayyy too slow") and 8 s at 120 and 9 fps ("little too slow").
@@ -246,6 +246,22 @@ def tone_like(f, refs):
     return out
 
 
+def far_leg_pass(f):
+    """The second pass, on the far leg (Dec 18 2026): try2 frame 1 stands on the lighter near leg with the darker far
+    leg swinging through, which is right after the near-leg stride and wrong after the far-leg one (the far leg swung
+    forward twice, the near leg never: a limp). Side-on, the pass on the far leg has the same silhouette with the legs'
+    colours traded, so the standing leg takes the swinging leg's darker trousers and boot, and the swinging leg the
+    standing leg's lighter ones, by brightness rank (walk_legs.swap_legs, Halfmoon Ledge's method). The legs are told
+    apart by the gap between them, below the tunic's hem; skin (a hand past the hem) is left alone."""
+    from walk_legs import swap_legs
+    work = f.copy()
+    work[..., 3] = np.where(f[..., 3] > 40, f[..., 3], 0)            # the soft key edge is not figure
+    out = swap_legs(work, 'contact', cloth=lambda rgb, a: ~(rgb[..., 0] > rgb[..., 1] + 25), legs_from=0.66,
+                    boots_from=0.88, levels=32, seam=False)
+    out[..., 3] = f[..., 3]
+    return out
+
+
 def place(fig, scale, shift=0):
     """Scale, then into a 300x410 cell: head and shoulders at the idle's centre, the lowest pixel on the ground row."""
     im = Image.fromarray(fig, 'RGBA')
@@ -280,6 +296,8 @@ def main():
     sheet = Image.new('RGBA', (FW * COLUMNS, FH * len(ROWS)), (0, 0, 0, 0))
     for row, (height, frames) in enumerate(ROWS):
         figs = row_figures(frames)
+        if row == 0:
+            figs[3] = far_leg_pass(figs[3])
         scales = [height / f.shape[0] for f in figs]
         for col, i in enumerate(steps(list(range(len(figs))), COLUMNS)):
             sheet.alpha_composite(place(figs[i], scales[i], SIDE_SHIFT[col] if row == 0 else 0), (col * FW, row * FH))

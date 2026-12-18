@@ -1,0 +1,83 @@
+{
+  "barn_open": {
+    "sprite": {
+      "file": "sprites/barn_open.png",
+      "frame_width": 78,
+      "frame_height": 208,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
+      "scale": 2.0,
+      "pass_through": true,
+      "filter": "none",
+      "edge_ok": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ]
+    },
+    "position": {
+      "x": 882.0,
+      "y": 656.0
+    },
+    "box": [
+      402,
+      38,
+      480,
+      246
+    ]
+  },
+  "cabinet_open": {
+    "sprite": {
+      "file": "sprites/cabinet_open.png",
+      "frame_width": 99,
+      "frame_height": 123,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
+      "scale": 2.0,
+      "pass_through": true,
+      "filter": "none",
+      "edge_ok": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ]
+    },
+    "position": {
+      "x": 393.0,
+      "y": 557.3
+    },
+    "box": [
+      147,
+      86,
+      246,
+      209
+    ]
+  },
+  "hearth_fire": {
+    "sprite": {
+      "file": "sprites/hearth_fire.png",
+      "frame_width": 34,
+      "frame_height": 30,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 2.0,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "position": {
+      "x": 644.0,
+      "y": 522.7
+    },
+    "box": [
+      305,
+      166,
+      339,
+      196
+    ]
+  }
+}

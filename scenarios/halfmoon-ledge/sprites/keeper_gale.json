@@ -1,0 +1,12 @@
+{
+  "file": "sprites/keeper_gale.png",
+  "frame_width": 93,
+  "frame_height": 105,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}

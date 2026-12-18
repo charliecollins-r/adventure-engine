@@ -3,7 +3,8 @@
 Everything in this scenario is made by these scripts from the raw material in `backgrounds/raw/`, `backgrounds/edits/`,
 `sprites/raw/` and `audio/source/` (the owner's Gemini pictures and the CC0 recordings, kept exactly as they arrived).
 Re-run them after any change; they always produce the same files. To find which function writes a given moment, see [`FEATURES.md`](../FEATURES.md). `scenario.json` is generated too: **edit
-`build_scenario.py`, never the JSON.**
+the generator (`build_scenario.py` runs the parts in `parts/`, one file per room plus the shared moments, items,
+art wiring, setting and sound), never the JSON.**
 
 ## One command
 
@@ -14,7 +15,7 @@ python3 scenarios/blackmarsh/scripts/make.py check --strict   # before committin
 ```
 
 `check --strict` writes nothing. It runs the validator (and fails on any warning not accepted by class and count in
-`metadata.lint.accept`, which `build_scenario.py` writes with each one's reason), rebuilds `scenario.json`, `puzzle-graph.md` and
+`metadata.lint.accept`, which `parts/sound.py` writes with each one's reason), rebuilds `scenario.json`, `puzzle-graph.md` and
 `walkthrough.md` into a temp dir, and compares them with the committed files. On drift it prints a short diff of each
 file and exits 1. The fix is to change the script and rebuild (`make.py scenario check`, or `make.py play` for the
 walkthrough), never to hand-edit the generated file. Without a play log the walkthrough is compared step by step
@@ -40,19 +41,21 @@ Playwright with Chromium.
 | art | `build_marsh.py` | `sprites/raw/gus_king_raw.webp`, `sprites/source/drone.png`, `backgrounds/ending_marsh.webp` | Gus raising his arms in the marsh (`gus_king.png`, 4 frames), the drone over it (`marsh_drone.png`), and the win card's pictures with both pasted in (`backgrounds/ending_marsh_card.webp`, arms down; `ending_marsh_card_king.webp`, the king held high, when he carried it out) |
 | art | `build_sunbar.py` | the cell painting | `sprites/sunbar.png` (the slit window's sun on the floor: morning, evening) |
 | art | `build_idle_life.py` | `backgrounds/cell_night.webp` (the door gap's own pixels) | idle life drawn by code (`advkit.sprites.idle_loop`) from the rooms' colours, one sprite pixel per game pixel: `sprites/cell_dust.png` (dust in the window light), `torch_spot.png` (the pool of Kroll's torch in the night near miss: a see-through yellow oval the generator walks across the bunk with `move_object`), `door_waiting.png` (the light under the door with a guard's boots in it, shown while a knock gets an answer), `cell_moth.png` (a moth at the bulb, by day), `door_gap.png` (the line under the door at night, darkened by boots going past), `shower_drip.png` (a drop from the shower head to the tiles), `chase_steam.png`, `chase_drip.png`, `chase_glow.png` (the tunnel's steam, a drip, the boiler glow in the dark); prints each anchor |
-| art | `build_cover.py` | `backgrounds/cell_day.webp`, `chow_hall.webp`, `showers.webp`, `sprites/gus_idle.png` | `covers/cover_collage.webp` (the Community card's cover; `tools/advkit/cover.py`) |
+| art | `build_intro.py` | nothing (drawn by code) | the opening cinematic's sprites, one sprite pixel per game pixel: `sprites/intro_bus.png` (the prison bus on the causeway at night, two frames, its headlight's beam ahead of it) and `sprites/intro_searchlight.png` (the tower's searchlight cone, pivot at the sheet's centre so `spin` turns it about the lamp); `parts/intro.py` places them on the marsh painting darkened to night |
+| art | `build_cover.py` | `scenario.json` and its pictures | `covers/cover_collage.webp` (the card's cover: the cell as the game starts, Gus on his spot, `tools/advkit/cover.py` `layout: "card"`) |
 | (refs) | `make_art_refs.py` | the rooms, `sprites/gus_idle.png`, `drone.png`, Dunleavy's raw sheet | `art_refs/ref_p*.png`: true-size reference pictures for the runbook's "Pictures still needed" steps (not used by the game) |
 | (refs) | `build_bunk_refs.py` | `backgrounds/raw/cell_{day,night}_raw.webp`, `sprites/gus_lie_back.png`, `sprites/gus_idle.png` | `sprites/raw/ref_bunk_getup_{day,night}.png`: the true-size 2x2 references the owner's get-up edits were made from (kept for the record; the set is closed) |
 | (runbook) | `make.py runbook` | `scripts/runbooks/*.json` | `scripts/runbooks/<name>.md` through `tools/advkit/runbook.py` (finished steps drop out) |
-| audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects, music and the win jingle (`audio/win_jingle.mp3` from `audio/songs/win_jingle.json`) (no bunk creaks: the owner cut them, Dec 5 2026) (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
+| audio | `make_audio.py` | `audio/source/`, `audio/songs/*.json` | room beds (the marsh ending's included), effects, music, the opening cinematic's sounds (`intro`: `audio/intro_rain.mp3`, `intro_bus.mp3`, `intro_gate.mp3`, `intro_walkaway.mp3`) and the win jingle (`audio/win_jingle.mp3` from `audio/songs/win_jingle.json`) (no bunk creaks: the owner cut them, Dec 5 2026) (recipes in `tools/sfx.py`, music by `tools/chiptune.py`) |
 | voices | `install_voice.py` | `voice_cues.json`, `audio/voice/source/*.mp3` (Eleven v4 takes, one per line part) | `audio/voice/<id>.mp3` (trimmed, -16 LUFS within ±0.5 LU via `advkit.voice.level`, Preacher's pipe treatment) and `audio/voice/voices.json` (line text -> clip, read by `build_scenario.py`) |
-| scenario | `build_scenario.py` | the frame sizes the art scripts print | `scenario.json` (its talks become sequences that wait for each voice with `advkit.voice.chain_all`; every Gus pose names its sprite as the hiding pose with advkit's `pose(one_hero=True)`/`hero_pose()`, checked by `bare_poses()`) |
-| scenario | `passwords.py` (imported by `build_scenario.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
+| scenario | `build_scenario.py` (runs `parts/_kit.py`, `shared.py`, the five rooms, `items.py`, `art.py`, `setting.py`, `sound.py` in that order; `sound.py` adds the opening cinematic from `parts/intro.py`, its last scene the cell drawn from the built objects as the game starts) | the frame sizes the art scripts print, `floors.json`, `audio/voice/voices.json` | `scenario.json` (its talks become sequences that wait for each voice with `advkit.voice.chain_all`; every Gus pose names its sprite as the hiding pose with advkit's `pose(one_hero=True)`/`hero_pose()`, checked by `bare_poses()`) |
+| scenario | `passwords.py` (imported by `parts/setting.py`) | the `setting.dev_skip` milestones | `setting.passwords`: one code per proven milestone (TIN CUP, PIPE TALK, LIGHTS OUT, COLD SOAP, YARD BIRD) |
 | check | `tools/validate-scenario.mjs` (plain, then `--showcase --no-media`), `tools/check-pixel-art.py`, `build_floors.py --check`, `tools/puzzle-graph.mjs` | `scenario.json` | 0 errors: any error fails the step. The showcase bar (the Showcase Recipe checklist, item coverage, the voice and stand-spot lints) runs as `--showcase`; its pixel-art pass runs on its own as a warning, because `backgrounds/ending_marsh.webp` is still on its own coarser grid (an owner re-prompt). The warnings accepted today are listed by class and count, each with its reason, in `metadata.lint.accept` (written by `build_scenario.py`): Tank's portrait (owner) and five voiced lines that spell 'aluminium', 'jewellery' and 'maths' the British way (the owner's next voice batch). `check --strict` runs the validator with `--strict`: it fails on a warning of any other class, on a class whose count rose, and on a stale entry that matches no warning (remove it); a count that fell is a note to lower it. The floors still match their masks; `puzzle-graph.md` (the main chain as a Mermaid chart); the proof's status in one line (`softlock-search.mjs --cache-status`: each segment proven, with its date, or stale and what changed; no search). Under `--strict` a stale segment is a warning, not a failure (`make.py prove` re-proves only the stale ones) |
+| check | `playthrough/chow_paths.py` (route-check under it) | `playthrough/route.json` (its opening, to the pencil) | 13 route variants, every way through the first chow's day (the request written in the morning, the evening or the night; the day slept away, refused at the door, spent in the yard or dawdled), each replayed to a `reach` of the chow hall; exit 1 if one doesn't get there (`--keep DIR` keeps the routes) |
 | prove | `tools/softlock-search.mjs` | `scenario.json` | the six milestones below, every one exhaustive, 0 soft-locked (see `design.md` → Proof) |
 | pack | `tools/pack-scenario.mjs --compact-audio --voice-kbps 48 --budget 32.8 --fail-over-budget` (`VOICE_KBPS`, `PACK_BUDGET_MB` in `make.py`) | the scenario folder | `packages/blackmarsh.zip` (31.8 MB on Dec 10 2026: voices re-encoded mono 48 kbps, music 128 kbps, PNGs shrunk pixel-identically; the `dev_skip` shortcuts left out); fails over the budget, which is the measured size + 1 so the package can only shrink |
 | play | the shared harness `tools/playthrough/` (`play.cjs`, `tour.cjs`, `audio_facts.py`, `script_dump.py`), then `playthrough/walkthrough.py` | `playthrough/route.json`, `tour.json` | a playthrough log with screenshots, a tour of every room and state, the audio facts, every line, `walkthrough.md` |
-| cover | `tools/cover-video.mjs` (dev server running, like play) | `build_cover.py --spec` (the panels, their views, hero spots and state), the running game | `covers/cover_live.webm` and `covers/cover_live.mp4`: the card's hover loop (`metadata.cover_video`), each panel of the still filmed live and looped |
+| cover | `tools/cover-video.mjs` (dev server running, like play) | `build_cover.py --spec` (the panels, their views, hero spots and state), the running game | `covers/cover_live.webm` and `covers/cover_live.mp4`: the card's hover loop (`metadata.cover_video`), the still's room filmed live and looped |
 | play | `playthrough/bunk_frames.cjs`, then `playthrough/bunk_frames.py` (dev server running) | the running game | every frame Gus is drawn getting in and out of the bunk (the opening, lying down and getting up by day and night, sleep through, a click while lying down), recorded at real speed by screencast with what the engine drew logged per frame (`raw/<sequence>/`); the checker matches each frame's Gus against the sprite the engine drew, head (top quarter) and figure separately, and writes `<sequence>_frames.png` (a flagged frame framed red) and exits 1 on any frame with his head or body missing, no Gus, or two. `--self-test` cuts the top fifth off every bunk pose to prove the check catches it. Black frames (the wake's hold, a fade) and frames with a dialogue up are skipped |
 
 ## Proving it can be finished
@@ -69,7 +72,7 @@ day, Dunleavy paid → the win), each from one shortcut to the state the next on
 win; each prints a row: states, soft-locked, exhaustive, shortest route. Shortcuts are route-neutral: drop day starts
 after the bribe, which the stamps (Shoes's radio) and Ruiz's marker both end in. Latest run (Dec 11 2026, after the round 15 engine changes): every segment exhaustive, 0 soft-locked: the start → met Preacher 5.90 M states, → kite read 5.91 M, → plan sent 6.03 M (94-113 min each), → shower-day night 2.73 M, → drop day 219 k, → the win 84 k; 20.9 M states, about 3.4 hours with two at a time. The newest numbers are always in CLAUDE.md's Blackmarsh section (Proof) and `design.md` → Proof. `make.py prove` gives each segment a 6 GB heap and an 8 M cap, two at a time, and `--cache scripts/proof-cache.json` skips a segment whose logic (not its words, voices or art) is unchanged; the cap only catches a change that blows the search up. The search's exact reductions (folded first-time flags and first lines, inlined dialogues, retired variables) keep the day loop's free branches from multiplying.
 
-If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `build_scenario.py`
+If a change of flags breaks a shortcut, the segment before it fails: fix the shortcut in `parts/setting.py`
 (`dev_skip`). `pack-scenario.mjs` leaves `dev_skip` out of the package.
 
 ## The playthrough (what the review panel reads)
@@ -94,6 +97,7 @@ python3 scenarios/blackmarsh/scripts/playthrough/walkthrough.py /tmp/blackmarsh/
 
 ## Layout edits
 
-The visual editor's Floor tab can't save into this scenario (its JSON is generated): draw the floor in the editor, press
-**Copy JSON**, and put the points in the view's `walk_area` in `build_scenario.py`. (Save is refused for scenarios with a
-generator, because the next build would wipe the edit.)
+The visual editor's Floor tab can't save into this scenario (its JSON is generated): draw the floor in the editor, the floors come
+from the painted floor masks instead (`backgrounds/floor_masks/<view>.png` → `build_floors.py` → `floors.json`, read
+by `parts/sound.py`): change the mask and rebuild. (Save is refused for scenarios with a generator, because the next
+build would wipe the edit.)

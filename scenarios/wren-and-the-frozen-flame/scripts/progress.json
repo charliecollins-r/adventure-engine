@@ -1,0 +1,75 @@
+{
+ "phase": "On hold (owner: leave as is). The partner's community game; round 1: 7.32",
+ "grid": "480x270",
+ "steps": [
+  {
+   "name": "Received as a package",
+   "state": "done",
+   "note": "the partner's words and puzzles, as given"
+  },
+  {
+   "name": "Pictures redrawn in the house style",
+   "state": "done",
+   "note": "13 Gemini calls, $0.87 (scripts/prompts/pictures.json)"
+  },
+  {
+   "name": "Card cover",
+   "state": "done",
+   "note": "scripts/build_cover.py"
+  },
+  {
+   "name": "Proof and route",
+   "state": "done",
+   "note": "exhaustive, 0 soft-locked; route wins (36 steps)"
+  },
+  {
+   "name": "Panel round 1",
+   "state": "done",
+   "note": "7.32, red"
+  },
+  {
+   "name": "Further rounds",
+   "state": "blocked",
+   "note": "on hold: the owner asked to leave Wren as is"
+  }
+ ],
+ "issues": [
+  "On hold by the owner: nothing below is planned",
+  "No voices (169 lines)",
+  "Validator: a hide_object beside a traverse at the barn doors (deed before pose)"
+ ],
+ "spend": {
+  "gemini_usd": 0.87,
+  "gemini_cap_usd": null,
+  "gemini_calls": 13,
+  "voice_credits": 0
+ },
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "other_cost": [
+  {
+   "item": "Pictures: side and back idle sheets, the ending with Cinder at den size",
+   "count": 3,
+   "usd": 0.2,
+   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
+  },
+  {
+   "item": "Music: a theme and a 12 s win cue",
+   "count": 2,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "den": "/_blob/abfefa30e9b9157f26e54158ac889a5d",
+  "workshop": "/_blob/8b42503d4d7ca8cc6e19278842fbb18f",
+  "warmhouse": "/_blob/46195f55a74577b3fe93b6499fb76125"
+ },
+ "checks": {
+  "validator": "0 errors, 1 warning (Dec 17)",
+  "proof": "3,473 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 36 steps, 20 points (Dec 17)"
+ }
+}

@@ -438,6 +438,58 @@
  },
  {
   "do": "note",
+  "text": "Day 2, evening: the first step-down meal (the request went in this morning: approved the same day, Dunleavy comes for him)"
+ },
+ {
+  "do": "choose",
+  "label": "It's your cornbread",
+  "wait": 16000
+ },
+ {
+  "do": "interact",
+  "obj": "serving_line",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "serving_line",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "tank",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "ruiz",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "ruiz",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "What would it take"
+ },
+ {
+  "do": "interact",
+  "obj": "metal_detector",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "metal_detector",
+  "verb": "hand"
+ },
+ {
+  "do": "choose",
+  "label": "Done. Walk me back."
+ },
+ {
+  "do": "note",
   "text": "Day 2, night: making a head"
  },
  {
@@ -598,72 +650,7 @@
  },
  {
   "do": "note",
-  "text": "Day 3, evening: the chow hall"
- },
- {
-  "do": "interact",
-  "obj": "cell_door",
-  "verb": "hand"
- },
- {
-  "do": "choose",
-  "label": "Coming."
- },
- {
-  "do": "interact",
-  "obj": "serving_line",
-  "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "serving_line",
-  "verb": "talk"
- },
- {
-  "do": "interact",
-  "obj": "tank",
-  "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "tank",
-  "verb": "talk"
- },
- {
-  "do": "choose",
-  "label": "It's your cornbread"
- },
- {
-  "do": "interact",
-  "obj": "ruiz",
-  "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "ruiz",
-  "verb": "talk"
- },
- {
-  "do": "choose",
-  "label": "What would it take"
- },
- {
-  "do": "interact",
-  "obj": "metal_detector",
-  "verb": "look"
- },
- {
-  "do": "interact",
-  "obj": "metal_detector",
-  "verb": "hand"
- },
- {
-  "do": "choose",
-  "label": "Done. Walk me back."
- },
- {
-  "do": "note",
-  "text": "Day 3, night: the escape"
+  "text": "Day 3, evening and night: the escape (the second meal is a knock, not taken)"
  },
  {
   "do": "interact",

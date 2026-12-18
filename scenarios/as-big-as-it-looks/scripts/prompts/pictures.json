@@ -1,0 +1,184 @@
+{
+ "about": "Every picture in this game, in the order it was made: the prompt files joined in order, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one by deleting it and running scripts/make_pictures.py <name>.",
+ "total_usd_est": 0.871,
+ "pictures": [
+  {
+   "out": "backgrounds/raw/lane.png",
+   "prompt": [
+    "scripts/prompts/lane.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/ref_grid_480_blackmarsh.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the lane, the hub and the style anchor (Blackmarsh cell attached for its 480x270 pixel size only)"
+  },
+  {
+   "out": "backgrounds/raw/village.png",
+   "prompt": [
+    "scripts/prompts/_style.txt",
+    "scripts/prompts/village.txt",
+    "scripts/prompts/_end.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the mouse village under the hedge"
+  },
+  {
+   "out": "backgrounds/raw/valley.png",
+   "prompt": [
+    "scripts/prompts/_style.txt",
+    "scripts/prompts/valley.txt",
+    "scripts/prompts/_end.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the far side: the valley from the hillside path"
+  },
+  {
+   "out": "backgrounds/raw/doorstep.png",
+   "prompt": [
+    "scripts/prompts/_style.txt",
+    "scripts/prompts/doorstep.txt",
+    "scripts/prompts/_end.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Mr. Little's doorstep"
+  },
+  {
+   "out": "sprites/raw/dot_model.png",
+   "prompt": [
+    "scripts/prompts/dot_model.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Dot front, side and back standing: idle frames and the identity reference"
+  },
+  {
+   "out": "sprites/raw/little.png",
+   "prompt": [
+    "scripts/prompts/little.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Mr. Little: walking toward us, standing, reaching up, holding the kite, peeking"
+  },
+  {
+   "out": "sprites/raw/cast.png",
+   "prompt": [
+    "scripts/prompts/cast.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Mrs. Quill, the sheep, the kite"
+  },
+  {
+   "out": "items/raw/items.png",
+   "prompt": [
+    "scripts/prompts/items.txt"
+   ],
+   "refs": [
+    "backgrounds/raw/lane.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.067,
+   "use": "the inventory icons"
+  },
+  {
+   "out": "sprites/raw/dot_side_walk.png",
+   "prompt": [
+    "scripts/prompts/dot_side_walk.txt"
+   ],
+   "refs": [
+    "sprites/raw/dot_model.png",
+    "sprites/raw/ref_pose_guide.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "the side walk: near stride, pass, stride with the near arm forward, pass"
+  },
+  {
+   "out": "sprites/raw/dot_front_back.png",
+   "prompt": [
+    "scripts/prompts/dot_front_back.txt"
+   ],
+   "refs": [
+    "sprites/raw/dot_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "walking toward and away"
+  },
+  {
+   "out": "sprites/raw/dot_poses.png",
+   "prompt": [
+    "scripts/prompts/dot_poses.txt"
+   ],
+   "refs": [
+    "sprites/raw/dot_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "use": "her poses: pinch, kneel, whistle, row, wave, knock"
+  },
+  {
+   "out": "sprites/raw/dot_poses2.png",
+   "prompt": [
+    "scripts/prompts/dot_poses2.txt"
+   ],
+   "refs": [
+    "sprites/raw/dot_model.png",
+    "sprites/raw/dot_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "her later poses: crawl (two frames), rowing the walnut boat, tumbling, flat on her back, running with arms up"
+  },
+  {
+   "out": "backgrounds/raw/village_hedge_door.png",
+   "prompt": [
+    "scripts/prompts/village_hedge_door.txt"
+   ],
+   "refs": [
+    "backgrounds/edit_masks/village_hedge_door_masked.png",
+    "backgrounds/raw/village.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the hedge's tunnel mouth on the village's left edge, where Dot crawls in from the lane (a masked edit; Gemini redrew the whole frame, so build_rooms.py hedge_door() takes only its tunnel, moved left to the frame's edge and cut in where the pictures match)"
+  }
+ ]
+}

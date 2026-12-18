@@ -1,5 +1,5 @@
 // Tags: metadata.tags show as small chips on the adventure card (AdventureCard.tsx) and become Steam Workshop tags
-// (docs/STEAM_WORKSHOP.md), so they must stay short and few. Warns on a tag that isn't a non-empty string, one whose
+// (docs/STEAM.md), so they must stay short and few. Warns on a tag that isn't a non-empty string, one whose
 // words run over MAX_LEN characters (the family prefix doesn't count), a tag given twice (ignoring case and spaces),
 // more than MAX_TAGS tags, and an unknown family prefix ("theme:", "feature:", "style:" are the families; a plain tag
 // with no prefix is fine).

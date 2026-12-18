@@ -1,0 +1,74 @@
+{
+  "garden_moth": {
+    "name": "Moth",
+    "view": "garden",
+    "sprite": {
+      "file": "sprites/idle/garden_moth.png",
+      "frame_width": 44,
+      "frame_height": 32,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      72.0,
+      533.3
+    ]
+  },
+  "hedge_glow": {
+    "name": "Glow over the hedge",
+    "view": "garden",
+    "sprite": {
+      "file": "sprites/idle/hedge_glow.png",
+      "frame_width": 56,
+      "frame_height": 74,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      904.0,
+      453.3
+    ]
+  },
+  "weir_water": {
+    "name": "Weir",
+    "view": "race",
+    "sprite": {
+      "file": "sprites/idle/weir_water.png",
+      "frame_width": 64,
+      "frame_height": 38,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      860.0,
+      469.3
+    ]
+  },
+  "race_foam": {
+    "name": "Mill race",
+    "view": "race",
+    "sprite": {
+      "file": "sprites/idle/race_foam.png",
+      "frame_width": 184,
+      "frame_height": 44,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      520.0,
+      592.0
+    ]
+  }
+}

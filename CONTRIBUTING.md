@@ -23,8 +23,10 @@ node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.jso
 node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
 node tools/playthrough/route-check.mjs tilly-and-the-attic-door   # the winning route, replayed in Node
 node tools/playthrough/route-check.mjs blackmarsh
+node tools/playthrough/route-check.mjs the-harvest                # the first floor, to a closing reach step
 python3 scenarios/blackmarsh/scripts/make.py check --strict       # the generated JSON hasn't drifted; loudness, floors
 python3 scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
+python3 scenarios/the-harvest/scripts/make.py check                 # the first floor under --strict, floors, no hand edits
 cd client && npm run build
 ```
 

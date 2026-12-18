@@ -1,0 +1,9 @@
+{
+  "file": "sprites/frog.png",
+  "frame_width": 9,
+  "frame_height": 6,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

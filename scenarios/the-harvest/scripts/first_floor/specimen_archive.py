@@ -8,6 +8,7 @@ nudge comes on the first ask), light() an ambient light. Interactions are first-
 Hints are last-match: the general ones come first.
 """
 from ._kit import *
+from .stasis_hold import TALLY, TALLY_TALK, TALLY_WRONG, ASK_TALLY, TALLY_FILTER, TALLY_CHIRP
 
 # ── the view act1_specimen_archive ──────────────────────────────────────────────────────────────────────────────────────
 SPECIMEN_ARCHIVE_LIGHTS = {
@@ -28,6 +29,7 @@ act1_specimen_archive = {
         "holographic_display",
         "right_crystal_wall",
         "archive_benches",
+        "tally_archive",
         "nav_act1_specimen_archive_to_act1_feeding_station",
         "alarm_hunter_specimen_archive",
     ],
@@ -160,6 +162,41 @@ archive_benches = obj("archive_benches", "Stone Benches",
         I("hand", M("A bench grown out of the floor, shaped for something with more legs than me. Front-row seat to the end of worlds.")),
     ])
 
+# Tally, the second one (stasis_hold.py has the helpers): filing at the foot of the crystal rack once he has seen
+# the lab (lab_visited is set as he walks in there, so it never pops in while he is here). Its flags gate nothing.
+TALLY_ARCHIVE_AT = (262, 528)   # its feet, at the back edge of the floor under the rack: he walks in front of it
+TALLY_ARCHIVE_CHOICES = [
+    ASK_TALLY("Are you the one from the hold?", TALLY("All cataloguers are Tally. It saves time at roll call. That one counts pods. I count worlds. Worlds are easier. They hold still.")),
+    ASK_TALLY("How many worlds?", [SF("tally_worlds_counted"), *TALLY("Four thousand and ninety-six. Yours will be four thousand and ninety-seven. I have already cut its crystal. It is blank. It is very nice.")]),
+    ASK_TALLY("Lost something?", [*TALLY("One crystal. Misfiled, then missing. I have checked the floor eleven times."),
+                                  M("My pocket feels very heavy all of a sudden.")], when=[F("data_crystal_taken")]),
+    TALLY_WRONG("I make it four thousand and ninety-eight.", "tally_archive", *TALLY_ARCHIVE_AT, "archive",
+                "Recounting. Four thousand and ninety-four, ninety-five, ninety-six, ninety-se. Se. Se.",
+                "Six. Ninety-six. You are not good at numbers, specimen. That is why you are in the catalogue and I am not.",
+                when=[F("tally_worlds_counted")]),
+]
+
+tally_archive = obj("tally_archive", "Cataloguer",
+    "A cataloguer parked at the foot of the crystal rack, its jars bubbling.",
+    *TALLY_ARCHIVE_AT, 75, 124, walk_to=(300, 560, "left"), visible_when=[F("lab_visited")],
+    shadow={"offset_x": 0, "offset_y": 3, "opacity": 0.8, "width": 84, "height": 18},
+    sprite=sprite_file("sprites/cataloguer_robot.png", columns=4, frame_rate=2, scale=0.22, filter="saturate(0.4) hue-rotate(-30deg) brightness(0.8)"),
+    interactions=[
+        I("look", M("Tally, or a Tally, parked at the foot of the rack with its jars bubbling. It has the look of something guarding the shelves."), when=[F("tally_named")]),
+        I("look", M("Another cataloguer, or the one from the hold on a day out, parked at the foot of the crystal rack with its jars bubbling.")),
+        I("talk", TALLY_TALK("archive", "tally_archive", *TALLY_ARCHIVE_AT, TALLY_ARCHIVE_CHOICES,
+                             met=["Specimen four hundred and twelve. Still not in your pod. Well done. Nobody manages that."])),
+        I("hand", [M("I tap one of its jars."), *TALLY("One tap. Noted.")]),
+        I("move", [M("I lean on it. It's heavier than it looks and doesn't budge."), *TALLY("One shove. Noted.")]),
+        I("use_item", [M("I show it the crystal, then put it straight back in my pocket."),
+                       *TALLY("Misfiled crystal: found. Misfiled crystal: gone again. That was the worst second of my life.")],
+          item="data_crystal_personal_log"),
+        I("use_item", [M("I hold up my tag."), *TALLY("Four hundred and twelve. Yes. You keep showing me that.")], item="specimen_tag"),
+    ], fallbacks={"use_item": [
+        "I hold up the {item}. The cataloguer says \"One,\" and goes back to its crystals.",
+        "The cataloguer counts the {item}. One. It doesn't ask what it's for.",
+    ]})
+
 nav_act1_specimen_archive_to_act1_feeding_station = obj("nav_act1_specimen_archive_to_act1_feeding_station", "Back to Feeding Station",
     "A passage leading back to the Feeding Station.",
     280, 640, 440, 80, color="rgba(70, 130, 180, 0.25)", label="Exit",
@@ -191,6 +228,7 @@ OBJECTS = [
     holographic_display,
     right_crystal_wall,
     archive_benches,
+    tally_archive,
     nav_act1_specimen_archive_to_act1_feeding_station,
     alarm_hunter_specimen_archive,
 ]

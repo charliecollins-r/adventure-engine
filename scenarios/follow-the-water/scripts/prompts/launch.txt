@@ -1,0 +1,11 @@
+Pixel art sprite sheet for a 1990 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached jungle room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: a small old wooden river launch from the 1950s, an open motor boat about eight metres long, seen exactly from the side, its bow pointing LEFT: a white-painted wooden hull with a faded green stripe along the top, a small flat canvas awning on four poles over the back half, a short black exhaust pipe, a coil of rope on the bow. A boatman sits at the back under the awning, an older man in a white shirt and a straw hat.
+
+Layout: one horizontal row of 3 frames, evenly spaced, the boat the same size in every frame, wide clear blue space between them:
+frame 1: the boat moving left, a small white bow wave at its front, the boatman sitting at the tiller;
+frame 2: the boat still, the boatman standing up under the awning, shading his eyes with one hand, looking left;
+frame 3: the boat still, the boatman standing, waving one arm high over his head.
+Draw only the part of the hull above the waterline: the bottom edge of the boat is a straight horizontal line.
+
+Lit like the attached room: warm golden sunlight from the upper left. The background is one flat, pure blue (#0000FF) everywhere around the boat, from edge to edge, with no blue anywhere on the boat, no water, no shadow, no scenery. No text, no letters, numbers or labels.

@@ -1,0 +1,252 @@
+{
+  "scenario": "as-big-as-it-looks",
+  "title": "As Big as It Looks",
+  "date": "2026-12-17",
+  "commit": "0d5f067",
+  "round": 7,
+  "status": "yellow",
+  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the eleven personas in turn on a fresh tour (31 stops), before/after screenshots of Mrs. Quill and the village at 100% and 200%, a play.cjs win (25 steps), the floors' ghosts, and the checks",
+  "average": 8.63,
+  "why": "Average 8.63 (9 of 11 ready), up from 8.51: Mrs. Quill is read at twice the pixel density (the owner's ask: readable as a little mouse), Dot at size 2 is read from her raw sheets instead of doubled, and doorstep lines keep to two lines so the talk box never touches the letterbox. Left: voices and a theme (the owner's), one second solution (design), and two shared tools (the after_voice lint, fine sprites in check-pixel-art) plus the item strip.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Dot among the mice is now drawn, not blown up, and Mrs. Quill is a character instead of a smudge. The writing still carries it in silence.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 8.7,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Same fair game, sharper. One puzzle with a second way in is still what would make it sing.",
+      "improvements": [
+        {
+          "title": "One puzzle with a second solution",
+          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep or the apple on the mice and gets a good line, never a second way.",
+          "where": "scripts/build_scenario.py",
+          "fix": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "detail": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 8.8,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "I can see Mrs. Quill's glasses and her little bag now, so I knew who I was talking to. Nothing covers the letterbox.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Size 2 is read from the raw like every other size and the pinch spot is measured on it. New wart: fine_sprites is declared but no tool reads it yet; the after_voice accept is up to 32.",
+      "improvements": [
+        {
+          "title": "The after_voice lint is out of step with the engine",
+          "summary": "The validator warns on every after_voice beat whose line has no clip, though the engine waits the line's reading time (SCENARIO_SCHEMA): an unvoiced game has to accept 30 warnings to stage its beats properly.",
+          "where": "tools/validate-scenario.mjs (shared)",
+          "fix": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "detail": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "check-pixel-art doesn't read fine_sprites yet",
+          "summary": "Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel and declared in metadata.lint.fine_sprites; check-pixel-art still judges them on 2x2 blocks, so the --showcase pass shows 3 errors.",
+          "where": "tools/check-pixel-art.py (shared; the exact patch is filed)",
+          "fix": "Judge a declared fine sheet at its own pixel (p divided by its density).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Judge a declared fine sheet at its own pixel (p divided by its density); docs: one or two small characters, never the hero or a room."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 8.8,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "The village's last seam is gone: Dot at size 2 is her own drawing, and the postmistress reads as a mouse in an apron at 100%. What's left is a recorded theme.",
+      "improvements": [
+        {
+          "title": "A recorded theme",
+          "summary": "The chiptune stand-in carries the valley, not a storybook's warmth.",
+          "where": "audio/",
+          "fix": "The owner's recorded theme when there is one.",
+          "detail": "The owner's recorded theme when there is one.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "Two lessons for the checklist: measure the raw sheet's block size before doubling a size (Dot's sheets were drawn 240 blocks tall, plenty for size 2), and a small character can be read finer than the grid when the grid can't hold her face.",
+      "improvements": [
+        {
+          "title": "The after_voice lint is out of step with the engine",
+          "summary": "The validator warns on every after_voice beat whose line has no clip, though the engine waits the line's reading time (SCENARIO_SCHEMA): an unvoiced game has to accept 30 warnings to stage its beats properly.",
+          "where": "tools/validate-scenario.mjs (shared)",
+          "fix": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "detail": "Shared: warn only when the previous beat says no line at all (filed in the shared-edits file).",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 8.3,
+      "potential": 8.8,
+      "ready": false,
+      "verdict": "The two things I'd have pointed at, chunky Dot and the blob of a mouse, are fixed. Silence is still the tell.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.7,
+      "potential": 9.1,
+      "ready": true,
+      "verdict": "Clearer staging on the doorstep: the lines keep to the top and never touch the letterbox. Still one answer per lock.",
+      "improvements": [
+        {
+          "title": "One puzzle with a second solution",
+          "summary": "Every puzzle has one answer; a veteran tries the pencil on the sheep or the apple on the mice and gets a good line, never a second way.",
+          "where": "scripts/build_scenario.py",
+          "fix": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "detail": "Optional: a second route to one item (the frogs or the mice carry something across).",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.9,
+      "potential": 9.2,
+      "ready": true,
+      "verdict": "The pinch at the letterbox is now the best still in the game: a crisp giant postwoman, finger and thumb on the brass. The climax holds.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.6,
+      "potential": 9.0,
+      "ready": true,
+      "verdict": "At 200% the village is clean: no doubled blocks on Dot, a readable Mrs. Quill, the talk box clear of the letterbox. Left: the item strip over the far house and the pixel check's fine sheets (both shared).",
+      "improvements": [
+        {
+          "title": "The item strip covers the far house",
+          "summary": "On the far side the item strip at the right edge sits over Mr. Little's house, the game's destination.",
+          "where": "client/src/components/InventoryPanel.tsx (shared)",
+          "fix": "Shared: let a view push the strip down or fade it while nothing is held (filed in the shared-edits file).",
+          "detail": "Shared: let a view push the strip down or fade it while nothing is held (filed in the shared-edits file).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "check-pixel-art doesn't read fine_sprites yet",
+          "summary": "Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel and declared in metadata.lint.fine_sprites; check-pixel-art still judges them on 2x2 blocks, so the --showcase pass shows 3 errors.",
+          "where": "tools/check-pixel-art.py (shared; the exact patch is filed)",
+          "fix": "Judge a declared fine sheet at its own pixel (p divided by its density).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Judge a declared fine sheet at its own pixel (p divided by its density); docs: one or two small characters, never the hero or a room."
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 8.3,
+      "potential": 8.9,
+      "ready": false,
+      "verdict": "Chat clocked Mrs. Quill as a mouse this time. A voice for Mr. Little would still make the ending a clip.",
+      "improvements": [
+        {
+          "title": "Voice it",
+          "summary": "Every line is a subtitle: Dot, Mrs. Quill and Mr. Little have no voices (the owner's call: nothing spent on ElevenLabs).",
+          "where": "About 175 lines; the route's lines about 1,700 credits, the whole game about 7,700",
+          "fix": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards.",
+          "gain": 0.4,
+          "effort": "M",
+          "needs_owner": true,
+          "detail": "A voice batch when there is budget: the route and the win first (about 1,700 credits), then the deaths' warnings and cards."
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent (optional): a second solution to one puzzle",
+    "Owner: a voice batch, the route first (about 1,700 credits)",
+    "Shared: the after_voice lint, check-pixel-art's fine_sprites, the item strip"
+  ],
+  "owner_asks": [
+    "A voice batch (ElevenLabs, Eleven v4, one take per line): Dot (bright, warm, a young postwoman, English), Mrs. Quill (an elderly mouse postmistress, quick and fond, a little breathless), Mr. Little (a shy, slow, deep-voiced giant, kind). The route's lines first, about 1,700 credits; the whole game about 7,700. Put the takes in scripts/voice_takes.json and run make.py audio.",
+    "A recorded theme for the valley when there is one: a gentle pastoral piece, 60-90 s, loopable, folk instruments (fiddle, whistle, guitar), 3/4 or 6/8; drop it in as audio/music_valley.mp3."
+  ]
+}

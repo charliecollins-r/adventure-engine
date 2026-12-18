@@ -6,11 +6,11 @@ The engine renders two kinds of art on top of each other: backgrounds, and sprit
 
 | Art style | Backgrounds | Hero, sprites, poses and item icons | Example |
 |-----------|-------------|-------------------------------------|---------|
+| **Pixel-art game (the default)** | Real low-resolution pixel art (`setting.pixel_art`, 480x270 for new games) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)), made by [the house style](#the-house-style-follow-the-water) | Follow the Water, Blackmarsh (480x270) |
 | **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
 | **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
-| **Pixel-art game** | Real low-resolution pixel art (`setting.pixel_art`) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)) | Blackmarsh |
 
-The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. The template below is the Sierra-painted one; for a storybook game swap its pixel-art clauses for "painted in exactly the same gouache style as the attached room".
+The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. **Every new scenario is a pixel-art game in [the house style](#the-house-style-follow-the-water) unless the builder asks for painted art** (owner, Dec 15 2026; the house style Dec 16 2026): its recipe and prompt templates are in [The House Style (Follow the Water)](#the-house-style-follow-the-water). The background templates below are the Sierra-painted ones, for a builder who asks for painted rooms; for a storybook game swap the sprite template's pixel-art clauses for "painted in exactly the same gouache style as the attached room".
 
 ---
 
@@ -26,13 +26,18 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 8. [Composite and Procedural Sprites](#composite-and-procedural-sprites)
 9. [Case Study: The Vent Maze](#case-study-the-vent-maze-rooms-that-belong-together): how to make a set of rooms that belong together
 10. [Pixel-Art Games](#pixel-art-games): one pixel grid for rooms, sprites and portraits
-11. [Cover Pictures](#cover-pictures): the picture on the adventure's card
-12. [Verifying In-Game](#verifying-in-game)
-13. [Checklist](#checklist)
+11. [The House Style (Follow the Water)](#the-house-style-follow-the-water): the default look, its recipe and its templates
+12. [Cover Pictures](#cover-pictures): the picture on the adventure's card
+13. [Verifying In-Game](#verifying-in-game)
+14. [Checklist](#checklist)
 
 ---
 
 ## Background Prompts
+
+**Who makes the pictures.** A person can paste these prompts into Gemini, or an agent with a Gemini API key can make them itself with `tools/advkit/imagegen.py`. Every API picture is billed, so the agent guide's "Making the Pictures Yourself" sets the rules: many things to one sheet, the cheap model for icons and props, no test pictures, and a budget.
+
+> These are the **painted** templates, for a builder who asks for painted rooms. A pixel-art game (the default) uses [the house style](#the-house-style-follow-the-water).
 
 Generator: Google Gemini image models ("Nano Banana"). Output 16:9, 1920×1080 or 1376×768.
 
@@ -154,6 +159,10 @@ The sheet order is `base, base, breath, base, base, breath, base, look, look, lo
 **Things he wears are one picture, not more sheets.** Give the item a `wearable` with `anchor: "head"` and give each sprite set a `head` point per frame (`anchors`); the engine draws the one picture on the point, so breathing and the walk bob carry over (SCENARIO_SCHEMA → Character Sprite → Wearables). `tools/advkit/anchors.py` → `head_points()` finds the head in every frame (the top rows of the figure). The Harvest's `scripts/build_helmet_anchors.py` writes the points for the idle, walk and talk sheets and sizes the helmet to 1.8 × the head's width, so the dome encloses the whole head; re-run it whenever the plain sheets change.
 
 **Keep every frame's feet on the bottom row of its cell.** The engine anchors sprites at bottom-centre, so a frame whose figure ends higher up floats. The camera-facing rows of the idle and walk sheets once ended 120 px early (he hovered about 42 screen pixels whenever he faced the camera); check with `Image.getbbox()` per frame that the bottom is within a few pixels of the frame height. The character's shadow is one global `character.shadow` with `offset_y: -5`, so its dark centre sits just above the soles; avoid per-view shadow overrides.
+
+### Walk cycles: name legs by depth, and make the far-leg half in code
+
+In a side view Gemini always draws the leg in front as the near, lit leg, however the prompt names it ("left", "right", "far", or an edit asking to swap them): every stride comes back with the same leg forward, so only one leg ever seems to walk. A prompt can't fix this. Ask for the half it draws well, one sheet of near-leg stride, pass, the same stride with the near arm forward, pass, with an identity sheet (the hero standing, no strides) and a pose guide (mannequins, near limbs orange, far limbs purple) attached. Then make the far-leg frames by swapping the two legs' tone levels in code. Method and code: the agent guide, "Walking: the standard method"; `scenarios/halfmoon-ledge/scripts/build_sprites.py` (`swap_legs`) and `make_walk_pose_guide.py`.
 
 ### Cleaning up the player's sheets (halo, specks, hops, sliding feet)
 
@@ -547,7 +556,7 @@ Screenshot every frame class next to the character, and check the map hint in se
 
 A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has one more rule: **everything shares one pixel grid.**
 
-- Turn on `setting.pixel_art` (`{ "width": 480, "height": 270 }`): the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the 4x backgrounds when it scales them and everything goes soft.
+- Turn on `setting.pixel_art`: the engine draws every picture with hard pixels at any window size and snaps sprites to the grid. Without it the browser smooths the scaled-up backgrounds and everything goes soft. **New games use `{ "width": 480, "height": 270 }`** (owner, Dec 16 2026: the 1993 density; each game pixel a 2x2 block on the 960x540 stage, sprites at `scale: 2.0`, the hero 87 game pixels tall outdoors (Follow the Water) to 120 indoors (Blackmarsh)). The chunkier `{ "width": 320, "height": 180 }` (sprites at `scale: 3.0`; Halfmoon Ledge, the Millpond) only when the builder asks for an earlier, chunkier look.
 - **Gemini's "pixel art" is already pixel art on its own grid** (Blackmarsh's rooms: about 2.87 raw pixels a cell; sprite sheets 2.7 to 5.7). Never shrink it with an averaging filter (BOX, LANCZOS) onto a grid that doesn't line up with its own: that mixes neighbouring cells and everything comes out blurry. Find the picture's grid (its cell size and where the cells start) and read each cell at its centre, in the picture's own colours, with no palette cut: **`tools/advkit/pixgrid.py`** (`grid_of`, `sample`, `cells`, `read`, `fit`, `upscale`; tested, documented in tools/advkit/README.md → Pixel-art games). Blackmarsh's `scripts/pixgrid.py` is where it started. `advkit.sprites.pixelate()` averages and is not for pixel art (it refuses unless told `allow_average=True`).
 - Backgrounds: read on their own grid, one cell per game pixel, and saved 4x with nearest-neighbour (`build_backgrounds.py`). Blackmarsh's rooms come out at 480x270.
 - Sprites: pick the size in game pixels (scale k = target / frame height in raw pixels), fit the grid's phase on the whole raw sheet with that step (`grid_of(sheet, 1 / k)`), then read each frame's crop with its offset in the sheet, and draw it at `scale` 2.0 (one sprite pixel = one game pixel; 960 / 480). A pose that "needs to be a bit bigger" gets rebuilt bigger, never drawn at 1.8: that makes its pixels a different size from the room's. For the same reason a pixel-art room has no `depth_scale`: non-integer scaling drops pixel rows and distorts faces.
@@ -557,30 +566,161 @@ A game drawn as real low-resolution pixel art (Blackmarsh: a 1990 VGA look) has 
 - Anything more detailed than the grid looks pasted on. A face seen through a 5-pixel slit is a 5-pixel sliver of face (an eye, the bridge of the nose, a collar), cut to the painted glass exactly and drawn in the room's colours; who it is goes in a framed portrait beside their lines ([Portraits](SCENARIO_SCHEMA.md#portraits)), the way Sierra did it, at the sheet's own resolution. Blackmarsh's `build_people.py` finds the slit in the painting, reads the face so the head is 19 game pixels, takes the five columns from the near eye to the nose, and keeps a few of the face's own colours (the room has no skin tones).
 - **A face the player must recognise is at least about 24 units tall and wide on the 960x720 stage** (frame size x scale; 12 game pixels in a 480x270 game), in any game. Smaller (a face at a door slit, a guard across a yard) is fine only when **every** line that character speaks carries a portrait, and in a game that shows portraits every speaking NPC gets one on every line (the hero, a tannoy and a narrator may be listed in `metadata.lint.no_portrait`). Blackmarsh's guards at the slit are 10 units wide and couldn't be told apart; Ruiz talked with no portrait while the others had one. The validator warns on both (`tools/lint/face-size.mjs`, `speaker-portraits.mjs`).
 - **Prove it by numbers, not by eye:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks that every background is a whole multiple of the game size and drawn in flat k×k blocks, and that every sprite's `scale` lands its pixels on whole game pixels with no soft edges (exit 1 otherwise). The validator also errors on a `depth_scale` in a pixel-art game and warns on an off-grid sprite scale. Headless browsers render in software and hide GPU blur, so a crisp screenshot proves nothing.
+- **A small character may be drawn finer, declared:** a figure the grid can't hold (As Big as It Looks' Mrs. Quill, a mouse about 40 game px tall) may be read at 2 sheet pixels a game pixel (`scale` halved) and listed in `metadata.lint.fine_sprites` (`{"sprites/quill.png": 2}`); `check-pixel-art.py` then judges its blocks on its own pixel. Keep it to one or two supporting characters, never the hero or a room, and look at it at 100% beside the hero.
 - Then check it at 1440x900 and 1920x1080 with a zoomed crop: every edge should be a hard step, and a sprite's pixels the same size as the wall's.
+
+### Prompts for a pixel-art game
+
+Use [The House Style (Follow the Water)](#the-house-style-follow-the-water): the anchor room's opening (drawn from text with only a pixel-size reference), the style paragraph every other room opens with (the anchor attached), the sprite opening, the closings and the slots to fill for a new theme are all there, with the jungle prompts as the worked example.
+
+If a picture comes back smooth, painterly or on another pixel grid than the rooms, re-prompt ("hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width)"); never pixelate it in code.
+
+## The House Style (Follow the Water)
+
+**This is the default look for every new scenario.** The owner called Follow the Water's art "absolutely perfect" (Dec 16 2026). Use this recipe for any theme, a lighthouse, a space station or a haunted school, unless the builder asks for painted art. Every picture in that game was made by the agent through the Gemini API, and each call is logged with its prompt, references and cost in `scenarios/follow-the-water/scripts/prompts/` (`pictures.json`). Those prompts are the worked example below.
+
+### What the look is
+
+- **A 1993 VGA adventure screen, 480x270 game pixels.** Each game pixel is a hard square (2x2 on the 960x540 stage). The pixels are fine enough for leaves, faces and buckles, and coarse enough that every edge is a visible step. Nothing is smooth, blurred or painted.
+- **Flat colour areas, dithered shading, crisp dark outlines.** Shapes are filled with two or three flat tones each, light falls in steps, and the transition zones are dithered (sun shafts, mist, the far trees). Every object and figure has a dark outline, and on sprites it is a near-black purple (`(24, 20, 30)`), not pure black.
+- **Saturated colour even in the shade.** Shadows go teal and blue-violet, never grey or black, and the light is warm and golden. Each room has one or two small accent colours (red and orange flowers in the jungle) that pull the eye. The palette is not cut: a room read at 480x270 keeps Gemini's own colours (the crash clearing has about 42,000), so "a limited 256-colour palette" in the prompt sets the look, not a file limit.
+- **Depth by value, not blur.** The foreground is dark and big (huge leaves, ferns and flowers framing the bottom corners), the middle is the lit stage where things happen, and the back fades into pale, dithered, misty colour. The floor where the hero walks is a clear, flat, lit area from about 60-66% down to the bottom.
+- **Sprites lit like the rooms.** The hero, the NPCs and the items are drawn with the same outline, the same dithering and the same light: "warm golden sunlight from the upper left, teal and blue-violet shadows". Every sprite pixel is one room pixel (`scale: 2.0`), so the hero sits in the room like a figure painted on it, not a sticker on top.
+- **Small life is drawn by code** on the game grid: fires, smoke, drips, glints, butterflies, a blinking frog, the talking mouth (`build_sprites.py`, `view.particles`). Gemini draws everything big; code draws the tiny moving details, which come out cleaner and cost nothing.
+
+### The recipe, in order
+
+Every step is one Gemini call with `tools/advkit/imagegen.py`: one complete prompt (the room or sheet's `.txt` in `scripts/prompts/`), the pictures to attach **in this order**, and where the result goes. Make them in this order, because each step is the style reference for the next.
+
+| # | Picture | Attach, in order | Model, aspect | Comes back |
+|---|---------|------------------|---------------|------------|
+| 1 | **The anchor room**, drawn from text: the hub, the room the player sees first (Follow the Water's crash clearing) | **only** a pixel-size reference: a 480x270 room of *another* game drawn back at 1920x1080 (Blackmarsh's `scenarios/blackmarsh/backgrounds/cell_day.webp`) | `gemini-3.1-flash-image`, 16:9 | 1376x768 on a 2.865-pixel grid: 1376 / 2.865 = 480.3 cells across, a true 480 grid |
+| 2 | **Every other room**, one call each | the anchor room (`backgrounds/raw/crash.png`) | `gemini-3.1-flash-image`, 16:9 | the anchor's grid, palette and light (all eight rooms and the win card on 2.865 px) |
+| 3 | **The hero's model sheet**: front, side and back standing, one row of three | the anchor room | `gemini-3.1-flash-image`, 16:9 | the identity reference for every later sheet of the hero |
+| 4 | **The hero's walk and pose sheets**: the side walk (four frames, near-leg half), toward and away (eight frames), the poses on a 3x3 grid | the model sheet first; for the side walk also a pose guide (four mannequins, near limbs orange, far limbs purple: `pose_guide.py`); for a pose that must fit a room, a true-size reference ([Reference Pictures at True Size](#reference-pictures-at-true-size)) | `gemini-3.1-flash-image`, 21:9 for a row of 4-8, 1:1 for a 3x3 grid | the hero drawn the same in every frame |
+| 5 | **NPCs, creatures and props**, a sheet each (a character's frames and his portrait on one sheet) | the anchor room | `gemini-2.5-flash-image`, 16:9 | good enough for anything that isn't the hero, at about half the price |
+| 6 | **Every item icon on one sheet** (three rows of four) | the anchor room | `gemini-2.5-flash-image`, 4:3 | twelve icons in one call |
+| 7 | **The win picture** | the room it shows (Follow the Water's river), not the anchor | `gemini-3.1-flash-image`, 16:9 | the last room, closer, with the payoff in it |
+
+Settings: the default 1K size (no size option is passed; Gemini 3.1 Flash Image returns 1376x768 for 16:9), one take per picture, never retried, `--budget` set for the whole game. A call, run in the scenario's folder:
+
+```bash
+python3 tools/advkit/imagegen.py make @scripts/prompts/creek.txt backgrounds/raw/creek.png \
+    --ref backgrounds/raw/crash.png --model gemini-3.1-flash-image --aspect 16:9 --budget 5
+```
+
+Done this way from the start, a nine-screen game costs about $1.10 in pictures: nine rooms and the win card at $0.067 ($0.67), four hero sheets at $0.067 ($0.27), and four sheets for the others at $0.039 ($0.16). Follow the Water spent about $1.90 because its rooms were first made on the old 320x180 grid and then made again (below).
+
+**Before installing a room, check its grid**: `advkit.pixgrid.same_grid(new_raw, anchor_raw)` must say yes. A room on another grid is a re-prompt, never a resample.
+
+### The templates
+
+Copy them as they are and fill each `{{SLOT}}`. The slots are the only words that change between themes; everything else is what makes the look. Keep the prompts in `scripts/prompts/` (a shared `_style.txt` and `_end.txt` stop them drifting).
+
+**1. The anchor room.** Opening:
+
+```
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block, exactly the size of the pixel blocks in the attached picture (use the attached picture ONLY for that pixel size: do NOT copy its room, objects or colours). A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+```
+
+Then the room: one paragraph per feature, each placed by its hotspot as frame fractions ("from about 6% to 44% across", "at about 70% down"), every exit described as clearly a way out, the light's source and direction ("a shaft of hazy sunlight falls through the hole the plane tore in the canopy"), and the open floor last ("open, flat, leaf-littered dark earth and short ferns from about 66% down to the bottom, across most of the width, clear where a person would stand"). Never number the features ([Background Prompts](#background-prompts)). Closing:
+
+```
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: {{PALETTE}}. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+**2. Every other room.** The style paragraph (Follow the Water's `_style.txt` with its slots marked):
+
+```
+Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.
+```
+
+Then the room, placed by frame fractions as above, ending on its open floor, and the closing paragraph (`_end.txt`):
+
+```
+Seen straight on from a little above eye height. No people, no living creatures{{, NO ANIMALS: no animals or birds}}. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.
+```
+
+**3. Sprite sheets** (the hero's model sheet, NPCs, creatures, props, the item sheet). Opening:
+
+```
+Pixel art {{character model sheet | character sprite sheet | sprite sheet | inventory items}} for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+```
+
+(For a sheet drawn from the model sheet: "drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture", and "Subject: exactly the same {{person}} as in the attached model sheet, drawn identically and at the same size".) Then **Subject:** who or what, with every colour and garment named; **Layout:** "one horizontal row of N frames, evenly spaced, the same size and height in every frame, {{feet}} on the same baseline, each figure about 85% of the image height with clear blue space between figures", then each frame in its own sentence. Close with:
+
+```
+{{He | She | It}} is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on {{him | her | it}}, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.
+```
+
+For a small creature, add "A dark one-pixel outline goes all the way round {{it}} in every frame", and pick features that read at a tiny size (the capuchin: "a cream-white face, throat, chest and shoulders, a black cap of fur").
+
+**The slots, and Follow the Water's words for them:**
+
+| Slot | Follow the Water (the worked example) | Another theme (a haunted lighthouse, 1890s Maine) |
+|------|---------------------------------------|---------------------------------------------------|
+| `{{SETTING}}` | a lush tropical Central American rainforest | a weathered granite lighthouse on the 1890s Maine coast |
+| `{{PALETTE}}` | saturated emerald and jungle greens, teal and blue-violet shadows, warm golden sunlight, red and orange flowers as accents | slate blues and sea greens, blue-violet shadows, warm amber lamplight, the red of the keeper's door as an accent |
+| `{{LIGHT}}` | warm golden sunlight from the upper left, teal and blue-violet shadows | warm amber lamplight from the upper left, cold blue-violet shadows |
+| `{{ANCHOR LANDMARKS}}` | plane, tree | lantern room, stair |
+| `{{WORLD}}` | forest | lighthouse |
+| `{{SETTING WORD}}` | jungle | lighthouse |
+
+The palette rule holds in any theme: name one warm light, cool coloured shadows (teal, blue-violet), one or two small saturated accents, and say the same words in every prompt of the game.
+
+### How the build scripts read the pictures
+
+Gemini's pixel art is already on its own grid; the scripts find that grid and read one value per cell, at the cell's centre, in the picture's own colours. Nothing is ever averaged, resampled by a non-whole factor or quantized ([Pixel-Art Games](#pixel-art-games)).
+
+- **Rooms** (`scenarios/follow-the-water/scripts/build_rooms.py`, 36 lines): `grid = pixgrid.grid_of(raw)` (2.865 px for every room), `low = pixgrid.fit(pixgrid.sample(raw, *grid), (480, 270))`, saved as `backgrounds/source/<room>_low.png` (the game pixels the other scripts read) and drawn back 4x with nearest-neighbour as `backgrounds/<room>.webp` (1920x1080).
+- **Sprites** (`build_sprites.py`): each sheet is keyed (`advkit.sprites.keyed` for #0000FF) and cut into figures (`advkit.sprites.components`). Then each figure is read **at the step that makes it its size in the game**, not at its sheet's own grid: `k = drawn height / HERO_H`, `pixgrid.grid_of(sheet, k)` fits the phase on the whole sheet, and `pixgrid.cells(crop, grid, off=...)` reads the frame with its offset. Nell is `HERO_H = 87` game pixels (a third of the picture: outdoor rooms with deep floors; Blackmarsh's indoor hero is 120), drawn 125-170 blocks tall on her sheets, so the read drops detail evenly and every sprite pixel is one room pixel at `scale: 2.0`. Draw figures big (about 85% of the sheet's height) so there is detail to read from.
+- **One step per sheet**: all the frames of one sheet are read at one step (the walk at the height she walks; the poses at her standing height in the three upright poses), so she doesn't change size between frames.
+- **The key's fringe**: edge pixels with a blue cast become the outline colour (`fringe()`, `(24, 20, 30)`), so no blue halo shows on a green room.
+- **Sheets from `gemini-2.5-flash-image` come back on a steel-blue gradient**, not #0000FF: `key_gradient()` keys each pixel against the median of the sheet around it.
+- **The far-leg half of the side walk is made in code** (`swap_legs()`, the method from Halfmoon Ledge): Gemini draws only the near-leg half. Frames 3 and 4 get their legs' light and dark tones swapped. Steps land on frames 0 and 2 (`walk_stride` 47, 5.8 fps).
+- **Icons** are read 30 cells across their longest side and drawn back whole-number times to about 200 px (`items/<item>.png`).
+- **Portraits** come from the same sheet as the NPC, read at their own step and drawn 3x (`portraits/tito.png`).
+- **Floors** are drawn as polygons round the open ground (`build_floors.py`), because a jungle floor of a dozen colours floods up every trunk.
+
+### The checks that prove it
+
+- `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json`: every room a whole multiple of 480x270 in flat blocks, every sprite's scale landing on whole game pixels, no soft edges (exit 1 otherwise). The validator's `--showcase` runs it as an error.
+- `advkit.pixgrid.same_grid(raw, anchor_raw)` on every new room before installing it.
+- `node tools/playthrough/footsteps.cjs <id>`: every footstep lands on a plant frame.
+- **The hero on every room, by eye**: `node tools/preview-hotspots.mjs scenarios/<id>/scenario.json <view> --clean --ghosts` and the tour's screenshots (`tools/playthrough/tour.cjs`). Her outline, dithering and light should match the room's; at a 2x crop her pixels and a leaf's pixels are the same size.
+- A composite of each sprite on its room at 3x nearest-neighbour (the hero, Tito on his platform, the capuchin on its branch) before calling the art done.
+
+### Mistakes made along the way (the docs must prevent them)
+
+- **A grid is copied from the attached room of the same game.** The game started on 320x180; when the owner raised it to 480x270, two edits of the 320 crash room asking for 480 (one with Blackmarsh's 480 room attached too) both came back on the old 4.3-pixel grid (1376 / 4.3 = 320): $0.134 thrown away. **To set or change a game's grid, draw a fresh anchor room from text with only a pixel-size reference at the target grid**, never an edit of a room on another grid. Then draw every other room with the new anchor attached.
+- **A pixel-size reference leaks its content** unless the prompt says "use the attached picture ONLY for that pixel size: do NOT copy its room, objects or colours".
+- **Rooms drawn with the anchor attached copy its landmarks** unless the style paragraph says "Do NOT copy the attached picture's plane, tree or layout: it is a different place in the same forest". They also tend to keep its framing foreground (Follow the Water's red heliconias bottom left and orange flowers bottom right came back in most rooms). That ties the rooms together like a Sierra frame, but a skeptic can spot the repeat: name each room's own foreground plants or props in its prompt when it matters.
+- **A dark interior prompt can return no picture at all.** The cave's first wording returned NO_IMAGE (not billed); rewritten as the cave mouth seen from outside, it worked first time.
+- **Sprite sheets need not be re-made when the grid changes.** They were drawn finer than the game reads them, so `build_sprites.py` read the same sheets again at the finer step. A sheet drawn *coarser* than the game reads it would need a re-prompt.
+- **The cheap model's blue is not #0000FF** (steel-blue gradient): key it with `key_gradient()`, or use `gemini-3.1-flash-image` for a sheet that must key perfectly.
+- **The win picture attaches the room it shows**, so the boat lands on the same gravel bar.
 
 ## Cover Pictures
 
-Every adventure's card shows one 16:9 picture (`metadata.cover`; without it, the first room's painting). A collage of two or three rooms, with the hero standing in one of them at his in-game size, tells a player far more than one empty room. Draw every room **as the player first sees it**, with its sprites on: a cover of bare paintings leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
+Every adventure's card shows one upright picture (`metadata.cover`; without it, the first room's painting): the Play page's cards are about 1:2 on a desktop and narrower on a phone, and the picture fills the card with `background-size: cover`, so a 16:9 picture shows only its middle. **One room per card** (owner, Dec 16 2026: multi-room collages cut on a slant looked too busy next to each other), fading into the card's dark under its title, chips and buttons, but **each card its own subject and framing** (owner, Dec 17 2026: nine cards with the hero standing front and centre "just looks like the same template over and over"): the hook itself (the dragon, the fallen Moon and the heron, the crashed plane, the storm window, the round door), a place with no one in it, or the hero only where the hero is the hook, and then mid-action or seen another way (Ida going down the shot line, Dot towering side-on over the mice's village, the pilot small against a satellite). Mix close shots (`"zoom"` a whole step of the pixel grid: 1.25, 1.5 or 2 for a 480-wide game, 1.5 or 2 for 320, with `"middle"`, the y in the 1920x1080 room the slice centres on) and wide ones, and look at the whole row on the Play page before calling it done. Never a later room, a solved puzzle or a death: the cover must give nothing away. Draw it **as the player first sees it**, with its sprites on: a cover of the bare painting leaves out the magnet, the yo-yo and the key, and so tells the player exactly which things can be picked up (a reviewer caught this on Tilly's card). `tools/advkit/cover.py` builds the cover from the scenario itself:
 
 ```python
 from advkit.cover import cover_main
-SPEC = {"still": "covers/cover_collage.webp", "video": "covers/cover_live",
-        "panels": [{"view": "intro_spacewalk", "centre": 1192, "hero": False},
-                   {"view": "act1_stasis_hold", "centre": 960, "hero": False},
-                   {"view": "act1_specimen_archive", "centre": 945,
-                    "hero": {"at": [434, 576], "facing": "right", "scale": 0.9}}]}
-cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec prints the panels for tools/cover-video.mjs
+SPEC = {"still": "covers/cover.webp", "video": "covers/cover_live",
+        "layout": "card",            # one room, the card's shape (686x1384), fading into its dark
+        "panels": [{"view": "attic", "centre": 830, "middle": 560, "zoom": 1.5, "hero": False}]}   # centre/middle: x/y in the 1920x1080 room
+cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec prints the panel for tools/cover-video.mjs
 ```
 
 - `room_as_played(scenario, view, state=None, hero=None)` draws a view the way the game does: the painting filling the 960x540 picture (`object-fit: cover`), every sprite object visible in that state at its anchor (bottom centre), scale, frame (`frame_when` too) and layer order (walking views sort by feet; `floor` under, `front` over), its shadow, the sprite and room filters, and the room's ambient lighting. `hero=True` puts the hero on the view's start spot; a dict moves him (`at`, `facing`, `scale` for a spot a little behind the floor). `state` picks the moment: `{"dev_skip": n}`, `{"effects": [...]}`, or `flags`/`states`/`visible` overrides; the view's `on_enter` runs too. Pixel-art games are drawn nearest-neighbour on their pixel grid. The result is 1920x1080 (zoom 2).
-- `collage()` cuts each panel on a slant around the x you give (`centre`, in the 1920-wide room) and divides them with a thin gold line; one panel is a plain crop.
+- `collage(..., layout="card")` takes a 686-pixel-wide slice of the room centred on the panel's `centre` (x in the 1920x1080 room; kept inside the room), unscaled, so pixel art keeps its grid, puts it in the top 78% of the card and fades its last 16% into the card's dark. Pick `centre` so the hero and the hook (the dragon, the Moon, the plane) both sit in the slice; look at it on the Play page. `zoom` pushes in, keeping the floor. The older layouts stay for other pictures: `"stack"` (rooms cut on a slant, top to bottom) and `"row"` (side by side, 1920x1080, README.md's first picture).
+- `tools/cover-video.mjs` films the same panel live and cuts it the same way for the card's hover loop (a card's loop is its own 686 px wide).
 - `hero()` and `fit_height()` remain for a figure that isn't the hero or a painting that isn't a view.
-- Look at the result: nothing pickup-like missing, nothing floating, the hero's feet on open floor.
+- Look at the result: nothing pickup-like missing, nothing floating, the hero's feet on open floor, nothing a player shouldn't know yet.
 
-**The hover loop.** `node tools/cover-video.mjs scenarios/<id>` films the same panels live in the running game (dev server on: `cd client && npm run dev`): it opens each view with `?view=<view>&skipIntro&noPatrols` under a fake clock, puts the game in the panel's state (the same visibility, object states and flags as the still; the hero on his spot or out of the picture), hides the HUD and camera moves, screenshots one frame per clock step, then `compose_loop()` cuts them on the same slant, cross-fades the end into the start so it loops without a seam, and writes `covers/cover_live.mp4` (H.264) and `.webm` (VP9), 960 px wide and muted (6 s by default; well under 1.5 MB). Set `metadata.cover_video` to both; the card fades the loop in over the still while the pointer is on it.
+**The hover loop.** `node tools/cover-video.mjs scenarios/<id>` films the same panel live in the running game (dev server on: `cd client && npm run dev`): it opens the view with `?view=<view>&skipIntro&noPatrols` under a fake clock, puts the game in the panel's state (the same visibility, object states and flags as the still; the hero on his spot or out of the picture), hides the HUD and camera moves, screenshots one frame per clock step, then `compose_loop()` cuts each frame like the still, cross-fades the end into the start so it loops without a seam, and writes `covers/cover_live.mp4` (H.264) and `.webm` (VP9), muted (6 s by default; well under 1.5 MB). Set `metadata.cover_video` to both; the card fades the loop in over the still while the pointer is on it.
 
-Each showcase has a `scripts/build_cover.py` that does this (The Harvest: the spacewalk and the Stasis Hold without a figure, the pilot at the base of the Specimen Archive's pedestal; Blackmarsh: the cell, Gus in the chow hall, the showers; Tilly: the whole attic). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
+Every scenario in the menu has a `scripts/build_cover.py` that does this (The Harvest: the Stasis Hold, where the pilot wakes; Tilly: the attic; Blackmarsh: the cell; Wren: the den with the dragon; Halfmoon Ledge: the lamp room; the Millpond: the Moon in the pond with the heron; Follow the Water: the crash). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
 
 ## Verifying In-Game
 
@@ -613,3 +753,5 @@ Do not report art as placed until you've seen it in the running game.
 - [ ] Placed on a surface, consistent with the object's description text
 - [ ] Inventory icon on the 326×273 canvas; crafted items have their own combined icon
 - [ ] Seen in the running game (screenshot), next to the character
+
+**A card's still draws the hero's line (Dec 18 2026).** `advkit.cover.room_as_played` now draws the view's `character.tether` to the hero (as TetherLine.tsx: from `from` to the set's `anchor` point, else `attach`, sagging, behind him; `hero={"tether": False}` leaves it out), so a card's still matches its hover loop.

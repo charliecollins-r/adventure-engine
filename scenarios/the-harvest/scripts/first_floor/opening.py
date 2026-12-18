@@ -299,7 +299,7 @@ ABDUCTION = [
             {'type': 'shake', 'amount': 2, 'delay': 0.5, 'until': 8},
             tether_fx(0, 345, sag=4)],   # pulled taut toward the ship
         'lines': [cline(C3, 'c3', 'radio', 0.65, 1.6)],
-        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.9},
+        'sounds': [{'file': 'intro/audio/sting_dread.mp3', 'volume': 0.65},
                    {'file': 'intro/audio/rumble_hold.mp3', 'volume': 1.0}],   # the rumble at full strength as it looms
         'music': 'intro/audio/music_dread.mp3', 'music_volume': 0.45,
         # "...right on top of y—": the beam shot cuts in on the cut-off word (the clip ends 0.3 s after it)
@@ -331,7 +331,7 @@ ABDUCTION = [
         'camera': {'from': BEAM_END, 'to': {'zoom': 1.18, 'x': 0, 'y': -46}, 'seconds': 6},
         'effects': [{'type': 'shade', 'color': [0, 0, 0], 'from': 0.62, 'to': 0.86, 'seconds': 5, 'direction': 'none'}],
         'sound': 'intro/audio/title_hit.mp3',
-        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 1.0},   # a blast as the title lands (owner)
+        'sounds': [{'file': 'intro/audio/blast.mp3', 'volume': 0.5},   # a blast as the title lands (owner); 0.5: heard about -23 LUFS, in the effects' range
                    {'file': 'intro/audio/rumble_hold.mp3', 'volume': 0.3}],   # the beam's rumble, dying away under it
         'hold': 5, 'tail': 0.4, 'fade_in': 0.35,   # at full gold for about 5 s (was 7, but the old fade had it dark after 5 s)
     },
@@ -367,7 +367,7 @@ ABDUCTION = [
         'sound': A + 'heartbeat.mp3',
         'sounds': [{'file': A + 'glass.mp3', 'delay': 1.6},
                    # "custom_metal_crash_with_glass_debris" by Artninja (freesound.org/s/847085, CC BY 4.0)
-                   {'file': A + 'crash.mp3', 'delay': CRASH_AT}],
+                   {'file': A + 'crash.mp3', 'delay': CRASH_AT, 'volume': 0.7}],
         # owner: the crash was several seconds before his eyes opened. The scene ends 1.2 s after the impact and the
         # wake-up's black is 0.4 s (setting.wake.hold_seconds), so his eyes start opening about 1.9 s after it.
         # Review round 5: the dark is shorter (the heartbeat, then the glass and the crash, no second radio call).

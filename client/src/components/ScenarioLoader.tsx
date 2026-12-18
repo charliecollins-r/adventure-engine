@@ -1,25 +1,45 @@
 import { BuildMatrix, TOOLBOX } from './BuildMatrix';
+import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, AdventureChip, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, MAKER_LINE, type AdventureInfo } from './AdventureCard';
+import { AdventureCarousel } from './AdventureCarousel';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
+import type { LobbyView } from './lobbyView';
+import { lobbyTogether } from './lobbyView';
+import { MENU_CSS, UI } from './menuStyle';
+import { LobbySeats, LOBBY_SEATS_CSS, seatColour, initialOf } from './LobbySeats';
+import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
+import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
+import { cleanChat, type ChatLine } from '../coop/chat';
+import type { LobbyMode } from '../coop/lobby';
+import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM } from './WorkshopCard';
+import { isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
+import type { CardWorkshop } from './AdventureCard';
+import { hasSave, lastFinish } from '../saves';
 import type { Scenario } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
 import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
+import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
 
 interface ScenarioLoaderProps {
   /** Start a game; `password` (setting.passwords id): start it from that code's state. */
-  onLoad: (scenario: Scenario, opts?: { password?: string }) => void;
+  onLoad: (scenario: Scenario, opts?: { password?: string; continue?: boolean }) => void;
   /**
    * Skip the menu and start a scenario straight away when the URL asks for it: ?play=<id>, or the developer
    * parameters ?dev / ?skipIntro / ?view (the first scenario in the manifest). Only on the first visit,
    * so leaving a game always lands on the menu.
    */
   autoLaunch?: boolean;
+  /** The lobby (lobbyView.ts): who is seated, what the host chose. Absent: alone, with no invite (seats say "Desktop app"). */
+  lobby?: LobbyView;
+  /** When this changes to a new non-zero value: skip the splash and open the Play page (a Steam invite landed, or a
+   *  game came back to the lobby). */
+  openPlay?: number;
 }
 
 /** What a newcomer needs to know first: an adventure is data. */
@@ -58,12 +78,59 @@ interface ScenarioMeta extends AdventureInfo {
   loading: boolean;
 }
 
-/** "ten minutes" for 10, "25 minutes" past twenty (a hint reads as words, not a chip). */
-const spellMinutes = (n: number) =>
-  `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][n] ?? n}\u00a0minute${n === 1 ? '' : 's'}`;
+/** Only a string (an adventure from the Workshop is a stranger's file: a title that is an object would crash the menu). */
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/** A card's facts from its scenario.json (the menu reads every listed adventure's), each kept to the type it shows as. */
+function metaFrom(m: ScenarioMeta, data: unknown): ScenarioMeta {
+  const d = (data && typeof data === 'object' ? data : {}) as { metadata?: Record<string, unknown>; setting?: Record<string, unknown>; views?: unknown };
+  const md = d.metadata && typeof d.metadata === 'object' ? d.metadata : {};
+  const st = d.setting && typeof d.setting === 'object' ? d.setting : {};
+  const views = Array.isArray(d.views) ? (d.views as { back_label?: string; id?: string; background_file?: unknown }[]).filter((v) => v && typeof v === 'object') : undefined;
+  const minutes = num(md.estimated_minutes);
+  const stats = Array.isArray(md.made_stats)
+    ? (md.made_stats as { n?: unknown; label?: unknown }[]).filter((x) => x && (typeof x.n === 'string' || typeof x.n === 'number') && typeof x.label === 'string')
+      .map((x) => ({ n: String(x.n), label: x.label as string }))
+    : undefined;
+  const passwords = Array.isArray(st.passwords)
+    ? ((st.passwords as { id?: unknown; title?: unknown; code?: unknown }[]).filter((x) => x && typeof x.id === 'string' && typeof x.title === 'string' && typeof x.code === 'string') as { id: string; title: string; code: string }[])
+    : undefined;
+  return {
+    ...m,
+    title: str(md.title) ?? m.title,
+    description: str(md.description) ?? '',
+    difficulty: str(md.difficulty),
+    estimated_minutes: minutes,
+    audience: str(md.audience),
+    credits: str(md.credits),
+    tagline: str(md.tagline),
+    madeNote: str(md.made_note),
+    madeBy: str(md.made_by),
+    author: str(md.author),
+    madeStats: stats,
+    madeStatsTitle: str(md.made_stats_title),
+    showcase: md.showcase === true,
+    highlight: str(md.highlight),
+    tags: cardTags(md.tags),
+    rooms: num(md.rooms) ?? str(md.rooms) ?? countRooms(views),
+    points: num(st.max_score),
+    madePrompt: str(md.made_prompt),
+    rating: num(md.difficulty_rating),
+    playTime: str(md.play_time) ?? (minutes ? `about ${minutes} min` : undefined),
+    cover: str(md.cover) ?? str(views?.[0]?.background_file),
+    coverVideo: coverVideos(md.cover_video),
+    menuAudio: str(md.menu_audio),
+    menuVolume: num(md.menu_audio_volume),
+    status: str(md.status),
+    statusNote: str(md.status_note),
+    passwords,
+    loading: false,
+  };
+}
 
 /** The line under the title: what this is, for the person deciding what to click. */
-const MENU_SUBTITLE = 'Old-style point-and-click adventures: look at everything, take what isn\'t nailed down, die now and then.';
+const MENU_SUBTITLE = 'Point-and-click adventures by yourself or with your friends - plus some modern conveniences!';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
 const MOTES = Array.from({ length: 18 }, (_, i) => {
@@ -83,27 +150,20 @@ function DoorLife() {
   );
 }
 
-/** Kinds of game one scenario.json can be, each with what makes it possible (all in docs/SCENARIO_SCHEMA.md today). */
-const GENRES = [
-  { name: 'Escape room', how: 'One room, a locked door, codes hidden in plain sight. A first one takes minutes.' },
-  { name: 'Mystery', how: 'Clues you carry in your head, suspects with branching dialogue, several endings.' },
-  { name: 'Horror and survival', how: 'Air or light running out, something hunting you from behind the walls.' },
-  { name: 'Stealth', how: 'Guards on a patrol clock, places to hide, security cameras to plan by.' },
-  { name: 'Puzzle box', how: 'Keypads, rhythm locks, machines that only open in the right order.' },
-  { name: "Kids' storybook", how: 'Gentle puzzles, friendly voices, no deaths at all. Your call.' },
-];
-
 /** The Build page's tabs: one screen each, never scrolled. */
 const BUILD_TABS = [
-  { id: 'ways', label: 'Two ways to build', color: '#b48cff', glyph: '❦', start: true },
-  { id: 'make', label: 'What you can make', color: '#4fd1c5', glyph: '✦' },
-  { id: 'guides', label: 'Guides and tools', color: '#7fd67f', glyph: '❀' },
+  { id: 'ways', label: 'Two ways to build', color: '#c3a8d6', glyph: '❦', start: true },
+  // each building block filmed in the showcases (BuildClips.tsx; the owner, Dec 12 2026)
+  { id: 'see', label: 'See it in action', color: '#f0c95a', glyph: '▶' },
+  { id: 'make', label: 'What you can make', color: '#d9c79c', glyph: '✦' },
+  { id: 'guides', label: 'Guides and tools', color: '#b3c48e', glyph: '❀' },
 ];
 
 /** The Build page's accents: the same five colours as the capability map (BuildMatrix), one per panel, so the page
  *  reads as one family instead of all gold. Each panel gets a coloured top edge, a faint wash of its colour fading
  *  into the dark, and a coloured heading. */
-const ACCENT = { violet: '#b48cff', teal: '#4fd1c5', red: '#ff6b6b', green: '#7fd67f', gold: '#f0c95a' };
+// the menu's warm family: parchment, dusty lavender, clay and sage beside the title gold, never neon (round 10)
+const ACCENT = { violet: '#c3a8d6', teal: '#d9c79c', red: '#e0907a', green: '#b3c48e', gold: '#f0c95a' };
 function accentPanel(c: string): CSSProperties {
   return {
     borderColor: `${c}55`, borderTop: `2px solid ${c}`,
@@ -112,7 +172,8 @@ function accentPanel(c: string): CSSProperties {
   };
 }
 function accentHead(c: string): CSSProperties { return { color: c }; }
-const NUMBER_COLORS = [ACCENT.gold, ACCENT.violet, ACCENT.teal, ACCENT.green];
+// one gold for every number: told apart by their labels (round 10's art director: the page left the menu's palette)
+const NUMBER_COLORS = [ACCENT.gold, ACCENT.gold, ACCENT.gold, ACCENT.gold];
 
 /** A touch screen with no mouse: the splash says "Tap" (round 7). */
 const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
@@ -121,7 +182,7 @@ const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: no
 const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical.
 
 SETUP
-1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, the Fast path and The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase). Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, engine work, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
+1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/scenario-builder/SKILL.md, read these first, closely: the Ground Rules, "Build order for a showcase" (follow it step by step), The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase) and Writing the Words. Chat-only agents start from the Fast path. Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. Never change the engine or the shared tools (client/, desktop/, tools/): everything you write lives in scenarios/<my-scenario-id>/, which is all a package carries. If the engine can't do something, find another way with the schema, or note it under "Engine requests" in design.md and tell me. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/scenario-builder/examples/snowbound-observatory/ as your reference package, and scenarios/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
 2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-scenario-id>).
    If you can only chat (no commands, no files): say so, read the guide (.claude/skills/scenario-builder/SKILL.md on GitHub at the address above), and write scenario.json and design.md here in full; I will put them in scenarios/<id>/ and run the validator and the soft-lock search for you (node tools/validate-scenario.mjs scenarios/<id>/scenario.json --showcase, then node tools/softlock-search.mjs scenarios/<id>/scenario.json --goal win), pasting back what they say.
 
@@ -145,14 +206,14 @@ BUILD
    Tell me in plain words what the checks proved. Then ask me to play it and tell you what felt off.
 
 ART (if I have an image tool)
-5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template (16:9 backgrounds; sprites and item icons on a flat pure-blue #0000FF background). Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
+5. First show me the whole art list (the guide's "The Art List" section): room paintings, close-ups, every object that visibly changes (things I take from a painted spot, doors and lids that open), the hero and anything alive (idle, walk and talking sheets, and a pose for every physical interaction: sitting, riding, tugging), and item icons. Make a true-size reference picture for every pose (The Showcase Recipe). Then give me the image prompts one at a time, numbered, each in a copy-ready block, using the guide's prompt template. Unless I ask for painted art, everything is VGA pixel art on a 480x270 grid, like a 1993 adventure, on one pixel grid, in the house style (the guide's Art Style: an anchor room first, every other picture drawn with it attached): 16:9 backgrounds, sprites and item icons with the rooms' own pixel size on a flat pure-blue #0000FF background. Say exactly what to do: "Paste this into Gemini, download the picture, and drop it in this chat" (or save it as scenarios/<id>/backgrounds/<name>.webp if you can't receive images). After each one arrives: install it, refit every hotspot to the painting with node tools/preview-hotspots.mjs, key and trim sprites as the guide says, and show me a screenshot. For a painting edit, make the magenta mask yourself and send it to me as a file with its prompt.
 6. Never ship a still, silent room (Ground Rule 13): add room sound, music, footsteps, a light that breathes and at least two things that move. Ask me for sprite art for anything alive (a pet, the hero). Credit every sound you didn't make. Open with the hero speaking in the room itself, not a text box, and land the ending (Ground Rule 15).
 
 VOICES AND SOUND
 7. Mark which lines matter most (the clues, the solutions, the ending). Follow the option I chose: generate with my connector (test 1-2 lines first, show the cost, one take per line), or hand me a numbered script with file names (audio/voice/<object>_<n>.mp3) and tell me where to drop the files. Master and wire every clip, then let me listen in the game.
 
 FINISH
-8. Film the card's hover loop with node tools/cover-video.mjs scenarios/<id> (dev server running), then re-run python3 scenarios/<id>/scripts/make.py check showcase prove --strict (every checklist row must pass), then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. To share it, node tools/pack-scenario.mjs scenarios/<id> makes one .zip anyone can play with Load an adventure file on the Play an adventure page. Then run the guide's seven-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
+8. Film the card's hover loop with node tools/cover-video.mjs scenarios/<id> (dev server running), then re-run python3 scenarios/<id>/scripts/make.py check showcase prove --strict (every checklist row must pass), then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. To share it, node tools/pack-scenario.mjs scenarios/<id> makes one .zip anyone can play with Load an adventure file on the Play an adventure page. Then run the guide's nine-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
 const HAND_TOOLS = [
   'A visual editor: drag hotspots, draw floors, preview sprites',
   'A validator that catches broken references and missing files',
@@ -187,7 +248,7 @@ const JSON_EXAMPLE = `{
 const REPO = 'https://github.com/charliecollins-r/adventure-engine';
 const GH = (path: string) => `${REPO}/blob/main/${path}`;
 const HUMAN_GUIDES = [
-  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step.', path: 'ADVENTURE_BUILDER.md', doc: 'builder' },
+  { title: "Builder's guide", text: 'Make an adventure from scratch, step by step. Opens at its Quick Start.', path: 'ADVENTURE_BUILDER.md', doc: 'builder', anchor: 'quick-start--your-first-scenario' },
   { title: 'Scenario reference', text: 'Every field of scenario.json.', path: 'docs/SCENARIO_SCHEMA.md', doc: 'schema' },
   { title: 'Art guide', text: 'Painted rooms, pixel-art sprites, prompts that work.', path: 'docs/ART_GUIDE.md', doc: 'art' },
   { title: 'Placing hotspots', text: 'From painting pixels to clickable boxes.', path: 'docs/HOTSPOT_POSITIONING_GUIDE.md', doc: 'hotspots' },
@@ -205,12 +266,12 @@ const AI_GUIDES = [
 
 /**
  * The splash's reveal, in the manner of a late-80s/early-90s adventure title screen (generic techniques only): the
- * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the box's gold
- * double border draws itself round, the title is unveiled left to right behind a glint, the rules grow out and the
- * gems sparkle, the line under it types out, and "Click anywhere to begin" fades in last. Faint scanlines fade away
- * over it (the modern touch). The title is readable within the first second (the panel review: the first second
- * and a half used to be near black); about 3 s in all; a click or key finishes it at once (the next one begins). Silent: no
- * sound may play before the first gesture. prefers-reduced-motion: no reveal at all.
+ * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the name is unveiled
+ * left to right in steps and glows straight on the painting (no box), the line under it types out, and the glass
+ * "Click anywhere to begin" pill fades in last. Faint scanlines fade away over it (the modern touch). The title is
+ * readable within the first second (the panel review: the first second and a half used to be near black); about 3 s in
+ * all; a click or key finishes it at once (the next one begins). Silent: no sound may play before the first gesture.
+ * prefers-reduced-motion: no reveal at all.
  */
 /** The reveal is strictly in order: the box and title, then the typed line, and only once the line has finished typing
  *  (its own completion, not a timer) "Click anywhere to begin" fades in from nothing over GO_FADE_MS; the reveal ends
@@ -223,47 +284,133 @@ const SPLASH_CSS = `
 @keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0); } 45% { filter: brightness(0.38) saturate(0.3); } 100% { filter: brightness(0.78) saturate(0.95); } }
 @keyframes kq-step-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kq-go-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes kq-step-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes kq-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes kq-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes kq-border-on { from { border-color: rgba(217,181,74,0); } to { border-color: rgba(217,181,74,0.75); } }
+@keyframes kq-go-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 @keyframes kq-wipe { from { --kq-wipe: 0%; } to { --kq-wipe: 104%; } }
-@keyframes kq-glint { 0% { left: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-@keyframes kq-rule-l { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes kq-rule-r { from { transform: scaleX(0); } to { transform: scaleX(-1); } }
-@keyframes kq-gem-spark { 0% { opacity: 0; transform: scale(0) rotate(0deg); } 45% { opacity: 1; transform: scale(2) rotate(90deg); filter: brightness(2.2); } 100% { opacity: 1; transform: scale(1) rotate(180deg); filter: brightness(1); } }
 @keyframes kq-scan-out { 0% { opacity: 1; } 60% { opacity: 0.55; } 100% { opacity: 0; } }
 @keyframes kq-palette-in { 0% { filter: brightness(0) saturate(0); } 40% { filter: brightness(0.35) saturate(0.3); } 100% { filter: brightness(1) saturate(1); } }
 @keyframes kq-palette-out { from { filter: brightness(1) saturate(1); } to { filter: brightness(0) saturate(0); } }
-/* the splash art, title and prompt carry inline animations (breathing, the gold sweep, the blink): the reveal's
-   animations replace them while it plays, hence !important */
-[data-splash-draw], [data-splash-glint], [data-splash-scan], [data-splash-dissolve] { display: none; }
-[data-reveal="playing"] [data-splash-draw], [data-reveal="playing"] [data-splash-glint], [data-reveal="playing"] [data-splash-scan], [data-reveal="playing"] [data-splash-dissolve] { display: block; }
+/* the splash art carries an inline animation (its slow breathing): the reveal's animation replaces it while it plays,
+   hence !important */
+[data-splash-scan], [data-splash-dissolve] { display: none; }
+[data-reveal="playing"] [data-splash-scan], [data-reveal="playing"] [data-splash-dissolve] { display: block; }
 [data-reveal="playing"] [data-splash-art] { animation: kq-vga-in 1.5s steps(8, end) both, kq-door-breathe 16s ease-in-out infinite !important; }
-[data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.25s steps(4, end) 0.25s both, kq-border-on 0.15s steps(3, end) 1.15s both; }
-[data-splash-draw] { position: absolute; pointer-events: none; border: 0 double #e0bc52; filter: drop-shadow(0 0 3px rgba(240,210,122,0.6)); }
-[data-splash-draw="t"] { top: -3px; left: -3px; right: -3px; height: 0; border-top-width: 3px; transform-origin: left; animation: kq-draw-x 0.2s steps(10, end) 0.45s both, kq-step-out 0.15s 1.25s both; }
-[data-splash-draw="r"] { top: -3px; right: -3px; bottom: -3px; width: 0; border-right-width: 3px; transform-origin: top; animation: kq-draw-y 0.14s steps(6, end) 0.65s both, kq-step-out 0.15s 1.25s both; }
-[data-splash-draw="b"] { bottom: -3px; left: -3px; right: -3px; height: 0; border-bottom-width: 3px; transform-origin: right; animation: kq-draw-x 0.2s steps(10, end) 0.79s both, kq-step-out 0.15s 1.25s both; }
-[data-splash-draw="l"] { top: -3px; left: -3px; bottom: -3px; width: 0; border-left-width: 3px; transform-origin: bottom; animation: kq-draw-y 0.14s steps(6, end) 0.99s both, kq-step-out 0.15s 1.25s both; }
-[data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.6s steps(12, end) 0.4s both, kq-title-sweep 8s ease-in-out infinite !important; }
-[data-splash-glint] { position: absolute; top: -12%; bottom: -12%; width: 3px; margin-left: -1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,220,0), #fffbe6 50%, rgba(255,250,220,0)); box-shadow: 0 0 12px 3px rgba(255,236,170,0.7); mix-blend-mode: screen; animation: kq-glint 0.6s steps(12, end) 0.4s both; }
-[data-reveal="playing"] [data-rule="l"] { transform-origin: right; animation: kq-rule-l 0.3s steps(6, end) 1.05s both; }
-[data-reveal="playing"] [data-rule="r"] { transform-origin: center; animation: kq-rule-r 0.3s steps(6, end) 1.05s both; }
-[data-reveal="playing"] [data-gem] { display: inline-block; animation: kq-gem-spark 0.5s ease-out 1.2s both; }
+[data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.25s steps(4, end) 0.25s both; }
+/* the name is unveiled left to right, in steps, then glows on the painting */
+[data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.6s steps(12, end) 0.4s both; }
 /* the prompt is invisible until the typed line has finished (data-go, set from the typing itself), then fades in from
    nothing and starts its pulse; a click that finishes the reveal early shows it with a quick fade. data-go is set once
    and stays, so the reveal ending never restarts the fade. */
 [data-splash-go] { opacity: 0; }
-[data-go] [data-splash-go] { opacity: 1; animation: kq-go-in 0.9s ease-out both, kq-splash-blink 2.4s ease-in-out 2.9s infinite; }
-[data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-splash-blink 2.4s ease-in-out 1.6s infinite; }
+[data-go] [data-splash-go] { opacity: 1; animation: kq-go-in 0.9s ease-out both, kq-go-breathe 3.2s ease-in-out 2.9s infinite; }
+[data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-go-breathe 3.2s ease-in-out 1.6s infinite; }
 [data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
 [data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
-[data-splash-cursor] { color: #f0d27a; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
+[data-splash-cursor] { color: #f2c86b; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
 [data-splash="leaving"] { animation: kq-palette-out 0.3s steps(4, end) both; }
 [data-palette-in] { animation: kq-palette-in 0.45s steps(5, end) backwards; }
 [data-palette-in="late"] { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) { [data-splash="leaving"], [data-palette-in] { animation: none !important; } }
+`;
+
+/**
+ * The menu's shell (menuStyle.ts's glass and gold): the gallery painting blurred behind everything, the name and three
+ * small glass pills at the top, two painted doors that lift with a gold ring, and the lobby (the Play page): seats,
+ * a row of cards, the dock or the file loader. The lobby is sized in em from one font size that grows with the screen.
+ */
+const MENU_SHELL_CSS = `
+@keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } }
+@keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } }
+@keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } }
+@keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } }
+@keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } }
+@keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.ae-menu-bg { position: absolute; inset: -5%; background-size: cover; background-position: center; filter: blur(22px) saturate(1.15) brightness(0.55); transform: scale(1.04); pointer-events: none; }
+.ae-menu-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 20%, rgba(8,6,4,0.15), rgba(8,6,4,0.86)); }
+.ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) 0; }
+.ae-brand { flex: 1; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+.ae-menu-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.ae-menu-pills .ae-pill { font-size: clamp(13px, min(0.95vw, 1.7vh), 17px); }
+[data-doors] { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.2vw, 40px);
+  padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) clamp(18px, 4vh, 52px); }
+.ae-door { position: relative; min-width: 0; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; color: #f6efe1; font-family: inherit; background: #0b0a08; overflow: hidden;
+  border-radius: clamp(16px, 1.7vw, 30px); box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 1.4vw 3.4vw rgba(0,0,0,0.55); transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.ae-door:hover, .ae-door:focus-visible { transform: translateY(-6px); outline: none; box-shadow: 0 0 0 3px #f2c86b, 0 26px 60px rgba(0,0,0,0.6), 0 0 60px rgba(242,200,107,0.18); }
+[data-door-art] { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: brightness(0.86); transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
+[data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; }
+.ae-door:hover [data-door-art], .ae-door:focus-visible [data-door-art] { filter: brightness(1.02) saturate(1.06); animation: kq-door-hover 7s ease-in-out infinite; }
+.ae-door-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,7,4,0.9) 100%); }
+[data-door-text] { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, 1vh, 14px);
+  padding: clamp(40px, 10vh, 140px) clamp(18px, 2.4vw, 44px) clamp(18px, 2.4vw, 42px); background: linear-gradient(0deg, rgba(10,7,4,0.55), rgba(10,7,4,0)); }
+[data-door-name] { font-size: clamp(30px, min(3.6vw, 6.6vh), 76px); line-height: 1; text-shadow: 0 2px 22px rgba(0,0,0,0.6); }
+[data-door-line] { font-size: clamp(14px, min(1.4vw, 2.5vh), 25px); color: #e9dec8; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
+[data-door-go] { margin-top: 0.45em; font-size: clamp(14px, min(1.3vw, 2.3vh), 23px); pointer-events: none; }
+.ae-door:hover [data-door-go].ae-ghost, .ae-door:focus-visible [data-door-go].ae-ghost { border-color: rgba(242,200,107,0.7); background: rgba(255,255,255,0.14); }
+[data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.14) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
+.ae-door:hover [data-door-sheen], .ae-door:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; }
+[data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); }
+.ae-door:hover [data-door-motes], .ae-door:focus-visible [data-door-motes] { opacity: 1; }
+[data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; }
+.ae-door:hover [data-door-motes] span, .ae-door:focus-visible [data-door-motes] span { animation-play-state: running; }
+[data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; }
+
+/* the lobby */
+.ae-lobby { font-size: clamp(13px, 0.72vw + 0.42vh, 24px); }
+.ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
+  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
+.ae-lobby-top { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+.ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
+.ae-lobby-top-mid:empty { flex: 1 1 0; }
+@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
+.ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
+.ae-lobby-made { margin: 0; font-size: 1.05em; font-style: italic; color: rgba(246,239,225,0.72); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+.ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+.ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+@media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
+/* the carousel: three cards in view, the next faded at the right edge (AdventureCarousel.tsx) */
+.ae-carousel { position: relative; min-width: 0; --g: 1.3em; --w: calc((100% - 3 * var(--g)) / (3 + var(--peek))); }
+.ae-carousel-view { position: absolute; inset: -0.6em 0 0 0; padding-top: 0.6em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15));
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15)); }
+.ae-carousel-slot { position: absolute; top: 0.6em; bottom: 0; width: var(--w); left: calc(var(--slot) * (var(--w) + var(--g)));
+  display: grid; transition: left var(--turn) cubic-bezier(.3,.7,.2,1), opacity var(--turn) ease; }
+.ae-carousel-slot > * { min-width: 0; min-height: 0; }
+.ae-carousel-arrow { position: absolute; top: 42%; z-index: 3; width: 4em; height: 4em; margin-top: -2em; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  font: inherit; font-size: 1em; color: #1a1208; background: linear-gradient(180deg, #f6d68a, #e0b04f); border: none; cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.55), 0 0 0 0.25em rgba(12,9,6,0.55); transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
+.ae-carousel-arrow svg { width: 1.7em; height: 1.7em; }
+.ae-carousel-arrow:hover, .ae-carousel-arrow:focus-visible { transform: scale(1.08); filter: brightness(1.08); outline: none; box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 0 0.25em rgba(12,9,6,0.55), 0 0 0 0.45em rgba(242,200,107,0.55); }
+.ae-carousel-arrow:active { transform: scale(0.97); }
+.ae-carousel-prev { left: -2em; }
+.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 2em); }
+.ae-carousel-dots { position: absolute; left: 0; right: 0; bottom: -1.05em; display: flex; justify-content: center; gap: 0.45em; pointer-events: none; }
+.ae-carousel-dots i { width: 0.42em; height: 0.42em; border-radius: 50%; background: rgba(242,200,107,0.28); transition: background-color 0.3s ease; }
+.ae-carousel-dots i[data-on] { background: #f2c86b; }
+@media (prefers-reduced-motion: reduce) { .ae-carousel-slot { transition: none; } }
+.ae-lobby-bottom { flex: none; }
+.ae-lobby-bottom:empty { display: none; }
+.ae-load { display: flex; align-items: center; gap: 0.8em; width: 100%; box-sizing: border-box; text-align: left; border-radius: 999px; padding: 0.5em 1.3em 0.5em 0.55em; cursor: pointer;
+  font-family: inherit; font-size: 0.92em; color: #f6efe1; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.ae-load b { font-weight: 600; }
+.ae-load:hover, .ae-load:focus-visible { border-color: rgba(242,200,107,0.6); outline: none; }
+.ae-load-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; border: 0.12em dashed rgba(242,200,107,0.7); color: #f2c86b; font-size: 1.1em; }
+@media (max-width: 760px), (max-height: 520px) {
+  .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
+    margin-inline: calc(-1 * clamp(16px, 3.4vw, 64px)); padding: 0.35em clamp(16px, 3.4vw, 64px) 0.8em; scrollbar-width: none; }
+  .ae-lobby-cards::-webkit-scrollbar { display: none; }
+  .ae-lobby-cards > *, .ae-lobby-cards > [data-adventure-carousel] > * { scroll-snap-align: start; }
+  .ae-lobby-title { font-size: 2em; }
+  .ae-load .ae-dim { display: none; }
+}
+@media (max-width: 760px) {
+  [data-doors] { grid-template-columns: 1fr; grid-auto-rows: minmax(300px, 1fr); overflow-y: auto; }
+  .ae-door:hover { transform: none; }
+}
+@media (max-height: 520px) and (min-width: 761px) { [data-doors] { gap: 14px; } [data-door-text] { padding-top: 30px; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go], .ae-door { animation: none !important; transition: none !important; }
+  .ae-door:hover, .ae-door:focus-visible { transform: none; }
+}
 `;
 
 /** The block dissolve: the painting is covered by coarse black blocks that clear in a random order. */
@@ -336,21 +483,13 @@ function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: '
       <div data-splash-vignette aria-hidden="true" style={styles.splashVignette} />
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
-        <span data-splash-draw="t" /><span data-splash-draw="r" /><span data-splash-draw="b" /><span data-splash-draw="l" />
-        <div style={styles.titleRow}>
-          <span data-title-rule data-rule="l" style={styles.titleRule} /><span data-title-rule style={styles.titleGem}><span data-gem>✦</span></span>
-          <span style={{ position: 'relative', flex: 'none', display: 'block' }}>
-            <h1 data-title-name style={{ ...styles.title, marginTop: 0, marginBottom: 0, marginLeft: 0, fontWeight: 'normal' }}>Adventure Engine</h1>
-            <span data-splash-glint aria-hidden="true" />
-          </span>
-          <span data-title-rule style={styles.titleGem}><span data-gem>✦</span></span><span data-title-rule data-rule="r" style={{ ...styles.titleRule, transform: 'scaleX(-1)' }} />
-        </div>
+        <h1 data-title-name className="ae-display" style={styles.title}>Adventure Engine</h1>
         <div data-menu-question style={styles.tagline} aria-label={MENU_SUBTITLE}>
           <span aria-hidden="true">{MENU_SUBTITLE.slice(0, typed)}</span>
           {typing && typed > 0 && <span data-splash-cursor aria-hidden="true">▌</span>}
           <span aria-hidden="true" style={{ visibility: 'hidden' }}>{MENU_SUBTITLE.slice(typed)}</span>
         </div>
-        <div data-splash-go style={styles.splashGo}>{TOUCH ? 'Tap' : 'Click'} anywhere to begin</div>
+        <div data-splash-go className="ae-glass" style={styles.splashGo}>{TOUCH ? 'Tap' : 'Click'} anywhere to begin{!TOUCH && <span aria-hidden="true" style={styles.key}>↵</span>}</div>
       </div>
       <div data-splash-scan aria-hidden="true" />
     </div>
@@ -361,61 +500,76 @@ const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia
 
 /** Whether the splash has been dismissed in this page load (leaving a game remounts the menu without it). */
 let splashSeen = false;
+/** The last openPlay value acted on (kept across remounts: a game coming back to the lobby remounts the menu). */
+let openPlayDone = 0;
+
+const noop = () => {};
+/** No lobby from App.tsx: alone, and no Steam here (the empty seats say "Desktop app"). */
+const SOLO_LOBBY: LobbyView = {
+  role: 'solo', seats: [{ slot: 0, name: 'You', you: true, host: true }], invited: 0, canInvite: false, pick: null, suggestions: [], gameOn: false,
+  onInvite: noop, onChoose: noop, onSuggest: noop, onBegin: noop, onLeave: noop, onRejoin: noop,
+};
+
+/**
+ * ?lobbyDemo=host|guest|rejoin (the dev server only; a production build never reads it): a sample lobby with two
+ * players, so the multiplayer screens can be reviewed without Steam. host: Charlie hosting Sam, one more invited, Sam
+ * likes Tilly, Choose and Begin work on this page; guest: Sam in Charlie's lobby, Charlie chose Tilly, Suggest works;
+ * rejoin: the guest while Charlie's game is on. Begin, Rejoin and Leave only say what they would do.
+ */
+function useDemoLobby(): LobbyView | null {
+  const mode = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('lobbyDemo') : null;
+  const [pick, setPick] = useState<string | null>('tilly-and-the-attic-door');
+  const [mine, setMine] = useState<string | null>('tilly-and-the-attic-door');
+  const [status, setStatus] = useState<string | null>(null);
+  const [playMode, setPlayMode] = useState<LobbyMode>('driver');
+  const [chat, setChat] = useState<ChatLine[]>(() => [{ id: 1, slot: 1, name: 'Sam', text: 'Tilly? I hear there is a cat.', at: 0, rx: 0 }]);
+  const timer = useRef<number | undefined>(undefined);
+  const say = (t: string) => { setStatus(t); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setStatus(null), 4000); };
+  if (mode !== 'host' && mode !== 'guest' && mode !== 'rejoin') return null;
+  const host = mode === 'host';
+  return {
+    role: host ? 'host' : 'guest',
+    seats: [{ slot: 0, name: 'Charlie', you: host, host: true }, { slot: 1, name: 'Sam', you: !host, host: false }],
+    invited: host ? 1 : 0, canInvite: true, hostName: host ? undefined : 'Charlie',
+    pick, suggestions: [{ slot: 1, scenario: 'tilly-and-the-attic-door' }], mySuggestion: host ? undefined : mine,
+    gameOn: mode === 'rejoin',
+    status: status ? { text: status, tone: 'info' } : null,
+    onInvite: () => say('Demo: Steam\'s invite window would open here.'),
+    onChoose: (id) => setPick(id),
+    onSuggest: (id) => setMine((m) => (m === id ? null : id)),
+    onBegin: () => say('Demo: everyone would start the chosen adventure now.'),
+    onLeave: () => say('Demo: you would leave the lobby.'),
+    onRejoin: () => say('Demo: you would rejoin the game.'),
+    mode: playMode, onMode: setPlayMode, chat,
+    onChat: (text) => {
+      const t = cleanChat(text);
+      if (!t) return false;
+      setChat((c) => [...c, { id: c.length + 1, slot: host ? 0 : 1, name: host ? 'Charlie' : 'Sam', text: t, at: Date.now(), rx: Date.now() }].slice(-50));
+      return true;
+    },
+  };
+}
 
 const SERIF = '"Georgia", "Times New Roman", serif';
 const MONO = 'ui-monospace, Menlo, monospace';
 const styles: Record<string, CSSProperties> = {
-  screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'hidden', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
-  head: { padding: 'clamp(14px, 3.2vh, 34px) max(16px, 4vw) clamp(8px, 1.6vh, 16px)', display: 'grid', justifyItems: 'center', gap: 'clamp(6px, 1.2vh, 12px)', textAlign: 'center' },
-  // the splash title: sized by the box it sits in (cqi, the splash box is a size container), so the title takes about
-  // two thirds of the box and the rules and gems share the rest evenly at every window size
-  titleRow: { display: 'flex', alignItems: 'center', gap: 'clamp(8px, 1.6cqi, 22px)', width: '100%', justifyContent: 'center' },
-  titleRule: { flex: '1 1 0', minWidth: '24px', maxWidth: '200px', height: '1px', background: 'linear-gradient(90deg, rgba(217,181,74,0), rgba(217,181,74,0.75))' },
-  titleGem: { flex: 'none', color: '#f0d27a', fontSize: 'clamp(10px, 1.3cqi, 15px)', lineHeight: 1, textShadow: '0 0 10px rgba(240,210,122,0.8)' },
-  title: {
-    flex: 'none', fontSize: 'clamp(18px, 5.4cqi, 72px)', letterSpacing: '0.16em', marginRight: '-0.16em', textTransform: 'uppercase', lineHeight: 1, whiteSpace: 'nowrap',
-    background: 'linear-gradient(100deg, #9c7a2a 0%, #d9b54a 22%, #f0d27a 38%, #fff4c8 48%, #f0d27a 58%, #d9b54a 76%, #9c7a2a 100%)', backgroundSize: '260% 100%',
-    WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent',
-    filter: 'drop-shadow(0 2px 18px rgba(0,0,0,0.85)) drop-shadow(0 0 22px rgba(217,181,74,0.22))', animation: 'kq-title-sweep 8s ease-in-out infinite',
-  },
-  tagline: { fontSize: 'clamp(14px, 1.25vw, 18px)', color: '#b3a582', fontStyle: 'italic', maxWidth: '95ch', textWrap: 'balance' } as CSSProperties,
-  // the three ways in, side by side (stacked on narrow screens: see the media query)
-  doors: { flex: 1, minHeight: 0, display: 'flex', gap: '14px', padding: 'max(16px, 2.4vh) max(16px, 4vw) 12px' },
-  door: {
-    position: 'relative', flex: 1, minWidth: 0, borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(120,100,60,0.55)',
-    cursor: 'pointer', padding: 0, textAlign: 'left', color: '#e8dcc0', fontFamily: SERIF, background: '#0b0a08', transition: 'flex 0.45s ease, border-color 0.3s ease',
-  },
-  doorPicks: { display: 'grid', gap: '8px', margin: '2px 0' },
-  // the adventures: one card each, all the same size (AdventureCard); 3 across on a desktop
-  adventureGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(330px, 100%), 1fr))', gap: '20px', alignItems: 'stretch' },
-  sideRow: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: '12px' },
-  doorArt: { position: 'absolute', inset: '-3%', backgroundSize: 'cover', backgroundPosition: 'center', transition: 'transform 1.2s ease, filter 0.6s ease', filter: 'brightness(0.78) saturate(0.95)' },
-  doorShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(5,5,4,0.95) 0%, rgba(5,5,4,0.78) 32%, rgba(5,5,4,0.4) 52%, rgba(5,5,4,0) 72%)' },
-  // the words sit on their own soft dark backing (bottom up, fading out above the kicker), above the
-  // hover motes (which are masked off the lower door too), so the kicker and lines read over any painting
-  doorText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 'clamp(40px, 6vh, 80px) clamp(16px, 2.6vw, 30px) clamp(16px, 2.6vw, 30px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '8px',
-    background: 'linear-gradient(0deg, rgba(5,5,4,0.82) 0%, rgba(5,5,4,0.66) 62%, rgba(5,5,4,0) 100%)' },
-  doorKicker: { fontFamily: MONO, fontSize: '11px', letterSpacing: '3px', color: '#d8c48e', textTransform: 'uppercase', textShadow: '0 1px 3px #000, 0 0 10px rgba(0,0,0,0.9)' },
-  doorName: { fontSize: 'clamp(24px, 2.6vw, 38px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a', textShadow: '0 2px 16px rgba(0,0,0,0.8)' },
-  doorLine: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.45, maxWidth: '38ch', textShadow: '0 1px 3px #000' },
-  doorGo: { justifySelf: 'start', marginTop: '6px', fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', color: '#120e06', background: '#d9b54a', padding: '7px 14px', borderRadius: '3px', textTransform: 'uppercase' },
-  // under the doors: Exit (each adventure's credits are in its card's About)
-  foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '0 max(16px, 4vw) 12px' },
-  exit: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'rgba(5,5,4,0.6)', border: '1px solid rgba(120,100,60,0.55)', borderRadius: '4px', padding: '6px 14px', cursor: 'pointer' },
-  // the splash: a King's Quest-style box over the community painting, until the first click or key
+  // clip, not hidden: the blurred painting reaches 5% past the edges, and a hidden overflow can still be scrolled by
+  // focus() (a page's first control) so the whole menu sat 44 px left and 52 px up of the window
+  screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'clip', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
+  // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height
+  title: { margin: 0, fontSize: 'clamp(40px, min(7.2vw, 13vh), 136px)', lineHeight: 1, color: '#f8f1e3', whiteSpace: 'nowrap', textShadow: '0 0.04em 0.4em rgba(0,0,0,0.65), 0 0 0.9em rgba(255,214,140,0.28)' },
+  tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
+  // the splash: the name over the gallery painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
   // the splash painting fills the screen (cover), sharp; a phone's tall crop is centred a little right of the middle,
   // on the panelled wall, the arched painting and the telescope
   splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: `${SPLASH_ART_POSITION[0] * 100}% ${SPLASH_ART_POSITION[1] * 100}%`, filter: 'brightness(0.78) saturate(0.95)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
-  // a soft darkening behind the title box (and at the edges), so the box reads over the painting's bright lamps
-  splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(5,5,4,0.5) 0%, rgba(5,5,4,0.3) 55%, rgba(5,5,4,0) 80%), radial-gradient(ellipse at 50% 50%, rgba(5,5,4,0) 55%, rgba(5,5,4,0.55) 100%)' },
-  splashBox: {
-    position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(10px, 2vh, 22px)', textAlign: 'center', width: 'min(1100px, 100%)', boxSizing: 'border-box', containerType: 'inline-size',
-    padding: 'clamp(22px, 5vh, 56px) clamp(16px, 4vw, 56px)', background: 'rgba(8,7,5,0.72)', border: '3px double rgba(217,181,74,0.75)', borderRadius: '10px',
-    boxShadow: '0 20px 80px rgba(0,0,0,0.7), inset 0 0 60px rgba(217,181,74,0.06)', backdropFilter: 'blur(3px)',
-  },
-  splashGo: { marginTop: 'clamp(4px, 1vh, 12px)', fontFamily: MONO, fontSize: 'clamp(11px, 1vw, 14px)', letterSpacing: '3px', textTransform: 'uppercase', color: '#f0d27a' },
-  // a door opened: its painting fills the screen, with the page over it
+  // a soft darkening behind the name (and a vignette at the edges), so it reads over the painting's bright lamps
+  splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 52% 42% at 50% 50%, rgba(6,4,2,0.42) 0%, rgba(6,4,2,0.18) 60%, rgba(6,4,2,0) 100%), radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,0.05), rgba(6,4,2,0.75))' },
+  splashBox: { position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(12px, 2.4vh, 26px)', textAlign: 'center', width: 'min(1200px, 100%)', boxSizing: 'border-box', padding: '0 clamp(8px, 3vw, 40px)' },
+  key: { display: 'inline-grid', placeItems: 'center', minWidth: '1.7em', height: '1.7em', padding: '0 0.4em', borderRadius: '0.4em', background: 'rgba(255,255,255,0.14)', fontSize: '0.85em', fontWeight: 700 },
+  splashGo: { marginTop: 'clamp(10px, 3vh, 34px)', display: 'inline-flex', alignItems: 'center', gap: '12px', borderRadius: '999px', padding: 'clamp(9px, 1.2vh, 14px) clamp(18px, 1.8vw, 28px)', fontFamily: UI, fontSize: 'clamp(14px, min(1.25vw, 2.2vh), 21px)', fontWeight: 600, color: '#f6efe1' },
+  // a door opened: its page over the menu
   page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
   // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
   frame: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 18px)', padding: 'clamp(14px, 3vh, 32px) max(16px, 3.5vw)' },
@@ -430,6 +584,7 @@ const styles: Record<string, CSSProperties> = {
   tab: { fontFamily: MONO, fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', color: '#b8a472', background: 'transparent', border: '1px solid transparent', borderBottom: 'none', borderRadius: '6px 6px 0 0', padding: '9px 16px', cursor: 'pointer', marginBottom: '-1px' },
   startHere: { marginLeft: '10px', fontSize: '10px', letterSpacing: '1.5px', color: '#1a1408', background: '#f0d27a', borderRadius: '999px', padding: '2px 8px', verticalAlign: '1px' },
   tabOn: { color: '#f0d27a', background: 'rgba(10,9,7,0.85)', borderColor: 'rgba(217,181,74,0.55)', borderBottomColor: 'rgba(10,9,7,0.85)' },
+  galleryScroll: { flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', margin: '0 -6px', padding: '0 6px', scrollbarColor: 'rgba(242,200,107,0.4) transparent' },
   threeCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px', alignItems: 'start' },
   pageArt: { position: 'fixed', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.45) saturate(0.9)' },
   pageShade: { position: 'fixed', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.7) 45%, rgba(5,5,4,0.35) 100%)' },
@@ -448,9 +603,6 @@ const styles: Record<string, CSSProperties> = {
   numbers: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 40%), 1fr))', gap: '14px' },
   number: { background: 'linear-gradient(180deg, rgba(40,32,14,0.85), rgba(10,9,7,0.85))', border: '1px solid rgba(217,181,74,0.6)', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 0 24px rgba(217,181,74,0.12), inset 0 1px 0 rgba(255,230,160,0.08)' },
   numberN: { fontSize: 'clamp(38px, 4.2vw, 60px)', color: '#f0d27a', lineHeight: 1, textShadow: '0 0 18px rgba(240,210,122,0.35)' },
-  infinite: { fontSize: 'clamp(19px, 1.7vw, 26px)', fontStyle: 'italic', color: '#fff0c0', textShadow: '0 0 18px rgba(240,210,122,0.55), 0 1px 3px #000' },
-  genreChips: { display: 'flex', flexWrap: 'wrap', gap: '5px' },
-  genreChip: { fontFamily: MONO, fontSize: '10.5px', letterSpacing: '0.5px', color: '#f0e2b8', background: 'rgba(10,9,7,0.62)', border: '1px solid rgba(217,181,74,0.42)', borderRadius: '999px', padding: '3px 9px', whiteSpace: 'nowrap' },
   genres: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))', gap: '10px' },
   genre: { background: 'rgba(10,9,7,0.78)', border: '1px solid rgba(217,181,74,0.35)', borderRadius: '8px', padding: '12px 14px', display: 'grid', gap: '4px', alignContent: 'start' },
   promptBox: { display: 'grid', gap: '10px', padding: '12px 14px', background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(180,140,255,0.35)', borderRadius: '6px' },
@@ -487,28 +639,6 @@ const styles: Record<string, CSSProperties> = {
   docLink: { color: '#d9b54a', textDecoration: 'none', fontSize: '15px', padding: '4px 0', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: SERIF },
 };
 
-
-/** Something on the Community page that isn't an adventure (Steam Workshop, loading a file): a slim, clearly
- *  secondary strip under the adventure cards, never styled as one. */
-function SideCard({ icon, title, text, tag, onClick }: { icon: string; title: string; text: string; tag: string; onClick?: () => void }) {
-  const Tag = onClick ? 'button' : 'div';
-  return (
-    <Tag data-card aria-disabled={onClick ? undefined : 'true'} onClick={onClick} style={{ ...sideStyles.side, cursor: onClick ? 'pointer' : 'default' }}>
-      <div aria-hidden style={sideStyles.icon}>{icon}</div>
-      <div style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
-        <div style={{ fontSize: '15px', color: '#e8d6a6' }}>{title}</div>
-        <div style={{ fontSize: '12.5px', color: '#a89a78', lineHeight: 1.4 }}>{text}</div>
-      </div>
-      <div style={sideStyles.tag}>{tag}</div>
-    </Tag>
-  );
-}
-
-const sideStyles: Record<string, CSSProperties> = {
-  side: { display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', gap: '12px', alignItems: 'center', textAlign: 'left', padding: '10px 14px', borderRadius: '8px', border: '1px dashed rgba(120,100,60,0.65)', background: 'rgba(10,9,7,0.62)', color: '#e8dcc0', fontFamily: SERIF },
-  icon: { width: '32px', height: '32px', borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: '16px', color: '#b8a472', border: '1px solid rgba(217,181,74,0.35)', background: 'rgba(217,181,74,0.06)' },
-  tag: { fontFamily: MONO, fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#9d8c66', whiteSpace: 'nowrap' },
-};
 
 /** Copies text: the Clipboard API where the page may use it (https, localhost), else a hidden textarea and
  *  execCommand (a game served over plain http on a LAN). Resolves true when the text reached the clipboard. */
@@ -579,26 +709,17 @@ function PromptDialog({ onClose, copied, onCopy, narrow }: { onClose: () => void
 
 const promptStyles: Record<string, CSSProperties> = {
   backdrop: { position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(5,5,4,0.78)', backdropFilter: 'blur(3px)', display: 'flex', padding: 'clamp(8px, 2.2vh, 28px) max(8px, 2vw)', boxSizing: 'border-box' },
-  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #b48cff55', borderTop: '2px solid #b48cff', background: 'linear-gradient(180deg, #b48cff1f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #b48cff1a', color: '#e8dcc0' },
+  dialog: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6vh, 18px)', boxSizing: 'border-box', padding: 'clamp(14px, 2.2vh, 26px) clamp(14px, 1.8vw, 30px)', borderRadius: '10px', border: '1px solid #c3a8d655', borderTop: '2px solid #c3a8d6', background: 'linear-gradient(180deg, #c3a8d61f 0%, rgba(10,9,7,0.97) 140px, rgba(10,9,7,0.97) 100%)', boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 30px #c3a8d61a', color: '#e8dcc0' },
   head: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px' },
-  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#b48cff', textTransform: 'uppercase' },
+  kicker: { fontFamily: MONO, fontSize: 'clamp(11px, 0.7vw, 15px)', letterSpacing: '3px', color: '#c3a8d6', textTransform: 'uppercase' },
   title: { fontFamily: SERIF, fontSize: 'clamp(20px, 1.8vw, 34px)', color: '#f0d27a', letterSpacing: '1px' },
   meta: { fontFamily: MONO, fontSize: 'clamp(11px, 0.75vw, 15px)', color: '#9a8c6c' },
   copy: { fontFamily: MONO, fontSize: 'clamp(13px, 0.9vw, 18px)', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '0.7em 1.3em', background: '#d9b54a', color: '#1a1208', border: 'none', borderRadius: '5px', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.5)', minWidth: '11em' },
-  copyDone: { background: '#7fd67f' },
+  copyDone: { background: '#b3c48e' },
   close: { fontFamily: MONO, fontSize: 'clamp(15px, 1vw, 20px)', width: '2.4em', height: '2.4em', display: 'grid', placeItems: 'center', background: 'rgba(10,9,7,0.6)', color: '#f0d27a', border: '1px solid rgba(217,181,74,0.5)', borderRadius: '5px', cursor: 'pointer' },
   text: { margin: 0, fontFamily: MONO, fontSize: '13px', lineHeight: 1.55, color: '#e8dcc0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', columnGap: '36px', columnRule: '1px solid rgba(180,140,255,0.22)', outline: 'none' },
   sr: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
 };
-
-/** The menu doors' words grow with the window: 1x up to ~1050x620, about 2x on a 2000-wide screen (owner: at 100%
- *  zoom on a big monitor the door text was much too small). CSS zoom keeps the layout honest (it lays out at that size). */
-function useDoorZoom(): number {
-  const calc = () => (typeof window === 'undefined' ? 1 : Math.max(1, Math.min(2, window.innerWidth / 1050, window.innerHeight / 600)));
-  const [z, setZ] = useState(calc);
-  useEffect(() => { const on = () => setZ(calc()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
-  return z;
-}
 
 /** A card's room count when metadata.rooms is missing: the views a player walks around in (not close-ups). */
 function countRooms(views: { back_label?: string; id?: string }[] | undefined): number | undefined {
@@ -606,9 +727,19 @@ function countRooms(views: { back_label?: string; id?: string }[] | undefined): 
   return n || undefined;
 }
 
-export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
-  const doorZoom = useDoorZoom();
-  const wideMenu = doorZoom > 1 || (typeof window !== 'undefined' && window.innerWidth >= 1000);   // a desktop: one row of up to 3 cards
+export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay }: ScenarioLoaderProps) {
+  // the lobby (lobbyView.ts): App.tsx's; else, on the dev server, a sample under ?lobbyDemo (useDemoLobby); else alone
+  const demoLobby = useDemoLobby();
+  const lobby: LobbyView = demoLobby ?? lobbyProp ?? SOLO_LOBBY;
+  const together = lobbyTogether(lobby);
+  const hostName = lobby.hostName ?? lobby.seats.find((x) => x.host)?.name ?? 'Your host';
+  // a request to open the Play page (openPlay) that this menu hasn't acted on yet: no splash, the page open at once
+  const freshOpenPlay = !!openPlay && openPlay !== openPlayDone;
+  // a short notice over the lobby (the Workshop tile's "coming soon")
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showToast = (t: string) => { setToast(t); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(null), 5000); };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const [metas, setMetas] = useState<ScenarioMeta[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   // which door is open: null = the three ways in; 'community' / 'build' = that page
@@ -627,7 +758,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
-  const [section, setSection] = useState<null | 'community' | 'build'>(null);
+  const [section, setSection] = useState<null | 'community' | 'build'>(() => (freshOpenPlay ? 'community' : null));
   // metadata.status "under_construction": Play from the menu shows a short notice first (the adventure's id)
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -662,42 +793,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
           fetch(`/scenarios/${id}/scenario.json`)
             .then((r) => r.json())
             .then((data) => {
-              setMetas((prev) =>
-                prev.map((m) =>
-                  m.id === id
-                    ? {
-                        ...m,
-                        title: data.metadata?.title ?? m.title,
-                        description: data.metadata?.description ?? '',
-                        difficulty: data.metadata?.difficulty,
-                        estimated_minutes: data.metadata?.estimated_minutes,
-                        audience: data.metadata?.audience,
-                        credits: data.metadata?.credits,
-                        tagline: data.metadata?.tagline,
-                        madeNote: data.metadata?.made_note,
-                        madeBy: data.metadata?.made_by,
-                        author: data.metadata?.author,
-                        madeStats: data.metadata?.made_stats,
-                        madeStatsTitle: data.metadata?.made_stats_title,
-                        showcase: !!data.metadata?.showcase,
-                        tags: cardTags(data.metadata?.tags),
-                        rooms: data.metadata?.rooms ?? countRooms(data.views),
-                        points: typeof data.setting?.max_score === 'number' ? data.setting.max_score : undefined,
-                        madePrompt: data.metadata?.made_prompt,
-                        rating: data.metadata?.difficulty_rating,
-                        playTime: data.metadata?.play_time ?? (data.metadata?.estimated_minutes ? `about ${data.metadata.estimated_minutes} min` : undefined),
-                        cover: data.metadata?.cover ?? (data.views?.[0]?.background_file as string | undefined),
-                        coverVideo: coverVideos(data.metadata?.cover_video),
-                        menuAudio: data.metadata?.menu_audio,
-                        menuVolume: data.metadata?.menu_audio_volume,
-                        status: data.metadata?.status,
-                        statusNote: data.metadata?.status_note,
-                        passwords: Array.isArray(data.setting?.passwords) ? data.setting.passwords : undefined,
-                        loading: false,
-                      }
-                    : m,
-                ),
-              );
+              setMetas((prev) => prev.map((m) => (m.id === id ? metaFrom(m, data) : m)));
             })
             .catch(() => {
               setMetas((prev) =>
@@ -714,14 +810,58 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleCardClick = async (id: string) => {
+  // Steam Workshop adventures (the desktop app only: client/src/workshop.ts). An item that finishes downloading joins
+  // the cards (its scenario.json read like any other); one unsubscribed or refused leaves them.
+  const workshop = useWorkshop(section === 'community');
+  const wsInstalled = workshop.items.filter((x) => x.state === 'installed').map((x) => x.id).join(',');
+  const metasRef = useRef(metas);
+  metasRef.current = metas;
+  useEffect(() => {
+    if (!workshop.ready) return;
+    const want = new Set(wsInstalled ? wsInstalled.split(',') : []);
+    const add = [...want].filter((id) => !metasRef.current.some((m) => m.id === id));
+    setMetas((prev) => {
+      const kept = prev.filter((m) => !isWorkshopId(m.id) || want.has(m.id));
+      const fresh = add.filter((id) => !kept.some((m) => m.id === id))
+        .map((id) => ({ id, title: workshopTitle(workshop.items.find((x) => x.id === id) ?? { item: id.slice(3) }), description: '', loading: true }));
+      return fresh.length || kept.length !== prev.length ? [...kept, ...fresh] : prev;
+    });
+    for (const id of add) {
+      fetch(`/scenarios/${id}/scenario.json`).then((r) => r.json()).then((data) => {
+        setMetas((p) => p.map((m) => (m.id === id ? metaFrom(m, data) : m)));
+      }).catch(() => setMetas((p) => p.map((m) => (m.id === id ? { ...m, loading: false, error: 'Failed to load' } : m))));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workshop.ready, wsInstalled]);
+  const wsItem = (id: string) => workshop.items.find((x) => x.id === id);
+  const unsubscribe = (it: WorkshopItem) => {
+    void workshop.unsubscribe(it.item).then((ok) => showToast(ok ? `Unsubscribed from ${workshopTitle(it)}. Steam removes it when you quit; your saves are kept.` : "Steam didn't unsubscribe it. Try again, or unsubscribe on its Workshop page."));
+  };
+  const cardWorkshop = (it: WorkshopItem): CardWorkshop => ({
+    state: it.state, status: workshopStatus(it), progress: it.progress, reason: it.reason, needsUpdate: it.needsUpdate,
+    onUnsubscribe: () => unsubscribe(it),
+    onOpenPage: () => { void workshop.open(it.item, 'overlay').then((ok) => { if (!ok) void workshop.open(it.item, 'steam'); }); },
+  });
+  const browseWorkshop = () => {
+    if (!workshop.present) { showToast(WORKSHOP_SOON); return; }
+    if (!workshop.ready) { showToast(WORKSHOP_NO_STEAM); return; }
+    void workshop.open(null, 'overlay').then((ok) => {
+      if (ok) showToast('The Workshop is open in the Steam overlay (Shift+Tab). Subscribe to an adventure and it appears here. No overlay? Use "In Steam".');
+      else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
+    });
+  };
+  const openWorkshopInSteam = () => { void workshop.open(null, 'steam').then((ok) => showToast(ok ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM)); };
+  // items not playable yet (downloading, queued, refused) get a card too, after the playable ones
+  const wsPending = workshop.items.filter((x) => x.state !== 'installed');
+
+  const handleCardClick = async (id: string, opts?: { continue?: boolean }) => {
     if (loadingId) return;
     setLoadingId(id);
     unloadPackage();
     try {
       const r = await fetch(`/scenarios/${id}/scenario.json`);
       const scenario = (await r.json()) as Scenario;
-      onLoad(scenario);
+      onLoad(scenario, opts);
     } catch {
       setLoadingId(null);
     }
@@ -752,28 +892,15 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // finished adventures before ones still being built (round 7: a stranger's first card, and the Play button that takes
-  // the focus, was the unfinished flagship); the first finished Showcase adventure leads, else the first finished one
-  // finished Showcase adventures, other finished ones, Showcase adventures still being built, then the rest (round 8: a
-  // builder's fresh stub went in front of the flagship)
-  const rank = (m: ScenarioMeta) => (underConstruction(m) ? 2 : 0) + (m.showcase ? 0 : 1);
-  const sorted = metas.map((m, k) => ({ m, k })).sort((a, b) => rank(a.m) - rank(b.m) || a.k - b.k).map((x) => x.m);
-  const finished = sorted.filter((m) => !underConstruction(m));
-  const featured = finished.find((m) => m.showcase) ?? finished[0] ?? sorted[0];
-  const others = sorted.filter((m) => m !== featured);
-  // every adventure as an equal card, the featured one first (a Showcase adventure only gets a badge)
+  // the order is scenarios/manifest.json's, the owner's curated order (Dec 18 2026: Follow the Water, the Marguerite,
+  // Blackmarsh, As Big as It Looks, Halfmoon, Tilly, the Millpond, The Harvest, Wren); a package opened from a file or a fresh stub joins at the end
+  const featured = metas[0];
+  const others = metas.slice(1);
+  // Workshop adventures too, with friends in: a guest's app gets the host's pick from the Workshop (docs/STEAM.md
+  // milestone 8; coop/useLobby.ts), and Begin waits until everyone has it
   const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
-  // which to start with, from the cards' own data: the first two finished adventures (their play times are on the chips)
-  const starters = ordered.filter((m) => !underConstruction(m) && !m.loading && !m.error).slice(0, 2);
-  // one recommendation the list under it can't make (round 9: the play times were already on the chips): the shortest
-  // finished game, by its short name, how long, and "no deaths" for a young audience; only on the door
-  const first = [...starters].sort((a, b) => (a.estimated_minutes ?? 999) - (b.estimated_minutes ?? 999))[0];
-  const shortName = (t: string) => (/^(The|A|An) /.test(t) ? t : t.split(' ')[0]);
-  const startHint = first
-    ? `New here? Start with ${shortName(first.title)}${first.estimated_minutes ? `: about ${spellMinutes(first.estimated_minutes)}` : ''}${first.audience === 'young' ? ', no deaths' : ''}.`
-    : 'Pick one and play.';
   // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
   const fromPrompt = ordered.find((m) => m.madePrompt && m.cover && !m.loading && !m.error);
   // The title theme (MENU_MUSIC), looping under the splash and the menu, faded in; browsers that block autoplay start
@@ -781,7 +908,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   // away. If it can't load, the showcase's metadata.menu_audio plays instead (at its menu_audio_volume).
   const fallbackAudio = useRef<{ url: string; volume: number } | null>(null);
   fallbackAudio.current = featured?.menuAudio ? { url: `/scenarios/${featured.id}/${featured.menuAudio}`, volume: featured.menuVolume ?? 0.7 } : null;
-  // ♪ Sound on/off on the menu's foot (round 7: a Sierra front end lets you turn it down): the title theme and the UI
+  // ♪ Sound on/off on the menu's foot (round 7: an old front end lets you turn it down): the title theme and the UI
   // sounds, remembered per browser
   const [soundOff, setSoundOff] = useState(() => { try { return localStorage.getItem(MENU_SOUND_KEY) === 'off'; } catch { return false; } });
   const themeRef = useRef<HTMLAudioElement | null>(null);
@@ -792,6 +919,9 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   }, [soundOff]);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const closeCredits = () => { playUiSound('back'); setCreditsOpen(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-menu-credits]')?.focus()); };
+  // Cursors (CursorPanel.tsx): the cursor sets, from the foot's pill and the Supporter Pack banner on the Play page
+  const [cursorsOpen, setCursorsOpen] = useState(false);
+  const closeCursors = useCallback(() => { playUiSound('back'); setCursorsOpen(false); }, []);
   useEffect(() => {
     let menuVolume = MENU_MUSIC_VOLUME, live = true;
     const a = new Audio(MENU_MUSIC);
@@ -829,6 +959,44 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     else play(id);
   };
   const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
+  // Continue (the card, when there is a save: saves.ts): the newest save, no under-construction notice (played before)
+  const continueGame = (id: string) => { if (loadingId) return; setNotice(null); enterFullscreen(); void handleCardClick(id, { continue: true }); };
+  // ‹ Menu, or Leave a lobby with friends in it: a Steam lobby (host or guest) is left, then back to the doors
+  const goBack = () => { if (lobby.role !== 'solo') lobby.onLeave(); setSection(null); };
+  // a card in a lobby with friends: the host chooses (a guest's suggestion shows as their avatar), a guest suggests and
+  // sees the host's pick; alone, a card is played as ever
+  const lobbyCard = (m: ScenarioMeta) => {
+    if (!together) return {};
+    const picked = lobby.pick === m.id;
+    const seat = (slot: number) => lobby.seats.find((x) => x.slot === slot);
+    const tagFor = (slot: number, text: string) => ({ slot, text, colour: seatColour(slot), initial: initialOf(seat(slot)?.name ?? '?') });
+    if (lobby.role === 'host') {
+      const fans = lobby.suggestions.filter((x) => x.scenario === m.id && seat(x.slot));
+      const name = fans.length ? seat(fans[0].slot)!.name : '';
+      return {
+        selected: picked,
+        action: { label: picked ? '✓ Chosen' : 'Choose', kind: picked ? 'gold' : 'glass', onClick: () => lobby.onChoose(m.id) } as const,
+        tag: fans.length ? tagFor(fans[0].slot, fans.length === 1 ? `${name} likes this` : `${name} and ${fans.length - 1} more like this`) : undefined,
+      };
+    }
+    const host = lobby.seats.find((x) => x.host);
+    const mine = lobby.mySuggestion === m.id;
+    return {
+      selected: picked,
+      haveIt: picked,
+      action: { label: mine ? 'Suggested ✓' : 'Suggest', kind: 'glass', onClick: () => lobby.onSuggest(m.id) } as const,
+      tag: picked && host ? tagFor(host.slot, `${hostName} chose this`) : undefined,
+    };
+  };
+  useEffect(() => {
+    if (!openPlay || openPlay === openPlayDone) return;
+    openPlayDone = openPlay;
+    // a Steam invite landed, or a game came back to the lobby: straight to the Play page, whatever was open
+    splashSeen = true;
+    setSplash('gone'); setNotice(null); setCodeFor(null); setCreditsOpen(false); setCursorsOpen(false); setPromptOpen(false);
+    openSection('community');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPlay]);
   // "Enter a code" on a card (setting.passwords): the password screen for that adventure (its id)
   const [codeFor, setCodeFor] = useState<string | null>(null);
   const codeMeta = codeFor ? metas.find((m) => m.id === codeFor) : undefined;
@@ -854,10 +1022,10 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
     void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
       .then(() => { setCopiedId(m.id); setTimeout(() => setCopiedId(null), 1800); }).catch(() => {});
   };
-  const openGuide = (id: string) => window.open(`/?docs=${id}`, '_blank', 'noopener');
+  const openGuide = (id: string, anchor?: string) => window.open(`/?docs=${id}${anchor ? `#${anchor}` : ''}`, '_blank', 'noopener');
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
   // ?menu (the guide reader's way back) skips it too: the reader is only reached from the menu
-  const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(() => (splashSeen || new URLSearchParams(window.location.search).has('menu') ? 'gone' : 'on'));
+  const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(() => (splashSeen || freshOpenPlay || new URLSearchParams(window.location.search).has('menu') ? 'gone' : 'on'));
   // the reveal plays each time the splash shows (the first load, and after Exit); a click or key during it finishes
   // it at once, and the next one begins (so a click never lands on a half-drawn screen)
   const [reveal, setReveal] = useState<'playing' | 'done'>(() => (reducedMotion() ? 'done' : 'playing'));
@@ -898,16 +1066,17 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (notice || codeFor) return;   // the under-construction notice and the password screen have the keys
+      if (notice || codeFor || cursorsOpen) return;   // the under-construction notice, the password screen and Cursors have the keys
       if (creditsOpen) { if (e.key === 'Escape') { e.preventDefault(); closeCredits(); } return; }
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
-      if (e.key === 'Escape' && section) { playUiSound('back'); setSection(null); return; }
+      // Escape goes back, but never walks out of a lobby with friends in it (Leave does that)
+      if (e.key === 'Escape' && section) { if (section === 'community' && together) return; playUiSound('back'); if (section === 'community') goBack(); else setSection(null); return; }
       if (e.key !== 'Enter' || /^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '')) return;   // Enter in a field submits its form
       // Enter opens the adventures; on that page, Enter plays the first card (the featured Showcase adventure)
       e.preventDefault();
       if (!section) { playUiSound('open'); openSection('community'); }
-      else if (section === 'community' && featured && !featured.loading && !featured.error && !loadingId) { playUiSound('select'); start(featured.id); }
+      else if (section === 'community' && !together && featured && !featured.loading && !featured.error && !loadingId) { playUiSound('select'); start(featured.id); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -978,8 +1147,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
   return (
     <div style={styles.screen} data-title-screen {...uiHandlers}>
-      <style>{'@keyframes kq-title-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } } @keyframes kq-door-breathe { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.06); } } @keyframes kq-door-hover { 0%, 100% { transform: scale(1.03) translate(0, 0); } 50% { transform: scale(1.075) translate(-0.5%, -0.7%); } } @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } } @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } } @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } } @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } } @keyframes kq-go-glow { 0%, 100% { box-shadow: 0 0 0 rgba(240,210,122,0); } 50% { box-shadow: 0 0 18px rgba(240,210,122,0.55); } } [data-door] { transition: flex 0.45s ease, border-color 0.3s ease, box-shadow 0.5s ease, transform 0.45s ease !important; } [data-door]:hover, [data-door]:focus-visible { border-color: #f0d27a !important; outline: none; box-shadow: 0 0 0 1px rgba(240,210,122,0.5), 0 10px 50px rgba(0,0,0,0.6), 0 0 46px rgba(217,181,74,0.22), inset 0 0 80px rgba(240,210,122,0.07); transform: translateY(-3px); } [data-door]:hover [data-door-art], [data-door]:focus-visible [data-door-art] { filter: brightness(1.04) saturate(1.08) !important; animation: kq-door-hover 7s ease-in-out infinite !important; } [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; } [data-door] [data-door-art] { transform: scale(1.02); } [data-door-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; } [data-door]:hover [data-door-sheen], [data-door]:focus-visible [data-door-sheen] { animation: kq-sheen 1.5s ease-out 0.05s 1 both; } [data-door-motes] { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 52%); } [data-door]:hover [data-door-motes], [data-door]:focus-visible [data-door-motes] { opacity: 1; } [data-door-motes] span { position: absolute; bottom: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe6 0%, #f0d27a 45%, rgba(240,210,122,0) 72%); box-shadow: 0 0 8px rgba(240,210,122,0.9); mix-blend-mode: screen; animation: kq-mote var(--d) linear var(--delay) infinite, kq-mote-twinkle 1.7s ease-in-out infinite; animation-play-state: paused; } [data-door]:hover [data-door-motes] span, [data-door]:focus-visible [data-door-motes] span { animation-play-state: running; } [data-door] [data-door-name] { transition: text-shadow 0.5s ease, letter-spacing 0.6s ease; } [data-door]:hover [data-door-name], [data-door]:focus-visible [data-door-name] { text-shadow: 0 2px 16px rgba(0,0,0,0.8), 0 0 24px rgba(240,210,122,0.45); letter-spacing: 4px !important; } [data-door]:hover [data-door-go], [data-door]:focus-visible [data-door-go] { animation: kq-go-glow 2.2s ease-in-out infinite; background: #f0d27a !important; } [data-card]:hover { border-color: #f0d27a !important; } [data-doc-link]:hover, [data-doc-link]:focus-visible { color: #f0d27a !important; text-decoration: underline !important; outline: none; } @media (max-width: 900px) { [data-doors] { flex-direction: column !important; overflow-y: auto; } [data-door] { min-height: 340px; flex: none !important; } [data-door="build"] { min-height: 400px; } [data-door]:hover { transform: none; } [data-menu-foot] { padding-top: 10px !important; } } @media (max-width: 600px) { [data-title-rule] { display: none; } [data-title-name] { font-size: clamp(18px, 7cqi, 40px) !important; } [data-door-name] { font-size: 21px !important; } } @media (prefers-reduced-motion: reduce) { [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go] { animation: none !important; transition: none !important; } [data-door]:hover { transform: none; } }'}</style>
-      <style>{ADVENTURE_CARD_CSS}</style>
+      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS + SUPPORTER_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -992,85 +1160,108 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
         </div>
       )}
 
-      {/* Three ways in. Each opens onto as much as it needs. */}
-      <div data-doors data-palette-in={doorsIn ? 'late' : undefined} style={styles.doors} inert={menuCovered} aria-hidden={menuCovered || undefined}>
-        <button data-door="community" style={styles.door} onClick={() => openSection('community')}>
-          <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.community) }} />
-          <div style={styles.doorShade} />
-          <DoorLife />
-          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
-            <div style={styles.doorKicker}>I'm here to play</div>
-            <div data-door-name style={styles.doorName}>Play an adventure</div>
-            <div style={styles.doorLine}>{startHint}</div>
-            <div data-door-picks style={styles.doorPicks}>
-              {featured && <div data-door-showcase><AdventureChip a={featured} badge={badges} /></div>}
-              {others.slice(0, 2).map((o) => <AdventureChip key={o.id} a={o} badge={badges} />)}
-            </div>
-            <span data-door-go style={styles.doorGo}>Choose an adventure</span>
-          </div>
-        </button>
-        <button data-door="build" style={styles.door} onClick={() => openSection('build')}>
-          <div data-door-art style={{ ...styles.doorArt, backgroundImage: bg(ART.build) }} />
-          <div style={styles.doorShade} />
-          <DoorLife />
-          <div data-door-text style={{ ...styles.doorText, zoom: doorZoom } as CSSProperties}>
-            <div style={styles.doorKicker}>I'm here to make one</div>
-            <div data-door-name style={styles.doorName}>Build your own</div>
-            <div data-infinite style={styles.infinite}>Every game here is made this way.</div>
-            <div data-door-genres style={styles.genreChips}>
-              {GENRES.map((g) => <span key={g.name} style={styles.genreChip}>{g.name}</span>)}
-            </div>
-            {/* the counts and the JSON + images + audio formula live on the Build page's header, not on a player's door (round 7) */}
-            <div style={styles.doorLine}>Describe one to your own AI agent and let it build it, or write the JSON yourself with the editor and the checkers.</div>
-            <span data-door-go style={styles.doorGo}>Start building</span>
-          </div>
-        </button>
+      {/* The menu: the gallery painting, blurred, behind the name, the small glass pills and the two painted doors */}
+      <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.splash) }} /><div className="ae-menu-shade" aria-hidden="true" />
+      <div className="ae-ui ae-menu-head" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
+        <div className="ae-display ae-brand">Adventure Engine</div>
+        <div data-menu-foot className="ae-menu-pills">
+          <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
+          <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => setCursorsOpen(true)} title="Your pointer's look">Cursors</button>
+          <button data-menu-credits className="ae-pill" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>Credits</button>
+          <button data-menu-exit className="ae-pill" onClick={exitApp} title="Leave Adventure Engine">Exit</button>
+        </div>
       </div>
-      <div data-menu-foot data-palette-in={doorsIn ? 'late' : undefined} style={styles.foot} inert={menuCovered} aria-hidden={menuCovered || undefined}>
-        <button data-menu-exit style={styles.exit} onClick={exitApp} title="Leave Adventure Engine">⏻ Exit</button>
-        <span style={{ display: 'flex', gap: '10px' }}>
-          <button data-menu-sound style={styles.exit} aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
-          <button data-menu-credits style={styles.exit} aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>Credits</button>
-        </span>
+      <div data-doors className="ae-ui" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
+        <button data-door="community" className="ae-door" onClick={() => openSection('community')}>
+          <div data-door-art style={{ backgroundImage: bg(ART.community) }} />
+          <div className="ae-door-shade" />
+          <DoorLife />
+          <div data-door-text>
+            <div data-door-name className="ae-display">Play an adventure</div>
+            <div data-door-line>On your own, or with up to three friends</div>
+            <span data-door-go className="ae-cta">Play →</span>
+          </div>
+        </button>
+        <button data-door="build" className="ae-door" onClick={() => openSection('build')}>
+          <div data-door-art style={{ backgroundImage: bg(ART.build) }} />
+          <div className="ae-door-shade" />
+          <DoorLife />
+          <div data-door-text>
+            <div data-door-name className="ae-display">Build your own</div>
+            <div data-door-line>Make a whole game from one file</div>
+            <span data-door-go className="ae-ghost">Start building →</span>
+          </div>
+        </button>
       </div>
       {creditsOpen && <MenuCredits onClose={closeCredits} />}
+      {cursorsOpen && <CursorPanel onClose={closeCursors} />}
 
       {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.splash)} onClick={leaveSplash} onTyped={onTyped} />}
 
       {section === 'community' && (
-        <div data-menu-page="community" data-palette-in style={styles.page} {...dropHandlers}>
-          <div style={{ ...styles.pageArt, backgroundImage: bg(ART.community) }} /><div style={styles.pageShade} />
-          <div style={styles.frame}>
-            <div style={styles.frameHead}>
-              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-              <div style={styles.frameTitle}>Play an adventure</div>
-              <div style={styles.frameLead}>Every adventure made with Adventure Engine, or load an adventure file someone sent you.</div>
+        <div data-menu-page="community" data-palette-in className="ae-ui ae-lobby" data-lobby-role={lobby.role} data-together={together ? '' : undefined} style={styles.page} {...dropHandlers}>
+          <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.community) }} /><div className="ae-menu-shade" aria-hidden="true" />
+          <div data-community className="ae-lobby-frame">
+            <div className="ae-lobby-top">
+              <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
+              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026) */}
+              <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>
+              <LobbySeats lobby={lobby} />
             </div>
-            {/* phones lay the cards out readable and scroll; a desktop window still fits it all on one screen */}
-            {/* the cards fill the page: laid out at a width, then scaled (up on a big screen, down on a small one) until
-                they fill the height too; the width always fills */}
-            <FitBox min={0.8} max={3}>
-              {/* the padding keeps room under the header for a hovered card's lift (3px) and gold ring (on a phone,
-                  where FitBox scrolls and so clips, it keeps them inside the scroll box) */}
-              <div data-community style={{ display: 'grid', gap: '18px', flex: 1, gridTemplateRows: 'minmax(0, 1fr) auto', padding: '8px 6px 4px' }}>
-                <div data-adventure-grid style={wideMenu ? { ...styles.adventureGrid, gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, ordered.length))}, minmax(0, 1fr))` } : styles.adventureGrid}>
-                  {ordered.map((m) => (
-                    <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
-                      copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
-                      onCode={m.passwords?.length ? () => setCodeFor(m.id) : undefined} />
-                  ))}
+            <div className="ae-lobby-head">
+              <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
+              {/* said once, beside the title, instead of on every card (owner, Dec 18 2026); beside, not under, to keep height for the cards */}
+              <p data-lobby-made className="ae-lobby-made">{MAKER_LINE}</p>
+            </div>
+            <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
+              style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
+              <AdventureCarousel show={together && lobby.pick ? ordered.findIndex((m) => m.id === lobby.pick) : undefined}>
+              {ordered.map((m) => {
+                const ws = isWorkshopId(m.id) ? wsItem(m.id) : undefined;
+                return (
+                  <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
+                    copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
+                    onCode={!together && m.passwords?.length ? () => setCodeFor(m.id) : undefined}
+                    onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
+                    finished={lastFinish(m.id) ?? undefined}
+                    workshop={ws ? cardWorkshop(ws) : undefined}
+                    {...lobbyCard(m)} />
+                );
+              })}
+              {!together && wsPending.map((it) => (
+                <AdventureCard key={it.id} a={{ id: it.id, title: workshopTitle(it), loading: true }} busy onPlay={() => {}} workshop={cardWorkshop(it)} />
+              ))}
+              </AdventureCarousel>
+              <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.ready ? 'ready' : 'no-steam'}
+                count={workshop.items.length} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
+            </div>
+            <div className="ae-lobby-bottom">
+              {together ? (
+                <div className="ae-lobby-together">
+                  <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title ?? lobby.pickTitle} />
+                  <LobbyChat lobby={lobby} />
                 </div>
-                <div data-community-more style={styles.sideRow}>
-                  <SideCard icon="+" title="Load an adventure file" text={pkgBusy ? `Opening ${pkgBusy}…` : 'A package (.zip) or a scenario.json someone shared with you. Or drop it on this page.'} tag={pkgBusy ? 'Opening…' : 'Open file →'} onClick={() => fileRef.current?.click()} />
+              ) : (
+                <div data-community-more>
+                  <button data-load-file className="ae-glass ae-load" onClick={() => fileRef.current?.click()}>
+                    <span className="ae-load-icon" aria-hidden="true">+</span>
+                    <span><b>{pkgBusy ? `Opening ${pkgBusy}…` : 'Load an adventure file'}</b><span className="ae-dim"> · someone sent you one? A .zip or a scenario.json, or drop it on this page</span></span>
+                  </button>
                 </div>
-              </div>
-            </FitBox>
+              )}
+            </div>
           </div>
           {dragging && (
             <div data-drop-overlay style={styles.dropOverlay}>
               <div style={styles.dropBox}>Drop the adventure here<div style={styles.dropSub}>a package (.zip) or a scenario.json</div></div>
             </div>
           )}
+        </div>
+      )}
+      {section === 'community' && (lobby.status?.text || toast) && (
+        <div data-lobby-toast className="ae-glass ae-toast" role="status" aria-live="polite" data-tone={lobby.status?.text ? lobby.status.tone : 'info'}>
+          <span>{lobby.status?.text || toast}</span>
+          {!lobby.status?.text && <button className="ae-round" aria-label="Close" onClick={() => setToast(null)}>✕</button>}
         </div>
       )}
 
@@ -1103,14 +1294,18 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
               ))}
               <div data-build-numbers style={styles.headNumbers}>
                 {BUILD_NUMBERS.map((x, k) => (
-                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{narrow ? (x.short ?? x.label) : x.label}</div></div>
+                  <div key={x.label} style={styles.headNumber}><div style={{ ...styles.headNumberN, color: NUMBER_COLORS[k], textShadow: `0 0 14px ${NUMBER_COLORS[k]}59` }}>{x.n}</div><div style={styles.numberL}>{vw < 2400 ? (x.short ?? x.label) : x.label}</div></div>
                 ))}
               </div>
             </div>
             {/* each tab fills the screen: laid out, then scaled up (or down) until it fills the height; a phone scrolls */}
             {/* body text (14 px) never under 13 px nor over about 20 px: below that a laptop tab scrolls instead of shrinking
                 to fine print, above it a big screen leaves the panels taller rather than billboard type (round 7) */}
-            <FitBox key={buildTab} max={narrow ? 1 : 1.45} min={narrow ? 1 : 0.93}>
+            {/* the gallery is long: it scrolls inside its tab at full size rather than shrinking to fit (the owner, Dec 16 2026) */}
+            {buildTab === 'see' && (
+              <div data-gallery-scroll style={styles.galleryScroll}><SeeItInAction zoom={narrow ? 1 : headZoom} /></div>
+            )}
+            {buildTab !== 'see' && <FitBox key={buildTab} max={narrow ? 1 : 1.45} min={narrow ? 1 : 0.93}>
               {buildTab === 'make' && <BuildMatrix />}
               {buildTab === 'ways' && (
                 <div data-build-routes style={buildCols}>
@@ -1182,7 +1377,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.teal) }}>✦ Guides for people</div>
                     {HUMAN_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc, (g as { anchor?: string }).anchor)}>{g.title} →</button>
                         <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
@@ -1191,7 +1386,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Guides for AI agents</div>
                     {AI_GUIDES.map((g) => (
                       <div key={g.title} style={styles.guide}>
-                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc)}>{g.title} →</button>
+                        <button data-doc-link data-read-here={g.doc} style={styles.docLink} onClick={() => openGuide(g.doc, (g as { anchor?: string }).anchor)}>{g.title} →</button>
                         <div style={styles.stepText}>{g.text} <a data-doc-link data-github style={styles.ghLink} href={GH(g.path)} target="_blank" rel="noopener">on GitHub ↗</a></div>
                       </div>
                     ))}
@@ -1225,7 +1420,7 @@ export function ScenarioLoader({ onLoad, autoLaunch }: ScenarioLoaderProps) {
                   </div>
                 </div>
               )}
-            </FitBox>
+            </FitBox>}
           </div>
           {promptOpen && <PromptDialog narrow={narrow} copied={copied} onCopy={copyPrompt} onClose={() => setPromptOpen(false)} />}
         </div>
@@ -1239,7 +1434,7 @@ function MenuCredits({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeRef.current?.focus(); }, []);
   const rows: [string, string][] = [
-    ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the Sierra manner, built by AI agents with a person directing them.'],
+    ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the manner of the early-90s classics, built by AI agents with a person directing them.'],
     ['The gallery painting', 'Made by the project\'s maker in Gemini, then edited to hang our three games on its walls.'],
     ['Title theme', '"Invitation to Adventure", by the project\'s maker.'],
     ['Menu sounds', 'Made in code: no recordings.'],
@@ -1294,7 +1489,7 @@ function NewAdventure() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // plain: the JSON alone, to edit by hand; showcase: the generator, make.py and stand-ins the agent prompt scaffolds
-  const [template, setTemplate] = useState<'plain' | 'showcase'>('plain');
+  const [template, setTemplate] = useState<'plain' | 'showcase'>('showcase');
   // the showcase scaffold's questions (the agent prompt's step 3); blank ones keep the scaffold's defaults
   const [idea, setIdea] = useState('');
   const [hero, setHero] = useState('');
@@ -1341,8 +1536,8 @@ function NewAdventure() {
         </label>
         <label style={{ ...newStyles.label, flex: '0 1 auto' }}>Start from
           <select data-new-template style={newStyles.select} value={template} disabled={busy} onChange={(e) => setTemplate(e.target.value as 'plain' | 'showcase')}>
-            <option value="plain">A JSON file to edit</option>
-            <option value="showcase">A generator (the agent's way)</option>
+            <option value="showcase">A generator script (recommended)</option>
+            <option value="plain">One JSON file (by hand)</option>
           </select>
         </label>
         <button data-new-create type="submit" style={{ ...newStyles.create, ...(busy ? { opacity: 0.6, cursor: 'wait' } : null) }} disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
@@ -1411,7 +1606,7 @@ const newStyles: Record<string, CSSProperties> = {
     appearance: 'none', WebkitAppearance: 'none', background: `rgba(0,0,0,0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9b54a'/%3E%3C/svg%3E") no-repeat right 10px center`,
     border: `1px solid ${ACCENT.teal}88`, borderRadius: '4px', color: '#e8dcc0', padding: '6px 28px 6px 8px', fontSize: '14px', minWidth: 0, cursor: 'pointer', fontFamily: 'inherit',
   },
-  create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.teal, color: '#0b1a18', border: 'none', borderRadius: '4px', cursor: 'pointer' },
+  create: { fontFamily: MONO, fontSize: '12px', letterSpacing: '1.5px', textTransform: 'uppercase', padding: '8px 14px', background: ACCENT.gold, color: '#1a1206', border: 'none', borderRadius: '4px', cursor: 'pointer' },
   error: { color: '#ffb4a0', fontSize: '13px', lineHeight: 1.4 },
   made: { display: 'grid', gap: '4px', color: '#d8ccae', fontSize: '13px', lineHeight: 1.4 },
 };

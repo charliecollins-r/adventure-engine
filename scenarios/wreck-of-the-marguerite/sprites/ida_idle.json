@@ -1,0 +1,48 @@
+{
+  "file": "sprites/ida_idle.png",
+  "frame_width": 58,
+  "frame_height": 95,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 1.5,
+  "scale": 2.0,
+  "directions": [
+    "down",
+    "right",
+    "up"
+  ],
+  "anchors": {
+    "hose": [
+      [
+        [
+          30,
+          11
+        ],
+        [
+          30,
+          10
+        ]
+      ],
+      [
+        [
+          25,
+          12
+        ],
+        [
+          25,
+          11
+        ]
+      ],
+      [
+        [
+          28,
+          11
+        ],
+        [
+          28,
+          10
+        ]
+      ]
+    ]
+  }
+}

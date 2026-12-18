@@ -46,12 +46,12 @@ const WIN = [
   { do: 'interact', obj: 'door', verb: 'hand' },
 ];
 
-function run(route, mutate = (s) => s) {
+function run(route, mutate = (s) => s, extra = []) {
   const d = mkdtempSync(join(tmpdir(), 'route-check-'));
   mkdirSync(join(d, 'scripts', 'playthrough'), { recursive: true });
   writeFileSync(join(d, 'scenario.json'), JSON.stringify(mutate(scenario())));
   writeFileSync(join(d, 'scripts', 'playthrough', 'route.json'), JSON.stringify(route));
-  return spawnSync(process.execPath, [TOOL, d], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [TOOL, d, ...extra], { encoding: 'utf8' });
 }
 
 test('route-check: a route that wins passes', () => {
@@ -101,6 +101,13 @@ test('route-check: a "reach" step ends a route that proves a part of the game', 
   assert.match(r.stdout, /must be the route's last/);
 });
 
+test('route-check --state: a route ending in a "reach" step prints the state there', () => {
+  const r = run([...WIN.slice(0, 4), { do: 'reach', view: 'cell' }], undefined, ['--state']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const effects = JSON.parse(r.stdout);
+  assert.ok(effects.some((e) => e.type === 'add_item' && e.item === 'key'), r.stdout);
+});
+
 test('route-check: the showcases\' routes (Tilly) replay to a win', () => {
   const r = spawnSync(process.execPath, [TOOL, 'tilly-and-the-attic-door'], { encoding: 'utf8', cwd: ROOT });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -144,4 +151,19 @@ test('route-check: a password that starts on another day than the route has wher
   r = run(WIN, days('3'));
   assert.equal(r.status, 1);
   assert.match(r.stdout, /password "key" starts with day = 3, but the route has day = 2 at step 3, where its code is shown/);
+});
+
+test('route-check: a rhythm step plays the open rhythm widget right (its on_solve), and fails with none open', () => {
+  // the door, handled, opens a song; solving it wins
+  const song = (s) => {
+    s.puzzle_widgets = [{ id: 'song', widget_type: 'rhythm', config: { phrases: ['SLS'] }, on_solve: [{ type: 'game_over', result: 'win', title: 'Sung', reason: 'Free.' }] }];
+    s.objects.find((o) => o.id === 'door').interactions = [{ verb: 'hand', when: [], then: [{ type: 'open_widget', widget: 'song' }] }];
+    return s;
+  };
+  let r = run([{ do: 'interact', obj: 'door', verb: 'hand' }, { do: 'rhythm' }], song);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /wins \("Sung"\)/);
+  r = run([{ do: 'rhythm' }], song);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /no rhythm widget is open/);
 });

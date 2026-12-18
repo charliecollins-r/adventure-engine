@@ -1,5 +1,7 @@
-"""Tilly's attic ambience: soft rain on the roof, the odd heavier drip, a far-off rumble, a creak of old
-beams. Synthesised (no licence to worry about), seamless 60 s loop. Writes audio/attic_rain.mp3.
+"""Tilly's attic ambience, audio/attic_rain.mp3: the owner's recorded rain (audio/source/attic_rain_real.mp3, made in
+ElevenLabs Sound Effects from the runbook's rain_bed step) cut to a seamless loop with a 2 s crossfade and mastered to
+-20 LUFS. Without that file it falls back to the old synthesised rain (soft rain on the roof, the odd heavier drip, a
+far-off rumble, a creak of old beams; a seamless 60 s loop).
 Also the chimes, the sad trombone, the door creak and the chest lid. Every file is mastered by
 tools/advkit/audio.py (measure, gain, limiter, measure again), never ffmpeg's one-pass loudnorm (it misses short clips).
 Run from the scenario folder: python3 scripts/make_ambience.py (needs NumPy and ffmpeg)."""
@@ -18,6 +20,12 @@ def lp_fft(x, cutoff, lo=0):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
     X[(f > cutoff) | (f < lo)] = 0
     return np.fft.irfft(X, len(x))
+
+REAL_RAIN = 'audio/source/attic_rain_real.mp3'
+if os.path.exists(REAL_RAIN):
+    # a 20 s take of steady rain: cut where the 2 s after the cut sound most like the start, crossfaded (equal power)
+    secs, lufs = audio.seamless_loop(REAL_RAIN, 'audio/attic_rain.mp3', bpm=60, beats=18, crossfade=2.0, lufs_target=-20.0)
+    print(f'wrote audio/attic_rain.mp3 (the recorded rain, a {secs:.1f} s loop)', round(lufs, 1), 'LUFS')
 
 # rain bed: band-limited noise, gently swelling (periods divide 60 s, so it loops)
 bed = lp_fft(rng.standard_normal(N), 5200, 180)
@@ -56,7 +64,8 @@ out[p:p + n] += 0.12 * cre / np.abs(cre).max() * np.sin(np.pi * tt / tt[-1])
 # seamless loop: crossfade the last 2 s into the start
 xf = 2 * SR; w = np.linspace(0, 1, xf)
 out[:xf] = out[:xf] * w + out[-xf:] * (1 - w); out = out[:-xf]
-print('wrote audio/attic_rain.mp3', round(audio.master_array(out, SR, 'audio/attic_rain.mp3', -25, limit=0.7), 1), 'LUFS')
+if not os.path.exists(REAL_RAIN):
+    print('wrote audio/attic_rain.mp3', round(audio.master_array(out, SR, 'audio/attic_rain.mp3', -25, limit=0.7), 1), 'LUFS')
 
 # little music-box chimes: picking something up, combining two things, and the door opening (win)
 def bell(freq, dur=0.9, amp=0.5):

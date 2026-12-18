@@ -1,0 +1,48 @@
+{
+  "file": "sprites/ida_float.png",
+  "frame_width": 162,
+  "frame_height": 98,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 1,
+  "scale": 2.0,
+  "directions": [
+    "right",
+    "down",
+    "up"
+  ],
+  "anchors": {
+    "hose": [
+      [
+        [
+          81,
+          13
+        ],
+        [
+          81,
+          13
+        ]
+      ],
+      [
+        [
+          81,
+          13
+        ],
+        [
+          81,
+          12
+        ]
+      ],
+      [
+        [
+          81,
+          13
+        ],
+        [
+          81,
+          12
+        ]
+      ]
+    ]
+  }
+}

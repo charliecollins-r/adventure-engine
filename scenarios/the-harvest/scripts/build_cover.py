@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""The Community card's cover: the spacewalk above Earth, the Stasis Hold, and the Specimen Archive with the pilot
-standing at the base of its pedestal (the owner's call: he was hard to see in the Hold), cut on a slant. Each room is
-drawn as the player first sees it, with every sprite that shows (tools/advkit/cover.py room_as_played: the log
-crystal, the holographic planets, the cataloguer...), so the cover never gives away which things are pickups.
-Writes covers/cover_collage.webp (1920x1080, metadata.cover); `--spec` prints the panels for tools/cover-video.mjs,
-which films the same slices live for the hover loop (covers/cover_live.mp4/.webm, metadata.cover_video).
-The pilot stands at 0.9 of his floor size: the pedestal stands a little behind the floor where he walks."""
+"""The card's cover: the spacewalk the game opens on: the pilot small just below and left of the satellite, Earth below, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
+(centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
+Writes covers/cover_collage.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
+hover loop (covers/cover_live.mp4/.webm, metadata.cover_video)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
 from advkit.cover import cover_main
@@ -13,12 +11,12 @@ from advkit.cover import cover_main
 SPEC = {
     "still": "covers/cover_collage.webp",
     "video": "covers/cover_live",
-    "panels": [
-        {"view": "intro_spacewalk", "centre": 1192, "hero": False},
-        {"view": "act1_stasis_hold", "centre": 960, "hero": False},
-        # on the grating, left of the pedestal's base, facing right to it
-        {"view": "act1_specimen_archive", "centre": 945, "hero": {"at": [434, 576], "facing": "right", "scale": 0.9}},
-    ],
+    "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
+    "panels": [{"view": "intro_spacewalk", "centre": 1120, "hero": {"sprite_set": "eva_tune", "at": (500, 530)}}],
+    # the spacewalk the game opens on: the pilot small against the satellite, Earth below (owner, Dec 17 2026: each
+    # card its own subject and framing; the opening, so nothing is given away); the slice on the satellite, dish to
+    # boom, with him floating just below and to the left of its body (owner, Dec 17 2026: "framed a little weird" with
+    # him on the card's edge)
 }
 
 if __name__ == '__main__':

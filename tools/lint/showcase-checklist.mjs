@@ -1,6 +1,7 @@
 // The Showcase Recipe (agent guide, .claude/skills/scenario-builder/SKILL.md) as a checklist: every item a machine
 // can check is checked (pass or fail), and the ones only eyes can judge are listed as manual, with how to check them.
-// `validate-scenario.mjs --showcase` prints it; each fail is also a warning. checklist(scenario, { dir }) -> rows of
+// `validate-scenario.mjs --showcase` prints it; each fail is also a warning (except a row with `warn: false`: the
+// opening row, printed as FAIL while the showcases built before the rule get their intros). checklist(scenario, { dir }) -> rows of
 // { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -18,7 +19,49 @@ const allEffects = (s) => {
   return deep(out);
 };
 
-export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {}) {
+/** How a scene moves: a sprite that travels or turns (move, spin), or effects that animate (particles, stars_out, sparks). */
+const sceneMoves = (sc) => (sc.sprites || []).some((sp) => sp && (sp.move || sp.spin))
+  || (sc.effects || []).some((e) => e && ['particles', 'stars_out', 'sparks'].includes(e.type));
+const sceneSounds = (sc) => !!(sc.sound || sc.loop || sc.music || (sc.sounds || []).length);
+/** Seconds an intro scene is on screen, as IntroCinematic times it: its lines (each `pause`, 0.8 before the first and
+ *  0.4 after, then 0.06 s a character, 3 s at least; a voiced line is timed by its text too, an estimate) and `tail`
+ *  (default 1), or `hold` if longer; plus the 0.7 s fade through black into the next scene. */
+export function introSeconds(scenes) {
+  let total = 0;
+  (scenes || []).forEach((sc, i) => {
+    let lines = 0;
+    (sc.lines || []).forEach((ln, j) => { lines += (ln?.pause ?? (j === 0 ? 0.8 : 0.4)) + Math.max(3, String(ln?.text || '').length * 0.06); });
+    total += Math.max(sc.hold ?? 0, lines + (sc.tail ?? 1));
+    if (i < scenes.length - 1 && (sc.transition ?? 'fade') !== 'cut') total += 0.7;
+  });
+  return Math.round(total * 10) / 10;
+}
+export const OPENING_MAX_S = 15;
+export const OPENING_ROW = 'A short animated opening shows what happened (setting.intro_scenes): sprites or particles moving, a sound, under ~15 s';
+
+/** The opening row (owner, Dec 16 2026: every scenario opens with a short animated intro). A playable prologue with
+ *  its own cutscene (The Harvest's spacewalk and abduction) counts. `warn: false`: printed as a FAIL but not raised as
+ *  a warning, so the showcases built before the rule keep their --strict checks green while they get theirs. */
+export function openingRow(s) {
+  const st = s.setting || {};
+  const scenes = Array.isArray(st.intro_scenes) ? st.intro_scenes : [];
+  const fix = 'add setting.intro_scenes from the generator: 2-4 beats, about 8-12 s, that show the inciting event (a sprite moving along a path, particles, 2-4 stand-in sounds from tools/sfx.py and an impact cue, a line of place and year), ending on the first room\'s painting (agent guide → The Opening Cinematic)';
+  if (!scenes.length) {
+    const cut = Object.values(st.cutscenes || {}).flat().filter(Boolean);
+    if (st.prologue && cut.some(sceneMoves) && cut.some(sceneSounds))
+      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn: false };
+    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn: false };
+  }
+  const secs = introSeconds(scenes);
+  const miss = [!scenes.some(sceneMoves) && 'nothing moves (give a sprite a move or spin, or add particles)',
+    !scenes.some(sceneSounds) && 'no sound (a scene sound, loop, sounds[] or music)',
+    secs > OPENING_MAX_S && `about ${secs} s long (keep it to about 8-12 s: fewer or shorter lines, a smaller hold)`].filter(Boolean);
+  const title = st.intro_title === false ? '' : ', plus the 5 s title card before it (setting.intro_title: false drops it)';
+  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}`, warn: false }
+    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scene(s), about ${secs} s${title}`, warn: false };
+}
+
+export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeVoices = null } = {}) {
   const st = s.setting || {}, md = s.metadata || {}, ch = s.character || {};
   const rows = [];
   const row = (ok, item, detail = '') => rows.push({ status: ok ? 'pass' : 'fail', item, detail: ok ? '' : detail });
@@ -35,6 +78,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   const staged = opening.some((e) => e.type === 'sequence' && (e.beats || []).some((b) => b.after_voice)) || !!st.prologue || opening.some((e) => e.type === 'play_cutscene');
   row(!!st.wake || !!st.prologue, 'The opening drops the player into the room (setting.wake, or a playable setting.prologue)', 'set setting.wake (a short fade_seconds), or a setting.prologue');
   row(staged, 'The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase\'s on_enter; advkit.voice.talk)', 'play the intro as voiced message beats in one sequence with after_voice');
+  rows.push(openingRow(s));   // the animated intro before it (a FAIL here is printed, not a warning: warn false)
 
   // 2. Poses: every physical action shows something; a talking hero moves his mouth
   const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));
@@ -175,6 +219,30 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
   const vids = [].concat(md.cover_video || []);
   row(vids.length > 0 && vids.every((v) => existsSync(join(dir, v))), 'A hover loop for the card (metadata.cover_video; node tools/cover-video.mjs)', vids.length ? `missing: ${vids.filter((v) => !existsSync(join(dir, v))).join(', ')}` : 'no metadata.cover_video');
 
+  // voices: every line on the winning route, and the catch-alls. A pass/fail row once the game says it means to be
+  // fully voiced (metadata.lint.route_voiced: true); otherwise how far it is, to check by ear. A speaker in
+  // metadata.lint.voice_pending ({"Grandpa": "why"}; "catch-alls" for the fallback lines) is waiting on an owner
+  // take: his lines don't fail the rows.
+  const pending = md.lint?.voice_pending || {};
+  const strictVoices = md.lint?.route_voiced === true;
+  const voiceRow = (ok, item, detail, info) => (ok || strictVoices ? row(ok, item, detail) : manual(item, info));
+  if (routeVoices) {
+    const bySpeaker = new Map(effects.filter((e) => e.type === 'message' && e.speaker).map((e) => [e.text, e.speaker]));
+    const silent = routeVoices.lines.filter((l) => !l.voice && !(pending[bySpeaker.get(l.text)] != null));
+    const n = routeVoices.lines.length;
+    voiceRow(!silent.length, 'Every line on the winning route is voiced (scripts/playthrough/route.json replayed; node tools/playthrough/route-check.mjs <id> --voice-json <file>)',
+      `${silent.length} of ${n} route line(s) silent: ${list(silent.map((l) => `step ${l.step}: "${l.text.slice(0, 50)}"`), 4)}`,
+      `${n - silent.length} of ${n} route lines voiced${silent.length ? `; silent: ${list(silent.map((l) => `"${l.text.slice(0, 40)}"`), 3)}` : ''} (metadata.lint.route_voiced: true makes this pass/fail)`);
+  }
+  const fbLines = [];
+  const fbWalk = (x) => { if (typeof x === 'string') fbLines.push({ text: x }); else if (Array.isArray(x)) x.forEach(fbWalk); else if (x && typeof x === 'object') { if (typeof x.text === 'string') fbLines.push(x); else Object.values(x).forEach(fbWalk); } };
+  fbWalk(st.fallbacks);
+  for (const v of s.views || []) fbWalk(v.fallbacks);
+  const fbSilent = fbLines.filter((l) => !l.voice && l.text !== '+');
+  if (fbLines.length) voiceRow(!fbSilent.length || pending['catch-alls'] != null, 'The catch-alls are voiced (setting and view fallbacks as {text, voice}; metadata.lint.voice_pending "catch-alls" while their take is with the owner)',
+    `${fbSilent.length} of ${fbLines.length} catch-all line(s) silent: ${list(fbSilent.map((l) => `"${l.text.slice(0, 40)}"`), 3)}`,
+    `${fbLines.length - fbSilent.length} of ${fbLines.length} catch-all lines voiced`);
+
   // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
@@ -186,7 +254,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix } = {})
     : 'list what the words say each clue picture shows (a drawing, a code, a count) in metadata.lint.picture_facts; --showcase then crops each picture beside its facts');
   manual('Footsteps sound like the floor (wood, rug, stone, metal)', 'listen in the game; sfx.footstep(surface=...)');
   manual('The combination is the player\'s idea: no event says it before about 20 s or the hint ladder', 'read the events and hints that name it');
-  manual('Every line on the winning route is voiced (a voiced game)', `node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
+  if (!routeVoices) manual('Every line on the winning route is voiced (a voiced game)', `write scripts/playthrough/route.json (then --showcase replays it), or node tools/softlock-search.mjs <scenario.json> --goal win --hint-trail (the route's unvoiced lines)`);
   return rows;
 }
 

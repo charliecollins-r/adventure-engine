@@ -77,9 +77,7 @@
   "Ting! The magnet taps the lamp. It goes on being a lamp.": "audio/voice/b5_wall_lamp_rod.mp3",
   "\"Hi, little lamp.\" No answer. Lamps are shy.": "audio/voice/b5_wall_lamp_talk.mp3",
   "The lamp is right over the door. One wobbly yo-yo and... no. Not today, yo-yo.": "audio/voice/b5_wall_lamp_yoyo.mp3",
-  "Left to right, just like reading! Grandpa's going to be so proud.": "audio/voice/door_proud.mp3",
   "Wait! There was a drawing in the chest lid. I should look at it!": "audio/voice/drawing_missed.mp3",
-  "I'll take it with me.": "audio/voice/drawing_take_along.mp3",
   "\"Thank you, Grandpa!\"": "audio/voice/drawing_thanks.mp3",
   "I unpin Grandpa's drawing.": "audio/voice/drawing_unpin_head.mp3",
   "Kettle's on! Take your time, puzzle-solver.": "audio/voice/grandpa_kettle.mp3",
@@ -106,5 +104,6 @@
   "I show the soldiers Grandpa's balloons. They stand up extra straight. Ten-hut!": "audio/voice/shelf_drawing.mp3",
   "The soldiers don't have a keyhole. But this key has a star on it... just like my toy chest!": "audio/voice/shelf_key.mp3",
   "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.": "audio/voice/win_cocoa.mp3",
-  "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!": "audio/voice/window_rod.mp3"
+  "I dangle my fishing rod at the window. The raindrops race right past it. No fish in the rain!": "audio/voice/window_rod.mp3",
+  "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!": "audio/voice/win_note.mp3"
 }

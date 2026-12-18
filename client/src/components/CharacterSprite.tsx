@@ -1,13 +1,15 @@
-import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
-import { useGridSnap } from '../pixelArt';
+import { useState, useEffect, useLayoutEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
+import { useGridSnap, PixelGrid } from '../pixelArt';
+import { pickSize, followSize, type SizeFollow } from '../engine/sizes';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
+import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable } from '../engine/wearables';
+import { placeWearable, tetherAttach } from '../engine/wearables';
 
 interface EquippedOverlay {
   itemId: string;
@@ -31,7 +33,11 @@ interface CharacterSpriteProps {
   shadowZ?: number;
   /** The view's sprite_filter: lights him like the room (moonlight, a dark tunnel). */
   roomFilter?: string;
+  /** The room he is in: a new one snaps his size instead of easing it (`character.size_change`). */
+  viewKey?: string;
 }
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
 function preloadSheets(scenarioId: string, config: CharacterConfig) {
@@ -43,6 +49,15 @@ function preloadSheets(scenarioId: string, config: CharacterConfig) {
     img.decode?.().catch(() => {});
     preloaded.set(url, img);
     preloadOverlay(scenarioId, set.talk_overlay);
+    for (const sz of set.sizes ?? []) {
+      if (!sz.file) continue;
+      const u = resolveAsset(scenarioId, sz.file);
+      if (preloaded.has(u)) continue;
+      const im = new Image();
+      im.src = u;
+      im.decode?.().catch(() => {});
+      preloaded.set(u, im);
+    }
   }
 }
 
@@ -59,6 +74,7 @@ export function CharacterSprite({
   depthScale = 1,
   roomFilter,
   shadowZ,
+  viewKey = '',
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
@@ -69,20 +85,48 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   const baseSet = config.sprite_sets[placement.sprite_set];
+  // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
+  // things belong to the set's own sheet, so they show only while he is drawn at its own size.
+  const pixelArt = useContext(PixelGrid) !== null;
+  const askedMul = (placement.scale ?? 1) * depthScale;
+  // character.size_change: a size that jumps in place is eased through the drawn sizes between (engine/sizes.ts)
+  const sizeSeconds = config.size_change?.seconds ?? 0;
+  const follow = useRef<SizeFollow | null>(null);
+  const [, setSizeTick] = useState(0);
+  const followed = followSize(follow.current, askedMul, placement.x, placement.y, viewKey, performance.now(),
+    reducedMotion() ? 0 : sizeSeconds);
+  follow.current = followed;
+  const easing = followed.from !== null;
+  useEffect(() => {
+    if (!easing) return;
+    const id = requestAnimationFrame(() => setSizeTick((n) => n + 1));
+    return () => cancelAnimationFrame(id);
+  });
+  const sizeMul = followed.shown;
+  const sized = baseSet ? pickSize({ file: baseSet.file, frame_width: baseSet.frame_width ?? config.frame_width,
+    frame_height: baseSet.frame_height ?? config.frame_height, scale: baseSet.scale ?? config.scale ?? 1, sizes: baseSet.sizes },
+  sizeMul, pixelArt) : null;
+  const ownSize = !sized || sized.index === 0;
   // A set with a talk_overlay keeps animating and gets mouth patches drawn over it instead (see below).
-  const overlay = baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
-  const talkName = mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
+  const overlay = ownSize && baseSet?.talk_overlay && overlayFacesThisWay(baseSet.talk_overlay, placement.facing) ? baseSet.talk_overlay : undefined;
+  const talkName = ownSize && mouth !== null && placement.frame === undefined && !baseSet?.talk_overlay ? baseSet?.talk : undefined;
   // only when the talk set can draw this facing (no talking frames from behind: his back stays as it is)
   const talkFacing = placement.facing === 'left' ? 'right' : (placement.facing ?? 'down');
   const talkCandidate = talkName ? config.sprite_sets[talkName] : undefined;
   const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
   const spriteSet = talkSet ?? baseSet;
   const snap = useGridSnap();
+  // a floating set's bob (and its worn things' and tether's) on one clock: bobClock.ts
+  const bobbing = !!spriteSet?.bob;
+  useLayoutEffect(() => { if (bobbing) lockCssBobs(); });
   if (!spriteSet) return null;
 
-  const fw = spriteSet.frame_width ?? config.frame_width;
-  const fh = spriteSet.frame_height ?? config.frame_height;
-  const scale = (spriteSet.scale ?? config.scale ?? 1) * (placement.scale ?? 1) * depthScale;
+  const fw = talkSet || !sized ? spriteSet.frame_width ?? config.frame_width : sized.frame_width;
+  const fh = talkSet || !sized ? spriteSet.frame_height ?? config.frame_height : sized.frame_height;
+  const sheetFile = talkSet || !sized ? spriteSet.file : sized.file;
+  const scale = talkSet || !sized
+    ? (spriteSet.scale ?? config.scale ?? 1) * (pixelArt ? 1 : sizeMul)
+    : sized.scale;
   const frameRate = spriteSet.frame_rate ?? 6;
   const isStatic = placement.frame !== undefined || frameRate <= 0;
 
@@ -143,7 +187,7 @@ export function CharacterSprite({
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
-    backgroundImage: `url(${resolveAsset(scenarioId, spriteSet.file)})`,
+    backgroundImage: `url(${resolveAsset(scenarioId, sheetFile)})`,
     backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
@@ -183,7 +227,7 @@ export function CharacterSprite({
 
   const frameLeft = screenX - renderW / 2, frameTop = hanging ? screenY : screenY - renderH;
   const mirrored = flipH || mirrorFacing;
-  const overlayElements = (equippedOverlays ?? []).map(({ itemId, overlay }) => {
+  const overlayElements = (ownSize ? equippedOverlays ?? [] : []).map(({ itemId, overlay }) => {
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
     const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
@@ -213,7 +257,8 @@ export function CharacterSprite({
     <>
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && (
-        <TetherLine tether={placement.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+        <TetherLine tether={placement.tether} scaleX={scaleX}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
@@ -223,7 +268,7 @@ export function CharacterSprite({
         {overlay
           ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
               column={frame} row={row} openness={mouth} scale={scale} />
-          : !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+          : ownSize && !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
       </div>
       {overlayElements}
     </>

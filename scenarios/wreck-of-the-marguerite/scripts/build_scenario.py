@@ -1,0 +1,2027 @@
+#!/usr/bin/env python3
+"""The Wreck of the Marguerite: the generator. scenario.json is written from this file and nothing else (edit here,
+never the JSON; `make.py check --strict` fails on drift).
+
+    python3 scenarios/wreck-of-the-marguerite/scripts/build_scenario.py [out.json]
+
+1922, off the island of Saint Ilse. Ida Varga, a salvage diver's apprentice in a brass helmet and weighted boots,
+dives the liner Marguerite, sunk on the Lantern Reef in 1901, for the woman whose father was blamed for it. Eighteen
+screens: the launch, the reef, the outside decks and the ship within. She walks the bottom in her boots and floats
+with them off ("floating reaches, standing pushes"); finds what the chief engineer recorded the night she sank; and
+stops a rival crew blasting the hull at dusk by tapping S-T-O-P in Morse. design.md has the plan.
+
+Reads: sprites/*.json (build_sprites.py, build_overlays.py), backgrounds/floor_masks/*.png (build_floors.py),
+audio/ (make_audio.py), audio/voice/voices.json (recorded takes, by exact text, once there are any).
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import json
+from advkit.scenario import *
+from advkit.scenario import NAV_COLOR
+from advkit import voice as voicekit, floors, walk
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
+VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
+VOICES = json.load(open(VOICE_MAP, encoding='utf-8')) if os.path.exists(VOICE_MAP) else {}
+
+
+def have(rel):
+    return os.path.exists(os.path.join(SCN, rel))
+
+
+def SFX(name):
+    rel = f'audio/{name}.mp3'
+    return [SOUND(rel)] if have(rel) else []
+
+
+def S(name, **kw):
+    return sheet(f'sprites/{name}.png', root=SCN, **kw)
+
+
+def PATCH(id, name, sprite_name, visible=False, **kw):
+    """A changed piece of a room (build_overlays.py cut it from an edit, read on the room's grid), standing on
+    the anchor its sidecar gives, so it lands exactly over the painting."""
+    block, at = S(sprite_name, pass_through=True, filter='none', at=True,
+                  edge_ok=['top', 'bottom', 'left', 'right'])   # cut from the painting: its edges are the room's
+    return prop(id, name, at['x'], at['y'], block, visible=visible, **kw)
+
+
+def ANCHOR(sprite_name):
+    return tuple(S(sprite_name, at=True)[1].values())
+
+
+def SAY(text, lock=False, **kw):
+    d = M(text, **kw)
+    if lock:
+        d['lock_input'] = True
+    return d
+
+
+def TEO(text, **kw):
+    """Teo on the speaking line, a telephone wire bound into her air hose."""
+    return SAY(text, speaker='teo', style='radio', **kw)
+
+
+def TEO_HERE(text, **kw):
+    """Teo on the launch, face to face."""
+    return SAY(text, speaker='teo', **kw)
+
+
+def ODILE(text, **kw):
+    return SAY(text, speaker='odile', **kw)
+
+
+def SULLY(text, **kw):
+    return SAY(text, speaker='sully', **kw)
+
+
+def MSET(meter, value):
+    return {'type': 'meter_set', 'meter': meter, 'value': value}
+
+
+def MADD(meter, n):
+    return {'type': 'meter_add', 'meter': meter, 'amount': n}
+
+
+def EQUIP(item_id):
+    return {'type': 'equip_item', 'item': item_id}
+
+
+def UNEQUIP(item_id):
+    return {'type': 'unequip_item', 'item': item_id}
+
+
+def NOISE(n):
+    return {'type': 'add_noise', 'amount': n}
+
+
+def PHASE_TO(phase_id):
+    return {'type': 'advance_phase', 'phase': phase_id}
+
+
+def AIR_BELOW(n):
+    return {'type': 'meter_below', 'meter': 'air', 'value': n}
+
+
+def CP_IS(cp):
+    return {'type': 'checkpoint_is', 'value': cp}
+
+
+def COUNT(n):
+    return {'type': 'item_count', 'count': n}
+
+
+def SOLVED(widget):
+    return {'type': 'widget_solved', 'widget': widget}
+
+
+DEATH_SOUND = {'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {}
+
+
+def DEATH(title, reason, image=None):
+    """A death, King's Quest style: dry, in her own words, and ending on what to do instead (`image`: the card's
+    own picture, when it has one)."""
+    return DIE(title, reason, **DEATH_SOUND, **({'image': image} if image and have(image) else {}))
+
+
+def GO_DOWN(card, seconds=1.4):
+    """She goes down where she stands, to her knees and face down on the bottom (afloat: she sinks to it), and
+    stays down under the card."""
+    def pose(sset):
+        return {'type': 'play_pose', 'steps': [{'sprite_set': sset, 'seconds': seconds}], 'then': [card]}
+    return IF([BOOTED], [pose('collapse')], [pose('sink')])
+
+
+def HAZARD(flag, warn, title, reason, staging=None, burst=None, image=None):
+    """The first careless try warns (and sets `flag`); the second kills. Every hazard is seen or said first. The death
+    is seen in the room before its card: `staging` (effects ending in the card, `CARD` standing for it), else the
+    room shakes and dims and the card follows."""
+    card = DEATH(title, reason, image)
+    if staging:
+        died = staging(card)
+    else:
+        # `burst`: a flag the room's particles read (BURST below): a rush of bubbles or silt where it happens
+        died = [*([SF(burst)] if burst else []), CUE('shake'), *SFX('clang'), GO_DOWN(card)]
+    return [IF([NF(flag)], [SF(flag), *warn], died)]
+
+
+# ── the hero: two ways to move ──────────────────────────────────────────────────────────────────────────────────
+IDA = json.load(open(os.path.join(SCN, 'sprites', 'ida.json'), encoding='utf-8'))
+STRIDE = IDA['stride_px'] * 2.0
+PACE = walk.numbers(STRIDE, columns=4, seconds_across=9.5)          # a hard-hat diver's walk: slow, deliberate
+STEPS = [f'audio/steps/boot_{i}.mp3' for i in range(1, 5)]
+CHEST = IDA['chest']
+
+
+def hero_set(name, **kw):
+    s = S(name, **kw)
+    key = name.replace('ida_', '')
+    if key in CHEST:
+        s['anchors'] = {**s.get('anchors', {}), 'chest': CHEST[key]}    # beside the sidecar's hose points
+    return s
+
+
+character = {
+    'name': 'Ida',
+    'sprite_sets': {
+        'idle': hero_set('ida_idle'),
+        'walk': hero_set('ida_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
+        # one bob period for floating and swimming (three strokes), so starting or stopping a swim never jumps her:
+        # both bobs run on the document's clock, in step, and only their height differs
+        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
+        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
+        'rope': S('ida_rope', directions=['right'], anchor='top'),
+        # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
+        # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
+        'collapse': S('ida_collapse'),
+        'sink': S('ida_sink'),
+        # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
+        'lift': S('ida_lift'),
+        'settle': S('ida_settle'),
+    },
+    'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
+    'shadow': {'width': 54, 'height': 9, 'color': 'rgba(10,30,50,0.55)', 'opacity': 0.55, 'offset_y': -2},
+    'walk_speed': PACE['walk_speed'],
+    'talk_facing': 'camera',
+    'walk_in': 100,     # she walks a few steps in from the door or edge she came through (ladders and shafts opt out)
+    **({'footsteps': {'sounds': STEPS, 'volume': 0.4}} if all(have(s) for s in STEPS) else {}),
+}
+
+INSIDE = ['staircase', 'ballroom', 'cabin14', 'dining', 'galley', 'music', 'purser', 'wireless', 'bridge', 'hold',
+          'engine', 'boiler']
+OUTSIDE = ['descent', 'bow', 'promenade', 'funnel', 'stern']
+DEEP = ['hold', 'engine', 'boiler']
+AFLOAT, BOOTED = F('afloat'), NF('afloat')
+IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
+
+# where she settles when she puts her boots back on, room by room (a spot on that room's floor)
+SINK_TO = {'promenade': (480, 600), 'staircase': (480, 650), 'ballroom': (560, 620), 'cabin14': (420, 600),
+           'dining': (480, 600), 'galley': (420, 600), 'music': (640, 600), 'purser': (480, 600),
+           'wireless': (600, 600), 'bridge': (480, 620), 'hold': (480, 600), 'engine': (480, 600),
+           'boiler': (560, 620)}
+# the lift and the settle play toward us, at their sheets' own pace, then she is herself (afloat or booted) again
+def LIFT(set_name, then=None):
+    meta = json.load(open(os.path.join(SCN, f'sprites/ida_{set_name}.json')))
+    d = {'type': 'play_pose', 'facing': 'down',
+         'steps': [{'sprite_set': set_name, 'seconds': round((meta['columns'] + 1) / meta['frame_rate'], 2)}]}   # + a beat on the last
+    return {**d, 'then': then} if then else d
+
+
+BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift'),
+             IF([NF('floated_once')], [SF('floated_once'),
+                SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
+                    "Floating, I can reach anything. I just can't push anything.")])]
+BOOTS_ON = [*[IF([INV(r)], [TRAVERSE([SINK_TO[r]], from_here=True, seconds=1.4,
+                                     then=[LIFT('settle', [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'),
+                                                           *SFX('boots_on')])])])
+              for r in SINK_TO]]
+OPEN_WATER = ['descent', 'bow', 'funnel', 'stern']
+BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
+                            SAY("I unclip one boot, and both feet float up past my knees. The whole sea wants me on "
+                                "the surface, and fast."),
+                            TEO("Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a "
+                                "diver who comes up that fast comes up dead."),
+                            SAY("I clip it back with my heart banging. Under the ship's iron, floating is safe. Not "
+                                "out here.")],
+                 'Up Like a Cork',
+                 "Fifteen fathoms in fifteen seconds. I break the surface beside the Corbetts' launch, "
+                 "and the air in my own blood comes up with me. Teo did warn me. In open water "
+                 "the boots stay on: float only under the ship's iron.",
+                 # she goes: up out of the top of the frame, boots dangling, before the card
+                 staging=lambda card: [*SFX('boots_off'), SET_CHAR(sprite_set='float'),
+                                       TRAVERSE([(480, -120)], 1.6, 'float', hide_at_end=True, then=[card])])
+ACTIONS = [
+    {'id': 'boots_off', 'label': 'Boots off', 'title': 'Unclip the weighted boots and float',
+     'when': [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')], 'effects': BOOTS_OFF},
+    {'id': 'boots_off_open', 'label': 'Boots off', 'title': 'Unclip the weighted boots and float',
+     'when': [BOOTED, IN_ANY(OPEN_WATER), NF('climax')], 'effects': BLOW_UP},
+    {'id': 'boots_on', 'label': 'Boots on', 'title': 'Clip the weighted boots back on and stand',
+     'when': [AFLOAT], 'effects': BOOTS_ON},
+]
+NEED_FLOAT = "I'd have to float up to it. Boots off."
+NEED_BOOTS = "Floating, every push just pushes me away. Boots on first."
+
+ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
+    I('look', SAY("Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere "
+                  "inside it. The helmet smells of Teo's pipe."), [INV('launch')]),
+    I('look', SAY("Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea "
+                  "in a shell.")),
+    # the speaking line: Talk on herself is a word with Teo, up top
+    I('talk', TEO("I'm right here, love. Talk to me face to face."), [INV('launch')]),
+    I('talk', [SAY("Teo? Can you hear me?"), TEO("Every bubble. Air's good, line's clear.")], [IN_ANY(['sunset'])]),
+    I('talk', [SAY("Teo, the hose is weeping."), TEO("I can hear it whistling from here. I'll send the clamp down "
+                                                      "the basket line. Pull it at the bow.")], [F('leak')]),
+    I('talk', [SAY("Teo, they've set it. What do I do?"),
+               TEO("You've got the hammer and the card, haven't you? Talk to him the only way he can hear. "
+                   "On the hull, by the charge.")], [PHASE('dusk'), NF('charge_lifted')]),
+    I('talk', [SAY("Teo, the bag's getting heavy."),
+               TEO("You'll be wanting a crane next. Bring it all up and we'll sort it on deck."), SF('heavy_said')],
+      [COUNT(9), NF('heavy_said')], ),
+    I('talk', [SAY("Teo, there's a grouper in the forward doorway the size of a piano."),
+               TEO("Bartholomew! The Corbetts named him. Groupers come to a knock, curious. Bang on something big "
+                   "that rings, outside, and he'll go and see.")], [F('met_grouper'), NF('funnel_rung')]),
+    I('talk', [SAY("Teo, the hatch below the galley is black as a coal hole."),
+               TEO("Then don't go down it blind. I'll send the electric lamp in the basket, at the bow.")],
+      [F('need_lamp'), NHAS('lamp')]),
+    I('talk', [SAY("Teo, I'm in the deep. The pump's labouring."),
+               TEO("I'm pumping, I'm pumping. Every room down there costs you. Don't dawdle.")],
+      [IN_ANY(DEEP), CP_IS('deep')]),
+    I('talk', [SAY("Teo, I've found it. A cylinder, in a tin, dry."),
+               TEO("Then for God's sake keep it that way. Bring it up.")], [HAS('sealed_cylinder')]),
+    I('talk', [SAY("Teo, the Corbett man is out on the decks."),
+               TEO("Sully. Listen for a valve hissing that isn't yours. Keep out of his way: hide, or go inside.")],
+      [PHASE('afternoon')]),
+    I('talk', [SAY("Teo? Are you there?"), TEO("Always. Mind your hose round corners.")]),
+    U('clamp', [REM('clamp'), SF('leak', 'false'), SCORE('leak_fixed', 2), *SFX('clamp'),
+                SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
+                    "Air comes clean and cool again.")], [F('leak')]),
+    I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')]),
+    I('hand', BLOW_UP, [BOOTED, IN_ANY(OPEN_WATER), NF('climax')]),
+    I('hand', BOOTS_ON, [AFLOAT]),
+    U('photograph', SAY("Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.")),
+    U('lamp', SAY("It's clipped to my breastplate already, shining on whatever I look at.")),
+], color='transparent', label='', walk_to=False, look_range=False)
+
+# ── shared helpers ──────────────────────────────────────────────────────────────────────────────────────────────
+def exit_obj(id, name, desc, box, walk_to, then, look, blocked=()):
+    """A way out: Move (and Hand) walks there; `blocked` = [(conditions, line)] said instead while they hold."""
+    acts = [I('look', SAY(look))]
+    for cond, line in blocked:
+        acts += [I('move', SAY(line), cond), I('hand', SAY(line), cond)]
+    acts += [I('move', then), I('hand', then)]
+    return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR, look_range=False)
+
+
+def closeup_view(id, name, back='Back'):
+    return {'id': id, 'name': name, 'background_key': id, 'background_file': f'closeups/{id}.webp',
+            'back_label': back, 'objects': []}
+
+
+def CLOSE(view_id):
+    # a framed picture over the room (show_closeup), not a sub-view: an item looked at from inside another close-up
+    # stacked views the soft-lock search could not climb back out of, and none of these pictures has a hotspot
+    return {'type': 'show_closeup', 'image': f'closeups/{view_id}.webp'}
+
+
+OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a cork. Boots on.")]
+
+# ── the launch: Teo, Odile, the pump, the phonograph, the ladder ─────────────────────────────────────────────────
+TEO_TALK = DLG("Teo leans on the pump.", [
+    CH("What do I need to know?", [
+        TEO_HERE("Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or "
+                 "not. Talk on the line any time: it's wired into your hose."),
+        TEO_HERE("And the basket. Anything you need, I send it down the basket line at the bow. Anything you want "
+                 "brought up, same way.")]),
+    CH("Tell me about the Corbetts.", [
+        TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
+                 "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
+        TEO_HERE("He's not wicked. He's paid.")]),
+    CH("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
+                              TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's.")],
+       when=[NF('tools')]),
+    CH("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")]),
+])
+ODILE_TALK = DLG("Odile turns her hat round in her hands.", [
+    CH("Why did you come?", [
+        ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
+              "engines too late. Papa went down with her, so nobody asked him."),
+        ODILE("I want to know what happened. Before the Corbetts blow it to pieces.")]),
+    CH("What did your mother remember?", [
+        ODILE("Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea "
+              "can't reach.' She never knew what he meant."), SF('riddle')]),
+    CH("Can I take the photograph?", [ADD('photograph'), SF('has_photo'), *SFX('item_pickup'),
+                                      ODILE("That's me in the door of our cabin, with Pomme. I left her on the "
+                                            "top bunk when they woke us. Papa said he'd fetch her.")],
+       when=[NHAS('photograph'), NF('has_photo')]),
+    CH("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")]),
+])
+launch_objs = [
+    obj('teo', 'Teo', 'Uncle Teo, at the air pump.', 0, 0, 1, 1, [
+        I('look', SAY("Uncle Teo, forty years a diver, now the man on the pump. He says the pump is the harder "
+                      "job. He's lying, and he knows I know.")),
+        I('talk', [SAY("Teo."), TEO_TALK]),
+        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3),
+                    TEO_HERE("That's for Odile, not me. Here."), ODILE("Pomme!"),
+                    ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
+                    ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
+                    ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
+        U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
+        U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
+    ], walk_to=(400, 600, 'left'), sprite=S('teo'), look_range=False),
+    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on her suitcase.', 568, 388, 64, 112, [
+        I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
+                      "has been sick over the side twice. She keeps her hat on all the same.")),
+        I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
+        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), ODILE("Pomme!"),
+                    ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
+                    ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
+                    ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
+        U('photograph', ODILE("Keep it. You'll know the cabin when you see it.")),
+        U('pocket_watch', ODILE("Not yet. Bring me what he said first.")),
+        U('locket', ODILE("Not yet. When it's over.")),
+        U('sealed_cylinder', ODILE("Not here, in the wind. When we're ready.")),
+    ], walk_to=(520, 560, 'right'), look_range=False),
+    # her picture: on her own, then (once Pomme is home) with the doll in her lap; the hotspot above answers clicks
+    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile', pass_through=True), visible_when=[NF('pomme_home')]),
+    # once Pomme is home, Odile sits with her in her lap
+    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True),
+         visible_when=[F('pomme_home')]),
+    obj('pump', 'Air pump', 'A brass two-wheel air pump on a crate.', 120, 240, 175, 330, [
+        I('look', SAY("Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.")),
+        I('hand', SAY("That's Teo's job. Mine is to breathe what he sends.")),
+    ], walk_to=(400, 600, 'left'), look_range=False),
+    obj('phonograph', 'Phonograph', "Teo's Edison phonograph on a crate.", 585, 240, 95, 190, [
+        I('look', SAY("Teo's Edison phonograph. It plays wax cylinders, music hall mostly. He brings it diving "
+                      "for luck, and because nobody on shore will listen to it.")),
+        I('hand', SAY("Wound and ready. Teo's only cylinder is 'Daisy Bell', and we've all heard it enough.")),
+        U('sealed_cylinder', SAY("Not yet. The Corbetts first; then all of us, together.")),
+    ], walk_to=(520, 600, 'up'), look_range=False),
+    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 380, [
+        I('look', SAY("The wheelhouse, which Teo calls the bridge to annoy me.")),
+        I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
+    ], look_range=False),
+    obj('corbett_launch', "The Corbetts' launch", 'A black steam launch across the water.', 780, 170, 80, 60, [
+        I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
+                      "watching us through a glass.")),
+    ], look_range=False),
+    obj('island', 'Saint Ilse', 'The island, green over white sand.', 30, 140, 250, 90, [
+        I('look', SAY("Saint Ilse. Home, if a salvage launch has a home.")),
+    ], look_range=False),
+    exit_obj('ladder', 'Diving ladder', 'The ladder over the side.', (820, 360, 100, 270), (790, 640, 'right'),
+             [VIEW('descent', at=(492, 668), walk_in=False),
+              TRAVERSE([(490, 250), (492, 668)], 3.4, 'rope')],
+             "The diving ladder, and below it fifteen fathoms of blue.",
+             blocked=[([NF('tools')], "Not without my hammer and knife. Teo has them."),
+                      ([NF('riddle')], "Odile wants a word before I go. I owe her that.")]),
+]
+
+# ── the descent: the shot line comes down on the reef beside the wreck ──────────────────────────────────────────
+UP_TO_LAUNCH = [TRAVERSE([(492, 250)], 3.0, 'rope', then=[VIEW('launch', at=(760, 640), walk_in=False), MSET('air', 10)])]
+ENDING_UP = [SF('climax'), TRAVERSE([(492, 250), (492, -40)], 3.6, 'rope', hide_at_end=True, then=[VIEW('sunset')])]
+descent_objs = [
+    obj('shot_line', 'Shot line', 'The shot line, up to the launch.', 470, 40, 45, 620, [
+        I('look', SAY("Teo's shot line, straight up to the launch. My way down, and my way home.")),
+        I('hand', ENDING_UP, [F('charge_lifted'), HAS('sealed_cylinder')]),
+        I('move', ENDING_UP, [F('charge_lifted'), HAS('sealed_cylinder')]),
+        I('hand', SAY("Not yet. The Corbetts' charge is set on her stern, and I'm the only one down here."),
+          [PHASE('dusk')]),
+        I('move', SAY("Not yet. The Corbetts' charge is set on her stern, and I'm the only one down here."),
+          [PHASE('dusk')]),
+        I('hand', UP_TO_LAUNCH), I('move', UP_TO_LAUNCH),
+    ], walk_to=(500, 668, 'up'), color=NAV_COLOR, look_range=False),
+    obj('launch_hull', "Teo's launch", 'The launch\'s keel, far above.', 355, 0, 275, 110, [
+        I('look', SAY("The launch, from underneath: a dark leaf on a ceiling of light.")),
+    ], look_range=False),
+    obj('old_wreck', 'Wreckage', 'Plates torn off the hull when she struck.', 60, 230, 380, 330, [
+        I('look', SAY("Hull plates the reef peeled off her when she struck, lying where they fell. Thirty feet "
+                      "of iron, folded like paper.")),
+        I('hand', HAZARD('plates_warned',
+                         [SAY("I put a glove on the plates. The weed hides the edges, and one of them "
+                              "opens the glove's leather to my palm. I take my hand back, slowly.")],
+                         'Cut Line',
+                         "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see "
+                         "opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron "
+                         "under weed is sharper than it looks. Leave the wreckage to the fish.", burst='hose_cut')),
+    ], look_range=False),
+    exit_obj('descent_to_bow', 'Along the reef', 'The reef, toward the bow.', (860, 420, 100, 280), (820, 640, 'right'),
+             [VIEW('bow', at=(450, 660))], "Along the reef to the right, the Marguerite's bow."),
+]
+
+# ── the bow: the leak, the basket line, the builder's plate, the anchor ─────────────────────────────────────────
+BASKET_DOWN = MOVE_OBJ('basket', [(772, 560)], 2.6)
+BASKET_UP = MOVE_OBJ('basket', [(772, 0)], 2.6)
+
+
+def basket(things, line):
+    """The basket comes down the line with `things` in it; she takes them and it goes back up."""
+    return [SHOW('basket'), BASKET_DOWN, *[ADD(t) for t in things], *SFX('basket'), *line]
+
+
+bow_objs = [
+    obj('basket_line', 'Basket line', "Teo's basket line, with its sinker.", 745, 0, 60, 580, [
+        I('look', SAY("Teo's basket line, weighted on the sand. Anything I need, he sends down it in a wire "
+                      "basket. A tug tells him to look lively.")),
+        I('hand', basket(['clamp'], [TEO("Clamp coming down. Screw it over the coupling behind your helmet.")]),
+          [F('leak'), NHAS('clamp')]),
+        I('hand', basket(['lamp'], [EQUIP('lamp'), SF('lamp_on'), SCORE('lamp', 1),
+                                    TEO("Lamp's on its way. The cable rides with your hose; don't knot them."),
+                                    SAY("I clip the lamp to my breastplate. It throws a hard white circle "
+                                        "wherever I look.")]),
+          [F('need_lamp'), NHAS('lamp')]),
+        I('hand', [TEO("Nothing to send, love. Tell me what you need.")]),
+        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), SHOW('basket'), BASKET_DOWN, *SFX('basket'),
+                    SEQ(BEAT(SAY("I sit Pomme in the basket and tug twice. Up she goes, into the light."),
+                             BASKET_UP),
+                        BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=2.5),
+                        BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of the "
+                                 "dark. She's opening the seam."), after_voice=True, wait=1.0),
+                        BEAT(BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
+                             ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=1.5),
+                        BEAT(SAY("'Eng. Store.' The chief engineer's store, in the engine room."),
+                             after_voice=True, wait=1.2), in_view=False)]),
+        U('sealed_cylinder', SAY("Not in a wire basket. This goes up in my own hands.")),
+        U('photograph', SAY("Teo has seen it. It stays with me.")),
+    ], walk_to=(730, 640, 'right'), color=NAV_COLOR, look_range=False),
+    prop('basket', 'Basket', 772, 0, S('prop_basket', pass_through=True), visible=False),
+    # the hull first, so the plate and the anchor listed after it take their clicks
+    obj('bow_hull', 'The bow', 'The Marguerite\'s bow, sitting on the sand.', 40, 20, 470, 420, [
+        I('look', SAY("The Marguerite. She sits up on the sand as if she meant to sail again, bow first, with the "
+                      "coral climbing her. Somewhere aft is a hole the size of a tram where the reef opened her.")),
+        I('hand', SAY("Riveted iron under a fur of weed. Cold even through the gloves.")),
+        U('hammer', [*SFX('tap'), SAY("Two taps: all's well."), TEO("Heard you. All's well up here too.")]),
+    ], look_range=False),
+    obj('bow_plate', "Builder's plate", 'A brass plate on the bow.', 440, 320, 95, 60, [
+        I('look', [CLOSE('closeup_bow_plate'), SF('read_1888')]),
+        I('hand', SAY("Brass, riveted on. It's staying where Harland's riveters put it.")),
+    ], walk_to=(560, 620, 'up')),
+    obj('anchor', 'Anchor', 'The bow anchor, still in its hawse.', 200, 220, 150, 250, [
+        I('hand', [SAY("I flatten myself into the anchor's shadow against the hull, still as a barnacle."),
+                   {'type': 'start_hiding'}], [NEAR('sully')]),
+        I('look', SAY("Three tons of anchor, still in its hawse pipe. They never let it go. There wasn't time.")),
+        I('hand', SAY("Its shadow against the hull is deep enough to hide a diver, if one needed hiding.")),
+    ], walk_to=(440, 640, 'left'), hiding_spot=True),
+    exit_obj('bow_to_descent', 'Back along the reef', 'The reef, toward the shot line.', (300, 640, 140, 80),
+             (420, 670, 'left'), [VIEW('descent', at=(800, 640))], "Back along the reef to the shot line.",
+             blocked=OUT_BOOTS),
+    exit_obj('bow_to_promenade', 'Aft along the hull', 'Along the hull, toward the promenade deck.',
+             (880, 380, 80, 320), (850, 640, 'right'), [VIEW('promenade', at=(230, 620))],
+             "Aft along her side, to the promenade deck.",
+             blocked=[([F('leak')], "Not with my hose weeping air. Teo's basket line is right here: a tug, and he "
+                                    "sends a clamp.")]),
+]
+
+# ── the promenade: the porthole and the ghost net; the first boots-off ──────────────────────────────────────────
+NET_SNAG = HAZARD('net_warned',
+                  [SAY("I push my helmet into the net to see if I'll fit through. The cords catch the rim, "
+                       "and it's a long, slow minute working free. Not through it. It needs cutting.")],
+                  'Fouled',
+                  "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight "
+                  "the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, "
+                  "never swim through one.", burst='net_fouled')
+# In through the porthole: she rises until her helmet is in the opening and is gone, then comes down into the stair
+# hall under the dome: a cut as the helmet reaches the opening (the porthole and the dome's missing pane are one way between the deck and the hall: the dome
+# brings her back out at the porthole). Afloat her helmet sits about 150 units above her feet point (ida_float's hose
+# point, Dec 18 2026 redraw: the float figure is drawn at her standing size), so a feet point 150 below the opening's
+# middle puts the helmet in it. Scored on arrival (inside_first).
+PORTHOLE_IN, DOME_IN = (482, 320), (232, 215)
+INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
+                      then=[VIEW('staircase', at=(270, 600), walk_in=False),
+                            TRAVERSE([DOME_IN, (270, 600)], 2.6, facing='down')])]
+promenade_objs = [
+    obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 436, 118, 92, 100, [
+        I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
+                      "diver came up to it. Somebody's ghost net is fouled across it."), [ST('ghost_net', 'default')]),
+        I('look', SAY("The open porthole. My way inside.")),
+        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('move', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', NET_SNAG, [ST('ghost_net', 'default')]),
+        I('move', NET_SNAG, [ST('ghost_net', 'default')]),
+        I('hand', INTO_SHIP), I('move', INTO_SHIP),
+    ], walk_to=(482, 440, 'up'), color=NAV_COLOR, look_range=False),
+    # the net, as drawn (net_hung, build_overlays.py): draped over the opening; the porthole answers once it's cut
+    obj('ghost_net', 'Ghost net', 'An old fishing net, fouled across the porthole.', 424, 93, 164, 152, [
+        I('look', SAY("A drift net somebody lost years ago, still fishing on its own. It's caught on the porthole "
+                      "rim and on the davit.")),
+        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', SAY("Tarred cord, tough as wire. Not by hand.")),
+        U('knife', SAY(NEED_FLOAT), [BOOTED]),
+        U('knife', [SS('ghost_net', 'cut'), SHOW('net_cleared'), SHOW('net_drift'), SCORE('net', 2), *SFX('cut'),
+                    MOVE_OBJ('net_drift', [(700, 120), (1000, 60)], 5.0, hide_at_end=True, fade_out=1.5),
+                    SAY("I saw through the cords one by one. The net sags, lets go, and drifts off along the hull."
+                        "")], [ST('ghost_net', 'default')]),
+        U('knife', SAY("The net's gone. Nothing else here needs cutting.")),
+    ], walk_to=(560, 300, 'up'), look_range=False, visible_when=[ST('ghost_net', 'default')]),
+    # the painted net (hung to the right of the opening) is always covered by the edit; the net is drawn over the
+    # opening instead, until it's cut and drifts off
+    PATCH('net_cleared', 'Porthole', 'net_cleared', visible=True, layer='floor'),
+    PATCH('net_hung', 'Ghost net', 'net_hung', visible=True, visible_when=[ST('ghost_net', 'default')]),
+    PATCH('net_drift', 'Ghost net', 'net_drift'),
+    obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 620, 140, 85, 280, [
+        I('look', SAY("A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in "
+                      "one of the boats that did.")),
+        I('hand', [SAY("I tuck myself in behind the davit's foot, in the dark of the hull, and hold my breath."),
+                   {'type': 'start_hiding'}], [NEAR('sully')]),
+        I('hand', SAY("Solid. You could hide a diver behind its foot.")),
+    ], walk_to=(640, 520, 'up'), hiding_spot=True, look_range=False),
+    obj('deck_chairs', 'Deck chairs', 'Deck chairs, still hanging on the wall.', 160, 280, 340, 140, [
+        I('look', SAY("Deck chairs, still hooked to the rail where the stewards stowed them for the night. Nobody "
+                      "sat out that night.")),
+    ], look_range=False),
+    obj('hull_tear', 'Dark gap', 'A dark gap where the deckhouse plating has torn.', 700, 220, 110, 230, [
+        I('look', SAY("A tear in the plating, black inside. Too narrow for me and my hose, but a good shadow.")),
+        I('hand', [SAY("I back into the tear in the plating until the dark covers me."), {'type': 'start_hiding'}],
+          [NEAR('sully')]),
+        I('hand', SAY("Too narrow to get through. Deep enough to hide in.")),
+    ], walk_to=(740, 520, 'up'), hiding_spot=True, look_range=False),
+    exit_obj('promenade_to_bow', 'Toward the bow', 'Back along the hull to the bow.', (0, 380, 120, 320),
+             (200, 640, 'left'), [VIEW('bow', at=(840, 650))], "Forward, to the bow.", blocked=OUT_BOOTS),
+    exit_obj('promenade_to_funnel', 'Aft, to the funnel', 'Along the hull to the fallen funnel.',
+             (850, 380, 110, 320), (790, 640, 'right'), [VIEW('funnel', at=(200, 640))],
+             "Aft, where the funnel lies on the sand.", blocked=OUT_BOOTS),
+]
+
+# ── the funnel: the bell that calls Bartholomew out ─────────────────────────────────────────────────────────────
+RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_bell'),
+        SHOW('grouper_out'),
+        SEQ(BEAT(SAY("I swing the hammer into the funnel's side. It rings like a church bell, long and low, and "
+                     "the whole reef goes still.")),
+            BEAT(MOVE_OBJ('grouper_out', [(620, 420), (1060, 300)], 4.0, facing='right', hide_at_end=True,
+                          fade_out=0.6),
+                 SAY("And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks "
+                     "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
+            in_view=False)]
+funnel_objs = [
+    obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 170, 250, 440, 200, [
+        I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
+                      "The reef has moved into it.")),
+        I('hand', SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")),
+        U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
+        U('hammer', [*SFX('funnel_bell'),
+                     SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. Something big inside the ship "
+                         "must have heard that.")], [F('funnel_rung')]),
+        U('hammer', RING, [F('met_grouper')]),
+        U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, "
+                                               "then come back to see what made it.")]),
+    ], walk_to=(400, 520, 'up'), look_range=False),
+    obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 460, 260, 150, 200, [
+        I('hand', [SAY("I crawl into the funnel's mouth and lie still in the dark."), {'type': 'start_hiding'}],
+          [NEAR('sully')]),
+        I('look', SAY("Its open end, ringed with coral. A diver could hide in there.")),
+        I('hand', SAY("Dark inside, and big enough to lie in.")),
+    ], walk_to=(560, 520, 'up'), hiding_spot=True, look_range=False),
+    prop('grouper_out', 'Bartholomew', 540, 430, S('grouper', pass_through=True), visible=False),
+    obj('funnel_portholes', 'Portholes', 'A row of portholes along her side.', 140, 20, 620, 80, [
+        I('look', SAY("A row of portholes along her side, every one a dark eye.")),
+    ], look_range=False),
+    exit_obj('funnel_to_promenade', 'Forward', 'Back to the promenade deck.', (0, 400, 120, 300),
+             (200, 640, 'left'), [VIEW('promenade', at=(780, 640))], "Forward, to the promenade deck."),
+    exit_obj('funnel_to_stern', 'Aft, to the stern', 'Along the hull to the stern.', (860, 400, 100, 300),
+             (800, 640, 'right'), [VIEW('stern', at=(220, 640))], "Aft, to her stern and her screws."),
+]
+
+# ── the stern: the screws, the Corbetts' line, and at dusk their charge ─────────────────────────────────────────
+MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5), HIDE('charge'), HIDE('sully_charge'), SHOW('sully_point'),
+             SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.")),
+                 BEAT(*SFX('tap_who'), SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
+                                           "dashes. W, H, O."), after_voice=True, wait=0.8),
+                 BEAT(*SFX('tap_name'), SAY("I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."),
+                      after_voice=True, wait=0.8),
+                 BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
+                          "asleep, and points up the line. Go on, girl."), after_voice=True, wait=2.0),
+                 BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?"),
+                      after_voice=True, wait=1.0),
+                 BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6))]
+CHARGE_GRAB = HAZARD('charge_warned',
+                     [SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
+                          "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
+                     'A Second Sinking',
+                     "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and "
+                     "take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue "
+                     "with a charge: argue with the man beside it, in a language iron carries.")
+stern_objs = [
+    obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
+        I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
+                      "under the screws."), [PHASE('dusk'), NF('charge_lifted')]),
+        I('look', SAY("Her counter, iron under the weed, ringing faintly when the swell knocks the rudder. You could play it, if you had something to say.")),
+        U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
+        U('hammer', SAY("Morse. I know S-O-S and not much else. There must be a Morse card in the wireless "
+                        "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
+        U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
+        U('hammer', [*SFX('tap'), SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
+        # a second way for a player whose hands won't keep the beat: the card held up, Teo counting on the line
+        U('morse_card', [TEO("Slow, Ida. Card up to your glass, and I'll count you in. One letter at a time."),
+                         SAY("Dot. Dot. Dot. Dash. Dash, dash, dash. Dot, dash, dash, dot. Slow as a funeral bell, "
+                             "but every one of them true."), *MORSE_SEQ],
+          [PHASE('dusk'), NF('charge_lifted'), F('morse_tried'), HAS('hammer')]),
+        U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
+    ], walk_to=(480, 560, 'up'), look_range=False),
+    obj('screws', 'Screws', 'The two bronze screws.', 600, 80, 220, 390, [
+        I('look', SAY("Two bronze screws, each as tall as a cottage. They were still turning when she struck: "
+                      "full ahead, whatever the log says.")),
+        I('hand', [SAY("I squeeze in between the blades and the hull and go still."), {'type': 'start_hiding'}],
+          [NEAR('sully')]),
+        I('hand', SAY("Between the blades and the hull there's room for a diver to hide.")),
+    ], walk_to=(640, 560, 'up'), hiding_spot=True, look_range=False),
+    obj('corbett_line', "Corbetts' line", "The Corbetts' shot line.", 340, 0, 60, 520, [
+        I('look', SAY("The Corbetts' shot line. Their permit says slack water, this evening. That's the tide "
+                      "turning, a little before dusk.")),
+        I('hand', SAY("Not my line, and not my business to cut it.")),
+        U('knife', SAY("Cut a diver's line? That's murder in any language.")),
+    ], look_range=False),
+    obj('charge', 'Charge', "The Corbetts' charge, lashed under the screws.", 700, 470, 1, 1, [
+        I('look', SAY("A crate of gelignite lashed under her screws, its firing wire running up the Corbetts' "
+                      "line to their launch. Sully's hand is on it.")),
+        I('hand', CHARGE_GRAB),
+        U('knife', CHARGE_GRAB),
+        U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
+    ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
+    prop('sully_charge', 'Sully Corbett', 640, 600, S('sully_charge', pass_through=True), visible=False),
+    prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
+    exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
+             (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
+]
+for o in stern_objs:
+    if o['id'] == 'sully_charge':
+        o['interactions'] = []
+
+# ── the staircase: the hub inside ────────────────────────────────────────────────────────────────────────────────
+# Up the ventilator: she rises until her helmet is in the shaft, and comes up out of the square hole in the wireless
+# room's floor (its middle about (205, 655)), drifting clear of it; down again, the same backwards: into the hole,
+# then down out of the ceiling's shaft into the stair hall (in boots she drops upright, afloat she floats).
+# The helmet rides about 160-180 units above her feet point, so a feet point
+# below the canvas puts the helmet in the floor hole: she rises out of it and
+# sinks into it, and comes down the stair hall's shaft from inside the hatch.
+# A traverse puts her on its first point, so each path starts at the stand spot
+# she walked to (as snapped to the floor): a one-point path is a jump.
+WIRELESS_HOLE, SHAFT_TOP = (205, 833), (485, 200)
+UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[VIEW('wireless', at=(380, 640), walk_in=False),
+                                              TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)])]
+DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
+                       then=[VIEW('staircase', at=(485, 650), walk_in=False),
+                             IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
+                                [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
+staircase_objs = [
+    obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 540, 320, 125, 125, [
+        I('look', [CLOSE('closeup_deck_plan'), SF('read_plan')]),
+        I('hand', SAY("Screwed to the panelling. I'd rather read it here.")),
+    ], walk_to=(600, 640, 'up')),
+    exit_obj('shaft', 'Shaft', 'A ventilation shaft in the ceiling.', (390, 0, 190, 130), (485, 300, 'up'),
+             UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
+             blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
+    exit_obj('skylight', 'Dome', 'The glass dome over the stair hall.', (70, 0, 300, 200), (240, 300, 'up'),
+             [TRAVERSE([(240, 300), DOME_IN], 1.6,
+                       then=[VIEW('promenade', at=(470, 440), walk_in=False),
+                             TRAVERSE([PORTHOLE_IN, (470, 440)], 1.6, facing='down')])],
+             "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to "
+             "the promenade deck, for a diver who can float.",
+             blocked=[([BOOTED], "Up through the dome's missing pane is the way out, but I'd have to float up "
+                                 "to it. Boots off.")]),
+    obj('balustrade', 'Broken rail', 'A gilt stair rail, snapped and hanging.', 520, 270, 250, 140, [
+        I('look', SAY("The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still "
+                      "hangs from the gallery like a dropped necklace, by one bracket, and it groans when the "
+                      "swell moves it.")),
+        I('hand', HAZARD('rail_warned',
+                         [*SFX('clang'), SAY("I give the rail a tug. It drops a foot with a shriek of brass, and a "
+                                             "cloud of silt comes down on my helmet. I let go and back off.")],
+                         'Gilt Edge',
+                         "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of "
+                         "gilt brass comes down out of the gallery with half the ceiling behind it. Some things in "
+                         "a wreck only hang on out of habit: when one groans, leave it be.", burst='rail_down')),
+    ], walk_to=(620, 650, 'up'), look_range=False),
+    exit_obj('to_ballroom', 'Ballroom doors', 'Doors to the ballroom.', (40, 270, 90, 330), (180, 650, 'left'),
+             [VIEW('ballroom', at=(300, 640))], "The ballroom doors, forward."),
+    exit_obj('to_dining', 'Dining saloon', 'The doorway to the dining saloon.', (835, 270, 85, 330),
+             (790, 650, 'right'), [VIEW('dining', at=(240, 620))], "Aft, the dining saloon."),
+    exit_obj('to_music', 'Music salon', 'A panelled door to the music salon.', (680, 330, 85, 240),
+             (720, 640, 'up'), [VIEW('music', at=(320, 650))], "A panelled door. 'Music Salon', in gilt."),
+]
+
+# ── the ballroom: Bartholomew, his roost and his hoard ──────────────────────────────────────────────────────────
+SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('grouper_lunge'), *SFX('whoosh'),
+              SEQ(BEAT(SAY("I flick the silver spoon out across the room, flashing as it turns.")),
+                  BEAT(MOVE_OBJ('grouper_lunge', [(560, 520)], 0.9, facing='left'),
+                       MOVE_OBJ('watch_fall', [(760, 640)], 1.6),
+                       SAY("Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and "
+                           "something gold drops turning to the floor."), after_voice=True, wait=0.4),
+                  BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
+def GROUPER_BITE(warn):
+    return HAZARD('grouper_warned', [SAY(warn)], "Bartholomew Keeps It",
+                  "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles "
+                  "back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish "
+                  "the size of a piano: make him curious, and let him leave on his own.", burst='grouper_bit',
+                  image='backgrounds/death_grouper.webp')
+
+
+ballroom_objs = [
+    obj('grouper', 'Bartholomew', 'A giant grouper, filling the forward doorway.', 0, 0, 1, 1, [
+        I('look', [SF('met_grouper'),
+                   SAY("A grouper the size of a piano, wedged in the forward doorway, the way to the cabins. He "
+                       "looks at me the way a bishop looks at a choirboy.")]),
+        I('talk', [SF('met_grouper'), SAY("Excuse me. He opens his mouth wide enough to fit my helmet, and "
+                                          "closes it again.")]),
+        I('hand', [SF('met_grouper'), *SFX('grouper'),
+                   *GROUPER_BITE("I push his flank. It's like pushing a sofa. He snaps, an inch from my glove, and "
+                                 "his gills flare wide as doors. That was a warning.")]),
+        U('knife', [SF('met_grouper'), *GROUPER_BITE("He snaps at the blade, quick as a trap, and the knife "
+                                                     "nearly goes with it. He's not afraid of my knife. I'm afraid "
+                                                     "of his mouth.")]),
+        U('hammer', [SF('met_grouper'), SAY("Hit a fish the size of a cow? I need him curious, not cross. "
+                                            "Something that rings, outside.")]),
+        U('spoon', [SF('met_grouper'), SAY("He eyes the spoon, but he's wedged tight in the doorway. "
+                                           "He'd have to come out first.")]),
+    ], sprite=S('grouper'), walk_to=(470, 620, 'right'), look_range=False),
+    obj('grouper_roost', 'Bartholomew', 'Bartholomew, settled in the great chandelier.', 0, 0, 1, 1, [
+        I('look', SAY("Bartholomew, back from his walk, roosting in the great chandelier with his hoard round "
+                      "him: anything that glitters, tucked in the crystals.")),
+        I('talk', [*SFX('grouper'), SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
+                                         "back.")]),
+        I('hand', [*SFX('grouper'), SAY(NEED_FLOAT)], [BOOTED]),
+        I('hand', [*SFX('grouper'), *GROUPER_BITE("He snaps at my glove and misses by a finger. Not when he's "
+                                                  "guarding his treasure.")]),
+        U('spoon', SPOON_TOSS),
+    ], sprite=S('grouper'), visible=False, look_range=False),
+    prop('grouper_lunge', 'Bartholomew', 790, 330, S('grouper_gape', pass_through=True), visible=False),
+    prop('watch_fall', 'Gold watch', 850, 300, S('prop_pocket_watch', pass_through=True), visible=False),
+    obj('watch', 'Gold watch', 'A gold pocket watch on the floor.', 0, 0, 1, 1, [
+        I('look', SAY("A gold hunter watch, on the floor where Bartholomew dropped it.")),
+        I('hand', [ADD('pocket_watch'), HIDE('watch'), SCORE('watch', 1, bonus=True), *SFX('item_pickup'),
+                   SAY("A gold hunter. Inside the lid: 'A.M., from his shipmates, 1899.' Anton's. It stopped at "
+                       "eleven fifty-two.")]),
+    ], sprite=S('prop_pocket_watch'), visible=False, walk_to=(650, 640, 'right'), look_range=False),
+    obj('chandelier', 'Chandelier', 'A great crystal chandelier.', 650, 40, 290, 270, [
+        I('look', SAY("The great chandelier, crusted with coral and still sparkling. Something big has made a "
+                      "nest of it."), [SHOWN('grouper_roost')]),
+        I('look', SAY("Bartholomew's hoard is gone from the chandelier: he'll be keeping what's left closer "
+                      "to his chin."), [{'type': 'object_hidden', 'object': 'grouper_roost'}, F('funnel_rung')]),
+        I('look', SAY("The great chandelier, crusted with coral and still sparkling. A fish could live in it.")),
+    ], look_range=False),
+    obj('mirrors', 'Mirrors', 'Tall gilt mirrors, propped against the wall.', 400, 330, 110, 150, [
+        I('look', SAY("A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either.")),
+    ], look_range=False),
+    exit_obj('to_cabin14', 'Forward doorway', 'The doorway to the forward cabins.', (560, 200, 130, 280),
+             (620, 560, 'up'), [VIEW('cabin14', at=(240, 620))], "The forward doorway, the way to the cabins.",
+             blocked=[([NF('funnel_rung')], "Bartholomew fills the doorway from frame to frame, and he isn't "
+                                            "moving for me.")]),
+    exit_obj('ballroom_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 600, 200, 120),
+             (280, 660, 'left'), [VIEW('staircase', at=(200, 650))], "Back to the stair hall."),
+]
+
+# ── cabin 14: Pomme on the top bunk, Anton's photograph ─────────────────────────────────────────────────────────
+cabin14_objs = [
+    obj('bunk', 'Top bunk', 'The top bunk, high on the wall.', 280, 110, 310, 150, [
+        I('look', SAY("The top bunk. Its blanket has rotted to lace, and in the fold of it sits a rag doll with "
+                      "a red bow. Pomme. Twenty-one years she's waited."), [SHOWN('pomme_doll')]),
+        I('look', SAY("The top bunk, empty now except for the lace of the blanket.")),
+        I('hand', SAY(NEED_FLOAT), [BOOTED, SHOWN('pomme_doll')]),
+        I('hand', [ADD('pomme'), HIDE('pomme_doll'), SCORE('pomme_found', 3), *SFX('item_pickup'),
+                   SAY("I take her up as gently as I can. She's light as a sponge, and her button eyes are both "
+                       "still on.")], [SHOWN('pomme_doll')]),
+        I('hand', SAY("Nothing else up here but the blanket.")),
+    ], walk_to=(430, 330, 'up'), look_range=False),
+    prop('pomme_doll', 'Pomme', 440, 210, S('prop_pomme', pass_through=True)),
+    obj('anton_photo', 'Photograph', 'A framed photograph on the wall.', 190, 190, 70, 100, [
+        I('look', SAY("A man in an engineer's uniform with a moustache like a broom. On the mount, in ink: "
+                      "'A. Marchand, Chief Engineer, Marguerite, 1899.' Odile's father.")),
+        I('hand', SAY("I'll leave him where his family hung him.")),
+        U('photograph', SAY("The same door, the same panelling. Odile sat right there with her doll, and he took "
+                            "the picture.")),
+    ], walk_to=(260, 600, 'up')),
+    obj('washstand', 'Washstand', 'A washstand with a cracked mirror.', 560, 100, 150, 220, [
+        I('look', SAY("A washstand and a cracked mirror. A child's toothbrush still in the rack.")),
+    ], look_range=False),
+    exit_obj('cabin14_out', 'Cabin door', 'Back to the ballroom.', (20, 50, 130, 420), (190, 620, 'left'),
+             [VIEW('ballroom', at=(620, 600))], "The cabin door, back to the ballroom."),
+]
+
+# ── the dining saloon: the spoon ────────────────────────────────────────────────────────────────────────────────
+dining_objs = [
+    obj('cutlery', 'Silver', 'Silver cutlery strewn on the floor.', 260, 480, 260, 80, [
+        I('look', SAY("Silver, everywhere: forks, fish knives, a cake on a stand gone to stone. One spoon is "
+                      "polished bright by the sand."), [NF('spoon_taken')]),
+        I('look', SAY("Silver, everywhere, all of it dull now.")),
+        I('hand', [ADD('spoon'), SF('spoon_taken'), *SFX('item_pickup'),
+                   SAY("I take the bright spoon. Bellweather Line crest on the handle. Ladies ate ices "
+                       "with this.")], [NF('spoon_taken')]),
+        I('hand', SAY("I've taken the shiny one. The rest are black.")),
+    ], walk_to=(420, 600, 'up')),
+    obj('tables', 'Tables', 'Long tables, chairs fallen against them.', 130, 270, 450, 130, [
+        I('look', SAY("Tables bolted to the floor, laid for a supper nobody finished. The chairs fell against "
+                      "them when she struck.")),
+    ], look_range=False),
+    obj('dining_portholes', 'Portholes', 'Three portholes, green with light.', 270, 120, 400, 110, [
+        I('look', SAY("Portholes, green as bottle glass. The sea looks in on dinner.")),
+    ], look_range=False),
+    exit_obj('dining_to_galley', 'Galley door', 'A heavy door, open on the galley.', (575, 120, 110, 310),
+             (640, 520, 'right'), [VIEW('galley', at=(330, 650))], "The galley door, hanging open."),
+    exit_obj('dining_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 40, 90, 390),
+             (210, 520, 'left'), [VIEW('staircase', at=(780, 650))], "Back to the stair hall."),
+]
+
+# ── the galley: the lard, the biscuit tins, the hatch down ──────────────────────────────────────────────────────
+HATCH_DOWN = [VIEW('hold', at=(260, 620), walk_in=False)]   # each arrival in the hold sets the checkpoint (event deep_checkpoint)
+galley_objs = [
+    obj('crock', 'Crock', 'A big stoneware crock.', 270, 250, 125, 155, [
+        I('look', SAY("A stoneware crock, its lid still on. Inside, lard, kept cold and "
+                      "white by the sea. Grease is grease.")),
+        I('hand', [ADD('lard'), SF('lard_taken'), *SFX('item_pickup'),
+                   SAY("I scoop out a fistful of lard and pack it in a mess tin from the rack. A cook's "
+                       "crock: there's plenty left.")], [NHAS('lard'), NF('hatch_greased')]),
+        I('hand', SAY("I have lard enough for now.")),
+    ], walk_to=(420, 470, 'left')),
+    obj('biscuit_tins', 'Biscuit tins', 'Biscuit tins on a shelf.', 650, 180, 190, 130, [
+        I('look', SAY("Biscuit tins, the square kind with a lid that seals. Ships carried them by the thousand. "
+                      "The sea gets into everything, but not always into those.")),
+        I('hand', SAY("Full of a grey paste that used to be biscuits.")),
+    ], look_range=False),
+    obj('pans', 'Copper pans', 'Copper pans hanging in rows.', 280, 60, 380, 120, [
+        I('look', SAY("Copper pans in rows, still hanging on their hooks, as bright as the day the cook "
+                      "polished them.")),
+    ], look_range=False),
+    obj('range', 'Range', 'The galley range.', 420, 240, 220, 170, [
+        I('look', SAY("The range. Its fire went out with a scream of steam, I expect. Cold now for twenty-one "
+                      "years.")),
+    ], look_range=False),
+    obj('hatch', 'Provisions hatch', 'A hatch in the floor with a ladder down.', 620, 410, 270, 160, [
+        I('look', [SF('need_lamp'), SAY("The provisions hatch, open, a ladder going down into the hold. Black as "
+                                         "a coal hole. I'll want the lamp.")], [NHAS('lamp')]),
+        I('look', SAY("The provisions hatch. My lamp shows the ladder going down into the hold.")),
+        I('move', SAY(NEED_BOOTS.replace("every push just pushes me away", "I'd bob back up the ladder")),
+          [AFLOAT]),
+        I('hand', SAY(NEED_BOOTS.replace("every push just pushes me away", "I'd bob back up the ladder")),
+          [AFLOAT]),
+        I('move', [SF('need_lamp'), SAY("I can't go down there blind. Teo has the electric lamp: he'll send it "
+                                        "down the basket at the bow.")], [NHAS('lamp')]),
+        I('hand', [SF('need_lamp'), SAY("I can't go down there blind. Teo has the electric lamp: he'll send it "
+                                        "down the basket at the bow.")], [NHAS('lamp')]),
+        I('move', HATCH_DOWN), I('hand', HATCH_DOWN),
+    ], walk_to=(600, 600, 'right'), color=NAV_COLOR, look_range=False),
+    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (20, 100, 140, 330),
+             (210, 520, 'left'), [VIEW('dining', at=(640, 560))], "Back to the dining saloon."),
+]
+
+# ── the music salon: the dictating machine ──────────────────────────────────────────────────────────────────────
+music_objs = [
+    obj('dictating', 'Dictating machine', "The purser's dictating machine.", 380, 230, 110, 140, [
+        I('look', [CLOSE('closeup_tag'), SF('read_tag')]),
+        I('hand', SAY("An Edison business phonograph: you speak into the horn and it cuts your words into a wax "
+                      "cylinder. It won't work now, but the wax would keep.")),
+    ], walk_to=(440, 560, 'up')),
+    obj('cylinder_rack', 'Cylinder rack', 'A rack of wax cylinders in tubes.', 490, 250, 60, 110, [
+        I('look', SAY("Wax cylinders in cardboard tubes, labelled in the purser's hand. All drowned and furred. "
+                      "One tube is missing from the end of the row.")),
+        I('hand', SAY("Swollen and soft. Wax and seawater don't keep company.")),
+    ], walk_to=(520, 560, 'up')),
+    obj('piano', 'Piano', 'A grand piano, its lid open.', 170, 110, 290, 380, [
+        I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.")),
+        I('hand', [*SFX('piano'), SAY("One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry.")]),
+    ], walk_to=(480, 560, 'left'), look_range=False),
+    exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (605, 120, 115, 330),
+             (660, 520, 'right'), [VIEW('purser', at=(240, 620))], "The purser's office, through there."),
+    exit_obj('music_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 100, 150, 300),
+             (300, 660, 'left'), [VIEW('staircase', at=(720, 650))], "Back to the stair hall."),
+]
+
+# ── the purser's office: the ledger, the safe ───────────────────────────────────────────────────────────────────
+SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
+purser_objs = [
+    obj('ledger', 'Ledger', "The purser's ledger, open on the desk.", 130, 290, 230, 100, [
+        I('look', CLOSE('closeup_ledger')),
+        I('hand', [ADD('ledger_page'), SF('page_taken'), *SFX('paper'),
+                   SAY("The page with the purser's note on it comes away in my glove, soft as felt. I fold it "
+                       "into my bag.")], [NF('page_taken')]),
+        I('hand', SAY("The rest is accounts: corkage, laundry, a gentleman's missing hat.")),
+    ], walk_to=(260, 560, 'up')),
+    obj('pigeonholes', 'Pigeonholes', 'Pigeonholes stuffed with pulp.', 120, 200, 210, 100, [
+        I('look', SAY("Pigeonholes full of what used to be letters. The sea has read them all.")),
+    ], look_range=False),
+    obj('safe', 'Safe', "The purser's safe.", 600, 170, 240, 300, [
+        I('look', SAY("Milner's patent safe, five brass dials. Inside are the purser's valuables, and whatever "
+                      "the passengers gave him to keep. That's what the Corbetts want."), [ST('safe', 'default')]),
+        I('look', SAY("The safe, open. Gold, which can stay; the envelope and the pouch were what mattered."),
+          [ST('safe', 'open')]),
+        I('hand', WIDGET('safe_lock'), [ST('safe', 'default')]),
+        I('hand', SAY("Nothing more I want from it. The gold can stay for the fish."), [ST('safe', 'open')]),
+        U('hammer', SAY("Milner made these to stop men with hammers. It would take dynamite. Which is the "
+                        "Corbetts' plan.")),
+        U('crowbar', SAY("Not a chance. It wants the combination, not a crowbar.")),
+        U('ledger_page', WIDGET('safe_lock'), [ST('safe', 'default')]),
+    ], walk_to=(640, 600, 'up')),
+    obj('safe_open', 'Open safe', 'The open safe.', 0, 0, 1, 1, [
+        I('look', SAY("Sovereigns in canvas bags, a lady's diamond bracelet, a purser's oilskin pouch and an "
+                      "envelope marked 'Cabin 14'."), [NF('oilskin_taken')]),
+        I('look', SAY("Gold, and a bracelet. They can stay.")),
+        I('hand', [ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup'),
+                   SAY("The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers "
+                       "in the boats. Dry inside. Bone dry.")], [NF('oilskin_taken')]),
+        I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *SFX('item_pickup'),
+                   SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
+                       "a curl of a child's hair on the other.")], [NF('locket_taken')]),
+        I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
+    ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False),
+    exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
+             (200, 620, 'left'), [VIEW('music', at=(660, 560))], "Back to the music salon."),
+]
+
+# ── the wireless room: the Morse card, the message spike ────────────────────────────────────────────────────────
+wireless_objs = [
+    obj('morse_chart', 'Morse card', 'A card pinned to the wall.', 50, 90, 75, 100, [
+        I('look', CLOSE('closeup_morse')),
+        I('hand', SAY(NEED_FLOAT), [BOOTED, NF('card_taken')]),
+        I('hand', [ADD('morse_card'), SHOW('card_gone'), SF('card_taken'), *SFX('paper'),
+                   SAY("The operator's Morse card, in a celluloid sleeve. It comes off its pin in one piece.")],
+          [NF('card_taken')]),
+        I('hand', SAY("Just the pin, now.")),
+    ], walk_to=(200, 360, 'left'), look_range=False),     # afloat, up beside it (the floor stops short of the shaft)
+    PATCH('card_gone', 'Wall', 'card_gone', layer='floor'),
+    obj('spike', 'Message spike', 'A spike of message forms.', 820, 190, 70, 90, [
+        I('look', [CLOSE('closeup_spike'), SF('read_spike')]),
+        I('hand', SAY("They'd crumble. I'll read them where they are.")),
+    ], walk_to=(820, 520, 'up')),
+    obj('marconi', 'Marconi set', 'The Marconi wireless set.', 360, 160, 420, 180, [
+        I('look', SAY("A Marconi spark set. Its last message went out at eleven forty-one: CQD, Marguerite, "
+                      "struck reef. Nobody came in time.")),
+        I('hand', SAY("The key's seized. It had its say.")),
+    ], walk_to=(560, 520, 'up'), look_range=False),
+    exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (70, 600, 270, 105),
+             (380, 640, 'left'), DOWN_SHAFT, "The shaft I came up, down to the stair hall."),
+    exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (850, 50, 110, 420), (840, 560, 'right'),
+             [VIEW('bridge', at=(200, 620))], "Forward, the bridge."),
+]
+
+# ── the bridge: the telegraph, the log, the Master's door ───────────────────────────────────────────────────────
+bridge_objs = [
+    obj('telegraph', 'Engine telegraph', 'The engine-order telegraph.', 430, 190, 100, 290, [
+        I('look', [ZOOM({'x': 475, 'y': 260}, 2.2, 1.6), SF('saw_telegraph'),
+                   SAY("The engine telegraph. The pointer is still hard over on FULL AHEAD. Not half. Full.")]),
+        I('hand', SAY("Rusted solid where the captain left it.")),
+    ], walk_to=(420, 620, 'right'), look_range=False),
+    obj('log', 'Log book', 'The bridge log, on the chart table.', 540, 270, 120, 70, [
+        I('look', CLOSE('closeup_log')),
+        I('hand', [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *SFX('paper'),
+                   SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never "
+                       "looked.")], [NF('log_taken')]),
+        I('hand', SAY("The rest of the log says what the inquiry said.")),
+    ], walk_to=(600, 620, 'up')),
+    obj('master_door', "Master's door", "A door with a brass plate.", 780, 50, 130, 420, [
+        I('look', [CLOSE('closeup_door_plate'), SF('read_7')]),
+        I('hand', SAY("Jammed shut. A bank of silt behind it, and a captain who isn't receiving.")),
+        I('move', SAY("Jammed shut. A bank of silt behind it, and a captain who isn't receiving.")),
+        U('crowbar', SAY("Whatever's in there, it isn't what Odile needs. I'll leave him be.")),
+    ], walk_to=(780, 620, 'up')),
+    obj('wheel', 'Wheel', "The ship's wheel.", 230, 230, 180, 210, [
+        I('look', SAY("The wheel, hard over to port. Too late, by about a mile.")),
+        I('hand', SAY("Hard over and stuck. It won't turn back.")),
+    ], walk_to=(320, 620, 'up'), look_range=False),
+    obj('bridge_windows', 'Windows', 'The bridge windows.', 150, 60, 520, 120, [
+        I('look', SAY("The bridge windows, looking out at blue. That night they looked out at nothing.")),
+    ], look_range=False),
+    exit_obj('bridge_to_wireless', 'Wireless room', 'Back to the wireless room.', (0, 40, 70, 440),
+             (150, 620, 'left'), [VIEW('wireless', at=(800, 600))], "Back to the wireless room."),
+]
+
+# ── the hold: the motor car's tool roll ─────────────────────────────────────────────────────────────────────────
+hold_objs = [
+    obj('motor_car', 'Motor car', 'A motor car, lashed in the hold.', 380, 230, 400, 260, [
+        I('look', SAY("A Daimler, being shipped out to some planter on the island. It never got there. Its tool "
+                      "roll is still strapped to the running board."), [NF('crowbar_taken')]),
+        I('look', SAY("The Daimler, minus a crowbar.")),
+        I('hand', [ADD('crowbar'), SF('crowbar_taken'), SCORE('crowbar', 1), *SFX('item_pickup'),
+                   SAY("I unbuckle the tool roll. A tyre lever, flat and long: as good as a crowbar.")],
+          [NF('crowbar_taken')]),
+        I('hand', SAY("Nothing else in the roll but rust.")),
+    ], walk_to=(560, 560, 'up')),
+    obj('hold_crates', 'Crates', 'Cargo crates.', 260, 440, 120, 100, [
+        I('look', SAY("Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst.")),
+    ], look_range=False),
+    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (130, 20, 120, 460), (220, 560, 'up'),
+             [VIEW('galley', at=(600, 600), walk_in=False)], "The ladder, up to the galley."),
+    exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (780, 560, 'right'),
+             [VIEW('engine', at=(220, 600))], "Aft, the engine room."),
+]
+
+# ── the engine room: the engineer's store, the boiler-room hatch ────────────────────────────────────────────────
+HATCH = 'boiler_hatch'
+engine_objs = [
+    obj('store', "Engineer's store", 'A locked wire cage.', 480, 210, 290, 230, [
+        I('look', SAY("The chief engineer's store: a wire cage with a padlock as big as my fist. Spares, "
+                      "tools, and nobody's business but his."), [ST('store', 'default')]),
+        I('look', SAY("The store, open.")),
+        I('hand', SAY("Padlocked. Brass, and the key isn't on any hook in here."), [ST('store', 'default')]),
+        U('store_key', [REM('store_key'), SS('store', 'open'), SHOW('store_open'), SHOW('spanner_hung'),
+                        SCORE('store', 2), *SFX('unlock'),
+                        SAY("The key from Pomme's seam turns as sweet as if he'd oiled it yesterday. Maybe he did. "
+                            "Inside, among his spares, a big spanner, hung where he could find it in the dark.")],
+          [ST('store', 'default')]),
+        I('hand', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'), *SFX('item_pickup'),
+                   SAY("The spanner. Two feet of forged steel, his initials stamped on the handle.")],
+          [ST('store', 'open'), NF('spanner_taken')]),
+        I('hand', SAY("Spare gauge glasses and a tin of tobacco. Nothing more I need.")),
+    ], walk_to=(620, 560, 'up')),
+    PATCH('store_open', 'Open store', 'store_open', layer='floor'),
+    prop('spanner_hung', 'Spanner', 660, 372, S('prop_spanner', pass_through=True), visible=False),
+    obj('desk', "Engineer's desk", 'The engineer\'s roll-top desk.', 200, 250, 200, 180, [
+        I('look', SAY("His desk. Logs of coal and water in a square hand, every page signed A.M. The last entry, "
+                      "eleven thirty-five: 'Bridge rings full ahead in the passage. Refused. Overruled.'")),
+        I('hand', SAY("I won't take his book. The inquiry should have read it.")),
+    ], walk_to=(300, 560, 'up'), look_range=False),
+    obj(HATCH, 'Round hatch', 'A round hatch, bolted shut.', 780, 180, 160, 260, [
+        I('look', SAY("A round watertight hatch into the boiler room, bolted shut. The bolt heads are seized "
+                      "solid with rust."), [ST(HATCH, 'default')]),
+        I('look', SAY("Greased. The bolts drip lard and rust."), [ST(HATCH, 'greased')]),
+        I('look', SAY("The hatch, open. Beyond it, the boiler room, where the fire lived.")),
+        I('move', SAY("Bolted shut."), [ANY(ST(HATCH, 'default'), ST(HATCH, 'greased'))]),
+        I('hand', SAY("I heave on a bolt with my bare hand. Nothing. Rusted solid."), [ST(HATCH, 'default')]),
+        I('hand', SAY("The grease is in. Now something to turn them with."), [ST(HATCH, 'greased')]),
+        U('lard', [REM('lard'), SS(HATCH, 'greased'), SF('hatch_greased'),
+                   SAY("I work the lard into every thread, packing it round the bolt heads with my thumbs.")],
+          [ST(HATCH, 'default')]),
+        U('spanner', SAY(NEED_BOOTS), [AFLOAT, ST(HATCH, 'greased')]),
+        U('spanner', SAY("The spanner slips on rust and my arms nearly come off. They want grease first."),
+          [ST(HATCH, 'default')]),
+        U('spanner', [SS(HATCH, 'open'), SHOW('hatch_open'), SCORE('hatch', 3), *SFX('hatch_open'),
+                      SAY("I brace my boots and lean. The first bolt shrieks, gives, turns. Then the next, and the "
+                          "next. The hatch swings in on the dark.")], [ST(HATCH, 'greased')]),
+        I('move', [VIEW('boiler', at=(300, 640))]), I('hand', [VIEW('boiler', at=(300, 640))]),
+    ], walk_to=(760, 560, 'right'), color=NAV_COLOR, look_range=False),
+    PATCH('hatch_open', 'Open hatch', 'hatch_open', layer='floor'),
+    exit_obj('engine_to_hold', 'Hold', 'The doorway forward to the hold.', (50, 120, 110, 320),
+             (200, 560, 'left'), [VIEW('hold', at=(760, 600))], "Forward, the hold."),
+]
+
+# ── the boiler room: the air pocket, the grating, the tin ───────────────────────────────────────────────────────
+TIN = 'tin_obj'
+boiler_objs = [
+    # the big boilers first: a box listed later takes the click, so the small things go after it
+    obj('boilers', 'Boilers', 'Two great Scotch boilers.', 230, 150, 700, 340, [
+        I('look', SAY("Two Scotch boilers on their sides, their round furnace doors shut. The "
+                      "stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him.")),
+        I('hand', SAY("Cold iron. The fire's been out a long while.")),
+    ], look_range=False),
+    obj('air_pocket', 'Silver ceiling', 'The trapped air, shining like a silver ceiling.', 200, 300, 760, 80, [
+        I('look', SAY("Air. A bubble of it, trapped up in the crown of the boiler room since 1901, shining like "
+                      "mercury. Where the fire lived, and the sea couldn't reach.")),
+        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', [MADD('air', 3), SF('breathed'), *SFX('breath'),
+                   SAY("I come up through the silver into the dark and crack my faceplate. Old air, stale and "
+                       "iron-tasting: the last breath the stokers left behind. Three breaths, and I close it again.")]),
+    ], look_range=False, walk_to=(560, 300, 'up')),
+    obj('grating', 'Fallen grating', 'A grating fallen across the ledge above the water.', 420, 180, 230, 110, [
+        I('look', SAY("A catwalk grating, fallen across the ledge between the boiler crowns, up in the dry. "
+                      "Something square is wedged under it."), [ST('grating', 'default')]),
+        I('look', SAY("The grating, levered off. The ledge is bare but for the tin.")),
+        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', SAY("Too heavy to lift, and my hands slip on it."), [ST('grating', 'default')]),
+        U('crowbar', SAY(NEED_FLOAT), [BOOTED]),
+        U('crowbar', SAY("My lungs are sawing. I need a breath before I heave on anything: the air up "
+                         "here, faceplate open."), [AIR_BELOW(3), ST('grating', 'default')]),
+        U('crowbar', [SS('grating', 'off'), SHOW(TIN), SCORE('grating', 2), *SFX('clang'),
+                      SAY("Up here in the dry I'm heavy again, and I can lean. The bar goes under, I lean, and "
+                          "the grating lifts and tips. Under it, a biscuit tin, sealed with wax.")],
+          [ST('grating', 'default')]),
+    ], walk_to=(380, 300, 'right'), look_range=False),   # the pry pose stands on the ledge here; her helmet
+    # afloat sits where the pose's does. The tin's spot: afloat facing right her hands reach about 50 right of and
+    obj(TIN, 'Biscuit tin', 'A square biscuit tin, sealed with wax.', 0, 0, 1, 1, [
+        I('look', SAY("A biscuit tin from the galley, its lid sealed round with candle wax. Scratched in the lid "
+                      "with a point: A.M. 11.50."), [ST(TIN, 'default')]),
+        I('look', SAY("Inside, in a cotton sleeve: a wax cylinder, whole, and a note in pencil. 'For my "
+                      "Odile.'"), [ST(TIN, 'open')]),
+        I('look', SAY("The empty tin. I've kept the note with the cylinder.")),
+        I('hand', SAY("Wedged into the ledge, and sealed. The wax needs cutting."), [ST(TIN, 'default')]),
+        I('hand', SAY("Wax kept dry this long would crack in seawater. I won't carry it down "
+                      "through the water bare. It needs something waterproof."), [ST(TIN, 'open')]),
+        U('knife', [SS(TIN, 'open'), SF('tin_open'), SHOW('tin_lid'), SCORE('tin', 3), *SFX('cut'),
+                    SAY("I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a "
+                        "note: 'For my Odile.' He spoke it here. In the dark, with the water rising.")],
+          [ST(TIN, 'default')]),
+        U('oilskin', [REM('oilskin'), SS(TIN, 'empty'), ADD('sealed_cylinder'), SF('cylinder_sealed'),
+                      SCORE('sealed', 3), *SFX('item_pickup'),
+                      SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
+                          "and hold it against my chest."), PHASE_TO('dusk')], [ST(TIN, 'open')]),
+        U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
+    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(490, 420, 'right'), look_range=False),   # 160 above her feet point: on the ledge
+    prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
+    exit_obj('boiler_to_engine', 'Hatch', 'The hatch back to the engine room.', (50, 170, 120, 270),
+             (240, 620, 'left'), [VIEW('engine', at=(720, 600))], "The hatch, back to the engine room."),
+]
+
+# ── the ending: the launch at sunset ────────────────────────────────────────────────────────────────────────────
+EPILOGUE = [
+    {'when': [HAS('pocket_watch')], 'text': "Odile wears her father's watch on a ribbon. She never winds it: it "
+                                            "says eleven fifty-two, and that is the time she means."},
+    {'when': [HAS('locket')], 'text': "The locket goes back round her mother's neck in the Port Ilse almshouse, "
+                                      "after twenty-one years in the purser's safe."},
+    {'when': [HAS('log_page')], 'text': "The loose page from the bridge log, in its different ink, is read into "
+                                        "the record of the new inquiry."},
+]
+WIN_CARD = WIN('The Wreck of the Marguerite',
+               "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was "
+               "never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
+               image='backgrounds/win.webp' if have('backgrounds/win.webp') else None, celebrate=False,
+               epilogue=EPILOGUE)
+if WIN_CARD.get('image') is None:
+    WIN_CARD.pop('image')
+ANTON = lambda t, **kw: SAY(t, speaker='anton', style='radio', **kw)
+FINALE = SEQ(
+    BEAT(SAY("Up the line, into the gold. Teo unscrews my helmet, and the air smells of salt and evening.",
+             lock=True), MSET('air', 10)),
+    BEAT(SAY("Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a "
+             "sickroom.", lock=True), after_voice=True, wait=0.3),
+    BEAT({'type': 'camera_zoom', 'focus': [630, 330], 'zoom': 1.6, 'seconds': 2.4}, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
+                                "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=0.5),
+    BEAT(ANTON("The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking "
+               "tube and he overruled me. Whatever the log says, write that down.", lock=True),
+         after_voice=True, wait=0.6),
+    BEAT(ANTON("I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on "
+               "purpose. Tell her Pomme has a secret.", lock=True), after_voice=True, wait=0.6),
+    BEAT({'type': 'camera_zoom', 'focus': [800, 220], 'zoom': 1.5, 'seconds': 2.0}, SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True), after_voice=True, wait=0.6),
+    BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
+         after_voice=True, wait=0.8),
+    BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=0.6),
+    BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
+    BEAT(WIN_CARD, after_voice=True, wait=1.0), in_view='sunset')
+# Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
+ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
+sunset_objs = [prop('teo_sunset', 'Teo', 560, 580, {**S('teo', pass_through=True), 'sequence': [0]}),   # bent over the Edison
+               prop('odile_sunset', 'Odile', 450, 610, S('odile', pass_through=True))]
+
+# ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def area(name):
+    return floors.walk_area_from_mask(os.path.join(SCN, 'backgrounds', 'floor_masks', f'{name}.png'), inset=(24, 14))
+
+
+def bubbles(region, count=6):
+    return {'kind': 'drift', 'region': region, 'count': count, 'angle': -88, 'spread': 8, 'speed': 22, 'sway': 6,
+            'period': [3, 6], 'size': [1, 2], 'opacity': 0.55, 'color': [220, 245, 255]}
+
+
+def BURST(flag, region, silt=False):
+    """A death's rush in the room (HAZARD burst=): bubbles boiling up, or silt pouring down, once `flag` is set."""
+    if silt:
+        return {'kind': 'drift', 'region': region, 'count': 60, 'angle': 92, 'spread': 20, 'speed': 70, 'sway': 4,
+                'period': [1, 2], 'size': [1, 3], 'opacity': 0.8, 'color': [190, 170, 130], 'when': [F(flag)]}
+    return {'kind': 'drift', 'region': region, 'count': 50, 'angle': -88, 'spread': 18, 'speed': 110, 'sway': 8,
+            'period': [1, 2], 'size': [1, 3], 'opacity': 0.9, 'color': [230, 250, 255], 'when': [F(flag)]}
+
+
+def motes(region, count=10, color=(200, 240, 235), opacity=0.35):
+    return {'kind': 'drift', 'region': region, 'count': count, 'angle': 80, 'spread': 40, 'speed': 4, 'sway': 5,
+            'period': [6, 11], 'size': [1, 2], 'opacity': opacity, 'color': list(color)}
+
+
+def twinkle(region, count=8, color=(255, 255, 240), threshold=170):
+    return {'kind': 'twinkle', 'region': region, 'anchor': 'bright', 'threshold': threshold, 'count': count,
+            'color': list(color), 'opacity': 0.75}
+
+
+def _inside(poly, x, y):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def _edge_dist(poly, x, y):
+    best = 1e9
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        dx, dy = x2 - x1, y2 - y1
+        t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / ((dx * dx + dy * dy) or 1)))
+        best = min(best, ((x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2) ** 0.5)
+    return best
+
+
+HOSE = (30, 32, 34)
+
+
+def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_from=None, float_area=True):
+    v = {'id': id, 'name': name, 'background_key': id, 'background_file': f'backgrounds/{id}.webp',
+         'objects': [o['id'] for o in objs] + (['ida'] if walking else [])}
+    if walking:
+        v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2], 'sprite_set': 'idle',
+                          'object_id': 'ida'}
+        if hose_from:
+            # the hose clips onto her helmet on every frame (the sets' `hose` anchors, build_sprites.py): through a
+            # fall or a sink the body stays where it lies and the line follows the helmet down
+            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose', 'sag': 60,
+                                        'color': list(HOSE), 'width': 3}
+        v['walk_area'] = area(id)
+        if float_area and have(f'backgrounds/floor_masks/{id}_float.png'):
+            # Afloat she has the whole water column; in boots only the floor. The column (which holds the floor) is
+            # the view's own walk_area, so every spot a check reads, floor or high, is on it; the boots get the floor
+            # as a variant.
+            fa = area(f'{id}_float')
+            fa['motion'] = 'smooth'
+            fa['footsteps'] = False
+            ground = v['walk_area']
+            bad = [p for p in ground['floor'] if not _inside(fa['floor'], *p) and _edge_dist(fa['floor'], *p) > 12]
+            assert not bad, f'{id}: the floor leaves the water column at {bad[:3]}'
+            v['walk_area'] = fa
+            v['walk_area_variants'] = [{'when': [BOOTED], 'walk_area': ground}]
+    if particles:
+        v['particles'] = list(particles)
+    v['hints'] = HINTS.get(id, [])
+    if extra:
+        v.update(extra)
+    return v
+
+
+def lights(*ls, variants=None):
+    d = {'ambient_lighting': {'flicker': False, 'lights': list(ls)}}
+    if variants:
+        d['lighting_variants'] = variants
+    return d
+
+
+BEAM = lambda x, y, r=0.25, a=0.1: light(x, y, r, [210, 255, 240], 0.15, 0.12, a)
+
+# ── hints (the LAST matching one shows: least to most specific) ─────────────────────────────────────────────────
+H_PATROL = H("Sully's coming. I should hide (the anchor, the davit, the funnel, the screws) or get inside.",
+             [NEAR('sully')], nudge="That hiss is a Corbett helmet.")
+H_DUSK = H("The charge is at the stern. I should tap STOP on the hull there with my hammer, with the Morse card "
+           "from the wireless room in my bag.", [PHASE('dusk'), NF('charge_lifted')],
+           nudge="The Corbetts can't hear me shout. They can hear iron.")
+H_DUSK_SLOW = H("If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the "
+                "charge, and Teo will count me in on the line.", [PHASE('dusk'), NF('charge_lifted'), F('morse_tried')],
+                nudge="Teo can count.")
+H_HOME = H("I should go up the shot line at the reef with the cylinder.", [F('charge_lifted')],
+           nudge="Odile is waiting up top.")
+H_AIR = H("My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
+          [AIR_BELOW(3)], nudge="I'm short of breath.")
+H_INSIDE_GENERAL = [
+    H("The deck plan in the stair hall shows where everything is. 'Where the fire lives' is the boiler room.",
+      nudge="The ship is big. A plan would help."),
+    H("Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside "
+      "that rings.", [F('met_grouper'), NF('funnel_rung')], nudge="That fish wants a reason to move."),
+    H("Pomme is on the top bunk in cabin 14, beyond the ballroom. I'll have to float up to her.",
+      [F('funnel_rung'), SHOWN('pomme_doll')], nudge="Odile's doll is in cabin 14."),
+    H("Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
+      [HAS('pomme')], nudge="Pomme belongs to Odile."),
+    H("I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
+      [HAS('store_key')], nudge="An engine store, below."),
+    H("The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.", [F('need_lamp'), NHAS('lamp')],
+      nudge="I need light."),
+    H("The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+      [ST(HATCH, 'default'), F('saw_hatch')], nudge="Rusted bolts want grease and a lever."),
+    H("I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
+      [F('tin_open'), NHAS('oilskin'), NHAS('sealed_cylinder')], nudge="Wax cracks in seawater."),
+    H("The purser's ledger names the safe's combination: the Master's door on the bridge (up the shaft in the "
+      "stair hall), then the year on the builder's plate at the bow.", [HAS('ledger_page'), ST('safe', 'default')],
+      nudge="The ledger's riddle has two halves."),
+    H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
+]
+HINTS = {
+    'launch': [
+        H("I should talk to Teo for my tools and to Odile, then go down the ladder.",
+          nudge="Teo and Odile both have something for me."),
+        H("I should go down the ladder.", [F('tools'), F('riddle')], nudge="Fifteen fathoms down, she's waiting."),
+        H("Pomme belongs to Odile. I should give her the doll.", [HAS('pomme')], nudge="Odile left her on a bunk "
+                                                                                      "when she was seven."),
+        H("I should go back down the ladder, now, before dusk.", [PHASE('dusk')], nudge="The charge."),
+    ],
+    'descent': [
+        H("I should follow the reef to the right, to the wreck.", nudge="Her bow is close."),
+        H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME,
+    ],
+    'bow': [
+        H("I should look for a way in aft, along her side.", nudge="Promenade deck, aft."),
+        H("My hose is leaking. I should tug the basket line for a clamp, then use it on myself.", [F('leak')],
+          nudge="That hiss is my air."),
+        H("I should use the clamp on myself: on the hose coupling.", [HAS('clamp')], nudge="The clamp is in my bag."),
+        H("I can put Pomme in Teo's basket and send her up.", [HAS('pomme')], nudge="The basket goes up too."),
+        H("I should tug the basket line: Teo will send the lamp.", [F('need_lamp'), NHAS('lamp')], nudge="I need light."),
+        H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
+    ],
+    'promenade': [
+        H("The open porthole is my way in. I'll have to take my boots off to float up to it, and cut the net with "
+          "my knife.", nudge="Up there: a way in."),
+        H("I should cut the ghost net with my knife, floating.", [AFLOAT, ST('ghost_net', 'default')],
+          nudge="Tarred cord. A blade."),
+        H("I should float through the porthole now.", [AFLOAT, ST('ghost_net', 'cut')], nudge="The way's open."),
+        H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
+    ],
+    'funnel': [
+        H("I could make the funnel ring, if I wanted something to come and look.", nudge="Hollow steel, fifty feet of it."),
+        H("I should ring the funnel with my hammer: a big noise will draw Bartholomew out.", [F('met_grouper'),
+                                                                                    NF('funnel_rung')],
+          nudge="Groupers come to a knock."),
+        H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
+    ],
+    'stern': [
+        H("The Corbetts' line comes down here. I should be done before dusk.", nudge="Slack water, this evening."),
+        H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
+    ],
+    'sunset': [],
+}
+for r in INSIDE:
+    HINTS[r] = H_INSIDE_GENERAL
+HINTS['wireless'] = H_INSIDE_GENERAL[:1] + [H("The Morse card on the wall would tell me how to tap letters.",
+                                              [NF('card_taken')], nudge="The operator's card.")] + H_INSIDE_GENERAL[1:]
+HINTS['engine'] = H_INSIDE_GENERAL
+HINTS['boiler'] = H_INSIDE_GENERAL[:1] + [
+    H("Float up into the trapped air: the tin is under the fallen grating. My crowbar can lever it.",
+      [ST('grating', 'default')], nudge="Up in the dry."),
+    H("The tin is sealed with wax. My knife will cut it.", [ST(TIN, 'default'), SHOWN(TIN)],
+      nudge="Candle wax round the lid."),
+] + H_INSIDE_GENERAL[1:]
+
+# at dusk the water outside goes violet and the light low and gold (the lint and the panel: "the light's going" while
+# the reef shone like noon): a wide dark shade over the room, a low warm glow from the surface
+DUSK = [{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+    light(0.5, 0.55, 1.6, [24, 18, 58], 0.05, 0.02, 0.5),
+    light(0.3, 0.0, 0.7, [255, 150, 70], 0.1, 0.1, 0.22)]}}]
+OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
+SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
+views = [
+    view('launch', "Teo's Launch", launch_objs, (470, 640, 'left'),
+         [twinkle({'x': 300, 'y': 210, 'width': 660, 'height': 160}, 12, (255, 255, 255), 190)],
+         lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
+                # at dusk the noon sea goes violet and the sun low and gold behind the island
+                variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+                    light(0.55, 0.5, 1.6, [34, 18, 66], 0.05, 0.02, 0.62),
+                    light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}])),
+    view('descent', 'The Reef', descent_objs, (492, 668, 'right'),
+         [bubbles({'x': 470, 'y': 60, 'width': 50, 'height': 600}, 8), SURFACE,
+          BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=(490, 0)),
+    view('bow', 'The Bow', bow_objs, (450, 660, 'right'),
+         [bubbles({'x': 100, 'y': 100, 'width': 700, 'height': 500}, 6),
+          motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], OUT_LIGHT, hose_from=(60, 0)),
+    view('promenade', 'The Promenade Deck', promenade_objs, (230, 620, 'right'),
+         [bubbles({'x': 160, 'y': 150, 'width': 640, 'height': 450}, 6),
+          motes([[300, 60], [600, 60], [560, 480], [320, 480]], 8),
+          BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=(0, 120)),
+    view('funnel', 'The Funnel', funnel_objs, (200, 640, 'right'),
+         [bubbles({'x': 460, 'y': 250, 'width': 150, 'height': 200}, 6),
+          motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10)], OUT_LIGHT, hose_from=(0, 140)),
+    view('stern', 'The Stern', stern_objs, (220, 640, 'right'),
+         [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
+          motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10)], OUT_LIGHT, hose_from=(0, 140)),
+    view('staircase', 'The Stair Hall', staircase_objs, (480, 650, 'down'),
+         [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
+          bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
+          BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
+         lights(BEAM(0.25, 0.15, 0.3, 0.14)), hose_from=(0, 300)),
+    view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
+         [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
+                                                                                 'height': 200}, 6),
+          motes([[200, 0], [500, 0], [700, 500], [420, 500]], 12, (255, 240, 200), 0.3),
+          BURST('grouper_bit', {'x': 380, 'y': 200, 'width': 340, 'height': 440})],
+         lights(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1)), hose_from=(0, 690)),
+    view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
+         [motes([[150, 20], [300, 20], [420, 460], [220, 460]], 10, (160, 255, 220), 0.35)],
+         lights(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16)), hose_from=(80, 200)),
+    view('dining', 'The Dining Saloon', dining_objs, (240, 620, 'right'),
+         [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], lights(BEAM(0.4, 0.2, 0.3)),
+         hose_from=(40, 200)),
+    view('galley', 'The Galley', galley_objs, (330, 650, 'right'),
+         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**lights(BEAM(0.35, 0.1, 0.25)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
+         hose_from=(80, 200)),
+    view('music', 'The Music Salon', music_objs, (520, 620, 'right'),
+         [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 12, (220, 250, 255), 0.35)],
+         lights(BEAM(0.45, 0.1, 0.3, 0.12)), hose_from=(0, 250)),
+    view('purser', "The Purser's Office", purser_objs, (240, 620, 'right'),
+         [motes([[220, 40], [420, 40], [620, 500], [380, 500]], 10, (230, 255, 200), 0.35)],
+         lights(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14)), hose_from=(0, 300)),
+    view('wireless', 'The Wireless Room', wireless_objs, (380, 640, 'right'),
+         [motes([[330, 0], [520, 0], [560, 420], [300, 420]], 10, (255, 240, 200), 0.35)],
+         lights(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14)), hose_from=(190, 500)),
+    view('bridge', 'The Bridge', bridge_objs, (200, 620, 'right'),
+         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], lights(BEAM(0.45, 0.15, 0.3, 0.12)),
+         hose_from=(0, 250)),
+    view('hold', 'The Hold', hold_objs, (260, 620, 'right'),
+         [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
+         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
+         hose_from=(190, 0)),
+    view('engine', 'The Engine Room', engine_objs, (220, 600, 'right'),
+         [bubbles({'x': 200, 'y': 40, 'width': 500, 'height': 380}, 5)],
+         {**lights(light(0.17, 0.04, 0.16, [255, 220, 140], 0.4, 0.15, 0.16)), 'sprite_filter': 'brightness(0.55) saturate(0.85)'},
+         hose_from=(100, 150)),
+    view('boiler', 'The Boiler Room', boiler_objs, (300, 640, 'right'),
+         [twinkle({'x': 200, 'y': 340, 'width': 760, 'height': 30}, 16, (240, 255, 255), 150),
+          bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8)],
+         {**lights(light(0.22, 0.25, 0.14, [255, 200, 120], 0.6, 0.2, 0.15),
+                   light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)'},
+         hose_from=(100, 200)),
+    view('sunset', 'Sunset', sunset_objs, None, [], {'sprite_filter': 'sepia(0.25) saturate(1.1) brightness(0.92)'}, walking=False),
+]
+# the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
+LIFE = {
+    'launch': [('gull', 170, 120, False), ('gull', 700, 90, True)],
+    'descent': [('turtle', 770, 250, True), ('fish', 300, 200, False), ('fish', 326, 214, False)],
+    'bow': [('ray', 690, 170, False), ('fish', 210, 250, True), ('fish', 236, 240, True)],
+    'promenade': [('fish', 110, 210, False), ('fish', 860, 330, True), ('fish', 884, 344, True)],
+    'funnel': [('fish', 700, 150, True), ('fish', 724, 166, True), ('fish', 300, 170, False)],
+    'stern': [('turtle', 880, 150, True), ('fish', 160, 200, False), ('fish', 184, 214, False)],
+    'staircase': [('fish', 620, 250, True), ('fish', 300, 420, False)],
+    'ballroom': [('fish', 560, 160, True), ('fish', 340, 330, False)],
+    'cabin14': [('fish', 600, 260, True), ('fish', 480, 420, False)],
+    'dining': [('fish', 450, 200, False), ('fish', 700, 400, True)],
+    'galley': [('fish', 500, 230, True), ('fish', 260, 160, False)],
+    'music': [('fish', 380, 200, False), ('fish', 820, 160, True)],
+    'purser': [('fish', 500, 250, True), ('fish', 820, 140, False)],
+    'wireless': [('fish', 560, 140, False), ('fish', 740, 230, True)],
+    'bridge': [('fish', 300, 330, False), ('fish', 640, 120, True)],
+    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False)],
+    'engine': [('fish', 360, 120, False), ('fish', 620, 160, True)],
+    'boiler': [('fish', 420, 560, True), ('fish', 700, 600, False)],
+}
+LIFE_OBJS = []
+for v in views:
+    for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
+        o = prop(f'{v["id"]}_{spr}_{n}', {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull'}[spr], x, y,
+                 S(spr, pass_through=True, **({'flip': True} if flip else {})))
+        LIFE_OBJS.append(o)
+        v['objects'].insert(0, o['id'])
+for v in views:
+    if v['id'] == 'sunset':
+        v['background_file'] = 'backgrounds/win.webp' if have('backgrounds/win.webp') else 'backgrounds/launch.webp'
+    if v['id'].startswith('closeup_'):
+        v['hints'] = []
+
+# ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def it(id, name, desc, look, **kw):
+    return item(id, name, desc, look, icon_file=f'items/{id}.png', **kw)
+
+
+items = [
+    it('hammer', 'Signal hammer', "Two taps, all's well; three, haul me up.",
+       "A brass-headed signal hammer. Two taps, all's well; three, haul me up. Iron carries sound for miles."),
+    it('knife', 'Diving knife', "Teo's father's, and sharper than it looks.", "A diver's knife, heavy and sharp. Teo's father's."),
+    it('photograph', "Odile's photograph", 'Odile at seven, in the door of cabin 14.', [CLOSE('closeup_photo')]),
+    it('clamp', 'Hose clamp', 'For a weeping coupling.', "A brass clamp to screw over a weeping coupling. "
+                                                     "The coupling's behind my helmet: use it on myself."),
+    {**it('lamp', 'Electric lamp', 'A white circle on a cable.',
+          "A Davis electric lamp on a cable, clipped to my breastplate. It makes the dark a little smaller."),
+     'wearable': {'slot': 'chest', 'sprite_file': 'sprites/lamp_on.png', 'frame_width': 6, 'frame_height': 10,
+                  'scale': 2.0, 'anchor': 'chest', 'pivot': [3, 3]}},
+    it('pomme', 'Pomme', "Odile's rag doll, heavy in the middle.", "A rag doll with a red bow and button eyes. Heavier than a doll "
+                                              "should be, in the middle."),
+    it('store_key', 'Store key', "'Eng. Store', on a brass tag.", "A brass key on a tag: 'Eng. Store'. Sewn into a doll "
+                                                          "by her father."),
+    it('crowbar', 'Tyre lever', "Long, flat, and as good as a crowbar.", "A tyre lever from the Daimler's tool roll. As good "
+                                                            "as a crowbar."),
+    it('spanner', 'Spanner', "Anton's, made for big bolts.", "Two feet of forged steel, 'A.M.' stamped on the "
+                                                              "handle. Made for big bolts."),
+    it('lard', 'Lard', 'A mess tin of galley grease.', "Lard from the galley crock, packed in a mess tin. "
+                                                              "It should loosen anything rusted."),
+    it('ledger_page', 'Ledger page', "The purser's note on how he set the safe.", [CLOSE('closeup_ledger')]),
+    it('oilskin', 'Oilskin pouch', "Tarred silk, dry inside.", "Tarred silk, waterproof. For ship's papers "
+                                                                  "in the boats. Dry inside."),
+    it('sealed_cylinder', 'The cylinder', "Anton's last words, dry in oilskin.",
+       "Anton Marchand's cylinder and his note, 'For my Odile', folded dry in the purser's oilskin."),
+    it('morse_card', 'Morse card', "Every letter in dots and dashes.", [CLOSE('closeup_morse')]),
+    it('spoon', 'Silver spoon', 'It flashes when it turns.', "A silver spoon with the Line's crest, polished bright "
+                                                          "by the sand. It flashes when it turns."),
+    it('pocket_watch', 'Gold watch', "Anton's watch, stopped at eleven fifty-two.", "'A.M., from his shipmates, 1899.' Stopped at "
+                                                              "eleven fifty-two."),
+    it('locket', 'Locket', "Her mother's, kept in the purser's safe since 1901.", "A silver locket: a woman's photograph, and a curl of a child's "
+                                               "hair. The envelope said 'Cabin 14'."),
+    it('log_page', 'Log page', 'The bridge log, in a different ink.', [CLOSE('closeup_log')]),
+]
+ITEM_FALLBACK = {
+    'hammer': "Hitting that won't say anything useful.",
+    'knife': "Nothing there that needs cutting.",
+    'photograph': "The photograph's for finding her cabin.",
+    'clamp': "The clamp is for my own hose.",
+    'pomme': "Pomme goes home to Odile.",
+    'store_key': "It's for the engine room's store.",
+    'crowbar': "Nothing there to lever.",
+    'spanner': "No bolts on that.",
+    'lard': "No reason to grease that.",
+    'ledger_page': "The page is a riddle for the safe.",
+    'oilskin': "The pouch is for keeping something dry.",
+    'sealed_cylinder': "That stays wrapped, against my chest.",
+    'morse_card': "The card's for reading, not using.",
+    'spoon': "A spoon. Something down here likes shiny things.",
+    'pocket_watch': "That's for Odile.",
+    'locket': "That's for Odile.",
+    'log_page': "That's evidence. It stays dry in my bag.",
+    'lamp': "It's clipped on already.",
+}
+for i_ in items:
+    if i_['id'] in ITEM_FALLBACK:
+        fb = ITEM_FALLBACK[i_['id']]
+        i_['fallback'] = [fb] if isinstance(fb, str) else list(fb)
+
+COMBOS = [
+    combo('morse_card', 'hammer', 'hammer', "S is three dots, T one dash, O three dashes, P dot dash dash dot. I "
+                                            "practise on my own helmet till Teo asks if I'm well.", consumes=False),
+    combo('oilskin', 'sealed_cylinder', 'sealed_cylinder', "It's wrapped already.", consumes=False),
+    combo('photograph', 'pomme', 'pomme', "The same doll, the same red bow. She hasn't aged a day.",
+          consumes=False),
+]
+
+# ── puzzle widgets ──────────────────────────────────────────────────────────────────────────────────────────────
+WIDGETS = [
+    {'id': 'safe_lock', 'widget_type': 'keypad', 'presentation': 'overlay',
+     'config': {'title': "Milner's patent safe", 'prompt': "Five brass dials, each 0 to 9.",
+                'keys': list('1234567890'), 'columns': 5, 'code_length': 5, 'solution': '71888', 'look': 'wood',
+                'fail_text': ["The handle won't move.", "Nothing. The tumblers sit tight.",
+                              "Wrong. The purser's riddle has the number."],
+                **({'press_sound': 'audio/dial.mp3'} if have('audio/dial.mp3') else {}),
+                'reference': {'image': 'closeups/ledger_ref.png', 'when': [HAS('ledger_page')]}},
+     'on_solve': [*SAFE_OPEN, SAY("Seven, for the Master's door. Eighteen eighty-eight, for the Line. The handle turns, "
+                                  "and the door swings out on a cloud of silt.")],
+     'max_attempts': 4,
+     'on_max_fail': [SAY("I'm guessing. The purser's ledger should say how he set it.")]},
+    {'id': 'morse', 'widget_type': 'rhythm', 'presentation': 'overlay',
+     'config': {'title': 'S-T-O-P, on the hull', 'phrases': ['SSS', 'L', 'LLL', 'SLLS'],
+                'prompt': "The card says it: three dots, one dash, three dashes, dot dash dash dot. Hold for a dash, "
+                          "tap for a dot (mouse or Space).",
+                'beat_ms': 620, 'long_ms': 300, 'max_errors': 3, 'slow_after': 2, 'slow_factor': 1.5,
+                'hint_when': [HAS('morse_card')],
+                **({'long_sound': 'audio/tap_long.mp3', 'short_sound': 'audio/tap_short.mp3'}
+                   if have('audio/tap_long.mp3') else {}),
+                'lines': {'start': 'Tap', 'call': 'The card says...', 'your_turn': 'Your hammer.',
+                          'good': 'Clear as a bell.', 'wanted_long': 'That wanted a dash.',
+                          'wanted_short': 'That wanted a dot.', 'off_beat': 'Off the beat. Steady.',
+                          'solved': 'S-T-O-P.', 'failed': 'Garbled. Sully keeps working.'}},
+     'on_solve': MORSE_SEQ,
+     'on_fail': [SAY("Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.")]},
+]
+
+# ── the patrol: Sully Corbett on the outside decks in the afternoon ─────────────────────────────────────────────
+SULLY_PATROL = {
+    'id': 'sully', 'when': [PHASE('afternoon')], 'period': 75, 'first_after': 25, 'warn_seconds': 7,
+    **({'warn_sound': 'audio/helmet_hiss.mp3', 'enter_sound': 'audio/helmet_hiss.mp3'}
+       if have('audio/helmet_hiss.mp3') else {}),
+    'notice_seconds': 1.0,
+    'warn_cue': {'shake': 1, 'color': [255, 210, 120]},
+    'warn_message': "A hiss, and a dark shape coming along the hull: Sully Corbett's helmet. Hide, or get inside.",
+    'sprite': S('sully'), 'shadow': {'width': 54, 'height': 9, 'opacity': 0.45, 'offset_y': -2},
+    'stops': [
+        {'views': ['stern'], 'enter': 0, 'leave': 10, 'path': [[900, 600], [500, 600], [60, 620]], 'flip': True},
+        {'views': ['funnel'], 'enter': 10, 'leave': 20, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
+        {'views': ['promenade'], 'enter': 20, 'leave': 30, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
+        {'views': ['bow'], 'enter': 30, 'leave': 40, 'path': [[900, 640], [700, 620]],
+         'flip': True, 'fade_out': True},
+    ],
+    'on_caught': [IF([NF('sully_grace')],
+                     [SF('sully_grace'),
+                      SULLY("Varga. Go home. This is no place for a girl with a borrowed hammer."),
+                      SAY("He shoulders past me and goes on. Next time he won't be so polite.")],
+                     [DIE('Hauled Up', "Sully Corbett knots my hose to his own line and signals Teo three times. "
+                                       "By the time I'm down again the tide will have turned. His helmet hisses "
+                                       "before he comes: hide, or go inside, until he's passed.",
+                          sound='audio/death.mp3' if have('audio/death.mp3') else None)])],
+}
+if SULLY_PATROL['on_caught'][0]['else'][0].get('sound') is None:
+    SULLY_PATROL['on_caught'][0]['else'][0].pop('sound')
+
+# ── meters ───────────────────────────────────────────────────────────────────────────────────────────────────────
+meters = [
+    {'id': 'air', 'label': 'Air', 'max': 10, 'initial': 10, 'cost_per_move': 1, 'color': '#9fe6ff',
+     'active_when': [ANY(F('leak'), IN_ANY(DEEP))],
+     'visible_when': [ANY(F('leak'), IN_ANY(DEEP), AIR_BELOW(10))],
+     'warnings': [{'at': 3, 'message': "My breath is short and the helmet glass fogs. I want air: the shot line "
+                                       "up, or the trapped air in the boiler room.",
+                   **({'sound': 'audio/gasp.mp3'} if have('audio/gasp.mp3') else {})},
+                  {'at': 1, 'message': "One breath left in the helmet, and it tastes of rubber. Air. Now.",
+                   **({'sound': 'audio/gasp.mp3'} if have('audio/gasp.mp3') else {})}],
+     'on_empty': [IF([NF('air_grace')],
+                     [SF('air_grace'), CUE('fade_to_black', seconds=0.8, hold=1.4, fade_back=1.2), MSET('air', 4),
+                      TEO("Ida! IDA! I'm pumping, girl, breathe!"),
+                      SAY("I come to on my knees, gulping. Teo has pumped himself purple, and he can't do that "
+                          "twice. Air, now: the shot line, or the bubble in the boiler room.")],
+                     # after the walk in (a walk would cut the pose short): she gets two steps into the room
+                     [DELAY(1.2, [GO_DOWN(DEATH('Out of Air', "Teo pumps until his arms give out, but a hand pump can only "
+                                                  "push so much air down fifteen fathoms of hose, and I've spent "
+                                                  "it. The deep counts every room: go down with a full helmet, "
+                                                  "and know where the air is."), seconds=2.0)])])]},
+]
+
+# ── the intro (setting.intro_scenes, about 13 s): 1901, the liner on the reef; 1922, the launch ─────────────────
+LINER_L, LINER_D = S('liner_lit'), S('liner_dark')
+WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
+INTRO = [
+    {'background': 'backgrounds/intro_sea.webp', 'fade_in': 1.5,
+     **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
+     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': {'zoom': 1.2, 'x': 30, 'y': -40}, 'seconds': 8},
+     'effects': [{'type': 'shade', 'color': [4, 10, 40], 'from': 0.72, 'to': 0.72, 'seconds': 1, 'direction': 'none'},
+                 {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
+                  'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
+                 {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
+                 {'type': 'particles', 'motion': 'rise', 'area': [380, WATERLINE_Y - 60, 220, 60], 'count': 30,
+                  'color': [220, 240, 255], 'size': 3, 'alpha': 0.7, 'speed': 60, 'delay': 5.0, 'grow': 1.0}],
+     # the liner's feet are its waterline (build_sprites.py cuts the hull there), set on the reef's breaker line in the
+     # painting (picture row 640 of 1072): she steams in through the sea, never above it, and her sinking frames go
+     # down through the same line in place, the sea swallowing her bow first
+     'sprites': [
+         {**{k: LINER_L[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
+          'at': [-200, WATERLINE_Y], 'move': {'to': [470, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
+         {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
+          'at': [470, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
+          'delay': 4.7, 'fade': 0.05},
+     ],
+     'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
+     'lines': [{'text': "The Lantern Reef, 1901.", 'pause': 1.6},
+               {'text': "Thirty-one lives. One man blamed.", 'pause': 1.8}],
+     'hold': 6.6, 'tail': 0.3},
+    {'background': 'backgrounds/launch.webp',
+     **({'sound': 'audio/intro_splash.mp3'} if have('audio/intro_splash.mp3') else {}),
+     **({'loop': 'audio/ambient_launch.mp3'} if have('audio/ambient_launch.mp3') else {}),
+     'lines': [{'text': "Saint Ilse, 1922. Someone finally goes down to ask.", 'pause': 0.4}],
+     'hold': 2.6, 'tail': 0.2, 'transition': 'cut'},
+]
+
+opening = SEQ(
+    BEAT(TEO_HERE("Tide's with us till dusk, Ida. The Corbetts blast at slack water.", lock=True), wait=1.2),
+    BEAT(ODILE("Please. Before they do.", lock=True), after_voice=True, wait=0.4),
+    BEAT(SAY("Tools from Teo, a word with Odile, and then down the ladder."), after_voice=True, wait=0.4))
+
+SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death', 'noise')
+          if have(f'audio/{k}.mp3')}
+
+# ── the opening, the shortcuts, passwords ───────────────────────────────────────────────────────────────────────
+DEV_SKIP = [
+    {'label': 'Skip: inside the ship',
+     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+                 SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
+                 SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), VIEW('staircase', at=(480, 650))]},
+    {'label': 'Skip: the key from Pomme',
+     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+                 SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
+                 SF('met_grouper'), SF('funnel_rung'), PHASE_TO('noon'),
+                 HIDE('grouper'), SHOW('grouper_roost'), HIDE('pomme_doll'), SF('pomme_home'), ADD('store_key'),
+                 SF('key_found'), PHASE_TO('afternoon'),
+                 SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), SCORE('funnel', 2),
+                 SCORE('pomme_found', 3), SCORE('pomme', 3), VIEW('staircase', at=(480, 650))]},
+    {'label': 'Skip: the cylinder sealed',
+     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+                 SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
+                 SF('met_grouper'), SF('funnel_rung'), HIDE('grouper'), SHOW('grouper_roost'),
+                 HIDE('pomme_doll'), SF('pomme_home'), SF('key_found'), PHASE_TO('afternoon'), SF('need_lamp'), ADD('lamp'),
+                 EQUIP('lamp'), SF('lamp_on'), ADD('crowbar'), SF('crowbar_taken'), SS('store', 'open'),
+                 SHOW('store_open'), ADD('spanner'), SF('spanner_taken'), SS(HATCH, 'open'),
+                 SHOW('hatch_open'), SF('hatch_greased'), SF('lard_taken'), SS('grating', 'off'), SHOW(TIN),
+                 SS(TIN, 'empty'), SF('tin_open'), ADD('ledger_page'), SF('page_taken'), SS('safe', 'open'),
+                 SHOW('safe_open'), SF('oilskin_taken'), ADD('sealed_cylinder'), SF('cylinder_sealed'),
+                 SF('read_7'), SF('read_1888'),
+                 SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), SCORE('funnel', 2),
+                 SCORE('pomme_found', 3), SCORE('pomme', 3), SCORE('lamp', 1), SCORE('crowbar', 1),
+                 SCORE('store', 2), SCORE('hatch', 3), SCORE('grating', 2), SCORE('tin', 3), SCORE('safe', 3),
+                 SCORE('sealed', 3), PHASE_TO('dusk'), VIEW('boiler', at=(300, 640))]},
+]
+PASSWORDS = [
+    {'id': 'inside', 'title': "Inside the Marguerite, through the porthole", 'code': 'PORTHOLE',
+     'from_dev_skip': 0, 'reveal_when': [F('inside_said')]},
+    {'id': 'key', 'title': "Pomme's secret: the engine store key", 'code': 'POMME',
+     'from_dev_skip': 1, 'reveal_when': [F('key_said')]},
+    {'id': 'sealed', 'title': "The cylinder, sealed dry, at dusk", 'code': 'SLACK WATER',
+     'from_dev_skip': 2, 'reveal_when': [F('sealed_said')]},
+]
+
+PHASES = [
+    # each phase is entered by an advance_phase where its event happens (the engine doesn't read starts_when; it
+    # says here what starts each one)
+    {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': [opening]},
+    {'id': 'noon', 'name': 'Noon', 'starts_when': [F('funnel_rung')],
+     'on_enter': [HIDE('grouper'), SHOW('grouper_roost')]},
+    {'id': 'afternoon', 'name': 'Afternoon', 'starts_when': [F('key_found')],
+     # the key comes from Odile on the launch: Teo says it to her face there, down the wire anywhere else
+     # (a beat later, so a password or shortcut that sets the phase and then the room reads the room it lands in)
+     'on_enter': [DELAY(0.3, [IF([{'type': 'view_is', 'view': 'launch'}],
+                     [TEO_HERE("Afternoon already. Look there: Sully Corbett's gone down off their boat. He'll be "
+                               "walking her decks, outside. You'll hear his helmet hiss before you see him.")],
+                     [TEO("Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, "
+                          "outside. You'll hear his helmet hiss before you see him.")])]),
+                  CHECKPOINT('afternoon', text='the afternoon')]},
+    {'id': 'dusk', 'name': 'Dusk', 'starts_when': [F('cylinder_sealed')],
+     'on_enter': [SHOW('charge'), SHOW('sully_charge'),
+                  # at the top: Sully and his charge are in the bottom right, where the line and Teo's face would sit;
+                  # face to face if she is up on the launch (a password or shortcut that lands there)
+                  DELAY(0.3, [IF([{'type': 'view_is', 'view': 'launch'}],
+                      [SEQ(BEAT(TEO_HERE("Slack water, Ida, and the light's going. The Corbetts have their charge on "
+                                         "her stern, and they're tapping 'all clear to fire' on the hull.")),
+                           BEAT(SF('sealed_said'), after_voice=True, wait=0.4), in_view=False)],
+                      [SEQ(BEAT(TEO("Ida, listen. It's slack water, and the light's going. The Corbetts have their "
+                                    "charge on her stern, and they're tapping 'all clear to fire' on the hull.",
+                                    position='top')),
+                           BEAT(TEO("They can't hear you shout. Iron, they can hear.", position='top'),
+                                after_voice=True, wait=0.6),
+                           BEAT(SF('sealed_said'), after_voice=True, wait=0.4), in_view=False)])]),
+                  CHECKPOINT('dusk', text='dusk, the cylinder sealed')]},
+]
+EVENTS = [
+    {'id': 'leak_starts', 'trigger': INV('bow'), 'one_shot': True,
+     'effects': [SF('leak'), SF('leak_seen'), *SFX('hiss'),
+                 SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
+                     BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
+                              "line: give it a tug."), after_voice=True, wait=0.4))]},
+    {'id': 'inside_first', 'trigger': INV('staircase'), 'one_shot': True,
+     'effects': [SCORE('inside', 2), SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
+                              "Teo's pump in my helmet.")),
+                     BEAT(TEO("You're in? Good girl. Mind your hose on the door frames."), after_voice=True, wait=0.4),
+                     BEAT(SF('inside_said'), after_voice=True, wait=0.3), in_view=False),
+                 CHECKPOINT('inside', text='the stair hall')]},
+    {'id': 'key_story', 'trigger': HAS('store_key'), 'one_shot': True,
+     'effects': [DELAY(0.5, [SF('key_said')])]},
+    {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
+     'effects': [SF('saw_hatch')]},
+    {'id': 'deep_first', 'trigger': INV('hold'), 'one_shot': True,
+     'effects': [SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
+                     "Down here every room costs me air.")]},
+    # every arrival in the hold: a death below (out of air) restarts here, not at the first visit
+    {'id': 'deep_checkpoint', 'trigger': INV('hold'), 'effects': [CHECKPOINT('deep', text='the hold')]},
+    {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
+                                        'conditions': [INV('ballroom'),
+                                                       F('funnel_rung'), SHOWN('grouper_roost')]},
+     'one_shot': True,
+     'effects': [SAY("The doorway's clear. Bartholomew came back from his walk and settled up in the great "
+                     "chandelier, among his treasures.")]},
+]
+
+scenario = {
+    'schema_version': '1.0',
+    'metadata': {
+        'id': 'wreck-of-the-marguerite',
+        'title': 'The Wreck of the Marguerite',
+        'description': ("1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the "
+                        "liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the "
+                        "inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted "
+                        "boots, take them off to float, and find what the chief engineer left where the fire "
+                        "lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people "
+                        "in it can all kill a careless diver."),
+        'tagline': "Fifteen fathoms down, a drowned liner holds the truth about the night she sank.",
+        'difficulty': 'medium',
+        'estimated_minutes': 50,
+        'difficulty_rating': 6,
+        'play_time': '45-60 min',
+        'tags': ['theme: shipwreck', 'theme: 1920s diving', 'style: pixel art', 'feature: float and walk',
+                 'feature: air meter', 'feature: Morse rhythm', 'feature: safe combination',
+                 'feature: patrol', 'mystery', 'danger'],
+        'version': '1.0',
+        'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
+                 'accept': {
+                     'other': {'count': 2, 'why': "sequence beats with after_voice after an unvoiced line: the engine "
+                                                   "waits the line's reading time (ScenarioEngine, forReading), the lint "
+                                                   "does not know it yet; kept so the takes slot in when recorded"},
+                     'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
+                                                      "in cool water on purpose; a hue filter turns the copper teal"},
+                     'showcase': {'count': 1, 'why': 'the win line waits for its take (voice_pending: no ElevenLabs budget)'},
+                     'showcase-checklist': {'count': 1, 'why': 'the voiced win waits for its take (voice_pending)'}},
+                 'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
+                              'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
+                 'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
+                              "speaking line, so no mouth moves (talk_facing camera turns her to us).",
+                 'voice_pending': {'hero': "Ida's lines are written for takes and shown as subtitles; the "
+                                           "ElevenLabs budget was spent elsewhere",
+                                   'teo': "Teo's lines wait for takes", 'odile': "Odile's lines wait for takes",
+                                   'anton': "Anton's cylinder waits for its takes (the first to record)",
+                                   'sully': "Sully's two lines wait for takes",
+                                   'catch-alls': "the catch-alls are subtitles"}},
+        'generated_by': 'scripts/build_scenario.py',
+        'audience': 'all',
+        'made_by': 'an AI agent',
+        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the code, the "
+                      "prompts for every picture (made through the Gemini API), and the music and sounds in code."),
+        'rooms': 18,
+        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
+                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+        **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
+        **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
+    },
+    'setting': {
+        'initial_view': 'launch',
+        'ambient_text': 'A salvage launch at anchor over a sunken liner, on a bright Caribbean morning.',
+        'pixel_art': {'width': 480, 'height': 270},
+        'subtitle_style': 'box',
+        'exit_hints': True,
+        'speakers': {'teo': {'name': 'Teo', 'portrait': {'image': 'portraits/teo.png', 'name': 'Teo'}},
+                     'odile': {'name': 'Odile', 'portrait': {'image': 'portraits/odile.png', 'name': 'Odile'}},
+                     'anton': {'name': 'Anton Marchand'}, 'sully': {'name': 'Sully Corbett'}},
+        'fallbacks': {
+            'look': ["Coral, weed and iron, and the light moving over all of it.",
+                     "A fur of silt, settled on everything."],
+            'hand': ["Better not. Things down here have teeth, or edges.",
+                     "I'll leave that to the fish."],
+            'talk': ["My voice just rattles round inside the helmet."],
+            'move': ["That's not going anywhere, and neither am I."],
+            'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
+            'combine': ["Those two don't go together."],
+            'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."]},
+            'self': {'look': ["Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head."]},
+        },
+        'max_score': 37,
+        'max_bonus': 3,
+        'bonus_format': "Keepsakes for Odile: {bonus} of {max_bonus}",
+        'bonus_none': "There were {max_bonus} keepsakes of Anton's down there, if you'd looked.",
+        'verb_nudge': True,
+        'item_tab_pulse': True,
+        'wake': {'hold_seconds': 0.4, 'fade_seconds': 1.6},
+        'intro_title': False,
+        'intro_scenes': INTRO,
+        'item_tip': "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it "
+                    "on myself. Talk to me to talk to Teo on the line.",
+        'actions': ACTIONS,
+        'clock': {'show': False, 'hold_for_voice': True, 'hold_in_closeups': True},
+        'dev_skip': DEV_SKIP,
+        'passwords': PASSWORDS,
+        **({'sounds': SOUNDS} if SOUNDS else {}),
+        **({'music': 'audio/music_reef.mp3', 'music_volume': 0.26} if have('audio/music_reef.mp3') else {}),
+        'music_variants': [*([{'when': [PHASE('dusk')], 'music': 'audio/music_dusk.mp3'}]
+                             if have('audio/music_dusk.mp3') else []),
+                           *([{'when': [IN_ANY(DEEP)], 'music': 'audio/music_deep.mp3'}]
+                             if have('audio/music_deep.mp3') else []),
+                           *([{'when': [INV('launch')], 'music': 'audio/music_launch.mp3'}]
+                             if have('audio/music_launch.mp3') else [])],
+    },
+    'views': views,
+    'items': items,
+    'combinations': COMBOS,
+    'objects': [ida, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
+                *staircase_objs, *ballroom_objs, *cabin14_objs, *dining_objs, *galley_objs, *music_objs,
+                *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs, *LIFE_OBJS],
+    'character': character,
+    'meters': meters,
+    'patrols': [SULLY_PATROL],
+    'puzzle_widgets': WIDGETS,
+    'events': EVENTS,
+    'phases': PHASES,
+}
+if not scenario['setting']['music_variants']:
+    scenario['setting'].pop('music_variants')
+
+# a view's own bed where it has one (make_audio.py)
+for v in views:
+    bed = f'audio/ambient_{v["id"]}.mp3'
+    if have(bed):
+        v['ambient_audio'] = bed
+    elif v['id'] == 'sunset' and have('audio/ambient_launch.mp3'):
+        v['ambient_audio'] = 'audio/ambient_launch.mp3'
+    elif v['id'] in OUTSIDE and have('audio/ambient_reef.mp3'):
+        v['ambient_audio'] = 'audio/ambient_reef.mp3'
+    elif v['id'] in INSIDE and have('audio/ambient_hull.mp3'):
+        v['ambient_audio'] = 'audio/ambient_hull.mp3'
+
+# sprite objects stand on their feet: (x, y) of each one's bottom-centre
+FEET = {'teo': (300, 560), 'grouper': (620, 480), 'grouper_roost': (790, 330),
+        'watch': (760, 640), 'safe_open': ANCHOR('safe_open'), TIN: (540, 262)}
+for o in scenario['objects']:
+    if o['id'] in FEET:
+        x, y = FEET[o['id']]
+        o['position'] = {'x': x, 'y': y}
+    if o['id'] == 'tin_lid':
+        o['position'] = {'x': FEET[TIN][0], 'y': FEET[TIN][1]}
+
+
+# ── stand spots on the floor (FTW's method): every walk_to, arrival and start is moved onto its room's floor ────
+def _snap(poly, x, y, margin=10):
+    ok = lambda qx, qy: all(_inside(poly, qx + ax, qy + ay)
+                            for ax, ay in ((0, 0), (margin, 0), (-margin, 0), (0, margin), (0, -margin)))
+    if ok(x, y):
+        return x, y
+    best = None
+    for dx in range(-260, 261, 4):
+        for dy in range(-260, 261, 4):
+            d = dx * dx + dy * dy
+            if (best is None or d < best[0]) and ok(x + dx, y + dy):
+                best = (d, x + dx, y + dy)
+    return (best[1], best[2]) if best else (x, y)
+
+
+FLOAT_SPOTS = {'morse_chart', 'skylight', 'porthole', 'ghost_net', 'bunk', 'shaft', 'air_pocket', 'grating', TIN, 'grouper_roost'}
+
+
+def snap_to_floors(scenario):
+    floor, flo = {}, {}
+    for v in scenario['views']:
+        if 'walk_area' in v:
+            floor[v['id']] = v['walk_area']['floor']
+            for wv in v.get('walk_area_variants', []):    # the boots' floor is the variant; the column the base
+                flo[v['id']] = v['walk_area']['floor']
+                floor[v['id']] = wv['walk_area']['floor']
+    where = {oid: v['id'] for v in scenario['views'] for oid in v['objects'] if oid != 'ida'}
+    moved = []
+
+    def fix(room, d, label, use_float=False):
+        polys = flo if use_float else floor
+        if room not in polys:
+            return
+        x, y = d['x'], d['y']
+        nx, ny = _snap(polys[room], x, y)
+        if (nx, ny) != (x, y):
+            d['x'], d['y'] = nx, ny
+            if abs(nx - x) + abs(ny - y) > 40:
+                moved.append(f'{label} ({x},{y})->({nx},{ny})')
+    for v in scenario['views']:
+        if 'character' in v:
+            fix(v['id'], v['character'], f'{v["id"]} start')
+    for o in scenario['objects']:
+        if o.get('walk_to') and o['id'] in where:
+            fix(where[o['id']], o['walk_to'], o['id'], use_float=o['id'] in FLOAT_SPOTS)
+
+    def walk_(n, label):
+        if isinstance(n, dict):
+            if n.get('type') == 'set_view' and n.get('at'):
+                d = {'x': n['at'][0], 'y': n['at'][1]} if isinstance(n['at'], list) else n['at']
+                fix(n['view'], d, f'{label} -> {n["view"]}')
+                n['at'] = [d['x'], d['y']] if isinstance(n['at'], list) else d
+            for x in n.values():
+                walk_(x, label)
+        elif isinstance(n, list):
+            for x in n:
+                walk_(x, label)
+    for o in scenario['objects']:
+        walk_(o.get('interactions'), o['id'])
+    for m in moved:
+        print('  stand spot moved far:', m)
+
+
+# ── poses: the deed on her own body (a kneel, a pry, the hammer, the spanner) ──────────────────────────────────
+POSED = [   # (object, pose, item that triggers it; None = a bare Hand)
+    ('funnel_obj', 'hammer', 'hammer'),
+    ('stern_hull', 'hammer', 'hammer'),
+    ('boiler_hatch', 'spanner', 'spanner'),
+    ('boiler_hatch', 'kneel', 'lard'),
+    ('store', 'reach', 'store_key'),
+    ('motor_car', 'kneel', None),
+    ('grating', 'pry', 'crowbar'),
+]
+WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
+DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object',
+         'advance_phase', 'add_noise'}
+
+
+def pose_props(scenario):
+    views_of = {oid: v for v in scenario['views'] for oid in v['objects']}
+    for oid, kind, item_id in POSED:
+        o = next(x for x in scenario['objects'] if x['id'] == oid)
+        pid = f'{oid}_{kind}'
+        flip = o['walk_to'].get('facing') == 'left'
+        spr = S(f'ida_{kind}', pass_through=True)
+        if flip:
+            spr['flip'] = True
+        if oid == 'grating':   # up on the boiler crowns, in the dark beside the air pocket's glow
+            spr['filter'] = 'brightness(0.5) saturate(0.85)'
+        # her hose stays on through the pose: the pose stands in for her (who, and her line, are hidden for it), so
+        # the prop carries the view's tether, clipped on at its helmet (the sheet's `hose` point)
+        hx, hy = spr.pop('anchors')['hose'][0][0]
+        teth = (views_of[oid].get('character') or {}).get('tether')
+        if teth:
+            spr['tether'] = {**{k: v for k, v in teth.items() if k not in ('anchor', 'attach')},
+                             'attach': [round(hx / spr['frame_width'], 4), round(hy / spr['frame_height'], 4)]}
+        scenario['objects'].append(prop(pid, 'Ida', o['walk_to']['x'], o['walk_to']['y'], spr, visible=False))
+        views_of[oid]['objects'].append(pid)
+        for it_ in o['interactions']:
+            if (it_.get('verb'), it_.get('item')) != (('use_item', item_id) if item_id else ('hand', None)):
+                continue
+            then = it_['then'] if isinstance(it_['then'], list) else [it_['then']]
+            if not any(e.get('type') in DEEDS for e in then):
+                continue
+            words = [e for e in then if e.get('type') in WORDS]
+            sounds = [e['sound'] for e in then if e.get('type') == 'play_sound']
+            deeds = [e for e in then if e.get('type') not in WORDS and e.get('type') != 'play_sound']
+            it_['then'] = [play_pose(steps=[pose_step(pid, 1.4, sound=sounds[0] if sounds else None,
+                                                      effects=deeds)]), *words]
+
+
+if __name__ == '__main__':
+    snap_to_floors(scenario)
+    pose_props(scenario)
+    check_score(scenario)
+    seen = {}
+    for v in views:
+        for oid in v['objects']:
+            if oid != 'ida':
+                assert oid not in seen, f'{oid} in {seen[oid]} and {v["id"]}'
+                seen[oid] = v['id']
+    missing = {o['id'] for o in scenario['objects']} - set(seen) - {'ida'}
+    assert not missing, f'objects in no view: {missing}'
+    voicekit.attach(scenario, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    write_json(scenario, OUT)
+    print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(scenario['objects'])} objects, "
+          f"{len(items)} items")

@@ -128,6 +128,9 @@ const scenario = {
     play_time: '2–5 min',
     tags: ['escape'],
     version: '0.1',
+    // a fresh scaffold is not a finished game: the Play grid lists it last with the badge (delete both when it's ready)
+    status: 'under_construction',
+    status_note: 'Just started: one room, stand-in art.',
     lint: { locale },
     ...(generated ? { generated_by: 'scripts/build_scenario.py' } : {}),
   },
@@ -135,13 +138,15 @@ const scenario = {
     initial_view: 'room',
     ambient_text: 'A small, quiet room. The door is shut.',
     room_style: { background_color: '#1c1a24', wall_color: '#2c2838', floor_color: '#3a2e22' },
+    // no {object} or {item} in them: a templated line can never be recorded, and these are the clicks a player
+    // makes most (SCENARIO_SCHEMA → fallbacks)
     fallbacks: {
-      look: ['Just the {object}. Nothing new.'],
-      hand: ["I fiddle with the {object}. Nothing happens."],
-      talk: ['The {object} has nothing to say.'],
-      move: ["The {object} isn't a way out."],
-      use_item: ["That doesn't do anything to the {object}."],
-      combine: ["The {a} and the {b} don't go together."],
+      look: ['Nothing new there.', 'I look again. Still nothing.'],
+      hand: ['I give it a try. Nothing happens.', "It won't do anything for me."],
+      talk: ["No answer. I didn't really expect one."],
+      move: ["That's not a way out."],
+      use_item: ["That doesn't do anything here.", 'No, that does nothing.'],
+      combine: ["Those two don't go together."],
       empty: { look: ['Bare wall.'], hand: ['Nothing there to grab.'] },
       self: { look: ["That's me. Still here."] },
     },
@@ -231,7 +236,9 @@ One or two sentences: who the hero is, where they are, what they want, what stan
 
 ## Deaths
 
-None yet. Every death needs a warning first, and Undo.
+${audience === 'young'
+    ? 'None, ever: this game is for young players (metadata.audience "young"), and the validator errors on a game_over that loses. A wrong move gets a funny, harmless answer instead.'
+    : 'None yet. Every death needs a warning first (a line, a sound or a sign the player can read in time), its own sound and card, and Undo.'}
 
 ## Hero
 
@@ -287,6 +294,9 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))`;
   const PAYOFF = [['drawer_key', 'I slide the drawer open. A small brass key! Mine now.'],
     ['door_opens', 'The key turns with a clunk, and the door swings open.']];
   const WIN_LINE = "I'm out! Fresh air at last, and that little brass key still warm in my pocket.";
+  // the win card remembers how the player did it: one part shown by condition, each said in turn (voice_parts)
+  const EPILOGUE = [['win_rattled', 'tried_door', 'Next time I check the drawer before I rattle the door.'],
+    ['win_straight', null, 'Straight to the drawer, like I had done it a hundred times.']];
   write('scripts/lines.py', `"""${title}: the hero's voiced lines, by clip. build_scenario.py says them, make_audio.py makes a stand-in
 murmur for each (audio/voice/standin/<clip>.mp3, so the opening and the win are paced and heard before the real
 takes exist), and build_scenario.py checks that scripts/runbook.json's hero_voice step asks for exactly these words.
@@ -307,7 +317,13 @@ DOOR_OPENS = ${JSON.stringify(PAYOFF[1][1])}
 # the win card's line, in the hero's own words (Ground Rule 15: titled, voiced, first person)
 WIN_LINE = ${JSON.stringify(WIN_LINE)}
 
-STANDIN = dict(OPENING + [('drawer_key', DRAWER_KEY), ('door_opens', DOOR_OPENS), ('win', WIN_LINE)])
+# the card's epilogue: one part by what the player did (clip, the flag that shows it or None for the other, words)
+EPILOGUE = [
+${EPILOGUE.map(([c, f, t]) => `    (${JSON.stringify(c)}, ${f ? JSON.stringify(f) : 'None'}, ${JSON.stringify(t)}),`).join('\n')}
+]
+
+STANDIN = dict(OPENING + [('drawer_key', DRAWER_KEY), ('door_opens', DOOR_OPENS), ('win', WIN_LINE)]
+               + [(c, t) for c, _, t in EPILOGUE])
 
 # Everyone who speaks, by the \`speaker\` their lines carry ("hero": the hero's lines, which carry none), and how they
 # sound. runbook.json needs a voice step for each (its "speaker"; build_scenario.py refuses one without), and
@@ -335,7 +351,7 @@ ${ENGINE}
 import json
 from advkit.scenario import *
 from advkit import voice as voicekit, floors, walk
-from lines import OPENING, DRAWER_KEY, DOOR_OPENS, WIN_LINE, STANDIN, STANDIN_DIR, SPEAKERS
+from lines import OPENING, DRAWER_KEY, DOOR_OPENS, WIN_LINE, EPILOGUE, STANDIN, STANDIN_DIR, SPEAKERS
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
 
@@ -440,7 +456,12 @@ drawer_closed = ST('drawer', 'closed')
 door_locked, door_open = ST('door', 'locked'), ST('door', 'open')
 
 # The ending: ${PR.he} ${vb('walks', 'walk')} out through the open door (traverse: hide_at_end, ${PR.he} ${vb('is', 'are')} gone), then the win card with ${PR.his} line.
-WIN_CARD = WIN('Out!', WIN_LINE, **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}))
+# epilogue: a part per way of playing it, each with its own take; voice_parts says the line, then the part shown
+def _part(clip, flag, text):
+    p = {'text': text, **({'when': [F(flag)]} if flag else {'when': [NF(f) for _, f, _ in EPILOGUE if f]})}
+    return {**p, 'voice': V(clip, text)} if V(clip, text) else p
+WIN_CARD = WIN('Out!', WIN_LINE, **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
+               epilogue=[_part(*e) for e in EPILOGUE], voice_parts=True)
 WALK_OUT = [TRAVERSE([(730, 592), (730, 566), (730, 548)], 1.4, 'walk', hide_at_end=True, then=[WIN_CARD])]
 
 objects = [
@@ -450,9 +471,9 @@ objects = [
         I('use_item', [SS('door', 'open'), SHOW('door_open'), SCORE('door_opened', 5), *SFX('audio/key_turn.mp3'),
                        SAY(DOOR_OPENS, 'door_opens')], [door_locked], item='brass_key'),
         I('use_item', SAY("It's open already. Time to go."), item='brass_key'),
-        I('hand', SAY('Locked. The keyhole is small and brass.'), [door_locked]),
+        I('hand', [SAY('Locked. The keyhole is small and brass.'), SF('tried_door')], [door_locked]),
         I('hand', WALK_OUT),
-        I('move', SAY("It's locked. I'll need the key."), [door_locked]),
+        I('move', [SAY("It's locked. I'll need the key."), SF('tried_door')], [door_locked]),
         I('move', WALK_OUT),
     ], state='locked', color='rgba(150,110,70,0.45)', walk_to=(730, 592, 'up'),
         look_range=False),   # big: looked at from anywhere
@@ -497,6 +518,7 @@ scenario = {
                  **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {})},
     'setting': {**${pyDict(scenario.setting, 4)}, 'max_score': 10,
                 'wake': {'hold_seconds': 0.3, 'fade_seconds': 2.5},
+                'sprite_grain': 0.3,   # paper grain on the flat sprites, so they sit in a painted room (0 in pixel art)
                 'look_range': 220,     # small details make ${PR.him} walk closer to look (SCENARIO_SCHEMA → Look range)${young ? `
                 'subtitle_scale': 1.2,   # a little bigger for young readers
                 'simple_verbs': True,    # one smart click: Hand if it answers, else Look` : ''}
@@ -720,8 +742,9 @@ if __name__ == '__main__':
     python3 scenarios/${id}/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 scenarios/${id}/scripts/make.py scenario         # scenario.json from scripts/build_scenario.py, and the cover
     python3 scenarios/${id}/scripts/make.py check            # the validator (0 errors expected)
-    python3 scenarios/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
-                                                             # committed scenario.json matches the script
+    python3 scenarios/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, the
+                                                             # committed scenario.json matches the script, and
+                                                             # RUNBOOK.md matches scripts/runbook.json
     python3 scenarios/${id}/scripts/make.py showcase         # the validator's showcase bar and checklist
     python3 scenarios/${id}/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
     python3 scenarios/${id}/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
@@ -791,11 +814,17 @@ def check(strict=False):
                     print('  ' + line[:150])
                 sys.exit(1)
             print('\\nNo drift: scenario.json matches build_scenario.py.')
+        # RUNBOOK.md against scripts/runbook.json: a declaration edited without \`make.py runbook\` leaves the owner a
+        # stale doc asking for words the game no longer says (Halfmoon round 2): exit 1 on drift
+        run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
+             'RUNBOOK.md'], SCN)
 
-def showcase():
+def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
-    # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>)
-    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase'])
+    # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>). With --strict a warning (a
+    # checklist FAIL among them) fails the step.
+    print('The cover video row fails until you film it: node tools/cover-video.mjs scenarios/${id} with the dev server running.\\n', flush=True)
+    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase', *(['--strict'] if strict else [])])
 
 def prove():
     # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
@@ -843,6 +872,7 @@ if __name__ == '__main__':
     for name in [n for n in ORDER if n in args]:
         print(f'\\n=== {name} ===', flush=True)
         if name == 'check': check(strict)
+        elif name == 'showcase': showcase(strict)
         elif name == 'play': play(out)
         else: globals()[name]()
     print('\\nAll steps passed.')
@@ -1037,7 +1067,8 @@ opencv-python-headless>=4.8
       lines: [...OPENING.map(([clip, text], i) => ({ clip, cue: [`waking up, a little dazed, to ${PR.himself}`, 'frowning, puzzled', `brisk, rolling up ${PR.his} sleeves`][i], text })),
         { clip: 'drawer_key', cue: 'a small delighted discovery', text: PAYOFF[0][1] },
         { clip: 'door_opens', cue: 'satisfied, a little relieved', text: PAYOFF[1][1] },
-        { clip: 'win', cue: 'relieved and happy, a breath of fresh air', text: WIN_LINE }],
+        { clip: 'win', cue: 'relieved and happy, a breath of fresh air', text: WIN_LINE },
+        ...EPILOGUE.map(([clip, , text], i) => ({ clip, cue: ['rueful, laughing at ' + PR.himself, 'quietly pleased with ' + PR.himself][i], text }))],
       result: 'Drop the takes into this chat (or name the ElevenLabs flow). The agent saves each at its take path, adds the takes block to scripts/voice_takes.json and runs make.py audio scenario: the recordings replace the stand-in murmurs by exact text.',
       done_when: 'audio/voice/win.mp3',
     }, {
@@ -1083,6 +1114,11 @@ opencv-python-headless>=4.8
   runPy('make_audio.py', 'ffmpeg and NumPy needed: the scenario starts silent; run make.py audio scenario later');
   if (runPy('build_scenario.py', 'the stand-ins and the floor mask are needed') && runPy('build_cover.py', 'the cover') && runPy('build_scenario.py', 'with the cover')) {
     written.push('scenario.json (from scripts/build_scenario.py), stand-in art, audio and the cover');
+    // RUNBOOK.md from day one, so \`make.py check --strict\` (which fails when it drifts from runbook.json) passes
+    try {
+      execFileSync(py, [path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--md', 'RUNBOOK.md'], { stdio: 'pipe', cwd: dir });
+      written.push('RUNBOOK.md (from scripts/runbook.json: make.py runbook rebuilds it)');
+    } catch { console.error('RUNBOOK.md not written (tools/advkit/runbook.py failed): run scripts/make.py runbook'); }
   } else if (!fs.existsSync(path.join(dir, 'scenario.json'))) {
     console.error('wrote the plain template scenario.json instead; fix the step above, then run scripts/make.py all');
     write('scenario.json', scenarioText);
@@ -1124,7 +1160,10 @@ if (fs.existsSync(manifest)) {
 const shown = rel(process.cwd(), dir) || '.';
 console.log(`\nScaffolded ${title} in ${shown}/:\n  ${written.join('\n  ')}`);
 console.log(`\nNext:\n  node ${rel(process.cwd(), path.join(ROOT, 'tools/validate-scenario.mjs'))} ${shown}/scenario.json`);
-if (generated) console.log(`  python3 ${shown}/scripts/make.py all            # edit scripts/build_scenario.py, then: make.py scenario check prove`);
+// repo-relative when the scaffold is inside the repository (the Build page's prompt says the same command)
+const fromRoot = rel(ROOT, dir);
+const mk = fromRoot.startsWith('..') || path.isAbsolute(fromRoot) ? dir : fromRoot;
+if (generated) console.log(`  python3 ${mk}/scripts/make.py check showcase prove   # edit scripts/build_scenario.py, then: make.py scenario check`);
 console.log('  Then read .claude/skills/scenario-builder/SKILL.md (agents) or ADVENTURE_BUILDER.md (people).');
 
 // a Python dict literal from JSON-able data (for the generator's metadata and setting)

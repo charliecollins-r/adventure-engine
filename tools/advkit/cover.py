@@ -50,21 +50,43 @@ def hero(img, sheet, cols, rows, height, feet, row=0, col=0, nearest=False, shad
     return img
 
 
-def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92):
-    """panels: [(RGB image already `size[1]` tall, the x in it that sits at the panel's centre)]. Cuts each onto
-    `size` on a slant, divides them with a dark-gold line, saves `out` (None: just returns the picture). One panel is
-    a plain crop centred on its x."""
-    W, H = size
-    canvas = Image.new('RGB', size, bg)
+def collage(panels, out, size=None, slant=None, bg=(10, 9, 7), quality=92, layout="row", nearest=False):
+    """Cut rooms onto one cover on a slant, divide them with a dark-gold line and save `out` (None: just return it).
+
+    layout "row" (the landscape cover, size 1920x1080): panels are [(RGB image `size[1]` tall, the x in it that sits
+    at the panel's centre)], side by side, cut on slanted vertical lines. One panel is a plain crop centred on its x.
+
+    layout "stack" (the portrait cover the Play page's upright cards show, size 1080x1728 by default): panels are
+    stacked top to bottom, cut on slanted horizontal lines, each a room scaled to the cover's width times its zoom.
+    A panel is (room, cx) or (room, cx, cy) or (room, cx, cy, zoom), in the room's own pixels: (cx, cy) sits at the
+    band's centre (cy defaults to the room's middle, zoom to 1: the whole width of the room; a room too short for its
+    band at that zoom is zoomed in until it fills it). nearest: pixel art
+    (scale nearest-neighbour; pick a width and zoom that keep its grid whole, e.g. 1440 for a 480-wide game drawn
+    1920 wide).
+
+    layout "card" (the cover the Play page's cards show today, size 686x1384 by default): ONE room, no cuts. A tall
+    slice of it, centred on the panel's cx (room pixels), fills the card's top `CARD_ROOM_SHARE` and fades into `bg`
+    under the card's title, chips and buttons. A room 1080 tall (room_as_played at zoom 2) is drawn at its own size,
+    so pixel art keeps its grid; panel (room, cx) or (room, cx, cy, zoom) as in "stack". Zoomed in, the slice keeps
+    the room's floor unless cy is given (room pixels, a spec panel's `middle`): then (cx, cy) sits at the slice's middle,
+    so a card can be a close shot of a creature, a door or a window. Keep zoom a whole step of a pixel-art grid
+    (a 480-wide game drawn 1920 wide: 1.25, 1.5, 2; 320 wide: 1.5, 2)."""
+    if layout == "card":
+        return _card(panels, out, size or CARD_SIZE, bg, quality, nearest)
+    if layout == "stack":
+        return _stack(panels, out, size or (1080, 1728), 70 if slant is None else slant, bg, quality, nearest)
+    W, H = size or (1920, 1080)
+    slant = 110 if slant is None else slant
+    canvas = Image.new('RGB', (W, H), bg)
     n = len(panels)
     edges = [round(W * i / n) for i in range(n + 1)]
-    for i, (room, cx) in enumerate(panels):
+    for i, (room, cx) in enumerate(p[:2] for p in panels):
         mid = (edges[i] + edges[i + 1]) / 2
-        shifted = Image.new('RGB', size, bg)
+        shifted = Image.new('RGB', (W, H), bg)
         shifted.paste(room, (-int(round(cx - mid)), 0))
         lx0 = edges[i] + (slant / 2 if i else -slant); lx1 = edges[i] - (slant / 2 if i else slant)
         rx0 = edges[i + 1] + (slant / 2 if i < n - 1 else slant); rx1 = edges[i + 1] - (slant / 2 if i < n - 1 else -slant)
-        mask = Image.new('L', size, 0)
+        mask = Image.new('L', (W, H), 0)
         ImageDraw.Draw(mask).polygon([(lx0, 0), (rx0, 0), (rx1, H), (lx1, H)], fill=255)
         canvas.paste(shifted, (0, 0), mask)
     d = ImageDraw.Draw(canvas)
@@ -75,6 +97,95 @@ def collage(panels, out, size=(1920, 1080), slant=110, bg=(10, 9, 7), quality=92
     if out:
         canvas.save(out, quality=quality)
     return canvas
+
+
+CARD_SIZE = (686, 1384)   # the card's shape (about 1:2); a 1080-tall room fills its top 78% unscaled
+CARD_ROOM_SHARE = 1080 / 1384
+CARD_FADE = 0.16          # the share of the room's slice that fades into the card's dark
+
+
+def _card(panels, out, size, bg, quality, nearest):
+    if len(panels) != 1:
+        raise ValueError(f"the card layout shows one room, got {len(panels)} panels")
+    p = panels[0]
+    room, cx = p[0], p[1]
+    zoom = p[3] if len(p) > 3 and p[3] is not None else 1.0
+    W, H = size
+    band = round(H * CARD_ROOM_SHARE)
+    k = band * zoom / room.height
+    rw, rh = round(room.width * k), round(room.height * k)
+    if rw < W:
+        raise ValueError(f"the room is {rw} px wide at this zoom, the card {W}: zoom in or make the card narrower")
+    scaled = room if (rw, rh) == room.size else room.resize((rw, rh), Image.NEAREST if nearest else Image.LANCZOS)
+    x0 = min(rw - W, max(0, round(cx * k - W / 2)))                    # never past the room's sides
+    cy = p[2] if len(p) > 2 else None
+    if cy is None:
+        y0 = rh - band                                                 # zoomed in: keep the floor, crop the ceiling
+    else:
+        y0 = min(rh - band, max(0, round(cy * k - band / 2)))          # zoomed in on a subject: (cx, cy) at the middle
+    canvas = Image.new('RGB', (W, H), bg)
+    canvas.paste(scaled.crop((x0, y0, x0 + W, y0 + band)), (0, 0))
+    fade = max(1, round(band * CARD_FADE))
+    t = np.clip((np.arange(H) - (band - fade)) / max(1, fade - 1), 0, 1)[:, None, None]   # dark by the slice's last row
+    a = np.asarray(canvas, dtype=np.float32)
+    a = a * (1 - t) + np.array(bg, dtype=np.float32) * t
+    canvas = Image.fromarray(np.round(a).astype(np.uint8))
+    if out:
+        canvas.save(out, quality=quality)
+    return canvas
+
+
+def _stack(panels, out, size, slant, bg, quality, nearest):
+    W, H = size
+    canvas = Image.new('RGB', (W, H), bg)
+    n = len(panels)
+    edges = [round(H * i / n) for i in range(n + 1)]
+    # a divider runs from (0, y + slant/2) down-left to up-right (W, y - slant/2), as the row layout's lean
+    for i, p in enumerate(panels):
+        room, cx = p[0], p[1]
+        cy = p[2] if len(p) > 2 and p[2] is not None else room.height / 2
+        zoom = p[3] if len(p) > 3 and p[3] is not None else 1.0
+        mid = (edges[i] + edges[i + 1]) / 2
+        reach = min(H, edges[i + 1] + slant / 2) - max(0, edges[i] - slant / 2)   # the band's height, slant included
+        k = W * zoom / room.width
+        if room.height * k < reach - 0.5:                              # a short room would leave the band's corners bare
+            if nearest:
+                raise ValueError(f"panel {i}: the room is {room.height * k:.0f} px tall at this zoom, the band {reach:.0f}; "
+                                 "make the cover shorter (size) or zoom in by a whole step of its pixel grid")
+            k = reach / room.height
+        rw, rh = round(room.width * k), round(room.height * k)
+        scaled = room if (rw, rh) == room.size else room.resize((rw, rh), Image.NEAREST if nearest else Image.LANCZOS)
+        x = round(W / 2 - cx * k)
+        x = min(0, max(W - rw, x))                                     # never show past the room's sides
+        y = round(mid - cy * k)
+        top = max(0, edges[i] - slant / 2)                             # the band's reach on the cover, slant included
+        y = min(round(top), max(round(top + reach) - rh, y))           # nor past its top or bottom
+        shifted = Image.new('RGB', (W, H), bg)
+        shifted.paste(scaled, (x, y))
+        t0 = edges[i] + (slant / 2 if i else -slant); t1 = edges[i] - (slant / 2 if i else slant)
+        b0 = edges[i + 1] + (slant / 2 if i < n - 1 else slant); b1 = edges[i + 1] - (slant / 2 if i < n - 1 else -slant)
+        mask = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(mask).polygon([(0, t0), (W, t1), (W, b1), (0, b0)], fill=255)
+        canvas.paste(shifted, (0, 0), mask)
+    d = ImageDraw.Draw(canvas)
+    for y in edges[1:-1]:
+        left, right = (0, y + slant / 2), (W, y - slant / 2)
+        d.line([left, right], fill=bg, width=14)
+        d.line([left, right], fill=GOLD, width=4)
+    if out:
+        canvas.save(out, quality=quality)
+    return canvas
+
+
+def _panel(img, p):
+    """The collage tuple for spec panel p: (room, centre) or, stacked, (room, centre, middle, zoom)."""
+    return (img, p["centre"], p.get("middle"), p.get("zoom"))
+
+
+def _collage_args(spec, pixel=False):
+    layout = spec.get("layout", "row")
+    return dict(layout=layout, size=tuple(spec["size"]) if spec.get("size") else None, slant=spec.get("slant"),
+                nearest=pixel and layout in ("stack", "card"))
 
 
 # ── The room as the game draws it ─────────────────────────────────────────────────────────────────────────────────
@@ -255,6 +366,27 @@ def _lighting_now(view, st):
     return view.get("ambient_lighting")
 
 
+def pick_size(ss, m, pixel_art):
+    """The sheet that draws a sprite set (or object sprite) with `sizes` at size multiplier m, as the engine's
+    pickSize() (client/src/engine/sizes.ts): the nearest size by ratio, the set itself being size 1. Returns the set
+    with that sheet's file, frame size and the scale to draw it at: exactly its own scale in a pixel-art game, scaled
+    on by m / size in a painted one."""
+    k = m if m and m > 0 and math.isfinite(m) else 1
+    best, size, gap = ss, 1, abs(math.log(k))
+    for sz in ss.get("sizes") or []:
+        if not (sz.get("size") or 0) > 0:
+            continue
+        d = abs(math.log(k / sz["size"]))
+        if d < gap - 1e-9:
+            gap, size = d, sz["size"]
+            if sz.get("file"):
+                best = {**ss, "file": sz["file"], "frame_width": sz.get("frame_width", ss["frame_width"]),
+                        "frame_height": sz.get("frame_height", ss["frame_height"]), "scale": sz.get("scale", ss["scale"])}
+            else:
+                best = {**ss, "scale": sz.get("scale", ss["scale"] * sz["size"])}
+    return best if pixel_art else {**best, "scale": best["scale"] * k / size}
+
+
 def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_enter=True, lighting=True, root=None):
     """The view as the player sees it: the painting filling the 960x540 picture, every object sprite that is
     showing in `state` (see play_state; default: as the game starts) at its in-game place, scale, frame and layer,
@@ -265,7 +397,8 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
     frame_when picks a sprite's frame by state, as in the game).
     hero: None/False for no hero; True for the hero on the view's character spot; or a dict overriding it:
     {"at": (x, y), "facing": "right", "sprite_set": "idle", "frame": 0, "row": r, "flip": bool, "scale": k
-    (times his depth scale, e.g. 0.9 for a spot a little behind the floor), "shadow": False}. He is sorted
+    (times his depth scale, e.g. 0.9 for a spot a little behind the floor), "shadow": False, "tether": False}. The view's
+    character.tether (a diver's hose) is drawn to him as the game draws it, unless "tether" is False. He is sorted
     among the sprites by his feet, like the game. Pixel-art games (setting.pixel_art) scale nearest-neighbour and
     snap to the game's pixel grid."""
     if isinstance(scenario, str):
@@ -351,6 +484,11 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
         fw, fh = ss.get("frame_width", ch.get("frame_width")), ss.get("frame_height", ch.get("frame_height"))
         depth = depth_at(view.get("walk_area"), at[0], at[1]) if layered else 1
         k = ss.get("scale", ch.get("scale", 1)) * place.get("scale", 1) * depth * h.get("scale", 1)
+        if ss.get("sizes"):
+            # drawn sizes: the sheet the engine picks for this size (pickSize), not the size-1 sheet scaled
+            ss = pick_size({**ss, "scale": ss.get("scale", ch.get("scale", 1)), "frame_width": fw, "frame_height": fh},
+                           place.get("scale", 1) * depth * h.get("scale", 1), bool(grid))
+            fw, fh, k = ss["frame_width"], ss["frame_height"], ss["scale"]
         facing = h.get("facing") or place.get("facing") or "down"
         dirs = ss.get("directions") or ["down", "left", "right", "up"]
         row = h.get("row", max(0, dirs.index(facing)) if facing in dirs else 0)
@@ -368,6 +506,38 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
                         sh.get("height", 6) * depth, sh.get("opacity", 0.6) * _rgba_alpha(sh.get("color")), zoom)
             put(fig, at[0], at[1], k, flip, room_filter)
         draws.append((z, 10 ** 6, draw_hero))
+        teth = place.get("tether") if h.get("tether", True) else None
+        if teth and teth.get("from"):
+            hanging = ss.get("anchor") == "top"
+
+            def draw_tether():
+                # TetherLine.tsx: a quadratic curve from `from` to his clip point (the set's `anchor` point on this
+                # frame, else `attach`), sagging `sag` below the lower end, a dark edge under the line's colour;
+                # drawn just behind him
+                pts = (ss.get("anchors") or {}).get(teth.get("anchor") or "") or []
+                rp = pts[min(row, len(pts) - 1)] if pts else []
+                pt = rp[min(col, len(rp) - 1)] if rp else None
+                fx, fy = (pt[0] / fw, pt[1] / fh) if pt else tuple(teth.get("attach") or (0.5, 0.55))
+                rw, rh = fw * k, fh * k
+                sx, sy = snap(at[0]), snap(at[1] * 0.75)
+                left, top = snap(sx - rw / 2), (sy if hanging else sy - rh)
+                x2, y2 = left + ((1 - fx) if flip else fx) * rw, top + fy * rh
+                x1, y1 = teth["from"][0], teth["from"][1] * 0.75
+                cx, cy = (x1 + x2) / 2, max(y1, y2) + teth.get("sag", 30) * 0.75
+                # the game draws it as a smooth SVG line: drawn here 4x and scaled down
+                ss_k, n = 4, 64
+                z4 = zoom * ss_k
+                line = [(((1 - u) ** 2 * x1 + 2 * (1 - u) * u * cx + u * u * x2) * z4,
+                         ((1 - u) ** 2 * y1 + 2 * (1 - u) * u * cy + u * u * y2) * z4) for u in (i / n for i in range(n + 1))]
+                kd = 0.4 + 0.6 * depth
+                w = teth.get("width", 2) * kd
+                layer = Image.new("RGBA", (canvas.width * ss_k, canvas.height * ss_k), (0, 0, 0, 0))
+                d = ImageDraw.Draw(layer)
+                d.line(line, fill=(15, 10, 6, 217), width=max(1, round((w + 2 * kd) * z4)), joint="curve")
+                d.line(line, fill=tuple(teth.get("color") or (225, 205, 150)) + (255,), width=max(1, round(w * z4)),
+                       joint="curve")
+                canvas.alpha_composite(layer.resize(canvas.size, Image.LANCZOS))
+            draws.append((z, 10 ** 6 - 1, draw_tether))
 
     # view.foreground: the painting's own pixels inside each polygon drawn again over the sprites (GameView.tsx):
     # with a baseline it sorts like a sprite standing there, without one it is over the hero too but under
@@ -423,11 +593,12 @@ def build_cover(spec, root=".", out=None):
     scen = os.path.join(root, spec.get("scenario", "scenario.json"))
     with open(scen, encoding="utf-8") as f:
         scenario = json.load(f)
-    panels = [(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p["centre"])
+    panels = [_panel(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
               for p in spec["panels"]]
     out = out or os.path.join(root, spec["still"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    return collage(panels, out, slant=spec.get("slant", 110), quality=spec.get("quality", 90))
+    pixel = bool((scenario.get("setting") or {}).get("pixel_art"))
+    return collage(panels, out, quality=spec.get("quality", 90), **_collage_args(spec, pixel))
 
 
 def loop_frames(frames, fps, fade):
@@ -446,10 +617,10 @@ def loop_frames(frames, fps, fade):
         yield a
 
 
-def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=False, crf=(23, 33)):
+def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=None, pixel=False, crf=(23, 33)):
     """The hover loop: frame_dirs[i] holds panel i's filmed frames (sorted PNG/JPEG, 1920x1080, from
-    tools/cover-video.mjs). Each frame is cut on the same slant as the still, looped seamlessly (loop_frames), scaled
-    to `width` and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
+    tools/cover-video.mjs). Each frame is cut on the same slant and layout as the still, looped seamlessly (loop_frames), scaled
+    to `width` (the still's shape) and written as out_base.mp4 (H.264, muted, faststart) and out_base.webm (VP9). Needs ffmpeg."""
     import glob
     import subprocess
     import tempfile
@@ -458,11 +629,14 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=960, pixel=
     with tempfile.TemporaryDirectory() as tmp:
         cut = []
         for i in range(count):
-            panels = [(Image.open(r[i]).convert("RGB"), p["centre"]) for r, p in zip(runs, spec["panels"])]
+            panels = [_panel(Image.open(r[i]).convert("RGB"), p) for r, p in zip(runs, spec["panels"])]
             path = os.path.join(tmp, f"c{i:05d}.png")
-            collage(panels, None, slant=spec.get("slant", 110)).save(path)
+            img = collage(panels, None, **_collage_args(spec, pixel))
+            img.save(path)
             cut.append(path)
-        h = round(width * 9 / 16 / 2) * 2
+        width = width or (img.width if spec.get("layout") == "card" else 960)   # a card: its own width, pixels whole
+        width -= width % 2
+        h = round(width * img.height / img.width / 2) * 2
         looped = os.path.join(tmp, "l%05d.png")
         for i, img in enumerate(loop_frames(cut, fps, fade)):
             img.resize((width, h), Image.BOX if pixel else Image.LANCZOS).save(looped % i)

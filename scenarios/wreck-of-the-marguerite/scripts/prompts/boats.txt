@@ -1,0 +1,7 @@
+Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Four separate boats, seen exactly from the side, in two rows of two, evenly spaced with wide blue gaps between them, each centred in its own cell, none touching another, waterline at the bottom of each boat (no water drawn):
+Row 1: frame 1, a small, smart 1890s passenger steamship at night, facing LEFT: a long black hull with a white band, a single buff-yellow funnel with a black top trailing grey smoke, two masts, a long row of round portholes and windows all lit warm yellow; frame 2, exactly the same steamship, facing LEFT, but tilted down at the bow, every window dark, no smoke.
+Row 2: frame 3, a small old wooden motor launch, white hull, a low white wheelhouse with a short brass funnel and a canvas awning, facing LEFT; frame 4, a small black steam launch with a tall thin black funnel, facing LEFT.
+
+Lit by soft moonlight for row 1, warm morning sunlight from the upper left for row 2, blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow, no floor, no scenery. No text, no letters, numbers or labels.

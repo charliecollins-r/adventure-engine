@@ -21,12 +21,12 @@ import re
 __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
-    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "lie_down", "steps_seconds",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT",
+    "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "pose_step", "lie_down", "steps_seconds",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "password_from_route",
@@ -219,6 +219,11 @@ def CUE(cue, **kw):
     d.update(kw)
     return d
 
+def FADE(then, seconds=0.45, hold=0.5, back=0.7):
+    """A short dip to black with `then` (a set_view, a room change) run inside the hold, so the change comes up out of
+    the black: visual_cue fade_to_black plus a delay_then just past the fade. A played room change, never a cut."""
+    return [CUE("fade_to_black", seconds=seconds, hold=hold, fade_back=back), DELAY(round(seconds + 0.1, 3), then)]
+
 def CLOSEUP(image, **kw):
     """show_closeup: a picture over the room until the player clicks (kw: layers=[...])."""
     d = {"type": "show_closeup", "image": image}
@@ -347,21 +352,40 @@ def bare_poses(node, prefix=""):
             out += bare_poses(v, prefix)
     return out
 
-def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None):
+def pose_step(obj_id, seconds, sound=None, effects=(), at_frame=None):
+    """One play_pose step: `obj_id` shown for `seconds`, with `sound` as it shows and `effects` run as it shows, or
+    `at_frame` frames of its sheet in (the magnet leaves the shelf as her hand closes): the deed on the pose, never a
+    delay_then timed beside it. play_pose(steps=[pose_step("reach", 1.2, effects=[HIDE("magnet")], at_frame=3), ...])."""
+    st = {"object": obj_id, "seconds": seconds}
+    if sound:
+        st["sound"] = sound
+    if effects:
+        st["effects"] = list(effects)
+    if at_frame is not None:
+        if not effects:
+            raise ValueError(f"step {obj_id}: at_frame without effects")
+        st["at_frame"] = at_frame
+    return st
+
+def play_pose(obj_id=None, seconds=None, steps=None, also=(), then=(), hide_player=True, instead_of=(), sound=None,
+              effects=(), at_frame=None):
     """The play_pose effect (one effect instead of pose()'s start_hiding/show/delay_then chain): show the hidden
     pass_through sprite object `obj_id` in the hero's place for `seconds`, or several in turn with
     steps=[(obj, seconds), ...] or [(obj, seconds, sound), ...] (a sound as that step shows: the creak as the lid
     lifts); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and
     shown again after (the sleeping cat while her peek plays); `then` runs when it ends. hide_player=False keeps the
-    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows."""
+    hero drawn (someone else's sequence of sheets: a cat trotting off). sound= with obj_id: a sound as it shows.
+    A step can also be a dict or pose_step(obj, seconds, sound=, effects=, at_frame=): effects run as it shows, or at_frame
+    frames in; with obj_id, effects= and at_frame= make it a one-step pose that carries them."""
     if (obj_id is None) == (steps is None):
         raise ValueError("play_pose: give obj_id and seconds, or steps")
     e = {"type": "play_pose"}
-    if steps is None and sound is None:
+    if steps is None and sound is None and not effects:
         e.update(object=obj_id, seconds=seconds)
+    elif steps is None:
+        e["steps"] = [pose_step(obj_id, seconds, sound, effects, at_frame)]
     else:
-        rows = [(obj_id, seconds, sound)] if steps is None else steps
-        e["steps"] = [{"object": s[0], "seconds": s[1], **({"sound": s[2]} if len(s) > 2 and s[2] else {})} for s in rows]
+        e["steps"] = [dict(st) if isinstance(st, dict) else pose_step(*st) for st in steps]
     if also:
         e["also"] = list(also)
     if instead_of:
@@ -485,6 +509,18 @@ def I(verb, then, when=None, item=None, **kw):
     d["then"] = list(then) if isinstance(then, (list, tuple)) else [then]
     d.update(kw)
     return d
+
+def WARNED(flag, warn, die, when=(), verb=None, item=None):
+    """King's Quest fair danger on one verb: the first careless try only warns (and sets `flag`), the second does it.
+
+    Returns the deadly interaction first (first match wins), then the warning: as (effects, conditions) pairs, or,
+    with verb= (and item= for use_item), as two I() interactions ready for an object's list.
+        *WARNED("brook_warned", [M("Too quick for me.")], [DIE("Swept Away", "...")], verb="move")
+    """
+    pairs = [(list(die), [*when, F(flag)]), ([SF(flag), *warn], list(when))]
+    if verb is None:
+        return pairs
+    return [I(verb, then, when=cond, item=item) for then, cond in pairs]
 
 def same_as(interaction, *verbs):
     """The interaction plus a deep copy for each other verb, so one dialogue answers both Hand and Talk:

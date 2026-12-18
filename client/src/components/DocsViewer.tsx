@@ -41,8 +41,9 @@ const styles: Record<string, CSSProperties> = {
 const CSS = `
 [data-docs] h1, [data-docs] h2, [data-docs] h3 { color: #f0d27a; line-height: 1.25; scroll-margin-top: 64px; }
 [data-docs-toc] a:hover { color: #f0d27a; }
-[data-docs] h1 { font-size: 34px; } [data-docs] h2 { font-size: 24px; margin-top: 2em; border-bottom: 1px solid #2a241a; padding-bottom: 6px; }
-[data-docs] a { color: #d9b54a; }
+[data-docs] h1 { font-size: 34px; font-weight: normal; letter-spacing: 0.12em; color: #e8c86a; }
+[data-docs] h2 { font-size: 24px; font-weight: normal; letter-spacing: 0.06em; margin-top: 2em; border-bottom: 1px solid rgba(217,181,74,0.35); padding-bottom: 6px; }
+[data-docs] a { color: #d9b54a; text-decoration: none; } [data-docs] a:hover { text-decoration: underline; }
 [data-docs] code { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; background: #17140e; padding: 1px 5px; border-radius: 3px; color: #e8d9a8; }
 [data-docs] pre { background: #14110c; border: 1px solid #2a241a; border-radius: 6px; padding: 14px; overflow-x: auto; }
 [data-docs] pre code { background: none; padding: 0; }
@@ -146,7 +147,7 @@ export function DocsViewer({ docId }: { docId: string }) {
         {toc.length > 0 && (
           <div data-docs-toc>
             <div style={styles.tocHead}>On this page</div>
-            {toc.map((t) => (
+            {toc.filter((t) => t.level === 2 || !toc.some((u) => u.level === 2)).map((t) => (
               <a key={t.id} href={`?docs=${guide.id}#${t.id}`} data-toc={t.id}
                 onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey) { e.preventDefault(); window.history.replaceState(null, '', `?docs=${guide.id}#${t.id}`); document.getElementById(t.id)?.scrollIntoView(); } }}
                 style={{ ...styles.toc, paddingLeft: t.level === 3 ? 22 : 10, fontSize: t.level === 3 ? '12px' : '13px' }}>{t.text}</a>

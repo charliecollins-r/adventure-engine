@@ -9,7 +9,7 @@ export interface Metadata {
    *  rules; the player words a reached password's banner for the grown-up beside the child. */
   audience?: 'young' | 'all';
   /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
-   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM_WORKSHOP.md). A tag is a
+   *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM.md). A tag is a
    *  few words, with an optional family prefix that picks the chip's colour: "theme: prison break", "feature: day loop",
    *  "style: VGA pixel art"; a plain tag ("cozy") is fine. At most 10, each 24 characters or fewer after the prefix (tools/lint/tags.mjs). */
   tags?: string[];
@@ -36,6 +36,9 @@ export interface Metadata {
   /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
    *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
   showcase?: boolean;
+  /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
+   *  Read only for the adventures that ship in scenarios/manifest.json; a package's or Workshop item's is ignored. */
+  highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
   /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
@@ -71,6 +74,12 @@ export interface Metadata {
     characters?: Record<string, { names?: string[]; objects?: string[]; forbid: string[] }>;
     /** An object id → why its Hand/use stand spot is right as it is (tools/lint/stand-spot.mjs skips it). */
     stand_spot?: Record<string, string>;
+    /** Opt in to the stand-spot check (d): a Hand/use spot that puts his figure in front of a person or a changing
+     *  sprite farther back (a far ship in a window). Off by default so existing strict checks don't move; accept one
+     *  with "hide:<id>" in `stand_spot`. */
+    stand_spot_hides?: boolean;
+    /** A meter id → why its on_empty may move him to another room (tools/lint/meter-empty-view.mjs warns otherwise). */
+    meter_set_view?: Record<string, string>;
     /** An animated sprite object id → why a click may hide it with nothing to carry it off (tools/lint/vanish.mjs). */
     vanish?: Record<string, string>;
     /** The words the --showcase words-vs-picture check looks for in Look and entry lines gated on a flag ("dark",
@@ -438,6 +447,30 @@ export interface RhythmConfig {
   /** setting.sounds keys or files for her long and short beats. */
   long_sound?: string;
   short_sound?: string;
+  /** The widget's own words (each optional; neutral defaults otherwise). See SCENARIO_SCHEMA → Rhythm widget. */
+  lines?: RhythmLines;
+}
+
+/** What the rhythm widget says at each moment. Its title and prompt are `RhythmConfig.title`/`prompt`. */
+export interface RhythmLines {
+  /** The button that starts the first phrase. Default "Listen". */
+  start?: string;
+  /** While the phrase plays. Default "Listen...". */
+  call?: string;
+  /** When it is the player's turn. Default "Your turn.". */
+  your_turn?: string;
+  /** Between phrases, after a phrase answered right. Default "Good.". */
+  good?: string;
+  /** A short press where a long beat was due. Default "That wanted a long beat.". */
+  wanted_long?: string;
+  /** A long press where a short beat was due. Default "That wanted a short beat.". */
+  wanted_short?: string;
+  /** The right length, off the beat. Default "Off the beat.". */
+  off_beat?: string;
+  /** Shown as the last phrase is answered, before `on_solve`. Default "That's it.". */
+  solved?: string;
+  /** Shown as the attempt fails, before `on_fail`. Default "Not this time.". */
+  failed?: string;
 }
 
 /** A point or offset in the 960x720 authoring space. */
@@ -510,8 +543,14 @@ export interface IntroSprite {
   scale: number;
   /** Feet (bottom-centre) in 960x720 coordinates. */
   at: XY;
-  /** Glide to another spot (and optionally another scale) over `seconds`, eased. */
-  move?: { to: XY; scale?: number; seconds: number; delay?: number };
+  /** Glide to another spot (and optionally another scale or size) over `seconds`, eased. */
+  move?: { to: XY; scale?: number; size?: number; seconds: number; delay?: number };
+  /** The figure's size, as a sprite set's `sizes` read it: drawn with the entry of `sizes` nearest to it (in a
+   *  pixel-art game exactly as drawn, so a figure walking toward the camera grows through its drawn sizes, never a
+   *  resampled one); without `sizes`, a multiplier on `scale`. Default 1. */
+  size?: number;
+  /** The same sheet at other drawn sizes (SpriteSize, as a character sprite set's `sizes`). */
+  sizes?: SpriteSize[];
   /** Gentle floating: bob up and down by `amount` px every `period` seconds. */
   bob?: { amount: number; period: number };
   /** Fixed rotation in degrees (e.g. -90 to lay a figure down). */
@@ -553,7 +592,12 @@ export interface IntroSound {
 /** Procedural effects drawn over an intro scene. Areas are [x, y, width, height] in 960x720 coordinates. */
 export type IntroEffect = { cue?: IntroCue } & (
   | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
-      count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number }
+      count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number;
+      /** Seconds the whole effect fades in over once its delay comes (default 0: at full strength at once). */
+      fade_in?: number;
+      /** Seconds over which the particles are born one by one, each from the emitter (a rise from the area's bottom, a
+       *  fall from its top) instead of already spread over the area: smoke building after a crash. Default 0. */
+      grow?: number }
   /** Stars that wink out one by one over `seconds`, in a front that crosses the area from `from` ("right" default,
    *  "left", "top"): something vast passing between you and them. */
   | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';
@@ -743,6 +787,10 @@ export interface WalkArea {
   footsteps?: Footsteps | false;
   /** Draw the character at this size here (multiplies depth_scale): a tiny figure crossing a vast place. Default 1. */
   scale?: number;
+  /** Parts of the floor that set a flag while the hero stands in them (SCENARIO_SCHEMA → Size and perspective): where
+   *  his feet come to rest, each flag named here becomes the value of the first zone holding him, else "false".
+   *  Conditions read it like any flag: a letterbox in reach only from the front of the porch, where he is big. */
+  zones?: FloorZone[];
   /** How the character moves on this floor, overriding character.walk_motion ("smooth" for drifting in space). */
   motion?: 'paced' | 'stepped' | 'smooth';
   /** Walking speed multiplier on this floor (on top of the scale, which already slows a small figure). Default 1. */
@@ -751,10 +799,39 @@ export interface WalkArea {
   shadows?: PointXY[][];
 }
 
+/** walk_area.zones: a part of the floor and the flag it sets while the hero stands in it. */
+export interface FloorZone {
+  /** The flag to set (one flag can have several zones, each with its own value). */
+  flag: string;
+  /** Its value while he stands here. Default "true". */
+  value?: string;
+  /** The zone's outline in 960x720 units (at least 3 points). */
+  region: PointXY[];
+}
+
+/** sprite_set.sizes / sprite.sizes: the same frames drawn at another size (SCENARIO_SCHEMA → Size and perspective). */
+export interface SpriteSize {
+  /** How tall this sheet draws the figure, as a share of the set itself (0.25: a quarter as tall; 2: twice). */
+  size: number;
+  /** The sheet: the same columns, rows, directions and frame order as the set, drawn at this size. Without it: the
+   *  set's own sheet drawn `size` times as big (in a pixel-art game a whole number: each pixel a 2x2, 3x3 block). */
+  file?: string;
+  frame_width?: number;
+  frame_height?: number;
+  /** The sheet's drawing scale. Default: the set's scale (with `file`: one sheet pixel per game pixel, like the set),
+   *  or the set's scale x `size` (without it). */
+  scale?: number;
+}
+
 /** Where the character stands (feet, bottom-center) and which way he faces. */
 /** play_pose (and start_hiding's way in): one pose in a sequence: a hidden pass_through sprite object and how long it shows. */
 export interface PoseStep {
-  object: string;
+  /** The pose: a hidden pass_through sprite object shown at its own spot (start_hiding steps always name one). */
+  object?: string;
+  /** play_pose only, instead of `object`: one of the hero's own sprite sets (character.sprite_sets), played on him
+   *  where he stands: his spot, facing row, depth scale, `sizes`, shadow and room light, as he is drawn walking. A set
+   *  with `loop: false` plays once and holds its last frame (a collapse, a fall). See SCENARIO_SCHEMA → A pose on the hero where he stands. */
+  sprite_set?: string;
   seconds: number;
   /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
    *  instead of a delay_then timed beside the pose. */
@@ -838,6 +915,9 @@ export interface Condition {
 /** A talking head (Sierra style) beside a line or a conversation: a picture of who is speaking. */
 /** setting.speakers: one character's talking head. */
 export interface SpeakerDef {
+  /** The name shown for them: the portrait's caption (unless the portrait names itself) and the talk box's name.
+   *  Default: the speaker id. */
+  name?: string;
   portrait?: string | Portrait;
   /** Other faces for this speaker, by condition (a night face): the first whose `when` holds wins. */
   variants?: { when?: Condition[]; portrait: string | Portrait }[];
@@ -936,8 +1016,9 @@ export interface Effect {
    *  rest of `path` is not used), at the walk speed unless `seconds` is given: a scripted walk to a door that looks
    *  right from any spot. Already there (under 4 units): no walk frames, he turns to `facing` and `then` comes at once. */
   from_here?: boolean;
-  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view or walk brings
-   *  him back. move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
+  /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view to another room
+   *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
+   *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
@@ -972,8 +1053,12 @@ export interface Effect {
    *  `steps`; at once without them), and only if he is still hiding in it then (a walk or a newer hiding drops them). */
   then?: Effect[];
   else?: Effect[];
+  /** set_character, traverse: the hero's sprite set. play_pose: instead of `object`, one of his own sprite sets played
+   *  on him where he stands for `seconds` (a collapse, a fall: SCENARIO_SCHEMA → A pose on the hero where he
+   *  stands); he is drawn in it at his spot, depth and facing, then back in his own look, unless `then` ends the game
+   *  (the death card shows him on its last frame). */
   sprite_set?: string;
-  /** set_character, traverse: the hero's facing. move_object: "left" or "right", the way the running sprite faces
+  /** set_character, traverse: the hero's facing. play_pose with `sprite_set`: he turns this way as it starts. move_object: "left" or "right", the way the running sprite faces
    *  (its sheet is drawn facing right, as sprite.flip assumes; "left" mirrors it). It keeps that facing afterwards. */
   facing?: 'down' | 'left' | 'right' | 'up';
   x?: number;
@@ -1066,8 +1151,9 @@ export interface Interaction {
   then: Effect[];
   response?: string;
   noise?: number;
-  /** Done where he is: while he hides (lying in a bunk), this interaction neither stands him up nor walks him to the
-   *  thing; he stays in his pose (a choice that should get him up says so with its own effects). */
+  /** Done where he is: the hero neither walks to the thing nor gets up for it; it is answered from the spot he stands
+   *  on (a letterbox posted from the front of the porch, where he is big enough: walk_area.zones) or, while he hides
+   *  (lying in a bunk), in his pose (a choice that should get him up says so with its own effects). */
   in_place?: boolean;
 }
 
@@ -1077,6 +1163,10 @@ export interface Tether {
   from: [number, number];
   /** Where it clips onto the figure, as fractions of the frame from its top-left. Default [0.5, 0.55] (the waist). */
   attach?: [number, number];
+  /** The hero only: follow the body. The name of a point a sprite set gives per frame (sprite set `anchors`, the
+   *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
+   *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
+  anchor?: string;
   /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
   sag?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
@@ -1098,6 +1188,13 @@ export interface ObjectSprite {
   loop?: boolean;
   /** true: draw the sheet mirrored left-to-right (a figure drawn facing right then faces left). Default false. */
   flip?: boolean;
+  /** true: a figure standing on the floor: in a room with walk_area.depth_scale it is drawn smaller farther back,
+   *  like the hero. `scale` is its size at its authored `position`; anywhere else (a move_object run, a moved spot)
+   *  it is multiplied by the floor's depth there over the depth at that position. Default false (a fixed size). */
+  scale_with_depth?: boolean;
+  /** The same frames drawn at other sizes (see SpriteSet.sizes): with scale_with_depth, the nearest size to the
+   *  depth there is drawn (a giant walking toward the camera, a cart rolling off to the horizon). */
+  sizes?: SpriteSize[];
   /** Frames follow a cycle instead of frame_rate: the first row's frames are spread over the cycle's period. */
   sync_cycle?: string;
   /** A still frame chosen by state: the first entry whose conditions hold (overrides animation). */
@@ -1242,6 +1339,9 @@ export interface ParticleEmitter {
 export interface ScenarioObject {
   id: string;
   name: string;
+  /** How the name reads mid-sentence in a templated line (`{object}`): "Preacher", "the door to C-Block". Default:
+   *  the name in lower case, keeping a possessive ("Dunleavy's") or an all-capitals word ("PVC") as written. */
+  name_in_line?: string;
   description: string;
   position: Position;
   size: Size;
@@ -1262,8 +1362,8 @@ export interface ScenarioObject {
   /** This object's own catch-all lines for a verb (or an item) it has no interaction for, in the voice of whoever
    *  answers: a guard who answers any item offered in his own words instead of the scenario-wide generic. Verb pools
    *  only (look, move, hand, talk, use_item; no `empty`/`self`/`combine`). Each pool wins over the view's and the
-   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (both lower case; a line
-   *  with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
+   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (mid-sentence case:
+   *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
    *  See SCENARIO_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
@@ -1359,6 +1459,13 @@ export interface WearableOverlay {
 export interface Item {
   id: string;
   name: string;
+  /** How the name reads mid-sentence in a templated line (`{item}`, a combine's `{a}`/`{b}`): "the letter to Danny".
+   *  Default: the name in lower case, keeping a possessive ("Dunleavy's marker") or an all-capitals word as written. */
+  name_in_line?: string;
+  /** This item's own catch-all lines when it is used on a thing with no answer for it (and no object `fallbacks`
+   *  of its own for `use_item`): before the view's and the scenario's `use_item` pools. `{object}` = the thing. One
+   *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
+  fallback?: FallbackLine[];
   description: string;
   icon: string;
   icon_file?: string;
@@ -1386,7 +1493,8 @@ export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | '
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
   self?: FallbackPools;
-  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names in lower case. */
+  /** Two items that don't combine (no matching `combinations` entry): `{a}` and `{b}` = their names mid-sentence
+   *  (`name_in_line`; `{A}`/`{B}` as named). */
   combine?: FallbackLine[];
 }
 
@@ -1554,8 +1662,13 @@ export interface SpriteSet {
   /** Bob gently up and down while this set is shown (floating in space, treading water): pixels and seconds per bob. */
   bob?: { amount: number; period: number };
   /** Named points on the body, per frame (frame pixels): `{ "head": [[ [x, y] per column ] per row] }`. A wearable
-   *  with `anchor: "head"` is drawn on this frame's point. One row is enough for a set whose rows share points. */
+   *  with `anchor: "head"` is drawn on this frame's point, and a tether with `anchor: "head"` clips on there. One row
+   *  is enough for a set whose rows share points. */
   anchors?: Record<string, [number, number][][]>;
+  /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
+   *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every
+   *  pixel stays a whole game pixel (SCENARIO_SCHEMA → Size and perspective). */
+  sizes?: SpriteSize[];
 }
 
 export interface CharacterShadow {
@@ -1600,6 +1713,11 @@ export interface CharacterConfig {
   walk_in?: boolean | number;
   /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
   walk_pulse?: number;
+  /** Size and perspective: when the size the floor asks for jumps while he stands where he was (a placement's
+   *  `scale`, a `walk_area_variants` floor with another depth_scale), his drawn size travels to it over `seconds`
+   *  through every drawn size between (`sizes`), instead of popping. Walking a deep floor is never eased (it follows
+   *  at once); a new room or a move of more than 40 units snaps; reduced motion snaps. Default: no easing. */
+  size_change?: { seconds: number };
   /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
    *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
    *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a

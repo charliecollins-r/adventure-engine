@@ -5,8 +5,14 @@ Written into scenario.json by scripts/build_first_floor.py. Item ids are not obj
 combinations take the ITEM id. Consumption is always explicit (remove_item, consumes).
 """
 from ._kit import *
+from ._kit import _SCN
+import glob, os
 
 # ── items ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The map's you-are-here layers, one per maze room: closeups/maze_map_here_<view>.png (scripts/draw_maze_map.py).
+_MAP_HERE = [{"image": f"closeups/{os.path.basename(p)}", "when": [INV(os.path.basename(p)[len("maze_map_here_"):-4])]}
+             for p in sorted(glob.glob(os.path.join(_SCN, "closeups", "maze_map_here_*.png")))]
 
 ITEMS = [
     item(
@@ -17,7 +23,6 @@ ITEMS = [
         icon="jar",
         examine=[
             I("look", M("A little jar of ship-stuff, seal broken but intact. It could hold a few ounces of liquid.")),
-            I("hand", M("Lighter than glass and slightly warm. It still smells of formaldehyde, or the alien equivalent.")),
         ],
     ),
     item(
@@ -29,7 +34,6 @@ ITEMS = [
         icon_file="items/stasis_fluid_vial.png",
         examine=[
             I("look", M("Warm, thick, faintly glowing amber. It kept me and hundreds of others under. Alien, but built to keep things alive.")),
-            I("hand", M("I swirl it. It moves like honey and clings to the glass.")),
         ],
     ),
     item(
@@ -41,7 +45,6 @@ ITEMS = [
         icon_file="items/pod_glass_shard.png",
         examine=[
             I("look", M("Translucent, curved, stained amber, razor-edged. Some composite stronger and lighter than glass.")),
-            I("hand", M("I test the edge on my thumb. Blood, immediately. Careful with this.")),
         ],
     ),
     item(
@@ -79,7 +82,7 @@ ITEMS = [
         "icon": "tag",
         "examine": [
             I("look", [
-                M("Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."),
+                M("Four characters, scratched in order on the front: the cataloguer's code. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens when it goes dark, but the alarm brought it closer."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched"), F("security_locks_overridden")]),
             I("look", [
@@ -90,7 +93,7 @@ ITEMS = [
                 M("Four characters, scratched in order on the front: the cataloguer's code. On the back, a ring of seven marks, six of them dark."),
                 CLOSEUP("closeups/tag_code.webp"),
             ], when=[F("tag_code_scratched")]),
-            I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens at zero, but the alarm brought it closer."), when=[F("security_locks_overridden")]),
+            I("look", M("A ring of seven marks on the back. The seventh mark is pulsing now, fast, like it's angry. I don't know what happens when it goes dark, but the alarm brought it closer."), when=[F("security_locks_overridden")]),
             I("look", M("A ring of seven marks on the back. The last of the seven marks has started to glow. Whatever day seven is, it's started."), when=[F("curator_glimpsed")]),
             I("look", M("On the back, a ring of seven marks, six of them dark. One left, and it isn't only mine.")),
         ],
@@ -106,14 +109,10 @@ ITEMS = [
         # worn: one picture drawn on his head's point in every frame (scripts/build_helmet_anchors.py)
         wearable=sidecar("helmet_wearable.json")["wearable"],
     ),
-    item("ventilation_map", "Ventilation Map", "The escapee's map of the vents, scratched on a metal plate, north at the top. The Gut's east half is torn off. Look at it to read it.", [
-        CLOSEUP("closeups/vent_map_v6.webp", layers=[
-            {"image": "closeups/vent_map_v6_camp.png", "when": [F("camp_map_piece")]},
-            {"image": "closeups/vent_map_v6_keth.png", "when": [F("keth_marks")]},
-            {"image": "closeups/vent_map_v6_false.png", "when": [F("keth_false_marks"), NF("keth_marks")]},
-            {"image": "closeups/vent_map_v6_tunnels.png", "when": [F("vesk_allied")]},
-        ]),
-        M("North at the top: the Outer Ducts along the bottom, the Gut in the middle (east half torn off), the Purge Core on top. Circles are cold folds, rings breathing ducts, skulls purge ducts, bars grates. Nothing marks where I am."),
+    item("ventilation_map", "Ventilation Map", "The vents, scratched on a metal plate by someone who got this far: the Outer Ducts, the Gut, the Purge Core. Look at it to read it.", [
+        # scripts/draw_maze_map.py draws the plate and a you-are-here mark for each room of the maze (REVAMP.md)
+        CLOSEUP("closeups/maze_map.png", layers=_MAP_HERE),
+        M("The Outer Ducts along the bottom, the colony's Gut in the middle, the Purge Core on top, and the airlock past it. The scratched ring is where I am."),
     ], icon="map", icon_file="items/ventilation_map.png"),
     item(
         "restraint_strap",
@@ -149,6 +148,39 @@ ITEMS = [
     ),
 ]
 
+# Each story item's own catch-all, used on a thing with no answer for it (items[].fallback, checked after the thing's own
+# fallbacks and before setting.fallbacks): the item's character instead of a generic shrug (round 13, AI Agent).
+ITEM_FALLBACK = {
+    "pod_glass_shard": ["I'm not cutting the {object}. The shard's the only blade I trust.",
+                        "The shard's edge skates off the {object}. I keep my thumb out of it this time."],
+    "surgical_probe": ["The scalpel's too fine for the {object}. It was grown for slicing smaller things than that.",
+                       "I hold the scalpel near the {object} and think better of it."],
+    "containment_key_card": ["No slot on the {object}. The card keeps pulsing, patient as a heartbeat.",
+                             "I press the card to the {object}. It pulses. Nothing else does."],
+    "specimen_tag": ["My tag against the {object}. Six dark marks, one lit, and nobody reading them.",
+                     "The {object} doesn't care what number I am."],
+    "nutrient_paste_tube": ["The {object} doesn't eat. Something on this deck does.",
+                            "I'm not smearing ship food on the {object}."],
+    "stasis_fluid_vial": ["Not on the {object}. This stuff kept me alive for who knows how long. I'm saving it.",
+                          "The fluid sloshes, amber and warm. The {object} isn't what it's for."],
+    "empty_sample_jar": ["Nothing in the {object} I want to bottle.",
+                         "The jar's for something liquid. The {object} isn't."],
+    "restraint_strap": ["The strap would hold the {object}, but the {object} isn't going anywhere.",
+                        "Strong enough to hang my weight from. Not from the {object}, though."],
+    "carcass_hook": ["I'm not hooking the {object}. The hook wants something to swing from, or across.",
+                     "The hook clinks off the {object}."],
+    "grappling_line": ["Nothing on the {object} to throw a line at.",
+                       "I coil the line back up. The {object} isn't a gap."],
+    "wedding_ring": ["Not this. Okafor's ring goes home with me, not on the {object}.",
+                     "I close my hand on the ring and leave the {object} alone."],
+    "data_crystal_personal_log": ["The crystal flickers near the {object}. Wrong kind of reader.",
+                                  "Whatever's on this crystal, the {object} can't play it."],
+}
+for _it in ITEMS:
+    if _it["id"] in ITEM_FALLBACK:
+        _it["fallback"] = ITEM_FALLBACK[_it["id"]]
+
+
 # ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 COMBINATIONS = [
@@ -173,6 +205,13 @@ EVENTS = [
         "trigger": ALL(NOT_IN("act1_feeding_station"), F("keth_talking")),
         "one_shot": False,
         "effects": [SF("keth_talking", "false")],
+    },
+    {
+        # The same for the later talks' choices (keth_facing: only the sprite reads it).
+        "id": "keth_face_dropped",
+        "trigger": ALL(NOT_IN("act1_feeding_station"), F("keth_facing")),
+        "one_shot": False,
+        "effects": [SF("keth_facing", "false")],
     },
     {
         # Once he has fed it or promised it, the Keth-Vari notices when he comes back (keth_missed: he has left since).
@@ -234,6 +273,9 @@ EVENTS = [
             SF("curator_glimpsed"),
             SF("curator_named"),
             DELAY(2.2, [SF("hub_screens_on")]),
+            # the glimpse is over (the beats' 5.5 s, the cutscene's 14.4 s, "...Fantastic."): Relay's count waits for it
+            # (relay_payoff). A plain delay, so it holds even if he walks out first (then Relay is on his next visit).
+            DELAY(26, [SF("glimpse_done")]),
             SEQ(
                 BEAT(SET_CHAR(facing="down"), wait=1.3),
                 BEAT(SET_CHAR(facing="left"), SOUND("audio/crt_power_on.mp3"), wait=0.9),
@@ -253,11 +295,13 @@ EVENTS = [
         # which the winning route never touches, so a player going straight for the button missed the best payoff).
         "id": "relay_payoff",
         "one_shot": True,
-        "trigger": ALL(INV("act1_security_hub"), F("curator_named"), NF("relay_heard")),
+        # Round 13: after the glimpse is over (glimpse_done, a delay as long as the glimpse), so
+        # the joke never lands inside the scariest beat; its lines wait for "...Fantastic." to be said.
+        "trigger": ALL(INV("act1_security_hub"), F("glimpse_done"), NF("relay_heard")),
         "effects": [
             SF("relay_heard"),
             SEQ(
-                BEAT(SOUND("intro/audio/radio_squelch.mp3"), wait=1.5),
+                BEAT(SOUND("intro/audio/radio_squelch.mp3"), wait=3),
                 BEAT(M("...Outrider, this is Relay Control. Star-field reference: four thousand, one hundred and eleven. That is one fewer than this morning. Please advise. Outrider, respond.", style="radio", journal=True), wait=0.4),
                 BEAT(M("\"Relay! I'm here! Tell Dana I'm...\" The console has no microphone. Of course it doesn't. Somewhere out there, a very polite android is counting the stars, and one of them is the ship I'm standing in."), wait=7),
                 in_view=True,
@@ -294,8 +338,10 @@ EVENTS = [
             SHOW("vent_cover_open"),
             SOUND("audio/noise_clang.mp3"),
             # two beats, not one three-row subtitle at the floor's biggest moment (round 12)
-            SEQ(BEAT(M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.")),
-                BEAT(M("Behind the side doors, something fast is clicking. Lots of somethings. The vent, now."), wait=4.5),   # the first beat's reading time (it has no voice yet)
+            # a staged moment (lock_input): a click skips one line at a time and never drops "The vent, now." (a click
+            # on the floor used to cut the rest of the walk-in's words, the clue with them)
+            SEQ(BEAT(M("The alarm is everywhere. With a hiss and a clang, the floor grate lurches off its bolts and red light pours up from the shaft.", lock_input=True)),
+                BEAT(M("Behind the side doors, something fast is clicking. Lots of somethings. The vent, now.", lock_input=True), wait=4.5),   # the first beat's reading time (it has no voice yet)
                 in_view=False),
             DELAY(5, [
                 IF([ANY(F("promised_freedom"), F("prisoner_fed")), NF("vent_route_known")], [
@@ -503,7 +549,13 @@ PUZZLE_WIDGETS = [
             "reference": {"image": "ui/code_reference.webp", "when": [F("lab_code_known")]},
         },
         "on_solve": [
-            M("I press the four characters from the specimen displays, in order. The keys flush green, the screens unlock, and a red symbol starts pulsing at the foot of the screen: the same mark as on the big red button in Security. The override is armed. It wants a hand on that button."),
+            # two beats, not four subtitle rows over the screen that just changed; he names the button only once he has
+            # seen it (curator_glimpsed: his first entry into Security)
+            SEQ(BEAT(M("I press the four characters from the specimen displays, in order. The keys flush green and the screens unlock.")),
+                BEAT(IF([F("curator_glimpsed")],
+                        [M("A red symbol pulses at the foot of the screen: the same mark as on the big red button in Security. The override is armed.")],
+                        [M("A red symbol starts pulsing at the foot of the screen. Somewhere across the deck, something clunks, like a safety catch coming off.")]),
+                     wait=4)),   # the first beat's reading time (unvoiced: after_voice would not wait)
             SOUND("discovery"),
             SF("terminal_unlocked"),
             SCORE("terminal_unlocked", 5),

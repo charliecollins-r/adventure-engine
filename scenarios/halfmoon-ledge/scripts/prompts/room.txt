@@ -1,0 +1,21 @@
+Pixel art game background in the style of a 1990 VGA point-and-click adventure game, drawn at a low resolution of 320x180 pixels and scaled up 6 times with hard square pixels to 1920x1080: every pixel is a clearly visible 6x6 block. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.
+
+The keeper's room at the base of an 1890s Maine lighthouse on a stormy night: the inside of a round tower, its curved wall of rough whitewashed granite blocks, gone grey and smoky with age, a low ceiling of dark wooden planks.
+
+At the far left, a squat black cast-iron cook stove stands on four short legs, from about 4% to 20% across, its cooktop about 52% down and its feet about 80% down, a small grate door in its front glowing orange through the bars, a narrow iron warming shelf above the cooktop, and a black stovepipe rising from its back up into the ceiling. On the floor just right of the stove, about 22% to 27% across and about 85% down, sits an empty shallow tin dish. On the wall just right of the stovepipe, about 23% across and 40% down, an iron nail sticks out of the plaster with nothing hanging on it.
+
+Left of centre, a deep arched window set in the thick wall, from about 28% to 42% across and from about 15% to 48% down: outside, a black night sea with white-capped waves, slanting rain, and low storm clouds lit faintly from inside by distant lightning. No boats or ships.
+
+Right of the window, a plain wooden wall shelf about 30% down, from about 45% to 60% across, holding a short row of old books; one book is much fatter than the others, with a dark green cloth spine. Below the shelf, about 50% across and from 37% to 47% down, a single sheet of paper is nailed to the wall, blank, with no writing on it.
+
+In the middle, a sturdy plain wooden table from about 40% to 62% across, its top about 62% down and its legs reaching the floor about 82% down. On the table: a brass oil lamp with a glass chimney burning with a warm flame at its left end, an open ledger book with a pen and an ink bottle in the middle, and an empty tin plate at its right end.
+
+On the floor right of the table, from about 63% to 70% across, a small plain wooden box with a lid, its bottom about 84% down.
+
+Right of the box, a fat wooden barrel lying on its side on a low wooden cradle, from about 71% to 83% across and from about 58% to 84% down, iron hoops round it and a small brass tap in the middle of its round end facing us.
+
+At the far right, a black cast-iron spiral staircase rises from the floor about 88% down, from about 84% to 100% across, winding up through a round dark hole in the ceiling.
+
+The wide wooden plank floor across the whole bottom fifth of the picture is clear and open, in warm lamplight.
+
+Seen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: warm amber lamplight and orange stove glow against cold slate-blue and violet stone shadows, deep navy and teal night through the window. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.

@@ -1,0 +1,19 @@
+{
+  "file": "sprites/ida_hammer.png",
+  "frame_width": 51,
+  "frame_height": 89,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchors": {
+    "hose": [
+      [
+        [
+          30,
+          11
+        ]
+      ]
+    ]
+  }
+}

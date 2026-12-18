@@ -1,15 +1,48 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { RhythmSetup } from '../engine/ScenarioEngine';
+import type { RhythmConfig, RhythmLines } from '../engine/types';
+
+/** The widget's words: the scenario's `config.lines` over neutral defaults (no story of its own). */
+export const RHYTHM_DEFAULT_LINES: Required<RhythmLines> = {
+  start: 'Listen',
+  call: 'Listen...',
+  your_turn: 'Your turn.',
+  good: 'Good.',
+  wanted_long: 'That wanted a long beat.',
+  wanted_short: 'That wanted a short beat.',
+  off_beat: 'Off the beat.',
+  solved: 'That\'s it.',
+  failed: 'Not this time.',
+};
+export const RHYTHM_DEFAULT_TITLE = 'Answer the rhythm';
+export const RHYTHM_DEFAULT_PROMPT = 'Listen to the phrase, then answer it: hold for a long beat, tap for a short one (mouse or Space).';
+
+export function rhythmLines(config: Pick<RhythmConfig, 'lines'>): Required<RhythmLines> {
+  const out = { ...RHYTHM_DEFAULT_LINES };
+  for (const [k, v] of Object.entries(config.lines ?? {})) if (typeof v === 'string' && v.trim()) (out as Record<string, string>)[k] = v;
+  return out;
+}
+
+/** The panel's zoom: the stage's scale (a 1080p full screen draws it twice as big, like the room), then whatever
+ *  still doesn't fit the window is scaled down. `panelW`/`panelH` are its unzoomed size. */
+export function rhythmZoom(stageScale: number, panelW: number, panelH: number, winW: number, winH: number): number {
+  const want = Math.max(1, stageScale);
+  const fit = Math.min((winW - 24) / Math.max(1, panelW), (winH - 24) / Math.max(1, panelH));
+  return Math.max(0.1, Math.min(want, fit));
+}
 
 /**
- * The rhythm widget (widget_type "rhythm"): she breathes a phrase of long and short beats, then you answer it,
- * holding the mouse button (or Space) for a long breath and tapping for a short one, in time with her beat.
+ * The rhythm widget (widget_type "rhythm"): a phrase of long and short beats is played, then you answer it,
+ * holding the mouse button (or Space) for a long beat and tapping for a short one, in time. Every word it shows
+ * comes from the widget's config (`title`, `prompt`, `lines`), with neutral defaults.
  * Each phrase allows `maxErrors` mistakes (wrong length, or far off the beat); more and the attempt fails.
  */
 interface Props {
   setup: RhythmSetup;
   /** Plays a beat sound (a setting.sounds key or file). */
   playSound: (key: string) => void;
+  /** The stage's scale (full screen: the room's zoom); the panel grows with it and still fits the window. Default 1. */
+  scale?: number;
   onFinish: (solved: boolean) => void;
 }
 
@@ -20,12 +53,30 @@ const box: CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', userSelect: 'none',
 };
 const panel: CSSProperties = {
-  width: 560, padding: '22px 26px', background: '#140c10', border: '2px solid #5a2a3a', borderRadius: 6,
-  color: '#e8d8c0', fontFamily: 'Georgia, serif', textAlign: 'center', boxShadow: '0 0 40px rgba(220,140,60,0.15)',
+  width: 560, padding: '22px 26px', background: '#140c10', border: '2px solid #8a4a5a', borderRadius: 6,
+  color: '#f4e8d4', fontFamily: 'Georgia, serif', textAlign: 'center', boxShadow: '0 0 40px rgba(220,140,60,0.15)',
 };
 
-export function RhythmWidget({ setup, playSound, onFinish }: Props) {
+export function RhythmWidget({ setup, playSound, onFinish, scale = 1 }: Props) {
   const { phrases, beatMs, longMs, maxErrors, hint, config } = setup;
+  const lines = rhythmLines(config);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(1);
+  useLayoutEffect(() => {
+    const p = panelRef.current;
+    if (!p) return;
+    const measure = () => {
+      // the drawn size divided by the zoom it was drawn at: the panel's own size, whatever the browser reports under zoom
+      const r = p.getBoundingClientRect();
+      const now = zoomRef.current;
+      const z = rhythmZoom(scale, r.width / now, r.height / now, window.innerWidth, window.innerHeight);
+      if (Math.abs(now - z) >= 0.005) { zoomRef.current = z; setZoom(z); }
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [scale]);
   const [stage, setStage] = useState<Stage>('intro');
   const [phrase, setPhrase] = useState(0);
   const [lit, setLit] = useState(-1);          // beat lit during her call
@@ -72,11 +123,11 @@ export function RhythmWidget({ setup, playSound, onFinish }: Props) {
     const ok = kind === want && onBeat;
     const nextAnswered = [...st.current.answered, ok ? 'ok' as const : 'bad' as const];
     const nextErrors = st.current.errors + (ok ? 0 : 1);
-    setNote(ok ? '' : kind !== want ? (want === 'L' ? 'That wanted a long breath.' : 'That wanted a short breath.') : 'Off the beat. The brood hiss.');
+    setNote(ok ? '' : kind !== want ? (want === 'L' ? lines.wanted_long : lines.wanted_short) : lines.off_beat);
     if (!ok) {
       setErrors(nextErrors);
       if (nextErrors >= maxErrors) { setStage('done'); window.setTimeout(() => onFinish(false), 900); return; }
-      // a mistake: the brood hiss and she breathes the phrase again
+      // a mistake: the phrase is played again
       setAnswered([]);
       setStage('between');
       window.setTimeout(() => setStage('call'), 1100);
@@ -104,21 +155,21 @@ export function RhythmWidget({ setup, playSound, onFinish }: Props) {
 
   return (
     <div style={box} data-rhythm-widget onMouseDown={press} onMouseUp={release} onMouseLeave={release}>
-      <div style={panel} onMouseDown={(e) => { e.stopPropagation(); press(); }}>
-        <div style={{ fontSize: 20, color: '#f0c060', marginBottom: 6 }}>{config.title ?? 'Answer her'}</div>
-        <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 16 }}>
-          {config.prompt ?? 'Listen to her phrase, then answer it: hold for a long breath, tap for a short one (mouse or Space).'}
+      <div ref={panelRef} style={{ ...panel, zoom }} data-rhythm-zoom={zoom.toFixed(2)} onMouseDown={(e) => { e.stopPropagation(); press(); }}>
+        <div style={{ fontSize: 20, color: '#f0c060', marginBottom: 6 }}>{config.title ?? RHYTHM_DEFAULT_TITLE}</div>
+        <div style={{ fontSize: 15, color: '#ecdcc4', marginBottom: 16, lineHeight: 1.35 }}>
+          {config.prompt ?? RHYTHM_DEFAULT_PROMPT}
         </div>
-        <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 10 }}>Phrase {phrase + 1} of {phrases.length}</div>
+        <div style={{ fontSize: 13, color: '#d0b898', marginBottom: 10 }}>Phrase {phrase + 1} of {phrases.length}</div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', margin: '10px 0 16px' }}>{[...pattern].map(beatDot)}</div>
-        <div style={{ minHeight: 20, fontSize: 14, color: stage === 'answer' ? '#f0d090' : '#c0a080' }} data-rhythm-stage={stage}>
-          {stage === 'intro' && <button style={btn} onMouseDown={(e) => e.stopPropagation()} onClick={() => setStage('call')} data-rhythm-start>Listen</button>}
-          {stage === 'call' && 'She breathes...'}
-          {stage === 'answer' && (note || 'Your turn.')}
-          {stage === 'between' && (note || 'Good.')}
-          {stage === 'done' && (errors >= maxErrors ? 'The guard shoulders you back.' : 'She is quiet. She heard you.')}
+        <div style={{ minHeight: 22, fontSize: 16, color: stage === 'answer' ? '#ffe0a0' : '#e0c49c' }} data-rhythm-stage={stage}>
+          {stage === 'intro' && <button style={btn} onMouseDown={(e) => e.stopPropagation()} onClick={() => setStage('call')} data-rhythm-start>{lines.start}</button>}
+          {stage === 'call' && lines.call}
+          {stage === 'answer' && (note || lines.your_turn)}
+          {stage === 'between' && (note || lines.good)}
+          {stage === 'done' && (errors >= maxErrors ? lines.failed : lines.solved)}
         </div>
-        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 10 }}>Mistakes {errors} of {maxErrors} · Escape to step back</div>
+        <div style={{ fontSize: 12, color: '#b89c7c', marginTop: 10 }}>Mistakes {errors} of {maxErrors} · Escape to step back</div>
       </div>
     </div>
   );

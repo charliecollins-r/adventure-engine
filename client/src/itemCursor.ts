@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ScenarioEngine } from './engine/ScenarioEngine';
 import { resolveAsset } from './engine/assetResolver';
-import { USE_ITEM_CURSOR } from './cursors';
+import { USE_ITEM_CURSOR, useCursors } from './cursors';
 import { ICON_PATHS } from './components/ItemIcon';
 
 /** While an item is selected, the cursor is that item: its `icon_file` picture (or its built-in `icon`), drawn at
@@ -26,14 +26,16 @@ function draw(paint: (ctx: CanvasRenderingContext2D) => void): string | null {
 }
 
 export function useItemCursor(engine: ScenarioEngine, itemId: string | null): string {
-  const [cursor, setCursor] = useState(USE_ITEM_CURSOR);
+  // the worn cursor set's use cursor while there is no item picture (cursorSets.ts: cosmetic only)
+  const use = useCursors().use;
+  const [cursor, setCursor] = useState(use);
   const scenarioId = engine.getScenario().metadata.id;
   useEffect(() => {
-    if (!itemId) { setCursor(USE_ITEM_CURSOR); return; }
+    if (!itemId) { setCursor(use); return; }
     const key = `${scenarioId}/${itemId}`;
     const hit = cache.get(key);
     if (hit) { setCursor(hit); return; }
-    setCursor(USE_ITEM_CURSOR);
+    setCursor(use);
     const item = engine.getScenario().items?.find((it) => it.id === itemId);
     if (!item) return;
     let live = true;
@@ -56,6 +58,6 @@ export function useItemCursor(engine: ScenarioEngine, itemId: string | null): st
       }));
     }
     return () => { live = false; };
-  }, [engine, scenarioId, itemId]);
+  }, [engine, scenarioId, itemId, use]);
   return cursor;
 }

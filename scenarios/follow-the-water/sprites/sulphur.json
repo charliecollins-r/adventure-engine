@@ -1,0 +1,9 @@
+{
+  "file": "sprites/sulphur.png",
+  "frame_width": 11,
+  "frame_height": 7,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

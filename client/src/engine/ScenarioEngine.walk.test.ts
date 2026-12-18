@@ -203,6 +203,20 @@ describe('walk_in: coming through a door', () => {
     f.runEffects([{ type: 'set_view', view: 'b', at: { x: 900, y: 420 } }]);
     expect(f.takeWalkIn()).toBeNull();
   });
+  it('a dialogue choice that changes the room leaves the walk-in for the player to take (also from a sequence\'s first beat)', () => {
+    for (const effects of [
+      [{ type: 'set_view', view: 'b', at: { x: 900, y: 420 } }],
+      [{ type: 'sequence', beats: [{ effects: [{ type: 'set_view', view: 'b', at: { x: 900, y: 420 } }] }, { wait: 1, effects: [] }] }],
+    ]) {
+      const e = new ScenarioEngine(sc());
+      e.runEffects([{ type: 'show_dialogue', prompt: 'Go?', choices: [{ label: 'Go.', then: effects }] }] as never);
+      e.selectDialogueChoice(0);
+      expect(e.currentViewId).toBe('b');
+      const w = e.takeWalkIn()!;
+      expect(w.path[0]).toEqual({ x: 900, y: 420 });
+      expect(e.getCharacterPosition()).toEqual(w.end);
+    }
+  });
 });
 
 describe('smartVerb (setting.simple_verbs)', () => {

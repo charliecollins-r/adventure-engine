@@ -1,0 +1,10 @@
+{
+  "file": "sprites/multitool_jammed.png",
+  "frame_width": 500,
+  "frame_height": 365,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 0.3,
+  "note": "the tool wedged in the Purge Heart drive, head at the lower left (bent prongs); place its head over the drive spindle on the right wall (about 150 stage units wide)"
+}

@@ -106,6 +106,22 @@ class RoomAsPlayed(unittest.TestCase):
             # his feet (420) are below the prop's (400): he is drawn over it
             self.assertEqual(tuple(np.asarray(img)[590, 960]), (255, 255, 0))
 
+    def test_hero_tether_clips_on_at_his_anchor(self):
+        """view.character.tether drawn as the game draws it: from its point to the set's `anchor` point on his
+        frame (else `attach`), behind him; `tether: False` leaves it out."""
+        with tempfile.TemporaryDirectory() as d:
+            s = scenario(d)
+            s["views"][0]["character"]["tether"] = {"from": [300, 0], "attach": [0.5, 0.55], "anchor": "hose",
+                                                    "color": [255, 0, 255], "width": 4, "sag": 0}
+            s["character"]["sprite_sets"]["idle"]["anchors"] = {"hose": [[[10, 5]]]}
+            img = cover.room_as_played(s, "room", root=d, hero=True)
+            x0, y0, x1, y1 = box(img, (255, 0, 255))
+            # from the top of the picture straight down to his frame's (10, 5): x 300-25+10 = 285, y 450-100+5 = 355
+            self.assertLessEqual(y0, 1)
+            self.assertTrue(570 <= (x0 + x1) / 2 <= 600)           # 600 at the top to 570 at his helmet (zoom 2)
+            self.assertTrue(700 <= y1 <= 716)                   # stops at the clip point (zoom 2), not past it
+            self.assertIsNone(box(cover.room_as_played(s, "room", root=d, hero={"tether": False}), (255, 0, 255)))
+
     def test_classic_view_and_pixel_grid(self):
         with tempfile.TemporaryDirectory() as d:
             s = scenario(d, pixel=True, walk=False)
@@ -154,6 +170,109 @@ class Loop(unittest.TestCase):
         self.assertEqual(tuple(np.asarray(img)[540, 960]), (255, 0, 0))
         self.assertEqual(tuple(np.asarray(img)[540, 10]), (0, 0, 0))
 
+    def test_collage_stack_for_upright_cards(self):
+        # three rooms stacked top to bottom, each scaled to the cover's width; a short room is zoomed to fill its band
+        rooms = []
+        for c in [(255, 0, 0), (0, 255, 0), (0, 0, 255)]:
+            r = Image.new("RGB", (1920, 1080), c)
+            r.paste((255, 255, 255), (950, 530, 970, 550))               # a white dot at the room's centre
+            rooms.append(r)
+        img = cover.collage([(rooms[0], 960), (rooms[1], 960, 540), (rooms[2], 960, None, 1.5)], None, layout="stack")
+        self.assertEqual(img.size, (1080, 1728))
+        a = np.asarray(img)
+        self.assertEqual(tuple(a[100, 540]), (255, 0, 0))
+        self.assertEqual(tuple(a[870, 100]), (0, 255, 0))
+        self.assertEqual(tuple(a[1600, 540]), (0, 0, 255))
+        self.assertEqual(tuple(a[864, 540]), (255, 255, 255))           # the middle room's centre at its band's centre
+        for y in (5, 1720):                                             # no bare corners anywhere
+            for x in (2, 1077):
+                self.assertNotEqual(tuple(a[y, x]), (10, 9, 7))
+        # a divider leans like the row layout's: lower on the left than on the right
+        gold = lambda x: [y for y in range(500, 700) if tuple(a[y, x]) == cover.GOLD]
+        self.assertGreater(min(gold(5)), min(gold(1070)))
+
+    def test_collage_stack_pixel_art_refuses_to_blur(self):
+        room = Image.new("RGB", (1920, 1080), (9, 9, 9))
+        with self.assertRaises(ValueError):                             # 1440 wide: the room 810 tall, its band taller
+            cover.collage([(room, 960)] * 3, None, layout="stack", size=(1440, 2304), nearest=True)
+        img = cover.collage([(room, 960)] * 3, None, layout="stack", size=(1440, 2100), nearest=True)
+        self.assertEqual(img.size, (1440, 2100))
+
+    def test_collage_card_one_room_fading_into_the_dark(self):
+        room = Image.new("RGB", (1920, 1080), (200, 0, 0))
+        room.paste((0, 200, 0), (1000, 0, 1920, 1080))                 # the right part green
+        bg = (12, 9, 6)
+        img = cover.collage([(room, 1300)], None, layout="card", bg=bg)
+        self.assertEqual(img.size, cover.CARD_SIZE)
+        W, H = img.size
+        a = np.asarray(img).astype(int)
+        # unscaled: x 957..1643 of the room, so the green starts 43 px in; the room keeps its pixels up top
+        self.assertEqual(tuple(a[10, 30]), (200, 0, 0))
+        self.assertEqual(tuple(a[10, 60]), (0, 200, 0))
+        self.assertEqual(tuple(a[H - 1, W // 2]), bg)                   # the card's foot is the dark
+        self.assertEqual(tuple(a[1079, 60]), bg)                         # the room's last row has faded out
+        self.assertLess(a[1000, 60, 1], 200)                             # fading on the way
+        # a centre past the edge stays inside the room
+        edge = np.asarray(cover.collage([(room, 1919)], None, layout="card")).astype(int)
+        self.assertEqual(tuple(edge[10, W - 1]), (0, 200, 0))
+        with self.assertRaises(ValueError):
+            cover.collage([(room, 960)] * 2, None, layout="card")
+
+    def test_card_zoomed_on_a_middle(self):
+        room = Image.new("RGB", (1920, 1080), (200, 0, 0))
+        room.paste((0, 0, 200), (0, 0, 1920, 300))                     # a blue band up top: the subject
+        floor = np.asarray(cover.collage([(room, 960, None, 1.5)], None, layout="card")).astype(int)
+        self.assertEqual(tuple(floor[10, 300]), (200, 0, 0))            # no middle: the floor kept, the top cropped
+        top = np.asarray(cover.collage([(room, 960, 200, 1.5)], None, layout="card", nearest=True)).astype(int)
+        self.assertEqual(tuple(top[10, 300]), (0, 0, 200))               # a middle near the top: the band in view
+        self.assertEqual(tuple(top[500, 300]), (200, 0, 0))
+
+    def test_card_spec_builds_the_still(self):
+        with tempfile.TemporaryDirectory() as d:
+            import json
+            with open(os.path.join(d, "scenario.json"), "w") as f:
+                json.dump(scenario(d), f)
+            spec = {"still": "covers/cover.webp", "layout": "card", "panels": [{"view": "room", "centre": 960, "hero": True}]}
+            img = cover.build_cover(spec, d)
+            self.assertEqual(img.size, cover.CARD_SIZE)
+            self.assertTrue(os.path.exists(os.path.join(d, "covers", "cover.webp")))
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PickSizeTest(unittest.TestCase):
+    """pick_size mirrors the engine's pickSize (client/src/engine/sizes.ts): nearest by ratio, exact in pixel art."""
+    SET = {"file": "dot.png", "frame_width": 40, "frame_height": 80, "scale": 2.0,
+           "sizes": [{"size": 0.5, "file": "dot_50.png", "frame_width": 20, "frame_height": 40},
+                     {"size": 2, "file": "dot_200.png", "frame_width": 80, "frame_height": 160}]}
+
+    def test_nearest_by_ratio(self):
+        self.assertEqual(cover.pick_size(self.SET, 0.7, True)["file"], "dot_50.png")   # 0.7 is nearer 0.5 than 1
+        self.assertEqual(cover.pick_size(self.SET, 0.72, True)["file"], "dot.png")
+        big = cover.pick_size(self.SET, 2.0, True)
+        self.assertEqual((big["file"], big["frame_width"], big["frame_height"], big["scale"]), ("dot_200.png", 80, 160, 2.0))
+
+    def test_painted_scales_on_by_what_is_left(self):
+        p = cover.pick_size(self.SET, 1.8, False)
+        self.assertEqual(p["file"], "dot_200.png")
+        self.assertAlmostEqual(p["scale"], 2.0 * 1.8 / 2)
+
+    def test_a_size_without_a_file_scales_the_set(self):
+        s = {**self.SET, "sizes": [{"size": 2}]}
+        self.assertEqual(cover.pick_size(s, 2, True)["scale"], 4.0)
+
+    def test_room_as_played_draws_the_drawn_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            sc = scenario(d, pixel=True, walk=False)
+            solid_sheet(os.path.join(d, "hero_big.png"), [(0, 255, 255)], fw=100, fh=200)
+            sc["character"]["sprite_sets"]["idle"]["sizes"] = [{"size": 2, "file": "hero_big.png", "frame_width": 100, "frame_height": 200}]
+            sc["views"][0]["character"]["scale"] = 2
+            img = np.asarray(cover.room_as_played(sc, "room", hero=True, root=d, zoom=1))
+            cyan = (img[..., 0] < 30) & (img[..., 1] > 220) & (img[..., 2] > 220)
+            yellow = (img[..., 0] > 220) & (img[..., 1] > 220) & (img[..., 2] < 30)
+            self.assertFalse(yellow.any(), "the size-1 sheet scaled up was drawn instead of the drawn size")
+            ys, xs = np.nonzero(cyan)
+            # 100x200 sheet px at the set's own scale 1, exactly (not the 50x100 sheet at 2)
+            self.assertEqual((xs.max() - xs.min() + 1, ys.max() - ys.min() + 1), (100, 200))

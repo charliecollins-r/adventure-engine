@@ -279,6 +279,25 @@ class Marks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mark("catch", "CLINK")
 
+    def test_marks_from_word_timings(self):
+        """A mark that names its word is read from the clip's word timings, so a re-take re-times itself."""
+        from advkit import voice as V
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "marks.json"), "w") as f:
+                json.dump({"catch": {"CLINK": {"word": "clink", "nth": 2, "seconds": 4.7}},
+                           "purr": {"Purr": {"seconds": 1.4}}}, f)
+            mark = V.marks(d)
+            self.assertEqual(mark("catch", "CLINK"), 4.7)            # no timings yet: the seconds
+            self.assertEqual(mark("purr", "Purr"), 1.4)
+            with open(os.path.join(d, "catch.words.json"), "w") as f:
+                json.dump([{"text": "Clink,", "start": 1.0, "end": 1.3}, {"text": "wiggle", "start": 2.0, "end": 2.4},
+                           {"text": "CLINK!", "start": 3.25, "end": 3.6}], f)
+            self.assertEqual(mark("catch", "CLINK"), 3.25)           # the second "clink", from the take itself
+            with open(os.path.join(d, "catch.words.json"), "w") as f:
+                json.dump([{"text": "clink", "start": 1.0, "end": 1.3}], f)
+            with self.assertRaises(KeyError):                          # said once now: re-mark it
+                mark("catch", "CLINK")
+
 
 class Level(unittest.TestCase):
     """level(): measure the result and re-gain until within ±0.5 LU (a fake ffmpeg whose limiter shaves loudness)."""

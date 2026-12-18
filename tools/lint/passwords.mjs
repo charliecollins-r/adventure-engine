@@ -100,6 +100,7 @@ export function midMoment(s) {
       if (e.type === 'conditional_effect') { walk(e.then, where, here); walk(e.else, where, here); }
       for (const k of ['effects', 'then']) if (e.type !== 'conditional_effect' && Array.isArray(e[k])) walk(e[k], where, []);
       for (const b of e.beats || []) walk(b.effects, where, []);
+      for (const st of e.steps || []) walk(st?.effects, where, []);
       for (const c of e.choices || []) walk(c.then, where, []);
     }
   };

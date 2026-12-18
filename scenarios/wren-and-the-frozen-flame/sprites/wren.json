@@ -1,0 +1,50 @@
+{
+  "frame_width": 55,
+  "frame_height": 114,
+  "stride_px": 28.0,
+  "mouth": [
+    34,
+    22
+  ],
+  "poses": {
+    "feed": {
+      "frame_width": 61,
+      "frame_height": 69,
+      "facing": "left",
+      "hand_dx": -54,
+      "hand_dy": 103
+    },
+    "jar": {
+      "frame_width": 59,
+      "frame_height": 69,
+      "facing": "left",
+      "hand_dx": -54,
+      "hand_dy": 114
+    },
+    "spring": {
+      "frame_width": 66,
+      "frame_height": 69,
+      "facing": "left",
+      "hand_dx": -61,
+      "hand_dy": 64
+    },
+    "hive": {
+      "frame_width": 99,
+      "frame_height": 116,
+      "facing": "left",
+      "hand_dx": -94,
+      "hand_dy": 265
+    },
+    "pepper": {
+      "frame_width": 91,
+      "frame_height": 113,
+      "facing": "right",
+      "hand_dx": 86,
+      "hand_dy": 253
+    }
+  },
+  "cinder": {
+    "frame_width": 127,
+    "frame_height": 56
+  }
+}

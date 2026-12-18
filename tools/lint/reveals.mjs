@@ -74,6 +74,7 @@ export function texts(s) {
       if (e.type !== 'conditional_effect' && e.type !== 'show_dialogue') {
         effs(e.effects, where, path, set); effs(e.then, where, path, set);
         for (const b of e.beats || []) effs(b.effects, where, path, set);
+        for (const st of e.steps || []) effs(st?.effects, where, path, set);
       }
     }
   };

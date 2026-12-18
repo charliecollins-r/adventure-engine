@@ -4,31 +4,23 @@
 
 Everything below needs a person: voices and pictures. Each step has its pictures in the order to attach them, one prompt to copy, and what to do with the result. Built by `python3 scripts/make.py runbook` from scripts/runbook.json (tools/advkit/runbook.py); a step drops out once its result is in the folder, and `make.py check --strict` fails when RUNBOOK.md no longer matches this file.
 
-## 1. Grandpa's drawing: make its little door round, like the attic's
+## 1. Real foley for the payoffs: door, chest, clink, mrrp, snore, kettle
 
-The clue of the whole game draws the door as a tall arched door with grass at its foot, while the attic's door is a round porthole in a brass ring and every line says 'Grandpa drew our round door'. A child comparing them (and any skeptic with a screenshot) sees the words and the picture disagree.
+Every sound at a reward is a synthesised stand-in (scripts/make_ambience.py, make_sfx.py): the door's creak at the DING, the chest pop, the key's CLINK, Biscuit's mrrp as she follows Tilly out, her snore, Grandpa's kettle. Fake cat sounds are the easiest of all for a listener to catch (round 19, Art and Sound).
 
-**Attach, in this order (Gemini, a Nano Banana edit):**
+**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
 
-1. The close-up with the drawing's little door masked in magenta (`backgrounds/edit_masks/chest_closeup_round_door_masked.png`)
+1. The attic painting (the round door with its brass rim, the toy chest, Biscuit's pouf) (`backgrounds/attic.webp`)
 
-   ![The close-up with the drawing's little door masked in magenta](backgrounds/edit_masks/chest_closeup_round_door_masked.png)
+   ![The attic painting (the round door with its brass rim, the toy chest, Biscuit's pouf)](backgrounds/attic.webp)
 
-2. The attic painting (the real round door, for its shape) (`backgrounds/attic.webp`)
-
-   ![The attic painting (the real round door, for its shape)](backgrounds/attic.webp)
-
-3. The close-up painting as it is (for style) (`backgrounds/chest_closeup.webp`)
-
-   ![The close-up painting as it is (for style)](backgrounds/chest_closeup.webp)
-
-**Prompt (Gemini, a Nano Banana edit):**
+**Prompt (ElevenLabs Sound Effects (the connector)):**
 
 ```text
-Edit the first picture. Repaint ONLY the solid magenta rectangle; keep every other pixel exactly as it is (the paper, the four balloons and their strings, the pins, the lid, the stars, the teddy bear, the sailboat). In the magenta area draw, in the same child-like crayon and coloured-pencil strokes as the balloons, a small ROUND door like the one in the second picture: a perfect circle of brown wooden planks running up and down, inside a thick yellow-gold ring, with a small round gold knob on its right side, sitting on a few short strokes of green crayon grass. The four balloon strings come down and end at the top of the round door, exactly where they meet the magenta area now. The circle is about as wide as the gap between the red and the green balloons' strings at the bottom. Cream paper shows around the door. No arch, no straight sides, no shadow. No text, no numbers or labels.
+Make six separate short sound effects for a cozy children's adventure set in a wooden attic on a rainy evening. Each is close, clean and dry, with no music, no voices, no room reverb beyond a small wooden room, and no other sounds. 1) A small round wooden door on old brass hinges swinging open: one soft, friendly, rising creak with a little wooden knock at the end, 1.3 seconds. 2) An old wooden toy chest lid popping open: a light latch click, then a hollow wooden thump as the lid falls back on its hinges, 0.7 seconds. 3) A tiny brass key snapping onto a horseshoe magnet: one bright, small metallic clink, 0.8 seconds. 4) A sleepy house cat waking up: one short, soft, rising 'mrrp' chirp, 0.5 seconds. 5) A cat asleep: two tiny, soft, wheezy snores, 2.5 seconds. 6) A kettle starting to whistle far away downstairs, muffled through a floor: a thin whistle that rises and stops, 3 seconds.
 ```
 
-**Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/chest_closeup_round_door.webp, merges only the masked area into backgrounds/chest_closeup.webp (advkit.edits.merge, align=True, then match_sharpness), re-cuts the item and the big drawing (scripts/build_drawing_item.py, which the keypad shows as its reference) and checks the lid and the keypad in the game.
+**Then:** Drop the six clips into the chat as audio/source/door_creak_real.mp3, chest_open_real.mp3, clink_real.mp3, mrrp_real.mp3, cat_snore_real.mp3 and kettle_real.mp3. The agent trims and masters each (advkit.audio TARGETS: effects about -18 LUFS), installs them over the stand-ins, updates audio/CREDITS.md, runs python3 tools/advkit/audio.py --check scenario.json, and re-tours the solve, the fishing and the walk-out.
 
 ## 2. Tilly climbs onto the toy chest before the shelf reach
 
@@ -56,7 +48,29 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 **Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 3. A half-open lid frame for the chest opening
+## 3. The win painting: a chair under Tilly
+
+In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).
+
+**Attach, in this order (Gemini, a Nano Banana edit):**
+
+1. The win painting with the space under Tilly masked in magenta (`closeups/edit_masks/win_cocoa_chair_masked.png`)
+
+   ![The win painting with the space under Tilly masked in magenta](closeups/edit_masks/win_cocoa_chair_masked.png)
+
+2. The win painting as it is (for her legs, the table and the cat's chair) (`closeups/win_cocoa.webp`)
+
+   ![The win painting as it is (for her legs, the table and the cat's chair)](closeups/win_cocoa.webp)
+
+**Prompt (Gemini, a Nano Banana edit):**
+
+```text
+Edit the first picture. Repaint ONLY the solid magenta area under the little red-haired girl in the red cardigan; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen). In the magenta area paint her yellow skirt's lower edge, her red-and-white striped stockings and brown shoes dangling just as in the second picture, the table's right leg exactly where it is in the second picture, and under her a small wooden kitchen chair in the same style and wood as the cat's chair beside her: its seat under her skirt and its legs down to the floor, so she clearly sits on it. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.
+```
+
+**Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
+
+## 4. A half-open lid frame for the chest opening
 
 The chest pops from shut to fully open in one frame; a lid a third of the way up makes it lift.
 
@@ -77,24 +91,6 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 ```
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
-
-## 4. Real rain for the attic's room bed
-
-The sound heard most, under the whole game, is synthesized rain (scripts/make_ambience.py).
-
-**Attach, in this order (ElevenLabs Sound Effects (the connector)):**
-
-1. The attic painting (the rain-streaked round window this bed belongs to) (`backgrounds/attic.webp`)
-
-   ![The attic painting (the rain-streaked round window this bed belongs to)](backgrounds/attic.webp)
-
-**Prompt (ElevenLabs Sound Effects (the connector)):**
-
-```text
-Gentle steady rain on a small round attic window and a sloped wooden roof, heard from inside a cozy, quiet attic. Soft patter on glass, a few heavier drips from the eaves now and then, faint distant gutter trickle. No thunder, no wind howl, no voices, no music, no traffic. Calm, even level the whole way through, suitable as a seamless looping background bed. 30 seconds.
-```
-
-**Then:** Drop the clip into the chat as audio/source/attic_rain_real.mp3. The agent loops it with a crossfade to about 58 s, masters it to -20 LUFS, installs it as audio/attic_rain.mp3, updates audio/CREDITS.md and metadata.credits, and checks loudness with tools/advkit/audio.py --check.
 
 ## 5. A real purr for Biscuit
 
@@ -140,7 +136,195 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice.
 
-## 7. Her remaining silent lines, in one batch
+## 7. Her catch-all lines, in one take
+
+Every thing in the attic answers with its own voiced line, but the catch-alls (a Hand or Talk on something with nothing special to say, a wrong item, a click on nothing or on Tilly herself) are the only silent lines a child hears often. They name nothing now, so the engine can voice each one ({text, voice} in setting.fallbacks) once it is recorded (round 18, the AI Agent and the Casual player).
+
+**28 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [playful, trying it] I give it a wiggle. Nothing happens.
+2. [playful, trying it] I poke it. Boop. Nothing.
+3. [playful, trying it] Hmm. It doesn't do anything when I touch it.
+4. [chatty, a little giggly] I ask it for the door's colors. It keeps the secret.
+5. [chatty, a little giggly] "Psst!" No answer. Wrong listener.
+6. [chatty, a little giggly] Grandpa says everything up here has a story. Not this one, I guess.
+7. [playfully scolding] Bonk! Not that way. Grandpa's round door goes down to the cocoa.
+8. [playfully scolding] That's not a door. The door is the round one!
+9. [puzzled, light] Hmm. That doesn't do anything there.
+10. [puzzled, light] Nope! That's not what it's for.
+11. [puzzled, light] Those two don't go together.
+12. [soft, looking around] Nothing special there. Just attic. And some dust bunnies.
+13. [soft, looking around] Nothing there. Just the rain going pitter-patter.
+14. [soft, looking around] I look and look. Nope, nothing.
+15. [giggly] I wave at nothing. Hi, nothing!
+16. [giggly] My hand finds only air.
+17. [giggly] Nothing there to grab.
+18. [calling softly] "Hello?" The attic is quiet. Just the rain.
+19. [calling softly] "Anybody there?" Just me and the raindrops.
+20. [matter-of-fact] There's nothing there to use it on.
+21. [matter-of-fact] I need to use it ON something!
+22. [proud, happy] That's me! Tilly. I have very good pigtails.
+23. [proud, happy] That's me. Freckles and all.
+24. [giggling] I give myself a big hug.
+25. [giggling] I tickle myself. Hee hee!
+26. [cheerful] "Hi, Tilly!" Hi, me!
+27. [cheerful] I tell myself a joke. I laugh. It was a good one.
+28. [matter-of-fact] I don't need that on me. I need it on something!
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/catch_alls/fb_hand_1.mp3",
+  "clip": "fb_hand_1",
+  "text": "I give it a wiggle. Nothing happens."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_hand_2.mp3",
+  "clip": "fb_hand_2",
+  "text": "I poke it. Boop. Nothing."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_hand_3.mp3",
+  "clip": "fb_hand_3",
+  "text": "Hmm. It doesn't do anything when I touch it."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_talk_1.mp3",
+  "clip": "fb_talk_1",
+  "text": "I ask it for the door's colors. It keeps the secret."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_talk_2.mp3",
+  "clip": "fb_talk_2",
+  "text": "\"Psst!\" No answer. Wrong listener."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_talk_3.mp3",
+  "clip": "fb_talk_3",
+  "text": "Grandpa says everything up here has a story. Not this one, I guess."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_move_1.mp3",
+  "clip": "fb_move_1",
+  "text": "Bonk! Not that way. Grandpa's round door goes down to the cocoa."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_move_2.mp3",
+  "clip": "fb_move_2",
+  "text": "That's not a door. The door is the round one!"
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_use_item_1.mp3",
+  "clip": "fb_use_item_1",
+  "text": "Hmm. That doesn't do anything there."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_use_item_2.mp3",
+  "clip": "fb_use_item_2",
+  "text": "Nope! That's not what it's for."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_use_item_3.mp3",
+  "clip": "fb_use_item_3",
+  "text": "Those two don't go together."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_look_1.mp3",
+  "clip": "fb_empty_look_1",
+  "text": "Nothing special there. Just attic. And some dust bunnies."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_look_2.mp3",
+  "clip": "fb_empty_look_2",
+  "text": "Nothing there. Just the rain going pitter-patter."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_look_3.mp3",
+  "clip": "fb_empty_look_3",
+  "text": "I look and look. Nope, nothing."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_hand_1.mp3",
+  "clip": "fb_empty_hand_1",
+  "text": "I wave at nothing. Hi, nothing!"
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_hand_2.mp3",
+  "clip": "fb_empty_hand_2",
+  "text": "My hand finds only air."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_hand_3.mp3",
+  "clip": "fb_empty_hand_3",
+  "text": "Nothing there to grab."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_talk_1.mp3",
+  "clip": "fb_empty_talk_1",
+  "text": "\"Hello?\" The attic is quiet. Just the rain."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_talk_2.mp3",
+  "clip": "fb_empty_talk_2",
+  "text": "\"Anybody there?\" Just me and the raindrops."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_use_item_1.mp3",
+  "clip": "fb_empty_use_item_1",
+  "text": "There's nothing there to use it on."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_empty_use_item_2.mp3",
+  "clip": "fb_empty_use_item_2",
+  "text": "I need to use it ON something!"
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_look_1.mp3",
+  "clip": "fb_self_look_1",
+  "text": "That's me! Tilly. I have very good pigtails."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_look_2.mp3",
+  "clip": "fb_self_look_2",
+  "text": "That's me. Freckles and all."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_hand_1.mp3",
+  "clip": "fb_self_hand_1",
+  "text": "I give myself a big hug."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_hand_2.mp3",
+  "clip": "fb_self_hand_2",
+  "text": "I tickle myself. Hee hee!"
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_talk_1.mp3",
+  "clip": "fb_self_talk_1",
+  "text": "\"Hi, Tilly!\" Hi, me!"
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_talk_2.mp3",
+  "clip": "fb_self_talk_2",
+  "text": "I tell myself a joke. I laugh. It was a good one."
+ },
+ {
+  "take": "audio/voice/source/catch_alls/fb_self_use_item_1.mp3",
+  "clip": "fb_self_use_item_1",
+  "text": "I don't need that on me. I need it on something!"
+ }
+]
+```
+
+**Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_scenario.py's setting.fallbacks.
+
+## 8. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 

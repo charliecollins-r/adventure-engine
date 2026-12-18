@@ -67,6 +67,30 @@ class Roles(unittest.TestCase):
         self.assertEqual(r["v/c1.mp3"][0], "radio")      # a cutscene line, by its style
         self.assertEqual(r["v/c2.mp3"][0], "voice")
 
+    def test_intro_sounds_at_the_intro_mixer_gains(self):
+        scn = {"setting": {"sounds": {}, "ambient_audio": "audio/engine.mp3", "intro_scenes": [
+                   {"sound": "audio/crash.mp3", "loop": "audio/engine.mp3", "music": "audio/theme.mp3",
+                    "sounds": [{"file": "audio/thud.mp3"}, {"file": "audio/wind.mp3", "loop": True},
+                               {"file": "audio/drip_loop.mp3", "loop": True},
+                               {"file": "audio/soft.mp3", "volume": 0.4}]},
+                   {"music": "audio/theme2.mp3", "music_volume": 0.3}],
+               "cutscenes": {"fall": [{"sound": "audio/fall.mp3"}]}},
+               "views": [{"id": "crash", "objects": []}],
+               "objects": [{"id": "x", "interactions": [{"verb": "hand", "then": [
+                   {"type": "play_sound", "sound": "audio/crash.mp3"}, {"type": "play_sound", "sound": "audio/drip.mp3"},
+                   {"type": "play_sound", "sound": "audio/drip_loop.mp3"}]}]}]}
+        r = audio.sounds_by_role(scn)
+        self.assertEqual(r["audio/crash.mp3"], ("effect", 0.9))     # the intro's one-shot, not a room's 0.5
+        self.assertEqual(r["audio/thud.mp3"], ("effect", 0.9))
+        self.assertEqual(r["audio/engine.mp3"], ("bed", 0.7))       # loops at 0.7: a room's bed is a bed
+        self.assertEqual(r["audio/wind.mp3"], ("bed", 0.7))         # an intro-only loop: a bed
+        self.assertEqual(r["audio/drip_loop.mp3"], ("effect", 0.7)) # a loop the rooms play as an effect stays one
+        self.assertEqual(r["audio/soft.mp3"], ("effect", 0.4))      # its own volume
+        self.assertEqual(r["audio/theme.mp3"], ("music", 0.5))
+        self.assertEqual(r["audio/theme2.mp3"], ("music", 0.3))
+        self.assertEqual(r["audio/fall.mp3"], ("effect", 0.9))      # a cutscene plays through the same mixer
+        self.assertEqual(r["audio/drip.mp3"], ("effect", 0.5))      # a room's own sound: the effects volume
+
     def test_scope_leaves_out_excluded_rooms_and_their_named_sounds(self):
         full = audio.sounds_by_role(self.SCN)
         self.assertIn("audio/core.mp3", full)
@@ -78,6 +102,27 @@ class Roles(unittest.TestCase):
         self.assertIn("audio/click.mp3", r)              # named in scope
         self.assertIn("audio/door.mp3", r)               # the player's own (room_transition)
 
+
+
+class Loop(unittest.TestCase):
+    def test_cut_on_the_bar_and_a_smooth_seam(self):
+        import numpy as np
+        sr, bpm = 22050, 120
+        beat = sr * 60 // bpm
+        t = np.arange(beat * 20) / sr
+        # a 4-beat phrase (a chord that changes each beat), played five times, then a fade the loop must not keep
+        f = np.array([220, 277, 330, 262])[(np.arange(len(t)) // beat) % 4]
+        x = 0.3 * np.sin(2 * np.pi * np.cumsum(f) / sr)
+        x[beat * 17:] *= np.linspace(1, 0, len(x) - beat * 17)
+        cut = audio.loop_point(x, sr, bpm, 16)
+        self.assertLess(abs(cut - 16 * beat), beat // 4)        # on the bar, within a sixteenth
+        loop = audio.make_loop(x, sr, cut, 0.2)
+        self.assertEqual(len(loop), cut)
+        for _sec, near, around, step in audio.seam_steps(loop, sr):
+            self.assertLess(step, 0.2)                          # no click
+            self.assertGreater(near, around - 6)                # no gap
+        with self.assertRaises(ValueError):
+            audio.loop_point(x, sr, bpm, 40)                    # past the end
 
 if __name__ == "__main__":
     unittest.main()

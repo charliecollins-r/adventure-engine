@@ -250,6 +250,73 @@ gap_grappling_line = obj("gap_grappling_line", "Your Grappling Line",
         I("talk", M("\"Good hook,\" I tell it. It's the nicest thing anyone's said on this ship.", voice="audio/voice/line_talk.mp3")),
     ])
 
+# ── Tally, the cataloguer that counts (REVAMP.md section 2): one in the hold, one in the Specimen Archive after the
+# lab, one in the Security Hub after the Curator glimpse ("All cataloguers are Tally"). Its words are subtitles with
+# its name over them, and every line plays its counting chirp, so the player hears it answer; a wrong count in front
+# of it makes it recount, stall (audio/tally_stall.mp3) and shudder on the spot (move_object there and back), for a
+# bonus point per room. Its flags (tally_*) are read only by Tally's own lines and its own visibility: it gates nothing.
+# Sounds: scripts/make_tally_sfx.py.
+TALLY_CHIRP = "audio/tally_chirp.mp3"
+TALLY_STALL_SOUND = "audio/tally_stall.mp3"
+TALLY_FILTER = "saturate(0.6) sepia(0.3) hue-rotate(25deg) brightness(0.88) contrast(1.05)"
+TALLY_INTRO = "I am Tally. I count. You are specimen four hundred and twelve, and you are not in your pod, which makes the hold one short."
+TALLY_PROMPT = "Tally waits, jars bubbling. What do I ask it?"
+
+
+def TALLY(text):
+    """One line from Tally: its words under its name, with its chirp."""
+    return [M(text, speaker="Tally"), SOUND(TALLY_CHIRP)]
+
+
+def READ_S(text):
+    """An unvoiced line's reading time, as the engine counts it (advkit.voice.reading_seconds): the next Tally beat
+    waits it out by `wait` (no take is recorded, so nothing for after_voice to wait on)."""
+    return round(min(14.0, 1.2 + len(text) * 0.07), 1)
+
+
+def ASK_TALLY(label, then, when=None):
+    """A question to Tally: the choice is what he says; Tally's answer (state first, then its lines) comes at once."""
+    return CH(label, then, when=when)
+
+
+def TALLY_WRONG(label, oid, x, y, room, recount, after, when):
+    """The bonus choice: the pilot says a wrong number in front of Tally. It recounts out loud, stalls (the stall
+    sound; the sprite shudders where it stands, a move_object there and back), then gets it right and says so."""
+    jitter = [(x - 4, y), (x + 4, y), (x - 3, y), (x + 3, y), (x - 4, y), (x + 3, y), (x - 2, y), (x + 2, y), (x, y)]
+    return ASK_TALLY(label, [
+        SCORE(f"tally_stall_{room}", 1, bonus=True),
+        MOVE_OBJ(oid, jitter, seconds=1.8),
+        SEQ(BEAT(M(recount, speaker="Tally"), SOUND(TALLY_STALL_SOUND)),
+            BEAT(*TALLY(after), wait=READ_S(recount))),
+    ], when=when)
+
+
+def TALLY_TALK(room, oid, x, y, choices, first=None, met=None):
+    """Talk to one of the Tallys: the first time in this room it opens with `first` (lines; `met` instead once it has
+    named itself somewhere else), then the questions; later Talks go straight to them."""
+    dlg = DLG(TALLY_PROMPT, [*choices, CH("Never mind.", [])])
+    seen = f"tally_{room}_met"
+    def opener(lines):   # one beat a line, each once the last has been read, then the questions
+        beats, wait = [], None
+        for ln in lines:
+            beats.append(BEAT(*TALLY(ln), wait=wait))
+            wait = READ_S(ln)
+        return SEQ(*beats, BEAT(dlg, wait=wait))
+    first_time = [SF(seen), SF("tally_named"), opener(first or [TALLY_INTRO])]
+    if met:
+        first_time = [IF([F("tally_named")], [SF(seen), opener(met)], first_time)]
+    return [IF([NF(seen)], first_time, [dlg])]
+
+
+TALLY_HOLD_CHOICES = [
+    ASK_TALLY("What are you counting?", TALLY("Pods: two hundred and twelve. Specimens: two hundred and eleven. The missing one is talking to me. Very irregular.")),
+    ASK_TALLY("Where did you learn English?", TALLY("From the last ones of your kind. They talked all the time. I counted forty thousand words. Eleven thousand of them were \"no\".")),
+    ASK_TALLY("Count my fingers.", [SF("tally_fingers_counted"), *TALLY("Ten. Acceptable.")]),
+    TALLY_WRONG("Eleven, actually. Look again.", "cataloguer_robot", 795, 480, "hold",
+                "Recounting. One, two, three, four, five, six, seven, eight, nine, ten. Ten. Te. T.",
+                "Ten. Ten is correct. Please do not do that to me.", when=[F("tally_fingers_counted")]),
+]
+
 cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
     "A spider-legged machine among the pods, cataloguing specimens.",
     795, 480, 68, 150, state="scanning", walk_to=(436, 704, "right"), visual={"color": "#4a6a3a", "label": "Cataloguer", "animation": "glimmer"},
@@ -282,9 +349,20 @@ cataloguer_robot = obj("cataloguer_robot", "Cataloguer Robot",
             M("I've already memorized the four characters on the specimen displays. No harm in looking again.", voice="audio/voice/robot_look_again.mp3"),
             VIEW("act1_cataloguer_closeup"),
         ], when=[ALL(F("gap_crossed"), F("lab_code_known"))]),
-        I("talk", M("\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting.", voice="audio/voice/robot_talk.mp3")),
+        # Tally: the first Talk is filed under background noise (voiced); the second gets an answer, and from then on a
+        # conversation (TALLY_TALK). The Hold's Tally is across the pit, so he calls over to it from where he stands.
+        I("talk", [M("\"Excuse me?\" The cataloguer files my voice under background noise and carries on sorting.", voice="audio/voice/robot_talk.mp3"),
+                   SF("tally_hailed")], when=[NF("tally_hailed")]),
+        I("talk", TALLY_TALK("hold", "cataloguer_robot", 795, 480, TALLY_HOLD_CHOICES,
+                             first=["Background noise does not usually say excuse me. Correction filed.", TALLY_INTRO])),
+        I("use_item", [M("I hold up my tag across the pit."), *TALLY("Four hundred and twelve. I know. I gave you that number.")],
+          item="specimen_tag", when=[F("tally_named")]),
         I("use_item", M("I hold up my tag. The cataloguer's lens flicks over it, files me, and goes back to its jars. Rude.", voice=VO("st_robot_use_tag")), item="specimen_tag"),
-    ], look_range=160)
+    ], look_range=160, talk_range=False,
+    fallbacks={"use_item": [
+        "I hold up the {item} across the pit. The cataloguer says \"One,\" and that's the end of that.",
+        "The cataloguer counts the {item} from over there. One. It doesn't ask what it's for.",
+    ]})
 
 specimen_tag_hook = obj("specimen_tag_hook", "Specimen Tag",
     "A small tag hanging from my pod's frame, etched with alien notation.",

@@ -1,0 +1,18 @@
+{
+  "name": "adventure-engine-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Adventure Engine as a desktop app (Electron): the client build, the showcases and local adventure folders. Steam lobbies and peer-to-peer co-op are optional (docs/STEAM.md).",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/steam-unit.cjs && node test/steam-lifecycle.cjs && node test/steam-lobby.cjs && node test/steam-p2p.cjs && node test/preload-unit.cjs && node test/workshop-unit.cjs && node test/store-unit.cjs",
+    "smoke": "npm test && node test/smoke.cjs && node test/bridge.cjs"
+  },
+  "devDependencies": {
+    "electron": "34.5.8"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  }
+}

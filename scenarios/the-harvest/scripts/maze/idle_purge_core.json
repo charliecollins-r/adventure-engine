@@ -1,0 +1,178 @@
+{
+  "duct_lamp": {
+    "room": "maze/maze_z3_cross",
+    "sprite": {
+      "file": "sprites/idle_core_duct_lamp.png",
+      "frame_width": 167,
+      "frame_height": 34,
+      "columns": 28,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6972,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 482.1,
+    "y": 169.7
+  },
+  "duct_lamp_r": {
+    "room": "maze/maze_z3_cross",
+    "sprite": {
+      "file": "sprites/idle_core_duct_lamp_r.png",
+      "frame_width": 164,
+      "frame_height": 64,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6972,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 704.8,
+    "y": 151.9
+  },
+  "cache_lamp": {
+    "room": "maze/maze_cache",
+    "sprite": {
+      "file": "sprites/idle_core_cache_lamp.png",
+      "frame_width": 166,
+      "frame_height": 34,
+      "columns": 25,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 482.1,
+    "y": 169.7
+  },
+  "cache_lamp_l": {
+    "room": "maze/maze_cache",
+    "sprite": {
+      "file": "sprites/idle_core_cache_lamp_l.png",
+      "frame_width": 160,
+      "frame_height": 64,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 251.9,
+    "y": 151.9
+  },
+  "heart_red_l": {
+    "room": "maze/maze_purge_heart",
+    "sprite": {
+      "file": "sprites/idle_core_heart_red_l.png",
+      "frame_width": 224,
+      "frame_height": 200,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.6972,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 228.0,
+    "y": 195.9
+  },
+  "heart_red_r": {
+    "room": "maze/maze_purge_heart",
+    "sprite": {
+      "file": "sprites/idle_core_heart_red_r.png",
+      "frame_width": 238,
+      "frame_height": 196,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.6972,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 732.7,
+    "y": 192.2
+  },
+  "root_pulse": {
+    "room": "maze/maze_siphon_root",
+    "sprite": {
+      "file": "sprites/idle_core_root_pulse.png",
+      "frame_width": 195,
+      "frame_height": 409,
+      "columns": 10,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 497.8,
+    "y": 559.7
+  },
+  "root_stutter": {
+    "room": "maze/maze_siphon_root",
+    "sprite": {
+      "file": "sprites/idle_core_root_stutter.png",
+      "frame_width": 195,
+      "frame_height": 409,
+      "columns": 25,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 497.8,
+    "y": 559.7
+  },
+  "root_lamp": {
+    "room": "maze/maze_siphon_root",
+    "sprite": {
+      "file": "sprites/idle_core_root_lamp.png",
+      "frame_width": 166,
+      "frame_height": 34,
+      "columns": 28,
+      "rows": 1,
+      "frame_rate": 9,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 482.1,
+    "y": 169.7
+  },
+  "exit_strip": {
+    "room": "act1_vent_exit",
+    "sprite": {
+      "file": "sprites/idle_core_exit_strip.png",
+      "frame_width": 178,
+      "frame_height": 68,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 540.0,
+    "y": 141.6
+  },
+  "exit_strip_l": {
+    "room": "act1_vent_exit",
+    "sprite": {
+      "file": "sprites/idle_core_exit_strip_l.png",
+      "frame_width": 86,
+      "frame_height": 38,
+      "columns": 27,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 0.6977,
+      "pass_through": true,
+      "filter": "none"
+    },
+    "x": 422.1,
+    "y": 215.6
+  }
+}

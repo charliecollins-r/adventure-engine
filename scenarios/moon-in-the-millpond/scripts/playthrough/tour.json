@@ -1,0 +1,790 @@
+[
+  {
+    "name": "pond-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "mill-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "garden-walk-in",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond",
+        "at": {
+          "x": 200,
+          "y": 676
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "to_garden",
+        "verb": "move"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "race-walk-in",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond",
+        "at": {
+          "x": 760,
+          "y": 676
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "to_race",
+        "verb": "move"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "bees-told",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "garden"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "skeps",
+        "verb": "talk"
+      }
+    ],
+    "wait": 2500,
+    "clicks": true
+  },
+  {
+    "name": "fill-bucket",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "use_item",
+        "item": "bucket"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "pose_crouch_left"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "crumbs-in",
+    "effects": [
+      {
+        "type": "remove_item",
+        "item": "bucket"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crumbs_in",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "water_bucket"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "wait": 2000,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "look"
+      }
+    ]
+  },
+  {
+    "name": "sieve-minnow",
+    "effects": [
+      {
+        "type": "remove_item",
+        "item": "bucket"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crumbs_in",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "water_bucket"
+      },
+      {
+        "type": "add_item",
+        "item": "sieve"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "use_item",
+        "item": "sieve"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "pose_crouch_left"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "heron-receipt",
+    "effects": [
+      {
+        "type": "remove_item",
+        "item": "bucket"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crumbs_in",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "minnow_bucket"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "heron",
+        "verb": "use_item",
+        "item": "minnow_bucket"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "pose": "pose_reach_right"
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "feather-reach",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "heron_feather"
+      },
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "use_item",
+        "item": "heron_feather"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "hob_reach"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "sneeze",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "heron_feather"
+      },
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "use_item",
+        "item": "heron_feather"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "visible": [
+        "miller_bare"
+      ]
+    }
+  },
+  {
+    "name": "hearth-honey",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "honey_hard"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "hearth",
+        "verb": "use_item",
+        "item": "honey_hard"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "visible": [
+        "hearth_crouch"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "nightcap-on",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "miller"
+      },
+      {
+        "type": "show_object",
+        "object": "miller_bare"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "mirror",
+        "verb": "use_item",
+        "item": "nightcap"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "nightcap-walk",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_on",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "miller"
+      },
+      {
+        "type": "show_object",
+        "object": "miller_bare"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "equip_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "honey-cure",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_on",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "equip_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "add_item",
+        "item": "honey_ladle"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "moon",
+        "verb": "use_item",
+        "item": "honey_ladle"
+      }
+    ],
+    "wait": 1000,
+    "expect": {
+      "visible": [
+        "pose_reach_cap_left"
+      ]
+    }
+  },
+  {
+    "name": "song-widget",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hiccups_cured",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "heard_tune",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "equip_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "clicks": true,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "moon",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Let's sing you up."
+      }
+    ],
+    "wait_for": "widget",
+    "wait": 1500
+  },
+  {
+    "name": "moon-rising",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hiccups_cured",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "equip_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      },
+      {
+        "type": "set_flag",
+        "flag": "song_tried",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "moon",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Let the frogs sing it for me."
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "visible": [
+        "moon_rise"
+      ]
+    }
+  },
+  {
+    "name": "win-card",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "toll_paid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cap_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hiccups_cured",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "equip_item",
+        "item": "nightcap"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      },
+      {
+        "type": "set_flag",
+        "flag": "song_tried",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "moon",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Let the frogs sing it for me."
+      }
+    ],
+    "until_end_card": true,
+    "expect": {
+      "game_over": "win"
+    }
+  },
+  {
+    "name": "wade-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "wade_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "shallows",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "waded out"
+    }
+  },
+  {
+    "name": "jetty-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "jetty_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "jetty",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "jetty anyway"
+    }
+  },
+  {
+    "name": "wheel-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "wheel_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheel",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "mill wheel"
+    }
+  },
+  {
+    "name": "heron-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "heron_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "pond"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "heron",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "crossed Sir Gideon"
+    }
+  },
+  {
+    "name": "hob-roars",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "hob_stirred",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill",
+        "at": {
+          "x": 370,
+          "y": 626
+        }
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "move"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "visible": [
+        "miller_roar"
+      ]
+    },
+    "capture": "on_expect"
+  },
+  {
+    "name": "hob-woken",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "hob_stirred",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "mill"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "miller",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "woke Mister Hob"
+    }
+  },
+  {
+    "name": "bridge-death",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "bridge_warned",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "race"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "footbridge",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "footbridge"
+    }
+  }
+]

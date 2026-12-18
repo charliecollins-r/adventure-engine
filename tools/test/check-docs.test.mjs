@@ -1,7 +1,10 @@
 // The guides carry no retired facts (tools/check-docs.mjs): a fact someone retired must not come back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift } from '../check-docs.mjs';
+import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift, featuresDrift, publicNames } from '../check-docs.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 test('the retired-facts patterns catch what they retire', () => {
   const samples = ['S.pixelate(rgb, low=(384, 216), out=(1920, 1080))', 'each room at 384x216 game pixels', 'run the five review personas',
@@ -61,4 +64,59 @@ test('a guide section the Build page prompt names must be a heading in the agent
   const loader = 'const AGENT_PROMPT = `read the Ground Rules and "The Art List"`;';
   assert.deepEqual(promptSectionsDrift({ loader, skill: '## Ground Rules (read these first)\n## The Art List\n' }), []);
   assert.match(promptSectionsDrift({ loader, skill: '## Ground Rules\n' })[0], /"The Art List"/);
+});
+
+test('FEATURES.md: a row whose "Built by" module never names its id is drift', () => {
+  const root = mkdtempSync(join(tmpdir(), 'features-'));
+  const d = join(root, 'scenarios', 'g');
+  mkdirSync(join(d, 'scripts', 'rooms'), { recursive: true });
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify({ metadata: {}, views: [{ id: 'hall' }, { id: 'lab' }],
+    objects: [{ id: 'lamp', sprite: { file: 'sprites/hall_lamp.png' } }, { id: 'v6_cell_3' }] }));
+  writeFileSync(join(d, 'scripts', 'rooms', 'hall.py'), "view('hall')\n");
+  writeFileSync(join(d, 'scripts', 'rooms', 'lab.py'), "view('lab')\nsave('hall_lamp')\n");
+  writeFileSync(join(d, 'scripts', 'maze.py'), "f'v6_cell_{n}'\n");
+  writeFileSync(join(d, 'FEATURES.md'), [
+    '| What | Where | Section | Built by |', '| --- | --- | --- | --- |',
+    '| The hall | view `hall` | Views | `rooms/hall.py` |',            // right
+    '| The lab | view `lab` | Views | `rooms/hall.py` |',              // wrong module
+    '| The lamp | object `lamp` | Objects | `rooms/lab.py` |',        // its picture is made there: right
+    '| A cell | object `v6_cell_3` | Objects | `rooms/hall.py` |',   // built from parts: unchecked
+    '| Gone | view `hall` | Views | `rooms/gone.py` |',              // no such module
+  ].join('\n'));
+  const out = featuresDrift({ root });
+  assert.equal(out.length, 2, out.join('\n'));
+  assert.match(out[0], /FEATURES\.md:4: `lab` is not in `rooms\/hall\.py`/);
+  assert.match(out[1], /FEATURES\.md:7: "Built by" names `rooms\/gone\.py`/);
+});
+
+test('FEATURES.md: a generator that only runs a parts folder counts as its parts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'features-'));
+  const d = join(root, 'scenarios', 'g');
+  mkdirSync(join(d, 'scripts', 'parts'), { recursive: true });
+  writeFileSync(join(d, 'scenario.json'), JSON.stringify({ metadata: { generated_by: 'scripts/build_scenario.py' },
+    views: [{ id: 'cell' }], objects: [{ id: 'drone' }, { id: 'legs', sprite: { file: 'sprites/legs.png' } }] }));
+  writeFileSync(join(d, 'scripts', 'build_scenario.py'), 'from parts.sound import scenario\n');
+  writeFileSync(join(d, 'scripts', 'parts', 'cell.py'), "view('cell')\nobj('legs')\n");
+  writeFileSync(join(d, 'scripts', 'parts', 'yard.py'), "obj('drone')\n");
+  writeFileSync(join(d, 'scripts', 'build_props.py'), "save('seated')\n");
+  writeFileSync(join(d, 'FEATURES.md'), [
+    '| What | Where | Section | Built by |', '| --- | --- | --- | --- |',
+    '| Shins | object `legs` | Objects | the loop (sprites from `build_props.py`) |',   // art module + the generator: right
+    '| The drop | object `drone` | Effects | `parts/cell.py` |',                      // a part, the wrong one
+  ].join('\n'));
+  const out = featuresDrift({ root });
+  assert.equal(out.length, 1, out.join('\n'));
+  assert.match(out[0], /FEATURES\.md:4: `drone` is not in `parts\/cell\.py`/);
+});
+
+test('public copy: no studio or console names in the README or the card words', () => {
+  const root = mkdtempSync(join(tmpdir(), 'names-'));
+  mkdirSync(join(root, 'scenarios', 'g'), { recursive: true });
+  writeFileSync(join(root, 'README.md'), '# Engine\n\nPlay it like King\'s Quest.\nAn early-90s painted adventure.\n');
+  writeFileSync(join(root, 'scenarios', 'g', 'scenario.json'), JSON.stringify({ metadata: { made_note: 'In the Sierra mould.', tagline: 'Fine.' } }));
+  const { errors, notes } = publicNames({ root });
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /README\.md:3: names "King's Quest"/);
+  assert.match(errors[1], /metadata\.made_note names "Sierra"/);
+  assert.equal(notes.length, 0);
 });
