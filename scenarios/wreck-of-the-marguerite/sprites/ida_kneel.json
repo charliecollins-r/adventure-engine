@@ -5,5 +5,15 @@
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 2.0
+  "scale": 2.0,
+  "anchors": {
+    "hose": [
+      [
+        [
+          65,
+          10
+        ]
+      ]
+    ]
+  }
 }

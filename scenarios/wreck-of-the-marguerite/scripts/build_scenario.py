@@ -169,7 +169,7 @@ def hero_set(name, **kw):
     s = S(name, **kw)
     key = name.replace('ida_', '')
     if key in CHEST:
-        s['anchors'] = {'chest': CHEST[key]}
+        s['anchors'] = {**s.get('anchors', {}), 'chest': CHEST[key]}    # beside the sidecar's hose points
     return s
 
 
@@ -182,8 +182,9 @@ character = {
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 1.6}},
         'rope': S('ida_rope', directions=['right'], anchor='top'),
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
-        'collapse': S('ida_collapse', directions=['right']),
-        'sink': S('ida_sink', directions=['right']),
+        # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
+        'collapse': S('ida_collapse'),
+        'sink': S('ida_sink'),
     },
     'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
     'shadow': {'width': 54, 'height': 9, 'color': 'rgba(10,30,50,0.55)', 'opacity': 0.55, 'offset_y': -2},
@@ -1219,7 +1220,9 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
         v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2], 'sprite_set': 'idle',
                           'object_id': 'ida'}
         if hose_from:
-            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'sag': 60,
+            # the hose clips onto her helmet on every frame (the sets' `hose` anchors, build_sprites.py): through a
+            # fall or a sink the body stays where it lies and the line follows the helmet down
+            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose', 'sag': 60,
                                         'color': list(HOSE), 'width': 3}
         v['walk_area'] = area(id)
         if float_area and have(f'backgrounds/floor_masks/{id}_float.png'):
@@ -1970,6 +1973,13 @@ def pose_props(scenario):
             spr['flip'] = True
         if oid == 'grating':   # up on the boiler crowns, in the dark beside the air pocket's glow
             spr['filter'] = 'brightness(0.5) saturate(0.85)'
+        # her hose stays on through the pose: the pose stands in for her (who, and her line, are hidden for it), so
+        # the prop carries the view's tether, clipped on at its helmet (the sheet's `hose` point)
+        hx, hy = spr.pop('anchors')['hose'][0][0]
+        teth = (views_of[oid].get('character') or {}).get('tether')
+        if teth:
+            spr['tether'] = {**{k: v for k, v in teth.items() if k not in ('anchor', 'attach')},
+                             'attach': [round(hx / spr['frame_width'], 4), round(hy / spr['frame_height'], 4)]}
         scenario['objects'].append(prop(pid, 'Ida', o['walk_to']['x'], o['walk_to']['y'], spr, visible=False))
         views_of[oid]['objects'].append(pid)
         for it_ in o['interactions']:

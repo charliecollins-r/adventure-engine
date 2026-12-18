@@ -118,6 +118,42 @@ def save(cells, name, **kw):
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
+def helmet(cell):
+    """The helmet's copper in a frame: the biggest copper piece (not the boots' brass)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    return lab == (1 + int(np.argmax(ndimage.sum(copper, lab, range(1, n + 1)))))
+
+
+def hose(cell):
+    """Where her air hose (the view's character.tether, `anchor: "hose"`) clips on in a frame: the middle of the
+    helmet's copper, wherever the frame has it (upright, on a stroke, on her knees, face down on the bottom, on the
+    line). The line is drawn behind her, so it leaves the helmet's rim toward the launch on every frame."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    sizes = ndimage.sum(copper, lab, range(1, n + 1))
+    keep = np.isin(lab, 1 + np.nonzero(sizes >= 30)[0])
+    ys, xs = np.nonzero(keep)
+    top = ys.min()
+    # the helmet is the highest copper in every frame (the breastplate joins it below on the frames toward us, and
+    # is the bigger piece on the float): the copper in a band one helmet tall from its top
+    band = ys < top + HELMET_PX
+    return [int(round(xs[band].mean())), int(round(ys[band].mean()))]
+
+
+HELMET_PX = 20      # the helmet's height in frame pixels, measured on the idle frames
+
+
+def hoses(rows):
+    """One hose point per frame, rows of them (the anchors shape: one list per row)."""
+    rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
+    return {'hose': [[hose(c) for c in r] for r in rows]}
+
+
 def chest(cell):
     """The middle of her brass breastplate in a frame: the figure's centre column at 36% of the way down it."""
     al = cell[..., 3] > 0
@@ -174,8 +210,8 @@ all_cells, W, H = S.cells([idle_front, breath(idle_front), idle_side, breath(idl
                            *walk_r, *walk_d, *walk_u], anchor='feet', pad=1)
 idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
 walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
-save(idle, 'ida_idle', frame_rate=1.5, directions=['down', 'right', 'up'])
-save(walk, 'ida_walk', frame_rate=0, directions=['right', 'down', 'up'])
+save(idle, 'ida_idle', frame_rate=1.5, directions=['down', 'right', 'up'], anchors=hoses(idle))
+save(walk, 'ida_walk', frame_rate=0, directions=['right', 'down', 'up'], anchors=hoses(walk))
 from advkit import walk as walkkit
 stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
 
@@ -196,11 +232,7 @@ HOSE_AT = (FW * 0.5, FH * 0.18)
 
 def helmet_on_hose(cell):
     a = cell[..., 3] > 0
-    r, g, b = (cell[..., i].astype(int) for i in range(3))
-    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
-    lab, n = ndimage.label(copper)
-    big = lab == (1 + int(np.argmax(ndimage.sum(copper, lab, range(1, n + 1)))))    # the helmet, not the boots' brass
-    ys, xs = np.nonzero(big)
+    ys, xs = np.nonzero(helmet(cell))
     dx, dy = int(round(HOSE_AT[0] - xs.mean())), int(round(HOSE_AT[1] - ys.mean()))
     ys, xs = np.nonzero(a)
     assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0 and ys.max() + dy < FH, (dx, dy)
@@ -210,22 +242,32 @@ def helmet_on_hose(cell):
 
 
 fcells[2], fcells[3] = helmet_on_hose(fcells[2]), helmet_on_hose(fcells[3])
-save([[fcells[2], fcells[2]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], 'ida_float', frame_rate=1,
-     directions=['right', 'down', 'up'])
-save([[fcells[2], fcells[3]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]], 'ida_swim', frame_rate=2.5,
-     directions=['right', 'down', 'up'])
+FLOAT = [[fcells[2], fcells[2]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
+SWIM = [[fcells[2], fcells[3]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right', 'down', 'up'], anchors=hoses(FLOAT))
+save(SWIM, 'ida_swim', frame_rate=2.5, directions=['right', 'down', 'up'], anchors=hoses(SWIM))
 
 # collapsing where she stands (the deaths, play_pose sprite_set): standing, to her knees, face down on the bottom;
 # afloat, she sinks from the float straight to lying. Read from frames already drawn (no new picture); one cell
 # size for all, feet at the bottom centre, so the lying body spreads both ways from where she stood.
-ccells, CW, CH = S.cells([idle_side, pose['kneel'], pose['swim_a'], fl], anchor='feet', pad=1)
-save([[ccells[0], ccells[1], ccells[2]]], 'ida_collapse', frame_rate=3, directions=['right'], loop=False)
-save([[ccells[3], ccells[1], ccells[2]]], 'ida_sink', frame_rate=2.5, directions=['right'], loop=False)
+# Each starts on the frame she was showing, row by row as her idle and float sets do (right, down, up), so the pose
+# never pops at its start: booted, her idle side, front or back; afloat, the float's stroke where the float set puts
+# it (its helmet on the same spot) or its upright frame.
+ccells, CW, CH = S.cells([idle_side, pose['kneel'], pose['swim_a'], idle_front, idle_back], anchor='feet', pad=1)
+kneel_c, lying_c = ccells[1], ccells[2]
+COLLAPSE = [[ccells[0], kneel_c, lying_c], [ccells[3], kneel_c, lying_c], [ccells[4], kneel_c, lying_c]]
+# the body stays where it falls; the hose follows the helmet down (anchors: the tether's `anchor: "hose"`)
+save(COLLAPSE, 'ida_collapse', frame_rate=3, directions=['right', 'down', 'up'], loop=False, anchors=hoses(COLLAPSE))
+# the sink in the float sheet's own cell (feet at the same bottom centre), so its first frame is the float's own
+assert FW >= CW and FH >= CH and (FW - CW) % 2 == 0, (FW, FH, CW, CH)
+kneel_f, lying_f = (np.pad(c, ((FH - CH, 0), ((FW - CW) // 2,) * 2, (0, 0))) for c in (kneel_c, lying_c))
+SINK = [[fcells[2], kneel_f, lying_f], [fcells[0], kneel_f, lying_f], [fcells[0], kneel_f, lying_f]]
+save(SINK, 'ida_sink', frame_rate=2.5, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SINK))
 
 POSES = {}
 for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
-    save([cr], f'ida_{name}', frame_rate=0)
+    save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 anchors = {

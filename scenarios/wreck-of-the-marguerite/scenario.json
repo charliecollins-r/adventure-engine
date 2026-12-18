@@ -1780,6 +1780,7 @@
         "tether": {
           "from": [490, 0],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -2043,6 +2044,7 @@
         "tether": {
           "from": [60, 0],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -2334,6 +2336,7 @@
         "tether": {
           "from": [0, 120],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -2660,6 +2663,7 @@
         "tether": {
           "from": [0, 140],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -2919,6 +2923,7 @@
         "tether": {
           "from": [0, 140],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -3166,6 +3171,7 @@
         "tether": {
           "from": [0, 300],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -3516,6 +3522,7 @@
         "tether": {
           "from": [0, 690],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -3876,6 +3883,7 @@
         "tether": {
           "from": [80, 200],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -4175,6 +4183,7 @@
         "tether": {
           "from": [40, 200],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -4478,6 +4487,7 @@
         "tether": {
           "from": [80, 200],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -4801,6 +4811,7 @@
         "tether": {
           "from": [0, 250],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -5108,6 +5119,7 @@
         "tether": {
           "from": [0, 300],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -5407,6 +5419,7 @@
         "tether": {
           "from": [190, 500],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -5714,6 +5727,7 @@
         "tether": {
           "from": [0, 250],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -6009,6 +6023,7 @@
         "tether": {
           "from": [190, 0],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -6318,6 +6333,7 @@
         "tether": {
           "from": [100, 150],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -6623,6 +6639,7 @@
         "tether": {
           "from": [100, 200],
           "attach": [0.5, 0.18],
+          "anchor": "hose",
           "sag": 60,
           "color": [
             30,
@@ -19912,7 +19929,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [0, 140],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.6154, 0.129]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -19941,7 +19969,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [0, 140],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.6154, 0.129]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -19970,7 +20009,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [100, 150],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.4746, 0.1064]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -19999,7 +20049,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [100, 150],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.7831, 0.1449]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -20028,7 +20089,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [100, 150],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.5312, 0.17]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -20057,7 +20129,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "tether": {
+          "from": [190, 0],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.7831, 0.1449]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -20087,7 +20170,18 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.5) saturate(0.85)"
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 200],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.5625, 0.1111]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -20110,6 +20204,20 @@
           "up"
         ],
         "anchors": {
+          "hose": [
+            [
+              [27, 14],
+              [27, 13]
+            ],
+            [
+              [24, 12],
+              [24, 11]
+            ],
+            [
+              [25, 11],
+              [25, 10]
+            ]
+          ],
           "chest": [
             [
               [25, 34],
@@ -20139,8 +20247,27 @@
           "down",
           "up"
         ],
-        "walk_stride": 55.0,
         "anchors": {
+          "hose": [
+            [
+              [25, 11],
+              [28, 12],
+              [26, 12],
+              [26, 13]
+            ],
+            [
+              [30, 13],
+              [25, 13],
+              [27, 15],
+              [21, 14]
+            ],
+            [
+              [20, 11],
+              [23, 10],
+              [20, 11],
+              [23, 10]
+            ]
+          ],
           "chest": [
             [
               [21, 34],
@@ -20161,7 +20288,8 @@
               [23, 34]
             ]
           ]
-        }
+        },
+        "walk_stride": 55.0
       },
       "float": {
         "file": "sprites/ida_float.png",
@@ -20177,6 +20305,20 @@
           "up"
         ],
         "anchors": {
+          "hose": [
+            [
+              [81, 19],
+              [81, 19]
+            ],
+            [
+              [83, 13],
+              [83, 12]
+            ],
+            [
+              [83, 13],
+              [83, 12]
+            ]
+          ],
           "chest": [
             [
               [74, 26],
@@ -20212,6 +20354,20 @@
           "up"
         ],
         "anchors": {
+          "hose": [
+            [
+              [81, 19],
+              [81, 18]
+            ],
+            [
+              [83, 13],
+              [83, 12]
+            ],
+            [
+              [83, 13],
+              [83, 12]
+            ]
+          ],
           "chest": [
             [
               [74, 26],
@@ -20240,6 +20396,13 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
+        "anchors": {
+          "hose": [
+            [
+              [16, 20]
+            ]
+          ]
+        },
         "directions": [
           "right"
         ],
@@ -20248,28 +20411,70 @@
       "collapse": {
         "file": "sprites/ida_collapse.png",
         "frame_width": 150,
-        "frame_height": 107,
+        "frame_height": 93,
         "columns": 3,
-        "rows": 1,
+        "rows": 3,
         "frame_rate": 3,
         "scale": 2.0,
         "directions": [
-          "right"
+          "right",
+          "down",
+          "up"
         ],
-        "loop": false
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [73, 11],
+              [98, 34],
+              [122, 55]
+            ],
+            [
+              [76, 13],
+              [98, 34],
+              [122, 55]
+            ],
+            [
+              [74, 10],
+              [98, 34],
+              [122, 55]
+            ]
+          ]
+        }
       },
       "sink": {
         "file": "sprites/ida_sink.png",
-        "frame_width": 150,
-        "frame_height": 107,
+        "frame_width": 162,
+        "frame_height": 108,
         "columns": 3,
-        "rows": 1,
+        "rows": 3,
         "frame_rate": 2.5,
         "scale": 2.0,
         "directions": [
-          "right"
+          "right",
+          "down",
+          "up"
         ],
-        "loop": false
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [81, 19],
+              [104, 49],
+              [128, 70]
+            ],
+            [
+              [83, 13],
+              [104, 49],
+              [128, 70]
+            ],
+            [
+              [83, 13],
+              [104, 49],
+              [128, 70]
+            ]
+          ]
+        }
       }
     },
     "frame_width": 51,
