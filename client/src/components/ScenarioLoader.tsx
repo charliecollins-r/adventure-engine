@@ -358,6 +358,9 @@ const MENU_SHELL_CSS = `
 .ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
   padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
 .ae-lobby-top { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+.ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
+.ae-lobby-top-mid:empty { flex: 1 1 0; }
+@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
 .ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 @media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
@@ -1199,10 +1202,10 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
           <div data-community className="ae-lobby-frame">
             <div className="ae-lobby-top">
               <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
-              <span style={{ flex: 1 }} />
+              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026) */}
+              <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>
               <LobbySeats lobby={lobby} />
             </div>
-            <SupporterBanner onCursors={() => setCursorsOpen(true)} />
             <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>

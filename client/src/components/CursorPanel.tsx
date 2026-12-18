@@ -155,12 +155,12 @@ export function SupporterBanner({ onCursors }: { onCursors: () => void }) {
     <div data-supporter-banner={owned ? 'owned' : st.can ? 'for-sale' : c.present ? 'unavailable' : 'browser'} className="ae-glass ae-supporter" role="region" aria-label="Supporter Pack">
       {set && <div className="ae-supporter-art" aria-hidden><CursorRow id={set.id} size={26} /></div>}
       {owned ? (
-        <div className="ae-supporter-text">
+        <div className="ae-supporter-text" title={`Thank you for supporting Adventure Engine. ${set?.name ?? 'Your cursor set'} is yours: choose it under Cursors.`}>
           <b className="ae-display">Thank you for supporting Adventure Engine.</b>
           <span className="ae-dim"> {set?.name ?? 'Your cursor set'} is yours: choose it under Cursors.</span>
         </div>
       ) : (
-        <div className="ae-supporter-text">
+        <div className="ae-supporter-text" title={`Support Adventure Engine with the Supporter Pack: ${set?.name ?? 'a cursor set'}, a pixel-art cursor for every verb, seen on your screen and your friends’. It changes the look, never the play.`}>
           <b className="ae-display">Support Adventure Engine</b>
           <span className="ae-dim"> with the Supporter Pack: {set?.name ?? 'a cursor set'}, a pixel-art cursor for every verb, seen on your screen and your friends’. It changes the look, never the play.</span>
           {(note || (!st.can && c.present && st.note)) && <span data-supporter-note className="ae-dim" style={{ display: 'block', marginTop: '0.2em', color: '#e9dec8' }}>{note || st.note}</span>}
@@ -183,16 +183,20 @@ export function SupporterBanner({ onCursors }: { onCursors: () => void }) {
 
 /** The banner's layout, in the lobby's em (ScenarioLoader renders it with the menu's CSS). */
 export const SUPPORTER_CSS = `
-.ae-supporter { display: flex; align-items: center; gap: 0.9em; padding: 0.45em 0.55em 0.45em 1em; border-radius: 1.2em; font-size: 0.86em; line-height: 1.35;
+.ae-supporter { display: flex; align-items: center; gap: 0.8em; padding: 0.3em 0.4em 0.3em 0.9em; border-radius: 999px; font-size: 0.86em; line-height: 1.3;
+  width: 100%; max-width: 62em; min-width: 0;
   border-color: rgba(242,200,107,0.32); background: linear-gradient(90deg, rgba(60,44,18,0.62), rgba(22,17,12,0.58)); }
 .ae-supporter-art { flex: none; }
-.ae-supporter-text { flex: 1; min-width: 0; }
+/* beside Menu and four seats there is room for the cursor strip only on a wide screen */
+@media (max-width: 1279px) { .ae-supporter-art { display: none; } }
+/* one line in the lobby's top row: the long words are cut with an ellipsis (the whole sentence is the title) */
+.ae-supporter-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ae-supporter-text [data-supporter-note] { display: inline !important; margin: 0 0 0 0.5em !important; }
 .ae-supporter-text b { font-weight: 600; font-size: 1.12em; letter-spacing: -0.01em; }
 .ae-supporter-do { display: flex; align-items: center; gap: 0.5em; flex: none; }
-.ae-supporter-do .ae-cta, .ae-supporter-do .ae-ghost { font-size: 0.95em; padding: 0.5em 1.1em; }
+.ae-supporter-do .ae-cta, .ae-supporter-do .ae-ghost { font-size: 0.95em; padding: 0.4em 1em; }
 @media (max-width: 760px), (max-height: 520px) {
-  .ae-supporter { flex-wrap: wrap; font-size: 0.8em; }
+  .ae-supporter { font-size: 0.8em; }
   .ae-supporter-art { display: none; }
-  .ae-supporter-text { flex-basis: 100%; }
 }
 `;
