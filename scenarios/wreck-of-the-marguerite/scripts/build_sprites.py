@@ -136,7 +136,29 @@ k_md = h(md[0]) / HERO_H
 k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])
 k_fb = k_md * float(np.median([h(p) for p in fb])) / h(md[0])
 idle_front, idle_side, idle_back = [read(md_rgb, p, k_md) for p in md]
-walk_r = [read(sw_rgb, p, k_sw) for p in sw]
+# The side walk's far-leg half (walk_legs.swap_legs, Halfmoon Ledge's method): Gemini drew the near (tan) leg in front
+# on both strides, so frame 2 (the stride drawn with the near arm forward) and frame 3 (the second pass) trade the
+# legs' colours: on the stride the tan leg behind and the teal leg in front, on the pass the standing shin teal.
+from walk_legs import swap_legs
+
+
+def suit(rgb, a):
+    """Her diving dress: tan canvas (red and green close, both over blue; not skin, where red leads) or its teal
+    shading."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    tan = (r > g - 5) & (r - g < 30) & (g > b + 8) & (r + g + b > 200)
+    teal = (g > r + 5) & (b > r) & (r + g + b > 90)
+    return tan | teal
+
+
+def lit(rgb):
+    return rgb[..., 0] > rgb[..., 1] - 5          # the tan, lit side (the teal shade has green over red)
+
+
+A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
+walk_r = [A, B,
+          swap_legs(C, 'contact', cloth=suit, near=lit, legs_from=0.5, wedge=0.1, boots=False),
+          swap_legs(D, 'pass', cloth=suit, near=lit, legs_from=0.5, smooth=5, boots=False)]
 walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
 walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 4, 5)]
 ps_rgb, ps = figures('sprites/raw/ida_poses.png', 2500, row_height=300, pure=True)
