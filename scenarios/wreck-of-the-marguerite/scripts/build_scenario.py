@@ -512,10 +512,10 @@ NET_SNAG = HAZARD('net_warned',
                   "never swim through one.", burst='net_fouled')
 # In through the porthole: she rises until her helmet is in the opening and is gone, then comes down into the stair
 # hall under the dome: a cut as the helmet reaches the opening (the porthole and the dome's missing pane are one way between the deck and the hall: the dome
-# brings her back out at the porthole). Afloat her helmet sits 177 units above her feet point (ida_float, 0.18 of
-# its frame from the top), so a feet point 177 below the opening's middle puts the helmet in it. Scored on arrival
-# (inside_first).
-PORTHOLE_IN, DOME_IN = (482, 347), (232, 215)
+# brings her back out at the porthole). Afloat her helmet sits about 150 units above her feet point (ida_float's hose
+# point, Dec 18 2026 redraw: the float figure is drawn at her standing size), so a feet point 150 below the opening's
+# middle puts the helmet in it. Scored on arrival (inside_first).
+PORTHOLE_IN, DOME_IN = (482, 320), (232, 215)
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=(270, 600), walk_in=False),
                             TRAVERSE([DOME_IN, (270, 600)], 2.6, facing='down')])]
@@ -1775,7 +1775,7 @@ scenario = {
                         "boots, take them off to float, and find what the chief engineer left where the fire "
                         "lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people "
                         "in it can all kill a careless diver."),
-        'tagline': "Fifteen fathoms down, a drowned liner keeps one man's last words dry.",
+        'tagline': "Fifteen fathoms down, a drowned liner holds the truth about the night she sank.",
         'difficulty': 'medium',
         'estimated_minutes': 50,
         'difficulty_rating': 6,

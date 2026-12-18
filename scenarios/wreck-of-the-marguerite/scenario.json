@@ -4,7 +4,7 @@
     "id": "wreck-of-the-marguerite",
     "title": "The Wreck of the Marguerite",
     "description": "1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted boots, take them off to float, and find what the chief engineer left where the fire lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people in it can all kill a careless diver.",
-    "tagline": "Fifteen fathoms down, a drowned liner keeps one man's last words dry.",
+    "tagline": "Fifteen fathoms down, a drowned liner holds the truth about the night she sank.",
     "difficulty": "medium",
     "estimated_minutes": 50,
     "difficulty_rating": 6,
@@ -408,7 +408,7 @@
             "steps": [
               {
                 "sprite_set": "lift",
-                "seconds": 1.5
+                "seconds": 0.83
               }
             ]
           },
@@ -573,7 +573,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -619,7 +619,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -665,7 +665,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -711,7 +711,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -757,7 +757,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -803,7 +803,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -849,7 +849,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -895,7 +895,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -941,7 +941,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -987,7 +987,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -1033,7 +1033,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -1079,7 +1079,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -1125,7 +1125,7 @@
                     "steps": [
                       {
                         "sprite_set": "settle",
-                        "seconds": 1.5
+                        "seconds": 0.83
                       }
                     ],
                     "then": [
@@ -8011,7 +8011,7 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 1.5
+                  "seconds": 0.83
                 }
               ]
             },
@@ -8172,7 +8172,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8218,7 +8218,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8264,7 +8264,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8310,7 +8310,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8356,7 +8356,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8402,7 +8402,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8448,7 +8448,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8494,7 +8494,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8540,7 +8540,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8586,7 +8586,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8632,7 +8632,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8678,7 +8678,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8724,7 +8724,7 @@
                       "steps": [
                         {
                           "sprite_set": "settle",
-                          "seconds": 1.5
+                          "seconds": 0.83
                         }
                       ],
                       "then": [
@@ -8984,8 +8984,8 @@
       },
       "sprite": {
         "file": "sprites/teo.png",
-        "frame_width": 51,
-        "frame_height": 75,
+        "frame_width": 40,
+        "frame_height": 77,
         "columns": 2,
         "rows": 1,
         "frame_rate": 1.4,
@@ -9239,8 +9239,8 @@
       },
       "sprite": {
         "file": "sprites/odile.png",
-        "frame_width": 32,
-        "frame_height": 56,
+        "frame_width": 34,
+        "frame_height": 59,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9275,8 +9275,8 @@
       },
       "sprite": {
         "file": "sprites/odile_doll.png",
-        "frame_width": 32,
-        "frame_height": 56,
+        "frame_width": 34,
+        "frame_height": 59,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10445,8 +10445,8 @@
       },
       "sprite": {
         "file": "sprites/teo.png",
-        "frame_width": 51,
-        "frame_height": 75,
+        "frame_width": 40,
+        "frame_height": 77,
         "columns": 2,
         "rows": 1,
         "frame_rate": 1.4,
@@ -10477,8 +10477,8 @@
       },
       "sprite": {
         "file": "sprites/odile.png",
-        "frame_width": 32,
-        "frame_height": 56,
+        "frame_width": 34,
+        "frame_height": 59,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -11470,7 +11470,7 @@
               "type": "traverse",
               "path": [
                 [482, 440],
-                [482, 347]
+                [482, 320]
               ],
               "seconds": 1.4,
               "then": [
@@ -11504,7 +11504,7 @@
               "type": "traverse",
               "path": [
                 [482, 440],
-                [482, 347]
+                [482, 320]
               ],
               "seconds": 1.4,
               "then": [
@@ -13273,8 +13273,8 @@
       },
       "sprite": {
         "file": "sprites/sully_charge.png",
-        "frame_width": 78,
-        "frame_height": 93,
+        "frame_width": 53,
+        "frame_height": 92,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -13303,8 +13303,8 @@
       },
       "sprite": {
         "file": "sprites/sully_point.png",
-        "frame_width": 78,
-        "frame_height": 93,
+        "frame_width": 53,
+        "frame_height": 92,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -13650,7 +13650,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [482, 347],
+                    [482, 320],
                     [470, 440]
                   ],
                   "seconds": 1.6,
@@ -13684,7 +13684,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [482, 347],
+                    [482, 320],
                     [470, 440]
                   ],
                   "seconds": 1.6,
@@ -20255,8 +20255,8 @@
       },
       "sprite": {
         "file": "sprites/ida_hammer.png",
-        "frame_width": 52,
-        "frame_height": 93,
+        "frame_width": 51,
+        "frame_height": 89,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20271,7 +20271,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.6154, 0.129]
+          "attach": [0.5882, 0.1236]
         }
       },
       "initial_state": "default",
@@ -20295,8 +20295,8 @@
       },
       "sprite": {
         "file": "sprites/ida_hammer.png",
-        "frame_width": 52,
-        "frame_height": 93,
+        "frame_width": 51,
+        "frame_height": 89,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20311,7 +20311,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.6154, 0.129]
+          "attach": [0.5882, 0.1236]
         }
       },
       "initial_state": "default",
@@ -20335,8 +20335,8 @@
       },
       "sprite": {
         "file": "sprites/ida_spanner.png",
-        "frame_width": 59,
-        "frame_height": 94,
+        "frame_width": 57,
+        "frame_height": 90,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20351,7 +20351,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.4746, 0.1064]
+          "attach": [0.4561, 0.0889]
         }
       },
       "initial_state": "default",
@@ -20375,8 +20375,8 @@
       },
       "sprite": {
         "file": "sprites/ida_kneel.png",
-        "frame_width": 83,
-        "frame_height": 69,
+        "frame_width": 58,
+        "frame_height": 71,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20391,7 +20391,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.7831, 0.1449]
+          "attach": [0.8103, 0.1268]
         }
       },
       "initial_state": "default",
@@ -20415,8 +20415,8 @@
       },
       "sprite": {
         "file": "sprites/ida_reach.png",
-        "frame_width": 64,
-        "frame_height": 100,
+        "frame_width": 56,
+        "frame_height": 96,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20431,7 +20431,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.5312, 0.17]
+          "attach": [0.6786, 0.3125]
         }
       },
       "initial_state": "default",
@@ -20455,8 +20455,8 @@
       },
       "sprite": {
         "file": "sprites/ida_kneel.png",
-        "frame_width": 83,
-        "frame_height": 69,
+        "frame_width": 58,
+        "frame_height": 71,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20471,7 +20471,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.7831, 0.1449]
+          "attach": [0.8103, 0.1268]
         }
       },
       "initial_state": "default",
@@ -20495,8 +20495,8 @@
       },
       "sprite": {
         "file": "sprites/ida_pry.png",
-        "frame_width": 96,
-        "frame_height": 90,
+        "frame_width": 75,
+        "frame_height": 86,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20512,7 +20512,7 @@
             34
           ],
           "width": 3,
-          "attach": [0.5625, 0.1111]
+          "attach": [0.6667, 0.1163]
         }
       },
       "initial_state": "default",
@@ -20524,8 +20524,8 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/ida_idle.png",
-        "frame_width": 51,
-        "frame_height": 94,
+        "frame_width": 58,
+        "frame_height": 95,
         "columns": 2,
         "rows": 3,
         "frame_rate": 1.5,
@@ -20538,41 +20538,41 @@
         "anchors": {
           "hose": [
             [
-              [27, 14],
-              [27, 13]
+              [30, 11],
+              [30, 10]
             ],
             [
-              [24, 12],
-              [24, 11]
+              [25, 12],
+              [25, 11]
             ],
             [
-              [25, 11],
-              [25, 10]
+              [28, 11],
+              [28, 10]
             ]
           ],
           "chest": [
             [
-              [25, 34],
+              [28, 35],
+              [28, 34]
+            ],
+            [
+              [25, 35],
               [25, 34]
             ],
             [
-              [21, 34],
-              [21, 34]
-            ],
-            [
-              [25, 34],
-              [25, 34]
+              [28, 35],
+              [28, 34]
             ]
           ]
         }
       },
       "walk": {
         "file": "sprites/ida_walk.png",
-        "frame_width": 51,
-        "frame_height": 94,
+        "frame_width": 58,
+        "frame_height": 95,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 3.7,
+        "frame_rate": 4.1,
         "scale": 2.0,
         "directions": [
           "right",
@@ -20582,51 +20582,51 @@
         "anchors": {
           "hose": [
             [
-              [25, 11],
+              [29, 13],
+              [31, 12],
+              [28, 13],
+              [32, 13]
+            ],
+            [
+              [30, 9],
+              [30, 9],
+              [33, 9],
+              [29, 10]
+            ],
+            [
+              [28, 11],
+              [27, 11],
               [28, 12],
-              [26, 12],
-              [26, 13]
-            ],
-            [
-              [30, 13],
-              [25, 13],
-              [27, 15],
-              [21, 14]
-            ],
-            [
-              [20, 11],
-              [23, 10],
-              [20, 11],
-              [23, 10]
+              [27, 11]
             ]
           ],
           "chest": [
             [
-              [21, 34],
-              [24, 34],
-              [21, 34],
-              [23, 34]
+              [27, 35],
+              [29, 35],
+              [26, 35],
+              [30, 35]
             ],
             [
-              [27, 34],
-              [23, 34],
-              [24, 35],
-              [18, 34]
+              [27, 35],
+              [27, 35],
+              [31, 35],
+              [27, 35]
             ],
             [
-              [20, 34],
-              [23, 34],
-              [20, 34],
-              [23, 34]
+              [28, 35],
+              [27, 35],
+              [28, 35],
+              [27, 35]
             ]
           ]
         },
-        "walk_stride": 55.0
+        "walk_stride": 49.0
       },
       "float": {
         "file": "sprites/ida_float.png",
         "frame_width": 162,
-        "frame_height": 113,
+        "frame_height": 98,
         "columns": 2,
         "rows": 3,
         "frame_rate": 1,
@@ -20653,16 +20653,16 @@
           ],
           "chest": [
             [
-              [74, 20],
-              [74, 20]
+              [77, 20],
+              [77, 20]
             ],
             [
-              [79, 39],
-              [79, 39]
+              [79, 34],
+              [79, 33]
             ],
             [
-              [79, 39],
-              [79, 39]
+              [79, 34],
+              [79, 33]
             ]
           ]
         },
@@ -20675,10 +20675,10 @@
       "swim": {
         "file": "sprites/ida_swim.png",
         "frame_width": 162,
-        "frame_height": 113,
-        "columns": 2,
+        "frame_height": 98,
+        "columns": 6,
         "rows": 3,
-        "frame_rate": 2.5,
+        "frame_rate": 5,
         "scale": 2.0,
         "directions": [
           "right",
@@ -20689,29 +20689,53 @@
           "hose": [
             [
               [81, 13],
+              [81, 13],
+              [81, 13],
+              [81, 13],
+              [81, 13],
               [81, 13]
             ],
             [
               [81, 13],
+              [81, 13],
+              [81, 13],
+              [81, 12],
+              [81, 12],
               [81, 12]
             ],
             [
               [81, 13],
+              [81, 13],
+              [81, 13],
+              [81, 12],
+              [81, 12],
               [81, 12]
             ]
           ],
           "chest": [
             [
-              [74, 20],
-              [62, 25]
+              [77, 20],
+              [77, 20],
+              [77, 20],
+              [67, 24],
+              [66, 24],
+              [72, 22]
             ],
             [
-              [79, 39],
-              [79, 39]
+              [79, 34],
+              [79, 34],
+              [79, 34],
+              [79, 33],
+              [79, 33],
+              [79, 33]
             ],
             [
-              [79, 39],
-              [79, 39]
+              [79, 34],
+              [79, 34],
+              [79, 34],
+              [79, 33],
+              [79, 33],
+              [79, 33]
             ]
           ]
         },
@@ -20722,8 +20746,8 @@
       },
       "rope": {
         "file": "sprites/ida_rope.png",
-        "frame_width": 65,
-        "frame_height": 102,
+        "frame_width": 42,
+        "frame_height": 92,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20731,7 +20755,7 @@
         "anchors": {
           "hose": [
             [
-              [16, 20]
+              [12, 13]
             ]
           ]
         },
@@ -20742,8 +20766,8 @@
       },
       "collapse": {
         "file": "sprites/ida_collapse.png",
-        "frame_width": 150,
-        "frame_height": 93,
+        "frame_width": 118,
+        "frame_height": 94,
         "columns": 3,
         "rows": 3,
         "frame_rate": 3,
@@ -20757,19 +20781,19 @@
         "anchors": {
           "hose": [
             [
-              [73, 11],
-              [98, 34],
-              [122, 55]
+              [56, 11],
+              [81, 28],
+              [104, 76]
             ],
             [
-              [76, 13],
-              [98, 34],
-              [122, 55]
+              [60, 10],
+              [81, 28],
+              [104, 76]
             ],
             [
-              [74, 10],
-              [98, 34],
-              [122, 55]
+              [58, 10],
+              [81, 28],
+              [104, 76]
             ]
           ]
         }
@@ -20777,7 +20801,7 @@
       "sink": {
         "file": "sprites/ida_sink.png",
         "frame_width": 162,
-        "frame_height": 113,
+        "frame_height": 98,
         "columns": 3,
         "rows": 3,
         "frame_rate": 2.5,
@@ -20792,18 +20816,18 @@
           "hose": [
             [
               [81, 13],
-              [104, 54],
-              [128, 75]
+              [103, 32],
+              [126, 80]
             ],
             [
               [81, 13],
-              [104, 54],
-              [128, 75]
+              [103, 32],
+              [126, 80]
             ],
             [
               [81, 13],
-              [104, 54],
-              [128, 75]
+              [103, 32],
+              [126, 80]
             ]
           ]
         }
@@ -20811,8 +20835,8 @@
       "lift": {
         "file": "sprites/ida_lift.png",
         "frame_width": 162,
-        "frame_height": 113,
-        "columns": 8,
+        "frame_height": 98,
+        "columns": 4,
         "rows": 3,
         "frame_rate": 6,
         "scale": 2.0,
@@ -20825,31 +20849,19 @@
         "anchors": {
           "hose": [
             [
-              [83, 33],
-              [82, 29],
-              [82, 26],
-              [81, 23],
-              [81, 19],
+              [82, 14],
               [81, 17],
               [81, 15],
               [81, 13]
             ],
             [
-              [83, 33],
-              [82, 29],
-              [82, 26],
-              [81, 23],
-              [81, 19],
+              [82, 14],
               [81, 17],
               [81, 15],
               [81, 13]
             ],
             [
-              [83, 33],
-              [82, 29],
-              [82, 26],
-              [81, 23],
-              [81, 19],
+              [82, 14],
               [81, 17],
               [81, 15],
               [81, 13]
@@ -20860,8 +20872,8 @@
       "settle": {
         "file": "sprites/ida_settle.png",
         "frame_width": 162,
-        "frame_height": 113,
-        "columns": 8,
+        "frame_height": 98,
+        "columns": 4,
         "rows": 3,
         "frame_rate": 6,
         "scale": 2.0,
@@ -20877,38 +20889,26 @@
               [81, 13],
               [81, 15],
               [81, 17],
-              [81, 19],
-              [81, 23],
-              [82, 26],
-              [82, 29],
-              [83, 33]
+              [82, 14]
             ],
             [
               [81, 13],
               [81, 15],
               [81, 17],
-              [81, 19],
-              [81, 23],
-              [82, 26],
-              [82, 29],
-              [83, 33]
+              [82, 14]
             ],
             [
               [81, 13],
               [81, 15],
               [81, 17],
-              [81, 19],
-              [81, 23],
-              [82, 26],
-              [82, 29],
-              [83, 33]
+              [82, 14]
             ]
           ]
         }
       }
     },
-    "frame_width": 51,
-    "frame_height": 94,
+    "frame_width": 58,
+    "frame_height": 95,
     "scale": 2.0,
     "shadow": {
       "width": 54,
@@ -21140,8 +21140,8 @@
       "warn_message": "A hiss, and a dark shape coming along the hull: Sully Corbett's helmet. Hide, or get inside.",
       "sprite": {
         "file": "sprites/sully.png",
-        "frame_width": 78,
-        "frame_height": 93,
+        "frame_width": 53,
+        "frame_height": 92,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,

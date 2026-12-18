@@ -396,8 +396,20 @@ def uncrank(cell):
     return S.crop_to_content(c)
 
 
-teo = [S.mirror(read(P_RGB, PS[i], step_for([PS[13], PS[15]], TEO_H))) for i in (13, 14)]   # he faces LEFT, to the pump
-teo[0] = S.mirror(uncrank(S.mirror(teo[0])))
+def lean_in(cell, drop=2, at=0.56):
+    """The pump stroke's other half: everything above his belt (head, arms and fists) down `drop` pixels onto the
+    handle, his legs where they were. The sheet's second Teo threw both arms over his head instead of pumping."""
+    c = cell.copy()
+    wy = int(c.shape[0] * at)
+    upper = cell[:wy].copy()
+    c[:drop] = 0
+    m = upper[..., 3] > 0
+    c[drop:wy + drop][m] = upper[m]
+    return c
+
+
+teo0 = S.mirror(uncrank(read(P_RGB, PS[13], step_for([PS[13], PS[15]], TEO_H))))   # he faces LEFT, to the pump
+teo = [teo0, lean_in(teo0)]
 tc, _, _ = S.cells(teo, anchor='feet', pad=1)
 save([tc[0], tc[1]], 'teo', frame_rate=1.4)
 k_od = step_for([PS[16], PS[17]], ODILE_H)
