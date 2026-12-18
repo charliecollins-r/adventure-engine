@@ -5,7 +5,7 @@ JSON; `make.py check --strict` fails on drift).
     python3 scenarios/follow-the-water/scripts/build_scenario.py [out.json]
 
 March 1953. Nell Ferris, a mail pilot, has put her Piper Super Cub into the canopy of a valley in the Maya Mountains.
-Nine screens of jungle, left, right or up from the crash: she makes fire, boils water in green bamboo, gets her signal
+Fourteen screens of jungle (nine on the way, five off it for the view and the danger): she makes fire, boils water in green bamboo, gets her signal
 mirror back from a capuchin, crosses a gully on a liana hand line, makes a fatwood torch, follows the stream through
 a cave and signals a launch from the gravel bar of the river. Two meters (Water and Energy) wear down as she travels;
 running dry is a collapse she wakes from once; the second time it kills. The jungle has fair
@@ -174,6 +174,17 @@ EXIT_LOOKS = {
     'ridge_to_cave': "A path dropping off the far side of the ridge, toward a cliff.",
     'ridge_to_trail': "Back to my hand line over the gully.",
     'cave_to_ridge': "The path back up to the ridge.",
+    # the five side views (Dec 18 2026)
+    'crash_to_swath': "The lane my wing tore through the trees, coming in. Daylight at the end of it.",
+    'creek_to_pool': "A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts.",
+    'fig_to_ruin': "A path going on east past the fig, between stones too square to be rocks.",
+    'trail_to_chicle': "A path behind his shelter, and trees slashed in zigzags along it.",
+    'pool_to_creek': "The path back down beside the stream, to the creek.",
+    'swath_to_crash': "Back up the lane to the Cub.",
+    'chicle_to_trail': "Back to Tito's camp.",
+    'ruin_to_fig': "Back west to the fig.",
+    'ruin_to_aguada': "The path goes on east, downhill, toward a smell of still water.",
+    'aguada_to_ruin': "Back to the temple mound.",
 }
 
 
@@ -296,6 +307,8 @@ crash_objs = [
              (770, 560, 'right'), [VIEW('fig', at=(150, 590))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
+    exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
+             (560, 648, 260, 72), (640, 612, 'down'), [VIEW('swath', at=(480, 640))]),
 ]
 
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
@@ -337,6 +350,8 @@ creek_objs = [
              (170, 585, 'left'), [VIEW('falls', at=(780, 530))]),
     exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
              (790, 600, 'right'), [VIEW('crash', at=(160, 590))]),
+    exit_obj('creek_to_pool', 'Side stream', 'A side stream coming down behind the bamboo.', (590, 290, 110, 100),
+             (620, 535, 'up'), [VIEW('pool', at=(380, 640))]),
 ]
 
 # ── the falls: the dead end that shows the goal ──────────────────────────────────────────────────────────────────
@@ -445,6 +460,8 @@ fig_objs = [
     ], walk_to=(390, 595, 'left'), visible=False, look_range=False, sprite=S('prop_mirror')),
     exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
              (130, 600, 'left'), [VIEW('crash', at=(760, 580))]),
+    exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
+             (780, 568, 'right'), [VIEW('ruin', at=(300, 600))]),
 ]
 # the capuchin's sprite object stands on the branch (bottom-centre at the branch's top)
 for o in fig_objs:
@@ -593,6 +610,8 @@ trail_objs = [
     ], walk_to=(460, 460, 'right'), look_range=False, color=NAV_COLOR),
     exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
              (300, 600, 'down'), [VIEW('crash', at=(465, 470))]),
+    exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
+             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(850, 590))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
@@ -845,6 +864,241 @@ for o in river_objs:
     if o['id'] in ('launch', 'launch_look'):
         o['position'] = {'x': 220 if o['id'] == 'launch' else 505, 'y': 435}
 
+# ── the five side views (owner, Dec 18 2026: "more vast", open from the start; two with danger, the rest for the beauty
+# of the place). Each hangs off a room of the first minutes: the spring pool up a side stream from the creek, the
+# swath the Cub cut coming in (south of the crash), the chicle grove behind Tito's shelter, and the ruin east of the fig
+# with its old reservoir beyond. Nothing on the main path needs them; their lines are subtitles (no voice budget).
+
+# ── the spring pool: where the side stream is born (beauty) ─────────────────────────────────────────────────────
+pool_objs = [
+    obj('spring_pool', 'Spring pool', 'A round pool of jade-green water over white sand.', 150, 300, 560, 230, [
+        I('look', LESSON("Water coming up out of the limestone through white sand, clear as window glass. Spring "
+                         "water at its source is the safest water there is, and Pruitt still boiled his: safest "
+                         "isn't safe.", 'lesson_spring')),
+        I('hand', SAY("Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it.")),
+        I('move', SAY("A swim? It's ten feet deep in the middle and cold as a bank vault. I'll admire it from here.")),
+        U('bamboo_tube', [REM('bamboo_tube'), ADD('tube_creek'), *SFX('splash'),
+                          SAY("I fill the bamboo where the water's clearest. It still gets boiled.")]),
+        U('tube_creek', SAY("It's full.")),
+        U('tube_boiled', SAY("That's boiled. I'm not topping it up with raw.")),
+        U('lighter', SAY("Sparks over a spring. Even the water looks unimpressed.")),
+    ], walk_to=(520, 575, 'up'), look_range=False),
+    obj('spring_boil', 'The spring', 'White sand stirring where the water wells up.', 380, 360, 190, 80, [
+        I('look', SAY("The spring itself: a patch of white sand that boils and boils without ever getting hot, the "
+                      "grains dancing where the water comes up from under the hill.")),
+        I('hand', SAY("Out in the middle, ten feet down. I'll let it boil without me.")),
+    ], look_range=False),
+    obj('fern_ledges', 'Fern ledges', 'Gray limestone ledges hung with dripping ferns.', 330, 130, 470, 170, [
+        I('look', SAY("Ledges of gray limestone hung with curtains of maidenhair fern, every frond dripping. The whole "
+                      "hill is a sponge, and this is where it's wrung out.")),
+        I('hand', SAY("Cool, wet stone and ferns as soft as hair. Too slick to climb, and nothing up there I need.")),
+    ], look_range=False),
+    obj('trickle', 'Trickle', 'A thin silver fall of water down the ledges.', 290, 160, 50, 170, [
+        I('look', SAY("A thread of water running off the ledge into the pool, never louder than a tap left on.")),
+    ], look_range=False),
+    obj('orchids', 'Orchids', 'Pale pink orchids on the big tree.', 820, 200, 130, 110, [
+        I('look', SAY("Orchids, pink and white, growing on the bark with their roots in the air. Somebody in "
+                      "Philadelphia would pay a month's wages for that spray. Here they're just Tuesday.")),
+        I('hand', SAY("I leave them where they've lived all along.")),
+    ], look_range=False),
+    obj('pool_tree', 'Big tree', 'A huge old tree with its roots in the water.', 620, 0, 220, 520, [
+        I('look', SAY("An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I "
+                      "lived out here, I'd build my house right here and never leave.")),
+        I('hand', SAY("The roots are worn smooth and cool, and slick with moss.")),
+    ], look_range=False),
+    obj('pool_outflow', 'Outflow', 'The pool spilling over rocks into a little stream.', 60, 470, 200, 110, [
+        I('look', SAY("The pool spills over the rocks and runs off downhill: the side stream I followed up here from "
+                      "the creek. All water goes the same way in the end.")),
+    ], look_range=False),
+    exit_obj('pool_to_creek', 'Back down to the creek', 'The path back down beside the stream.', (300, 650, 160, 70),
+             (380, 640, 'down'), [VIEW('creek', at=(620, 535))]),
+]
+
+# ── the swath: the lane the Cub tore through the trees coming in (beauty) ─────────────────────────────────────────────
+swath_objs = [
+    obj('wing_fabric', 'Yellow fabric', 'A long strip of yellow fabric caught in a broken tree.', 205, 110, 200, 120, [
+        I('look', LESSON("Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the "
+                         "aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this "
+                         "rag is all that shows.", 'lesson_fabric')),
+        I('hand', SAY("Thirty feet up a broken trunk. It can fly there for me.")),
+    ], look_range=False),
+    obj('swath_view', 'The valley to the south', 'Blue hills through the end of the lane.', 380, 170, 200, 220, [
+        I('look', SAY("The way the Cub and I came in: up that slope, through the treetops, at sixty miles an hour "
+                      "with nothing turning in front of me. Hills behind hills to the south, and not a roof in any of "
+                      "them.")),
+    ], look_range=False),
+    obj('snapped_trees', 'Snapped trees', 'Saplings snapped off at the height of a wing.', 220, 300, 110, 160, [
+        I('look', SAY("Snapped at the height of my wings, fresh pale wood like broken bread. Every one of them "
+                      "slowed me down a little. Thank you, trees.")),
+        I('hand', SAY("Splinters like knitting needles. I keep my hands to myself.")),
+    ], look_range=False),
+    obj('broken_stumps', 'Broken trunks', 'Tall trunks broken off short, white wood showing.', 620, 170, 180, 220, [
+        I('look', SAY("Bigger trees, broken off higher up. The Cub hit those with her wheels, I think. I heard it "
+                      "happen and thought it was me.")),
+    ], look_range=False),
+    obj('fallen_log', 'Fallen trunk', 'A tree trunk lying along the edge of the lane.', 580, 400, 260, 120, [
+        I('look', SAY("A trunk the Cub knocked flat, roots and all, with the bark split down its length.")),
+        I('hand', SAY("I don't put my hand under a log in this country. Tito would tell me that, if I asked.")),
+        U('machete', SAY("Chopping a fallen trunk won't get me anywhere. It's wet right through.")),
+    ], look_range=False),
+    obj('lane_end', 'End of the lane', 'Where the lane drops off down the hill.', 420, 390, 130, 70, [
+        I('look', SAY("Past the end of the lane the hill falls away into the treetops.")),
+        I('move', SAY("Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the "
+                      "ridge.")),
+        I('hand', SAY("Nothing down there but trees and more trees.")),
+    ], look_range=False),
+    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (300, 660, 360, 60),
+             (480, 640, 'down'), [VIEW('crash', at=(640, 612))]),
+]
+
+# ── the chicle grove: Tito's tapped trees behind his shelter (beauty; fruit she can eat) ──────────────────────────────
+EAT_ZAPOTE = [FULL('energy'), SF('ate_zapote')]
+chicle_objs = [
+    obj('chicle_trees', 'Chicle trees', 'Tall sapodilla trees slashed in zigzags.', 160, 0, 680, 470, [
+        I('look', SAY("Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. "
+                      "The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's "
+                      "the gum in every pack of chewing gum in America.")),
+        I('hand', SAY("Sticky as a promise. It's Tito's living, not mine.")),
+        U('machete', SAY("Cut Tito's trees? He'd feed me to the monkey, and he'd be right.")),
+        U('bamboo_tube', SAY("Sap in my water pot? I'd be chewing it till Christmas.")),
+    ], look_range=False),
+    obj('sap_bags', 'Sap bags', 'Canvas bags tied at the foot of each tree.', 200, 450, 600, 110, [
+        I('look', SAY("Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself "
+                      "so they don't leak.")),
+        I('hand', SAY("Heavy and warm and none of my business.")),
+    ], look_range=False),
+    obj('pole_ladder', 'Climbing pole', 'A notched pole leaning on the first tree.', 230, 230, 80, 320, [
+        I('look', SAY("A climbing pole with notches cut for toes. Tito goes up that with a machete in his teeth, at "
+                      "his age.")),
+        I('hand', SAY("I've done my climbing for today. That's his ladder and his tree.")),
+    ], look_range=False),
+    obj('cauldron', 'Iron cauldron', 'A black iron cauldron steaming over a small fire.', 610, 420, 120, 140, [
+        I('look', SAY("A black iron pot on three stones. He boils the sap down in it till it's thick enough to pour "
+                      "into blocks. It smells like warm rubber and burnt sugar.")),
+        I('hand', SAY("I put my hand near it and take it back. Hot.")),
+        U('tube_creek', SAY("It's full of chicle. Boiled water that tastes of gum? My own fire, thank you.")),
+        U('ocote', SAY("Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own "
+                       "fire.")),
+        U('tinder', SAY("His fire is lit. Mine isn't. The crumbs go in my own ring.")),
+    ], walk_to=(560, 585, 'right')),
+    obj('zapote', 'Fallen fruit', 'Round brown fruits on the ground.', 390, 500, 80, 60, [
+        I('look', SAY("Sapodilla fruit, fallen and ripe: brown and rough outside like a potato, sweet as brown sugar "
+                      "inside. Chicozapote. Fruit I can name.")),
+        I('hand', [*LESSON("I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what "
+                           "you can name, and the people who live there eat. Tito's trees, Tito's fruit.",
+                           'lesson_zapote'), *EAT_ZAPOTE], [NF('ate_zapote')]),
+        I('hand', [*EAT_ZAPOTE, SAY("Another one, brown-sugar sweet. My legs come back to me.")]),
+        U('machete', SAY("They open fine with thumbs.")),
+    ], walk_to=(492, 592, 'left')),
+    exit_obj('chicle_to_trail', "Back to Tito's camp", 'The path back to the shelter.', (890, 420, 70, 200),
+             (850, 590, 'right'), [VIEW('trail', at=(232, 560))]),
+]
+
+# ── the ruin: a Maya temple mound in the forest (danger: the loose stair) ─────────────────────────────────────────────
+STAIR_DEATH = DEATH("I'm four steps up when the block under me tips, and the next ten come down with me.",
+                    "Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
+                    "was worth a broken neck: the way out is downhill, not up.", cue='shake', fall=True)
+ruin_objs = [
+    obj('stair', 'Stone stair', 'A broken stair straight up the front of the mound.', 420, 190, 140, 290, [
+        I('look', SAY("A stair straight up the front of the mound, every block tilted a different way, and a good "
+                      "many of them already at the bottom. The roots have been taking it apart for a thousand "
+                      "years.")),
+        *WARNED('stair_warned', [SAY("I get three steps up before a block rocks under my boot and goes bouncing down "
+                                     "past me. I come back down the way a cat comes down a tree. The whole stair is "
+                                     "sitting on roots and rot.")], STAIR_DEATH, verbs=('move', 'hand')),
+        U('liana', SAY("Tied to what? The only thing up there is the doorway, and it's held up by roots.")),
+        U('machete', SAY("Chip at a thousand-year-old stair? It's coming down fine without my help.")),
+    ], walk_to=(470, 535, 'up'), look_range=False),
+    obj('temple_door', 'Doorway', 'A dark doorway at the top of the mound.', 500, 90, 80, 100, [
+        I('look', SAY("A little dark doorway at the top, the lintel still across it. Whatever was kept in there, the "
+                      "jungle had it first.")),
+        I('hand', SAY("It's at the top of the stair, and the stair is the trouble.")),
+    ], look_range=False),
+    obj('stela', 'Carved stone', 'A tall carved stone, worn smooth by rain.', 130, 220, 120, 250, [
+        I('look', SAY("A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a "
+                      "thousand years of rain. Maya. People lived here once, a lot of them, and where people lived "
+                      "there was water.")),
+        I('hand', SAY("Warm from the sun. I don't know who he was, but he's been standing longer than anybody.")),
+        U('machete', SAY("No. He's survived worse than me.")),
+    ], walk_to=(240, 560, 'left')),
+    obj('fallen_blocks', 'Fallen blocks', 'Carved blocks fallen from the stair, half in the leaves.', 300, 400, 120, 90, [
+        I('look', SAY("Blocks fallen off the stair, some of them carved with faces. They came down without anybody's "
+                      "help. That's worth remembering.")),
+        I('hand', SAY("Too heavy to shift, and I'd rather not find out what lives underneath.")),
+    ], look_range=False),
+    obj('ruin_roots', 'Fig roots', 'Strangler fig roots pouring down the mound.', 580, 130, 160, 360, [
+        I('look', SAY("A strangler fig has grown over the side of the mound like candle wax. Give it another "
+                      "hundred years and it'll be a fig with a temple inside.")),
+    ], look_range=False),
+    exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
+             (150, 580, 'left'), [VIEW('fig', at=(780, 568))]),
+    exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
+             (860, 545, 'right'), [VIEW('aguada', at=(190, 596))]),
+]
+
+# ── the old reservoir: a Maya aguada gone to lilies (danger: the crocodile) ─────────────────────────────────────────
+# The owner's note (Dec 18 2026): get too close to the water's edge and the crocodile gets you. The clay path is the
+# floor and safe; the grass bank between it and the water is the edge, a hotspot (`bank`) she walks onto only when the
+# player sends her there (a Move or Hand on the bank or the water, or the bamboo to fill). The Look reads the slide
+# marks; the first walk onto the edge warns (the water bulges, she backs off up the bank); the second kills.
+EDGE = (480, 548)                                   # on the grass bank, off the floor
+CROC_DEATH = DEATH("Back down to the edge, quick, while it's away. It never went away.", "Water Lily",
+                   "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths "
+                   "back from the edge, and drink running water, boiled.", gone=[EDGE, (500, 522)])
+CROC_WARN = [SF('croc_warned'),
+             TRAVERSE([EDGE], 0.9, 'walk', from_here=True, facing='up', then=[
+                 {'type': 'move_object', 'object': 'croc', 'path': [[520, 462], [490, 508]], 'seconds': 0.6},
+                 *SFX('splash'), CUE('shake', seconds=0.5),
+                 SAY("Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front "
+                     "of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."),
+                 TRAVERSE([(480, 604)], 0.7, 'walk', facing='up', then=[
+                     {'type': 'move_object', 'object': 'croc', 'path': [[490, 508], [520, 462]], 'seconds': 3.0}])])]
+EDGE_WALK = [*WARNED('croc_warned', CROC_WARN[1:], CROC_DEATH, verbs=('hand', 'move')),
+             U('bamboo_tube', CROC_WARN, [NF('croc_warned')]),
+             U('bamboo_tube', CROC_DEATH)]
+aguada_objs = [
+    obj('aguada_water', 'Old reservoir', 'A still pond of dark water and lilies.', 200, 340, 660, 180, [
+        I('look', SAY("A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and "
+                      "it's holding it still. Lilies, still dark water, and out in the middle a knobbly log with two "
+                      "bumps on one end.")),
+        *EDGE_WALK,
+        U('lighter', SAY("Sparks over a pond. The lilies don't care, and neither does whatever's in it.")),
+    ], walk_to=(480, 590, 'up'), look_range=False),
+    obj('bank', "Water's edge", 'The grass bank between the path and the water.', 200, 520, 620, 44, [
+        I('look', SAY("Two slide marks in the clay at the water's edge, each as wide as a wheelbarrow and worn "
+                      "smooth. Something heavy comes out here to lie in the sun, and goes back in. I'll keep to "
+                      "the path.")),
+        *EDGE_WALK,
+    ], walk_to=(480, 590, 'up'), look_range=False),
+    obj('croc', 'Crocodile', "A crocodile's eyes and snout among the lilies.", 480, 440, 80, 26, [
+        I('look', SAY("Not a log. Two eyes and the knobs of a snout above the water, watching me without "
+                      "blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for "
+                      "something thirsty.")),
+        I('talk', SAY("Nice crocodile. It says nothing, which is all a crocodile ever says.")),
+        I('hand', [*SFX('splash'), SAY("I slap the water at the very edge with a stick, to see what it does. It "
+                                       "does nothing at all, which is worse.")]),
+        U('machete', SAY("Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is.")),
+        U('bananas', SAY("It doesn't eat bananas. It eats whatever comes to the water to drink.")),
+    ], walk_to=(480, 590, 'up'), look_range=False, sprite=S('croc', pass_through=False)),
+    obj('maya_wall', 'Old stones', 'Gray stone blocks half sunk in the far bank.', 540, 290, 230, 120, [
+        I('look', SAY("Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old "
+                      "wall. The ruin's people drank from here.")),
+    ], look_range=False),
+    obj('lilies', 'Water lilies', 'White water lilies on the pond.', 300, 450, 440, 70, [
+        I('look', SAY("White water lilies, open in the sun, as if somebody set a table out on the water.")),
+        I('hand', SAY("Out on the water, past the edge. I'll look.")),
+    ], look_range=False),
+    obj('sky_gap', 'Gap in the canopy', 'Blue sky through a gap in the trees.', 390, 0, 140, 210, [
+        I('look', SAY("Blue sky, straight up, the first I've seen since I hit the trees. Too small a gap for anyone "
+                      "to see me through it.")),
+    ], look_range=False),
+    exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
+             (180, 596, 'left'), [VIEW('ruin', at=(860, 545))]),
+]
+for o in aguada_objs:
+    if o['id'] == 'croc':
+        o['position'] = {'x': 520, 'y': 462}      # in the open water between the lily pads
+
 LIFE = {
     'crash': life('crash', ('morpho', 590, 292), ('sulphur', 802, 318)),
     'creek': life('creek', ('morpho', 592, 285), ('frog', 205, 332)),
@@ -854,13 +1108,20 @@ LIFE = {
     'ridge': life('ridge', ('sulphur', 760, 420), ('morpho', 300, 520)),
     'cave': life('cave', ('frog', 690, 440), ('morpho', 790, 312)),
     'river': life('river', ('morpho', 632, 278), ('frog', 162, 440)),
+    'pool': life('pool', ('morpho', 128, 292), ('frog', 300, 548), ('sulphur', 742, 590)),
+    'swath': life('swath', ('sulphur', 800, 322), ('morpho', 742, 592)),
+    'chicle': life('chicle', ('morpho', 588, 300), ('sulphur', 742, 592)),
+    'ruin': life('ruin', ('sulphur', 790, 318), ('morpho', 742, 590)),
+    'aguada': life('aguada', ('morpho', 806, 318), ('frog', 778, 478)),
 }
 for room, objs in (('crash', crash_objs), ('creek', creek_objs), ('falls', falls_objs), ('fig', fig_objs),
-                   ('trail', trail_objs), ('ridge', ridge_objs), ('cave', cave_objs), ('river', river_objs)):
+                   ('trail', trail_objs), ('ridge', ridge_objs), ('cave', cave_objs), ('river', river_objs),
+                   ('pool', pool_objs), ('swath', swath_objs), ('chicle', chicle_objs), ('ruin', ruin_objs),
+                   ('aguada', aguada_objs)):
     objs += LIFE[room]
 
 objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs, *trail_objs, *ridge_objs,
-           *cave_objs, *river_objs]
+           *cave_objs, *river_objs, *pool_objs, *swath_objs, *chicle_objs, *ruin_objs, *aguada_objs]
 
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEM_FALLBACK = {
@@ -1129,6 +1390,17 @@ hints = {
           [F('launch_here'), NHAS('mirror')], nudge="I need my signal mirror."),
         H_DRINK, H_EAT,
     ],
+    # the five side views (Dec 18 2026)
+    'pool': [H("Nothing here I need but the view. The creek's back down the path; my fire's beyond it.",
+               nudge="A good place to get my breath back."), H_DRINK, H_EAT],
+    'swath': [H("This is the way I came in. The way out is the other way: water, fire, get found.",
+                nudge="Where the Cub came down."), H_DRINK, H_EAT],
+    'chicle': [H("Tito's fallen fruit is safe to eat when I'm worn out. Back at his camp, he knows the valley.",
+                 nudge="Fruit I can name."), H_DRINK, H_EAT],
+    'ruin': [H("That stair is coming apart under its own weight, and there's nothing up there I need.",
+               nudge="Not everything old is worth climbing."), H_DRINK, H_EAT],
+    'aguada': [H("Something lives in that pond. I'll keep well back from the edge and drink boiled water.",
+                 nudge="Still water, and two eyes in it."), H_DRINK, H_EAT],
 }
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1213,6 +1485,37 @@ views = [
           'lighting_variants': [{'when': [drift_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12),
               light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}]}),
+    # the five side views (Dec 18 2026): sun on the water, motes in the shafts, the cauldron's steam, mist on the pond
+    view('pool', 'The Spring Pool', pool_objs, (380, 640, 'up'),
+         [motes([[380, 0], [560, 0], [560, 300], [400, 300]], 10, opacity=0.4),
+          {'kind': 'twinkle', 'region': {'x': 160, 'y': 310, 'width': 560, 'height': 210}, 'anchor': 'bright',
+           'threshold': 150, 'count': 12, 'color': [230, 255, 250], 'opacity': 0.75},
+          {'kind': 'drift', 'region': {'x': 300, 'y': 170, 'width': 30, 'height': 160}, 'count': 6, 'angle': 90,
+           'spread': 4, 'speed': 40, 'sway': 0, 'period': [1.5, 3], 'size': 1, 'opacity': 0.5, 'color': [225, 240, 250]}],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.48, 0.3, 0.3, [255, 240, 180], 0.2, 0.12, 0.12)]}}),
+    view('swath', 'The Swath', swath_objs, (480, 640, 'up'),
+         [motes({'x': 250, 'y': 150, 'width': 460, 'height': 330}, 8, color=(255, 250, 220), opacity=0.3)],
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.35, 0.35, [255, 240, 190], 0.18, 0.1, 0.1)]}}),
+    view('chicle', 'The Chicle Grove', chicle_objs, (850, 590, 'left'),
+         [{'kind': 'drift', 'region': {'x': 650, 'y': 280, 'width': 60, 'height': 160}, 'count': 10, 'angle': -90,
+           'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
+           'color': [210, 214, 220]},
+          motes([[400, 0], [520, 0], [500, 300], [420, 300]], 6)],
+         {'sprite_filter': 'brightness(0.85)',
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.47, 0.15, 0.22, [255, 236, 170], 0.17, 0.12, 0.12),
+                                                             light(0.69, 0.74, 0.08, [255, 150, 70], 0.9, 0.25, 0.12)]}}),
+    view('ruin', 'The Ruin', ruin_objs, (300, 600, 'right'),
+         [motes([[420, 0], [580, 0], [560, 260], [440, 260]], 10, opacity=0.4)],
+         {'sprite_filter': 'brightness(0.85)',
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.52, 0.28, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
+    view('aguada', 'The Old Reservoir', aguada_objs, (190, 596, 'right'),
+         [{'kind': 'twinkle', 'region': {'x': 220, 'y': 350, 'width': 620, 'height': 170}, 'anchor': 'bright',
+           'threshold': 120, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.6},
+          {'kind': 'drift', 'region': {'x': 200, 'y': 260, 'width': 600, 'height': 90}, 'count': 10, 'angle': 0,
+           'spread': 10, 'speed': 4, 'sway': 3, 'period': [8, 14], 'size': [3, 6], 'opacity': 0.18,
+           'color': [235, 235, 210]}],
+         {'sprite_filter': 'brightness(0.85)',
+          'ambient_lighting': {'flicker': False, 'lights': [light(0.48, 0.15, 0.25, [255, 245, 210], 0.18, 0.12, 0.12)]}}),
 ]
 
 scenario = {
@@ -1222,7 +1525,7 @@ scenario = {
         'title': 'Follow the Water',
         'description': ("March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley "
                         "in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty "
-                        "lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens "
+                        "lighter, and an Air Force survival course in her head: water, fire, get found. Fourteen screens "
                         "of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty "
                         "of ways to die on the way to it."),
         'tagline': "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
@@ -1249,7 +1552,7 @@ scenario = {
                       "prompts for every picture (made through the Gemini API), and the music and sounds in code."),
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
-        'rooms': 9,
+        'rooms': 14,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -1276,7 +1579,7 @@ scenario = {
             'self': {'look': ["Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."]},
         },
         'max_score': 21,
-        'max_bonus': 5,
+        'max_bonus': 8,
         'bonus_format': "Pruitt's lessons remembered: {bonus} of {max_bonus}",
         'bonus_none': "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
         'verb_nudge': True,
@@ -1310,8 +1613,9 @@ scenario = {
 }
 
 # a view's own bed where it has one (make_audio.py): the creek and falls run water, the cave drips, the river flows
+BED_OF = {'pool': 'creek'}          # the spring pool runs water like the creek; the other side views keep the jungle
 for v in views:
-    bed = f'audio/ambient_{v["id"]}.mp3'
+    bed = f'audio/ambient_{BED_OF.get(v["id"], v["id"])}.mp3'
     if have(bed):
         v['ambient_audio'] = bed
 

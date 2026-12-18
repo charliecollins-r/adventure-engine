@@ -146,8 +146,8 @@ jobs:
           python scenarios/moon-in-the-millpond/scripts/make.py check --strict
           python scenarios/moon-in-the-millpond/scripts/make.py prove
 
-      # Nine screens, pictures and voices by the agent; its whole soft-lock
-      # proof (meters on) takes under a minute, so it runs here too.
+      # Fourteen screens, pictures and voices by the agent; its whole
+      # soft-lock proof (meters on, 4.45 M states) takes about 16 minutes.
       - name: Follow the Water check --strict and proof
         run: |
           python scenarios/follow-the-water/scripts/make.py check --strict

@@ -42,6 +42,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                                 she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
+    sprites/croc.png                           the reservoir crocodile's eyes and snout above the water, drawn here
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
@@ -559,6 +560,25 @@ SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbk
             '.kkkbdk..kbdkkkkkkbdbk..kbdkkTyyk', 'kTbdbk......kTbdbTbk......kbdbkk.',
             '.kkkk........kkkkkk........kkk...']]
 save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
+
+# ── the crocodile in the old reservoir (Dec 18 2026), drawn here pixel by pixel: only its eyes and the knobs of its snout
+# above the water among the lilies, with a ripple line; it blinks now and then (a Morelet's crocodile, real in these
+# lowlands; aguada view) ─────────────────────────────────────────────────────────────────────────────────────────────
+CROC_PIX = {'k': OUTLINE, 'g': (58, 74, 40), 'G': (88, 104, 56), 'y': (236, 214, 72), 'w': (176, 204, 176)}
+CROC = [['..kkk.....kkk.....................',
+         '.kyyGk...kGyyk...............kkk..',
+         'kgGGGgk.kgGGGgk....kk..kk...kgGGk.',
+         'kgggggkkkgggggkkkkkggkkggkkkgggggk',
+         '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+         '...ww...........ww..........ww....'],
+        ['..kkk.....kkk.....................',
+         '.kGGGk...kGGGk...............kkk..',
+         'kgGGGgk.kgGGGgk....kk..kk...kgGGk.',
+         'kgggggkkkgggggkkkkkggkkggkkkgggggk',
+         '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+         '...ww...........ww..........ww....']]
+CROC = [[r.ljust(34, '.')[:34] for r in f] for f in CROC]
+save([pix(CROC[0], CROC_PIX)] * 11 + [pix(CROC[1], CROC_PIX)], 'croc', frame_rate=3)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

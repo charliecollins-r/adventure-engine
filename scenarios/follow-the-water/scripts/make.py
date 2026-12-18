@@ -9,7 +9,7 @@
                                                              # committed scenario.json matches the script, and
                                                              # RUNBOOK.md matches scripts/runbook.json
     python3 scenarios/follow-the-water/scripts/make.py showcase         # the validator's showcase bar and checklist
-    python3 scenarios/follow-the-water/scripts/make.py prove            # the soft-lock search to the win (about 30 s, exhaustive)
+    python3 scenarios/follow-the-water/scripts/make.py prove            # the soft-lock search to the win (about 16 min, exhaustive)
     python3 scenarios/follow-the-water/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
     python3 scenarios/follow-the-water/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
     python3 scenarios/follow-the-water/scripts/make.py pack             # packages/follow-the-water.zip (options in pack.json)
@@ -105,8 +105,10 @@ def showcase(strict=False):
 
 def prove():
     # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
-    # exhaustive to the win, meters on (Water and Energy are part of the state); 4 GB heap (shared machine)
-    run(['node', '--max-old-space-size=4000', 'tools/softlock-search.mjs', JSON, '--goal', 'win', '--max', '3000000'])
+    # exhaustive to the win, meters on (Water and Energy are part of the state); 4 GB heap (shared machine). The cap
+    # went from 3 M to 6 M on Dec 18 2026 for the five side views: the room is in the state, and with the Water meter
+    # every side trip is new states (1.38 M -> 4.45 M, 16 min, peak 2.06 GB)
+    run(['node', '--max-old-space-size=4000', 'tools/softlock-search.mjs', JSON, '--goal', 'win', '--max', '6000000'])
 
 def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it

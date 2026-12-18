@@ -3,7 +3,7 @@
   "metadata": {
     "id": "follow-the-water",
     "title": "Follow the Water",
-    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Nine screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
+    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Fourteen screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
     "tagline": "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
     "difficulty": "medium",
     "estimated_minutes": 25,
@@ -47,7 +47,7 @@
     "made_by": "an AI agent",
     "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code.",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
-    "rooms": 9,
+    "rooms": 14,
     "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
@@ -113,7 +113,7 @@
       }
     },
     "max_score": 21,
-    "max_bonus": 5,
+    "max_bonus": 8,
     "bonus_format": "Pruitt's lessons remembered: {bonus} of {max_bonus}",
     "bonus_none": "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
     "verb_nudge": true,
@@ -416,6 +416,7 @@
         "to_creek",
         "to_fig",
         "to_trail",
+        "crash_to_swath",
         "crash_morpho",
         "crash_sulphur",
         "nell",
@@ -662,6 +663,7 @@
         "banana_leaves",
         "creek_to_falls",
         "creek_to_crash",
+        "creek_to_pool",
         "creek_morpho",
         "creek_frog",
         "nell",
@@ -930,6 +932,7 @@
         "mirror_drop",
         "mirror_ground",
         "fig_to_crash",
+        "fig_to_ruin",
         "fig_morpho",
         "fig_sulphur",
         "nell",
@@ -1138,6 +1141,7 @@
         "gully",
         "far_trail",
         "trail_to_crash",
+        "trail_to_chicle",
         "trail_morpho",
         "trail_sulphur",
         "nell"
@@ -1921,6 +1925,723 @@
         }
       ],
       "ambient_audio": "audio/ambient_river.mp3"
+    },
+    {
+      "id": "pool",
+      "name": "The Spring Pool",
+      "background_key": "pool",
+      "background_file": "backgrounds/pool.webp",
+      "objects": [
+        "spring_pool",
+        "spring_boil",
+        "fern_ledges",
+        "trickle",
+        "orchids",
+        "pool_tree",
+        "pool_outflow",
+        "pool_to_creek",
+        "pool_morpho",
+        "pool_frog",
+        "pool_sulphur",
+        "nell"
+      ],
+      "character": {
+        "x": 380,
+        "y": 640,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [749, 551],
+          [742, 549],
+          [683, 563],
+          [428, 581],
+          [352, 608],
+          [343, 633],
+          [351, 664],
+          [414, 664],
+          [445, 617],
+          [460, 606],
+          [604, 596],
+          [716, 584],
+          [738, 565]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [380, 0],
+            [560, 0],
+            [560, 300],
+            [400, 300]
+          ],
+          "count": 10,
+          "angle": 80,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "period": [6, 11],
+          "size": [1, 2],
+          "opacity": 0.4,
+          "color": [
+            255,
+            240,
+            190
+          ]
+        },
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 160,
+            "y": 310,
+            "width": 560,
+            "height": 210
+          },
+          "anchor": "bright",
+          "threshold": 150,
+          "count": 12,
+          "color": [
+            230,
+            255,
+            250
+          ],
+          "opacity": 0.75
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 300,
+            "y": 170,
+            "width": 30,
+            "height": 160
+          },
+          "count": 6,
+          "angle": 90,
+          "spread": 4,
+          "speed": 40,
+          "sway": 0,
+          "period": [1.5, 3],
+          "size": 1,
+          "opacity": 0.5,
+          "color": [
+            225,
+            240,
+            250
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "Nothing here I need but the view. The creek's back down the path; my fire's beyond it.",
+          "nudge": "A good place to get my breath back."
+        },
+        {
+          "text": "My machete is strapped behind the Cub's seat.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.48,
+            "y": 0.3,
+            "radius": 0.3,
+            "color": [
+              255,
+              240,
+              180
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.12,
+            "alpha": 0.12
+          }
+        ]
+      },
+      "ambient_audio": "audio/ambient_creek.mp3"
+    },
+    {
+      "id": "swath",
+      "name": "The Swath",
+      "background_key": "swath",
+      "background_file": "backgrounds/swath.webp",
+      "objects": [
+        "wing_fabric",
+        "swath_view",
+        "snapped_trees",
+        "broken_stumps",
+        "fallen_log",
+        "lane_end",
+        "swath_to_crash",
+        "swath_sulphur",
+        "swath_morpho",
+        "nell"
+      ],
+      "character": {
+        "x": 480,
+        "y": 640,
+        "facing": "up",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [244, 614],
+          [338, 664],
+          [518, 664],
+          [689, 626],
+          [767, 591],
+          [773, 562],
+          [690, 551],
+          [550, 544],
+          [431, 544],
+          [351, 559],
+          [245, 590]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": {
+            "x": 250,
+            "y": 150,
+            "width": 460,
+            "height": 330
+          },
+          "count": 8,
+          "angle": 80,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "period": [6, 11],
+          "size": [1, 2],
+          "opacity": 0.3,
+          "color": [
+            255,
+            250,
+            220
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "This is the way I came in. The way out is the other way: water, fire, get found.",
+          "nudge": "Where the Cub came down."
+        },
+        {
+          "text": "My machete is strapped behind the Cub's seat.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.35,
+            "radius": 0.35,
+            "color": [
+              255,
+              240,
+              190
+            ],
+            "pulse_speed": 0.18,
+            "pulse_amount": 0.1,
+            "alpha": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "chicle",
+      "name": "The Chicle Grove",
+      "background_key": "chicle",
+      "background_file": "backgrounds/chicle.webp",
+      "objects": [
+        "chicle_trees",
+        "sap_bags",
+        "pole_ladder",
+        "cauldron",
+        "zapote",
+        "chicle_to_trail",
+        "chicle_morpho",
+        "chicle_sulphur",
+        "nell"
+      ],
+      "character": {
+        "x": 850,
+        "y": 590,
+        "facing": "left",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [852, 592],
+          [845, 582],
+          [745, 582],
+          [727, 588],
+          [602, 588],
+          [590, 586],
+          [583, 582],
+          [575, 571],
+          [554, 564],
+          [406, 576],
+          [298, 568],
+          [166, 587],
+          [164, 600],
+          [226, 624],
+          [420, 629],
+          [768, 617]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": {
+            "x": 650,
+            "y": 280,
+            "width": 60,
+            "height": 160
+          },
+          "count": 10,
+          "angle": -90,
+          "spread": 10,
+          "speed": 10,
+          "sway": 5,
+          "period": [5, 8],
+          "size": [2, 4],
+          "opacity": 0.35,
+          "color": [
+            210,
+            214,
+            220
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [400, 0],
+            [520, 0],
+            [500, 300],
+            [420, 300]
+          ],
+          "count": 6,
+          "angle": 80,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "period": [6, 11],
+          "size": [1, 2],
+          "opacity": 0.35,
+          "color": [
+            255,
+            240,
+            190
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "Tito's fallen fruit is safe to eat when I'm worn out. Back at his camp, he knows the valley.",
+          "nudge": "Fruit I can name."
+        },
+        {
+          "text": "My machete is strapped behind the Cub's seat.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "sprite_filter": "brightness(0.85)",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.47,
+            "y": 0.15,
+            "radius": 0.22,
+            "color": [
+              255,
+              236,
+              170
+            ],
+            "pulse_speed": 0.17,
+            "pulse_amount": 0.12,
+            "alpha": 0.12
+          },
+          {
+            "x": 0.69,
+            "y": 0.74,
+            "radius": 0.08,
+            "color": [
+              255,
+              150,
+              70
+            ],
+            "pulse_speed": 0.9,
+            "pulse_amount": 0.25,
+            "alpha": 0.12
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruin",
+      "name": "The Ruin",
+      "background_key": "ruin",
+      "background_file": "backgrounds/ruin.webp",
+      "objects": [
+        "stair",
+        "temple_door",
+        "stela",
+        "fallen_blocks",
+        "ruin_roots",
+        "ruin_to_fig",
+        "ruin_to_aguada",
+        "ruin_sulphur",
+        "ruin_morpho",
+        "nell"
+      ],
+      "character": {
+        "x": 300,
+        "y": 600,
+        "facing": "right",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [155, 581],
+          [195, 609],
+          [306, 634],
+          [414, 625],
+          [558, 596],
+          [701, 586],
+          [809, 568],
+          [862, 543],
+          [852, 537],
+          [768, 542],
+          [739, 541],
+          [737, 554],
+          [720, 565],
+          [632, 566],
+          [620, 564],
+          [607, 554],
+          [605, 530],
+          [530, 516],
+          [419, 510],
+          [344, 522],
+          [336, 532],
+          [325, 537],
+          [248, 538],
+          [213, 544]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [420, 0],
+            [580, 0],
+            [560, 260],
+            [440, 260]
+          ],
+          "count": 10,
+          "angle": 80,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "period": [6, 11],
+          "size": [1, 2],
+          "opacity": 0.4,
+          "color": [
+            255,
+            240,
+            190
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "That stair is coming apart under its own weight, and there's nothing up there I need.",
+          "nudge": "Not everything old is worth climbing."
+        },
+        {
+          "text": "My machete is strapped behind the Cub's seat.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "sprite_filter": "brightness(0.85)",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.52,
+            "y": 0.28,
+            "radius": 0.22,
+            "color": [
+              255,
+              236,
+              170
+            ],
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.12,
+            "alpha": 0.12
+          }
+        ]
+      }
+    },
+    {
+      "id": "aguada",
+      "name": "The Old Reservoir",
+      "background_key": "aguada",
+      "background_file": "backgrounds/aguada.webp",
+      "objects": [
+        "aguada_water",
+        "bank",
+        "croc",
+        "maya_wall",
+        "lilies",
+        "sky_gap",
+        "aguada_to_ruin",
+        "aguada_morpho",
+        "aguada_frog",
+        "nell"
+      ],
+      "character": {
+        "x": 190,
+        "y": 596,
+        "facing": "right",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [168, 598],
+          [185, 609],
+          [252, 624],
+          [425, 624],
+          [608, 620],
+          [747, 611],
+          [769, 592],
+          [666, 588],
+          [451, 588],
+          [187, 593]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 220,
+            "y": 350,
+            "width": 620,
+            "height": 170
+          },
+          "anchor": "bright",
+          "threshold": 120,
+          "count": 8,
+          "color": [
+            230,
+            250,
+            255
+          ],
+          "opacity": 0.6
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 200,
+            "y": 260,
+            "width": 600,
+            "height": 90
+          },
+          "count": 10,
+          "angle": 0,
+          "spread": 10,
+          "speed": 4,
+          "sway": 3,
+          "period": [8, 14],
+          "size": [3, 6],
+          "opacity": 0.18,
+          "color": [
+            235,
+            235,
+            210
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "Something lives in that pond. I'll keep well back from the edge and drink boiled water.",
+          "nudge": "Still water, and two eyes in it."
+        },
+        {
+          "text": "My machete is strapped behind the Cub's seat.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never flies without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "sprite_filter": "brightness(0.85)",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.48,
+            "y": 0.15,
+            "radius": 0.25,
+            "color": [
+              255,
+              245,
+              210
+            ],
+            "pulse_speed": 0.18,
+            "pulse_amount": 0.12,
+            "alpha": 0.12
+          }
+        ]
+      }
     }
   ],
   "items": [
@@ -3375,6 +4096,70 @@
       }
     },
     {
+      "id": "crash_to_swath",
+      "name": "The lane the Cub cut",
+      "description": "The lane of broken trees the Cub tore coming in.",
+      "position": {
+        "x": 560,
+        "y": 648
+      },
+      "size": {
+        "width": 260,
+        "height": 72
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "The lane the Cub cut"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The lane my wing tore through the trees, coming in. Daylight at the end of it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "swath",
+              "at": {
+                "x": 480,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "swath",
+              "at": {
+                "x": 480,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 640,
+        "y": 596,
+        "facing": "down"
+      }
+    },
+    {
       "id": "crash_morpho",
       "name": "Blue morpho",
       "description": "Blue morpho.",
@@ -4013,6 +4798,70 @@
         "x": 746,
         "y": 592,
         "facing": "right"
+      }
+    },
+    {
+      "id": "creek_to_pool",
+      "name": "Side stream",
+      "description": "A side stream coming down behind the bamboo.",
+      "position": {
+        "x": 590,
+        "y": 290
+      },
+      "size": {
+        "width": 110,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Side stream"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "pool",
+              "at": {
+                "x": 380,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "pool",
+              "at": {
+                "x": 380,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 608,
+        "y": 555,
+        "facing": "up"
       }
     },
     {
@@ -5363,6 +6212,70 @@
         "x": 146,
         "y": 596,
         "facing": "left"
+      }
+    },
+    {
+      "id": "fig_to_ruin",
+      "name": "Path east",
+      "description": "A path going on east past the fig.",
+      "position": {
+        "x": 880,
+        "y": 400
+      },
+      "size": {
+        "width": 80,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Path east"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A path going on east past the fig, between stones too square to be rocks."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "ruin",
+              "at": {
+                "x": 300,
+                "y": 600
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "ruin",
+              "at": {
+                "x": 300,
+                "y": 600
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 568,
+        "facing": "right"
       }
     },
     {
@@ -7063,6 +7976,70 @@
         "x": 300,
         "y": 576,
         "facing": "down"
+      }
+    },
+    {
+      "id": "trail_to_chicle",
+      "name": "Path behind the shelter",
+      "description": "A path behind the shelter, into the trees.",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "size": {
+        "width": 100,
+        "height": 230
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Path behind the shelter"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A path behind his shelter, and trees slashed in zigzags along it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chicle",
+              "at": {
+                "x": 850,
+                "y": 590
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "chicle",
+              "at": {
+                "x": 850,
+                "y": 590
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 244,
+        "y": 552,
+        "facing": "left"
       }
     },
     {
@@ -10519,6 +11496,3043 @@
       "position": {
         "x": 162,
         "y": 440
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/frog.png",
+        "frame_width": 9,
+        "frame_height": 6,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "spring_pool",
+      "name": "Spring pool",
+      "description": "A round pool of jade-green water over white sand.",
+      "position": {
+        "x": 150,
+        "y": 300
+      },
+      "size": {
+        "width": 560,
+        "height": 230
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Spring pool"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_spring",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "Water coming up out of the limestone through white sand, clear as window glass. Spring water at its source is the safest water there is, and Pruitt still boiled his: safest isn't safe."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A swim? It's ten feet deep in the middle and cold as a bank vault. I'll admire it from here."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "bamboo_tube"
+            },
+            {
+              "type": "add_item",
+              "item": "tube_creek"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/splash.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I fill the bamboo where the water's clearest. It still gets boiled."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_creek",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's full."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_boiled",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That's boiled. I'm not topping it up with raw."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sparks over a spring. Even the water looks unimpressed."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 520,
+        "y": 575,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "spring_boil",
+      "name": "The spring",
+      "description": "White sand stirring where the water wells up.",
+      "position": {
+        "x": 380,
+        "y": 360
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The spring"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The spring itself: a patch of white sand that boils and boils without ever getting hot, the grains dancing where the water comes up from under the hill."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Out in the middle, ten feet down. I'll let it boil without me."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "fern_ledges",
+      "name": "Fern ledges",
+      "description": "Gray limestone ledges hung with dripping ferns.",
+      "position": {
+        "x": 330,
+        "y": 130
+      },
+      "size": {
+        "width": 470,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fern ledges"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ledges of gray limestone hung with curtains of maidenhair fern, every frond dripping. The whole hill is a sponge, and this is where it's wrung out."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cool, wet stone and ferns as soft as hair. Too slick to climb, and nothing up there I need."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "trickle",
+      "name": "Trickle",
+      "description": "A thin silver fall of water down the ledges.",
+      "position": {
+        "x": 290,
+        "y": 160
+      },
+      "size": {
+        "width": 50,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Trickle"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A thread of water running off the ledge into the pool, never louder than a tap left on."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "orchids",
+      "name": "Orchids",
+      "description": "Pale pink orchids on the big tree.",
+      "position": {
+        "x": 820,
+        "y": 200
+      },
+      "size": {
+        "width": 130,
+        "height": 110
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Orchids"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Orchids, pink and white, growing on the bark with their roots in the air. Somebody in Philadelphia would pay a month's wages for that spray. Here they're just Tuesday."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I leave them where they've lived all along."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "pool_tree",
+      "name": "Big tree",
+      "description": "A huge old tree with its roots in the water.",
+      "position": {
+        "x": 620,
+        "y": 0
+      },
+      "size": {
+        "width": 220,
+        "height": 520
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Big tree"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I lived out here, I'd build my house right here and never leave."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The roots are worn smooth and cool, and slick with moss."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "pool_outflow",
+      "name": "Outflow",
+      "description": "The pool spilling over rocks into a little stream.",
+      "position": {
+        "x": 60,
+        "y": 470
+      },
+      "size": {
+        "width": 200,
+        "height": 110
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Outflow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The pool spills over the rocks and runs off downhill: the side stream I followed up here from the creek. All water goes the same way in the end."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "pool_to_creek",
+      "name": "Back down to the creek",
+      "description": "The path back down beside the stream.",
+      "position": {
+        "x": 300,
+        "y": 650
+      },
+      "size": {
+        "width": 160,
+        "height": 70
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back down to the creek"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The path back down beside the stream, to the creek."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "creek",
+              "at": {
+                "x": 608,
+                "y": 555
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "creek",
+              "at": {
+                "x": 608,
+                "y": 555
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 380,
+        "y": 640,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "pool_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 128,
+        "y": 292
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "pool_frog",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 300,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/frog.png",
+        "frame_width": 9,
+        "frame_height": 6,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "pool_sulphur",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 742,
+        "y": 590
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sulphur.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "wing_fabric",
+      "name": "Yellow fabric",
+      "description": "A long strip of yellow fabric caught in a broken tree.",
+      "position": {
+        "x": 205,
+        "y": 110
+      },
+      "size": {
+        "width": 200,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow fabric"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_fabric",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this rag is all that shows."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Thirty feet up a broken trunk. It can fly there for me."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "swath_view",
+      "name": "The valley to the south",
+      "description": "Blue hills through the end of the lane.",
+      "position": {
+        "x": 380,
+        "y": 170
+      },
+      "size": {
+        "width": 200,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The valley to the south"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The way the Cub and I came in: up that slope, through the treetops, at sixty miles an hour with nothing turning in front of me. Hills behind hills to the south, and not a roof in any of them."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "snapped_trees",
+      "name": "Snapped trees",
+      "description": "Saplings snapped off at the height of a wing.",
+      "position": {
+        "x": 220,
+        "y": 300
+      },
+      "size": {
+        "width": 110,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Snapped trees"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Snapped at the height of my wings, fresh pale wood like broken bread. Every one of them slowed me down a little. Thank you, trees."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Splinters like knitting needles. I keep my hands to myself."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "broken_stumps",
+      "name": "Broken trunks",
+      "description": "Tall trunks broken off short, white wood showing.",
+      "position": {
+        "x": 620,
+        "y": 170
+      },
+      "size": {
+        "width": 180,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Broken trunks"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bigger trees, broken off higher up. The Cub hit those with her wheels, I think. I heard it happen and thought it was me."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "fallen_log",
+      "name": "Fallen trunk",
+      "description": "A tree trunk lying along the edge of the lane.",
+      "position": {
+        "x": 580,
+        "y": 400
+      },
+      "size": {
+        "width": 260,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fallen trunk"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A trunk the Cub knocked flat, roots and all, with the bark split down its length."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I don't put my hand under a log in this country. Tito would tell me that, if I asked."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Chopping a fallen trunk won't get me anywhere. It's wet right through."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "lane_end",
+      "name": "End of the lane",
+      "description": "Where the lane drops off down the hill.",
+      "position": {
+        "x": 420,
+        "y": 390
+      },
+      "size": {
+        "width": 130,
+        "height": 70
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "End of the lane"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Past the end of the lane the hill falls away into the treetops."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing down there but trees and more trees."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "swath_to_crash",
+      "name": "Back to the crash",
+      "description": "The lane back up to the Cub.",
+      "position": {
+        "x": 300,
+        "y": 660
+      },
+      "size": {
+        "width": 360,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back to the crash"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back up the lane to the Cub."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "crash",
+              "at": {
+                "x": 640,
+                "y": 596
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "crash",
+              "at": {
+                "x": 640,
+                "y": 596
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 640,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "swath_sulphur",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 800,
+        "y": 322
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sulphur.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "swath_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 742,
+        "y": 592
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "chicle_trees",
+      "name": "Chicle trees",
+      "description": "Tall sapodilla trees slashed in zigzags.",
+      "position": {
+        "x": 160,
+        "y": 0
+      },
+      "size": {
+        "width": 680,
+        "height": 470
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Chicle trees"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's the gum in every pack of chewing gum in America."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sticky as a promise. It's Tito's living, not mine."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cut Tito's trees? He'd feed me to the monkey, and he'd be right."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sap in my water pot? I'd be chewing it till Christmas."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "sap_bags",
+      "name": "Sap bags",
+      "description": "Canvas bags tied at the foot of each tree.",
+      "position": {
+        "x": 200,
+        "y": 450
+      },
+      "size": {
+        "width": 600,
+        "height": 110
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sap bags"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself so they don't leak."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Heavy and warm and none of my business."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "pole_ladder",
+      "name": "Climbing pole",
+      "description": "A notched pole leaning on the first tree.",
+      "position": {
+        "x": 230,
+        "y": 230
+      },
+      "size": {
+        "width": 80,
+        "height": 320
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Climbing pole"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A climbing pole with notches cut for toes. Tito goes up that with a machete in his teeth, at his age."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've done my climbing for today. That's his ladder and his tree."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "cauldron",
+      "name": "Iron cauldron",
+      "description": "A black iron cauldron steaming over a small fire.",
+      "position": {
+        "x": 610,
+        "y": 420
+      },
+      "size": {
+        "width": 120,
+        "height": 140
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Iron cauldron"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A black iron pot on three stones. He boils the sap down in it till it's thick enough to pour into blocks. It smells like warm rubber and burnt sugar."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I put my hand near it and take it back. Hot."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_creek",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's full of chicle. Boiled water that tastes of gum? My own fire, thank you."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ocote",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own fire."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tinder",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "His fire is lit. Mine isn't. The crumbs go in my own ring."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 585,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "zapote",
+      "name": "Fallen fruit",
+      "description": "Round brown fruits on the ground.",
+      "position": {
+        "x": 390,
+        "y": 500
+      },
+      "size": {
+        "width": 80,
+        "height": 60
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fallen fruit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sapodilla fruit, fallen and ripe: brown and rough outside like a potato, sweet as brown sugar inside. Chicozapote. Fruit I can name."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "ate_zapote",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_zapote",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit."
+            },
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_zapote",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_zapote",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Another one, brown-sugar sweet. My legs come back to me."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "They open fine with thumbs."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 492,
+        "y": 592,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "chicle_to_trail",
+      "name": "Back to Tito's camp",
+      "description": "The path back to the shelter.",
+      "position": {
+        "x": 890,
+        "y": 420
+      },
+      "size": {
+        "width": 70,
+        "height": 200
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back to Tito's camp"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back to Tito's camp."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "trail",
+              "at": {
+                "x": 244,
+                "y": 552
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "trail",
+              "at": {
+                "x": 244,
+                "y": 552
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 850,
+        "y": 590,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "chicle_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 588,
+        "y": 300
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "chicle_sulphur",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 742,
+        "y": 592
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sulphur.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "stair",
+      "name": "Stone stair",
+      "description": "A broken stair straight up the front of the mound.",
+      "position": {
+        "x": 420,
+        "y": 190
+      },
+      "size": {
+        "width": 140,
+        "height": 290
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Stone stair"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A stair straight up the front of the mound, every block tilted a different way, and a good many of them already at the bottom. The roots have been taking it apart for a thousand years."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "stair_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "stair_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stair_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.2
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Ancient History",
+                          "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "stair_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "stair_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stair_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.2
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Ancient History",
+                          "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tied to what? The only thing up there is the doorway, and it's held up by roots."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Chip at a thousand-year-old stair? It's coming down fine without my help."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 535,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "temple_door",
+      "name": "Doorway",
+      "description": "A dark doorway at the top of the mound.",
+      "position": {
+        "x": 500,
+        "y": 90
+      },
+      "size": {
+        "width": 80,
+        "height": 100
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Doorway"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A little dark doorway at the top, the lintel still across it. Whatever was kept in there, the jungle had it first."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's at the top of the stair, and the stair is the trouble."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "stela",
+      "name": "Carved stone",
+      "description": "A tall carved stone, worn smooth by rain.",
+      "position": {
+        "x": 130,
+        "y": 220
+      },
+      "size": {
+        "width": 120,
+        "height": 250
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Carved stone"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. People lived here once, a lot of them, and where people lived there was water."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Warm from the sun. I don't know who he was, but he's been standing longer than anybody."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No. He's survived worse than me."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 240,
+        "y": 560,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "fallen_blocks",
+      "name": "Fallen blocks",
+      "description": "Carved blocks fallen from the stair, half in the leaves.",
+      "position": {
+        "x": 300,
+        "y": 400
+      },
+      "size": {
+        "width": 120,
+        "height": 90
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fallen blocks"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Blocks fallen off the stair, some of them carved with faces. They came down without anybody's help. That's worth remembering."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Too heavy to shift, and I'd rather not find out what lives underneath."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "ruin_roots",
+      "name": "Fig roots",
+      "description": "Strangler fig roots pouring down the mound.",
+      "position": {
+        "x": 580,
+        "y": 130
+      },
+      "size": {
+        "width": 160,
+        "height": 360
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fig roots"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A strangler fig has grown over the side of the mound like candle wax. Give it another hundred years and it'll be a fig with a temple inside."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "ruin_to_fig",
+      "name": "Back to the fig",
+      "description": "The path back to the strangler fig.",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "size": {
+        "width": 90,
+        "height": 200
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back to the fig"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back west to the fig."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "fig",
+              "at": {
+                "x": 760,
+                "y": 568
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "fig",
+              "at": {
+                "x": 760,
+                "y": 568
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 174,
+        "y": 580,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "ruin_to_aguada",
+      "name": "Path on",
+      "description": "A path going on east into the forest.",
+      "position": {
+        "x": 900,
+        "y": 400
+      },
+      "size": {
+        "width": 60,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Path on"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The path goes on east, downhill, toward a smell of still water."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "aguada",
+              "at": {
+                "x": 190,
+                "y": 596
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "aguada",
+              "at": {
+                "x": 190,
+                "y": 596
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 828,
+        "y": 549,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "ruin_sulphur",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 790,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sulphur.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "ruin_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 742,
+        "y": 590
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "aguada_water",
+      "name": "Old reservoir",
+      "description": "A still pond of dark water and lilies.",
+      "position": {
+        "x": 200,
+        "y": 340
+      },
+      "size": {
+        "width": 660,
+        "height": 180
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Old reservoir"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out in the middle a knobbly log with two bumps on one end."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sparks over a pond. The lilies don't care, and neither does whatever's in it."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 590,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "bank",
+      "name": "Water's edge",
+      "description": "The grass bank between the path and the water.",
+      "position": {
+        "x": 200,
+        "y": 520
+      },
+      "size": {
+        "width": 620,
+        "height": 44
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Water's edge"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two slide marks in the clay at the water's edge, each as wide as a wheelbarrow and worn smooth. Something heavy comes out here to lie in the sun, and goes back in. I'll keep to the path."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "croc_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "croc_warned",
+              "value": "true"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 548]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [520, 462],
+                    [490, 508]
+                  ],
+                  "seconds": 0.6
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "message",
+                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [480, 604]
+                  ],
+                  "seconds": 0.7,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc",
+                      "path": [
+                        [490, 508],
+                        [520, 462]
+                      ],
+                      "seconds": 3.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Back down to the edge, quick, while it's away. It never went away."
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 548],
+                        [500, 522]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.1,
+                  "effects": [
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Water Lily",
+                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+                      "sound": "audio/death.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 590,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "croc",
+      "name": "Crocodile",
+      "description": "A crocodile's eyes and snout among the lilies.",
+      "position": {
+        "x": 520,
+        "y": 462
+      },
+      "size": {
+        "width": 80,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Crocodile"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not a log. Two eyes and the knobs of a snout above the water, watching me without blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for something thirsty."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nice crocodile. It says nothing, which is all a crocodile ever says."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/splash.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I slap the water at the very edge with a stick, to see what it does. It does nothing at all, which is worse."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bananas",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It doesn't eat bananas. It eats whatever comes to the water to drink."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 590,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/croc.png",
+        "frame_width": 34,
+        "frame_height": 6,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
+      "id": "maya_wall",
+      "name": "Old stones",
+      "description": "Gray stone blocks half sunk in the far bank.",
+      "position": {
+        "x": 540,
+        "y": 290
+      },
+      "size": {
+        "width": 230,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Old stones"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old wall. The ruin's people drank from here."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "lilies",
+      "name": "Water lilies",
+      "description": "White water lilies on the pond.",
+      "position": {
+        "x": 300,
+        "y": 450
+      },
+      "size": {
+        "width": 440,
+        "height": 70
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Water lilies"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "White water lilies, open in the sun, as if somebody set a table out on the water."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Out on the water, past the edge. I'll look."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "sky_gap",
+      "name": "Gap in the canopy",
+      "description": "Blue sky through a gap in the trees.",
+      "position": {
+        "x": 390,
+        "y": 0
+      },
+      "size": {
+        "width": 140,
+        "height": 210
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Gap in the canopy"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Blue sky, straight up, the first I've seen since I hit the trees. Too small a gap for anyone to see me through it."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "aguada_to_ruin",
+      "name": "Back to the ruin",
+      "description": "The path back to the temple mound.",
+      "position": {
+        "x": 0,
+        "y": 440
+      },
+      "size": {
+        "width": 90,
+        "height": 200
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back to the ruin"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back to the temple mound."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "ruin",
+              "at": {
+                "x": 828,
+                "y": 549
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "ruin",
+              "at": {
+                "x": 828,
+                "y": 549
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 180,
+        "y": 596,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "aguada_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 806,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "aguada_frog",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 778,
+        "y": 478
       },
       "size": {
         "width": 10,

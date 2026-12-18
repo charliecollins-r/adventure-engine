@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.138,
+ "total_usd_est": 2.473,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -390,6 +390,61 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the opening's first shot (Dec 18 2026): the valley from high above its south end, the giant fig as a landmark and the Cub going down just west of it, where the map puts the crash (the opening used to reuse the view from the fig's top)"
+  },
+  {
+   "out": "backgrounds/raw/pool.png",
+   "prompt": "scripts/prompts/pool.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the spring pool up a side stream from the creek (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/ruin.png",
+   "prompt": "scripts/prompts/ruin.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the Maya temple mound east of the fig, its loose stair a warned death (side view; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/aguada.png",
+   "prompt": "scripts/prompts/aguada.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the old Maya reservoir beyond the ruin, a crocodile in the lilies a warned death (side view; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/chicle.png",
+   "prompt": "scripts/prompts/chicle.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Tito's tapped chicle grove behind his shelter, fallen sapodilla fruit to eat (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/swath.png",
+   "prompt": "scripts/prompts/swath.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the lane of snapped trees the Cub cut coming in, south of the crash (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
   }
  ]
 }

@@ -1,6 +1,6 @@
 # Follow the Water — design
 
-**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): nine fair Sierra deaths, each
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): eleven fair Sierra deaths, each
 warned or seen first, never on the way to winning; no gore. **Art:** low-resolution 1990 VGA
 pixel art at the 1993 density, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (the owner raised it from 320x180
 on Dec 16 2026: "a bit too janky"), every picture made by the agent through the Gemini API
@@ -33,7 +33,7 @@ see her.
 The climax plays in the room: a driftwood fire on the gravel bar, green leaves heaped on it for white smoke, the launch
 rounding the bend, the mirror's flash aimed through her fingers, the horn, the launch turning in.
 
-## The map (9 screens: left, right or up from the crash)
+## The map (9 screens on the way: left, right or up from the crash; five side views below)
 
 ```
                                [canopy] (close-up lookout, up the fig's hollow)
@@ -63,6 +63,30 @@ rounding the bend, the mirror's flash aimed through her fingers, the horn, the l
 
 No dead-end mazes and no wandering: every exit is a named path the hero describes, every screen has a job. The only dead
 end, the falls, is the point: it shows the river and why she can't go that way.
+
+## The five side views (owner, Dec 18 2026: "more vast", open from the start)
+
+The owner asked for five more views, open almost from the first minute, two of them dangerous, the rest for the beauty
+of the place, so the first adventure most people try feels bigger. None is on the main path; each hangs off a room of
+the first minutes and is reached on screen (she walks off toward it and arrives from the matching side):
+
+```
+       [pool]                          [ruin] -- [aguada]
+         |                               |
+      [creek] -- [CRASH] -- [fig] -------+
+  [chicle] -- [trail]   |
+                     [swath]
+```
+
+| View | Reached from | What it is | Danger or gift |
+| --- | --- | --- | --- |
+| `pool` The Spring Pool | the creek's side stream, behind the bamboo | where a stream rises out of limestone: jade water over white sand, dripping fern ledges, orchids | beauty; Pruitt's lesson on spring water (bonus); she can fill the bamboo here too |
+| `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus) |
+| `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
+| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair |
+| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile's eyes in the open water (drawn in code) | danger: the crocodile at the water's edge (owner, Dec 18 2026: get too close to the edge and it gets you): the clay path is the floor and safe; the grass bank is the edge, walked onto only on a Move, Hand or the bamboo on the bank or the pond; a Look at the bank reads the slide marks |
+
+No item moved: the main chain stays as short as it was. The fruit is a second way to Energy, not a gate.
 
 ## Items (10 to carry, 12 ids): each one a real piece of survival practice
 
@@ -151,6 +175,8 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
 | Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
+| Ancient History | ruin, Hand or Move on the stair | a block rocks under her boot and bounces down past her | the stair comes down with her |
+| Water Lily | old reservoir, walking onto the bank at the water's edge (Move, Hand or the bamboo on the bank or the pond) | the bank's slide marks (Look); the first time onto the edge the crocodile comes for the bank and she backs off up the path | the crocodile |
 | Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
 
 Don Tito warns about the snake, raw water and the river ("What should I watch out for?").
@@ -158,8 +184,8 @@ Don Tito warns about the snake, raw water and the river ("What should I watch ou
 ## Score
 
 21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
-white smoke 1, the flash 2) and five bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
-the sun, the falls, the vine) as `bonus: true` points.
+white smoke 1, the flash 2) and eight bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
+the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit) as `bonus: true` points.
 
 ## The intro (about 12 s, `setting.intro_scenes`)
 
@@ -198,7 +224,9 @@ None so far. Eating and drinking use `character.object_id` (a click on the hero 
 | 19-20 | two tries at redrawing the 320 crash room on a 480 grid (as edits of it): both came back on the 320 grid; discarded | 3.1 flash | 0.134 |
 | 21 | the crash room again, fresh from text alone, Blackmarsh's cell attached for its pixel size only: a true 480 grid | 3.1 flash | 0.067 |
 | 22-30 | the other eight rooms and the win card at 480x270, each with the new crash attached (the win card with the river) | 3.1 flash | 0.603 |
-| | **Spent** | | **about 1.90** of the 5.00 cap |
+| 31 | the opening's valley (Dec 18 2026) | 3.1 flash | 0.067 |
+| 32-36 | the five side views (Dec 18 2026), each with the crash attached, each first try on the 2.865 grid | 3.1 flash | 0.335 |
+| | **Spent** | | **about 2.47** of the 5.00 cap (the side views: 0.34 of their 1.00 cap) |
 
 The sprite sheets were not re-made for 480x270: they were drawn far finer than the game reads them (Nell is 125-170
 drawn blocks tall; the game reads her 87), so `build_sprites.py` reads the same sheets again at the finer step.
@@ -256,6 +284,15 @@ the catch-alls (`metadata.lint.voice_pending`).
 - `ridge`: black lightning-killed pines, a charred stump with an amber resin heart; a bush of shiny red berries; a cliff
   edge at the left where the path drops.
 - `cave`: a limestone arch with stone teeth; a low passage where the stream goes in, a tall narrow crack at the right.
+- `pool`: a round jade pool with white sand boiling at its centre, gray fern-hung ledges behind with a trickle at the
+  left, a big tree with pink orchids at the right, the outflow over rocks at the bottom left; pale sand in front.
+- `swath`: a lane of snapped trunks leading away to a blue valley, a yellow fabric strip in a broken tree at top left, a
+  fallen trunk at the right.
+- `chicle`: three sapodilla trunks slashed in zigzags with sap bags at their feet, a notched pole on the left one, a
+  black cauldron steaming on stones at the right, fallen fruit by the middle tree.
+- `ruin`: a stepped mound with a broken stair to a doorway, fig roots down its right side, a carved stela on the left,
+  fallen blocks on the plaza.
+- `aguada`: a dark lily pond across the middle, old stone blocks on the far bank at the right, a gap of blue sky above.
 - `river`: the stream comes out under rock at the left; a gravel bar with a heap of bleached driftwood; green cane at
   the right; the brown river beyond.
 
