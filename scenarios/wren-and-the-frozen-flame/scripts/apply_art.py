@@ -76,6 +76,7 @@ ch['scale'] = 2.0
 ch['shadow'] = {'width': 52, 'height': 10, 'color': 'rgba(30,20,25,0.7)', 'opacity': 0.75, 'offset_y': -2}
 ch['walk_speed'] = PACE['walk_speed']
 ch['talk_facing'] = 'camera'
+ch['walk_in'] = True        # through a door she walks a few steps into the room, never pops in standing at the jamb
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 # start spots on open floor, clear of what she might talk about (the den: by the barn doors, looking at Cinder)
@@ -185,13 +186,14 @@ for oid, st in list(states.items()) + list(idle.items()):
     o['position'] = st['position']
 
 # ── effects: arrivals and the walk out of the barn ───────────────────────────────────────────────────────────────
-ARRIVE = {  # the door each room's exit leads through, by the object that takes her there
-    'nav_workshop': {'x': 850, 'y': 650},            # den → workshop, in at its right door
-    'nav_warmhouse': {'x': 830, 'y': 640},           # workshop → warm house, in at its right door
-    'nav_den': {'x': 110, 'y': 655},                 # workshop → den, in at its left door
-    'nav_workshop_back': {'x': 110, 'y': 648},       # warm house → workshop, in at its left door
+ARRIVE = {  # the door each room's exit leads through, by the object that takes her there, facing into the room
+    'nav_workshop': {'x': 850, 'y': 650, 'facing': 'left'},     # den → workshop, in at its right door
+    'nav_warmhouse': {'x': 830, 'y': 640, 'facing': 'left'},    # workshop → warm house, in at its right door
+    'nav_den': {'x': 110, 'y': 655, 'facing': 'right'},         # workshop → den, in at its left door
+    'nav_workshop_back': {'x': 110, 'y': 648, 'facing': 'right'},  # warm house → workshop, in at its left door
 }
 BARN_PATH = [[860, 650], [895, 628], [920, 610]]   # into the open doorway, then out of sight
+CINDER_OUT = [[256, 549], [560, 575], [790, 600], [905, 600]]   # Cinder across the floor, behind Wren, out the doors
 
 
 def fix(x, owner):
@@ -201,6 +203,12 @@ def fix(x, owner):
             x['at'] = dict(ARRIVE[owner])
         if t == 'traverse' and owner == 'barn_doors':
             x['path'] = [list(p) for p in BARN_PATH]
+        if owner == 'barn_doors' and x.get('object') == 'cinder_warm' and t in ('hide_object', 'move_object'):
+            # "Cinder bounds past me into the sunshine": she runs out through the open doors on screen (she used to
+            # vanish where she lay)
+            x.clear()
+            x.update({'type': 'move_object', 'object': 'cinder_warm', 'path': [list(p) for p in CINDER_OUT],
+                      'seconds': 1.1, 'hide_at_end': True, 'fade_out': 0.3})
         for v in x.values():
             fix(v, owner)
     elif isinstance(x, list):

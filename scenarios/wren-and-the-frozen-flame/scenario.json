@@ -2841,8 +2841,29 @@
           ],
           "then": [
             {
-              "type": "hide_object",
-              "object": "cinder_warm"
+              "type": "move_object",
+              "object": "cinder_warm",
+              "path": [
+                [
+                  256,
+                  549
+                ],
+                [
+                  560,
+                  575
+                ],
+                [
+                  790,
+                  600
+                ],
+                [
+                  905,
+                  600
+                ]
+              ],
+              "seconds": 1.1,
+              "hide_at_end": true,
+              "fade_out": 0.3
             },
             {
               "type": "message",
@@ -2890,8 +2911,29 @@
           ],
           "then": [
             {
-              "type": "hide_object",
-              "object": "cinder_warm"
+              "type": "move_object",
+              "object": "cinder_warm",
+              "path": [
+                [
+                  256,
+                  549
+                ],
+                [
+                  560,
+                  575
+                ],
+                [
+                  790,
+                  600
+                ],
+                [
+                  905,
+                  600
+                ]
+              ],
+              "seconds": 1.1,
+              "hide_at_end": true,
+              "fade_out": 0.3
             },
             {
               "type": "message",
@@ -3016,7 +3058,8 @@
               "view": "workshop",
               "at": {
                 "x": 850,
-                "y": 650
+                "y": 650,
+                "facing": "left"
               }
             }
           ]
@@ -3030,7 +3073,8 @@
               "view": "workshop",
               "at": {
                 "x": 850,
-                "y": 650
+                "y": 650,
+                "facing": "left"
               }
             }
           ]
@@ -4171,7 +4215,8 @@
               "view": "warmhouse",
               "at": {
                 "x": 830,
-                "y": 640
+                "y": 640,
+                "facing": "left"
               }
             }
           ]
@@ -4185,7 +4230,8 @@
               "view": "warmhouse",
               "at": {
                 "x": 830,
-                "y": 640
+                "y": 640,
+                "facing": "left"
               }
             }
           ]
@@ -4236,7 +4282,8 @@
               "view": "den",
               "at": {
                 "x": 110,
-                "y": 655
+                "y": 655,
+                "facing": "right"
               }
             }
           ]
@@ -4250,7 +4297,8 @@
               "view": "den",
               "at": {
                 "x": 110,
-                "y": 655
+                "y": 655,
+                "facing": "right"
               }
             }
           ]
@@ -5459,7 +5507,8 @@
               "view": "workshop",
               "at": {
                 "x": 110,
-                "y": 648
+                "y": 648,
+                "facing": "right"
               }
             }
           ]
@@ -5473,7 +5522,8 @@
               "view": "workshop",
               "at": {
                 "x": 110,
-                "y": 648
+                "y": 648,
+                "facing": "right"
               }
             }
           ]
@@ -5623,7 +5673,8 @@
       ],
       "volume": 0.35
     },
-    "talk_facing": "camera"
+    "talk_facing": "camera",
+    "walk_in": true
   },
   "phases": [
     {
