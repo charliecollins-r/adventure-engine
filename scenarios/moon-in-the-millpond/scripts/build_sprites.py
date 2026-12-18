@@ -138,8 +138,25 @@ k_side = h(side[0]) / HERO_H
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
 idle_front = read(side_rgb, side[0], k_side, edge_only=True)
 # the side sheet came back with three walking frames, not four: two strides and a step with the back clog lifted
-# (the long nightgown hides the knees, so the cycle reads by the clogs): stride, lift, the other stride, lift
-walk_r = [read(side_rgb, side[i], k_side, edge_only=True) for i in (1, 3, 2, 3)]
+# (the long nightgown hides the knees, so the cycle reads by the shins and clogs): stride, lift, the other stride, lift.
+# Only the lift tells the legs apart (the far shin plum-dark, its clog mauve; the near shin brown, its clog pale): both
+# strides came back with two pale clogs, so the far leg's colours were the one leg that ever lifted, every step (a
+# limp). walk_legs (Halfmoon Ledge's method) paints the far leg's colours, taken from the lift, onto the leg behind in
+# the first stride and the leg in front in the second, and the second lift is the first with the legs' colours
+# traded: the dark leg lifts, steps through, and then the pale one does.
+from walk_legs import swap_legs, paint_leg, lum
+
+
+def shins(rgb, a):
+    """Her bare shins below the nightgown: warm and dark (not the pale clogs or the cream linen)."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (r > 40) & (r < 190) & (r > g + 12) & (r - b < 110) & (lum(rgb) < 120)
+
+
+S1, S2, LIFT = [read(side_rgb, side[i], k_side, edge_only=True) for i in (1, 2, 3)]
+LEGS = dict(cloth=shins, legs_from=0.86, boots_from=0.93)
+walk_r = [paint_leg(S1, 'back', LIFT, 'back', **LEGS), LIFT,
+          paint_leg(S2, 'front', LIFT, 'back', **LEGS), swap_legs(LIFT, 'contact', seam=False, **LEGS)]
 # the sheet came back with four walking toward us (a step, the pass, the other step, the pass) and four walking away
 walk_d = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (0, 1, 2, 3)]          # toward us
 walk_u = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (4, 5, 6, 7)]          # away
