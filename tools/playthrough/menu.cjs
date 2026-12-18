@@ -276,10 +276,10 @@ async function desktop(browser) {
     return { shown, total: r.querySelector('[data-tag-ruler]')?.children.length ?? chips.length, more: more ? Number(more.textContent.replace('+', '')) : 0, moreIn: !m || (m.right <= box.right + 1 && m.width > 0) };
   }));
   check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
-  // each card's maker line is its own metadata.made_by (the three showcases share the owner's words)
-  const makers = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => [c.getAttribute('data-showcase-card') !== null, c.querySelector('[data-card-maker]')?.textContent ?? '']));
-  const maker = [...new Set(makers.filter(([sc]) => sc).map(([, t]) => t))];
-  check(maker.length === 1 && /^Made by /.test(maker[0]), 'the Showcase cards say their maker line (metadata.made_by)', maker.join(' | '));
+  // who made them is said once, under the title; each shipped card shows its own spoiler-free tagline (owner, Dec 18 2026)
+  check(/^Made by an AI agent, with some human love$/.test(await page.$eval('[data-lobby-made]', (e) => e.textContent).catch(() => '')), 'the Play page says once, under its title, who made the adventures');
+  const blurbs = await page.$$eval('[data-adventure-card][data-showcase-card] [data-card-maker]', (els) => els.map((e) => ({ t: e.textContent, blurb: e.hasAttribute('data-card-blurb'), made: /^Made by/.test(e.textContent) })));
+  check(blurbs.length > 0 && blurbs.every((b) => b.blurb && !b.made), 'the shipped cards show a tagline, no maker line', JSON.stringify(blurbs.map((b) => b.t)));
   // the Play page follows scenarios/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own
   const manifest = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../scenarios/manifest.json'), 'utf8'));
   const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.getAttribute('data-adventure-card')));

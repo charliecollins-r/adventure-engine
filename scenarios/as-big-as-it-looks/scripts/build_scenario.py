@@ -945,8 +945,7 @@ scenario = {
                         "giant at the Very Far House, and the footbridge is out. Four screens where every puzzle is a "
                         "matter of size, and so is every way to come to grief: rivers, bluffs, bees and sheep are all "
                         "exactly as big as they look."),
-        'tagline': "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. "
-                   "Including the drop.",
+        'tagline': "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.",
         'difficulty': 'medium',
         'estimated_minutes': 20,
         'difficulty_rating': 5,

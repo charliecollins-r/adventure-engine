@@ -5,7 +5,7 @@ import { DIM, DISPLAY, GOLD, INK, UI } from './menuStyle';
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
  * the same card, the same size and the same layout, driven only by its scenario metadata: the cover painting edge to
- * edge with the title, one maker line (metadata.made_by, else the author: makerLine) and small chips on a dark fade (the
+ * edge with the title, one line: its spoiler-free tagline, else the maker line (makerLine) and small chips on a dark fade (the
  * play time, then metadata.tags as many as fit, then "+N"; coloured by family), and under it the action pill (Play, or
  * Continue from a save; Code when there are passwords) and a round "i". "i" opens About over the card itself (the
  * tagline, description, difficulty, play time, points, made_stats, made_note, made_prompt, credits, every tag), so cards
@@ -398,7 +398,9 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
         )}
         <div className="ae-card-cap">
           <h2 className="ae-card-name">{a.title}</h2>
-          <div data-card-maker className="ae-card-maker">{makerLine(a)}</div>
+          {/* a short, spoiler-free description, not a maker line: who made the shipped ones is said once, under the Play
+              page's title (owner, Dec 18 2026); an adventure with no tagline still says who made it */}
+          <div data-card-maker data-card-blurb={a.tagline ? '' : undefined} className="ae-card-maker">{a.tagline?.trim() || makerLine(a)}</div>
           <div className="ae-card-chips">
             {haveIt && <span data-card-have className="ae-chip" data-have="">✓ You have it</span>}
             {a.playTime && <span data-card-time className="ae-chip">{a.playTime}</span>}
@@ -582,7 +584,7 @@ export const ADVENTURE_CARD_CSS = `
 .ae-card-cap [data-card-tags], .ae-card-cap [data-card-tags] * { pointer-events: auto; }
 .ae-card-name { margin: 0; font-family: ${DISPLAY}; font-weight: 700; font-size: 1.6em; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance;
   text-shadow: 0 0.06em 0.6em rgba(0,0,0,0.6); overflow-wrap: anywhere; }
-.ae-card-maker { font-size: 0.74em; font-weight: 500; color: ${DIM}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ae-card-maker { font-size: 0.78em; font-weight: 500; line-height: 1.3; color: ${DIM}; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: pretty; }
 .ae-card-chips { display: flex; align-items: center; gap: 0.35em; min-width: 0; margin-top: 0.15em; }
 .ae-card-foot { display: flex; align-items: center; gap: 0.45em; padding: 0.75em 0.85em; background: #15100b; flex: none; }
 .ae-card-foot .ae-cta, .ae-card-foot .ae-ghost { font-size: 0.92em; padding: 0.6em 0.95em; }

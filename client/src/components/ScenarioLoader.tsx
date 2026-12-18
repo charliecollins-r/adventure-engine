@@ -2,7 +2,7 @@ import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, MAKER_LINE, type AdventureInfo } from './AdventureCard';
 import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
@@ -361,6 +361,8 @@ const MENU_SHELL_CSS = `
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
 .ae-lobby-top-mid:empty { flex: 1 1 0; }
 @media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
+.ae-lobby-head { display: grid; gap: 0.2em; }
+.ae-lobby-made { margin: 0; font-size: 1.05em; font-style: italic; color: rgba(246,239,225,0.72); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
 .ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 @media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
@@ -1206,7 +1208,11 @@ export function ScenarioLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay 
               <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>
               <LobbySeats lobby={lobby} />
             </div>
-            <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
+            <div className="ae-lobby-head">
+              <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
+              {/* said once here instead of on every card (owner, Dec 18 2026) */}
+              <p data-lobby-made className="ae-lobby-made">{MAKER_LINE}</p>
+            </div>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
               <AdventureCarousel show={together && lobby.pick ? ordered.findIndex((m) => m.id === lobby.pick) : undefined}>

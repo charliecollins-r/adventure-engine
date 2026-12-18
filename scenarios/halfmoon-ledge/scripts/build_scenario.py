@@ -1069,7 +1069,7 @@ scenario = {
                         "wakes to find the light out and a schooner steering for the ledge. At the top of the spiral "
                         "stair the lamp is burned to a stub; at the foot, the Board's inspector has padlocked the oil. Forty "
                         "gallons of kerosene, a hot stove and a November gale: a careless keeper won't see morning."),
-        "tagline": "The light is out, a schooner is coming, and the oil is padlocked.",
+        "tagline": "The lamp is dark, a gale is rising, and a schooner is making for the ledge.",
         "difficulty": "medium",
         "estimated_minutes": 15,
         "difficulty_rating": 4,
