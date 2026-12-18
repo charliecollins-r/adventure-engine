@@ -125,18 +125,18 @@
     "intro_title": false,
     "intro_scenes": [
       {
-        "background": "backgrounds/canopy.webp",
+        "background": "backgrounds/valley.webp",
         "fade_in": 1.2,
         "camera": {
           "from": {
-            "zoom": 1.4,
-            "x": -137,
-            "y": -100
+            "zoom": 1.06,
+            "x": -10,
+            "y": 0
           },
           "to": {
-            "zoom": 1.45,
-            "x": -148,
-            "y": -80
+            "zoom": 1.14,
+            "x": -40,
+            "y": 20
           },
           "seconds": 8
         },
@@ -168,10 +168,10 @@
               1
             ],
             "loop": false,
-            "scale": 1.6,
-            "at": [-160, 140],
+            "scale": 1.4,
+            "at": [-160, 150],
             "move": {
-              "to": [1010, 210],
+              "to": [760, 230],
               "seconds": 8.0
             },
             "bob": {
@@ -190,12 +190,12 @@
             "frames": [
               1
             ],
-            "scale": 1.6,
+            "scale": 1.4,
             "rotate": 22,
             "spin": 12,
-            "at": [449.2, 132.7],
+            "at": [314.0, 146.3],
             "move": {
-              "to": [575, 420],
+              "to": [445, 445],
               "seconds": 2.0,
               "delay": -0.5
             },
@@ -229,7 +229,7 @@
           },
           {
             "type": "sparks",
-            "at": [575, 420],
+            "at": [445, 445],
             "color": [
               255,
               176,
@@ -241,7 +241,7 @@
           },
           {
             "type": "sparks",
-            "at": [575, 420],
+            "at": [445, 445],
             "color": [
               86,
               120,
@@ -255,8 +255,8 @@
             "type": "particles",
             "motion": "rise",
             "area": [
-              560,
-              210,
+              430,
+              235,
               260,
               230
             ],
@@ -275,8 +275,8 @@
             "type": "particles",
             "motion": "rise",
             "area": [
-              540,
-              220,
+              410,
+              245,
               70,
               200
             ],
@@ -1073,6 +1073,7 @@
         "burnt_ridge",
         "silver_river",
         "camp_smoke",
+        "cub_below",
         "far_falls"
       ],
       "particles": [
@@ -5568,6 +5569,38 @@
       "look_range": false
     },
     {
+      "id": "cub_below",
+      "name": "Treetops to the west",
+      "description": "The treetops just west of the fig, over the Cub.",
+      "position": {
+        "x": 0,
+        "y": 400
+      },
+      "size": {
+        "width": 240,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Treetops to the west"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Down there to the left, a stone's throw west, is the Cub. The fig's own leaves hide the hole she tore. If I can't see it from up here, nobody flying over will."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
       "id": "far_falls",
       "name": "The falls",
       "description": "Spray rising from a cliff.",
@@ -7528,7 +7561,22 @@
               "at": {
                 "x": 436,
                 "y": 474
-              }
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [720, 415],
+                [680, 480],
+                [620, 545],
+                [560, 520],
+                [480, 455],
+                [436, 474]
+              ],
+              "seconds": 3.4,
+              "sprite_set": "rope",
+              "facing": "left"
             },
             {
               "type": "message",
@@ -7551,7 +7599,22 @@
               "at": {
                 "x": 436,
                 "y": 474
-              }
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [720, 415],
+                [680, 480],
+                [620, 545],
+                [560, 520],
+                [480, 455],
+                [436, 474]
+              ],
+              "seconds": 3.4,
+              "sprite_set": "rope",
+              "facing": "left"
             },
             {
               "type": "message",
@@ -10360,9 +10423,21 @@
               "type": "set_view",
               "view": "cave",
               "at": {
-                "x": 450,
-                "y": 540
-              }
+                "x": 352,
+                "y": 512
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [415, 480],
+                [420, 505],
+                [352, 512]
+              ],
+              "seconds": 1.8,
+              "sprite_set": "walk",
+              "facing": "down"
             },
             {
               "type": "message",
@@ -10378,9 +10453,21 @@
               "type": "set_view",
               "view": "cave",
               "at": {
-                "x": 450,
-                "y": 540
-              }
+                "x": 352,
+                "y": 512
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [415, 480],
+                [420, 505],
+                [352, 512]
+              ],
+              "seconds": 1.8,
+              "sprite_set": "walk",
+              "facing": "down"
             },
             {
               "type": "message",

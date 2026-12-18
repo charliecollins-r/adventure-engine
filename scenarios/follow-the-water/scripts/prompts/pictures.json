@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.071,
+ "total_usd_est": 2.138,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -379,6 +379,17 @@
    "aspect": "21:9",
    "usd_est": 0.067,
    "use": "the faint in four frames (swaying, kneeling, toppling, lying): a hero sprite set for the collapses and the deaths that drop her (panel round 5, Dec 17 2026)"
+  },
+  {
+   "out": "backgrounds/raw/valley.png",
+   "prompt": "scripts/prompts/valley.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening's first shot (Dec 18 2026): the valley from high above its south end, the giant fig as a landmark and the Cub going down just west of it, where the map puts the crash (the opening used to reuse the view from the fig's top)"
   }
  ]
 }

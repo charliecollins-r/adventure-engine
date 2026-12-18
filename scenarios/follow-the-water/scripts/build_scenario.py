@@ -472,6 +472,10 @@ canopy_objs = [
         I('look', SAY("Smoke, straight up out of the trees, just uphill from the clearing. Somebody's camp. "
                       "Somebody alive.")),
     ], look_range=False),
+    obj('cub_below', 'Treetops to the west', 'The treetops just west of the fig, over the Cub.', 0, 400, 240, 170, [
+        I('look', SAY("Down there to the left, a stone's throw west, is the Cub. The fig's own leaves hide the hole "
+                      "she tore. If I can't see it from up here, nobody flying over will.")),
+    ], look_range=False),
     obj('far_falls', 'The falls', 'Spray rising from a cliff.', 440, 195, 90, 80, [
         I('look', SAY("The spray of the falls, west of the crash. That's the creek going over the edge.")),
     ], look_range=False),
@@ -629,7 +633,11 @@ ridge_objs = [
              (80, 380, 170, 90), (180, 475, 'left'), [VIEW('cave', at=(290, 570))]),
     exit_obj('ridge_to_trail', 'Back to the gully', 'The path back to the hand line.', (840, 610, 120, 110),
              (860, 650, 'down'),
-             [ENERGY(-1), VIEW('trail', at=(460, 470)),
+             # the way back is played on screen like the way over (Dec 18 2026): she comes in on the far bank and
+             # goes down her line, across the stream and up to the ceiba, the crossing's path in reverse
+             [ENERGY(-1), VIEW('trail', at=(436, 474), walk_in=False),
+              TRAVERSE([(720, 415), (680, 480), (620, 545), (560, 520), (480, 455), (436, 474)], 3.4, 'rope',
+                       facing='left'),
               SAY("Back down my line, across the stream, and up to Tito's side.")]),
 ]
 
@@ -736,6 +744,11 @@ SHOO = [SF('snake_gone'), HIDE('snake'), SHOW('snake_slide'), SCORE('snake', 1),
             "before I breathe.")]
 SNAKE_TRIES = [U(it, SNAKE_WARN, [SNAKE_HERE, NF('snake_warned')]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')] + \
               [U(it, SNAKE_BITE, [SNAKE_HERE]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')]
+# back through the hill: she comes out of the stream passage at the cave mouth, the way in played backwards (Dec 18
+# 2026: she used to appear standing in front of the mouth)
+BACK_UP_CAVE = [VIEW('cave', at=(352, 512), walk_in=False),
+                TRAVERSE([(415, 480), (420, 505), (352, 512)], 1.8, 'walk', facing='down'),
+                SAY("Back up through the dark, the flame leaning behind me now.")]
 river_objs = [
     obj('snake', 'Snake', 'A thick brown snake, coiled on the gravel behind the driftwood.', 660, 470, 70, 30, [
         I('look', SAY("A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its "
@@ -822,10 +835,8 @@ river_objs = [
     prop('launch_wave', 'Launch', 505, 435, S('launch_wave', pass_through=True), visible=False),
     obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
         I('look', SAY("Where the stream and I came out of the hill.")),
-        I('move', [VIEW('cave', at=(450, 540)),
-                   SAY("Back up through the dark, the flame leaning behind me now.")]),
-        I('hand', [VIEW('cave', at=(450, 540)),
-                   SAY("Back up through the dark, the flame leaning behind me now.")]),
+        I('move', BACK_UP_CAVE),
+        I('hand', BACK_UP_CAVE),
     ], walk_to=(190, 530, 'left'), look_range=False, color=NAV_COLOR),
 ]
 for o in river_objs:
@@ -920,8 +931,11 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 ]]
 
 # ── the intro cinematic (setting.intro_scenes, about 11 s): the Cub over the valley, the engine dying, the crash ────
-# Scene 1 is the canopy painting (the view from the fig) pushed in on its left two thirds, away from the camp smoke on
-# the right that belongs to the finale. The Cub (sprites/plane.png: propeller blurred, then stopped) crosses on one long
+# Scene 1 is the valley from high above its south end (backgrounds/valley.webp, prompts/valley.txt), drawn for the opening
+# alone (Dec 18 2026, the owner: the opening used to reuse the view from the fig's top, so the Cub went down far out in
+# front of the very tree that stands one screen east of the wreck): the giant fig is the landmark, and the Cub dies over
+# the valley and dives into the plain treetops just west (left) of it, where the map puts the crash; the falls further
+# west, the burnt ridge and the river to the north. The Cub (sprites/plane.png: propeller blurred, then stopped) crosses on one long
 # eased path cut at its middle, where it moves at an even speed; at the cut a second copy, nose down, takes over and
 # dives into the trees. That copy's move starts a quarter of the way into its own ease (a negative move delay), so it
 # leaves the hand-off at speed instead of stopping there. Scene 2 is the crash room itself, smoke off the cowling, and
@@ -934,22 +948,22 @@ def _ease(k):
 def _plane_scene():
     pw = S('plane')
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
-    a_from, a_to, a_secs, cut = (-160, 140), (1010, 210), 8.0, 4.2          # sprite A: level flight, cut at `cut` s
+    a_from, a_to, a_secs, cut = (-160, 150), (760, 230), 8.0, 4.2           # sprite A: level flight, cut at `cut` s
     ka = _ease(cut / a_secs)
     hand = (a_from[0] + (a_to[0] - a_from[0]) * ka, a_from[1] + (a_to[1] - a_from[1]) * ka)
-    b_to, b_secs, b_lead, b_show = (575, 420), 2.0, 0.5, 1.3               # sprite B: the dive, shown b_show s
+    b_to, b_secs, b_lead, b_show = (445, 445), 2.0, 0.5, 1.3               # sprite B: the dive, just west of the fig
     kb = _ease(b_lead / b_secs)
     b_from = tuple(round((h - kb * e) / (1 - kb), 1) for h, e in zip(hand, b_to))
     crash_at = cut + b_show
     return crash_at, {
-        'background': 'backgrounds/canopy.webp',
+        'background': 'backgrounds/valley.webp',
         'fade_in': 1.2,
-        'camera': {'from': {'zoom': 1.4, 'x': -137, 'y': -100}, 'to': {'zoom': 1.45, 'x': -148, 'y': -80}, 'seconds': 8},
+        'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.14, 'x': -40, 'y': 20}, 'seconds': 8},
         'sprites': [
-            {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 1.6,
+            {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 1.4,
              'at': list(a_from), 'move': {'to': list(a_to), 'seconds': a_secs}, 'bob': {'amount': 2, 'period': 1.7},
              'until': cut, 'fade': 0.05},
-            {**plane, 'frame_rate': 0, 'frames': [1], 'scale': 1.6, 'rotate': 22, 'spin': 12,
+            {**plane, 'frame_rate': 0, 'frames': [1], 'scale': 1.4, 'rotate': 22, 'spin': 12,
              'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
              'delay': cut, 'until': cut + b_show, 'fade': 0.05},
         ],
@@ -966,7 +980,7 @@ def _plane_scene():
              'until': crash_at + 0.4},
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
              'until': crash_at + 0.5},
-            {'type': 'particles', 'motion': 'rise', 'area': [560, 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
+            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 15, b_to[1] - 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
              'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 35, b_to[1] - 200, 70, 200], 'count': 26,
              'color': [118, 112, 104], 'size': 14, 'alpha': 0.7, 'speed': 28, 'delay': crash_at + 0.3},  # the smoke

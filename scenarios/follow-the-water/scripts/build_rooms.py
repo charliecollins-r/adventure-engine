@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Follow the Water: the nine paintings and the win card, from Gemini's raw pictures to the game's 480x270 grid.
+"""Follow the Water: the nine paintings, the win card and the opening's valley (valley.png, drawn Dec 18 2026 for
+the opening alone), from Gemini's raw pictures to the game's 480x270 grid.
 
     backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). crash.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
@@ -59,7 +60,7 @@ def raw_picture(room):
 
 
 GAME = (480, 270)
-ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win']
+ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley']
 for room in ROOMS:
     raw = raw_picture(room)
     grid = P.grid_of(raw)
