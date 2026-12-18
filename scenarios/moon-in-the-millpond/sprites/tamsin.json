@@ -3,8 +3,8 @@
   "frame_height": 122,
   "stride_px": 26.5,
   "mouth": [
-    21,
-    33
+    24,
+    35
   ],
   "hands": {
     "crouch": {

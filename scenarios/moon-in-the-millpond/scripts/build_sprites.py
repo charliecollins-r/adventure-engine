@@ -176,16 +176,34 @@ def skin_of(cell):
 
 
 def mouth_at(cell):
-    """The middle of her mouth on the front idle frame: the skin rows of her face (inside the cloud of hair, above
-    the shawl), 80% of the way down them, at the face's middle."""
+    """The middle of her drawn mouth on the front idle frame: in the lower part of the face (below the eyes, above
+    the chin; the skin test misses the mouth's own rows), the row with the most dark, warm pixels with skin on both
+    sides; its middle. (Dec 18 2026: the old guess,
+    80% down the face's skin rows at their median, put the open mouth on her cheek under her left eye.)"""
     skin = skin_of(cell)
     al = cell[..., 3] > 0
     ys = np.nonzero(al.any(1))[0]
     top = ys[0]
     rows = [y for y in range(top, top + int((ys[-1] - top) * 0.45)) if skin[y].sum() >= 6]
-    face = rows[int(len(rows) * 0.80)]
-    xs = np.nonzero(skin[face])[0]
-    return int(round(np.median(xs))), face
+    rgb = cell[..., :3].astype(int)
+    lum = rgb.sum(2)
+    skin_lum = np.median(lum[skin])
+    x0 = int(np.median(np.nonzero(skin[rows[len(rows) // 2]])[0]))
+    best = None
+    for y in range(rows[len(rows) // 2], rows[-1] + 8):
+        xs = [x for x in range(x0 - 6, x0 + 7) if al[y, x] and lum[y, x] < 0.85 * skin_lum and rgb[y, x, 0] > rgb[y, x, 2]]
+        runs, run = [], []
+        for x in xs:
+            run = run + [x] if run and x == run[-1] + 1 else [x]
+            runs.append(run)
+        xs = max(runs, key=len) if runs else []   # the longest unbroken dark stroke: a mouth, not the face's edge
+        face_tone = lambda x: al[y, x] and 0.85 * skin_lum <= lum[y, x] <= 1.25 * skin_lum and rgb[y, x, 0] > rgb[y, x, 2]
+        flanked = xs and face_tone(min(xs) - 1) and face_tone(max(xs) + 1)   # in the face, not at the dark neckline
+        if len(xs) >= 4 and flanked and (best is None or len(xs) > best[0]):
+            best = (len(xs), int(round(np.median(xs))), y)
+    if best is None:
+        raise SystemExit('mouth_at: no drawn mouth found on the front idle frame')
+    return best[1], best[2]
 
 
 def talk_frame(cell, wd, hg):
