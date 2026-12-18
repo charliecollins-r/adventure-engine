@@ -1,7 +1,7 @@
 {
   "file": "sprites/ida_swim.png",
   "frame_width": 162,
-  "frame_height": 108,
+  "frame_height": 113,
   "columns": 2,
   "rows": 3,
   "frame_rate": 2.5,
@@ -16,30 +16,30 @@
       [
         [
           81,
-          19
+          13
         ],
         [
           81,
-          18
+          13
         ]
       ],
       [
         [
-          83,
+          81,
           13
         ],
         [
-          83,
+          81,
           12
         ]
       ],
       [
         [
-          83,
+          81,
           13
         ],
         [
-          83,
+          81,
           12
         ]
       ]

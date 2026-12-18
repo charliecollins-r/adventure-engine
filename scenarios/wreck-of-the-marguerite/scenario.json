@@ -403,6 +403,16 @@
             "sound": "audio/boots_off.mp3"
           },
           {
+            "type": "play_pose",
+            "facing": "down",
+            "steps": [
+              {
+                "sprite_set": "lift",
+                "seconds": 1.5
+              }
+            ]
+          },
+          {
             "type": "conditional_effect",
             "when": [
               {
@@ -558,17 +568,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -592,17 +614,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -626,17 +660,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -660,17 +706,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -694,17 +752,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -728,17 +798,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -762,17 +844,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -796,17 +890,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -830,17 +936,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -864,17 +982,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -898,17 +1028,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -932,17 +1074,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -966,17 +1120,29 @@
                 "from_here": true,
                 "then": [
                   {
-                    "type": "set_flag",
-                    "flag": "afloat",
-                    "value": "false"
-                  },
-                  {
-                    "type": "set_character",
-                    "sprite_set": "idle"
-                  },
-                  {
-                    "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "type": "play_pose",
+                    "facing": "down",
+                    "steps": [
+                      {
+                        "sprite_set": "settle",
+                        "seconds": 1.5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_flag",
+                        "flag": "afloat",
+                        "value": "false"
+                      },
+                      {
+                        "type": "set_character",
+                        "sprite_set": "idle"
+                      },
+                      {
+                        "type": "play_sound",
+                        "sound": "audio/boots_on.mp3"
+                      }
+                    ]
                   }
                 ]
               }
@@ -7840,6 +8006,16 @@
               "sound": "audio/boots_off.mp3"
             },
             {
+              "type": "play_pose",
+              "facing": "down",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 1.5
+                }
+              ]
+            },
+            {
               "type": "conditional_effect",
               "when": [
                 {
@@ -7991,17 +8167,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8025,17 +8213,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8059,17 +8259,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8093,17 +8305,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8127,17 +8351,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8161,17 +8397,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8195,17 +8443,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8229,17 +8489,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8263,17 +8535,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8297,17 +8581,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8331,17 +8627,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8365,17 +8673,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8399,17 +8719,29 @@
                   "from_here": true,
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "afloat",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_character",
-                      "sprite_set": "idle"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "type": "play_pose",
+                      "facing": "down",
+                      "steps": [
+                        {
+                          "sprite_set": "settle",
+                          "seconds": 1.5
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/boots_on.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -20294,7 +20626,7 @@
       "float": {
         "file": "sprites/ida_float.png",
         "frame_width": 162,
-        "frame_height": 108,
+        "frame_height": 113,
         "columns": 2,
         "rows": 3,
         "frame_rate": 1,
@@ -20307,43 +20639,43 @@
         "anchors": {
           "hose": [
             [
-              [81, 19],
-              [81, 19]
+              [81, 13],
+              [81, 13]
             ],
             [
-              [83, 13],
-              [83, 12]
+              [81, 13],
+              [81, 12]
             ],
             [
-              [83, 13],
-              [83, 12]
+              [81, 13],
+              [81, 12]
             ]
           ],
           "chest": [
             [
-              [74, 26],
-              [74, 26]
+              [74, 20],
+              [74, 20]
             ],
             [
-              [81, 39],
-              [81, 39]
+              [79, 39],
+              [79, 39]
             ],
             [
-              [81, 39],
-              [81, 39]
+              [79, 39],
+              [79, 39]
             ]
           ]
         },
         "walk": "swim",
         "bob": {
           "amount": 3,
-          "period": 2.6
+          "period": 2.4
         }
       },
       "swim": {
         "file": "sprites/ida_swim.png",
         "frame_width": 162,
-        "frame_height": 108,
+        "frame_height": 113,
         "columns": 2,
         "rows": 3,
         "frame_rate": 2.5,
@@ -20356,36 +20688,36 @@
         "anchors": {
           "hose": [
             [
-              [81, 19],
-              [81, 18]
+              [81, 13],
+              [81, 13]
             ],
             [
-              [83, 13],
-              [83, 12]
+              [81, 13],
+              [81, 12]
             ],
             [
-              [83, 13],
-              [83, 12]
+              [81, 13],
+              [81, 12]
             ]
           ],
           "chest": [
             [
-              [74, 26],
-              [62, 30]
+              [74, 20],
+              [62, 25]
             ],
             [
-              [81, 39],
-              [81, 39]
+              [79, 39],
+              [79, 39]
             ],
             [
-              [81, 39],
-              [81, 39]
+              [79, 39],
+              [79, 39]
             ]
           ]
         },
         "bob": {
           "amount": 2,
-          "period": 1.6
+          "period": 2.4
         }
       },
       "rope": {
@@ -20445,7 +20777,7 @@
       "sink": {
         "file": "sprites/ida_sink.png",
         "frame_width": 162,
-        "frame_height": 108,
+        "frame_height": 113,
         "columns": 3,
         "rows": 3,
         "frame_rate": 2.5,
@@ -20459,19 +20791,117 @@
         "anchors": {
           "hose": [
             [
+              [81, 13],
+              [104, 54],
+              [128, 75]
+            ],
+            [
+              [81, 13],
+              [104, 54],
+              [128, 75]
+            ],
+            [
+              [81, 13],
+              [104, 54],
+              [128, 75]
+            ]
+          ]
+        }
+      },
+      "lift": {
+        "file": "sprites/ida_lift.png",
+        "frame_width": 162,
+        "frame_height": 113,
+        "columns": 8,
+        "rows": 3,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "directions": [
+          "right",
+          "down",
+          "up"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [83, 33],
+              [82, 29],
+              [82, 26],
+              [81, 23],
               [81, 19],
-              [104, 49],
-              [128, 70]
+              [81, 17],
+              [81, 15],
+              [81, 13]
             ],
             [
-              [83, 13],
-              [104, 49],
-              [128, 70]
+              [83, 33],
+              [82, 29],
+              [82, 26],
+              [81, 23],
+              [81, 19],
+              [81, 17],
+              [81, 15],
+              [81, 13]
             ],
             [
-              [83, 13],
-              [104, 49],
-              [128, 70]
+              [83, 33],
+              [82, 29],
+              [82, 26],
+              [81, 23],
+              [81, 19],
+              [81, 17],
+              [81, 15],
+              [81, 13]
+            ]
+          ]
+        }
+      },
+      "settle": {
+        "file": "sprites/ida_settle.png",
+        "frame_width": 162,
+        "frame_height": 113,
+        "columns": 8,
+        "rows": 3,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "directions": [
+          "right",
+          "down",
+          "up"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [81, 13],
+              [81, 15],
+              [81, 17],
+              [81, 19],
+              [81, 23],
+              [82, 26],
+              [82, 29],
+              [83, 33]
+            ],
+            [
+              [81, 13],
+              [81, 15],
+              [81, 17],
+              [81, 19],
+              [81, 23],
+              [82, 26],
+              [82, 29],
+              [83, 33]
+            ],
+            [
+              [81, 13],
+              [81, 15],
+              [81, 17],
+              [81, 19],
+              [81, 23],
+              [82, 26],
+              [82, 29],
+              [83, 33]
             ]
           ]
         }

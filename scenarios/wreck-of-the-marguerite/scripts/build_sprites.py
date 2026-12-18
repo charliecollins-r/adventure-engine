@@ -219,29 +219,66 @@ stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scal
 # Anchored at the feet, so the figure's bottom sits on the floor point the engine walks.
 fl = pose['float']
 fcells, FW, FH = S.cells([fl, breath(fl), pose['swim_a'], pose['swim_b']], anchor='feet', pad=1)
-# Her air hose (the view's character.tether) clips onto one point of the frame for every set and frame:
-# (0.5, 0.18), the helmet in the standing frames. The swim strokes lie across the frame, feet-anchored, so that point
-# was open water above her back. Each stroke is moved inside its cell so the helmet's middle sits on it: the hose
-# meets the helmet on every frame, and when she turns from a stroke to the upright float her helmet stays put.
+# Her air hose (the view's character.tether, `anchor: "hose"`) clips onto her helmet on every frame. The swim strokes
+# lie across the frame, feet-anchored, so their helmets sat lower than the upright float's: when she turned from a
+# stroke to the float (swimming up or down the screen) the helmet, and the hose's end with it, jumped. Each stroke is
+# moved inside its cell so its hose point lands exactly on the upright float's: one point of the frame for every
+# float and swim frame, so turning never moves the line's end.
 # the cell grows 6 px a side (the upright frames stay centred), so the stroke's legs still fit once its helmet is
 # in the middle
 fcells = [np.pad(c, ((0, 0), (6, 6), (0, 0))) for c in fcells]
 FW += 12
-HOSE_AT = (FW * 0.5, FH * 0.18)
+# The point is on the frame's middle column, so a turn (the frame mirrored) never moves it either; the upright frames
+# move sideways onto it (their breath frame by the same step, so the breath still shows), the strokes onto it whole.
+HOSE_AT = (FW // 2, hose(fcells[0])[1])
 
 
-def helmet_on_hose(cell):
-    a = cell[..., 3] > 0
-    ys, xs = np.nonzero(helmet(cell))
-    dx, dy = int(round(HOSE_AT[0] - xs.mean())), int(round(HOSE_AT[1] - ys.mean()))
-    ys, xs = np.nonzero(a)
+def helmet_on_hose(cell, by=None):
+    hx, hy = hose(by if by is not None else cell)
+    dx, dy = int(round(HOSE_AT[0] - hx)), int(round(HOSE_AT[1] - hy))
+    ys, xs = np.nonzero(cell[..., 3] > 0)
     assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0 and ys.max() + dy < FH, (dx, dy)
     out = np.zeros_like(cell)
     out[ys + dy, xs + dx] = cell[ys, xs]
     return out
 
 
-fcells[2], fcells[3] = helmet_on_hose(fcells[2]), helmet_on_hose(fcells[3])
+fcells = [helmet_on_hose(fcells[0]), helmet_on_hose(fcells[1], by=fcells[0]), helmet_on_hose(fcells[2]), helmet_on_hose(fcells[3])]
+
+# Afloat she hovers HOVER pixels off the floor point (her shadow stays on the floor under her), and she gets there
+# slowly: the lift (boots off) rises from her standing frame, boots and all, until its helmet meets the float's, then
+# the float's own figure rises the last few pixels; the settle (boots on) is the same frames backwards. The hose's
+# end rides the helmet the whole way, so taking the boots off or putting them on never makes the line jump.
+HOVER = 5
+fcells = [np.pad(c, ((0, HOVER), (0, 0), (0, 0))) for c in fcells]
+FH += HOVER
+
+
+def in_float_cell(cell, raise_px=0, toward=1.0):
+    """A frame in the float cell, its feet raise_px above the floor point; sideways, `toward` of the way from where
+    the frame stands in its own cell (centred on the same point) to its hose point on the float's column."""
+    hx, _ = hose(cell)
+    ys, xs = np.nonzero(cell[..., 3] > 0)
+    own = (FW - cell.shape[1]) / 2
+    dx = int(round(own + toward * (HOSE_AT[0] - hx - own)))
+    dy = (FH - 1 - raise_px) - ys.max()
+    assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0, (dx, dy)
+    out = np.zeros((FH, FW, 4), cell.dtype)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+stand = all_cells[0]                                           # her idle frame toward us
+rise = (FH - 1 - HOVER - int(np.nonzero(fcells[0][..., 3].any(1))[0][0])) \
+    - (H - 1 - int(np.nonzero(stand[..., 3].any(1))[0][0]))    # how far her helmet climbs before the float takes over
+assert rise >= 0, rise
+steps = sorted({round(rise * k / 4) for k in range(5)})
+LIFT = [in_float_cell(stand, raise_px=r, toward=k / (len(steps) - 1)) for k, r in enumerate(steps)] \
+    + [in_float_cell(fcells[0], raise_px=h) for h in (1, 3)] + [fcells[0]]
+LIFT = [LIFT] * 3                                              # toward us whatever way she faced (play_pose facing)
+save(LIFT, 'ida_lift', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(LIFT))
+SETTLE = [row[::-1] for row in LIFT]
+save(SETTLE, 'ida_settle', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SETTLE))
 FLOAT = [[fcells[2], fcells[2]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
 SWIM = [[fcells[2], fcells[3]], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
 save(FLOAT, 'ida_float', frame_rate=1, directions=['right', 'down', 'up'], anchors=hoses(FLOAT))

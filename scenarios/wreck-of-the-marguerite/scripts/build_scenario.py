@@ -178,13 +178,18 @@ character = {
     'sprite_sets': {
         'idle': hero_set('ida_idle'),
         'walk': hero_set('ida_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
-        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.6}},
-        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 1.6}},
+        # one bob period for floating and swimming (three strokes), so starting or stopping a swim never jumps her:
+        # both bobs run on the document's clock, in step, and only their height differs
+        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
+        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
         'rope': S('ida_rope', directions=['right'], anchor='top'),
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
         'sink': S('ida_sink'),
+        # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
+        'lift': S('ida_lift'),
+        'settle': S('ida_settle'),
     },
     'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
     'shadow': {'width': 54, 'height': 9, 'color': 'rgba(10,30,50,0.55)', 'opacity': 0.55, 'offset_y': -2},
@@ -206,12 +211,21 @@ SINK_TO = {'promenade': (480, 600), 'staircase': (480, 650), 'ballroom': (560, 6
            'dining': (480, 600), 'galley': (420, 600), 'music': (640, 600), 'purser': (480, 600),
            'wireless': (600, 600), 'bridge': (480, 620), 'hold': (480, 600), 'engine': (480, 600),
            'boiler': (560, 620)}
-BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'),
+# the lift and the settle play toward us, at their sheets' own pace, then she is herself (afloat or booted) again
+def LIFT(set_name, then=None):
+    meta = json.load(open(os.path.join(SCN, f'sprites/ida_{set_name}.json')))
+    d = {'type': 'play_pose', 'facing': 'down',
+         'steps': [{'sprite_set': set_name, 'seconds': round((meta['columns'] + 1) / meta['frame_rate'], 2)}]}   # + a beat on the last
+    return {**d, 'then': then} if then else d
+
+
+BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift'),
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
                     "Floating, I can reach anything. I just can't push anything.")])]
 BOOTS_ON = [*[IF([INV(r)], [TRAVERSE([SINK_TO[r]], from_here=True, seconds=1.4,
-                                     then=[SF('afloat', 'false'), SET_CHAR(sprite_set='idle'), *SFX('boots_on')])])
+                                     then=[LIFT('settle', [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'),
+                                                           *SFX('boots_on')])])])
               for r in SINK_TO]]
 OPEN_WATER = ['descent', 'bow', 'funnel', 'stern']
 BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
