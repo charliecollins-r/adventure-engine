@@ -35,6 +35,11 @@
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
 //   "on_expect"),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
+//   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
+//   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
+//   now: the Marguerite's "Afternoon, Ida…" used to play over nine stops, by radio even beside Teo on the launch),
+//   "code_banner": true (show the banner of a password the stop's state has reached; by default it counts as shown
+//   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted) }
 // The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
@@ -224,12 +229,22 @@ async function main(argv) {
     // shows him there, not across the room. Each step waits until the game is at rest (the words left on screen); after
 // the last one the tour waits only until he has arrived, then the stop's `wait` as usual.
     const clickSteps = !!stop.clicks && !stepped && (stop.steps || []).length > 0;
-    const r = await page.evaluate(async ({ effects, steps, until, advance }) => {
+    const r = await page.evaluate(async ({ effects, steps, until, advance, phase_on_enter: phaseOnEnter, code_banner: codeBanner }) => {
       const e = window.__engine;
       const said = [];
       const bad = [];
       e.dismissMessages();
-      if (effects) { e.cancelDelays(); e.runEffects(effects); }   // a jump in state drops the opening's (or any) timed lines still waiting
+      if (effects) {
+        e.cancelDelays();   // a jump in state drops the opening's (or any) timed lines still waiting
+        // a state's phase is where the game is, not a change the player sees now: set it first and silently (its
+        // on_enter's lines were said when the player got there, and what it shows or hides is in the state already),
+        // so the room is drawn as a player arrives in it; "phase_on_enter": true runs the phase change as the game does
+        if (!phaseOnEnter) for (const x of effects) if (x && x.type === 'advance_phase' && x.phase) e._currentPhaseId = x.phase;
+        e.runEffects(phaseOnEnter ? effects : effects.filter((x) => !(x && x.type === 'advance_phase')));
+        // the same for a password the state has reached: its banner came up when the player got there, not now
+        // ("code_banner": true keeps it); a code the stop's steps reach still shows
+        if (!codeBanner && e.takePasswordReveals) { if (e.checkPasswords) e.checkPasswords(); e.takePasswordReveals(); }
+      }
       for (let n = 0; until && n < 60 && e.getCyclePhase(until[0]) !== until[1]; n++) e.advanceClock(0.5);
       for (let n = 0; advance && n < advance * 2; n++) e.advanceClock(0.5);
       for (const s of steps || []) {

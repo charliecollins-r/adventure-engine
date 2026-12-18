@@ -89,6 +89,8 @@ steps, and takes one screenshot named after the stop.
 | `name` | the screenshot's file name (`<name>.png`) |
 | `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
 | `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose); their sounds and voices start at once, as after a click (`window.__playPending`), so a line timed after a voice (`after_voice`, a queued line) lands when it does in the game |
+| `phase_on_enter` | `true`: an `advance_phase` in `effects` runs as in the game, its `on_enter` lines and all. By default the stop's phase is set first and silently: a state's phase is where the game is, not a change the player sees now (what `on_enter` shows or hides is in the state already), so the room is drawn as a player arrives in it |
+| `code_banner` | `true`: show the banner of a password the stop's `effects` reach. By default it counts as shown when the player got there (like the phase), so no stop's picture carries a code banner its state only implies; a code the stop's `steps` reach still shows |
 | `until` | `[cycle, phase]`: advance the game clock until that cycle is in that phase |
 | `advance` | seconds to run the game clock first |
 | `patrols` | `true` loads with patrols on |
