@@ -1082,7 +1082,6 @@ scenario = {
         "generated_by": "scripts/build_scenario.py",
         "audience": "all",
         "made_by": "an AI agent",
-        "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, "
                       "made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the "
                       "music and sounds in code. No art, writing or voice in it was made by a person. The first "

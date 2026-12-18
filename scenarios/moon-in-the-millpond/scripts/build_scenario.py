@@ -1103,7 +1103,6 @@ scenario = {
         "generated_by": "scripts/build_scenario.py",
         "audience": "all",
         "made_by": "an AI agent",
-        "highlight": "Made entirely by AI",
         "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
                       "It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the "
                       "redraw on a finer grid, Tamsin's two new looks and two more screens), cast and "

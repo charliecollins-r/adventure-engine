@@ -43,7 +43,6 @@
     "generated_by": "scripts/build_scenario.py",
     "audience": "all",
     "made_by": "an AI agent",
-    "highlight": "Made entirely by AI",
     "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee garden and the mill race were added later, when the owner asked for more to look at.",
     "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
     "rooms": 4,
