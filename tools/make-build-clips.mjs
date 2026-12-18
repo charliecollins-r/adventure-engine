@@ -141,11 +141,11 @@ const FEATURES = [
   { key: 'chain', family: 'world', keys: ['then', 'play_pose', 'traverse', 'move_object'], title: 'One click, a little scene',
     what: 'Effects chain with then: he kneels to fill the dish (play_pose), steps back (traverse), and the cat leaps down to it (move_object).',
     doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', 1, 'kipper'), 'play_pose')],
-    film: { scenario: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
+    film: { scenario: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }, { type: 'set_flag', flag: 'kipper_warm', value: 'true' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
   { key: 'stages', family: 'world', keys: ['visible_when', 'object_visible', 'object_hidden', 'events', 'time_after'], title: 'A threat you watch come closer',
     what: 'Timed events set a flag per stage; each schooner sprite has visible_when on its stage, so the ship draws nearer in the window.',
     doc: 'objects', snip: [HM, 'room', null, (s) => ({ events: [{ ...s.events[0], effects: s.events[0].effects.slice(0, 1) }], schooner_light_1: { visible_when: obj(s, 'schooner_light_1').visible_when } })],
-    film: { scenario: HM, view: 'room', pixel: true, crop: [226, 196, 210],
+    film: { scenario: HM, view: 'room', pixel: true, crop: [190, 158, 220], at: { x: 640, y: 660, facing: 'left' },
       steps: [{ at: 1.2, effects: [{ type: 'set_flag', flag: 'schooner_1', value: 'true' }] }, { at: 2.6, effects: [{ type: 'set_flag', flag: 'schooner_2', value: 'true' }] }, { at: 4, effects: [{ type: 'set_flag', flag: 'schooner_3', value: 'true' }] }],
       lead: 0.2, seconds: 5.4, poster: 4.6 } },
   { key: 'camera_zoom', family: 'world', keys: ['camera_zoom', 'visual_cue'], title: 'The camera leans in',
@@ -291,10 +291,11 @@ const FEATURES = [
     doc: 'particles', snip: [TL, 'attic', 'particles', (s) => view(s, 'attic').particles],
     film: { scenario: TL, view: 'attic', lead: 0.2, seconds: 5, poster: 2 } },
   { key: 'lighting', family: 'look', keys: ['lighting_variants', 'flash'], title: 'The light comes on',
-    what: 'He climbs to the lamp; lighting_variants swap the room\'s lights when lamp_lit is set, a flash cue fires, and the schooner turns away.',
+    what: 'He strikes a match at the lamp; lighting_variants swap the lamp room\'s lights when lamp_lit is set, a flash cue fires, and the schooner turns away.',
     doc: 'views', snip: [HM, 'lamp_room', 'lighting_variants', (s) => view(s, 'lamp_room').lighting_variants],
-    film: { scenario: HM, view: 'room', pixel: true, setup: [{ type: 'add_item', item: 'lamp_wick' }, { type: 'add_item', item: 'oil_can_full' }, { type: 'add_item', item: 'dry_matches' }, { type: 'set_flag', flag: 'schooner_1', value: 'true' }],
-      at: { x: 880, y: 660, facing: 'right' }, click: ['stair', 'move'], skip: 4.6, lead: 0.2, seconds: 6, poster: 3.6 } },
+    film: { scenario: HM, view: 'lamp_room', pixel: true, quiet: true,
+      setup: [...['wick_trimmed', 'wick_fitted', 'lamp_filled', 'schooner_1'].map((flag) => ({ type: 'set_flag', flag, value: 'true' })), { type: 'add_item', item: 'dry_matches' }],
+      click: ['lamp', 'use_item', 'dry_matches'], lead: 0.4, seconds: 5, poster: 3.4 } },
   { key: 'glow', family: 'look', keys: ['glow', 'set_animation'], title: 'A glow that breathes',
     what: 'sprite.glow lights an object from inside, pulsing: the override glyph on the lab terminal.',
     doc: 'object-sprites', snip: [HV, null, 'glow', (s) => s.objects.find((o) => o.sprite?.glow).sprite.glow],
@@ -323,9 +324,11 @@ const FEATURES = [
   { key: 'hints', family: 'help', keys: ['hints', 'view.hints', 'nudge'], demo: 'hints', data: (s) => ({ hints: view(s, 'attic').hints.slice(0, 4).map((h) => ({ text: h.text, nudge: h.nudge ?? null, when: (h.when ?? []).length })) }), title: 'Hints that sharpen',
     what: 'Each room\'s hints are a ladder: the last one whose conditions hold is shown, a nudge first and the answer only if asked again.',
     doc: 'view-hints', snip: [TL, 'attic', 'hints', (s) => view(s, 'attic').hints.slice(1, 3)] },
-  { key: 'first_match', family: 'help', keys: ['interactions', 'when'], demo: 'match', data: (s) => ({ rows: obj(s, 'stair').interactions.filter((i) => i.verb === 'move').map((i) => ({ when: (i.when ?? []).map((w) => `${w.type} ${w.item ?? w.flag ?? ''}`.trim()), line: effect(i.then, 'message')?.text })) }), title: 'First match wins, last hint wins',
+  { key: 'first_match', family: 'help', keys: ['interactions', 'when'], demo: 'match', title: 'First match wins, last hint wins',
+    // the lamp's answers to the matches: three "not yet" lines, then the one that lights it
+    data: (s) => ({ obj: obj(s, 'lamp').name, item: item(s, 'dry_matches').name, rows: obj(s, 'lamp').interactions.filter((i) => i.item === 'dry_matches').map((i) => ({ when: (i.when ?? []).map((w) => `${w.type} ${w.item ?? w.flag ?? ''}`.trim()), line: effect(i.then, 'message')?.text ?? (effect(i.then, 'set_flag', (e) => e.flag === 'lamp_lit') ? 'He strikes the match, and the lamp is lit.' : '…') })) }),
     what: 'Interactions are read top down and the first whose conditions hold runs; hints are the opposite: the last that holds is shown.',
-    doc: 'interaction-resolution', snip: [HM, 'room', null, (s) => obj(s, 'stair').interactions.slice(1, 5).map((i) => ({ verb: i.verb, when: i.when, then: i.then.length > 1 ? '…' : i.then }))] },
+    doc: 'interaction-resolution', snip: [HM, 'lamp_room', null, (s) => { const m = obj(s, 'lamp').interactions.filter((i) => i.item === 'dry_matches').map((i) => ({ verb: i.verb, item: i.item, when: i.when, then: i.then.length > 1 || i.then[0]?.type !== 'message' ? '…' : i.then })); return [m[0], { __raw: `… ${m.length - 2} more, each with its own when` }, m.at(-1)]; }] },
   { key: 'verbs', family: 'help', keys: ['verb_nudge', 'simple_verbs', 'tutorial'], demo: 'verbs', title: 'Four verbs, one right-click',
     what: 'Right-click cycles Look, Move, Hand and Talk, each with its own cursor; verb_nudge shows the badge, simple_verbs makes one smart click for young players.',
     doc: 'interaction-verbs', snip: [TL, null, null, (s) => ({ verb_nudge: s.setting.verb_nudge, simple_verbs: s.setting.simple_verbs })] },
@@ -538,6 +541,13 @@ const PATTERN_TILES = {
   30: { example: { id: 'boarded', trigger: { type: 'all_of', conditions: [{ type: 'time_after', time: 300 }, { type: 'object_state', object: 'window', state: 'cut' }] }, effects: [{ type: 'set_state', object: 'window', state: 'boarded' }] }, shape: P([['wait too long', 'boarded', 'padlocked']], 'harder every visit'), what: 'The world gets worse while you wait: timed events push the obstacle a state further.' },
 };
 
+// Each pattern's picture on its small tile: a glyph the menu draws (BuildDemos.tsx GLYPHS), at the end of its steps.
+const PATTERN_GLYPHS = {
+  1: 'door', 2: 'chain', 3: 'fork', 4: 'eye', 5: 'summit', 6: 'key', 7: 'nest', 8: 'bulb', 9: 'torch', 10: 'pages',
+  11: 'speaker', 12: 'dice', 13: 'lure', 14: 'clock', 15: 'hook', 16: 'note', 17: 'trap', 18: 'fish', 19: 'spark', 20: 'paths',
+  21: 'moon', 22: 'gear', 23: 'bolt', 24: 'perspective', 25: 'scales', 26: 'pair', 27: 'oneway', 28: 'mask', 29: 'ripples', 30: 'hourglass',
+};
+
 /** The SCENARIO_SCHEMA heading of a pattern (Pattern N: The …). */
 const patternDoc = (n, anchors) => [...anchors].find((a) => a.startsWith(`pattern-${n}-`)) ?? 'design-patterns';
 
@@ -653,7 +663,7 @@ function patternTile([n, name, meaning], anchors) {
   const spec = PATTERN_TILES[n];
   if (!spec) throw new Error(`pattern ${n} (${name}) has no tile in make-build-clips.mjs (PATTERN_TILES)`);
   const base = { key: `p_${n}`, family: 'patterns', title: name, sub: `Pattern ${n}`, n, keys: [`pattern ${n}`, name], what: spec.what ?? meaning, doc: patternDoc(n, anchors),
-    kind: 'demo', demo: 'pattern', data: { n, ...spec.shape } };
+    kind: 'demo', demo: 'pattern', data: { n, glyph: PATTERN_GLYPHS[n], ...spec.shape } };
   let pl, value, note = false;
   if (spec.example) { pl = EXAMPLE_PLACE; value = spec.example; note = true; }
   else if (spec.snip) { const [sid, vid, , get] = spec.snip; pl = placeOf(sid, vid); value = get(scenario(sid)); }

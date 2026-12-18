@@ -34,6 +34,7 @@
       "demo": "pattern",
       "data": {
         "n": 1,
+        "glyph": "door",
         "rows": [
           [
             "Look at the shelf"
@@ -67,6 +68,7 @@
       "demo": "pattern",
       "data": {
         "n": 2,
+        "glyph": "chain",
         "rows": [
           [
             "magnet + yo-yo",
@@ -103,6 +105,7 @@
       "demo": "pattern",
       "data": {
         "n": 3,
+        "glyph": "fork",
         "rows": [
           [
             "trim the wick",
@@ -140,6 +143,7 @@
       "demo": "pattern",
       "data": {
         "n": 4,
+        "glyph": "eye",
         "rows": [
           [
             "open the chest",
@@ -175,6 +179,7 @@
       "demo": "pattern",
       "data": {
         "n": 5,
+        "glyph": "summit",
         "rows": [
           [
             "cut the mesh",
@@ -210,6 +215,7 @@
       "demo": "pattern",
       "data": {
         "n": 6,
+        "glyph": "key",
         "rows": [
           [
             "the key"
@@ -247,6 +253,7 @@
       "demo": "pattern",
       "data": {
         "n": 7,
+        "glyph": "nest",
         "rows": [
           [
             "a bucket",
@@ -282,6 +289,7 @@
       "demo": "pattern",
       "data": {
         "n": 8,
+        "glyph": "bulb",
         "rows": [
           [
             "the drawing's balloons"
@@ -315,6 +323,7 @@
       "demo": "pattern",
       "data": {
         "n": 9,
+        "glyph": "torch",
         "rows": [
           [
             "UV lamp on the poster"
@@ -355,6 +364,7 @@
       "demo": "pattern",
       "data": {
         "n": 10,
+        "glyph": "pages",
         "rows": [
           [
             "clue one"
@@ -391,6 +401,7 @@
       "demo": "pattern",
       "data": {
         "n": 11,
+        "glyph": "speaker",
         "rows": [
           [
             "pick it: quiet, slow"
@@ -428,6 +439,7 @@
       "demo": "pattern",
       "data": {
         "n": 12,
+        "glyph": "dice",
         "rows": [
           [
             "open the safe",
@@ -463,6 +475,7 @@
       "demo": "pattern",
       "data": {
         "n": 13,
+        "glyph": "lure",
         "rows": [
           [
             "the call-stone",
@@ -498,6 +511,7 @@
       "demo": "pattern",
       "data": {
         "n": 14,
+        "glyph": "clock",
         "rows": [
           [
             "the schooner nears"
@@ -535,6 +549,7 @@
       "demo": "pattern",
       "data": {
         "n": 15,
+        "glyph": "hook",
         "rows": [
           [
             "fill the lit lamp: a warning"
@@ -571,6 +586,7 @@
       "demo": "pattern",
       "data": {
         "n": 16,
+        "glyph": "note",
         "rows": [
           [
             "radio on: quiet"
@@ -608,6 +624,7 @@
       "demo": "pattern",
       "data": {
         "n": 17,
+        "glyph": "trap",
         "rows": [
           [
             "set the bucket",
@@ -643,6 +660,7 @@
       "demo": "pattern",
       "data": {
         "n": 18,
+        "glyph": "fish",
         "rows": [
           [
             "the magnet alone"
@@ -720,6 +738,7 @@
       "demo": "pattern",
       "data": {
         "n": 20,
+        "glyph": "paths",
         "rows": [
           [
             "the key"
@@ -757,6 +776,7 @@
       "demo": "pattern",
       "data": {
         "n": 21,
+        "glyph": "moon",
         "rows": [
           [
             "set the clock to midnight"
@@ -791,6 +811,7 @@
       "demo": "pattern",
       "data": {
         "n": 22,
+        "glyph": "gear",
         "rows": [
           [
             "dial A"
@@ -828,6 +849,7 @@
       "demo": "pattern",
       "data": {
         "n": 23,
+        "glyph": "bolt",
         "rows": [
           [
             "power the computer"
@@ -865,6 +887,7 @@
       "demo": "pattern",
       "data": {
         "n": 24,
+        "glyph": "perspective",
         "rows": [
           [
             "stand where it looks small"
@@ -898,6 +921,7 @@
       "demo": "pattern",
       "data": {
         "n": 25,
+        "glyph": "scales",
         "rows": [
           [
             "free her: lose the pliers"
@@ -935,6 +959,7 @@
       "demo": "pattern",
       "data": {
         "n": 26,
+        "glyph": "pair",
         "rows": [
           [
             "a kite to Preacher",
@@ -969,6 +994,7 @@
       "demo": "pattern",
       "data": {
         "n": 27,
+        "glyph": "oneway",
         "rows": [
           [
             "look first",
@@ -1004,6 +1030,7 @@
       "demo": "pattern",
       "data": {
         "n": 28,
+        "glyph": "mask",
         "rows": [
           [
             "a dummy in the bunk"
@@ -1037,6 +1064,7 @@
       "demo": "pattern",
       "data": {
         "n": 29,
+        "glyph": "ripples",
         "rows": [
           [
             "a valve here"
@@ -1071,6 +1099,7 @@
       "demo": "pattern",
       "data": {
         "n": 30,
+        "glyph": "hourglass",
         "rows": [
           [
             "wait too long",
@@ -3449,10 +3478,10 @@
         "flash"
       ],
       "title": "The light comes on",
-      "what": "He climbs to the lamp; lighting_variants swap the room's lights when lamp_lit is set, a flash cue fires, and the schooner turns away.",
+      "what": "He strikes a match at the lamp; lighting_variants swap the lamp room's lights when lamp_lit is set, a flash cue fires, and the schooner turns away.",
       "scenario": "halfmoon-ledge",
       "showcase": "The Light at Halfmoon Ledge",
-      "room": "The Keeper's Room",
+      "room": "The Lamp Room",
       "doc": "views",
       "snippet": {
         "text": "\"lighting_variants\": [\n  {\n    \"when\": [{ \"type\": \"flag_is\", \"flag\": \"lamp_lit\", \"value\": \"true\" }],\n    \"lighting\": {\n      \"flicker\": false,\n      \"lights\": [\n        {\n          \"x\": 0.28,\n          \"y\": 0.88,\n          \"radius\": 0.18,\n          \"color\": […],\n          \"pulse_speed\": 0.8,\n          \"pulse_amount\": 0.2,\n          \"alpha\": 0.2,\n          \"phase\": 0\n        },\n        {\n  …",
@@ -3672,19 +3701,39 @@
       "what": "Interactions are read top down and the first whose conditions hold runs; hints are the opposite: the last that holds is shown.",
       "scenario": "halfmoon-ledge",
       "showcase": "The Light at Halfmoon Ledge",
-      "room": "The Keeper's Room",
+      "room": "The Lamp Room",
       "doc": "interaction-resolution",
       "snippet": {
-        "text": "[\n  { \"verb\": \"move\", \"when\": [], \"then\": \"…\" },\n  {\n    \"verb\": \"hand\",\n    \"when\": [],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Cold iron. It'll be colder at the top.\"\n      }\n    ]\n  },\n  {\n    \"verb\": \"use_item\",\n    \"when\": [],\n    \"then\": [\n      {\n  …",
+        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\"\n      }\n    ]\n  },\n  … 2 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
       "demo": "match",
       "data": {
+        "obj": "The Lamp",
+        "item": "Dry Matches",
         "rows": [
           {
+            "when": [
+              "flag_not wick_trimmed"
+            ],
+            "line": "Light a burnt stub? It'd smoke the lens black and go out."
+          },
+          {
+            "when": [
+              "flag_not wick_fitted"
+            ],
+            "line": "A match to a bare burner lights nothing. It wants a wick."
+          },
+          {
+            "when": [
+              "flag_not lamp_filled"
+            ],
+            "line": "A dry wick in a dry font burns half a minute and chars. Oil first."
+          },
+          {
             "when": [],
-            "line": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon."
+            "line": "He strikes the match, and the lamp is lit."
           }
         ]
       }
