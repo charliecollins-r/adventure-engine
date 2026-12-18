@@ -753,3 +753,5 @@ Do not report art as placed until you've seen it in the running game.
 - [ ] Placed on a surface, consistent with the object's description text
 - [ ] Inventory icon on the 326×273 canvas; crafted items have their own combined icon
 - [ ] Seen in the running game (screenshot), next to the character
+
+**A card's still draws the hero's line (Dec 18 2026).** `advkit.cover.room_as_played` now draws the view's `character.tether` to the hero (as TetherLine.tsx: from `from` to the set's `anchor` point, else `attach`, sagging, behind him; `hero={"tether": False}` leaves it out), so a card's still matches its hover loop.

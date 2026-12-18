@@ -97,6 +97,10 @@ the screenshot (`role: "now"`), the exact object or frame, and the fix:
 - **Life:** something alive on every screen (idle sprites, particles, light flicker, sound); dead screens named.
 - **Clicks and UI:** hotspots that match what is painted and are not covered by another; subtitles, banners and HUD
   never over the thing the line is about; typos and doubled words.
+- **Lines and tethers:** a tether's or hose's end on every frame of every set it shows with (walk, idle, swim, the death
+  poses, a rope climb), mirrored for left; the card's still and hover loop show the same line.
+- **Pose starts:** a pose set's first frame against the frame before it (his idle or float at that facing): same spot,
+  same size, same facing, feet on the ground row.
 
 `score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
 nothing a player would notice.

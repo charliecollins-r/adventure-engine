@@ -92,6 +92,36 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
   `fade_to_black`, with the `set_view` in a `delay_then` inside the hold (The Harvest's `DROP_INTO_SHAFT`), not a cut.
 - Arriving back through a way he came by: put `at` at the mouth of that way, facing INTO the room (down for a far
   tunnel, toward the room for a side arch), not the room's default spot facing back up the tunnel.
+- **A hero's line clips onto a body point, not a frame fraction.** A tether (`view.character.tether`) on a hero who
+  falls, sinks, swims or climbs gets `anchor: "hose"` (or "belt") and a point per frame in every sprite set it shows
+  with: `save_sheet(..., anchors={"hose": [[[x, y], …], …]})`, read back by `advkit.scenario.sheet()`. Find the point
+  in code (the Marguerite: the copper in a band one helmet tall from the topmost copper; the biggest copper piece is
+  the breastplate on frames toward us). Check it on every set the line shows with: `scripts/build_sprites.py` and a
+  sheet with the point marked at 4x.
+- **A death pose starts on the frame he is showing.** A `play_pose` `sprite_set` death plays at his facing: give the
+  set a row per facing (`directions` like his idle: right, down, up), each row's first frame the idle or float frame
+  of that facing, in the same cell placement (the Marguerite's sink starts on the float sheet's own cell, so the
+  helmet doesn't move on the first frame). One row of side frames makes a facing-down hero snap sideways.
+- **Feet on the frame's bottom row.** `advkit.sprites.align()` pads below as well as above: a pose set built with it
+  stands a pixel above his spot (Follow the Water's faint and get-up). Drop the bottom pad row (assert it is empty)
+  so every frame of a pose touches the bottom, as idle and walk do.
+- **A side walk's far-leg pass trades whole.** `walk_legs.swap_legs(D, 'pass', whole=True, …)`: traded only below
+  the knee, the standing far leg is lit to the knee and shaded under it (Wren's frame 3).
+- **One fitting point for every frame a line rides.** Swim strokes, the upright float and every pose a tether shows
+  with put the line's point on the same frame pixel, on the frame's middle column (so a turn, the frame mirrored,
+  doesn't move it): shift each cell so its point lands there (`build_sprites.py` `helmet_on_hose`), the breath frame
+  by its base frame's step so the breath still shows.
+- **Floating sets share one bob period.** Every bob runs on the document clock (client/src/bobClock.ts), so the line
+  and worn things stay on him; two sets with the same `period` hand over (float ↔ swim) without a jump, only the
+  height differs.
+- **Boots off and on are played, not swapped.** A float set hovers a few pixels over its floor point (the shadow stays
+  on the floor), reached by a `play_pose` `sprite_set` lift from his standing frame (helmet climbing to the float's)
+  and left by the same frames backwards; a pose's `seconds` is (columns + 1) / frame_rate so its last frame shows.
+- **Prove a line in motion, not stills.** Film him swimming both ways in each kind of room, a sample every ~100 ms,
+  and measure the line's end (`getPointAtLength` of the tether path) against the set's anchor on the frame shown
+  (background-position → column and row, mirrored for scaleX(-1)): the worst gap, per room. Drive moves with the real
+  mouse (right-click once for Move) and the hero's own Hand: applying effects from a script skips the player's
+  traverse pickup and shows a pose that never plays in the game.
 - **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
   - Never a whole climb against painted treads: no foreground stacking gets every tread right.
   - Never `hide_at_end` before a `set_view`.
