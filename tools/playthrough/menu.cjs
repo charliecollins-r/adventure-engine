@@ -140,9 +140,14 @@ async function gallery(page) {
   check(!back.open && back.tile === firstKey, 'Esc closes it and the keyboard goes back to the tile', JSON.stringify(back));
   check(await pageOpen(page) === 'build', 'Esc on an opened tile leaves the Build page open');
   // a diagram, opened
+  // a diagram reads at tile size: its thumbnail (a picture and a few big words) on the tile, the whole diagram opened
+  const thumbs = await page.$$eval('[data-clip-tile][data-tile-kind="demo"]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), demo: e.querySelector('[data-demo]')?.getAttribute('data-demo'), thumb: !!e.querySelector('[data-demo-thumb]') })));
+  const bare = thumbs.filter((x) => !x.thumb && !['cues', 'coop'].includes(x.demo)).map((x) => x.key);
+  check(thumbs.length > 0 && bare.length === 0, 'every diagram tile shows its thumbnail, not the full diagram', bare.join(', '));
   await page.click('[data-clip-tile][data-tile-kind="demo"]');
   await page.waitForSelector('[data-tile-open] [data-demo]');
   await page.waitForTimeout(800);
+  check(!(await page.$('[data-tile-open] [data-demo-thumb]')), 'an opened diagram shows the whole diagram');
   await shot(page, '05_build_see_demo');
   await page.click('[data-open-close]');
   await page.waitForTimeout(200);

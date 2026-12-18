@@ -388,7 +388,7 @@ const DEMOS: Record<string, (d: Data, t: Clip) => ReactNode> = {
           </g>
         ))}
         <g className="dm-scandown"><path d="M28 0 l-14 -8 v16 z" fill={GOLD} /></g>
-        <Txt x={20} y={222} w={440} h={36} size={11.5} color={DIM}>The stair's Move answers, top down: the first whose when holds runs. Carry all three and the last one, the climb, runs.</Txt>
+        <Txt x={20} y={222} w={440} h={36} size={11.5} color={DIM}>{`${d.obj ?? 'The thing'}'s answers to ${String(d.item ?? 'an item').toLowerCase()}, top down: the first whose when holds runs. Do every job first and the last one, with no when, runs.`}</Txt>
       </>
     );
   },
@@ -407,6 +407,393 @@ const DEMOS: Record<string, (d: Data, t: Clip) => ReactNode> = {
       </g>
       <Txt x={350} y={160} w={100} h={20} size={11.5} align="center" color={DIM}>right-click</Txt>
       <Txt x={20} y={226} w={440} h={30} size={11.5} color={DIM} align="center">Selecting an item and clicking a thing runs use_item.</Txt>
+    </>
+  ),
+};
+
+// ---- small tiles ------------------------------------------------------------------------------------------------
+// At tile size (about 150 px wide) the diagrams above are boxes of unreadable text. A tile draws a thumbnail instead:
+// one picture that says what the thing is (a glyph, the game's own item icons, a meter, a ring) and at most a few
+// big words from the tile's data. The opened tile keeps the whole diagram.
+
+const SERIF = 'Fraunces, Georgia, serif';
+const S = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+const BG = '#17120c';
+
+/** The glyphs: small drawings in a -50..50 box, in one colour. Patterns name theirs in their data
+ *  (make-build-clips.mjs PATTERN_GLYPHS); effects and conditions take theirs from their type (TYPE_GLYPH). */
+const GLYPHS: Record<string, (c: string) => ReactNode> = {
+  door: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-24 42 V-12 A24 24 0 0 1 24 -12 V42" /><path d="M-36 42 H36" /><circle cx={13} cy={14} r={4} fill={c} stroke="none" /></g>,
+  chain: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none" transform="rotate(-25)"><rect x={-46} y={-13} width={50} height={26} rx={13} /><rect x={-4} y={-13} width={50} height={26} rx={13} /></g>,
+  fork: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none"><path d="M-42 -32 C-12 -32 -8 0 14 0 M-42 32 C-12 32 -8 0 14 0 M14 0 H34" /><path d="M30 -12 L44 0 L30 12" /></g>,
+  eye: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-46 0 Q0 -40 46 0 Q0 40 -46 0 Z" /><circle r={14} fill={c} stroke="none" /></g>,
+  eye_off: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-46 0 Q0 -40 46 0 Q0 40 -46 0 Z" opacity={0.55} /><circle r={14} fill={c} stroke="none" opacity={0.55} /><path d="M-36 34 L36 -34" /></g>,
+  summit: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-48 40 L-16 -10 L2 14 L24 -26 L48 40 Z" fill={`${c}33`} /><path d="M24 -26 V-48 L42 -42 L24 -36" fill={c} /></g>,
+  key: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none"><circle cx={-26} r={16} /><path d="M-10 0 H44 M30 0 V14 M42 0 V11" /></g>,
+  nest: (c) => <g {...S} stroke={c} strokeWidth={5} fill="none"><rect x={-46} y={-38} width={92} height={76} rx={10} /><rect x={-30} y={-24} width={60} height={48} rx={8} /><rect x={-14} y={-10} width={28} height={20} rx={5} fill={c} /></g>,
+  bulb: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-14 22 C-14 8 -28 2 -28 -14 A28 28 0 0 1 28 -14 C28 2 14 8 14 22 Z" fill={`${c}33`} /><path d="M-11 32 H11 M-7 42 H7 M0 -48 V-56 M-40 -30 L-46 -34 M40 -30 L46 -34" /></g>,
+  torch: (c) => <g {...S} stroke={c} strokeWidth={5}><path d="M-6 -12 L48 -38 V38 L-6 12 Z" fill={`${c}2a`} stroke="none" /><rect x={-48} y={-10} width={34} height={20} rx={4} fill="none" /><path d="M-14 -16 H-4 V16 H-14 Z" fill={c} /></g>,
+  pages: (c) => <g {...S} stroke={c} strokeWidth={5} fill="none"><rect x={-44} y={-34} width={48} height={62} rx={5} transform="rotate(-8)" /><rect x={-6} y={-28} width={48} height={62} rx={5} transform="rotate(8)" fill={BG} /><path d="M6 -10 H30 M6 2 H30 M6 14 H22" transform="rotate(8)" /></g>,
+  speaker: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-44 -12 H-28 L-8 -30 V30 L-28 12 H-44 Z" fill={c} /><path d="M6 -16 Q18 0 6 16 M20 -30 Q42 0 20 30" /></g>,
+  mute: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-44 -12 H-28 L-8 -30 V30 L-28 12 H-44 Z" fill={c} /><path d="M10 -14 L38 14 M38 -14 L10 14" /></g>,
+  dice: (c) => <g transform="rotate(-12)"><rect x={-38} y={-38} width={76} height={76} rx={14} fill="none" stroke={c} strokeWidth={6} />{[[-18, -18], [18, -18], [0, 0], [-18, 18], [18, 18]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={6} fill={c} />)}</g>,
+  lure: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><ellipse cx={-26} cy={6} rx={14} ry={11} fill={c} /><path d="M-48 -12 Q-54 6 -48 24 M-58 -22 Q-68 6 -58 34" opacity={0.6} /><path d="M2 6 H42 M30 -6 L44 6 L30 18" /></g>,
+  clock: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><circle r={42} /><path d="M0 0 V-26 M0 0 L18 10" /></g>,
+  hook: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none"><circle cx={10} cy={-42} r={7} /><path d="M10 -35 V14 A20 20 0 1 1 -30 14 L-30 0 L-20 10" /></g>,
+  note: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><ellipse cx={-14} cy={30} rx={14} ry={10} fill={c} /><path d="M0 30 V-40 Q22 -34 26 -12" /></g>,
+  trap: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-46 16 A46 30 0 0 1 46 16" /><path d="M-36 12 L-28 -6 L-20 12 L-12 -10 L-4 12 L4 -10 L12 12 L20 -6 L28 12 L36 -4" /><path d="M-50 28 H50" /></g>,
+  fish: (c) => <g {...S} stroke={c} strokeWidth={6}><path d="M-44 0 Q-8 -32 28 0 Q-8 32 -44 0 Z" fill={`${c}44`} /><path d="M28 0 L46 -18 V18 Z" fill={c} /><circle cx={-24} cy={-4} r={4} fill={c} stroke="none" /></g>,
+  spark: (c) => <path d="M0 -46 L11 -11 L46 0 L11 11 L0 46 L-11 11 L-46 0 L-11 -11 Z" fill={c} />,
+  paths: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><circle cx={-40} r={7} fill={c} /><circle cx={40} r={7} fill={c} /><path d="M-32 0 C-16 -44 16 -44 32 0" /><path d="M-32 0 C-16 44 16 44 32 0" strokeDasharray="2 12" /></g>,
+  moon: (c) => <path d="M10 -42 A44 44 0 1 0 10 42 A34 34 0 1 1 10 -42 Z" fill={c} />,
+  gear: (c) => <g fill={c}>{Array.from({ length: 8 }, (_, i) => <rect key={i} x={-7} y={-46} width={14} height={18} rx={3} transform={`rotate(${i * 45})`} />)}<circle r={32} /><circle r={11} fill={BG} /></g>,
+  bolt: (c) => <path d="M8 -48 L-26 6 H-2 L-10 48 L28 -10 H4 Z" fill={c} strokeLinejoin="round" />,
+  perspective: (c) => <g {...S} stroke={c} strokeWidth={5} fill="none"><circle cx={-40} r={6} fill={c} /><path d="M-34 0 L46 -36 M-34 0 L46 36" opacity={0.6} /><rect x={-10} y={-8} width={8} height={16} fill={c} /><rect x={30} y={-26} width={12} height={52} /></g>,
+  scales: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M0 -40 V40 M-20 40 H20 M-40 -28 H40 M-40 -28 L-50 4 M-40 -28 L-30 4 M40 -28 L30 4 M40 -28 L50 4" /><path d="M-52 4 A12 8 0 0 0 -28 4 Z M28 4 A12 8 0 0 0 52 4 Z" fill={c} /></g>,
+  pair: (c) => <g><Figure x={-18} y={40} color={c} s={1.25} /><Figure x={22} y={40} color={`${c}aa`} s={1.25} /></g>,
+  oneway: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none"><path d="M-46 0 H18 M4 -14 L20 0 L4 14" /><path d="M34 -40 V40" strokeWidth={9} /></g>,
+  mask: (c) => <g><path d="M-48 -10 Q-48 -26 -24 -24 Q0 -20 24 -24 Q48 -26 48 -10 Q48 20 22 18 Q8 16 0 4 Q-8 16 -22 18 Q-48 20 -48 -10 Z" fill={c} /><ellipse cx={-22} cy={-4} rx={11} ry={7} fill={BG} /><ellipse cx={22} cy={-4} rx={11} ry={7} fill={BG} /></g>,
+  ripples: (c) => <g {...S} stroke={c} strokeWidth={5} fill="none"><circle r={8} fill={c} /><path d="M-20 -18 Q-28 0 -20 18 M20 -18 Q28 0 20 18 M-34 -30 Q-46 0 -34 30 M34 -30 Q46 0 34 30" /></g>,
+  hourglass: (c) => <g {...S} stroke={c} strokeWidth={6} fill="none"><path d="M-28 -44 H28 M-28 44 H28" /><path d="M-20 -44 Q-20 -10 0 0 Q-20 10 -20 44 M20 -44 Q20 -10 0 0 Q20 10 20 44" /><path d="M-14 40 Q0 22 14 40 Z" fill={c} stroke="none" /></g>,
+  flag: (c) => <g {...S} stroke={c} strokeWidth={6}><path d="M-24 46 V-44" fill="none" /><path d="M-24 -42 H32 L20 -22 L32 -2 H-24" fill={c} /></g>,
+  bag: (c) => <g {...S} stroke={c} strokeWidth={6}><path d="M-30 -6 Q-40 44 0 44 Q40 44 30 -6 Z" fill={`${c}33`} /><path d="M-14 -6 L-22 -26 H22 L14 -6" fill="none" /></g>,
+  bubble: (c) => <g {...S} stroke={c} strokeWidth={6}><path d="M-44 -30 H44 V18 H-6 L-24 36 V18 H-44 Z" fill={`${c}2a`} /><path d="M-28 -12 H28 M-28 2 H12" fill="none" /></g>,
+  film: (c) => <g><rect x={-46} y={-30} width={92} height={60} rx={6} fill={c} />{Array.from({ length: 5 }, (_, i) => <g key={i}><rect x={-38 + i * 17} y={-25} width={8} height={7} fill={BG} /><rect x={-38 + i * 17} y={18} width={8} height={7} fill={BG} /></g>)}<rect x={-30} y={-12} width={26} height={24} fill={BG} /><rect x={4} y={-12} width={26} height={24} fill={BG} /></g>,
+  stairs: (c) => <path d="M-46 42 H-22 V18 H2 V-6 H26 V-30 H48" {...S} stroke={c} strokeWidth={7} fill="none" />,
+  figure: (c) => <Figure x={0} y={44} color={c} s={1.6} />,
+  gauge: (c) => <g><rect x={-48} y={-16} width={96} height={32} rx={6} fill="none" stroke={c} strokeWidth={5} />{[0, 1, 2].map((i) => <rect key={i} x={-41 + i * 22} y={-9} width={17} height={18} rx={2} fill={c} />)}</g>,
+  reset: (c) => <g {...S} stroke={c} strokeWidth={7} fill="none"><path d="M30 -24 A38 38 0 1 0 38 6" /><path d="M14 -30 L32 -26 L30 -44" /></g>,
+  keypad: (c) => <g fill={c}>{Array.from({ length: 9 }, (_, i) => <rect key={i} x={-40 + (i % 3) * 29} y={-40 + Math.floor(i / 3) * 29} width={22} height={22} rx={5} opacity={i === 4 ? 1 : 0.55} />)}</g>,
+  hide: (c) => <g><path d="M-36 44 V-30 H36 V44" {...S} stroke={c} strokeWidth={6} fill="none" /><Figure x={-2} y={44} color={`${c}88`} s={1.2} /></g>,
+  switch: (c) => <g><rect x={-46} y={-22} width={92} height={44} rx={22} fill="none" stroke={c} strokeWidth={6} /><circle cx={22} r={14} fill={c} /></g>,
+};
+/** An effect's or condition's glyph, by its type. */
+const TYPE_GLYPH: Record<string, string> = {
+  // conditions
+  flag_is: 'flag', flag_not: 'flag', object_state: 'door', has_item: 'bag', not_has_item: 'bag', item_count: 'bag', view_is: 'door',
+  not_in_view: 'door', phase_is: 'stairs', widget_solved: 'keypad', object_visible: 'eye', object_hidden: 'eye_off', noise_above: 'speaker',
+  noise_below: 'mute', is_hiding: 'hide', not_hiding: 'hide', patrol_active: 'torch', meter_below: 'gauge', meter_above: 'gauge',
+  checkpoint_is: 'flag', time_after: 'clock', time_before: 'clock',
+  // effects
+  random_message: 'dice', set_flag: 'flag', remove_item: 'bag', transform_item: 'spark', show_object: 'eye', hide_object: 'eye_off',
+  set_animation: 'film', play_animation: 'film', advance_phase: 'stairs', delay_then: 'hourglass', play_sound: 'note', set_character: 'figure',
+  add_noise: 'speaker', set_noise: 'mute', stop_hiding: 'hide', meter_set: 'gauge', meter_transfer: 'gauge', clear_checkpoint: 'flag',
+  pursuer_divert: 'lure', pursuer_reset: 'reset', sense: 'ripples',
+};
+
+/** A glyph in its ring, centred on (x, y). */
+function Badge({ name, x, y, r, color, cls, style }: { name?: string; x: number; y: number; r: number; color: string; cls?: string; style?: CSSProperties }) {
+  const draw = GLYPHS[name ?? ''] ?? GLYPHS.spark;
+  return (
+    <g className={cls} style={style}>
+      <circle cx={x} cy={y} r={r} fill={BG} stroke={color} strokeWidth={4} />
+      <circle cx={x} cy={y} r={r - 9} fill={`${color}14`} />
+      <g transform={`translate(${x} ${y}) scale(${(r * 0.78) / 50})`}>{draw(color)}</g>
+    </g>
+  );
+}
+/** One or two lines of big words, centred under the picture (`lines` 1: one line, cut with an ellipsis). */
+const Words = ({ children, y = 178, h = 84, size = 42, lines = 2, mono, color = INK, cls }: { children: ReactNode; y?: number; h?: number; size?: number; lines?: number; mono?: boolean; color?: string; cls?: string }) => {
+  const clamp: CSSProperties = lines === 1 ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', minWidth: 0 }
+    : { display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' } as CSSProperties;
+  return (
+  <foreignObject x={18} y={y} width={444} height={h} className={cls}>
+    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      <div style={{ fontFamily: mono ? MONO : SERIF, fontWeight: 600, fontSize: size, lineHeight: 1, color, letterSpacing: mono ? '-0.02em' : '-0.01em', ...clamp }}>{children}</div>
+    </div>
+  </foreignObject>
+  );
+};
+/** The verb's cursor big, or the clock for something the game does on its own. */
+const BigVerb = ({ verb, x, y, size = 64 }: { verb?: unknown; x: number; y: number; size?: number }) => <VerbMark verb={verb} x={x} y={y} size={size} />;
+const BigArrow = ({ x1, x2, y, color = DIM }: { x1: number; x2: number; y: number; color?: string }) => (
+  <g {...S} stroke={color} strokeWidth={6} fill="none"><path d={`M${x1} ${y} H${x2}`} /><path d={`M${x2 - 12} ${y - 12} L${x2} ${y} L${x2 - 12} ${y + 12}`} /></g>
+);
+/** "flag: \"walking_out\", value: \"true\"" → "walking_out" (the first value, the way a builder would say it). */
+function firstArg(args: unknown): string {
+  const m = String(args ?? '').match(/^\s*(\w+):\s*("([^"]*)"|\[[^\]]*\]|[^,]+)/);
+  if (!m) return '';
+  const [, k, , q] = m; let v = q ?? m[2].trim();
+  if (k === 'sound') v = v.split('/').pop() ?? v;
+  if (k === 'messages') return `${v.replace(/[[\]]/g, '')} lines`;
+  if (k === 'seconds') return `${v} s`;
+  if (k === 'amount') return `+${v}`;
+  if (k === 'facing') return `faces ${v}`;
+  return v || k;
+}
+/** "noise_above 49" → "> 49": what a condition asks, in a few characters. */
+function condWords(cond: unknown): string {
+  const [type, ...rest] = String(cond ?? '').split(' ');
+  const r = rest.join(' ');
+  if (/_above$/.test(type)) return `${rest.length > 1 ? `${rest[0]} ` : ''}> ${rest.at(-1)}`;
+  if (/_below$/.test(type)) return `${rest.length > 1 ? `${rest[0]} ` : ''}< ${rest.at(-1)}`;
+  if (type === 'item_count') return `${r} items`;
+  if (type === 'time_before') return `before ${r} s`;
+  if (type === 'time_after') return `after ${r} s`;
+  return r || 'not hiding';
+}
+
+const THUMBS: Record<string, (d: Data, t: Clip) => ReactNode> = {
+  // a pattern: its steps as numbered dots, running into the glyph that names it; the end in words under it
+  pattern: (d) => {
+    const rows = (d.rows as string[][]) ?? [];
+    const gx = 384, gy = 92, gr = 72;
+    const span = Math.min(62, 150 / Math.max(1, rows.length));
+    let step = 0;
+    return (
+      <>
+        <text x={22} y={46} fontFamily={SERIF} fontSize={34} fontWeight={700} fill="rgba(255,240,210,0.5)">{`${d.n}`}</text>
+        {rows.map((row, r) => {
+          const cy = gy + (r - (rows.length - 1) / 2) * span;
+          const xs = row.length === 1 ? [210] : row.map((_, k) => 64 + (k * (250 - 64)) / (row.length - 1));
+          const col = d.alt && r % 2 ? CLAY : SAGE;
+          return (
+            <g key={r} className={d.alt ? (r % 2 ? 'dm-b' : 'dm-a') : undefined}>
+              <path d={`M${xs.at(-1)! + 20} ${cy} C${gx - 60} ${cy} ${gx - 70} ${gy} ${gx - gr - 4} ${gy}`} stroke={col} strokeWidth={5} fill="none" opacity={0.7} />
+              {xs.map((x, k) => {
+                const delay = step++ * 0.7;
+                return (
+                  <g key={k}>
+                    {k > 0 && <path d={`M${xs[k - 1] + 20} ${cy} H${x - 20}`} stroke={col} strokeWidth={5} opacity={0.7} />}
+                    <g className={d.alt ? undefined : 'dm-lit'} style={d.alt ? undefined : { animationDelay: `${delay}s` }}>
+                      <circle cx={x} cy={cy} r={21} fill={`${col}33`} stroke={col} strokeWidth={4} />
+                      <text x={x} y={cy + 9} textAnchor="middle" fontFamily={UI} fontSize={27} fontWeight={700} fill={INK}>{d.alt ? (r % 2 ? 'B' : 'A') : row.length > 1 || rows.length > 1 ? step : '✓'}</text>
+                    </g>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+        <Badge name={String(d.glyph ?? '')} x={gx} y={gy} r={gr} color={GOLD} />
+        <Words y={170} h={98} size={46} color="#f4e2b0">{String(d.end ?? '')}</Words>
+      </>
+    );
+  },
+  // a condition: the thing it is about, and the switch it is, true then false; what it asks in big type under them
+  cond: (d, t) => (
+    <>
+      {d.verb ? <BigVerb verb={d.verb} x={24} y={18} size={56} /> : null}
+      <Badge name={TYPE_GLYPH[t.title]} x={168} y={96} r={64} color={LAV} />
+      {/(^not_|_not$)/.test(t.title) && <path d="M124 140 L212 52" stroke={CLAY} strokeWidth={8} strokeLinecap="round" />}
+      <g transform="translate(270 66)">
+        <rect width={170} height={62} rx={31} fill={BG} stroke={LAV} strokeWidth={4} />
+        <g className="dm-on"><circle cx={139} cy={31} r={22} fill={SAGE} /><text x={58} y={42} textAnchor="middle" fontFamily={MONO} fontSize={30} fontWeight={700} fill={SAGE}>true</text></g>
+        <g className="dm-off"><circle cx={31} cy={31} r={22} fill={CLAY} /><text x={108} y={42} textAnchor="middle" fontFamily={MONO} fontSize={30} fontWeight={700} fill={CLAY}>false</text></g>
+      </g>
+      <Words y={178} h={84} mono size={42} color="#e6d6f0">{condWords(d.cond)}</Words>
+    </>
+  ),
+  // an effect: the click (or the game on its own) → what the effect does, then the thing and its value
+  fx: (d, t) => {
+    const arg = firstArg(d.args);
+    return (
+      <>
+        <BigVerb verb={d.verb} x={40} y={44} size={76} />
+        <BigArrow x1={132} x2={214} y={82} />
+        <Badge name={TYPE_GLYPH[t.title]} x={296} y={82} r={68} color={GOLD} />
+        <Words y={158} h={58} size={46} lines={1}>{String(d.obj ?? '')}</Words>
+        {arg ? <Words y={214} h={50} size={36} lines={1} mono color={GOLD}>{arg}</Words> : null}
+      </>
+    );
+  },
+  combine: (_d, t) => {
+    const [a, b, c] = t.icons ?? [];
+    const icon = (x: number, ic?: { src: string }, s = 120) => (ic ? <image href={ic.src} x={x} y={120 - s / 2} width={s} height={s} style={{ imageRendering: 'pixelated' }} /> : null);
+    return (
+      <>
+        {icon(8, a)}
+        <text x={136} y={136} textAnchor="middle" fontFamily={UI} fontSize={54} fontWeight={700} fill={DIM}>+</text>
+        {icon(156, b)}
+        <text x={292} y={136} textAnchor="middle" fontFamily={UI} fontSize={54} fontWeight={700} fill={GOLD}>=</text>
+        <circle cx={392} cy={120} r={74} fill="rgba(242,200,107,0.16)" className="dm-glow" />
+        {icon(320, c, 144)}
+        <Words y={206} h={56} size={36} color="#f4e2b0">{c ? (c as { name: string }).name : ''}</Words>
+      </>
+    );
+  },
+  items: (_d, t) => {
+    const icons = (t.icons ?? []).slice(0, 4);
+    return (
+      <>
+        <rect x={20} y={150} width={440} height={104} rx={14} fill="rgba(0,0,0,0.5)" stroke="rgba(255,240,210,0.22)" strokeWidth={3} />
+        {icons.map((ic, i) => (
+          <g key={ic.id} className="dm-drop" style={{ animationDelay: `${i * 0.5}s` }}>
+            <image href={ic.src} x={36 + i * 108} y={160} width={86} height={86} style={{ imageRendering: 'pixelated' }} />
+          </g>
+        ))}
+        <text x={240} y={112} textAnchor="middle" fontFamily={SERIF} fontSize={58} fontWeight={700} fill={GOLD}>+1 item</text>
+      </>
+    );
+  },
+  score: (d) => (
+    <>
+      <Words y={30} h={110} size={56} color={GOLD}>{String(d.score_format).replace('{score}', String(d.max)).replace('{max}', String(d.max))}</Words>
+      <rect x={60} y={150} width={360} height={22} rx={11} fill="rgba(255,255,255,0.12)" />
+      <rect x={60} y={150} width={360} height={22} rx={11} fill={GOLD} className="dm-fill" style={{ transformOrigin: '60px 161px' }} />
+      <Words y={186} h={70} size={32} color={LAV} mono>{`+${d.bonus} bonus`}</Words>
+    </>
+  ),
+  states: (d) => {
+    const st = (d.states as string[]) ?? [];
+    return (
+      <>
+        <rect x={40} y={26} width={124} height={220} rx={62} fill="#4a3424" stroke="#8a6a48" strokeWidth={5} />
+        <g className="dm-door" style={{ transformBox: 'fill-box' }}><rect x={54} y={40} width={96} height={192} rx={48} fill="#7a5638" /><circle cx={130} cy={140} r={8} fill={GOLD} /></g>
+        {st.slice(0, 3).map((s, i) => (
+          <g key={s}>
+            <rect x={196} y={34 + i * 76} width={262} height={56} rx={28} fill="rgba(0,0,0,0.55)" stroke={[CLAY, GOLD, SAGE][i % 3]} strokeWidth={4} />
+            <text x={327} y={72 + i * 76} textAnchor="middle" fontFamily={MONO} fontSize={32} fontWeight={700} fill={[CLAY, GOLD, SAGE][i % 3]}>{s}</text>
+          </g>
+        ))}
+      </>
+    );
+  },
+  clock: (d) => {
+    const chip = String(((d.chips as string[]) ?? [])[0] ?? '').split(' · ').slice(0, 2).join(' · ');
+    return (
+      <>
+        <circle cx={240} cy={88} r={66} fill="rgba(0,0,0,0.4)" stroke={GOLD} strokeWidth={5} />
+        {Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return <line key={i} x1={240 + 58 * Math.sin(a)} y1={88 - 58 * Math.cos(a)} x2={240 + 50 * Math.sin(a)} y2={88 - 50 * Math.cos(a)} stroke={DIM} strokeWidth={3} />; })}
+        <line x1={240} y1={88} x2={240} y2={38} stroke={GOLD} strokeWidth={6} strokeLinecap="round" className="dm-hand2" />
+        <circle cx={240} cy={88} r={7} fill={GOLD} />
+        <Words y={170} h={88} size={40}>{chip}</Words>
+      </>
+    );
+  },
+  meter: (d) => {
+    const max = Math.min(Number(d.max) || 6, 8), col = String(d.color || GOLD);
+    const w = 400 / max;
+    return (
+      <>
+        <Words y={18} h={70} size={50} color={col}>{String(d.label)}</Words>
+        {Array.from({ length: max }, (_, i) => (
+          <rect key={i} x={40 + i * w} y={104} width={w - 10} height={62} rx={8} fill={col} className="dm-seg" style={{ animationDelay: `${(max - 1 - i) * 0.55}s` }} />
+        ))}
+        <Words y={184} h={70} size={34} mono color={DIM}>{`${max} → 0`}</Words>
+      </>
+    );
+  },
+  cycle: (d) => {
+    const ph = (d.phases as { id: string; seconds: number }[]) ?? [];
+    const total = ph.reduce((a, p) => a + p.seconds, 0) || 1;
+    const R = 78, C = 2 * Math.PI * R, cols = [SAGE, GOLD, CLAY];
+    let acc = 0;
+    return (
+      <>
+        <g transform="rotate(-90 120 135)" style={{ transformBox: 'view-box' }}>
+          {ph.map((p, i) => { const len = (p.seconds / total) * C; const el = <circle key={p.id} cx={120} cy={135} r={R} fill="none" stroke={cols[i % 3]} strokeWidth={34} strokeDasharray={`${len - 4} ${C - len + 4}`} strokeDashoffset={-acc} />; acc += len; return el; })}
+        </g>
+        <g className="dm-spin2" style={{ animationDuration: `${total}s` }}><line x1={120} y1={135} x2={120} y2={42} stroke={INK} strokeWidth={6} strokeLinecap="round" /></g>
+        {ph.map((p, i) => (
+          <text key={p.id} x={240} y={98 + i * 52} fontFamily={MONO} fontSize={36} fontWeight={700} fill={cols[i % 3]}>{`${p.id} ${p.seconds}s`}</text>
+        ))}
+      </>
+    );
+  },
+  pursuer: (d) => (
+    <>
+      {Array.from({ length: 8 }, (_, i) => <rect key={i} x={28 + (i % 4) * 110} y={24 + Math.floor(i / 4) * 76} width={96} height={64} rx={8} fill="rgba(255,255,255,0.05)" stroke="rgba(255,240,210,0.22)" strokeWidth={2} />)}
+      <circle cx={76} cy={132} r={18} fill={SAGE} /><circle cx={76} cy={132} r={18} fill="none" stroke={SAGE} strokeWidth={3} className="dm-ping" style={{ transformBox: 'fill-box' }} />
+      <g className="dm-hunt2"><circle cx={0} cy={0} r={20} fill={CLAY} /></g>
+      <Words y={176} h={84} size={44} color={CLAY}>{String(d.name)}</Words>
+    </>
+  ),
+  checkpoint: (d) => (
+    <>
+      <Badge name="flag" x={240} y={90} r={68} color={GOLD} />
+      <Words y={174} h={86} size={42}>{String(d.text)}</Words>
+    </>
+  ),
+  branch: (d) => (
+    <>
+      <circle cx={240} cy={34} r={14} fill={GOLD} />
+      <path d="M240 48 C240 90 110 80 110 124" stroke={SAGE} strokeWidth={6} fill="none" className="dm-a" />
+      <path d="M240 48 C240 90 370 80 370 124" stroke={CLAY} strokeWidth={6} fill="none" className="dm-b" />
+      <g className="dm-a"><rect x={24} y={126} width={172} height={64} rx={32} fill="rgba(179,196,142,0.2)" stroke={SAGE} strokeWidth={4} /><text x={110} y={170} textAnchor="middle" fontFamily={MONO} fontSize={32} fontWeight={700} fill={SAGE}>then</text></g>
+      <g className="dm-b"><rect x={284} y={126} width={172} height={64} rx={32} fill="rgba(224,144,122,0.2)" stroke={CLAY} strokeWidth={4} /><text x={370} y={170} textAnchor="middle" fontFamily={MONO} fontSize={32} fontWeight={700} fill={CLAY}>else</text></g>
+      <Words y={196} h={66} size={34} mono color={DIM}>{`when ${((d.flags as string[]) ?? [])[0] ?? ''}`}</Words>
+    </>
+  ),
+  sequence: (d) => {
+    const beats = ((d.beats as unknown[]) ?? []).slice(0, 3);
+    return (
+      <>
+        {beats.map((_, i) => (
+          <g key={i}>
+            <rect x={30 + i * 150} y={34 + i * 66} width={190} height={56} rx={12} fill={[LAV, SAGE, GOLD][i % 3]} opacity={0.9} />
+            <text x={125 + i * 150} y={72 + i * 66} textAnchor="middle" fontFamily={UI} fontSize={32} fontWeight={700} fill="#1a1208">{`beat ${i + 1}`}</text>
+          </g>
+        ))}
+        <g className="dm-playhead2"><line x1={30} y1={24} x2={30} y2={176} stroke={GOLD} strokeWidth={5} /></g>
+        <Words y={184} h={80} size={42}>waits for each voice</Words>
+      </>
+    );
+  },
+  range: (d) => (
+    <>
+      <line x1={20} y1={150} x2={460} y2={150} stroke="rgba(255,255,255,0.2)" strokeWidth={3} />
+      <circle cx={360} cy={120} r={Math.min(84, Number(d.look) / 2)} fill="rgba(242,200,107,0.1)" stroke={GOLD} strokeWidth={4} strokeDasharray="8 8" />
+      <rect x={342} y={92} width={36} height={58} rx={8} fill="#6d5a48" /><circle cx={360} cy={78} r={15} fill="#8a7460" />
+      <g className="dm-walk"><Figure x={60} y={150} color={SAGE} s={1.5} /></g>
+      <Words y={172} h={88} size={42} mono color={GOLD}>{`look_range ${d.look}`}</Words>
+    </>
+  ),
+  fallbacks: (d) => {
+    const lines = ((d.lines as { verb: string }[]) ?? []).slice(0, 4);
+    return (
+      <>
+        {lines.map((l, i) => <image key={i} href={VERB_ICONS[l.verb === 'use_item' ? 'hand' : l.verb]} x={34 + i * 108} y={28} width={86} height={86} style={{ imageRendering: 'pixelated' }} />)}
+        <Words y={140} h={116} size={40}>a line for every verb</Words>
+      </>
+    );
+  },
+  music: (d) => (
+    <>
+      {[0, 1].map((lane) => (
+        <g key={lane} className={lane ? 'dm-b' : 'dm-a'}>
+          {Array.from({ length: 16 }, (_, i) => (
+            <rect key={i} x={30 + i * 27} y={22 + lane * 90} width={16} height={70} rx={4} fill={lane ? CLAY : SAGE} className="dm-bar"
+              style={{ animationDelay: `${(i * 0.13) % 1.1}s`, transformOrigin: `${38 + i * 27}px ${57 + lane * 90}px` }} />
+          ))}
+        </g>
+      ))}
+      <Words y={196} h={66} size={34} mono color={CLAY}>{cut(d.music, 20)}</Words>
+    </>
+  ),
+  hints: (d) => {
+    const n = Math.min(4, ((d.hints as unknown[]) ?? []).length);
+    return (
+      <>
+        {Array.from({ length: n }, (_, i) => (
+          <rect key={i} x={60} y={22 + i * 38} width={360} height={30} rx={8} fill={i === n - 1 ? 'rgba(242,200,107,0.3)' : 'rgba(255,255,255,0.06)'} stroke={i === n - 1 ? GOLD : 'rgba(255,240,210,0.25)'} strokeWidth={3} />
+        ))}
+        <path d={`M440 ${22 + (n - 1) * 38 + 15} l18 -12 v24 z`} fill={GOLD} />
+        <Words y={186} h={74} size={38}>the last that holds</Words>
+      </>
+    );
+  },
+  match: (d) => {
+    const n = Math.min(4, ((d.rows as unknown[]) ?? []).length);
+    return (
+      <>
+        {Array.from({ length: n }, (_, i) => (
+          <rect key={i} x={60} y={22 + i * 38} width={360} height={30} rx={8} fill={i === n - 1 ? 'rgba(179,196,142,0.3)' : 'rgba(255,255,255,0.06)'} stroke={i === n - 1 ? SAGE : 'rgba(255,240,210,0.25)'} strokeWidth={3} />
+        ))}
+        <g className="dm-scandown2"><path d="M40 0 l-18 -12 v24 z" fill={SAGE} /></g>
+        <Words y={186} h={74} size={38}>the first that holds</Words>
+      </>
+    );
+  },
+  verbs: () => (
+    <>
+      {(['look', 'move', 'hand', 'talk'] as const).map((v, i) => (
+        <g key={v}>
+          <image href={VERB_ICONS[v]} x={26 + i * 110} y={36} width={96} height={96} style={{ imageRendering: 'pixelated' }} />
+          <text x={74 + i * 110} y={176} textAnchor="middle" fontFamily={UI} fontSize={28} fontWeight={700} fill={GOLD}>{v}</text>
+        </g>
+      ))}
+      <Words y={196} h={64} size={32} color={DIM}>right-click cycles</Words>
     </>
   ),
 };
@@ -442,14 +829,15 @@ function OverPicture({ t, play }: { t: Clip; play: boolean }) {
   );
 }
 
-/** A tile's diagram, filling a 16:9 box. */
-export function Demo({ tile, play }: { tile: Clip; play: boolean }) {
+/** A tile's diagram, filling a 16:9 box: its thumbnail on a small tile, the whole diagram when opened (`big`). */
+export function Demo({ tile, play, big }: { tile: Clip; play: boolean; big?: boolean }) {
   const box: CSSProperties = { position: 'relative', width: '100%', aspectRatio: '16 / 9', borderRadius: 4, overflow: 'hidden', containerType: 'inline-size',
     background: 'radial-gradient(120% 90% at 30% 20%, rgba(60,46,28,0.9), rgba(12,10,7,0.95))' } as CSSProperties;
   if (tile.demo === 'cues' || tile.demo === 'coop') return <div data-demo={tile.demo} style={box}><OverPicture t={tile} play={play} /></div>;
-  const draw = DEMOS[tile.demo ?? ''];
+  const thumb = big ? undefined : THUMBS[tile.demo ?? ''];
+  const draw = thumb ?? DEMOS[tile.demo ?? ''];
   return (
-    <div data-demo={tile.demo} style={box}>
+    <div data-demo={tile.demo} data-demo-thumb={thumb ? '' : undefined} style={box}>
       <svg className="dm-root" data-play={play ? '' : undefined} viewBox="0 0 480 270" width="100%" height="100%" role="img" aria-label={tile.title} style={{ display: 'block' }}>
         <defs><pattern id="dm-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(255,240,210,0.04)" /></pattern></defs>
         <rect width={480} height={270} fill="url(#dm-grid)" />
@@ -462,6 +850,8 @@ export function Demo({ tile, play }: { tile: Clip; play: boolean }) {
 /** The diagrams' animations, rendered once by the gallery. Every animation pauses unless its root is playing. */
 export const DEMO_CSS = `
 .dm-root * { transform-box: fill-box; }
+/* a thumbnail's transform attributes are in the viewBox's coordinates (its few fill-box animations say so inline) */
+[data-demo-thumb] .dm-root * { transform-box: view-box; }
 .dm-root:not([data-play]) *, .dm-root:not([data-play]) { animation-play-state: paused !important; }
 @keyframes dm-s2 { 0%, 18% { opacity: 0; } 26%, 94% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes dm-s3 { 0%, 42% { opacity: 0; } 52%, 94% { opacity: 1; } 100% { opacity: 0; } }
@@ -469,7 +859,21 @@ export const DEMO_CSS = `
 @keyframes dm-lit { 0% { opacity: 0.35; } 6%, 40% { opacity: 1; } 52%, 100% { opacity: 0.35; } }
 .dm-lit { animation: dm-lit 7s ease infinite backwards; }
 /* at rest (off screen, or a still) a diagram shows all of itself */
-.dm-root:not([data-play]) .dm-s2, .dm-root:not([data-play]) .dm-s3, .dm-root:not([data-play]) .dm-lit { animation: none; opacity: 1; }
+.dm-root:not([data-play]) .dm-s2, .dm-root:not([data-play]) .dm-s3, .dm-root:not([data-play]) .dm-lit, .dm-root:not([data-play]) .dm-drop { animation: none; opacity: 1; }
+.dm-root:not([data-play]) .dm-fill { animation: none; transform: none; }
+@keyframes dm-on { 0%, 46% { opacity: 1; } 52%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes dm-off { 0%, 46% { opacity: 0; } 52%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.dm-on { animation: dm-on 5s ease infinite; } .dm-off { opacity: 0; animation: dm-off 5s ease infinite; }
+@keyframes dm-glow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+.dm-glow { animation: dm-glow 2.4s ease-in-out infinite; }
+.dm-hand2 { animation: dm-spin 7.2s linear infinite; transform-box: view-box !important; transform-origin: 240px 88px; }
+.dm-spin2 { animation: dm-spin 8s linear infinite; transform-box: view-box !important; transform-origin: 120px 135px; }
+@keyframes dm-hunt2 { 0% { transform: translate(406px, 56px); } 25% { transform: translate(296px, 56px); } 50% { transform: translate(296px, 132px); } 75%, 92% { transform: translate(186px, 132px); } 100% { transform: translate(406px, 56px); } }
+.dm-hunt2 { animation: dm-hunt2 6s steps(1, end) infinite; transform-box: view-box !important; }
+@keyframes dm-playhead2 { 0% { transform: translateX(0); } 90%, 100% { transform: translateX(420px); } }
+.dm-playhead2 { animation: dm-playhead2 6s linear infinite; transform-box: view-box !important; }
+@keyframes dm-scandown2 { 0% { transform: translate(0, 37px); } 25% { transform: translate(0, 75px); } 50% { transform: translate(0, 113px); } 75%, 100% { transform: translate(0, 151px); } }
+.dm-scandown2 { animation: dm-scandown2 5s steps(1, end) infinite; transform-box: view-box !important; }
 @keyframes dm-walk { 0%, 8% { transform: translateX(0); } 45%, 100% { transform: translateX(250px); } }
 .dm-walk { animation: dm-walk 6s ease-in-out infinite; transform-box: view-box !important; }
 @keyframes dm-blink { 0%, 4% { opacity: 1; } 8%, 100% { opacity: 0; } }

@@ -8,7 +8,8 @@ import { Demo, DEMO_CSS } from './BuildDemos';
  * condition and every working effect has a tile, then More (walking, floors, sprites, light, sound, cinematics, saves,
  * co-op…). tools/make-build-clips.mjs writes client/public/menu/clips/ and its index.json, and --check fails if one
  * of BuildMatrix's lists has no tile. A tile is small (its picture and its name, the game under it): a clip filmed live
- * in a game, a still, or a small animated diagram (BuildDemos.tsx) drawn from the tile's data; a few are marked
+ * in a game, a still, or an animated diagram (BuildDemos.tsx) drawn from the tile's data (on the small tile its thumbnail:
+ * one picture, a pattern's glyph or the game's item icons, and a few big words; opened, the whole diagram); a few are marked
  * "Example" (written for the tile, no game uses them yet). A click or Enter opens it in a modal: large, its one line,
  * the game and room, the JSON that makes it (read from that scenario.json) and its SCENARIO_SCHEMA heading in the guide
  * reader (Esc closes and gives focus back to the tile, arrow keys step). The capability map (BuildMatrix.tsx) previews
@@ -79,7 +80,7 @@ export function ClipVideo({ clip, play, style }: { clip: Clip; play: boolean; st
 /** Whatever shows the tile: its clip, its still, or its diagram. */
 function Media({ t, play, big }: { t: Clip; play: boolean; big?: boolean }) {
   const kind = t.kind ?? 'clip';
-  if (kind === 'demo') return <Demo tile={t} play={play} />;
+  if (kind === 'demo') return <Demo tile={t} play={play} big={big} />;
   if (kind === 'still') return <img data-clip-still={t.key} src={t.poster} alt={`${t.title}, in ${t.showcase}`} loading={big ? 'eager' : 'lazy'} style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#0a0907', borderRadius: '4px' }} />;
   return <ClipVideo clip={t} play={play} />;
 }
