@@ -1436,23 +1436,26 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
         if (useSound) playSound(useSound);
       }
       playPendingSounds();
-      // a traverse effect (a rope, a ladder): animate him along its route
-      const route = engine.takeTraverse();
-      if (route) traverseRef.current(route);
-      const walkIn = engine.takeWalkIn();
-      if (walkIn) walkInRef.current(walkIn);
+      takeMoves();
       bump();
     },
     [engine, bump, playPendingSounds, playSound, scenario, tutorialEvent],
   );
   const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
+  /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
+   *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
+   *  so the new room never shows him at the walk-in's end first (a choice whose effects change the room used to). */
+  function takeMoves() {
+    const e = engineRef.current;
+    const route = e.takeTraverse();
+    if (route) traverseRef.current(route);
+    const walkIn = e.takeWalkIn();
+    if (walkIn) walkInRef.current(walkIn);
+  }
   const onEngineChangeRef = useRef<() => void>(() => {});
   onEngineChangeRef.current = () => {
-    const route = engine.takeTraverse();
-    if (route) traverseRef.current(route);
-    const walkIn = engine.takeWalkIn();
-    if (walkIn) walkInRef.current(walkIn);
+    takeMoves();
     playPendingSounds();
     bump();
   };
@@ -2010,6 +2013,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     }
     setSelectedItem(null);
     playPendingSounds();
+    takeMoves();
     bump();
     return result;
   }, [engine, bump, playPendingSounds, playSound, scenario, cutTalk]);
@@ -2037,6 +2041,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
+      takeMoves();
       bump();
     },
     [engine, bump, playPendingSounds, cutTalk],
@@ -2182,6 +2187,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
       playPendingSounds();
+      takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
     },
     [engine, bump, playPendingSounds, stopVoice],
@@ -2219,6 +2225,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
       undoRef.current = engine.snapshot();
       const result = engine.submitWidget(entry);
       playPendingSounds();
+      takeMoves();
       bump();
       return result;
     },
@@ -2260,6 +2267,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     undoRef.current = engine.snapshot();
     engine.finishRhythm(solved);
     playPendingSounds();
+    takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
   /** setting.actions: a HUD button (hold your breath and listen). */
@@ -2268,6 +2276,7 @@ export function ScenarioPlayer({ scenario, onExit, startPassword, startSave, coo
     undoRef.current = engine.snapshot();
     engine.runAction(id);
     playPendingSounds();
+    takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
   /** Death screen: back to the start of the zone (set_checkpoint). */
