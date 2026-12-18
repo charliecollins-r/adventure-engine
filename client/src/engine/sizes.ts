@@ -56,3 +56,44 @@ export function inRegion(poly: [number, number][], x: number, y: number): boolea
   }
   return c;
 }
+
+/**
+ * `character.size_change`: the size he is drawn at, eased when the size the floor asks for changes all at once.
+ *
+ * Walking up and down a deep floor the size asked for changes a little every frame, and the drawn size follows it at
+ * once (the drawn sizes' own steps are what keep it smooth). When it jumps instead, with him standing where he was (a
+ * placement's `scale` set, a `walk_area_variants` floor with another `depth_scale`, a pose with its own scale),
+ * the shown size travels from where it was to the new size over `seconds`, evenly by ratio, so pickSize() passes
+ * through every drawn size in between: he grows or shrinks in steps you can follow, never a pop. A move of more than
+ * `teleport` units (a set_view `at`, a new room: pass a new `key`) snaps, as does `seconds` 0 (reduced motion).
+ */
+export interface SizeFollow {
+  /** The size multiplier drawn now. */
+  shown: number;
+  /** The size the floor asked for at the last update. */
+  target: number;
+  x: number;
+  y: number;
+  key: string;
+  /** While easing: the size it started from and when (ms), else null. */
+  from: number | null;
+  t0: number;
+}
+
+/** A jump in the asked-for size bigger than this ratio between two updates is eased (about 8%: walking never does it). */
+export const SIZE_JUMP = 0.08;
+/** A move this far (960x720 units) between two updates is a new spot, and the size snaps. */
+export const SIZE_TELEPORT = 40;
+
+export function followSize(prev: SizeFollow | null, target: number, x: number, y: number, key: string, now: number, seconds: number): SizeFollow {
+  const t = target > 0 && Number.isFinite(target) ? target : 1;
+  const snap: SizeFollow = { shown: t, target: t, x, y, key, from: null, t0: now };
+  if (!prev || !(seconds > 0) || prev.key !== key || Math.hypot(x - prev.x, y - prev.y) > SIZE_TELEPORT) return snap;
+  let from = prev.from, t0 = prev.t0;
+  if (Math.abs(Math.log(t / prev.target)) > Math.log(1 + SIZE_JUMP)) { from = prev.shown; t0 = now; }
+  if (from === null) return snap;
+  const k = (now - t0) / (seconds * 1000);
+  if (k >= 1) return snap;
+  const shown = Math.exp(Math.log(from) + (Math.log(t) - Math.log(from)) * Math.max(0, k));
+  return { shown, target: t, x, y, key, from, t0 };
+}

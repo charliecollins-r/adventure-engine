@@ -12,6 +12,7 @@ import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from
 import { resolveAsset } from '../engine/assetResolver';
 import type { ScenarioEngine } from '../engine/ScenarioEngine';
 import { CutsceneFeedEl } from './CctvFeed';
+import { pickSize } from '../engine/sizes';
 import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
@@ -117,7 +118,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
     const files = new Set<string>();
     for (const s of scenes) {
       if (s.background) files.add(s.background);
-      for (const sp of s.sprites ?? []) files.add(sp.file);
+      for (const sp of s.sprites ?? []) { files.add(sp.file); for (const sz of sp.sizes ?? []) if (sz.file) files.add(sz.file); }
       for (const e of s.effects ?? []) if (e.type === 'backdrop') files.add(e.image);
     }
     for (const f of files) {
@@ -494,10 +495,14 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     const sp = scene.sprites![i];
     const st = states[i];
     if (!st) continue;
-    const img = images.get(sp.file);
+    // `size` with `sizes`: the drawn sheet nearest the size (pixel art: exactly as drawn), as a sprite set's sizes
+    const sh = sp.sizes?.length
+      ? pickSize({ file: sp.file, frame_width: sp.frame_width, frame_height: sp.frame_height, scale: st.scale, sizes: sp.sizes }, st.size, !!grid)
+      : { file: sp.file, frame_width: sp.frame_width, frame_height: sp.frame_height, scale: st.scale * st.size, index: 0, size: 1 };
+    const img = images.get(sh.file);
     if (!st.visible || st.opacity <= 0 || !img?.complete || !img.naturalWidth) continue;
-    const dw = sp.frame_width * st.scale * 2;
-    const dh = sp.frame_height * st.scale * 2;
+    const dw = sh.frame_width * sh.scale * 2;
+    const dh = sh.frame_height * sh.scale * 2;
     ctx.save();
     ctx.globalAlpha = st.opacity;
     if (sp.filter) ctx.filter = sp.filter;
@@ -507,10 +512,11 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
     ctx.translate(st.x * SX, st.y * SY - dh / 2);
     if (st.rotation) ctx.rotate((st.rotation * Math.PI) / 180);
     if (sp.flip) ctx.scale(-1, 1);
-    ctx.drawImage(img, st.column * sp.frame_width, (sp.row ?? 0) * sp.frame_height, sp.frame_width, sp.frame_height,
+    ctx.drawImage(img, st.column * sh.frame_width, (sp.row ?? 0) * sh.frame_height, sh.frame_width, sh.frame_height,
       -dw / 2, -dh / 2, dw, dh);
-    // the player's mouth opens with his spoken lines (the same transform, so it follows flips and rotation)
-    const open = sp.mouth ? talkSignal.get() : null;
+    // the player's mouth opens with his spoken lines (the same transform, so it follows flips and rotation); its
+    // points belong to the sheet's own size
+    const open = sp.mouth && sh.index === 0 ? talkSignal.get() : null;
     if (sp.mouth && open) {
       const m = mouthShape(sp.mouth, st.column, open), k = dw / sp.frame_width;
       ctx.filter = 'none';

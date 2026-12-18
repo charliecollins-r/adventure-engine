@@ -406,6 +406,9 @@ for (const [what, scenes] of cinematics) scenes.forEach((sc, i) => {
     for (const k of ['frame_width', 'frame_height', 'columns', 'frame_rate', 'scale']) if (typeof sp[k] !== 'number') errors.push(`${ctx} sprite #${j + 1}: missing numeric "${k}"`);
     if (!Array.isArray(sp.at) || sp.at.length !== 2) errors.push(`${ctx} sprite #${j + 1}: "at" must be [x, y]`);
     checkSheet(sp, `${ctx} sprite #${j + 1}`);
+    checkSizes(sp, `${ctx} sprite #${j + 1}`);
+    if (sp.size != null && !(sp.size > 0)) errors.push(`${ctx} sprite #${j + 1}: "size" must be a positive number`);
+    if (sp.move?.size != null && !(sp.move.size > 0)) errors.push(`${ctx} sprite #${j + 1}: move.size must be a positive number`);
     (sp.frames || []).forEach(f => { if (f >= sp.columns) errors.push(`${ctx} sprite #${j + 1}: frame ${f} is past column ${sp.columns - 1}`); });
   });
   (sc.ambient_lighting?.lights || []).forEach((l, j) => {

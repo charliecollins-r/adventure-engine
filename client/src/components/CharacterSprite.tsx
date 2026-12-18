@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
 import { useGridSnap, PixelGrid } from '../pixelArt';
-import { pickSize } from '../engine/sizes';
+import { pickSize, followSize, type SizeFollow } from '../engine/sizes';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
@@ -32,7 +32,11 @@ interface CharacterSpriteProps {
   shadowZ?: number;
   /** The view's sprite_filter: lights him like the room (moonlight, a dark tunnel). */
   roomFilter?: string;
+  /** The room he is in: a new one snaps his size instead of easing it (`character.size_change`). */
+  viewKey?: string;
 }
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
 function preloadSheets(scenarioId: string, config: CharacterConfig) {
@@ -69,6 +73,7 @@ export function CharacterSprite({
   depthScale = 1,
   roomFilter,
   shadowZ,
+  viewKey = '',
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
@@ -82,7 +87,21 @@ export function CharacterSprite({
   // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
   // things belong to the set's own sheet, so they show only while he is drawn at its own size.
   const pixelArt = useContext(PixelGrid) !== null;
-  const sizeMul = (placement.scale ?? 1) * depthScale;
+  const askedMul = (placement.scale ?? 1) * depthScale;
+  // character.size_change: a size that jumps in place is eased through the drawn sizes between (engine/sizes.ts)
+  const sizeSeconds = config.size_change?.seconds ?? 0;
+  const follow = useRef<SizeFollow | null>(null);
+  const [, setSizeTick] = useState(0);
+  const followed = followSize(follow.current, askedMul, placement.x, placement.y, viewKey, performance.now(),
+    reducedMotion() ? 0 : sizeSeconds);
+  follow.current = followed;
+  const easing = followed.from !== null;
+  useEffect(() => {
+    if (!easing) return;
+    const id = requestAnimationFrame(() => setSizeTick((n) => n + 1));
+    return () => cancelAnimationFrame(id);
+  });
+  const sizeMul = followed.shown;
   const sized = baseSet ? pickSize({ file: baseSet.file, frame_width: baseSet.frame_width ?? config.frame_width,
     frame_height: baseSet.frame_height ?? config.frame_height, scale: baseSet.scale ?? config.scale ?? 1, sizes: baseSet.sizes },
   sizeMul, pixelArt) : null;

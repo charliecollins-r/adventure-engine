@@ -543,8 +543,14 @@ export interface IntroSprite {
   scale: number;
   /** Feet (bottom-centre) in 960x720 coordinates. */
   at: XY;
-  /** Glide to another spot (and optionally another scale) over `seconds`, eased. */
-  move?: { to: XY; scale?: number; seconds: number; delay?: number };
+  /** Glide to another spot (and optionally another scale or size) over `seconds`, eased. */
+  move?: { to: XY; scale?: number; size?: number; seconds: number; delay?: number };
+  /** The figure's size, as a sprite set's `sizes` read it: drawn with the entry of `sizes` nearest to it (in a
+   *  pixel-art game exactly as drawn, so a figure walking toward the camera grows through its drawn sizes, never a
+   *  resampled one); without `sizes`, a multiplier on `scale`. Default 1. */
+  size?: number;
+  /** The same sheet at other drawn sizes (SpriteSize, as a character sprite set's `sizes`). */
+  sizes?: SpriteSize[];
   /** Gentle floating: bob up and down by `amount` px every `period` seconds. */
   bob?: { amount: number; period: number };
   /** Fixed rotation in degrees (e.g. -90 to lay a figure down). */
@@ -1701,6 +1707,11 @@ export interface CharacterConfig {
   walk_in?: boolean | number;
   /** "paced" only: how strongly speed swells and dips within a stride, 0 (constant) to 0.95. Default 0.6. */
   walk_pulse?: number;
+  /** Size and perspective: when the size the floor asks for jumps while he stands where he was (a placement's
+   *  `scale`, a `walk_area_variants` floor with another depth_scale), his drawn size travels to it over `seconds`
+   *  through every drawn size between (`sizes`), instead of popping. Walking a deep floor is never eased (it follows
+   *  at once); a new room or a move of more than 40 units snaps; reduced motion snaps. Default: no easing. */
+  size_change?: { seconds: number };
   /** When the character's mouth moves (a sprite set's `mouth` or `talk`): "spoken" (default) only for lines said out
    *  loud (a message's `spoken`, or a quotation mark in its text); "always" for every voiced line, thoughts too, and
    *  the intro voice: right for a hero who narrates out loud, like a child telling you about her room. Either way a

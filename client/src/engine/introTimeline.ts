@@ -48,6 +48,8 @@ export interface SpriteState {
   x: number;
   y: number;
   scale: number;
+  /** The figure's size (`size`, `move.size`): which of its `sizes` draws it. */
+  size: number;
   /** Degrees. */
   rotation: number;
   opacity: number;
@@ -68,18 +70,21 @@ export function spriteAt(s: IntroSprite, t: number): SpriteState {
   }
   let [x, y] = s.at;
   let scale = s.scale;
+  let size = s.size ?? 1;
   if (s.move) {
     const k = ease((local - (s.move.delay ?? 0)) / Math.max(0.001, s.move.seconds));
     x = lerp(s.at[0], s.move.to[0], k);
     y = lerp(s.at[1], s.move.to[1], k);
     if (s.move.scale != null) scale = lerp(s.scale, s.move.scale, k);
+    // a size grows evenly by ratio, so every drawn size between gets its share of the glide
+    if (s.move.size != null && s.move.size > 0 && size > 0) size = Math.exp(lerp(Math.log(size), Math.log(s.move.size), k));
   }
   if (s.bob) y += Math.sin((local / Math.max(0.001, s.bob.period)) * Math.PI * 2) * s.bob.amount;
   const rotation = (s.rotate ?? 0) + (s.spin ?? 0) * Math.max(0, local);
   const order = s.frames?.length ? s.frames : Array.from({ length: Math.max(1, s.columns) }, (_, i) => i);
   let step = s.frame_rate > 0 ? Math.floor(Math.max(0, local) * s.frame_rate) : 0;
   step = s.loop === false ? Math.min(step, order.length - 1) : step % order.length;
-  return { visible: visible && opacity > 0, x, y, scale, rotation, opacity, column: order[step] };
+  return { visible: visible && opacity > 0, x, y, scale, size, rotation, opacity, column: order[step] };
 }
 
 /** Deterministic pseudo-random in [0, 1) for particle n of effect k. */
