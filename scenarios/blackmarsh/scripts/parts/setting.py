@@ -11,9 +11,16 @@ from .art import _GENERAL_USE  # noqa: F401
 # "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw (less
 # chow_hall_raw, which build_backgrounds.py merges) + backgrounds/edits + sprites/raw (less the agents' ref_* sheets);
 # voiced lines = counted from the built scenario just before it is written (below).
+# Only files git tracks count, so a local scratch file (a mask, an edit in progress) never changes the card and the
+# build is the same on every checkout (CI's drift check).
 def _count_files(rel, skip=lambda n: False):
-    d = os.path.join(HERE, '..', rel)
-    return sum(1 for n in os.listdir(d) if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n)) if os.path.isdir(d) else 0
+    d = os.path.normpath(os.path.join(HERE, '..', rel))
+    if not os.path.isdir(d):
+        return 0
+    import subprocess
+    tracked = subprocess.run(['git', 'ls-files', '-z', '--', '.'], cwd=d, capture_output=True, check=True).stdout
+    names = [n for n in tracked.decode().split('\0') if n and '/' not in n]
+    return sum(1 for n in names if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n))
 _PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_raw')) + _count_files('backgrounds/edits')
              + _count_files('sprites/raw', lambda n: n.startswith('ref_')))
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
