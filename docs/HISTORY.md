@@ -10,6 +10,27 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Halfmoon Ledge: short stairs and a schooner in the water** (owner's feedback).
+  - **The stairs.** The long stair climbs are gone. They layered badly against the spiral's painted treads. Now:
+    - he climbs the spiral's two lowest treads, or walks to the stairwell's or the hatch's edge;
+    - the picture dips to black (`advkit.scenario.FADE`), and the `set_view` runs during the hold;
+    - it comes back up on him at the stair's end in the next room.
+    - Removed with them: the stair-rail sprites (`stair_rail`, `w_stair_rail`) and the four stair foregrounds.
+    - The tour has 39 stops (the dip to black on the stair; the arrival shots after it).
+  - **The schooner.** She is in the water in the opening, the payoff cutscene and the win card:
+    - a band of each shot's own sea, from her waterline (a third of the way up her hull) down past her keel, is drawn in front of her sprite (`sprites/intro_sea_band*.png`, `build_intro.py`);
+    - the waterline sits a few rows into the open sea, so the sea shows behind her hull;
+    - her bob (2 units) never lifts the keel clear;
+    - the card's turned ship is set 5 rows lower, with her hull below the waterline repainted as the sea beside her (`build_room.py`);
+    - the cloud strokes the cut-out had caught no longer sail along with her (only her largest connected part is kept).
+  - **Checks.**
+    - validator `--showcase --strict`: 0 errors, 0 warnings;
+    - `make.py check --strict`: passed;
+    - `make.py prove`: exhaustive, 0 soft-locked;
+    - route-check: wins, 23 points;
+    - play.cjs and `--mouse`: both win.
+  - No Gemini or ElevenLabs spend.
+
 - **Dec 17 2026: the Marguerite's boats sit in the sea** (6e8415a; the owner: boats drawn above sea level). The intro's liner is cut at its waterline (a third of the hull under) on the reef's breaker line instead of in the sky; the struck liner is the same ship and sinks bow first through the surface (18 frames tilted, lowered and cut at the waterline in code). The Corbetts' launch (launch and win pictures) has its keel rows sunk two game pixels (`build_rooms.py` SETTLE); Teo's launch seen from below touches the ceiling of light (`hull_to_ceiling`), its hotspot moved onto the hull. No pictures, no engine change.
 - **Dec 17 2026: the Millpond's Tamsin redressed, Hob's roar, round 8** (33111a8, 29162ac, 0e75069). Owner: "she doesn't really look like she belongs... I appreciate the fact that she's black". She keeps her curls and red bow and now wears a cream linen nightgown floured at the hem, her gran's plum shawl and pale clogs; every sheet redrawn in the house style (the striped sheets kept in `sprites/raw/source/v2/`), 11 Gemini calls, $0.43. Mister Hob woken is shown before his card (`miller_roar`, $0.04). Talk on the bee skeps walks her beside the bench (`talk_range` 60). Checks: check --strict, validator 0/0, proof 2,417 states 0 soft-locked, route-check and play.cjs win (52 steps), tour 25 stops, footsteps 12/12. Panel round 8: 8.68, 10 of 11 ready.
 - **Dec 17 2026: Halfmoon Ledge redrawn at 480x270, four rooms.** Owner: "a little too pixelated"; climb up to the lamp so the player sees what it needs. Every picture redrawn in the house style (an anchor room from text with a pixel-size reference, the rest drawn with it attached): 11 Gemini calls, $0.74 ($1.65 for the folder). Four screens (Ground Rule 24): the keeper's room (the wick scissors now lie on the tabletop), the watch room (the oil can moved there), the lamp room (the log's four duties; the lamp is combined and lit there, the lens filling with light on screen) and the gallery (the rail death moved out of the lamp-room door). Stairs are `traverse` both ways behind stair-rail foregrounds. Floors from masks for all four rooms, proved with `--check`; stand-spot accepts removed (he no longer arrives in the open hatch); a bed, particles and idle life per room. Voices: intro_4 dropped rather than reworded; 0 ElevenLabs credits. Checks: validator --showcase --strict 0/0; proof 1,177 states exhaustive, 0 soft-locked; route-check 40 steps, 23 of 23; play.cjs and --mouse win; tour 39 stops; footsteps 18 of 18. Panel round 8 (3bcabee): 8.64; fixes (cfbe36b): the lit lens, the hatch arrival, the can's size; round 9: 8.76, red. Engine gotcha found: `traverse` with `hide_at_end` leaves the hero hidden after a later `set_view` (`_isHiding` stays true); Halfmoon ends its stair routes off screen behind foregrounds instead.

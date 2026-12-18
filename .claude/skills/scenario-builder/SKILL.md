@@ -61,7 +61,11 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - When a reach pose changes height its hand point moves: re-run the stand-spot preview.
 - A death the card says happened to someone else ("he came up out of his chair roaring") is shown, not told: one frame of that person swapped in before the card.
 - Talk on a thing the line says the hero leans close to needs a `talk_range`, or it is said from across the room.
-- A stair or ladder between rooms: `traverse` behind a foreground, never `hide_at_end` before a `set_view` (the hero stays hidden in the next room).
+- **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
+  - Never a whole climb against painted treads: no foreground stacking gets every tread right.
+  - Never `hide_at_end` before a `set_view`.
+- **A boat on the water is never a sprite on top of the sea.** Draw a band of the shot's own sea in front of it, from its waterline (about a third of the way up the hull) down past the keel. Put the waterline a few rows into the open sea, not on the horizon line: a waterline on the sea's very edge reads as a ship standing on the horizon. Keep any bob smaller than the hull's depth under the water.
+- **A sprite cut out of a painting by colour picks up stray strokes** (clouds, rigging shadows). Keep only the largest connected part before saving it, or the strokes travel with it.
 - A "lit" sprite at the climax must read lit at a glance: fill the glass with light, not a tint (Halfmoon round 8 found a beige lens).
 - Never accept a stand-spot warning by calling a hole "light on the floor": move the spot.
 - To make a pixel room richer without moving anything, edit the room itself (attached FIRST) with the richer reference second ("use it only for its richness and its little details, never for its style or its layout"), list every object to keep in place, and say the walkable floor stays flat and clear; Gemini 3.1 Flash Image kept the grid and every hotspot (Wren, Dec 17 2026). Then check every new detail against the words: an asked-for "warm glow from the hearth" lit a fire the script says is out.
