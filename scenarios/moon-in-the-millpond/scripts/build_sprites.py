@@ -136,7 +136,58 @@ fb_rgb, fb = figures('sprites/raw/tamsin_front_back.png', row_height=300)
 assert len(side) == 4 and len(fb) == 8, (len(side), len(fb))
 k_side = h(side[0]) / HERO_H
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
-idle_front = read(side_rgb, side[0], k_side, edge_only=True)
+
+
+def skin_of(cell):
+    """Her brown skin: warm, mid-dark, neither the black hair, the red bow, the cream nightgown nor the plum shawl."""
+    rgb = cell[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (cell[..., 3] > 0) & (r > 55) & (r < 190) & (r > g + 12) & (g > b - 5) & (g > 0.38 * r) & (r - b < 110)
+
+
+def mend_left_eye(cell):
+    """Her front face with the eye on the viewer's left made the mirror of the other one.
+
+    Dec 18 2026 (the owner: "the eye on the gal in Mill Pond is still black"): on the raw sheet both eyes are drawn
+    alike, white at each corner and a catchlight on the iris, but the 480x270 read takes one value per cell at the
+    cell's centre, and on her left eye every centre fell on the dark iris and missed the whites, so the front idle
+    frame (and the breath and the talk frames made from it) read as a black eye. The right eye read well. Copied in
+    mirror image, cell for cell, over the left eye's box; the skin and outline round it are kept. The eyes are found
+    on the face, not by coordinates: the two biggest dark blobs inside the face below the brows."""
+    out = cell.copy()
+    al = cell[..., 3] > 0
+    rgb = cell[..., :3].astype(int)
+    lum = rgb.sum(2) / 3
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    skin = al & (r > 80) & (r < 170) & (r > g + 25) & (r > b + 20) & (g > 0.45 * r)   # her face's mauve-brown, not the bow (skin_of wants g > b)
+    ys = np.nonzero(al.any(1))[0]
+    top = ys[0]
+    head = range(top, top + int((ys[-1] - top) * 0.35))
+    widest = max(int(skin[y].sum()) for y in head)
+    wide = [y for y in head if skin[y].sum() >= widest // 2]
+    face_rows = [y for y in range(wide[0], wide[-1] + 1) if skin[y].sum() >= 2]   # the open face, under the fringe
+    skin_lum = float(np.median(lum[skin]))
+    dark = np.zeros_like(al)
+    for y in face_rows:
+        xs = np.nonzero(skin[y])[0]                       # between the face's own edges, not the hair beside it
+        dark[y, xs[0] + 1:xs[-1]] = al[y, xs[0] + 1:xs[-1]] & (lum[y, xs[0] + 1:xs[-1]] < 0.6 * skin_lum)
+    lab, n = ndimage.label(dark)
+    sizes = ndimage.sum(dark, lab, range(1, n + 1))
+    blobs = [ndimage.find_objects(lab)[i] for i in np.argsort(sizes)[::-1][:2]]
+    assert len(blobs) == 2, 'mend_left_eye: two eyes not found'
+    left, right = sorted(blobs, key=lambda s: s[1].start)
+    assert abs(left[0].start - right[0].start) <= 1, ('mend_left_eye: the eyes are not level', left, right)
+    # the right eye's box, one cell wider each side to take the whites at its corners
+    ry0, ry1 = right[0].start, right[0].stop
+    rx0, rx1 = right[1].start - 1, right[1].stop + 1
+    lcx = (left[1].start + left[1].stop - 1) / 2
+    wd = rx1 - rx0
+    lx0 = int(round(lcx - (wd - 1) / 2))
+    out[ry0:ry1, lx0:lx0 + wd] = cell[ry0:ry1, rx0:rx1][:, ::-1]
+    return out
+
+
+idle_front = mend_left_eye(read(side_rgb, side[0], k_side, edge_only=True))
 # the side sheet came back with three walking frames, not four: two strides and a step with the back clog lifted
 # (the long nightgown hides the knees, so the cycle reads by the shins and clogs): stride, lift, the other stride, lift.
 # Only the lift tells the legs apart (the far shin plum-dark, its clog mauve; the near shin brown, its clog pale): both
@@ -166,13 +217,6 @@ all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand
                            *walk_r, *walk_d, *walk_u], anchor='head', pad=1)
 idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
 walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
-
-
-def skin_of(cell):
-    """Her brown skin: warm, mid-dark, neither the black hair, the red bow, the cream nightgown nor the plum shawl."""
-    rgb = cell[..., :3].astype(int)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (cell[..., 3] > 0) & (r > 55) & (r < 190) & (r > g + 12) & (g > b - 5) & (g > 0.38 * r) & (r - b < 110)
 
 
 def mouth_at(cell):
