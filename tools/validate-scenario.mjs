@@ -543,6 +543,14 @@ if (s.character) for (const [k, ss] of Object.entries(s.character.sprite_sets ||
   checkSizes(ss, `character.sprite_sets.${k}`, s.character);
   checkTalkOverlay(ss.talk_overlay, { columns: ss.columns, rows: ss.rows, frame_width: ss.frame_width ?? s.character.frame_width, frame_height: ss.frame_height ?? s.character.frame_height }, `character.sprite_sets.${k}`);
 }
+// tether.anchor: a named point some sprite set gives per frame (sprite set `anchors`); none does, and the line only
+// ever clips on at `attach`
+for (const v of s.views || []) {
+  const a = v.character?.tether?.anchor;
+  if (a && !Object.values(s.character?.sprite_sets || {}).some((ss) => ss.anchors?.[a])) {
+    warnings.push(`view ${v.id}: character.tether.anchor "${a}" is a point no sprite set gives (sprite set anchors); the line clips on at attach`);
+  }
+}
 
 // Grants and sets are read from the WHOLE scenario, whatever the scope: an item granted or a flag set only in a view
 // --views/--exclude leaves out still exists for the views in scope (only the reports are scoped).

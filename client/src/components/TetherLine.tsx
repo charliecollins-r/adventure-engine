@@ -2,11 +2,15 @@ import type { Tether } from '../engine/types';
 
 /**
  * A safety tether (a character placement's or a sprite object's `tether`): a loose line from a fixed point in the room
- * to a point on the figure (`attach`, fractions of its frame), redrawn as he moves. With `bob`, the figure's end rises
- * and falls with the same period as the figure's own bob, so the line stays clipped on while he floats.
+ * to a point on the figure (`attach`, fractions of its frame; on the hero, `anchor`: a named point per frame), redrawn
+ * as he moves. With `bob`, the figure's end rises and falls with the same period as the figure's own bob, so the line
+ * stays clipped on while he floats.
  */
-export function TetherLine({ tether, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1 }: {
-  tether: Tether; scaleX: number; scaleY: number;
+export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1 }: {
+  tether: Tether;
+  /** Where it clips on this frame (fractions; engine/wearables.ts tetherAttach: `tether.anchor`'s point), else `attach`. */
+  attach?: [number, number];
+  scaleX: number; scaleY: number;
   /** The figure's frame on screen (px). */
   frameLeft: number; frameTop: number; frameW: number; frameH: number;
   mirrored?: boolean;
@@ -16,7 +20,7 @@ export function TetherLine({ tether, scaleX, scaleY, frameLeft, frameTop, frameW
   /** The figure's depth scale (walk_area.depth_scale): the line thins as he drifts away, at 60% of the rate he shrinks. */
   depth?: number;
 }) {
-  const [fx, fy] = tether.attach ?? [0.5, 0.55];
+  const [fx, fy] = attach ?? tether.attach ?? [0.5, 0.55];
   const x1 = tether.from[0] * scaleX, y1 = tether.from[1] * scaleY;
   const x2 = frameLeft + (mirrored ? 1 - fx : fx) * frameW, y2 = frameTop + fy * frameH;
   const sag = (tether.sag ?? 30) * scaleY;

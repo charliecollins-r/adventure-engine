@@ -1539,7 +1539,7 @@ Other staging tools:
 | view `camera_drift` | The picture never quite sits still (floating in orbit) | The Harvest's spacewalk |
 | sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; The Harvest's Curator |
 | sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
-| `character.tether` | A safety line from a fixed point to the hero | The Harvest's spacewalk |
+| `character.tether` | A safety line from a fixed point to the hero; its `anchor` names a body point per frame (sprite set `anchors`), so the line stays on his helmet through a fall | The Harvest's spacewalk; the Marguerite's air hose |
 
 **Every adventure opens with a short animated intro** (owner, Dec 16 2026): about 10 seconds of `setting.intro_scenes` that show what happened (a plane crossing the sky and crashing, the Moon dropping into the pond) with a sprite moving along a path or particles, a few sounds and an impact, at most a line of place and year, ending on the first room's painting so play starts on the same picture. Reuse pictures you already have; the player can skip it. Full reference: [SCENARIO_SCHEMA.md → Intro Cinematic](docs/SCENARIO_SCHEMA.md#intro-cinematic); `validate-scenario.mjs --showcase` checks it (the opening row).
 

@@ -1163,6 +1163,10 @@ export interface Tether {
   from: [number, number];
   /** Where it clips onto the figure, as fractions of the frame from its top-left. Default [0.5, 0.55] (the waist). */
   attach?: [number, number];
+  /** The hero only: follow the body. The name of a point a sprite set gives per frame (sprite set `anchors`, the
+   *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
+   *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
+  anchor?: string;
   /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
   sag?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
@@ -1658,7 +1662,8 @@ export interface SpriteSet {
   /** Bob gently up and down while this set is shown (floating in space, treading water): pixels and seconds per bob. */
   bob?: { amount: number; period: number };
   /** Named points on the body, per frame (frame pixels): `{ "head": [[ [x, y] per column ] per row] }`. A wearable
-   *  with `anchor: "head"` is drawn on this frame's point. One row is enough for a set whose rows share points. */
+   *  with `anchor: "head"` is drawn on this frame's point, and a tether with `anchor: "head"` clips on there. One row
+   *  is enough for a set whose rows share points. */
   anchors?: Record<string, [number, number][][]>;
   /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every

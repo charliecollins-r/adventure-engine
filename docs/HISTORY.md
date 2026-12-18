@@ -10,6 +10,9 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **A choice that changes the room walks him in; `tether.anchor`** (Dec 18 2026).
+  - The player took a `set_view`'s walk-in (and a `traverse`) only after an object click and in the engine's change listener, so a dialogue choice whose effects (or a `sequence`'s first beat) changed the room showed him at the walk-in's end, then popped him back to the door when the next change took it. `ScenarioPlayer.takeMoves()` now runs after every action that runs effects: clicks, dialogue choices, keypad and rhythm results, combinations, item Looks and HUD actions; co-op replays commands through the same handlers. Blackmarsh's `walk_back()` stays. Test: `ScenarioEngine.walk.test.ts` (the walk-in is left for the player after a choice).
+  - `view.character.tether.anchor`: a named body point per frame from the sprite sets' `anchors` (the wearables' shape, `anchorPoint()`/`tetherAttach()` in `engine/wearables.ts`), else `attach`; for a diver's air line that stays on her helmet through a fall while her body lies where it fell. The validator warns on an anchor no set gives. Test: `engine/tether.test.ts`.
 - **Room changes audited: Blackmarsh and The Harvest** (owner, Dec 18 2026; fba6ce8, 1f4221b).
   - Blackmarsh: "Done. Take me back in." from the yard, showers and chow showed the cell at once under Gus's line, with him popping back to the door 3 s later (the player doesn't take the walk-in after a dialogue choice). `walk_back()` in `scripts/parts/shared.py` says the line in the room he is leaving and changes the room in a later beat, so he walks in from the door. The player fix is queued.
   - The Harvest: the corridor grate drop is staged (he crouches, the picture fades, the shaft comes up), and three maze arrivals face into the room from the way he came (junction from the shaft, the Queen's chamber, the Siphon Root).

@@ -8,7 +8,7 @@ import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable } from '../engine/wearables';
+import { placeWearable, tetherAttach } from '../engine/wearables';
 
 interface EquippedOverlay {
   itemId: string;
@@ -253,7 +253,8 @@ export function CharacterSprite({
     <>
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && (
-        <TetherLine tether={placement.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+        <TetherLine tether={placement.tether} scaleX={scaleX}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />

@@ -1,4 +1,4 @@
-import type { SpriteSet, WearableOverlay } from './types';
+import type { SpriteSet, Tether, WearableOverlay } from './types';
 
 /** Where an equipped wearable is drawn on the hero's current frame, in screen pixels (or null: not drawn). */
 export interface WearableBox {
@@ -8,6 +8,26 @@ export interface WearableBox {
   width: number;
   height: number;
   mirrored: boolean;
+}
+
+/** A sprite set's named body point (`set.anchors[name]`) on a row and column, in the set's own frame pixels; a row or
+ *  column past the end of the list reads its last entry (one row is enough for a set whose rows share points). */
+export function anchorPoint(set: SpriteSet | undefined, name: string | undefined, row: number, column: number): [number, number] | undefined {
+  const pts = name ? set?.anchors?.[name] : undefined;
+  const rowPts = pts?.length ? pts[Math.min(row, pts.length - 1)] : undefined;
+  return rowPts?.length ? rowPts[Math.min(column, rowPts.length - 1)] : undefined;
+}
+
+/**
+ * Where a tether clips onto the hero's current frame, as fractions of the frame from its top-left (unmirrored:
+ * TetherLine mirrors). With `tether.anchor` and a point for this frame in the set's `anchors`, that point (the set's
+ * own frame pixels, so it holds at every drawn size); otherwise `attach` (default the waist, [0.5, 0.55]).
+ */
+export function tetherAttach(tether: Tether, set: SpriteSet | undefined, row: number, column: number,
+  frameWidth: number, frameHeight: number): [number, number] {
+  const pt = anchorPoint(set, tether.anchor, row, column);
+  if (pt && frameWidth > 0 && frameHeight > 0) return [pt[0] / frameWidth, pt[1] / frameHeight];
+  return tether.attach ?? [0.5, 0.55];
 }
 
 /**
@@ -23,9 +43,7 @@ export function placeWearable(o: WearableOverlay, set: SpriteSet | undefined, at
   row: number; column: number; facing: string; mirrored: boolean;
   frameLeft: number; frameTop: number; frameWidth: number; scale: number;
 }): WearableBox | null {
-  const pts = o.anchor ? set?.anchors?.[o.anchor] : undefined;
-  const rowPts = pts?.length ? pts[Math.min(at.row, pts.length - 1)] : undefined;
-  const pt = rowPts?.length ? rowPts[Math.min(at.column, rowPts.length - 1)] : undefined;
+  const pt = anchorPoint(set, o.anchor, at.row, at.column);
   if (o.anchor && !pt && o.offset_x === undefined && o.offset_y === undefined) return null;
   const pic = at.facing === 'up' && o.back ? o.back : o;
   const k = (pic.scale ?? 1) * at.scale;
