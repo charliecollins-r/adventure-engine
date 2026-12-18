@@ -141,6 +141,8 @@ def head_width(rgba):
 # for the stride, the near-leg pass for the pass) and the far-leg half matches it. Below the gap between the feet the
 # legs are told apart by where they are, above it by which is lit (Dec 18 2026: the copy of Follow the Water's
 # swap_legs here mottled the legs and recoloured a hand; it is gone).
+# The pass trades its legs `whole` (thigh to boot): traded only below the knee, the far leg stood lit to the knee and
+# shaded under it, a pale patch over its shin (Dec 18 2026).
 from walk_legs import swap_legs, lum
 
 
@@ -162,7 +164,7 @@ k_side = h(side[0]) / HERO_H
 k_fb = float(np.median([h(p) for p in fb])) / HERO_H
 idle_front = read(side_rgb, side[0], k_side)
 A, B, C, D = [read(side_rgb, side[i], k_side) for i in (1, 2, 3, 4)]
-walk_r = [A, B, swap_legs(C, 'contact', donor=A, **LEGS), swap_legs(D, 'pass', donor=B, levels=3, **LEGS)]
+walk_r = [A, B, swap_legs(C, 'contact', donor=A, **LEGS), swap_legs(D, 'pass', donor=B, levels=3, whole=True, **LEGS)]
 walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
 walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 7)]
 stand_r, stand_u = walk_r[1], walk_u[1]
