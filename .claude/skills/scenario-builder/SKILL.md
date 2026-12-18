@@ -75,6 +75,10 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
   pops in at the jamb facing the wall reads as a teleport.
 - Testing tip: `?view=<id>` skips the opening, so a scenario whose first room's placement is a sitting pose (Follow the
   Water's crash) shows the hero sliding in seated on a return; play the opening first when filming returns.
+- A boat sits IN the water: its keel inside the painted water band (measure the band's rows in the low picture), never on the bank or the path; get in and out with a short walk to the water's edge.
+- Floors that reach a river stop at its edge: subtract the water's colour from the floor mask (As Big's `build_floors.py` `water()`); an arrival spot on the bank is checked on the painting at 200%.
+- A crawl or door into a room comes out of something painted for it (a tunnel mouth, a door) at the frame's edge, at a size that fits it: use `depth_scale` far_at/near_at so the hero is small at the opening and grows as she comes toward us; never crawl in over scenery.
+- Size changes in a pixel-art game: draw sizes about 3% apart for walk and idle (a fine ladder read from the raw sheet), and set `character.size_change` so a jump in place eases.
 - **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
   - Never a whole climb against painted treads: no foreground stacking gets every tread right.
   - Never `hide_at_end` before a `set_view`.

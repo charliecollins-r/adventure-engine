@@ -10,6 +10,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **As Big as It Looks: smooth sizes, the hedge tunnel, transitions** (owner, Dec 18 2026; fabb806, 00482d7, c419001, c34a921): smooth sizes (engine `followSize`, `character.size_change`, intro `sizes`/`size`/
+  `move.size`; 84 fine walk/idle sizes, eighth-octave pose sizes); the hedge's tunnel mouth (one Gemini edit,
+  $0.067, 13 pictures $0.87 of the $3 cap); transitions audit: the village crawl in and out through the tunnel with
+  her size from 0.9 to 2 along `depth_scale` far_at/near_at, the walnut boat in the water both ways with a step down
+  to and up from the water's edge, the valley landing out of the river (`build_floors.py` `water()`), the run off
+  the doorstep after posting before the cut to the lane, and the ending's hidden-Dot bug.
 - **Room changes audited: Follow the Water, Wren, Tilly** (owner, Dec 18 2026: every entry and transition should look right; 4cb5337, d028ea1).
   - Follow the Water's opening used the canopy painting (the view from the fig's crown), so the Cub went down beyond the burnt ridge, three screens from the wreck. A new establishing picture, `backgrounds/valley.webp` (one Gemini call, $0.067; the game's total is $2.14), shows the valley with the fig as its landmark, and the Cub dives just west of it, where the crash room is. The canopy keeps its own painting, with a Look at the treetops to the west (`cub_below`).
   - Ridge → trail is played on screen back across the line, and river → cave brings her out of the stream passage, not standing at the mouth.
