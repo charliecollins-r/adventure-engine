@@ -9,10 +9,11 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
-        CH("Done. Walk me back.", [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
+        # said in the hall first; the steel is found, or the cell comes up, once his line is said (walk_back, shared.py)
+        walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
-            [M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), *BACK_IN])]),
+            [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
     # the obvious tries on the CO at the arch (round 14 Veteran): his wand is for exactly these

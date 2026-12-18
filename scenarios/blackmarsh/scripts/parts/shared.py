@@ -153,6 +153,18 @@ def walk_out(then):
     return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), DELAY(STAND_HOLD, [copy.deepcopy(walk)])])], [walk])]
 TO_YARD = [SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, *walk_out([ARRIVE("yard", IN_YARD, **DOOR)])]
 
+def walk_back(label, deeds, back):
+    """A guard's "Done?" answered: he says `label` where he stands (the yard, the showers, the hall), and only once his
+    line is said does the cell come up, with `back` (the arrival, the walk-back words, BACK_IN) said there. The
+    transitions audit (Dec 18 2026): as one talk the room change ran in its first beat, so the cell came up under his
+    "Done. Take me back in." with Gus drawn where his walk-in would end, then popped to the door when the next line's
+    timer fired and walked in from there. A room change in a later beat starts its walk-in at once, from the door.
+    `deeds` (state) still run at once, so nothing is lost if the moment is cut short; the beats follow him (in_view
+    False) and his line holds the input, so the cell always comes."""
+    quoted = '"' + label + '"'
+    return kit.CH(label, [SEQ(BEAT_(M(quoted, speaker="Gus", lock_input=True), *deeds),
+                               BEAT_(*back, after_voice=True, wait=0.3), in_view=False)])
+
 def forced_shower():
     """Shower day and he hasn't knocked: Kroll comes for him anyway, whatever he was doing (the owner's report: going
     to the bunk just "sent me to the shower"). Staged so the player sees and hears why: the slot bangs, Kroll's face

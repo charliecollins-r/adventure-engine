@@ -40246,6 +40246,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -40299,7 +40306,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -40309,6 +40322,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -40375,55 +40420,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -40483,6 +40484,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -40536,7 +40544,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -40546,6 +40560,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -40612,55 +40658,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -40720,6 +40722,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -40773,7 +40782,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -40783,6 +40798,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -40849,55 +40896,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -42987,6 +42990,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -43040,7 +43050,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -43050,6 +43066,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -43116,32 +43141,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -43201,6 +43205,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -43254,7 +43265,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -43264,6 +43281,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -43330,32 +43356,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -43415,6 +43420,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -43468,7 +43480,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -43478,6 +43496,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -43544,32 +43571,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -46906,6 +46912,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -46970,6 +46989,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -47038,53 +47066,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -47144,6 +47130,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -47208,6 +47207,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -47276,53 +47284,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -47382,6 +47348,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -47446,6 +47425,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -47514,53 +47502,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -53112,6 +53058,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -53165,7 +53118,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -53175,6 +53134,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -53241,55 +53232,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -53349,6 +53296,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -53402,7 +53356,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -53412,6 +53372,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -53478,55 +53470,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -53586,6 +53534,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back in.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back_in.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -53639,7 +53594,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -53649,6 +53610,38 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "sock_got",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
+                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "message",
+                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
+                                  "voice": "audio/voice/y3_022.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
+                                }
+                              ]
                             },
                             {
                               "type": "conditional_effect",
@@ -53715,55 +53708,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back_in.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "sock_got",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.",
-                                  "voice": "audio/voice/r_dunleavy_smoke_1.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "Dunleavy pats me down and walks me back to the Hole.",
-                                  "voice": "audio/voice/y3_022.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -54544,6 +54493,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -54608,6 +54570,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -54676,53 +54647,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -54782,6 +54711,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -54846,6 +54788,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -54914,53 +54865,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -55020,6 +54929,19 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Walk me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_walk.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
                               "type": "conditional_effect",
                               "when": [
                                 {
@@ -55084,6 +55006,15 @@
                                     "facing": "left"
                                   },
                                   "sound": "door_clunk"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
+                                  "voice": "audio/voice/r_chow_guard_2.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "door_slam"
                                 },
                                 {
                                   "type": "conditional_effect",
@@ -55152,53 +55083,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_walk.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "any_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "steel_spoon"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "pie_tin"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "then": [],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.",
-                                  "voice": "audio/voice/r_chow_guard_2.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "door_slam"
-                                }
-                              ]
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -55612,6 +55501,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -55665,7 +55561,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -55675,6 +55577,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -55741,32 +55652,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -55826,6 +55716,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -55879,7 +55776,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -55889,6 +55792,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -55955,32 +55867,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -56040,6 +55931,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -56093,7 +55991,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -56103,6 +56007,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -56169,32 +56082,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -56596,6 +56488,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -56649,7 +56548,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -56659,6 +56564,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -56725,32 +56639,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -56810,6 +56703,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -56863,7 +56763,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -56873,6 +56779,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -56939,32 +56854,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },
@@ -57024,6 +56918,13 @@
                         {
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Done. Take me back.\"",
+                              "speaker": "Gus",
+                              "lock_input": true,
+                              "voice": "audio/voice/ch_done_back.mp3"
+                            },
+                            {
                               "type": "set_flag",
                               "flag": "time",
                               "value": "evening"
@@ -57077,7 +56978,13 @@
                                   "value": "new"
                                 }
                               ]
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
                             {
                               "type": "set_view",
                               "view": "cell",
@@ -57087,6 +56994,15 @@
                                 "facing": "left"
                               },
                               "sound": "door_clunk"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
+                              "voice": "audio/voice/s3_080.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "door_slam"
                             },
                             {
                               "type": "conditional_effect",
@@ -57153,32 +57069,11 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
-                              "voice": "audio/voice/ch_done_back.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.",
-                              "voice": "audio/voice/s3_080.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "door_slam"
                             }
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     }
                   ]
                 },

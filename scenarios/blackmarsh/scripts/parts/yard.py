@@ -9,9 +9,11 @@ add(obj("yard_gate", "Cage Gate", "The cage's gate, and Dunleavy outside it.", 3
     I("look", M("The gate, and Dunleavy beyond it, smoking, with one eye on me the way you'd watch a dog you've been told bites.")),
     # every guarded way out works the same: knock (Hand), ask the guard (Talk) or walk up (Move), and the guard asks
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
-        CH("Done. Take me back in.", [IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
-                                         [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
-                                      *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR), *BACK_IN]),
+        walk_back("Done. Take me back in.", TO_EVENING,
+                  [ARRIVE("cell", IN_CELL, **DOOR),
+                   IF([F("sock_got")], [M("At the gate Dunleavy pats me down like he's dusting a shelf. He doesn't look at my socks. He doesn't look at anything.", sfx="door_slam")],
+                                       [M("Dunleavy pats me down and walks me back to the Hole.", sfx="door_slam")]),
+                   *BACK_IN]),
         CH("Not yet.", [M("\"Clock's running.\"", speaker="Dunleavy")]),
     ])), "talk", "move"),
     *[I("use_item", M("Not out here, with the camera on us. Mornings, through the slot."), item=x) for x in ("stamp_book", "ruiz_marker")],

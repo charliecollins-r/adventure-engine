@@ -19,7 +19,8 @@ add(obj("shower_bars", "Bars", "The stall's barred door, and the guards outside.
     I("look", M("\"You look rested, Dunleavy. Pay somebody off?\"", speaker="Kroll"), [F("bribed")]),
     I("look", M("Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.")),
     *same_as(I("hand", DLG("\"Done, Mulvaney? Or are you growing gills?\"", [
-        CH("Done. Take me back.", [M("Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *TO_EVENING, ARRIVE("cell", IN_CELL, **DOOR), *BACK_IN]),
+        walk_back("Done. Take me back.", TO_EVENING,
+                  [ARRIVE("cell", IN_CELL, **DOOR), M("Cuffs through the bars, the walk back down the tier, and the door bangs shut behind me.", sfx="door_slam"), *BACK_IN]),
         CH("Not yet.", [M("\"Two minutes. Wash, don't talk.\"", speaker="Kroll")]),
     ])), "talk", "move"),
     *[I("use_item", M("With Kroll standing right beside him? Not a chance."), item=x) for x in ("stamp_book", "ruiz_marker")],
