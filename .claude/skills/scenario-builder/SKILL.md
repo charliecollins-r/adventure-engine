@@ -79,6 +79,12 @@ Every line below is a mistake a review panel found in a shipped scenario (Tilly,
 - Floors that reach a river stop at its edge: subtract the water's colour from the floor mask (As Big's `build_floors.py` `water()`); an arrival spot on the bank is checked on the painting at 200%.
 - A crawl or door into a room comes out of something painted for it (a tunnel mouth, a door) at the frame's edge, at a size that fits it: use `depth_scale` far_at/near_at so the hero is small at the opening and grows as she comes toward us; never crawl in over scenery.
 - Size changes in a pixel-art game: draw sizes about 3% apart for walk and idle (a fine ladder read from the raw sheet), and set `character.size_change` so a jump in place eases.
+- A tether (`view.character.tether`) attaches at one frame fraction for every sprite set and frame. When a set's figure sits elsewhere in its frame (a swim stroke drawn lying down, a wider frame), shift that set's frames so the attachment part (the helmet) lands on the attach point (`build_sprites.py` `helmet_on_hose`), and check it frame by frame on a sheet.
+- A blocker must be drawn ON the way it blocks: the ghost net was painted beside the porthole, so "the net is in the way" read as arbitrary. Cut it as a sprite and hang it across the opening (`build_overlays.py` `cut(..., shift)`), with the hotspot over both.
+- A swim-through is one passage seen from both sides: swim the hero into the opening (helmet in the hole), cut, and bring him out of the matching opening in the next room (the porthole and the stair hall's dome), both ways.
+- A hole in the floor is the exit hotspot: put the box over the painted hole, not the furniture beside it.
+- A `traverse` puts the hero on its first point at once: a one-point path is a jump, not a swim. Start each path at the stand spot she walked to (as snapped), e.g. `TRAVERSE([(482, 440), PORTHOLE_IN], 1.4, ...)`. A lint could warn on a one-point `traverse` that isn't `from_here`.
+- Moving a sprite set's figure inside its frame (for the tether) moves every stand spot that set is used at: re-shoot the float spots (the Marguerite's tin spot moved down 100).
 - **A stair between rooms.** He takes a step or two onto it, then the picture dips to black (advkit `FADE`), with the `set_view` in the hold. He comes up at the stair's end in the next room.
   - Never a whole climb against painted treads: no foreground stacking gets every tread right.
   - Never `hide_at_end` before a `set_view`.

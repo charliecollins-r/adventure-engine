@@ -10,6 +10,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+- **Room changes audited: the Marguerite and the Millpond** (owner, Dec 18 2026; 86d8c4f).
+  - The ghost net was painted beside the porthole, so it didn't look in the way: it is cut as a sprite (`net_hung`, `build_overlays.py`) and hung across the opening; cutting it still drifts it off along the hull.
+  - Ida's air line met open water on her swim strokes: each stroke frame is shifted so her helmet lands on the line's attach point (`build_sprites.py` `helmet_on_hose`). Left: her two death falls (`collapse`, `sink`) need a per-frame attach point in the engine (`tether.anchor`, proposed).
+  - Swim-throughs show both sides (porthole ↔ the stair hall's dome, the shaft ↔ the wireless room's floor hole), the hole's hotspot is over the painted hole, the tin's float spot and the card cover re-placed for the new frames. The Millpond needed nothing.
+  - Checks: `make.py check --strict`, prove (4 segments, 0 soft-locked), route-check and play.cjs win (score 37), the tour's 58 stops. No spend.
 - **Engine: a room change shows the hero again after `traverse` `hide_at_end`** (Dec 18 2026). The route's end set the hiding mechanic's own flag, which only a walk or a physical action cleared, so a `set_view` with `walk_in: false` left him invisible in the next room (As Big's ending). Now the hide is a pose's hide (`_poseOnly`): a `set_view` to another room ends it (and a pose left standing in his place), `start_hiding` is untouched, and a room change before the route ends cancels its late hide. The reported route-check bug (a sequence beat's traverse whose `then` holds a `set_view` never changing the room) does not reproduce: the room changes with fake timers and with delays applied at once. Tests: `client/src/engine/ScenarioEngine.traverseexit.test.ts`; the CLAUDE.md gotchas for both are gone.
 - **As Big as It Looks: smooth sizes, the hedge tunnel, transitions** (owner, Dec 18 2026; fabb806, 00482d7, c419001, c34a921): smooth sizes (engine `followSize`, `character.size_change`, intro `sizes`/`size`/
   `move.size`; 84 fine walk/idle sizes, eighth-octave pose sizes); the hedge's tunnel mouth (one Gemini edit,
