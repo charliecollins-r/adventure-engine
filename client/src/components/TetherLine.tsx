@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { Tether } from '../engine/types';
+import { lockSvgBob } from '../bobClock';
 
 /**
  * A safety tether (a character placement's or a sprite object's `tether`): a loose line from a fixed point in the room
@@ -20,6 +22,9 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   /** The figure's depth scale (walk_area.depth_scale): the line thins as he drifts away, at 60% of the rate he shrinks. */
   depth?: number;
 }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  // the end's bob on the same clock as the figure's (bobClock.ts), every render, so it never drifts off him
+  useLayoutEffect(() => { if (bob?.amount) lockSvgBob(svgRef.current, bob.period); });
   const [fx, fy] = attach ?? tether.attach ?? [0.5, 0.55];
   const x1 = tether.from[0] * scaleX, y1 = tether.from[1] * scaleY;
   const x2 = frameLeft + (mirrored ? 1 - fx : fx) * frameW, y2 = frameTop + fy * frameH;
@@ -33,7 +38,7 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
       keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" values={`${d(y2)};${d(y2 - bob.amount)};${d(y2)}`} />
   ) : null;
   return (
-    <svg data-tether style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex, opacity }}>
+    <svg ref={svgRef} data-tether style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex, opacity }}>
       <path d={d(y2)} fill="none" stroke="rgba(15,10,6,0.85)" strokeWidth={w + 2 * k} strokeLinecap="round">{anim}</path>
       <path d={d(y2)} fill="none" stroke={`rgb(${r},${g},${b})`} strokeWidth={w} strokeLinecap="round" strokeDasharray={tether.dashed ? `${w * 3} ${w * 2}` : undefined}>{anim}</path>
     </svg>

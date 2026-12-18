@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
 import { useGridSnap, PixelGrid } from '../pixelArt';
 import { pickSize, followSize, type SizeFollow } from '../engine/sizes';
 import { talkSignal } from '../talkSignal';
@@ -7,6 +7,7 @@ import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { overlayFacesThisWay } from '../talkOverlay';
 import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../engine/types';
 import { TetherLine } from './TetherLine';
+import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
 import { placeWearable, tetherAttach } from '../engine/wearables';
 
@@ -115,6 +116,9 @@ export function CharacterSprite({
   const talkSet = talkCandidate && (talkCandidate.directions ?? ['down', 'left', 'right', 'up']).includes(talkFacing) ? talkCandidate : undefined;
   const spriteSet = talkSet ?? baseSet;
   const snap = useGridSnap();
+  // a floating set's bob (and its worn things' and tether's) on one clock: bobClock.ts
+  const bobbing = !!spriteSet?.bob;
+  useLayoutEffect(() => { if (bobbing) lockCssBobs(); });
   if (!spriteSet) return null;
 
   const fw = talkSet || !sized ? spriteSet.frame_width ?? config.frame_width : sized.frame_width;
