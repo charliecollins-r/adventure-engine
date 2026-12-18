@@ -20,7 +20,7 @@
     ],
     "showcase": true,
     "version": "1.0",
-    "made_by": "an AI agent, with some human love",
+    "made_by": "an AI agent, plus some human love",
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures made in Gemini, her two poses, the two songs, and choosing the voices for Tilly and Grandpa. Agents wrote the script and the build scripts and tested every change.",
     "cover": "covers/cover.webp",

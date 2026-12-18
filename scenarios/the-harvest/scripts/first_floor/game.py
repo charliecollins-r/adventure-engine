@@ -675,7 +675,7 @@ CARD = {
         "style: painterly"
     ],
     "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", composed for this game by its maker with ElevenLabs Music.",
-    "made_by": "an AI agent, with some human love"
+    "made_by": "an AI agent, plus some human love"
 }
 
 

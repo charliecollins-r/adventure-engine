@@ -23,7 +23,7 @@ export interface AdventureInfo {
   cover?: string;
   /** metadata.cover_video: the cover's live loop (paths in the order to try), played over it on hover or focus */
   coverVideo?: string[];
-  /** metadata.made_by: who made it, in the maker's words ("an AI agent, with some human love") */
+  /** metadata.made_by: who made it, in the maker's words ("an AI agent, plus some human love") */
   madeBy?: string;
   /** metadata.author: the maker line when there is no made_by */
   author?: string;
@@ -56,7 +56,7 @@ export interface AdventureInfo {
 
 
 /** The showcases' maker line (their metadata.made_by, the owner's words). */
-export const MAKER_LINE = 'Made by an AI agent, with some human love';
+export const MAKER_LINE = 'Made by an AI agent, plus some human love';
 /** Who made it, one line in the same place on every card: metadata.made_by ("Made by …"), else metadata.author
  *  ("By …"), else nothing claimed. Never the showcases' line on someone else's adventure. */
 export function makerLine(a?: AdventureInfo): string {

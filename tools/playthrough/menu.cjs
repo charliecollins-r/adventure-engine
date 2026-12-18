@@ -277,7 +277,7 @@ async function desktop(browser) {
   }));
   check(tagRows.every((t) => t.shown + t.more === t.total && t.moreIn), 'every tag row adds up: chips shown + "+N" = all tags, "+N" in sight', JSON.stringify(tagRows));
   // who made them is said once, under the title; each shipped card shows its own spoiler-free tagline (owner, Dec 18 2026)
-  check(/^Made by an AI agent, with some human love$/.test(await page.$eval('[data-lobby-made]', (e) => e.textContent).catch(() => '')), 'the Play page says once, under its title, who made the adventures');
+  check(/^Made by an AI agent, plus some human love$/.test(await page.$eval('[data-lobby-made]', (e) => e.textContent).catch(() => '')), 'the Play page says once, under its title, who made the adventures');
   const blurbs = await page.$$eval('[data-adventure-card][data-showcase-card] [data-card-maker]', (els) => els.map((e) => ({ t: e.textContent, blurb: e.hasAttribute('data-card-blurb'), made: /^Made by/.test(e.textContent) })));
   check(blurbs.length > 0 && blurbs.every((b) => b.blurb && !b.made), 'the shipped cards show a tagline, no maker line', JSON.stringify(blurbs.map((b) => b.t)));
   // the Play page follows scenarios/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own

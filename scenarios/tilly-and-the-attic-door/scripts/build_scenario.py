@@ -869,7 +869,7 @@ metadata = {
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
     # the Community card: keep these honest
-    "made_by": "an AI agent, with some human love",
+    "made_by": "an AI agent, plus some human love",
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable "
                  "draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures "

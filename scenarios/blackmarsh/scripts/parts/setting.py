@@ -121,7 +121,7 @@ scenario = {
                  "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],
         "showcase": True,   # one of the three Showcase adventures: a small badge on its card
         "version": "0.1",
-        "made_by": "an AI agent, with some human love",
+        "made_by": "an AI agent, plus some human love",
         "made_stats_title": "By the numbers",
         "made_stats": [
             {"n": "4", "label": "rooms, and a night run"},
