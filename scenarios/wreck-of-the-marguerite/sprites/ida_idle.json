@@ -1,7 +1,7 @@
 {
   "file": "sprites/ida_idle.png",
-  "frame_width": 51,
-  "frame_height": 94,
+  "frame_width": 58,
+  "frame_height": 95,
   "columns": 2,
   "rows": 3,
   "frame_rate": 1.5,
@@ -15,31 +15,31 @@
     "hose": [
       [
         [
-          27,
-          14
+          30,
+          11
         ],
         [
-          27,
-          13
+          30,
+          10
         ]
       ],
       [
         [
-          24,
+          25,
           12
         ],
         [
-          24,
+          25,
           11
         ]
       ],
       [
         [
-          25,
+          28,
           11
         ],
         [
-          25,
+          28,
           10
         ]
       ]

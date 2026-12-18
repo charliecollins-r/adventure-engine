@@ -1,7 +1,7 @@
 {
   "file": "sprites/ida_rope.png",
-  "frame_width": 65,
-  "frame_height": 102,
+  "frame_width": 42,
+  "frame_height": 92,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
@@ -10,8 +10,8 @@
     "hose": [
       [
         [
-          16,
-          20
+          12,
+          13
         ]
       ]
     ]

@@ -1,7 +1,7 @@
 {
   "file": "sprites/teo.png",
-  "frame_width": 51,
-  "frame_height": 75,
+  "frame_width": 40,
+  "frame_height": 81,
   "columns": 2,
   "rows": 1,
   "frame_rate": 1.4,

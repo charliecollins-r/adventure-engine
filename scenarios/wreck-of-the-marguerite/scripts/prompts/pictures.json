@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.082,
- "count": 34,
+ "total_usd_est": 2.417,
+ "count": 39,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -416,6 +416,77 @@
    "aspect": "16:9",
    "usd_est": 0.039,
    "use": "death_grouper"
+  },
+  {
+   "at": "2026-12-18T03:18:02Z",
+   "out": "sprites/raw/sprites/raw/ida_model2.png",
+   "prompt": "scripts/prompts/ida_model2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_ida_size.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_model2"
+  },
+  {
+   "at": "2026-12-18T03:21:21Z",
+   "out": "sprites/raw/sprites/raw/ida_sheet2.png",
+   "prompt": "scripts/prompts/ida_sheet2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_ida.png",
+    "sprites/raw/ida_model2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_sheet2"
+  },
+  {
+   "at": "2026-12-18T03:23:14Z",
+   "out": "sprites/raw/sprites/raw/ida_sheet3.png",
+   "prompt": "scripts/prompts/ida_sheet3.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_ida.png",
+    "sprites/raw/ida_model2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ida_sheet3"
+  },
+  {
+   "at": "2026-12-18T03:24:05Z",
+   "out": "sprites/raw/sprites/raw/poses_people2.png",
+   "prompt": "scripts/prompts/poses_people2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_poses.png",
+    "sprites/raw/ida_sheet3.png",
+    "sprites/raw/launch_people.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "poses_people2"
+  },
+  {
+   "at": "2026-12-18T03:24:46Z",
+   "out": "sprites/raw/sprites/raw/poses_people3.png",
+   "prompt": "scripts/prompts/poses_people3.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_poses.png",
+    "sprites/raw/poses_people2.png",
+    "sprites/raw/launch_people.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "poses_people3"
   }
  ]
 }

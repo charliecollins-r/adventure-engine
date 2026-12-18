@@ -1,7 +1,7 @@
 {
   "file": "sprites/ida_hammer.png",
-  "frame_width": 52,
-  "frame_height": 93,
+  "frame_width": 51,
+  "frame_height": 89,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
@@ -10,8 +10,8 @@
     "hose": [
       [
         [
-          32,
-          12
+          30,
+          11
         ]
       ]
     ]
