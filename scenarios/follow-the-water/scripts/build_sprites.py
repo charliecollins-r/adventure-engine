@@ -259,6 +259,11 @@ fall_cells, FW, FH, (fax, _) = S.align(fall, [ground_x(fall[0], 0.5), ground_x(f
 half = int(np.ceil(max(fax, FW - fax)))                 # the engine draws a set's frame with her spot at its bottom centre
 fall_cells = [np.pad(c, ((0, 0), (half - int(round(fax)), half - (FW - int(round(fax)))), (0, 0))) for c in fall_cells]
 FW = fall_cells[0].shape[1]
+# align() pads below as well as above: drop that row, so her boots, knees and hips touch the frame's bottom (her spot)
+# as her idle and walk frames do (a pixel's hop up as the faint began, and a body lying a pixel above the ground)
+assert not any(c[-1, :, 3].any() for c in fall_cells)
+fall_cells = [c[:-1] for c in fall_cells]
+FH -= 1
 save([fall_cells], 'nell_collapse', frame_rate=3, loop=False, directions=['right'])
 POSES['collapse'] = {'frame_width': FW, 'frame_height': FH}
 
@@ -284,6 +289,9 @@ up_cells, UW, UH, (uax, _) = S.align(up, [seat_x(up[0]), ground_x(up[1], 0.62), 
 half = int(np.ceil(max(uax, UW - uax)))
 up_cells = [np.pad(c, ((0, 0), (half - int(round(uax)), half - (UW - int(round(uax)))), (0, 0))) for c in up_cells]
 UW = up_cells[0].shape[1]
+assert not any(c[-1, :, 3].any() for c in up_cells)
+up_cells = [c[:-1] for c in up_cells]               # on the ground, as the faint above
+UH -= 1
 save([[up_cells[0]]], 'nell_sit', frame_rate=0, directions=['right'])
 save([up_cells], 'nell_getup', frame_rate=2.5, loop=False, directions=['right'])
 POSES['sit'] = POSES['getup'] = {'frame_width': UW, 'frame_height': UH}
