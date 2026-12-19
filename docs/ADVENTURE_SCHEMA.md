@@ -3032,7 +3032,7 @@ Give the scene's own sprites the grade too (their `filter`), so a figure walking
 4. A `play_cutscene` with `wake: true` ends it. The cutscene plays, its `then` effects move the player into the game, and the wake-up staging (`setting.wake`: black, the eyes opening, `sounds.intro_voice`, standing up) follows.
 5. The first phase's `on_enter` (its opening message) runs when the game proper begins: at the wake-up, not at load.
 
-Skipping the intro cinematic (its skip button or Escape) skips the prologue too. `?skipIntro`, `?view` and `?dev` skip both.
+Skipping the intro cinematic (its skip button or Escape) lands in the prologue, as if the cinematic had ended (a fade up from the skip's black); the prologue's own **Skip intro** skips the prologue. `?skipIntro`, `?view` and `?dev` skip both.
 
 **Teaching in the prologue.** Give tutorial tips `prologue: "only"` and a `when` naming the prologue's views, so they teach the verbs where they are needed (right-click on the spacewalk, Move to drift, Hand on the panel, Look inside). Repeat the basics as `prologue: "if_skipped"` tips for players who skip. Give the in-game tips a `when` that keeps them out of the prologue's views (`not_in_view`).
 
