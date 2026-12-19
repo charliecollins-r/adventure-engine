@@ -2,6 +2,11 @@
 """The Wreck of the Marguerite: the eighteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
 game's 480x270 grid.
 
+    backgrounds/edit_raw/staircase_porthole.png   the stair hall repainted inside a magenta mask
+                                 (backgrounds/edit_masks/, scripts/prompts/edit_staircase_porthole.txt): the glass dome
+                                 gone, two portholes in its place, the open one onto the lit sea she came in from (the
+                                 owner, Dec 19 2026). Only the masked cells (and the small porthole's whole rim) are
+                                 taken from it, cell for cell on the room's own grid; every other game pixel is the room's.
     backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
                                  attached for its pixel size only; every other picture was drawn with bow.png attached
@@ -32,6 +37,27 @@ ROOMS = ['launch', 'descent', 'bow', 'promenade', 'funnel', 'stern', 'staircase'
 # the distant launch in the launch and win pictures, in game pixels: its columns and the first row of hull to go under
 SETTLE = {'launch': (394, 430, 82), 'win': (391, 425, 82)}
 SINK = 2
+# rooms changed by a masked edit, merged in game pixels: (edit picture, mask, extra ellipses in game pixels to take
+# whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
+# repainted area is kept.
+EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
+                       [(148, 28, 198, 89)])}
+
+
+def merge_edit(low, grid, edit, mask, ellipses):
+    import numpy as np
+    from PIL import Image
+    b = P.fit(P.sample(P.load(os.path.join(SCN, edit)), *grid), GAME)
+    m = np.asarray(Image.open(os.path.join(SCN, mask)).convert('RGB')).astype(int)
+    mag = (m[..., 0] > 240) & (m[..., 1] < 20) & (m[..., 2] > 240)
+    take = np.asarray(Image.fromarray(mag.astype(np.uint8) * 255).resize(GAME, Image.NEAREST)) > 127
+    yy, xx = np.mgrid[:GAME[1], :GAME[0]]
+    for x0, y0, x1, y1 in ellipses:
+        cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+        take |= ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+    out = low.copy()
+    out[take] = b[take][..., :low.shape[2]] if b.shape[2] >= low.shape[2] else b[take]
+    return out
 
 
 def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3):
@@ -88,6 +114,8 @@ for room in ROOMS:
         low[wl:wl + 8, x0:x1] = low[wl + SINK:wl + 8 + SINK, x0:x1]
     if room == 'descent':
         low = hull_to_ceiling(low)
+    if room in EDITS and os.path.exists(os.path.join(SCN, EDITS[room][0])):
+        low = merge_edit(low, grid, *EDITS[room])
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
     print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')

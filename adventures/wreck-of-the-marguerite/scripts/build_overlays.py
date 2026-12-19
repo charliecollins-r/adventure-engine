@@ -117,3 +117,20 @@ sp = np.asarray(Image.fromarray(icon).resize((max(1, round(icon.shape[1] / k)), 
 sp = S.crop_to_content(sp)
 S.save_sheet([sp], 'sprites/prop_spanner.png', scale=2.0)
 print('prop_spanner:', sp.shape[1], 'x', sp.shape[0])
+# the launch: Teo's signal hammer and the knife lying ready on the bench (owner, Dec 19 2026: the first thing she needs
+# is a thing on deck that reads as "pick me up", not only a line in Teo's talk), read small from their icons
+tools = []
+for name, cells in (('hammer', 15), ('knife', 12)):
+    icon = np.asarray(Image.open(f'items/{name}.png').convert('RGBA'))
+    k = max(icon.shape[:2]) / cells
+    t = np.asarray(Image.fromarray(icon).resize((max(1, round(icon.shape[1] / k)), max(1, round(icon.shape[0] / k))),
+                                                Image.NEAREST))
+    tools.append(S.crop_to_content(t))
+h_, k_ = tools
+W_ = h_.shape[1] + k_.shape[1] + 1
+H_ = max(h_.shape[0], k_.shape[0])
+both = np.zeros((H_, W_, 4), np.uint8)
+S.paste(both, h_, 0, H_ - h_.shape[0])
+S.paste(both, k_, h_.shape[1] + 1, H_ - k_.shape[0])
+S.save_sheet([both], 'sprites/prop_tools.png', scale=2.0)
+print('prop_tools:', W_, 'x', H_)

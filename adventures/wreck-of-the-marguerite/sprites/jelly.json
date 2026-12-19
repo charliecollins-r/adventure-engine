@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jelly.png",
+  "frame_width": 9,
+  "frame_height": 20,
+  "columns": 16,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

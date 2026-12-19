@@ -1,0 +1,9 @@
+{
+  "file": "sprites/parrotfish.png",
+  "frame_width": 93,
+  "frame_height": 11,
+  "columns": 82,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

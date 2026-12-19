@@ -29,6 +29,8 @@ USE = {
     "wireless_card": "edit: the wireless room wall without its Morse card (card_gone)",
     "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)",
     "purser_safe": "edit: the purser's safe open (safe_open)",
+    "staircase_porthole": "edit: the stair hall's dome repainted as two portholes, the open one onto the lit sea she came in from (merged in game pixels by build_rooms.py; the first try showed a horizon and was re-prompted)",
+    "sea_life2": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)",
 }
 pics, total = [], 0.0
 for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/raw", "closeups/raw"]:

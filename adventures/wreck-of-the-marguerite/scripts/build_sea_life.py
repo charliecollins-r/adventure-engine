@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""The Wreck of the Marguerite: the reef's second cast, read from one Gemini sheet and set swimming in code
+(owner, Dec 19 2026: "some more NPC kind of fish things, or just a little more danger here and there").
+
+    sprites/raw/sea_life2.png   one sheet (scripts/prompts/sea_life2.txt, gemini-2.5-flash-image, bow.png attached for
+                                its pixel size): a moray eel (with and without the hole the model drew round it), a
+                                scorpionfish (twice), a French angelfish (twice), a parrotfish, a barracuda, a jack,
+                                a spiny lobster, a moon jellyfish, an octopus
+
+Each figure is read on its own pixel grid at the size it stands in the game (one value per cell, never averaged; the
+same `read` as build_sprites.py) and cut flat. A swimmer patrols in place: its sheet is a band as wide as its beat,
+the fish drawn a few game pixels further along in each frame, turning (mirrored, never redrawn) at each end, so the
+loop is seamless and the engine moves nothing (no state: the soft-lock search and saves never see a fish).
+
+Writes (each with its sidecar, advkit.sprites.save_sheet):
+    sprites/jacks.png        a school of five jacks crossing a 120-pixel beat and back
+    sprites/angelfish.png    an angelfish on a 64-pixel beat
+    sprites/parrotfish.png   a parrotfish on an 80-pixel beat
+    sprites/barracuda.png    a barracuda hanging on a 40-pixel beat, slow
+    sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
+    sprites/lobster.png, octopus.png   still, in their corners
+    sprites/scorpionfish.png the hold's crate-top scorpionfish (still)
+    sprites/moray.png        the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
+    sprites/moray_lunge.png  the same moray at full stretch, jaws open (the warning and the death)
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+from scipy import ndimage
+from advkit import sprites as S, pixgrid as P
+
+os.chdir(SCN)
+SCALE = 2.0
+OUTLINE = (20, 22, 34)
+RAW = 'sprites/raw/sea_life2.png'
+
+
+def fringe(cell):
+    """Blue left on an edge by the key goes to the outline colour (build_sprites.py's fringe)."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    blue = al & (rgb[..., 2] - rgb[..., :2].max(2) > 60) & (rgb[..., 2] > 120)
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 30)
+    c[blue, :3] = OUTLINE
+    return c
+
+
+rgb = S.load_rgb(RAW)
+r, g, b = [rgb[..., i].astype(int) for i in range(3)]
+mask = ndimage.binary_opening(~((b > r + 55) & (b > g + 28)), iterations=1)   # the sheet's flat light blue keyed off
+pieces = S.components(mask, 800, row_height=250, group=6)
+assert len(pieces) == 13, len(pieces)     # the jack came apart at its tail: pieces 8 (tail) and 9 (body)
+
+
+def union(*ps):
+    ys0 = min(p[0][0].start for p in ps); ys1 = max(p[0][0].stop for p in ps)
+    xs0 = min(p[0][1].start for p in ps); xs1 = max(p[0][1].stop for p in ps)
+    own = np.zeros((ys1 - ys0, xs1 - xs0), bool)
+    for (sl, o) in ps:
+        own[sl[0].start - ys0:sl[0].stop - ys0, sl[1].start - xs0:sl[1].stop - xs0] |= o
+    return (slice(ys0, ys1), slice(xs0, xs1)), own
+
+
+def read(piece, cells_wide):
+    """The figure at `cells_wide` game pixels across, one value per cell of its own grid."""
+    sl, own = piece
+    own = ndimage.binary_fill_holes(own)
+    crop = S.rgba(rgb, sl, own)
+    step = own.shape[1] / cells_wide
+    grid = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, grid, off=(sl[0].start, sl[1].start))))
+
+
+EEL, _, SCORP, _, ANGEL, _, PARROT, BARRACUDA, JACK_TAIL, JACK, LOBSTER, JELLY, OCTO = range(13)
+eel = read(pieces[1], 34)                  # the moray without the drawn box, head right, jaws open
+scorp = read(pieces[2], 17)
+angel = read(pieces[4], 12)
+parrot = read(pieces[6], 15)
+barracuda = read(pieces[7], 34)
+jack = read(union(pieces[8], pieces[9]), 7)
+lobster = read(pieces[10], 22)
+jelly = read(pieces[11], 9)
+octo = read(pieces[12], 14)
+
+
+def canvas(w, h):
+    return np.zeros((h, w, 4), np.uint8)
+
+
+def put(c, f, x, y):
+    S.paste(c, f, int(x), int(y))
+    return c
+
+
+def swim(fish, beat, step=2, school=((0, 0),), name=None, fps=6):
+    """Frames of `fish` (drawn facing right) crossing a `beat`-pixel band and back: right in `step`-pixel strides,
+    a mirrored turn, left again. `school`: (dx, dy) offsets of each fish (a shoal moves as one)."""
+    fw, fh = fish.shape[1], fish.shape[0]
+    sx = max(dx for dx, _ in school) - min(dx for dx, _ in school)
+    sy = max(dy for _, dy in school) - min(dy for _, dy in school)
+    W, H = beat + fw + sx, fh + sy + 2
+    ox, oy = -min(dx for dx, _ in school), -min(dy for _, dy in school) + 1
+    xs = list(range(0, beat + 1, step))
+    frames = []
+    for facing, path in ((1, xs), (-1, xs[::-1])):
+        f = fish if facing > 0 else S.mirror(fish)
+        for k, x in enumerate(path):
+            c = canvas(W, H)
+            for i, (dx, dy) in enumerate(school):
+                bob = 1 if (k + i) % 4 in (1, 2) else 0          # each fish of a school bobs on its own beat
+                put(c, f, x + ox + dx, oy + dy - bob + (1 if facing < 0 and i % 2 else 0))
+            frames.append(c)
+    S.save_sheet(frames, f'sprites/{name}.png', frame_rate=fps, scale=SCALE)
+    print(f'{name}: {len(frames)} frames, {W}x{H} game px')
+
+
+swim(jack, 120, 3, school=((0, 0), (9, -4), (10, 5), (19, 0), (4, 9)), name='jacks', fps=6)
+swim(angel, 64, 2, name='angelfish', fps=5)
+swim(parrot, 80, 2, name='parrotfish', fps=5)
+swim(barracuda, 40, 1, name='barracuda', fps=3)
+
+# the jellyfish: rising and sinking a few pixels, slow
+jf = []
+for dy in [0, 0, 1, 2, 3, 4, 5, 5, 6, 6, 5, 5, 4, 3, 2, 1]:
+    jf.append(put(canvas(jelly.shape[1], jelly.shape[0] + 7), jelly, 0, 6 - dy))
+S.save_sheet(jf, 'sprites/jelly.png', frame_rate=3, scale=SCALE)
+for name, f in (('lobster', S.mirror(lobster)), ('octopus', octo), ('scorpionfish', scorp)):
+    S.save_sheet([f], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
+    print(f'{name}: {f.shape[1]}x{f.shape[0]} game px')
+
+# ── the moray in its hole ────────────────────────────────────────────────────────────────────────────────────────
+# A dark crevice drawn here (the painting's rudder heel is weed and coral, no hole of its own), the eel's flat-cut
+# end sunk in it. Breathing: just its head out, then half its length; the lunge: the body lengthened by repeating a
+# run of its own middle columns (whole game pixels, nothing resampled), jaws at full gape.
+HOLE_W, HOLE_H = 12, 16
+EH = eel.shape[0]
+
+
+def hole():
+    h = canvas(HOLE_W, HOLE_H)
+    yy, xx = np.mgrid[:HOLE_H, :HOLE_W]
+    d = ((xx - (HOLE_W - 1) / 2) / (HOLE_W / 2)) ** 2 + ((yy - (HOLE_H - 1) / 2) / (HOLE_H / 2)) ** 2
+    h[d <= 1.0] = (58, 54, 48, 255)                  # the rim: weedy rock
+    h[d <= 0.78] = (26, 30, 34, 255)
+    h[d <= 0.55] = (10, 14, 18, 255)                 # the black inside
+    return h
+
+
+def eel_out(n, extra=0):
+    """The eel's last `n` columns (its head end), with `extra` copies of its middle columns spliced in."""
+    e = eel
+    if extra:
+        mid = e.shape[1] // 3
+        run = e[:, mid:mid + 4]
+        reps = np.concatenate([run] * (extra // 4 + 1), 1)[:, :extra]
+        e = np.concatenate([e[:, :mid], reps, e[:, mid:]], 1)
+    return e[:, e.shape[1] - n:]
+
+
+LUNGE = 16
+W = HOLE_W // 2 + eel.shape[1] + LUNGE + 1
+H = max(HOLE_H, EH) + 2
+hy = H - HOLE_H - 1
+ey = hy + (HOLE_H - EH) // 2 + 1
+
+
+def moray_frame(n, extra=0):
+    c = canvas(W, H)
+    put(c, hole(), 0, hy)
+    put(c, eel_out(n, extra), HOLE_W // 2, ey)
+    return c
+
+
+S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)], 'sprites/moray.png',
+             frame_rate=1.2, scale=SCALE)
+S.save_sheet([moray_frame(eel.shape[1] + LUNGE, LUNGE)], 'sprites/moray_lunge.png', frame_rate=0, scale=SCALE)
+print(f'moray: {W}x{H} game px, the eel {eel.shape[1]}x{EH}')
