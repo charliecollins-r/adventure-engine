@@ -579,7 +579,7 @@
       "death": "audio/death.mp3"
     },
     "ambient_audio": "audio/ambient_jungle.mp3",
-    "music": "audio/music_jungle.mp3",
+    "music": "audio/music/area_jungle.mp3",
     "music_volume": 0.21,
     "music_variants": [
       {
@@ -604,26 +604,51 @@
       {
         "when": [
           {
-            "type": "view_is",
-            "view": "crash"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "creek"
+              },
+              {
+                "type": "view_is",
+                "view": "falls"
+              },
+              {
+                "type": "view_is",
+                "view": "pool"
+              },
+              {
+                "type": "view_is",
+                "view": "river"
+              }
+            ]
           }
         ],
-        "music": "audio/music/jungle_crash.mp3"
+        "music": "audio/music/area_water.mp3"
       },
       {
         "when": [
           {
-            "type": "view_is",
-            "view": "creek"
-          }
-        ],
-        "music": "audio/music/jungle_creek.mp3"
-      },
-      {
-        "when": [
-          {
-            "type": "view_is",
-            "view": "fig"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "fig"
+              },
+              {
+                "type": "view_is",
+                "view": "ruin"
+              },
+              {
+                "type": "view_is",
+                "view": "aguada"
+              },
+              {
+                "type": "view_is",
+                "view": "aguada_hill"
+              }
+            ]
           }
         ],
         "music": "audio/music/jungle_fig.mp3"

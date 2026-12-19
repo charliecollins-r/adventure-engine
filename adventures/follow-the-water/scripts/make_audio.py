@@ -273,7 +273,8 @@ theme = {
         {'voice': 'brush', 'volume': 0.2, 'repeat': 8, 'notes': 'x:1 x:1 x:1 x:1 x:1 x:1 x:1 x:1'},
     ],
 }
-s1 = chiptune.write(theme, os.path.join(A, 'music_jungle.mp3'))
+# the recorded jungle theme (audio/music/area_jungle.mp3, Dec 19 2026) replaces this one; it is written only without it
+s1 = 0.0 if os.path.exists(os.path.join(A, 'music', 'area_jungle.mp3')) else chiptune.write(theme, os.path.join(A, 'music_jungle.mp3'))
 cave_song = {
     'tempo': 60, 'loop': True, 'loudness': -24,
     'tracks': [

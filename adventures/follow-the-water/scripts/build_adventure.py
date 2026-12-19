@@ -1559,12 +1559,15 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
     ('bananas', 'machete', "They peel fine by hand."),
 ]]
 
-# ── recorded music, an experiment (owner, Dec 19 2026): 10-second ElevenLabs loops in one earthy palette (gourd
-# marimba, clay ocarina, log drums, shakers), each cut on its own bar line into a seamless loop (raw takes in
-# audio/music/source/). The intro and the first rooms (the crash, the creek, the fig) get them; every other room, the
-# cave and the finale keep the code-made chiptune, so the two can be heard side by side. RECORDED_MUSIC = False puts the chiptune back everywhere.
-RECORDED_MUSIC = all(have(f) for f in ('audio/music/jungle_intro.mp3', 'audio/music/jungle_crash.mp3'))
-MUSIC_ROOMS = {v: f'audio/music/jungle_{v}.mp3' for v in ('crash', 'creek', 'fig') if have(f'audio/music/jungle_{v}.mp3')}
+# ── recorded music (owner, Dec 19 2026), the way the old adventure games scored a big world: a few area themes, each
+# heard across a stretch of screens, in one earthy palette (gourd marimba, clay ocarina, log drums, shakers). ElevenLabs
+# takes, each cut on its own phrase line into a seamless loop (raw takes in audio/music/source/): the jungle theme on
+# most screens, the water theme by the creek, falls, pool and river, the ancient one (the fig's loop for now) at the
+# fig, the ruin and the reservoir; the opening has its own piece. The cave and the finale keep the code-made chiptune.
+# RECORDED_MUSIC = False puts the chiptune back everywhere.
+RECORDED_MUSIC = all(have(f) for f in ('audio/music/jungle_intro.mp3', 'audio/music/area_jungle.mp3'))
+AREA_MUSIC = {'water': ('creek', 'falls', 'pool', 'river'), 'ancient': ('fig', 'ruin', 'aguada', 'aguada_hill')}
+AREA_FILE = {'water': 'audio/music/area_water.mp3', 'ancient': 'audio/music/jungle_fig.mp3'}
 
 # ── the intro cinematic (setting.intro_scenes, about 20 s): three scenes that blend like a film, read by the narrator ──
 # The platform standard (owner, Dec 19 2026): 15-20 s, two or three scenes joined by dissolves, a few lines of back story
@@ -2074,10 +2077,12 @@ adventure = {
             "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
-        **({'music': 'audio/music_jungle.mp3', 'music_volume': 0.21} if have('audio/music_jungle.mp3') else {}),
+        **({'music': 'audio/music/area_jungle.mp3', 'music_volume': 0.21} if RECORDED_MUSIC
+           else {'music': 'audio/music_jungle.mp3', 'music_volume': 0.21} if have('audio/music_jungle.mp3') else {}),
         'music_variants': [*([{'when': [F('smoke')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
                            *([{'when': [INV('cave')], 'music': 'audio/music_cave.mp3'}] if have('audio/music_cave.mp3') else []),
-                           *([{'when': [INV(v)], 'music': f} for v, f in MUSIC_ROOMS.items()] if RECORDED_MUSIC else [])],
+                           *([{'when': [{'type': 'any_of', 'conditions': [INV(v) for v in vs]}], 'music': AREA_FILE[a]}
+                              for a, vs in AREA_MUSIC.items() if have(AREA_FILE[a])] if RECORDED_MUSIC else [])],
     },
     'views': views,
     'items': items,
