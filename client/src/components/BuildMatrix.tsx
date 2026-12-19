@@ -318,7 +318,7 @@ export function BuildMatrix() {
                   {PATTERNS.slice(a - 1, b).map(([n, label, d]) => {
                     const on = litP.get(n);
                     return (
-                      <div key={n} data-pattern={n} {...tipProps(`${n}. ${label}`, d, on)}
+                      <div key={n} data-pattern={n} {...tipProps(`${n}. ${label}`, d, on, clipFor(clips, [`pattern ${n}`]))}
                         style={{ ...st.pat, ...(on ? { color: '#f4ecd8', background: `${on}24`, borderColor: `${on}99` } : null) }}>
                         <span style={{ ...st.patN, ...(on ? { background: on, color: '#0d0b08' } : null) }}>{n}</span>{label}
                       </div>
