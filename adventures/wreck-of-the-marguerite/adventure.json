@@ -1882,6 +1882,16 @@
       {
         "when": [
           {
+            "type": "flag_is",
+            "flag": "leak",
+            "value": "true"
+          }
+        ],
+        "music": "audio/leak_whistle.mp3"
+      },
+      {
+        "when": [
+          {
             "type": "phase_is",
             "phase": "dusk"
           }
@@ -7454,6 +7464,37 @@
       ]
     },
     {
+      "id": "leak",
+      "name": "Leaking hose",
+      "description": "My air, bubbling out behind my helmet.",
+      "icon_file": "items/leak.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My hose coupling, weeping bubbles behind my helmet. Every bubble is air I'm not breathing. Teo's clamp, from his basket line, goes over it."
+            }
+          ]
+        }
+      ],
+      "wearable": {
+        "slot": "leak",
+        "sprite_file": "sprites/leak_bubbles.png",
+        "frame_width": 9,
+        "frame_height": 18,
+        "scale": 2.0,
+        "anchor": "hose",
+        "pivot": [4, 17],
+        "auto_equip": true
+      },
+      "fallback": [
+        "It's my own hose that's leaking, behind my helmet. The clamp goes there."
+      ]
+    },
+    {
       "id": "lamp",
       "name": "Electric lamp",
       "description": "A white circle on a cable.",
@@ -7758,6 +7799,51 @@
     }
   ],
   "combinations": [
+    {
+      "items": [
+        "clamp",
+        "leak"
+      ],
+      "result": "clamp",
+      "consumes": true,
+      "message": "",
+      "then": [
+        {
+          "type": "play_pose",
+          "steps": [
+            {
+              "sprite_set": "reach",
+              "seconds": 1.6,
+              "sound": "audio/clamp.mp3",
+              "effects": [
+                {
+                  "type": "remove_item",
+                  "item": "clamp"
+                },
+                {
+                  "type": "remove_item",
+                  "item": "leak"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "leak",
+                  "value": "false"
+                },
+                {
+                  "type": "add_score",
+                  "id": "leak_fixed",
+                  "points": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "message",
+          "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again."
+        }
+      ]
+    },
     {
       "items": [
         "morse_card",
@@ -8126,6 +8212,10 @@
                       "item": "clamp"
                     },
                     {
+                      "type": "remove_item",
+                      "item": "leak"
+                    },
+                    {
                       "type": "set_flag",
                       "flag": "leak",
                       "value": "false"
@@ -8142,6 +8232,23 @@
             {
               "type": "message",
               "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "leak",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "leak",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bubbles from the coupling behind my helmet. The clamp from Teo's basket goes on it."
             }
           ]
         },
@@ -22537,8 +22644,17 @@
           "value": "true"
         },
         {
+          "type": "add_item",
+          "item": "leak"
+        },
+        {
           "type": "play_sound",
           "sound": "audio/hiss.mp3"
+        },
+        {
+          "type": "visual_cue",
+          "cue": "shake",
+          "seconds": 0.5
         },
         {
           "type": "sequence",

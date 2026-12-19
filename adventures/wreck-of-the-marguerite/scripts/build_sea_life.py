@@ -188,3 +188,34 @@ S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)
              frame_rate=1.2, scale=SCALE)
 S.save_sheet([moray_frame(eel.shape[1] + LUNGE, LUNGE)], 'sprites/moray_lunge.png', frame_rate=0, scale=SCALE)
 print(f'moray: {W}x{H} game px, the eel {eel.shape[1]}x{EH}')
+
+
+# ── the leak: bubbles streaming from her hose coupling (the Leaking hose item's wearable, on her "hose" anchor) and
+# the item's icon, drawn in code on the game grid: rings of pale water, a white glint, a dark rim
+BUB_RIM, BUB_IN, BUB_HI = (30, 70, 96, 255), (150, 220, 236, 255), (250, 255, 255, 255)
+
+
+def bubble(c, cx, cy, r):
+    for y in range(c.shape[0]):
+        for x in range(c.shape[1]):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= r + 0.3:
+                c[y, x] = BUB_RIM if d > r - 0.8 else BUB_IN
+    if r >= 1.5:
+        c[int(round(cy - r / 2)), int(round(cx - r / 2))] = BUB_HI
+
+
+lb = canvas(9, 18)
+for cx, cy, r in ((4, 15, 1.6), (6, 10, 1.2), (3, 6, 2.1), (6, 1.5, 1.0)):
+    bubble(lb, cx, cy, r)
+S.save_sheet([lb], 'sprites/leak_bubbles.png', frame_rate=0, scale=SCALE)
+icon = canvas(30, 30)
+icon[22:27, 2:20] = (34, 33, 34, 255)                 # the black rubber hose
+icon[23, 3:19] = (70, 68, 70, 255)
+icon[21:28, 18:23] = (150, 110, 50, 255)              # its brass coupling
+icon[22, 19:22] = (230, 190, 110, 255)
+for cx, cy, r in ((22, 17, 2.6), (19, 10, 2.0), (24, 5, 3.2), (14, 4, 1.4)):
+    bubble(icon, cx, cy, r)
+from PIL import Image
+Image.fromarray(np.repeat(np.repeat(icon, 6, 0), 6, 1), 'RGBA').save('items/leak.png')
+print('leak: bubbles 9x18, icon 30x30 (x6)')

@@ -255,6 +255,13 @@ ACTIONS = [
 NEED_FLOAT = "I'd have to float up to it. Boots off."
 NEED_BOOTS = "Floating, every push just pushes me away. Boots on first."
 
+# the leak's fix: both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands);
+# the Leaking hose item (its bubbles drawn on her hose point) goes with the whistle
+LEAK_FIX = [{'type': 'play_pose', 'steps': [{'sprite_set': 'reach', 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
+                                             'effects': [REM('clamp'), REM('leak'), SF('leak', 'false'),
+                                                         SCORE('leak_fixed', 2)]}]},
+            SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
+                "Air comes clean and cool again.")]
 ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     I('look', SAY("Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere "
                   "inside it. The helmet smells of Teo's pipe."), [INV('launch')]),
@@ -287,10 +294,8 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
       [PHASE('afternoon')]),
     I('talk', [SAY("Teo? Are you there?"), TEO("Always. Mind your hose round corners.")]),
     # both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands), then the line
-    U('clamp', [{'type': 'play_pose', 'steps': [{'sprite_set': 'reach', 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
-                                                  'effects': [REM('clamp'), SF('leak', 'false'), SCORE('leak_fixed', 2)]}]},
-                SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
-                    "Air comes clean and cool again.")], [F('leak')]),
+    U('clamp', LEAK_FIX, [F('leak')]),
+    U('leak', SAY("Bubbles from the coupling behind my helmet. The clamp from Teo's basket goes on it."), [F('leak')]),
     I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')]),
     I('hand', BLOW_UP, [BOOTED, IN_ANY(OPEN_WATER), NF('climax')]),
     I('hand', BOOTS_ON, [AFLOAT]),
@@ -1648,6 +1653,12 @@ items = [
     it('photograph', "Odile's photograph", 'Odile at seven, in the door of cabin 14.', [CLOSE('closeup_photo')]),
     it('clamp', 'Hose clamp', 'For a weeping coupling.', "A brass clamp to screw over a weeping coupling. "
                                                      "The coupling's behind my helmet: use it on myself."),
+    {**it('leak', 'Leaking hose', 'My air, bubbling out behind my helmet.',
+          "My hose coupling, weeping bubbles behind my helmet. Every bubble is air I'm not breathing. Teo's clamp, "
+          "from his basket line, goes over it."),
+     'wearable': {'slot': 'leak', 'sprite_file': 'sprites/leak_bubbles.png', 'frame_width': 9, 'frame_height': 18,
+                  'scale': 2.0, 'anchor': 'hose', 'pivot': [4, 17], 'auto_equip': True},
+     'fallback': ["It's my own hose that's leaking, behind my helmet. The clamp goes there."]},
     {**it('lamp', 'Electric lamp', 'A white circle on a cable.',
           "A Davis electric lamp on a cable, clipped to my breastplate. It makes the dark a little smaller."),
      'wearable': {'slot': 'chest', 'sprite_file': 'sprites/lamp_on.png', 'frame_width': 6, 'frame_height': 10,
@@ -1702,6 +1713,7 @@ for i_ in items:
         i_['fallback'] = [fb] if isinstance(fb, str) else list(fb)
 
 COMBOS = [
+    combo('clamp', 'leak', 'clamp', "", consumes=True, then=LEAK_FIX),
     combo('morse_card', 'hammer', 'hammer', "S is three dots, T one dash, O three dashes, P dot dash dash dot. I "
                                             "practise on my own helmet till Teo asks if I'm well.", consumes=False),
     combo('oilskin', 'sealed_cylinder', 'sealed_cylinder', "It's wrapped already.", consumes=False),
@@ -1964,7 +1976,7 @@ PHASES = [
 ]
 EVENTS = [
     {'id': 'leak_starts', 'trigger': INV('bow'), 'one_shot': True,
-     'effects': [SF('leak'), SF('leak_seen'), *SFX('hiss'),
+     'effects': [SF('leak'), SF('leak_seen'), ADD('leak'), *SFX('hiss'), CUE('shake', seconds=0.5),
                  SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
                      BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
                               "line: give it a tug."), after_voice=True, wait=0.4))]},
@@ -2100,7 +2112,9 @@ adventure = {
         'passwords': PASSWORDS,
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'music': 'audio/music_reef.mp3', 'music_volume': 0.26} if have('audio/music_reef.mp3') else {}),
-        'music_variants': [*([{'when': [PHASE('dusk')], 'music': 'audio/music_dusk.mp3'}]
+        'music_variants': [*([{'when': [F('leak')], 'music': 'audio/leak_whistle.mp3'}]
+                             if have('audio/leak_whistle.mp3') else []),
+                           *([{'when': [PHASE('dusk')], 'music': 'audio/music_dusk.mp3'}]
                              if have('audio/music_dusk.mp3') else []),
                            *([{'when': [IN_ANY(DEEP)], 'music': 'audio/music_deep.mp3'}]
                              if have('audio/music_deep.mp3') else []),

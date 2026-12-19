@@ -213,6 +213,15 @@ FX = [
 for name, x, lufs in FX:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
 
+# the leak (music_variants while `leak` holds: the music drops out under it): a thin, wavering whistle at the
+# coupling over a steady hiss and a stream of bubbles, heard through the helmet; an 8 s loop
+LK = 8.0
+tt = sfx.t(LK)
+wob = 2150 + 60 * np.sin(2 * np.pi * tt / 2.0) + 25 * np.sin(2 * np.pi * tt * 5.3)
+whistle = np.sin(2 * np.pi * np.cumsum(wob) / SR) * (0.55 + 0.25 * np.sin(2 * np.pi * tt / 1.0) ** 2)
+leak = sfx.norm(0.35 * whistle + 0.6 * sfx.noise(LK, 2500, 8000) + 0.5 * bubbles(LK, 6, 41))
+sfx.save(wet(leak, 6000), os.path.join(A, 'leak_whistle.mp3'), lufs=-24, loop=True)
+
 # the chimes (setting.sounds)
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
