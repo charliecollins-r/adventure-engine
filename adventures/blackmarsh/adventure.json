@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "642",
-        "label": "of 814 different lines voiced (1,560 of 1,864 counting repeats)"
+        "n": "643",
+        "label": "of 814 different lines voiced (1,568 of 1,864 counting repeats)"
       },
       {
         "n": "11",
@@ -11662,7 +11662,7 @@
                                   "result": "lose",
                                   "title": "Food Fight",
                                   "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                                  "voice": "audio/voice/b4_death_11.mp3"
+                                  "voice": "audio/voice/death_food_fight.mp3"
                                 }
                               ]
                             }
@@ -18695,7 +18695,7 @@
                       "result": "lose",
                       "title": "Extended Stay",
                       "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
-                      "voice": "audio/voice/b4_death_1.mp3"
+                      "voice": "audio/voice/death_extended_stay.mp3"
                     }
                   ],
                   "when": [
@@ -26062,7 +26062,7 @@
                               "result": "lose",
                               "title": "Shakedown",
                               "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/b4_death_2.mp3"
+                              "voice": "audio/voice/death_shakedown.mp3"
                             }
                           ],
                           "else": [
@@ -26733,7 +26733,7 @@
                               "result": "lose",
                               "title": "Shakedown",
                               "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/b4_death_2.mp3"
+                              "voice": "audio/voice/death_shakedown.mp3"
                             }
                           ],
                           "else": [
@@ -29785,7 +29785,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -30620,7 +30620,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -31353,7 +31353,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -32236,7 +32236,7 @@
                               "result": "lose",
                               "title": "Shakedown",
                               "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/b4_death_2.mp3"
+                              "voice": "audio/voice/death_shakedown.mp3"
                             }
                           ],
                           "else": [
@@ -32907,7 +32907,7 @@
                               "result": "lose",
                               "title": "Shakedown",
                               "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/b4_death_2.mp3"
+                              "voice": "audio/voice/death_shakedown.mp3"
                             }
                           ],
                           "else": [
@@ -35931,7 +35931,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -36766,7 +36766,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -37499,7 +37499,7 @@
                                   "result": "lose",
                                   "title": "Shakedown",
                                   "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/b4_death_2.mp3"
+                                  "voice": "audio/voice/death_shakedown.mp3"
                                 }
                               ],
                               "else": [
@@ -41674,7 +41674,7 @@
               "result": "lose",
               "title": "Count Off",
               "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/b4_death_3.mp3"
+              "voice": "audio/voice/death_count_off.mp3"
             }
           ]
         },
@@ -41785,7 +41785,7 @@
               "result": "lose",
               "title": "Count Off",
               "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/b4_death_3.mp3"
+              "voice": "audio/voice/death_count_off.mp3"
             }
           ]
         },
@@ -42319,7 +42319,7 @@
               "result": "lose",
               "title": "Ring of Steel",
               "reason": "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance.",
-              "voice": "audio/voice/b4_death_4.mp3"
+              "voice": "audio/voice/death_ring_of_steel.mp3"
             }
           ]
         },
@@ -42487,7 +42487,7 @@
               "result": "lose",
               "title": "Count Off",
               "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/b4_death_3.mp3"
+              "voice": "audio/voice/death_count_off.mp3"
             }
           ]
         },
@@ -42582,7 +42582,7 @@
               "result": "lose",
               "title": "Count Off",
               "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/b4_death_3.mp3"
+              "voice": "audio/voice/death_count_off.mp3"
             }
           ]
         },
@@ -45176,7 +45176,7 @@
               "result": "lose",
               "title": "Lights Out, Permanently",
               "reason": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
-              "voice": "audio/voice/b4_death_5.mp3"
+              "voice": "audio/voice/death_lights_out_permanently_ceiling_light.mp3"
             }
           ]
         },
@@ -45213,7 +45213,7 @@
               "result": "lose",
               "title": "Lights Out, Permanently",
               "reason": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
-              "voice": "audio/voice/b4_death_6.mp3"
+              "voice": "audio/voice/death_lights_out_permanently_2.mp3"
             }
           ]
         }
@@ -46669,7 +46669,7 @@
               "result": "lose",
               "title": "Lights, Camera, Lockdown",
               "reason": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away.",
-              "voice": "audio/voice/b4_death_7.mp3"
+              "voice": "audio/voice/death_lights_camera_lockdown.mp3"
             }
           ]
         },
@@ -50579,7 +50579,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50713,7 +50714,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50839,7 +50841,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50953,7 +50956,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51196,7 +51200,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51330,7 +51335,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51456,7 +51462,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51570,7 +51577,8 @@
                                                     },
                                                     {
                                                       "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
-                                                      "narrator": true
+                                                      "narrator": true,
+                                                      "voice": "audio/voice/win_narr.mp3"
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51766,7 +51774,7 @@
               "result": "lose",
               "title": "Echo Chamber",
               "reason": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
-              "voice": "audio/voice/b4_death_8.mp3"
+              "voice": "audio/voice/death_echo_chamber.mp3"
             }
           ]
         },
@@ -52184,7 +52192,7 @@
               "result": "lose",
               "title": "Steam Bath",
               "reason": "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.",
-              "voice": "audio/voice/b4_death_9.mp3"
+              "voice": "audio/voice/death_steam_bath.mp3"
             }
           ]
         },
@@ -52412,7 +52420,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -52722,7 +52730,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -53032,7 +53040,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -54029,7 +54037,7 @@
                           "result": "lose",
                           "title": "Food Fight",
                           "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/b4_death_11.mp3"
+                          "voice": "audio/voice/death_food_fight.mp3"
                         }
                       ]
                     }
@@ -54351,7 +54359,7 @@
                           "result": "lose",
                           "title": "Food Fight",
                           "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/b4_death_11.mp3"
+                          "voice": "audio/voice/death_food_fight.mp3"
                         }
                       ]
                     }
@@ -55187,7 +55195,7 @@
                           "result": "lose",
                           "title": "Food Fight",
                           "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/b4_death_11.mp3"
+                          "voice": "audio/voice/death_food_fight.mp3"
                         }
                       ]
                     }
@@ -55506,7 +55514,7 @@
                           "result": "lose",
                           "title": "Food Fight",
                           "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/b4_death_11.mp3"
+                          "voice": "audio/voice/death_food_fight.mp3"
                         }
                       ]
                     }
@@ -60378,7 +60386,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -60688,7 +60696,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -60998,7 +61006,7 @@
                                       "result": "lose",
                                       "title": "Beep Beep",
                                       "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/b4_death_10.mp3"
+                                      "voice": "audio/voice/death_beep_beep.mp3"
                                     }
                                   ]
                                 }
@@ -64356,7 +64364,7 @@
               "result": "lose",
               "title": "Bed Check",
               "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
-              "voice": "audio/voice/b4_death_12.mp3"
+              "voice": "audio/voice/death_bed_check.mp3"
             }
           ]
         }

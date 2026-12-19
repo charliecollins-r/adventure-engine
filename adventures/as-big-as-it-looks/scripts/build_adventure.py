@@ -152,7 +152,10 @@ def WARNED(flag, warn, die, when=()):
 
 
 def DEATH(title, reason, then_sound='thud'):
-    return DIE(title, reason, **({'sound': f'audio/{then_sound}.mp3'} if have(f'audio/{then_sound}.mp3') else {}))
+    """The card with the platform's death sting (audio/death.mp3, tools/sounds/); the impact (`then_sound`) plays just
+    before it in every staging, and is the card's sound only if the sting is missing."""
+    snd = 'death' if have('audio/death.mp3') else then_sound
+    return DIE(title, reason, **({'sound': f'audio/{snd}.mp3'} if have(f'audio/{snd}.mp3') else {}))
 
 
 def LAID_OUT(title, reason, at, cue='shake'):
@@ -1085,5 +1088,10 @@ if __name__ == '__main__':
                 seen[oid] = v['id']
     missing = {o['id'] for o in adventure['objects']} - set(seen) - {'dot'}
     assert not missing, f'objects in no view: {missing}'
+    # recorded takes attach by exact text (audio/voice/voices.json, advkit.voice.install): the narrator's death cards
+    from advkit import voice as voicekit
+    vmap = os.path.join(SCN, 'audio', 'voice', 'voices.json')
+    if os.path.exists(vmap):
+        voicekit.attach(adventure, json.load(open(vmap, encoding='utf-8')), keys=(('text', 'voice'), ('reason', 'voice')))
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(objects)} objects, {len(items)} items")

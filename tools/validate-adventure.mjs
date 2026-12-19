@@ -724,10 +724,13 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
           for (const [k, v] of Object.entries(x)) if (k !== 'epilogue') walk(v, c);
           return;
         }
-        const viaParts = !x.voice && (x.epilogue || []).some((p) => p && p.voice);
-        if (!viaParts) line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+        // a narrator's closing part is its own take, said last (the engine's `closing`): read alone
+        for (const p of x.epilogue || []) if (p && p.narrator) line(p.text, p.voice, `${c} narrator's closing line`);
+        const parts = (x.epilogue || []).filter((p) => p && !p.narrator);
+        const viaParts = !x.voice && parts.some((p) => p.voice);
+        if (!viaParts) line(x.reason, x.voice, c, true, parts.map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
-        for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
+        for (const p of parts) if (p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
         // the card's own voice reads a part that shows only sometimes: on the other cards it says words that aren't
         // there (Blackmarsh's win take said "Preacher won" to a player who called him Abel)
         if (x.voice && byClip.has(x.voice)) for (const p of x.epilogue || []) {

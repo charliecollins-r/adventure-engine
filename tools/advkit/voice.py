@@ -685,7 +685,11 @@ def _lines(node, out):
                     if k != "epilogue":
                         _lines(v, out)
                 return out
-            parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")]
+            parts = [p for p in node.get("epilogue") or [] if isinstance(p, dict) and p.get("voice")
+                     and not p.get("narrator")]
+            for p in node.get("epilogue") or []:   # a narrator's closing line is its own take, said last
+                if isinstance(p, dict) and p.get("narrator") and isinstance(p.get("text"), str):
+                    out.append(("text", "voice", p))
             if node.get("voice") or not parts:
                 out.append(("reason", "voice", node))
             # a part's own voice reads the reason with that part (the card's voice when the game_over has none)

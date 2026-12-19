@@ -268,6 +268,19 @@ def load(path, start=0.0, end=None, pitch=1.0):
     raw = subprocess.run(args + ['-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, '<f4').astype(np.float64)
 
+# The platform's death sting: a recorded 1990-style "you have died" phrase (four falling notes onto a long low one;
+# ElevenLabs sound generation, Dec 19 2026, the owner's ask for a classic death sound). Every adventure's
+# audio/death.mp3 is made from it; the synthesised brass phrase is the fallback when the file is missing.
+DEATH_STING = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sounds', 'death_sting.mp3')
+
+
+def death_sting(fallback_notes=(440.0, 392.0, 349.2, 293.7)):
+    """The death sting as mono samples (save() it to audio/death.mp3 at about -18 LUFS)."""
+    if os.path.exists(DEATH_STING):
+        return load(DEATH_STING)
+    return brass(list(fallback_notes), step=0.22, hold=0.9, vib=0.02)
+
+
 def loudness(path):
     err = subprocess.run(['ffmpeg', '-i', path, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
                          capture_output=True, text=True).stderr

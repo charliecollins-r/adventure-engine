@@ -1,0 +1,41 @@
+{
+ "_note": "Dec 19 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, tag [measured storyteller, unhurried, a little wry], one take per line: every death card and the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/death_deeper_than_it_looks.mp3",
+   "clip": "death_deeper_than_it_looks",
+   "text": "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_contempt_of_court.mp3",
+   "clip": "death_contempt_of_court",
+   "text": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_safe_as_houses.mp3",
+   "clip": "death_safe_as_houses",
+   "text": "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_round_and_round.mp3",
+   "clip": "death_round_and_round",
+   "text": "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_woken_at_midnight.mp3",
+   "clip": "death_woken_at_midnight",
+   "text": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_put_through_the_mill.mp3",
+   "clip": "death_put_through_the_mill",
+   "text": "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company."
+  },
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer."
+  }
+ ]
+}

@@ -2529,7 +2529,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Nor'easter",
-                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts."
+                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
+                          "voice": "audio/voice/death_noreaster.mp3"
                         }
                       ]
                     }
@@ -2924,7 +2925,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Flash Point",
-                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
+                          "voice": "audio/voice/death_flash_point.mp3"
                         }
                       ]
                     }
@@ -3494,7 +3496,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Topped Up",
-                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top."
+                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
+                          "voice": "audio/voice/death_topped_up.mp3"
                         }
                       ]
                     }
@@ -4790,7 +4793,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                  "voice": "audio/voice/death_regulation_fifteen.mp3"
                 }
               ]
             }
@@ -5114,7 +5118,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                  "voice": "audio/voice/death_regulation_fifteen.mp3"
                 }
               ]
             }
@@ -6366,6 +6371,7 @@
                                 },
                                 {
                                   "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                  "voice": "audio/voice/win_narr.mp3",
                                   "narrator": true
                                 }
                               ],
@@ -8065,7 +8071,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+                          "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
                     }
@@ -8158,7 +8165,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+                          "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
                     }

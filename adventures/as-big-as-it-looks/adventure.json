@@ -3076,7 +3076,8 @@
                           "result": "lose",
                           "title": "Further Down",
                           "reason": "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes.",
-                          "sound": "audio/thud.mp3"
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/death_further_down.mp3"
                         }
                       ]
                     }
@@ -3588,7 +3589,8 @@
                       "result": "lose",
                       "title": "Swept Away",
                       "reason": "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing.",
-                      "sound": "audio/splash.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_swept_away.mp3"
                     }
                   ]
                 }
@@ -4936,7 +4938,8 @@
                   "result": "lose",
                   "title": "Pinned",
                   "reason": "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys.",
-                  "sound": "audio/thud.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_pinned.mp3"
                 }
               ]
             }
@@ -5398,7 +5401,8 @@
                   "result": "lose",
                   "title": "Trodden On",
                   "reason": "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving.",
-                  "sound": "audio/thud.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_trodden_on.mp3"
                 }
               ]
             }
@@ -5567,7 +5571,8 @@
                       "result": "lose",
                       "title": "Butted",
                       "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
-                      "sound": "audio/thud.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_butted.mp3"
                     }
                   ]
                 }
@@ -5755,7 +5760,8 @@
                       "result": "lose",
                       "title": "Butted",
                       "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
-                      "sound": "audio/thud.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_butted.mp3"
                     }
                   ]
                 }
@@ -6471,7 +6477,8 @@
                               "result": "lose",
                               "title": "As Deep as It Looks",
                               "reason": "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill.",
-                              "sound": "audio/thud.mp3"
+                              "sound": "audio/death.mp3",
+                              "voice": "audio/voice/death_as_deep_as_it_looks.mp3"
                             }
                           ]
                         }
@@ -7652,7 +7659,8 @@
                   "result": "lose",
                   "title": "Stung",
                   "reason": "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance.",
-                  "sound": "audio/buzz.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_stung.mp3"
                 }
               ]
             }
@@ -11438,7 +11446,8 @@
                       "epilogue": [
                         {
                           "text": "And the postwoman? She was exactly as big as the job.",
-                          "narrator": true
+                          "narrator": true,
+                          "voice": "audio/voice/win_narr.mp3"
                         }
                       ],
                       "sound": "audio/win.mp3"

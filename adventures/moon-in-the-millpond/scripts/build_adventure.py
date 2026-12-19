@@ -1335,7 +1335,7 @@ adventure = {
 if __name__ == '__main__':
     check_score(adventure)
     check_views(adventure)
-    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('reason', 'voice')))
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(adventure['views'])} views, {len(adventure['objects'])} objects, "
           f"{len(items)} items; walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps")

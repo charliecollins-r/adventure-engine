@@ -159,7 +159,7 @@ sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
 sfx.save(sfx.brass([523.3, 659.3, 784.0]), os.path.join(A, 'score.mp3'), lufs=-18)
 sfx.save(sfx.brass([293.7, 370.0, 440.0, 587.3, 740.0], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
-sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
+sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.mp3'), lufs=-18)
 
 # footsteps on the floorboards (character.footsteps): six so no two in a row sound the same
 for i in range(1, 7):

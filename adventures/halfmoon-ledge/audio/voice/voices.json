@@ -1,8 +1,14 @@
 {
   "Eighteen pounds of cat hits the floor like a dropped sea bag.": "audio/voice/cat_jumps.mp3",
+  "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.": "audio/voice/death_flash_point.mp3",
+  "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.": "audio/voice/death_noreaster.mp3",
+  "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.": "audio/voice/death_over_the_rail.mp3",
+  "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.": "audio/voice/death_regulation_fifteen.mp3",
+  "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.": "audio/voice/death_topped_up.mp3",
   "Mm. Dozed off over my letter to the Board.": "audio/voice/intro_1.mp3",
   "And the light's out up top. Wick burned to a stub, the can run dry.": "audio/voice/intro_2.mp3",
   "There's a schooner out past the ledge, steering for a light that isn't there.": "audio/voice/intro_3.mp3",
   "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.": "audio/voice/key_found.mp3",
-  "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.": "audio/voice/win.mp3"
+  "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.": "audio/voice/win.mp3",
+  "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.": "audio/voice/win_narr.mp3"
 }

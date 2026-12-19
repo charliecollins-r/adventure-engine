@@ -1,7 +1,14 @@
 {
+  "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork.": "audio/voice/death_contempt_of_court.mp3",
+  "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you.": "audio/voice/death_deeper_than_it_looks.mp3",
+  "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company.": "audio/voice/death_put_through_the_mill.mp3",
+  "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied.": "audio/voice/death_round_and_round.mp3",
+  "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.": "audio/voice/death_safe_as_houses.mp3",
+  "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.": "audio/voice/death_woken_at_midnight.mp3",
   "Mm. Sweet as a summer hive. The hiccups are gone, dear, every one of them.": "audio/voice/honey_cured.mp3",
   "Mister Hob's snoring like a millstone, and I've only come out for kettle water.": "audio/voice/intro_1.mp3",
   "Oh my stars. That's the Moon. She's sitting in our millpond.": "audio/voice/intro_2.mp3",
   "Toll received: one fish. Your receipt, madam. The Moon is released from salvage.": "audio/voice/receipt.mp3",
-  "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey.": "audio/voice/win.mp3"
+  "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey.": "audio/voice/win.mp3",
+  "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.": "audio/voice/win_narr.mp3"
 }

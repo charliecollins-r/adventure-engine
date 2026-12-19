@@ -1,0 +1,46 @@
+{
+ "_note": "Dec 19 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, tag [measured storyteller, unhurried, a little wry], one take per line: every death card and the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/death_further_down.mp3",
+   "clip": "death_further_down",
+   "text": "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_swept_away.mp3",
+   "clip": "death_swept_away",
+   "text": "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_pinned.mp3",
+   "clip": "death_pinned",
+   "text": "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_trodden_on.mp3",
+   "clip": "death_trodden_on",
+   "text": "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_butted.mp3",
+   "clip": "death_butted",
+   "text": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_as_deep_as_it_looks.mp3",
+   "clip": "death_as_deep_as_it_looks",
+   "text": "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_stung.mp3",
+   "clip": "death_stung",
+   "text": "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance."
+  },
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And the postwoman? She was exactly as big as the job."
+  }
+ ]
+}
