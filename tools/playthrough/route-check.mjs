@@ -40,6 +40,9 @@
 //              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
 //              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
 //              there (the password's reveal_when: the code is shown where it starts).
+//   --states <out.json>   the engine's state (snapshot(), as a saved game holds it) where the route first enters each
+//              room, before its last step a player takes (no dialogue or widget open) and at its win (with the game_over
+//              effects that ended it): tools/test-starts.mjs builds the ☰ menu's testing list from it.
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, statSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
@@ -51,9 +54,10 @@ const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');
 const stateMode = args.includes('--state');
 const voiceJsonAt = args.indexOf('--voice-json');   // --voice-json <file>: the lines said along the route and their voices
+const statesAt = args.indexOf('--states');           // --states <file>: a snapshot per room the route enters (tools/test-starts.mjs)
 const revealAt = args.indexOf('--reveal');
 const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
-const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1) && !(voiceJsonAt >= 0 && i === voiceJsonAt + 1));
+const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1) && !(voiceJsonAt >= 0 && i === voiceJsonAt + 1) && !(statesAt >= 0 && i === statesAt + 1));
 if (!pos.length) {
   console.error('usage: node tools/playthrough/route-check.mjs <adventure-id | folder | adventure.json> [route.json] [--verbose]');
   process.exit(2);
@@ -96,17 +100,25 @@ if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): 
 // every line said along the route, with its voice or none (--voice-json; the showcase checklist's route row)
 const said = [];
 let stepNow = 0;
+// --states: the rooms entered during the step being taken (a step can pass through one), the game_over effects it ran
+const stepViews = new Set();
+let stepEnds = [];
 {
   const apply = e.applyEffects;
   e.applyEffects = function (effects) {
     for (const x of effects || []) {
       if (!x || typeof x !== 'object') continue;
+      if (x.type === 'game_over') stepEnds.push(x);
       if (x.type === 'message' && x.text && x.spoken !== false) said.push({ step: stepNow, text: x.text, voice: x.voice || null });
       if (x.type === 'show_dialogue' && x.prompt) said.push({ step: stepNow, text: x.prompt, voice: x.voice || null });
       if (x.type === 'game_over' && x.reason) said.push({ step: stepNow, text: x.reason, voice: x.voice || (x.epilogue || []).find((p) => p?.voice)?.voice || null });
     }
-    return apply.call(this, effects);
+    const r = apply.call(this, effects);
+    stepViews.add(this.getCurrentView().id);
+    return r;
   };
+  const nav = e.navigateToView;
+  e.navigateToView = function (id) { const r = nav.call(this, id); stepViews.add(this.getCurrentView().id); return r; };
 }
 if (startPoint?.password) e.startFromPassword(startPoint.password);
 else if (start || !adventure.setting?.prologue) e.beginGame();
@@ -178,6 +190,49 @@ function checkPasswords(n) {
   }
 }
 
+// --states (tools/test-starts.mjs): a snapshot where the route first enters each room, the last state before a step a
+// player takes with nothing open (the ending's last click), and the win's state with the game_over effects that ended it
+const visits = [];
+const visited = new Set();
+let lastClick = null;
+let win = null;
+/** A snapshot without the journal (cosmetic, and most of a snapshot's size); a checkpoint's own snapshot likewise. */
+function slimSnap(gameOverToo = true) {
+  const s = e.snapshot();
+  delete s.journal; delete s.journalPinned; delete s.journalSeq;
+  if (s.checkpoint?.snap) { delete s.checkpoint.snap.journal; delete s.checkpoint.snap.journalPinned; delete s.checkpoint.snap.journalSeq; }
+  if (gameOverToo) s.gameOver = null;
+  return s;
+}
+// nothing on screen a snapshot can't hold: a dialogue (or one coming back), a widget (a close-up picture is closed by a click)
+const busy = () => !!(e.getDialogue() || e.getActiveWidget() || e.hasDialogueReturn?.());
+let settling = null;   // the room just entered with a question open: its snapshot is taken again once it is answered there
+function recordVisits(n) {
+  if (statesAt < 0) return;
+  const now = view();
+  if (settling && (settling.view !== now || !busy())) {
+    if (settling.view === now) { settling.snap = slimSnap(); settling.step = n; settling.settled_after = true; }
+    settling = null;
+  }
+  for (const v of [...stepViews, now]) {
+    if (visited.has(v)) continue;
+    visited.add(v);
+    const snap = slimSnap();
+    if (v !== now) { snap.view = v; snap.characterPos = null; }   // passed through during the step: the state after it, in that room
+    const visit = { view: v, step: n, ...(v !== now ? { passed_through: true } : {}), snap };
+    visits.push(visit);
+    if (v === now && busy()) settling = visit;   // e.g. Tank's question as Gus sits down in the chow hall
+  }
+  stepViews.clear();
+}
+const writeStates = () => {
+  if (statesAt < 0) return;
+  writeFileSync(args[statesAt + 1], JSON.stringify({ route_steps: route.length, visits, last_click: lastClick, win }));
+};
+process.on('exit', writeStates);
+stepViews.clear();
+recordVisits(0);
+
 let answersMap = {};
 let n = 0;
 const writeVoices = () => {
@@ -208,6 +263,9 @@ for (const step of route) {
   // a returning conversation (show_dialogue.return) is back by the next step, as in the browser once the words are said:
   // the route leaves it with its way out (a "choose" step naming its leave label) before doing anything else
   if (!e.getDialogue() && e.hasDialogueReturn?.()) e.reopenDialogue();
+  stepViews.clear(); stepEnds = [];
+  // the last moment a player could take over: nothing open, before an action (the ending's last click starts here)
+  if (statesAt >= 0 && ACTS.has(step.do) && !busy()) lastClick = { step: n, snap: slimSnap() };
   if (ACTS.has(step.do)) {
     let d = e.getDialogue();
     const key = d && Object.keys(answersMap).find((k) => d.prompt.toLowerCase().startsWith(k.toLowerCase()));
@@ -285,6 +343,8 @@ for (const step of route) {
       fail(n, step, `unknown step "do": ${JSON.stringify(step.do)}`);
   }
   checkPasswords(n);
+  recordVisits(n);
+  if (statesAt >= 0 && over()?.won) win = { step: n, snap: slimSnap(), then: stepEnds.slice(-1) };
   if (verbose) console.log(`${String(n).padStart(3, '0')}. ${what(step)} → ${view()}${e.getMessages().length ? `: ${e.getMessages()[0].slice(0, 80)}` : ''}`);
   const end = over();
   if (end && !end.won) fail(n, step, `the route dies here: ${end.text}`);
