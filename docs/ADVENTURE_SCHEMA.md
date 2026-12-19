@@ -1754,6 +1754,7 @@ A **meter** is a counter on the HUD with a maximum: breath, a lung-sac, a countd
 "meters": [
   { "id": "breath", "label": "Breath", "max": 9, "cost_per_move": 1,
     "active_when": [ { "type": "flag_is", "flag": "in_thin_air" } ],
+    "tip": "Every move in thin air costs a breath. Breathe at the vents.",
     "warnings": [ { "at": 3, "message": "Your chest burns.", "sound": "cough" }, { "at": 1, "sound": "heartbeat" } ],
     "on_empty": [ { "type": "game_over", "result": "lose", "title": "Out of air", "reason": "..." } ] },
   { "id": "sac", "label": "Lung-sac", "max": 4, "initial": 0, "visible_when": [ { "type": "has_item", "item": "lung_sac" } ] }
@@ -1767,6 +1768,7 @@ A **meter** is a counter on the HUD with a maximum: breath, a lung-sac, a countd
 | `active_when` | When it costs and can run out (default always) |
 | `visible_when` | When the HUD shows it (default: while active) |
 | `style`, `color` | `"pips"` (a dot per point, default) or `"bar"` |
+| `tip` | The hover popover on the HUD gauge: what the meter tracks and how to keep it up, a sentence or two. Without it the popover gives the value and, for a meter with `cost_per_move`, that travel uses it up. In full screen the meters are a panel of their own at the top left that never fades with the HUD; a meter pulses as its value changes and glows red while low (at or under its highest warning, else a third of `max`) |
 | `warnings[]` | `{at, message?, sound?}`: given once each time the value drops to `at` or below |
 | `on_empty` | Runs once when the value reaches 0 while active (again only after a refill). Recover him where he stands (a fade, a line, `meter_set`) or end with `game_over`; a `set_view` here carries him to another room wherever he runs out (the validator warns; `metadata.lint.meter_set_view: {"<meter>": "why"}` accepts one) |
 
@@ -2951,7 +2953,7 @@ Every effect also takes `cue`.
 
 **The mix.** Voices play at full volume; music and loops duck under them (music to 40%, loops to 70%) and recover slowly between lines; one-shot sounds play as authored. Master the files so voices are clearly the loudest: The Harvest's `scripts/master_intro_audio.py` gains every clip to a loudness target (voices -16 LUFS, events -20 to -26, beds -27 to -30). Nothing from the rooms (ambient audio, music) plays during the intro.
 
-**The platform standard** (owner, Dec 19 2026; agent guide → The Opening Cinematic): 15-20 s, two or three scenes joined by `dissolve` (or a matching `cut`), 3-5 short lines of back story read by the platform's one narrator (narration lines with a `voice` once recorded), ending on the first room. `validate-adventure.mjs --showcase` prints it as the opening row.
+**The platform standard** (owner, Dec 19 2026; agent guide → The Opening Cinematic): 20-30 s, two or three scenes joined by `dissolve` (or a matching `cut`), 3-6 short lines of back story read by the platform's one narrator (narration lines with a `voice` once recorded), ending on the first room. `validate-adventure.mjs --showcase` prints it as the opening row.
 
 **Making one**: paint the establishing shot first, then make later shots as edits of it (the same recipe as rooms that belong together, ART_GUIDE → "Case Study: The Vent Maze"); paint the space where a figure goes empty and add the figure as a sprite; animate sprites as one base frame plus edits (ART_GUIDE → "Idle animations"). The validator checks every intro file and sprite field. The Harvest's intro (7 scenes) is the worked example; `adventures/the-harvest/scripts/playthrough/intro.cjs` tests it in the browser.
 

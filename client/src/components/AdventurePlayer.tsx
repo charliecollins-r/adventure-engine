@@ -17,6 +17,7 @@ import { IntroCinematic } from './IntroCinematic';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
+import MeterGauge from './MeterGauge';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
@@ -3212,17 +3213,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {adventure.setting.clock?.show && !prologueActive && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
-          {engine.getMeters().map((m) => (
-            <span key={m.id} data-meter={m.id} data-value={m.value} title={`${m.label}: ${m.value} of ${m.max}`}
-              style={{ ...styles.score, display: 'inline-flex', alignItems: 'center', gap: '3px', color: m.value <= Math.ceil(m.max / 3) ? '#e06040' : '#8a7a5a' }}>
-              {m.label}
-              {m.style === 'bar'
-                ? <span style={{ display: 'inline-block', width: 60, height: 7, border: '1px solid #5a4a30', marginLeft: 4 }}><span style={{ display: 'block', height: '100%', width: `${(100 * m.value) / Math.max(1, m.max)}%`, background: m.color ?? '#c0a030' }} /></span>
-                : Array.from({ length: m.max }, (_, i) => (
-                  <span key={i} style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, marginLeft: i ? 0 : 4, background: i < m.value ? (m.color ?? '#9ad0e0') : 'transparent', border: `1px solid ${m.color ?? '#5a7a8a'}` }} />
-                ))}
-            </span>
-          ))}
+          {!fullscreen && <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen={false} />}
         </div>
   );
   const titleRight = (
@@ -3657,6 +3648,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
             </div>
           </div>
+          {/* the meters: a panel of their own under the top row that never fades with the HUD (owner, Dec 19 2026: hidden to the eye) */}
+          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && engine.getMeters().length > 0 && (
+            <div style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
+              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
+            </div>
+          )}
           {hudMenuOpen && (
             <div data-hud-menu-panel style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
               <div style={{ ...styles.title, marginBottom: 4 }}>{adventure.metadata.title}</div>

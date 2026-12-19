@@ -379,6 +379,10 @@ export interface Meter {
   /** HUD look: "pips" (one dot per point, default) or "bar". */
   style?: 'pips' | 'bar';
   color?: string;
+  /** The hover popover on the HUD gauge: what the meter tracks and how to keep it up, in a sentence or two
+   *  ("Every walk to another place costs a drop. Drink boiled water, or the vine at the fig."). Without it the
+   *  popover says only the value and, for a meter with cost_per_move, that travel uses it up. */
+  tip?: string;
   /** A message and/or sound when the value drops to `at` or below. */
   warnings?: { at: number; message?: string; sound?: string }[];
   /** Runs once when the value reaches 0 while active (again only after it has been refilled). */
