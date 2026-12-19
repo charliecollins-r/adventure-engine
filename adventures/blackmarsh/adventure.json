@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 806 different lines voiced (1,525 of 1,786 counting repeats)"
+        "label": "of 814 different lines voiced (1,561 of 1,830 counting repeats)"
       },
       {
         "n": "11",
@@ -78,8 +78,8 @@
           "why": "owner ask: Tank's portrait"
         },
         "item-coverage": {
-          "count": 10,
-          "why": "every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
+          "count": 11,
+          "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
         },
         "choice-voice": {
           "count": 2,
@@ -10364,7 +10364,15 @@
           "Two guards at the bars, and I spend my water on the {object}? Think.",
           "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
           "I try it. Nothing. Wrong tool."
-        ]
+        ],
+        "empty": {
+          "look": [
+            "Wet tile, green with old soap. Everything in here sweats, including me."
+          ],
+          "move": [
+            "Wet tile and a drain. Fall on that and I'd be the morning's entertainment."
+          ]
+        }
       },
       "ambient_lighting": {
         "lights": [
@@ -10484,7 +10492,15 @@
           "In this dark I can't even find my own feet.",
           "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
           "I try it. Nothing. Wrong tool."
-        ]
+        ],
+        "empty": {
+          "look": [
+            "Black. Brick, probably. I can hear it dripping."
+          ],
+          "move": [
+            "Not a step more till I can see where I'm putting my feet."
+          ]
+        }
       },
       "sprite_filter": "brightness(0.16) saturate(0.3)",
       "ambient_lighting": {
@@ -11029,7 +11045,9 @@
         "valve_wheel",
         "left_gate",
         "gate_open",
-        "right_passage"
+        "right_passage",
+        "right_valve",
+        "pressure_gauge"
       ],
       "on_enter": [
         {
@@ -11125,7 +11143,15 @@
           "On the {object}? Keep moving.",
           "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
           "I try it. Nothing. Wrong tool."
-        ]
+        ],
+        "empty": {
+          "look": [
+            "Old brick, sweating. Somebody laid every one of these by hand in 1911 and never thought of me."
+          ],
+          "move": [
+            "Brick that way. The ways out are the gate on the left and the glow on the right, and Birdie only likes one of them."
+          ]
+        }
       },
       "sprite_filter": "brightness(0.9)",
       "ambient_lighting": {
@@ -19006,6 +19032,1148 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "dunleavy_waiting"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Mulvaney. You got something for me?\"",
+              "choices": [
+                {
+                  "label": "Twenty stamps. A down payment.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "remove_item",
+                              "item": "stamp_book"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "bribed",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "bribe",
+                              "points": 3
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Twenty stamps. A down payment.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_dunleavy_stamps.mp3"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "dunleavy_face"
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 5,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "dunleavy_face"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/c_cell_door_19.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                              "voice": "audio/voice/c_cell_door_20.mp3",
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Ruiz says your debt's clear.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "remove_item",
+                              "item": "ruiz_marker"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "bribed",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "bribe",
+                              "points": 3
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Ruiz says your debt's clear.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "dunleavy_face"
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 5,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "dunleavy_face"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Ruiz... cleared it?\"",
+                              "voice": "audio/voice/c_cell_door_21.mp3",
+                              "speaker": "Dunleavy"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Courtesy of D-14.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/c_cell_door_21b.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                              "voice": "audio/voice/c_cell_door_20.mp3",
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "ruiz_marker"
+                    }
+                  ]
+                },
+                {
+                  "label": "Just the yard.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "went_out",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "set_state",
+                              "object": "tray",
+                              "state": "eaten"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "false"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "is_hiding"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "at": {
+                                    "x": 350,
+                                    "y": 660,
+                                    "facing": "down"
+                                  },
+                                  "steps": [
+                                    {
+                                      "object": "gus_bunk_elbow",
+                                      "seconds": 0.5
+                                    },
+                                    {
+                                      "object": "gus_bunk_swing",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "object": "gus_sit_edge",
+                                      "seconds": 1.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_push",
+                                      "seconds": 0.4
+                                    },
+                                    {
+                                      "object": "gus_bunk_lift",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "object": "gus_bunk_rise",
+                                      "seconds": 0.3
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "delay_then",
+                                      "seconds": 0.6,
+                                      "effects": [
+                                        {
+                                          "type": "traverse",
+                                          "from_here": true,
+                                          "path": [
+                                            [750, 645]
+                                          ],
+                                          "sprite_set": "walk",
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "set_view",
+                                              "view": "yard",
+                                              "at": {
+                                                "x": 240,
+                                                "y": 680,
+                                                "facing": "right"
+                                              },
+                                              "sound": "door_clunk"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "traverse",
+                                  "from_here": true,
+                                  "path": [
+                                    [750, 645]
+                                  ],
+                                  "sprite_set": "walk",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "set_view",
+                                      "view": "yard",
+                                      "at": {
+                                        "x": 240,
+                                        "y": 680,
+                                        "facing": "right"
+                                      },
+                                      "sound": "door_clunk"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Just the yard.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_dun_just_the_yard.mp3"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Yard. Yes. Fresh air.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Hands through the slot.\"",
+                              "voice": "audio/voice/c_cell_door_8.mp3",
+                              "speaker": "Dunleavy"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "cuffs"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "Not yet.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Not yet.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_not_yet.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Clock's ticking, Mulvaney.\"",
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/c3_010.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ],
+              "speaker": "Dunleavy",
+              "voice": "audio/voice/c3_008.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "marker_given",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_heard",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "shoes_heard",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"",
+                      "voice": "audio/voice/c_shoes_face_1.mp3",
+                      "speaker": "Shoes"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"I owe you a saxophone, Shoes.\"",
+                      "speaker": "Gus",
+                      "voice": "audio/voice/c_shoes_face_2.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"You owe me a whole band, D-14.\"",
+                      "voice": "audio/voice/c_shoes_face_2b.mp3",
+                      "speaker": "Shoes"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_bye",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "marker_given",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "radio_returned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Extra butter today, D-14. Don't ask. For the road. Whatever road.\"",
+              "voice": "audio/voice/c_shoes_face_3.mp3",
+              "speaker": "Shoes"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "shoes_bye",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sock_got",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_bye",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"You look like a man with weekend plans, D-14. For the road. Whatever road.\"",
+              "voice": "audio/voice/c_shoes_face_4.mp3",
+              "speaker": "Shoes"
+            },
+            {
+              "type": "play_sound",
+              "sound": "slot_clank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "shoes_bye",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "shoes_face"
+            },
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
+              "choices": [
+                {
+                  "label": "Got a pencil?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "pencil_stub"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "pencil_given",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Got a pencil?\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_shoes_got_a_pencil.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"For you? Writing your mama? Bring it back when you're famous.\"",
+                              "voice": "audio/voice/c_shoes_face_6.mp3",
+                              "speaker": "Shoes"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "pencil_given",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Your radio died?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "broken_radio"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "radio_given",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Your radio died?\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_shoes_your_radio_died.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"",
+                              "voice": "audio/voice/c_shoes_face_7.mp3",
+                              "speaker": "Shoes"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "radio_given",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "kite_read",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Here's your radio. Fixed.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Here's your radio. Fixed.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/c_shoes_face_radio.mp3"
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "fixed_radio"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "stamp_book"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "radio_returned",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "radio_fixed",
+                              "points": 2
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "stamps",
+                              "points": 1
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Listen to THAT. Mulvaney, you're a magician.\"",
+                                      "speaker": "Shoes",
+                                      "voice": "audio/voice/c_food_slot_4.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "radio_sax"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Twenty stamps. Don't spend it all on soup.\"",
+                                      "speaker": "Shoes",
+                                      "voice": "audio/voice/c_food_slot_5.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "slot_clank"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "shoes_paying",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "time",
+                                          "value": "morning"
+                                        },
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "sched",
+                                          "value": "yard"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "went_out",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "bribed",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "has_item",
+                                              "item": "ruiz_marker"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "knows_debt",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Shoes rolls his cart on. Before the slot's even shut, Dunleavy steps up to the glass.",
+                                                  "voice": "audio/voice/c3_007.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.5,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "\"Mulvaney. You got something for me?\"",
+                                                  "speaker": "Dunleavy",
+                                                  "voice": "audio/voice/c3_008.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": true
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "fixed_radio"
+                    }
+                  ]
+                },
+                {
+                  "label": "Any news on the tier?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Any news on the tier?\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_shoes_any_news_on_the_tier.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_privilege",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "flag_is",
+                                  "flag": "kite_read",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people. Nobody on this tier ever asks, so nobody ever says no.\"",
+                                  "voice": "audio/voice/c_shoes_face_12.mp3",
+                                  "speaker": "Shoes"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "flag_is",
+                                  "flag": "knows_debt",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "3"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants.\"",
+                                  "speaker": "Shoes",
+                                  "voice": "audio/voice/b4_shoes_ruiz.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_privilege",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kite_read",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "any_of",
+                                  "conditions": [
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "knows_debt",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "chow_left",
+                                      "value": "3"
+                                    },
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "bribed",
+                                      "value": "true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "random_message",
+                                  "messages": [
+                                    "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
+                                    "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
+                                    "\"Old man next door to you, Preacher? Knows this building better than the architect did.\""
+                                  ],
+                                  "voices": [
+                                    "audio/voice/b4_shoes_news1.mp3",
+                                    "audio/voice/b4_shoes_news2.mp3",
+                                    "audio/voice/b4_shoes_news3.mp3"
+                                  ],
+                                  "speaker": "Shoes"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "See you, Shoes.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"See you, Shoes.\"",
+                              "speaker": "Gus",
+                              "voice": "audio/voice/ch_shoes_see_you_shoes.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Keep your head up, D-14.\"",
+                              "voice": "audio/voice/c_shoes_face_8.mp3",
+                              "speaker": "Shoes"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ],
+              "speaker": "Shoes",
+              "voice": "audio/voice/b4_shoes_morning.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -20464,7 +21632,7 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "hit_min": 60,
+        "hit_min": 90,
         "edge_ok": [
           "top",
           "left",
@@ -49699,6 +50867,140 @@
         "facing": "left"
       },
       "look_range": 160
+    },
+    {
+      "id": "right_valve",
+      "name": "Valve Wheel",
+      "description": "A valve wheel low on the right-hand pipes.",
+      "position": {
+        "x": 797,
+        "y": 512
+      },
+      "size": {
+        "width": 55,
+        "height": 75
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Valve Wheel"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Another wheel, on the pipe that feeds the hot side. Its stencil's burnt off. The one I want is on the left: BOILER RETURN."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I touch the rim and snatch my hand back. This one's on the boiler side, and it's hot enough to brand cattle. Leave it."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Turn that and I'd be feeding the fire Birdie drew. Left-hand wheel, Gus."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not you.\" It ticks, hot and offended."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not this wheel. The padlock's the thing to cut, and the left-hand pipes are the thing to open."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "pressure_gauge",
+      "name": "Pressure Gauge",
+      "description": "A pressure gauge on the right-hand wall.",
+      "position": {
+        "x": 822,
+        "y": 245
+      },
+      "size": {
+        "width": 58,
+        "height": 72
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Pressure Gauge"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A pressure gauge, its needle leaning hard into the red. Whatever's down the right-hand tunnel has been building since 1911. Birdie's NO makes more sense every second."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Glass, hot to the touch, and the needle quivers when I tap it. I stop tapping it."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Easy.\" The needle doesn't listen."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 640,
+        "facing": "right"
+      },
+      "look_range": false
     },
     {
       "id": "gate_open",

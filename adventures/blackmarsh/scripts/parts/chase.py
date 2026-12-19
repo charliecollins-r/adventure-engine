@@ -173,6 +173,22 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     I("use_item", M("It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."), item="wrapped_blade"),
 ], color=NAV, walk_to=(235, 670, "left")))   # below the open gate's sweep (GATE_SWEEP in sound.py)
 
+# The right-hand valve wheel and the pressure gauge painted by the hot passage (round 20 Veteran: the most obvious wheel
+# in the tunnel did nothing, and a click on it got the empty-floor line). Both point back at the left-hand wheel and the
+# map: this side is the boiler, and Birdie's NO. Walked to from the floor's right side, clear of the passage's mouth.
+add(obj("right_valve", "Valve Wheel", "A valve wheel low on the right-hand pipes.", 797, 512, 55, 75, [
+    I("look", M("Another wheel, on the pipe that feeds the hot side. Its stencil's burnt off. The one I want is on the left: BOILER RETURN.")),
+    I("hand", M("I touch the rim and snatch my hand back. This one's on the boiler side, and it's hot enough to brand cattle. Leave it.")),
+    I("move", M("Turn that and I'd be feeding the fire Birdie drew. Left-hand wheel, Gus.")),
+    I("talk", M("\"Not you.\" It ticks, hot and offended.")),
+    I("use_item", M("Not this wheel. The padlock's the thing to cut, and the left-hand pipes are the thing to open."), item="wrapped_blade"),
+], color=NAV, walk_to=(760, 640, "right")))
+add(obj("pressure_gauge", "Pressure Gauge", "A pressure gauge on the right-hand wall.", 822, 245, 58, 72, [
+    I("look", M("A pressure gauge, its needle leaning hard into the red. Whatever's down the right-hand tunnel has been building since 1911. Birdie's NO makes more sense every second.")),
+    I("hand", M("Glass, hot to the touch, and the needle quivers when I tap it. I stop tapping it.")),
+    I("talk", M("\"Easy.\" The needle doesn't listen.")),
+], walk_to=(760, 640, "right"), look_range=False))
+
 # the swung-open gate stays behind Gus (it anchors lower than his start spot and drew over him)
 add(obj("gate_open", "Open Gate", "The gate, swung open.", 341, 653.3, 267, 410, [], visible=False,
         sprite=sp("gate_open", 532, 812, scale=0.5, pass_through=True, filter="none")))   # depth-sorted: the leaf swings toward us, so it is drawn over him behind it (round 17)
@@ -198,7 +214,7 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],

@@ -79,6 +79,16 @@ for _oid in ("door_window", "food_slot", "tray", "shoes_face"):
                               + _shoes_not_dunleavy("stamp_book") + _shoes_not_dunleavy("ruiz_marker"))
 the("door_window")["interactions"].insert(0, I("look", [M("Through the wired glass: Dunleavy, not Shoes. He's waiting on me."), M(DUNLEAVY_ASKS, speaker="Dunleavy")],
                                                 PAY_DUE))
+# Talk on the window is talk to whoever is at the glass (round 20 Casual: talking to Shoes through the window got the
+# fog joke, his clickable face being a thin strip): each face's own talk answers, copied ahead of the fog line, only
+# while that face shows. The faces' hit boxes are widened to the glass too (hit_min).
+_win = the("door_window")["interactions"]
+_fog = next(i for i, x in enumerate(_win) if x["verb"] == "talk")
+for _face in ("dunleavy_waiting", "shoes_face"):
+    _win[_fog:_fog] = [{**copy.deepcopy(x), "when": [SHOWN(_face), *copy.deepcopy(x["when"])]}
+                       for x in the(_face)["interactions"] if x["verb"] == "talk"]
+    _fog = next(i for i, x in enumerate(_win) if x["verb"] == "talk" and not x["when"])
+the("shoes_face")["sprite"]["hit_min"] = 90
 
 # ── what's out there (the owner's pictures; each goes in once its file exists, nothing shows before) ──
 # Look shows a close-up of what's out there, then he says what he sees: the slit window (the marsh; backgrounds/raw/
@@ -171,6 +181,17 @@ ROOM_USE = {
 }
 for _v, _lines in ROOM_USE.items():
     V[_v].setdefault("fallbacks", {})["use_item"] = _lines + _GENERAL_USE
+# a click on bare wall or floor in the rooms that aren't concrete (round 20 Veteran: the tunnel's brick was "concrete")
+ROOM_EMPTY = {
+    "chase": {"look": ["Old brick, sweating. Somebody laid every one of these by hand in 1911 and never thought of me."],
+              "move": ["Brick that way. The ways out are the gate on the left and the glow on the right, and Birdie only likes one of them."]},
+    "chase_dark": {"look": ["Black. Brick, probably. I can hear it dripping."],
+                   "move": ["Not a step more till I can see where I'm putting my feet."]},
+    "showers": {"look": ["Wet tile, green with old soap. Everything in here sweats, including me."],
+                "move": ["Wet tile and a drain. Fall on that and I'd be the morning's entertainment."]},
+}
+for _v, _pools in ROOM_EMPTY.items():
+    V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
 add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_as("metal_detector"), color=PERSON,
         sprite=sp("chow_guard", 78, 105, 15, 1.5)))
