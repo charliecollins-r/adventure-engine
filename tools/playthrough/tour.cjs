@@ -189,7 +189,8 @@ async function main(argv) {
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
-    await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    // the intro cinematic is skipped (a 20 s opening outlasts the wait for the wake); "fade": true plays it, wake and all
+    await load(page, base, id, stop.patrols, stop.settle ?? opts.settle, stop.fade ? '' : 'skipIntro');
     // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
     // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
     // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
