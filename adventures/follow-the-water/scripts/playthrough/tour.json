@@ -66,6 +66,26 @@
     }
   },
   {
+    "name": "crash-tinder-laid",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "set_state",
+        "object": "fire_pit",
+        "state": "laid"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "pit_tinder"
+      ]
+    }
+  },
+  {
     "name": "crash-fire-lit",
     "effects": [
       {

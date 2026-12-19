@@ -580,6 +580,7 @@
       "objects": [
         "cub",
         "fire_pit",
+        "pit_tinder",
         "crash_fire",
         "tin",
         "machete_tin",
@@ -4314,6 +4315,42 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "pit_tinder",
+      "name": "Tinder",
+      "description": "Tinder.",
+      "position": {
+        "x": 662,
+        "y": 472
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/pit_tinder.png",
+        "frame_width": 18,
+        "frame_height": 10,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "fire_pit",
+          "state": "laid"
+        }
+      ]
     },
     {
       "id": "crash_fire",

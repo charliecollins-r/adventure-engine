@@ -48,6 +48,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
     sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
+    sprites/pit_tinder.png                     the termite crumbs and splinters laid in the fire ring (not lit), drawn here
     sprites/food_*.png, poison_*.png           the jungle's food (figs, yellow plums, ramón, cacao pods, anona) and two
                                                look-alikes (jumbie beads, white mushrooms), drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
@@ -538,6 +539,12 @@ def pix(rows, pal, k=1):
 
 save([pix(f, FIRE_PIX, 2) for f in FIRE], 'fire', frame_rate=8)
 save([pix(f, FIRE_PIX, 3) for f in FIRE], 'fire_big', frame_rate=8)
+# the ring laid but not lit (owner, Dec 19 2026: "distinct from empty and distinct from being on fire"): a heap of pale
+# termite-nest crumbs with spruce splinters off the wing spar leaned over it, on the fire's footprint, so it sits where
+# the fire will (crash_fire's anchor); no flame, no glow
+TINDER_PIX = {'s': (222, 200, 150), 'S': (168, 140, 98), 'c': (164, 126, 86), 'C': (118, 86, 58), 'k': (70, 50, 34)}
+TINDER = ['...s.S...', '..sS.sS..', '..sCcSs..', '.cCcCcCc.', 'kcCcCcCck']
+save([pix(TINDER, TINDER_PIX, 2)], 'pit_tinder')
 
 # ── the jungle's small life, drawn here pixel by pixel: two butterflies resting on flowers, a tree frog that blinks ──
 WINGS = [  # open, half raised, closed (the underside), half

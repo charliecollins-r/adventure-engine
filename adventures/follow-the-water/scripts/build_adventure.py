@@ -318,6 +318,8 @@ crash_objs = [
         U('liana', SAY("Burning good rope? No.")),
     ], walk_to=(*FIRE_SPOT, 'right'), look_range=False, state='bare'),
     # centred in the ring's hollow, measured on the painting (owner, Dec 19 2026: it sat left of centre)
+    # the tinder laid in the ring, centred where the fire will burn; gone once it is lit
+    prop('pit_tinder', 'Tinder', 662, 472, S('pit_tinder', pass_through=True), visible_when=[pit_laid]),
     prop('crash_fire', 'The fire', 662, 472, S('fire', pass_through=True, glow=GLOW), visible=False),
     obj('tin', 'Survival tin', 'My survival tin, pried open.', 255, 590, 170, 90, [
         I('look', SAY("My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. "
