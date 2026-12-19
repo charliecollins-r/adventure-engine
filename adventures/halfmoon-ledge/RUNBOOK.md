@@ -74,7 +74,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 59. [dry, unhurried] She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.
 60. [dry, unhurried] I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.
 61. [dry, unhurried] I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.
-62. [dry, unhurried] Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts.
+62. [dry, unhurried] Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.
 63. [dry, unhurried] I could shout. She'd hear the sea and nothing else.
 64. [dry, unhurried] Hold them out in the rain? They're wet enough already.
 65. [dry, unhurried] Signal her with a match? She'd need a spyglass and a miracle.
@@ -92,7 +92,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 77. [dry, unhurried] I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.
 78. [dry, unhurried] I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it.
 79. [dry, unhurried] I tip the can to warm the oil a little. A little runs down the side and finds the iron.
-80. [dry, unhurried] I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.
+80. [dry, unhurried] You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.
 81. [dry, unhurried] A wick on a hot stove is a short wick.
 82. [dry, unhurried] They're dry. Back on the stove they'd only light themselves.
 83. [dry, unhurried] Scissors on a hot stove. I'll want to hold them again.
@@ -119,7 +119,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 104. [dry, unhurried] It's lit already. The one up top isn't.
 105. [dry, unhurried] I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions.
 106. [dry, unhurried] I top up the little lamp while it burns. The kerosene finds the flame first.
-107. [dry, unhurried] Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top.
+107. [dry, unhurried] Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.
 108. [dry, unhurried] The little lamp would dry them by Easter. The stove's ten times hotter.
 109. [dry, unhurried] Its wick's trimmed. I trimmed it at supper, before I nodded off.
 110. [dry, unhurried] An empty can and a full little lamp. I won't rob it; it's all the light I've got.
@@ -179,7 +179,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 164. [dry, unhurried] Full, by the sound of it. Getting it out is Haskell's department.
 165. [dry, unhurried] Forty gallons of kerosene doesn't shift for anyone, me included.
 166. [dry, unhurried] I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.
-167. [dry, unhurried] I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right.
+167. [dry, unhurried] You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.
 168. [dry, unhurried] Wet matches next to forty gallons of kerosene. Two good reasons not to.
 169. [dry, unhurried] The padlock's on the tap, down at the front.
 170. [dry, unhurried] It fills at the tap, not through the bung.
@@ -289,7 +289,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
 274. [dry, unhurried] The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and then the ledge.
 275. [dry, unhurried] I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.
 276. [dry, unhurried] I lean out over the rail to wave her off. The wind takes my cap, then my footing.
-277. [dry, unhurried] A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind me the whole time, and it was out.
+277. [dry, unhurried] A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.
 278. [dry, unhurried] The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals.
 279. [dry, unhurried] The schooner's lantern is nearer. She hasn't turned.
 280. [dry, unhurried] Closer. I can see her hull now, and her lantern swinging as she rolls.
@@ -612,7 +612,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/nineteen_years_on_this.mp3",
   "clip": "nineteen_years_on_this",
-  "text": "Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts."
+  "text": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts."
  },
  {
   "take": "audio/voice/source/hero_v2/i_could_shout_she.mp3",
@@ -700,9 +700,9 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron."
  },
  {
-  "take": "audio/voice/source/hero_v2/i_warmed_the_oil.mp3",
-  "clip": "i_warmed_the_oil",
-  "text": "I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+  "take": "audio/voice/source/hero_v2/you_warmed_the_oil.mp3",
+  "clip": "you_warmed_the_oil",
+  "text": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
  },
  {
   "take": "audio/voice/source/hero_v2/a_wick_on_a.mp3",
@@ -837,7 +837,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/never_fill_a_lamp.mp3",
   "clip": "never_fill_a_lamp",
-  "text": "Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top."
+  "text": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top."
  },
  {
   "take": "audio/voice/source/hero_v2/the_little_lamp_would.mp3",
@@ -1135,9 +1135,9 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
   "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top."
  },
  {
-  "take": "audio/voice/source/hero_v2/i_struck_a_match.mp3",
-  "clip": "i_struck_a_match",
-  "text": "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+  "take": "audio/voice/source/hero_v2/you_struck_a_match.mp3",
+  "clip": "you_struck_a_match",
+  "text": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
  },
  {
   "take": "audio/voice/source/hero_v2/wet_matches_next_to.mp3",
@@ -1687,7 +1687,7 @@ ElevenLabs, Eleven v4. Voice: Amos Pell, an old Maine lighthouse keeper in his s
  {
   "take": "audio/voice/source/hero_v2/a_keeper_on_the.mp3",
   "clip": "a_keeper_on_the",
-  "text": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind me the whole time, and it was out."
+  "text": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
  },
  {
   "take": "audio/voice/source/hero_v2/the_storm_s_coming.mp3",
