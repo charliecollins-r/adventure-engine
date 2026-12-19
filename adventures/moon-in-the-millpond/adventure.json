@@ -166,9 +166,228 @@
     },
     "intro_scenes": [
       {
-        "background": "backgrounds/pond.webp",
+        "background": "backgrounds/mill.webp",
+        "fade_in": 2.5,
         "music": "audio/music_pond.mp3",
-        "music_volume": 0.35,
+        "music_volume": 0.3,
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.1,
+              "y": 0.7,
+              "radius": 0.3,
+              "color": [
+                255,
+                140,
+                60
+              ],
+              "pulse_speed": 1.0,
+              "pulse_amount": 0.25,
+              "alpha": 0.25,
+              "phase": 0
+            },
+            {
+              "x": 0.27,
+              "y": 0.22,
+              "radius": 0.1,
+              "color": [
+                120,
+                140,
+                220
+              ],
+              "pulse_speed": 0.3,
+              "pulse_amount": 0.1,
+              "alpha": 0.12,
+              "phase": 1.0
+            }
+          ]
+        },
+        "camera": {
+          "from": {
+            "zoom": 1.0
+          },
+          "to": {
+            "zoom": 1.1,
+            "x": -42,
+            "y": -30
+          },
+          "seconds": 11
+        },
+        "sprites": [
+          {
+            "file": "sprites/idle/hearth_coals.png",
+            "frame_width": 40,
+            "frame_height": 12,
+            "columns": 8,
+            "frame_rate": 3,
+            "scale": 2.0,
+            "at": [84.0, 536.0]
+          },
+          {
+            "file": "sprites/idle/hearth_flames.png",
+            "frame_width": 30,
+            "frame_height": 16,
+            "columns": 21,
+            "frame_rate": 7,
+            "scale": 2.0,
+            "at": [90.0, 506.7]
+          },
+          {
+            "file": "sprites/idle/hob_blanket.png",
+            "frame_width": 48,
+            "frame_height": 48,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [252.0, 586.7]
+          },
+          {
+            "file": "sprites/miller.png",
+            "frame_width": 72,
+            "frame_height": 77,
+            "columns": 4,
+            "frame_rate": 1,
+            "scale": 2.0,
+            "at": [282, 490],
+            "filter": "brightness(0.55) saturate(0.9)"
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [440, 693],
+            "until_cue": "line:2",
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/tamsin_idle.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 2,
+            "rows": 3,
+            "row": 1,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "filter": "brightness(0.82) saturate(0.9)",
+            "at": [440, 690],
+            "until_cue": "line:2",
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [440, 693],
+            "move": {
+              "to": [840, 643],
+              "seconds": 3.57,
+              "delay": 0.4
+            },
+            "cue": "line:2",
+            "delay": -0.4,
+            "until": 3.87
+          },
+          {
+            "file": "sprites/tamsin_walk.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 4,
+            "rows": 3,
+            "row": 0,
+            "scale": 2.0,
+            "frame_rate": 4.3,
+            "filter": "brightness(0.82) saturate(0.9)",
+            "at": [440, 690],
+            "move": {
+              "to": [840, 640],
+              "seconds": 3.57,
+              "delay": 0.4
+            },
+            "cue": "line:2",
+            "delay": -0.4,
+            "fade": 0.4,
+            "until": 3.87
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/ambient_mill.mp3",
+            "loop": true,
+            "volume": 0.35
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 2.0,
+            "volume": 0.5
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 6.0,
+            "volume": 0.5
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 10.0,
+            "volume": 0.5
+          }
+        ],
+        "effects": [
+          {
+            "type": "sparks",
+            "at": [96, 500],
+            "color": [
+              255,
+              170,
+              80
+            ],
+            "every": 4,
+            "delay": 3.0,
+            "until": 3.3
+          }
+        ],
+        "lines": [
+          {
+            "text": "Hob's watermill, at midnight.",
+            "pause": 1.4
+          },
+          {
+            "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
+            "pause": 0.5
+          }
+        ],
+        "hold": 10.4,
+        "tail": 0.5,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/pond.webp",
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.29,
+              "y": 0.68,
+              "radius": 0.22,
+              "color": [
+                200,
+                214,
+                255
+              ],
+              "pulse_speed": 0.5,
+              "pulse_amount": 0.15,
+              "alpha": 0.22,
+              "phase": 0
+            }
+          ]
+        },
         "camera": {
           "from": {
             "zoom": 1.3,
@@ -178,7 +397,7 @@
             "zoom": 1.0,
             "y": 0
           },
-          "seconds": 10
+          "seconds": 11
         },
         "sprites": [
           {
@@ -207,12 +426,28 @@
             "scale": 2.0,
             "frame_rate": 2,
             "at": [330, 236],
-            "bob": {
-              "amount": 3,
-              "period": 3
-            },
-            "until": 7.4,
-            "fade": 0.6
+            "until_cue": "line:2",
+            "fade": 0.05
+          },
+          {
+            "file": "sprites/moon.png",
+            "frame_width": 84,
+            "frame_height": 82,
+            "columns": 4,
+            "frames": [
+              0
+            ],
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [330, 236],
+            "cue": "line:2",
+            "until": 1.9,
+            "fade": 0.05,
+            "move": {
+              "to": [318, 262],
+              "seconds": 1.7,
+              "delay": 0.2
+            }
           },
           {
             "file": "sprites/moon.png",
@@ -225,14 +460,14 @@
             "scale": 2.0,
             "frame_rate": 0,
             "loop": false,
-            "at": [330, 236],
-            "delay": 7.4,
-            "until": 8.5,
+            "at": [318, 262],
+            "cue": "line:2",
+            "delay": 1.9,
+            "until": 3.0,
             "fade": 0.05,
             "move": {
               "to": [275, 581],
-              "seconds": 1.0999999999999996,
-              "delay": 7.4
+              "seconds": 1.1
             },
             "spin": 260
           },
@@ -300,8 +535,72 @@
             "scale": 2.0,
             "frame_rate": 2,
             "at": [275, 541],
-            "delay": 8.5,
+            "cue": "line:2",
+            "delay": 3.0,
             "fade": 0.15
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [842, 551],
+            "move": {
+              "to": [760, 679],
+              "seconds": 1.35
+            },
+            "cue": "line:2",
+            "delay": 4.5,
+            "until": 5.85
+          },
+          {
+            "file": "sprites/tamsin_walk.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 4,
+            "rows": 3,
+            "row": 1,
+            "scale": 2.0,
+            "frame_rate": 4.3,
+            "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
+            "at": [842, 548],
+            "move": {
+              "to": [760, 676],
+              "seconds": 1.35
+            },
+            "cue": "line:2",
+            "delay": 4.5,
+            "fade": 0.3,
+            "until": 5.85
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [760, 679],
+            "cue": "line:2",
+            "delay": 5.85,
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/tamsin_idle.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 2,
+            "rows": 3,
+            "row": 0,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
+            "at": [760, 676],
+            "cue": "line:2",
+            "delay": 5.85,
+            "fade": 0.01
           }
         ],
         "effects": [
@@ -331,60 +630,68 @@
               255
             ],
             "every": 0.05,
-            "delay": 8.5,
-            "until": 9.1
+            "cue": "line:2",
+            "delay": 3.0,
+            "until": 3.6
           },
           {
             "type": "shake",
             "amount": 6,
-            "delay": 8.5,
-            "until": 8.9
+            "cue": "line:2",
+            "delay": 3.0,
+            "until": 3.4
           }
         ],
         "sounds": [
           {
+            "file": "audio/ambient_pond.mp3",
+            "loop": true,
+            "volume": 0.35
+          },
+          {
             "file": "audio/hic.mp3",
-            "delay": 1.5,
+            "delay": 1.2,
             "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 3.5,
+            "delay": 3.2,
             "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 6.0,
-            "volume": 0.32
-          },
-          {
-            "file": "audio/hic.mp3",
-            "delay": 7.4,
+            "delay": 1.7999999999999998,
+            "cue": "line:2",
             "volume": 0.32
           },
           {
             "file": "audio/sploosh.mp3",
-            "delay": 8.5,
+            "delay": 3.0,
+            "cue": "line:2",
             "volume": 0.45
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 10.1,
+            "delay": 4.4,
+            "cue": "line:2",
             "volume": 0.32
           }
         ],
         "lines": [
           {
-            "text": "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
-            "pause": 2.0
+            "text": "Up over the mill, the Moon had the hiccups.",
+            "pause": 0.9
           },
           {
-            "text": "...and in she goes.",
+            "text": "She leaned down for a sip from the millpond...",
             "pause": 0.4
+          },
+          {
+            "text": "...and in she went. Which is where Tamsin comes in.",
+            "pause": 0.6
           }
         ],
-        "fade_in": 1.5,
-        "hold": 11,
+        "hold": 11.0,
         "tail": 0.8,
         "transition": "cut"
       }
@@ -2483,6 +2790,10 @@
                                 },
                                 {
                                   "text": "Sir Gideon framed his half of the receipt."
+                                },
+                                {
+                                  "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+                                  "narrator": true
                                 }
                               ],
                               "voice": "audio/voice/win.mp3",
@@ -8576,6 +8887,10 @@
                     },
                     {
                       "text": "Sir Gideon framed his half of the receipt."
+                    },
+                    {
+                      "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+                      "narrator": true
                     }
                   ],
                   "voice": "audio/voice/win.mp3",

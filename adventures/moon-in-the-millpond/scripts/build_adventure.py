@@ -291,6 +291,24 @@ HOB_WOKEN = DIE("Woken at Midnight",
                 "doing, and locked you in the flour loft till morning. By morning the Moon had gone down through "
                 "the mud to the other side of the world. The nights have been black ever since.")
 
+# ── the platform narrator: the intro's back story and the win card's last word (captions until recorded) ──────
+def NARR(clip, text, **kw):
+    """An intro line the platform narrator reads: its take by exact text in voices.json, else audio/voice/<clip>.mp3."""
+    v = VOICES.get(text) or (f'audio/voice/{clip}.mp3' if have(f'audio/voice/{clip}.mp3') else None)
+    return {'text': text, **({'voice': v} if v else {}), **kw}
+
+
+INTRO_LINES = [   # (clip, text): the narrator batch reads the same words
+    ('intro_narr_01', "Hob's watermill, at midnight."),
+    ('intro_narr_02', "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water."),
+    ('intro_narr_03', "Up over the mill, the Moon had the hiccups."),
+    ('intro_narr_04', "She leaned down for a sip from the millpond..."),
+    ('intro_narr_05', "...and in she went. Which is where Tamsin comes in."),
+]
+WIN_NARR = ('win_narr', "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.")
+NL = [NARR(c, t) for c, t in INTRO_LINES]
+
+
 # ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
 WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                epilogue=[{'when': [{'type': 'widget_solved', 'widget': 'rising_song'}],
@@ -298,7 +316,9 @@ WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/end
                          {'when': [NF('song_solo')],
                           'text': "The frogs carried the Rising Song for me. They'll never let me forget it."},
                          {'text': "There was honey on my chin. I never was any good at secrets."},
-                         {'text': "Sir Gideon framed his half of the receipt."}],
+                         {'text': "Sir Gideon framed his half of the receipt."},
+                         # the narrator closes the book, as he opened it (owner, Dec 19 2026: the Sierra bookend)
+                         NARR(*WIN_NARR, narrator=True)],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 GOODNIGHT = MOON("Goodnight, little dreamer. Leave the window open. I'll look in.")
@@ -510,71 +530,171 @@ pond_objects = [
     prop('moon_rise', 'The Moon rising', 275, 541, S('moon', sequence=[3], pass_through=True, filter='none'), visible=False),
 ]
 
-# ── the intro: the Moon hiccups in the sky over the mill, tumbles into the millpond, splash, then the pond room ────
-# (owner, Dec 16 2026: every adventure opens on a short animated setup instead of a fade from black). One scene on the
-# pond's own painting: the camera starts tilted up at the sky and settles on the room as the game starts; the Moon is
-# her own sprite (sprites/moon.png: sleepy 0, talking 1, hiccup 2, smiling 3), falling along a move with a spin, and
-# lands as the sunk Moon exactly where the game has her (the `moon` object), so the cut to play shows no jump.
+# ── the intro (setting.intro_scenes, about 24 s): two scenes that blend like a film, read by the platform narrator ──
+# The platform standard (owner, Dec 16 and 19 2026: "a good 20 to 30 second narrated intro, multi-scene"), no new
+# picture, the game's own paintings and sprites:
+#   1. Inside the mill at midnight (backgrounds/mill.webp, the room as the game draws it): Mister Hob asleep in his
+#      chair by the fire, snoring on his own frame, and Tamsin crossing the boards to the door on her walk sheet, out
+#      for kettle water. The camera drifts up to the window, its night sky, and the scene dissolves into
+#   2. the pond's own painting, the camera tilted up at the sky over the mill: the Moon hiccupping, leaning down for a
+#      sip on the narrator's fourth line, and tumbling in with a splash, landing as the sunk Moon exactly where the game
+#      has her (the `moon` object). Then Tamsin comes out of the mill door with her bucket and walks down to where the
+#      game starts her, the camera settles on the room and it cuts into play, the same picture.
+# The fall is cued to the narrator's fourth line (`cue: "line:2"`), so a recorded take re-times nothing by hand.
+# Every narrator line is a caption wired to its clip (audio/voice/intro_narr_0N.mp3 once recorded, or a take by
+# exact text in voices.json). The Moon is her own sprite (sprites/moon.png: sleepy 0, talking 1, hiccup 2, smiling 3).
 MOON_SKY = (330, 236)                                   # where she hangs in the sky (the climax's rise ends here too)
+MOON_LEAN = (318, 262)                                  # leaning down toward the pond for her sip
 MOON_SUNK = (275, 541)                                  # the `moon` object's anchor in the pond
-FALL, SPLASH = 7.4, 8.5                                 # seconds into the scene
+LEAN, FALL, SPLASH = 0.2, 1.9, 3.0                      # seconds after the narrator's fourth line appears
+OUT_DOOR, START = (842, 548), (760, 676)                # Tamsin out of the mill door, down to the game's start spot
+OUT_AT = SPLASH + 1.5
+MILL_IN, MILL_DOOR = (440, 690), (840, 640)             # her walk across the mill, from his chair to the door
+
+
 
 
 def MOON_SPRITE(name, frames, **kw):
     side = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json'), encoding='utf-8'))
     return {'file': f'sprites/{name}.png', 'frame_width': side['frame_width'], 'frame_height': side['frame_height'],
-            'columns': side['columns'], 'frames': frames, 'scale': side['scale'], **kw}
+            'columns': side['columns'], **({'rows': side['rows']} if side.get('rows', 1) > 1 else {}),
+            'frames': frames, 'scale': side['scale'], **kw}
 
 
 HERON_AT, FROG_AT = (494, 420), (168, 548)              # the heron's and the frog's anchors (pond_objects)
 HERON_INTRO = MOON_SPRITE('heron_preen', [0, 0, 0, 0, 1, 0], frame_rate=2, filter='brightness(0.55) saturate(0.85)')
 FROG_INTRO = MOON_SPRITE('frog', [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0], frame_rate=2,
                          filter='brightness(0.72) saturate(0.8) hue-rotate(-10deg)')
+POND_LIT = 'brightness(0.72) saturate(0.8) hue-rotate(-10deg)'       # the pond's sprite_filter, on Tamsin
+MILL_LIT = 'brightness(0.82) saturate(0.9)'                          # the mill's
 
 
 HIC_V = 0.32
 
 
-def INTRO_SOUND(name, delay, volume=None):
+def INTRO_SOUND(name, delay, volume=None, cue=None):
     rel = f'audio/{name}.mp3'
-    return [{'file': rel, 'delay': delay, **({'volume': volume} if volume else {})}] if have(rel) else []
+    return [{'file': rel, 'delay': delay, **({'cue': cue} if cue else {}), **({'volume': volume} if volume else {})}] \
+        if have(rel) else []
 
 
-INTRO_SCENES = [{
-    'background': 'backgrounds/pond.webp',
-    **({'music': 'audio/music_pond.mp3', 'music_volume': 0.35} if have('audio/music_pond.mp3') else {}),
-    'camera': {'from': {'zoom': 1.3, 'y': -80}, 'to': {'zoom': 1.0, 'y': 0}, 'seconds': 10},
-    'sprites': [
-        # in the sky, sleepy, hiccupping (frame 2) every couple of seconds
-        MOON_SPRITE('moon', [0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 2], frame_rate=2, at=list(MOON_SKY),
-                    bob={'amount': 3, 'period': 3}, until=FALL, fade=0.6),
-        # the big hiccup that knocks her loose: she tumbles into the pond
-        MOON_SPRITE('moon', [2], frame_rate=0, loop=False, at=list(MOON_SKY), delay=FALL, until=SPLASH, fade=0.05,
-                    move={'to': [MOON_SUNK[0], MOON_SUNK[1] + 40], 'seconds': SPLASH - FALL, 'delay': FALL},
-                    spin=260),
-        # Sir Gideon on his post and the frog on its lily pad, as the game has them
-        {**HERON_INTRO, 'at': [HERON_AT[0], HERON_AT[1]]}, {**FROG_INTRO, 'at': [FROG_AT[0], FROG_AT[1]]},
-        # sat in the millpond up to her chins, still hiccupping (as the game has her)
-        MOON_SPRITE('moon_sunk', [2, 0, 0, 0, 0, 2, 0, 0], frame_rate=2, at=list(MOON_SUNK), delay=SPLASH, fade=0.15),
-    ],
-    'effects': [
-        {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 240], 'count': 24, 'color': [230, 235, 255],
-         'size': 2},
-        {'type': 'sparks', 'at': [MOON_SUNK[0], MOON_SUNK[1] - 10], 'color': [210, 225, 255], 'every': 0.05,
-         'delay': SPLASH, 'until': SPLASH + 0.6},
-        {'type': 'shake', 'amount': 6, 'delay': SPLASH, 'until': SPLASH + 0.4},
-    ],
-    # the intro's own mixer plays one-shots at 0.9; these volumes land them on the effects' row of the loudness table
-    'sounds': [*INTRO_SOUND('hic', 1.5, HIC_V), *INTRO_SOUND('hic', 3.5, HIC_V), *INTRO_SOUND('hic', 6.0, HIC_V),
-               *INTRO_SOUND('hic', FALL, HIC_V), *INTRO_SOUND('sploosh', SPLASH, 0.45),
-               *INTRO_SOUND('hic', SPLASH + 1.6, HIC_V)],
-    'lines': [{'text': "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...", 'pause': 2.0},
-              {'text': "...and in she goes.", 'pause': 0.4}],
-    'fade_in': 1.5,
-    'hold': 11,
-    'tail': 0.8,
-    'transition': 'cut',                               # on the pond's own picture: play starts from it
-}]
+def BED(name, volume=0.35):          # the gain the rooms play their beds at
+    rel = f'audio/{name}.mp3'
+    return [{'file': rel, 'loop': True, 'volume': volume}] if have(rel) else []
+
+
+def TAMSIN_SHEET(name, row, **kw):
+    """One row of Tamsin's own sheet (sprites/tamsin_<name>.png) for the intro, at her scale."""
+    side = json.load(open(os.path.join(SCN, 'sprites', f'tamsin_{name}.json'), encoding='utf-8'))
+    return {'file': side['file'], 'frame_width': side['frame_width'], 'frame_height': side['frame_height'],
+            'columns': side['columns'], 'rows': side.get('rows', 1), 'row': side['directions'].index(row),
+            'scale': side['scale'], **kw}
+
+
+def intro_shadow():
+    """Her shadow as the engine draws it (character.shadow: 60x10, rgba(16,14,40,0.7) at 0.7), for the intro."""
+    from PIL import Image, ImageDraw
+    path = os.path.join(SCN, 'sprites', 'intro_tamsin_shadow.png')
+    im = Image.new('RGBA', (60, 10), (0, 0, 0, 0))
+    ImageDraw.Draw(im).ellipse((0, 0, 59, 9), fill=(16, 14, 40, round(255 * 0.7 * 0.7)))
+    im.save(path)
+    return {'file': 'sprites/intro_tamsin_shadow.png', 'frame_width': 60, 'frame_height': 10, 'columns': 1,
+            'frame_rate': 0, 'scale': 1}
+
+
+def WALKER(frm, to, row, delay, lit, cue=None, until=None, **kw):
+    """Tamsin walking from frm to to at her own pace and step rate, her shadow under her."""
+    secs = round(((to[0] - frm[0]) ** 2 + (to[1] - frm[1]) ** 2) ** 0.5 / PACE['walk_speed'], 2)
+    when = {**({'cue': cue} if cue else {}), 'delay': delay, **({'until': until} if until is not None else {})}
+    shadow = {**intro_shadow(), 'at': [frm[0], frm[1] + 3], 'move': {'to': [to[0], to[1] + 3], 'seconds': secs}, **when}
+    walker = {**TAMSIN_SHEET('walk', row, frame_rate=PACE['frame_rate'], filter=lit), 'at': list(frm),
+              'move': {'to': list(to), 'seconds': secs}, **when, **kw}
+    return secs, [shadow, walker]
+
+
+def obj_sprite(o, **kw):
+    sp = o['sprite']
+    return {'file': sp['file'], 'frame_width': sp['frame_width'], 'frame_height': sp['frame_height'],
+            'columns': sp.get('columns', 1), **({'rows': sp['rows']} if sp.get('rows', 1) > 1 else {}),
+            'frame_rate': sp.get('frame_rate', 0), 'scale': sp.get('scale', 2.0),
+            'at': [o['position']['x'], o['position']['y']],
+            **({'filter': sp['filter']} if sp.get('filter') not in (None, 'none') else {}), **kw}
+
+
+def intro_scenes():
+    by_id = {o['id']: o for o in mill_objects}
+    # 1. inside the mill: Mister Hob snoring by the fire (his snore on his frame 2, every 4 s), Tamsin out to the door
+    # she stands by his chair from the first frame (facing the door), then crosses to it on the narrator's second line
+    # (its clock starts 0.4 s before the cue, so it is already whole when the standing one goes: the fade is only seen
+    # as she goes out through the door)
+    walk_s, walk = WALKER(MILL_IN, MILL_DOOR, 'right', -0.4, MILL_LIT, cue='line:2', fade=0.4)
+    for w in walk:
+        w['move']['delay'] = 0.4
+        w['until'] = round(walk_s + 0.3, 2)
+    stand = [{**intro_shadow(), 'at': [MILL_IN[0], MILL_IN[1] + 3], 'until_cue': 'line:2', 'fade': 0.01},
+             {**TAMSIN_SHEET('idle', 'right', frame_rate=2, filter=MILL_LIT), 'at': list(MILL_IN),
+              'until_cue': 'line:2', 'fade': 0.01}]
+    mill = {
+        'background': 'backgrounds/mill.webp',
+        'fade_in': 2.5,
+        **({'music': 'audio/music_pond.mp3', 'music_volume': 0.3} if have('audio/music_pond.mp3') else {}),
+        'ambient_lighting': {'flicker': False, 'lights': MILL_LIGHTS},
+        # a slow drift up toward the window and its night sky, where the next scene opens
+        'camera': {'from': {'zoom': 1.0}, 'to': {'zoom': 1.1, 'x': -42, 'y': -30}, 'seconds': 11},
+        'sprites': [obj_sprite(by_id[k]) for k in ('hearth_coals', 'hearth_flames', 'hob_blanket', 'miller')] + stand + walk,
+        # the room's bed under it at the gain the room plays it (the intro plays a scene `loop` at 0.7: too loud for a bed)
+        'sounds': [*BED('ambient_mill'), *INTRO_SOUND('snore', 2.0, 0.5), *INTRO_SOUND('snore', 6.0, 0.5), *INTRO_SOUND('snore', 10.0, 0.5)],
+        'effects': [{'type': 'sparks', 'at': [96, 500], 'color': [255, 170, 80], 'every': 4, 'delay': 3.0, 'until': 3.3}],
+        'lines': [{**NL[0], 'pause': 1.4}, {**NL[1], 'pause': 0.5}],
+        'hold': 10.4, 'tail': 0.5,
+        'transition': 'dissolve', 'transition_seconds': 1.6,
+    }
+    # 2. the pond: the Moon hiccups, leans down for a sip and goes in; Tamsin comes out of the mill and down the bank
+    out_s, out = WALKER(OUT_DOOR, START, 'down', OUT_AT, POND_LIT, cue='line:2', fade=0.3)
+    stand_at = round(OUT_AT + out_s, 2)
+    out[0]['until'] = out[1]['until'] = stand_at
+    pond = {
+        'background': 'backgrounds/pond.webp',
+        'ambient_lighting': {'flicker': False, 'lights': POND_LIGHTS},
+        'camera': {'from': {'zoom': 1.3, 'y': -80}, 'to': {'zoom': 1.0, 'y': 0}, 'seconds': 11},
+        'sprites': [
+            # in the sky, sleepy, hiccupping (frame 2) every couple of seconds, until she leans down for her sip
+            MOON_SPRITE('moon', [0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 2], frame_rate=2, at=list(MOON_SKY),
+                        until_cue='line:2', fade=0.05),
+            MOON_SPRITE('moon', [0], frame_rate=0, at=list(MOON_SKY), cue='line:2', until=FALL, fade=0.05,
+                        move={'to': list(MOON_LEAN), 'seconds': FALL - LEAN, 'delay': LEAN}),
+            # the big hiccup that knocks her loose: she tumbles into the pond
+            MOON_SPRITE('moon', [2], frame_rate=0, loop=False, at=list(MOON_LEAN), cue='line:2', delay=FALL,
+                        until=SPLASH, fade=0.05,
+                        move={'to': [MOON_SUNK[0], MOON_SUNK[1] + 40], 'seconds': SPLASH - FALL}, spin=260),
+            # Sir Gideon on his post and the frog on its lily pad, as the game has them
+            {**HERON_INTRO, 'at': [HERON_AT[0], HERON_AT[1]]}, {**FROG_INTRO, 'at': [FROG_AT[0], FROG_AT[1]]},
+            # sat in the millpond up to her chins, still hiccupping (as the game has her)
+            MOON_SPRITE('moon_sunk', [2, 0, 0, 0, 0, 2, 0, 0], frame_rate=2, at=list(MOON_SUNK), cue='line:2',
+                        delay=SPLASH, fade=0.15),
+            # Tamsin out of the mill door with her bucket, down the bank to where the game starts her, facing us
+            *out,
+            {**intro_shadow(), 'at': [START[0], START[1] + 3], 'cue': 'line:2', 'delay': stand_at, 'fade': 0.01},
+            {**TAMSIN_SHEET('idle', 'down', frame_rate=2, filter=POND_LIT), 'at': list(START), 'cue': 'line:2',
+             'delay': stand_at, 'fade': 0.01},
+        ],
+        'effects': [
+            {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 240], 'count': 24, 'color': [230, 235, 255],
+             'size': 2},
+            {'type': 'sparks', 'at': [MOON_SUNK[0], MOON_SUNK[1] - 10], 'color': [210, 225, 255], 'every': 0.05,
+             'cue': 'line:2', 'delay': SPLASH, 'until': SPLASH + 0.6},
+            {'type': 'shake', 'amount': 6, 'cue': 'line:2', 'delay': SPLASH, 'until': SPLASH + 0.4},
+        ],
+        # the intro's own mixer plays one-shots at 0.9; these volumes land them on the effects' row of the loudness table
+        'sounds': [*BED('ambient_pond'), *INTRO_SOUND('hic', 1.2, HIC_V), *INTRO_SOUND('hic', 3.2, HIC_V),
+                   *INTRO_SOUND('hic', FALL - 0.1, HIC_V, cue='line:2'), *INTRO_SOUND('sploosh', SPLASH, 0.45, cue='line:2'),
+                   *INTRO_SOUND('hic', SPLASH + 1.4, HIC_V, cue='line:2')],
+        'lines': [{**NL[2], 'pause': 0.9}, {**NL[3], 'pause': 0.4}, {**NL[4], 'pause': 0.6}],
+        'hold': 11.0,
+        'tail': 0.8,
+        'transition': 'cut',                           # on the pond's own picture: play starts from it
+    }
+    return [mill, pond]
 
 
 # ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1156,7 +1276,7 @@ adventure = {
         'exit_hints': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0, 'fade_seconds': 0.8},   # straight out of the intro's fade, no black blink
-        'intro_scenes': INTRO_SCENES,
+        'intro_scenes': intro_scenes(),
         'intro_title': False,
         'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
         **({'sounds': SOUNDS} if SOUNDS else {}),
