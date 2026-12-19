@@ -38,7 +38,7 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "62",
+        "n": "64",
         "label": "pictures a person made in Gemini"
       },
       {
@@ -8758,8 +8758,8 @@
         "ambient_lighting": {
           "lights": [
             {
-              "x": 0.84375,
-              "y": 0.3657407407407407,
+              "x": 0.9140625,
+              "y": 0.337037037037037,
               "radius": 0.035,
               "color": [
                 255,
@@ -8781,7 +8781,7 @@
             "scale": 2.0,
             "frame_rate": 0,
             "opacity": 0.85,
-            "at": [810.0, 299.3],
+            "at": [877.5, 278.7],
             "rotate": 136,
             "spin": 2.69,
             "fade": 0.6
@@ -8793,9 +8793,9 @@
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 6,
-            "at": [391.0, 353.3],
+            "at": [451.5, 356.7],
             "move": {
-              "to": [640.0, 353.3],
+              "to": [687.5, 356.7],
               "seconds": 10.5,
               "delay": -1.2
             },
@@ -12179,8 +12179,8 @@
       "background_key": "ending_marsh",
       "background_file": "backgrounds/ending_marsh.webp",
       "character": {
-        "x": 718,
-        "y": 640,
+        "x": 793,
+        "y": 670,
         "facing": "up",
         "sprite_set": "idle"
       },
@@ -56129,8 +56129,8 @@
       "name": "Gus",
       "description": "Me, knee-deep in the marsh.",
       "position": {
-        "x": 721,
-        "y": 577
+        "x": 796,
+        "y": 610
       },
       "size": {
         "width": 102,
@@ -56172,7 +56172,7 @@
       "name": "Drone",
       "description": "The drone.",
       "position": {
-        "x": 614,
+        "x": 690,
         "y": 160
       },
       "size": {

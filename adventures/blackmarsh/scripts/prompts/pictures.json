@@ -1,15 +1,30 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, sprites/raw/ before Dec 19 2026) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 0.067,
+  "total_usd_est": 0.134,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
       "prompt": "scripts/prompts/tank_sheet.txt",
-      "refs": ["backgrounds/raw/chow_hall_raw.webp", "sprites/raw/chow_people_v2_raw.webp"],
+      "refs": [
+        "backgrounds/raw/chow_hall_raw.webp",
+        "sprites/raw/chow_people_v2_raw.webp"
+      ],
       "model": "gemini-3.1-flash-image",
       "aspect": "21:9",
       "usd_est": 0.067,
       "use": "Tank sitting (four frames) and standing, the whole man crown to sandals: his bust, his own legs under the table and his portrait (build_props.py tank(), tank_portrait()); owner, Dec 19 2026: 'Tank's legs don't match his body whatsoever'"
+    },
+    {
+      "out": "backgrounds/raw/ending_marsh_raw.webp",
+      "prompt": "scripts/prompts/ending_marsh.txt",
+      "refs": [
+        "backgrounds/raw/yard_raw.webp",
+        "backgrounds/raw/refs/river-1f8218329f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the marsh at first light, redrawn at the rooms' 480x270 pixel size in the house style (the owner's first one was on a coarser 384x216 grid, failing check-pixel-art): the opening's first scene, the marsh ending and the win card; the yard for the game's look, Follow the Water's river for the detail"
     }
   ]
 }

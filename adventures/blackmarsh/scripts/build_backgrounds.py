@@ -22,12 +22,11 @@ OUT = (1920, 1080)
 DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
 ERASE = {'yard': [(272, 37, 317, 65)]}
 # Every picture must be painted at the rooms' pixel size (advkit.pixgrid.same_grid against REFERENCE, 3%): one that
-# isn't is refused with a re-prompt, never given a grid override. The one picture installed before this gate keeps its
-# old grid and is listed as a known re-prompt (a warning, so the build doesn't break): the marsh ending is about 3.58
-# raw pixels a cell, 384x214 cells, so it goes on a 384x216 grid drawn 5x (still exactly 1920x1080), never resampled
-# onto the rooms' 480x270; check-pixel-art.py fails it until it is repainted (scripts/runbooks).
+# isn't is refused with a re-prompt, never given a grid override. A picture installed before this gate could be listed
+# as a known re-prompt (a warning, so the build doesn't break) with its own grid: none is left (the marsh ending, once
+# on a coarser 384x216 grid, was redrawn at the rooms' pixel size on Dec 19 2026, scripts/prompts/ending_marsh.txt).
 REFERENCE = 'backgrounds/raw/cell_day_raw.webp'
-KNOWN_REPROMPT = {'ending_marsh': (384, 216)}
+KNOWN_REPROMPT = {}
 GRID = dict(KNOWN_REPROMPT)
 # Close-ups painted a little finer than the rooms (2.69 against 2.87 raw pixels a cell): they have more cells than
 # the game grid, so the middle 480x270 is read (only plain wall is lost at the edges); no override, nothing drawn bigger.

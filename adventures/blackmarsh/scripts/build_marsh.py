@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The marsh ending's figures: Gus wading out and raising the white king, and the drone over him.
 
-The owner's marsh painting is now empty (backgrounds/raw/ending_marsh_raw.webp: Gus and the drone edited out of the
-first one, in git history as ending_marsh_raw_v1.webp), so the people in it are sprites the ending can move:
+The marsh painting is empty (backgrounds/raw/ending_marsh_raw.webp, redrawn on Dec 19 2026 at the rooms' pixel size from
+scripts/prompts/ending_marsh.txt; the owner's earlier ones are in git history), so the people in it are sprites the
+ending can move:
 
   sprites/gus_king.png      Gus from behind, wading out, raising the bread king (the owner's four-frame sheet,
                             sprites/raw/gus_king_raw.webp): arms down, hand to his chest pocket, the king half up, the king
@@ -15,7 +16,7 @@ first one, in git history as ending_marsh_raw_v1.webp), so the people in it are 
   sprites/marsh_drone.png   the drone over the marsh: its two rotor frames (sprites/source/drone.png, made by
                             build_props.py) without the sock it carried into the yard.
   backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus (arms down) and the drone pasted at their
-                            places in the game, on the marsh's own 5x cells (each sprite pixel drawn 4x4, as in the game).
+                            places in the game (each sprite pixel drawn 4x4, as in the game).
   backgrounds/ending_marsh_card_king.webp   the same with the king held high (the card when he carried the king out).
 Run from the adventure folder, after build_backgrounds.py and build_props.py. Prints the sprite fields for the generator.
 """
@@ -28,8 +29,9 @@ import build_props as B   # noqa: E402  (the sheets' keyer and grid reader: keye
 UX, UY = 2.0, 720 / 270                   # 960x720 units per game pixel
 CUT = 540                                 # raw row of the waterline on the king sheet (his knees)
 KING_STEP = 5.9                           # raw px a game pixel: his size in the owner's first marsh painting
-GUS_AT = (715, 577)                       # where the first painting had him: bottom centre (the waterline), 960x720
-DRONE_AT = (614, 160)                     # the drone hovering over him (bottom centre), 960x720
+GUS_AT = (790, 610)                       # bottom centre (the waterline), 960x720: in the open water off the mud spit's
+                                          # point, the tower beyond him (the marsh redrawn Dec 19 2026)
+DRONE_AT = (690, 160)                     # the drone hovering over him (bottom centre), 960x720
 
 def king_frames():
     a, mask = B.keyed('sprites/raw/gus_king_raw.webp')

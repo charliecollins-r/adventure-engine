@@ -70,17 +70,18 @@ def validate(args, strict=False):
 
 def showcase_bar(strict=False):
     """The showcase bar (agent guide → Validate and Prove Solvable), as The Harvest's make.py check runs it: its errors
-    fail the check; its warnings are the gaps still to close, listed. --no-media leaves out the two media passes it
-    would otherwise run as errors: the pixel-art crispness pass fails on the empty marsh (backgrounds/ending_marsh),
-    still painted on its own coarser grid, which is a known owner ask (a repaint at the rooms' pixel size, CLAUDE.md →
-    Blackmarsh → Open work), so it runs below on its own as a warning; and the loudness pass needs every clip measured,
-    which the check of the adventure's logic shouldn't wait on (`python3 tools/advkit/audio.py --check` runs it)."""
+    fail the check; its warnings are the gaps still to close, listed. --no-media leaves out the loudness pass, which needs
+    every clip measured and which the check of the adventure's logic shouldn't wait on (`python3 tools/advkit/audio.py
+    --check` runs it); the pixel-art crispness pass runs below on its own, as an error (every picture is on the rooms'
+    480x270 grid since the marsh ending was redrawn, Dec 19 2026)."""
     print('\n--- showcase bar (errors fail; warnings are gaps to close) ---', flush=True)
     problems = validate(['--showcase', '--no-media'], strict)
-    print('\n--- pixel art (a warning only until the owner repaints ending_marsh at the rooms\' pixel size) ---', flush=True)
+    print('\n--- pixel art ---', flush=True)
     r = subprocess.run([sys.executable, 'tools/check-pixel-art.py', JSON], cwd=ROOT)
     if r.returncode:
-        print('  warning: check-pixel-art.py failed (above); the known case is backgrounds/ending_marsh, an owner ask', flush=True)
+        if not strict:
+            raise SystemExit('check-pixel-art.py failed (above): a picture off the rooms\' 480x270 grid')
+        problems.append('check-pixel-art.py failed (above): a picture off the rooms\' 480x270 grid')
     return problems
 
 def check():

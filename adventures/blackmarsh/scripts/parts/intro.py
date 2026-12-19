@@ -33,15 +33,16 @@ def _sheet(name, w, h, cols, **kw):
     return {"file": f"sprites/{name}.png", "frame_width": w, "frame_height": h, "columns": cols, "scale": 2.0, **kw}
 
 
-# Scene 1's layout, in 960x720 units read off the marsh painting (1920x1080): the far causeway's top edge at y 530
-# (the bus's wheels on it), the wall's left end at x 1310, the tower's lamp at (1620, 395).
-ROAD_Y = 530 * 720 / 1080
-WALL_X = 1310 / 2
-LAMP = (1620 / 2, 395 * 720 / 1080)
+# Scene 1's layout, in 960x720 units read off the marsh painting (1920x1080, redrawn Dec 19 2026): the far causeway's
+# top edge at y 535 (the bus's wheels on it), the wall's left end at x 1405, the tower's lamp at (1755, 364).
+ROAD_Y = 535 * 720 / 1080
+WALL_X = 1405 / 2
+LAMP = (1755 / 2, 364 * 720 / 1080)
+BUS_FIRST = 460                      # where the bus first shows: the causeway's start, right of the cattails
 BUS_SECS, BUS_LEAD = 10.5, 1.2       # the bus's eased run, started BUS_LEAD s in so it enters already rolling
 BUS_TO = WALL_X - 15                 # its centre when it stops: the headlight's beam on the wall's corner
 _k0 = _ease(BUS_LEAD / BUS_SECS)
-BUS_FROM = round((400 - _k0 * BUS_TO) / (1 - _k0), 1)   # so it shows first at x 400, clear of the reeds
+BUS_FROM = round((BUS_FIRST - _k0 * BUS_TO) / (1 - _k0), 1)   # so it shows first at BUS_FIRST, clear of the reeds
 BUS_STOP = BUS_SECS - BUS_LEAD       # seconds into the scene when it stops
 SWEEP = 25.0                         # degrees the searchlight turns before the bus stops (up to along the causeway)
 LIGHT_H = 27 * 2 * 2 / SY            # the searchlight sheet's height in units (27 px at scale 2: 4 canvas px a pixel)
