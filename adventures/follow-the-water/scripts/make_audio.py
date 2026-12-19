@@ -189,8 +189,34 @@ sfx.save(sfx.brass([587.3, 740.0, 880.0]), os.path.join(A, 'score.mp3'), lufs=-1
 sfx.save(sfx.brass([392.0, 493.9, 587.3, 784.0, 987.8], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
 sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
 
-for i in range(1, 7):
-    sfx.save_short(leaf_step(i), os.path.join(A, 'steps', f'leaf_step_{i}.mp3'), lufs=-24)
+def recorded_steps(path, n=6):
+    """Footsteps cut from one recording (audio/steps/source/jungle_steps.mp3: boots on wet leaf litter, an ElevenLabs
+    sound effect, Dec 19 2026, the owner wanted a real jungle step): each step from its onset, 0.45 s, the n with the
+    most even loudness."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 's.f32')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-ac', '1', '-ar', str(sfx.SR), '-f', 'f32le', wav], check=True)
+        x = np.fromfile(wav, '<f4').astype(np.float64)
+    win = int(sfx.SR * 0.01)
+    env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
+    thr, gap, on, i = env.max() * 0.18, int(sfx.SR * 0.3), [], 0
+    while i < len(env):
+        if env[i] > thr:
+            on.append(i); i += gap
+        else:
+            i += 1
+    cuts = [x[max(0, o - int(0.02 * sfx.SR)):o + int(0.45 * sfx.SR)] for o in on]
+    cuts = [c * np.linspace(1, 0, len(c)) ** 0.5 for c in cuts if len(c) > int(0.3 * sfx.SR)]
+    peaks = np.array([np.abs(c).max() for c in cuts])
+    keep = np.argsort(np.abs(peaks - np.median(peaks)))[:n]
+    return [cuts[k] for k in sorted(keep)]
+
+
+STEPS_SRC = os.path.join(A, 'steps', 'source', 'jungle_steps.mp3')
+steps = recorded_steps(STEPS_SRC) if os.path.exists(STEPS_SRC) else [leaf_step(i) for i in range(1, 7)]
+for i, st in enumerate(steps, 1):
+    sfx.save_short(st, os.path.join(A, 'steps', f'leaf_step_{i}.mp3'), lufs=-24)
 
 # room beds (40 s loops): insects and birds everywhere, water where there is water
 L = 40
