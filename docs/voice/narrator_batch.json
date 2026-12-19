@@ -9,13 +9,13 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 91,
-    "chars": 14128,
-    "credits_estimate": 9183,
-    "credits_cautious": 31082,
-    "draft_lines": 29,
-    "draft_chars": 1867,
-    "draft_credits_estimate": 1214
+    "lines": 100,
+    "chars": 14793,
+    "credits_estimate": 9615,
+    "credits_cautious": 32545,
+    "draft_lines": 19,
+    "draft_chars": 1156,
+    "draft_credits_estimate": 751
   },
   "games": {
     "follow-the-water": {
@@ -624,79 +624,78 @@
             "intro_scenes[0].lines[0]"
           ],
           "text": "Blackmarsh Supermax. Four in the morning.",
-          "prompt": "[measured storyteller, unhurried] Blackmarsh Supermax. Four in the morning.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Blackmarsh Supermax. Four in the morning.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
           "chars": 41
-        }
-      ],
-      "to_record": 13,
-      "chars": 2322,
-      "drafts": [
+        },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[0].lines[1]"
           ],
-          "text": "Gus Mulvaney fixed elevators for a living, and never once broke the law.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Gus Mulvaney fixed elevators for a living, and never once broke the law.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
+          "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
+          "prompt": "[measured storyteller, unhurried, a little wry] An asylum in 1911, a prison since, with miles of marsh on every side.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 69
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[2]"
+          ],
+          "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+          "prompt": "[measured storyteller, unhurried, a little wry] On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+          "status": "new",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 82
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[0]"
+          ],
+          "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+          "prompt": "[measured storyteller, unhurried, a little wry] His kid brother Danny pulled it. Gus was the one with no record to lose.",
+          "status": "new",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
           "chars": 72
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[2].lines[0]"
           ],
-          "text": "His kid brother did. Gus took the twelve years, so Danny wouldn't have to.",
-          "prompt": "[measured storyteller, unhurried, a little wry] His kid brother did. Gus took the twelve years, so Danny wouldn't have to.",
-          "status": "draft",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 74
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "Tonight the bus brings him across the marsh for sixty days in the Hole.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Tonight the bus brings him across the marsh for sixty days in the Hole.",
-          "status": "draft",
-          "clip": "intro_narr_03",
-          "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 71
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "Blackmarsh Supermax. Four in the morning.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Blackmarsh Supermax. Four in the morning.",
-          "status": "draft",
-          "clip": "intro_narr_04",
-          "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 41
+          "text": "Danny writes every month to say sorry. Gus never writes back.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Danny writes every month to say sorry. Gus never writes back.",
+          "status": "new",
+          "clip": "intro_narr_05",
+          "install_as": "audio/voice/intro_narr_05.mp3",
+          "chars": 61
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
-          "text": "And so Gus Mulvaney left Blackmarsh by a door the asylum forgot it had. Somewhere on D-tier, a toilet is still flushing.",
-          "prompt": "[warm, wry storyteller, a closing bow] And so Gus Mulvaney left Blackmarsh by a door the asylum forgot it had. Somewhere on D-tier, a toilet is still flushing.",
-          "status": "draft",
+          "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+          "prompt": "[warm, wry storyteller, a closing bow] Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+          "status": "new",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 120
+          "chars": 80
         }
       ],
-      "draft_lines": 5,
-      "draft_chars": 378
+      "to_record": 18,
+      "chars": 2686,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "as-big-as-it-looks": {
       "locale": "en-GB",
@@ -798,92 +797,79 @@
           "where": [
             "intro_scenes[0].lines[0]"
           ],
-          "text": "In the valley of Further, everybody is exactly as big as they look.",
-          "prompt": "[measured storyteller, unhurried] In the valley of Further, everybody is exactly as big as they look.",
+          "text": "The valley of Further, where everybody is exactly as big as they look.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The valley of Further, where everybody is exactly as big as they look.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 67
+          "chars": 70
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "Even the new postwoman.",
-          "prompt": "[measured storyteller, unhurried] Even the new postwoman.",
+          "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
+          "prompt": "[measured storyteller, unhurried, a little wry] On the farthest hill lives Mr. Little: a giant, and a very shy one.",
           "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 23
-        }
-      ],
-      "to_record": 9,
-      "chars": 1682,
-      "drafts": [
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "In the valley of Further, everybody is exactly as big as they look.",
-          "prompt": "[measured storyteller, unhurried, a little wry] In the valley of Further, everybody is exactly as big as they look.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
           "chars": 67
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[0].lines[2]"
           ],
-          "text": "Which makes delivering the post a peculiar job.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Which makes delivering the post a peculiar job.",
-          "status": "draft",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 47
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "Dot started on Monday. Today she has one letter, for a Mr. Little, at the top of the lane.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Dot started on Monday. Today she has one letter, for a Mr. Little, at the top of the lane.",
-          "status": "draft",
+          "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The children wrote to ask him to the fair. Then the wind took their kite.",
+          "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 90
+          "chars": 73
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[0]"
           ],
-          "text": "Nobody has told her how big Mr. Little is.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Nobody has told her how big Mr. Little is.",
-          "status": "draft",
+          "text": "Walk away in Further and you shrink. Come back, and you grow.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Walk away in Further and you shrink. Come back, and you grow.",
+          "status": "new",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 42
+          "chars": 61
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[1]"
+          ],
+          "text": "Delivering the letter falls to the new postwoman, on her first day.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Delivering the letter falls to the new postwoman, on her first day.",
+          "status": "new",
+          "clip": "intro_narr_05",
+          "install_as": "audio/voice/intro_narr_05.mp3",
+          "chars": 67
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
-          "text": "And so the post got through in Further, as it always does, in the end. Mind how you go.",
-          "prompt": "[warm, wry storyteller, a closing bow] And so the post got through in Further, as it always does, in the end. Mind how you go.",
-          "status": "draft",
+          "text": "And the postwoman? She was exactly as big as the job.",
+          "prompt": "[warm, wry storyteller, a closing bow] And the postwoman? She was exactly as big as the job.",
+          "status": "new",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 87
+          "chars": 53
         }
       ],
-      "draft_lines": 5,
-      "draft_chars": 333
+      "to_record": 13,
+      "chars": 1983,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "halfmoon-ledge": {
       "locale": "en-US",
