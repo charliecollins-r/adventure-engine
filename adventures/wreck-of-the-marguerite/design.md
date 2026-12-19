@@ -239,6 +239,10 @@ The ladder is a played room change: she walks to it, the picture dips to black w
 the painted shot line from above the top of the reef picture (the `rope` set is feet-anchored, so a path point is her
 boots), stops on the sand at the line's foot and takes a pace off the line toward the reef. The shot line back up is
 the same in reverse: up the line and out of the top, the dip, and she stands on deck beside the ladder.
+On the line she sways a little (`bob` on the `rope` set), so the climb reads as climbing, not sliding.
+
+The boiler clamp is played: she reaches out where she stands (her own `reach` set, a `play_pose` step), and the leak
+stops and the points land on that step. At the basket line she stands beside the sinker, never on it.
 
 ## Engine requests
 
