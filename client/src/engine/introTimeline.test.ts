@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lineSeconds, cameraAt, coverCamera, spriteAt, ease, cueSeconds } from './introTimeline';
+import { lineSeconds, cameraAt, coverCamera, spriteAt, ease, cueSeconds, dissolveAlpha } from './introTimeline';
 import type { IntroSprite } from './types';
 
 const sprite = (extra: Partial<IntroSprite> = {}): IntroSprite => ({
@@ -96,5 +96,15 @@ describe('the cutscene camera never shows past the picture', () => {
   it('every point of an eased move is covered', () => {
     const move = { from: { zoom: 1 }, to: { zoom: 1.14, x: 115, y: 40 }, seconds: 14 };
     for (let t = 0; t <= 14; t += 0.5) expect(covers(coverCamera(cameraAt(move, t)))).toBe(true);
+  });
+});
+
+describe('a dissolve between intro scenes', () => {
+  it('fades the outgoing frame from whole to nothing over its seconds, eased', () => {
+    expect(dissolveAlpha(0, 1.6)).toBe(1);
+    expect(dissolveAlpha(0.8, 1.6)).toBeCloseTo(0.5, 5);
+    expect(dissolveAlpha(0.2, 1.6)).toBeGreaterThan(0.9);          // eased: slow to start
+    expect(dissolveAlpha(1.6, 1.6)).toBe(0);
+    expect(dissolveAlpha(5, 1.6)).toBe(0);
   });
 });

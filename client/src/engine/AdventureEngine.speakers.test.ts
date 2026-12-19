@@ -129,6 +129,22 @@ describe('game_over.epilogue', () => {
     e.runEffects([{ ...card, voice: undefined, epilogue: [{ text: 'Shoes played on.' }] } as never]);
     expect(e.getGameOverResult()?.voice).toBeUndefined();   // no part with a voice: no clip, never another part's
   });
+  it('a narrator part closes the card: its own line, never joined, its voice said last', () => {
+    const card = { type: 'game_over', result: 'win', reason: 'I walked out.', voice: 'reason.mp3', epilogue: [
+      { text: 'The mail went out.' }, { text: 'And so she followed the water.', voice: 'narr.mp3', narrator: true }] };
+    let e = make();
+    e.runEffects([card as never]);
+    expect(e.getGameOverResult()).toMatchObject({ text: 'I walked out. The mail went out.', closing: 'And so she followed the water.',
+      voice: 'reason.mp3', voicesAfter: ['narr.mp3'] });
+    e = make();
+    e.runEffects([{ ...card, voice: undefined, voice_parts: true } as never]);
+    expect(e.getGameOverResult()).toMatchObject({ voice: 'narr.mp3' });   // nothing else voiced: the narrator alone
+    expect(e.getGameOverResult()?.voicesAfter).toBeUndefined();
+    e = make();
+    e.runEffects([{ ...card, epilogue: [card.epilogue[0], { ...card.epilogue[1], voice: undefined }] } as never]);
+    expect(e.getGameOverResult()).toMatchObject({ closing: 'And so she followed the water.', voice: 'reason.mp3' });
+    expect(e.getGameOverResult()?.voicesAfter).toBeUndefined();          // a caption until recorded
+  });
 });
 
 describe('character.talk_facing', () => {

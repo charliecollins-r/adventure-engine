@@ -13,7 +13,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { CutsceneFeedEl } from './CctvFeed';
 import { pickSize } from '../engine/sizes';
-import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
+import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, dissolveAlpha, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
   scenes: IntroScene[];
@@ -45,6 +45,8 @@ const H = 1080;
 const SX = W / 960;
 const SY = H / 720;
 const FADE_S = 0.7;
+/** Seconds a `dissolve` cross-fades one scene into the next, unless the scene sets `transition_seconds`. */
+export const DISSOLVE_S = 1.6;
 /** The title card: a slow fade up out of black, a hold, a fade down. */
 const TITLE_MS = 5000;
 /** Default music volume (scene.music_volume overrides). Music and loops are ducked to DUCK while a voice speaks. */
@@ -83,6 +85,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   const [lineVisible, setLineVisible] = useState(false);
   const [phase, setPhase] = useState<Phase>('title');
   const sceneStart = useRef(performance.now());
+  /** A dissolve: the outgoing scene's last frame, drawn over the incoming scene and fading away. */
+  const ghost = useRef<{ canvas: HTMLCanvasElement; start: number; seconds: number } | null>(null);
   const fade = useRef<{ color: string; alpha: number; from: number; to: number; start: number; seconds: number; curve?: number }>({ color: '0,0,0', alpha: 1, from: 1, to: 0, start: performance.now(), seconds: FADE_S });
   const music = useRef<Track | null>(null);
   /** The current scene's sounds and loops (faded out when the scene ends, unless the next scene loops the same file). */
@@ -254,7 +258,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
     later(() => goTo(si + 1, scene.transition ?? 'fade'), wait * 1000);
   };
 
-  const goTo = (si: number, transition: 'fade' | 'cut' | 'flash') => {
+  const goTo = (si: number, transition: 'fade' | 'cut' | 'flash' | 'dissolve') => {
     if (finished.current) return;
     if (si >= scenes.length) { finish(scenes[scenes.length - 1]?.transition === 'cut'); return; }
     const begin = () => {
@@ -289,11 +293,23 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       if (scene.sound) playTrack({ file: scene.sound, volume: SOUND_VOLUME });
       const color = transition === 'flash' ? '255,255,255' : '0,0,0';
       // a flash decays fast at first (ease-out), so the white never sits as a flat grey over a dark scene
-      fade.current = { color, alpha: transition === 'cut' ? 0 : 1, from: transition === 'cut' ? 0 : 1, to: 0, curve: transition === 'flash' ? 3 : 1,
+      const blend = transition === 'cut' || transition === 'dissolve';
+      fade.current = { color, alpha: blend ? 0 : 1, from: blend ? 0 : 1, to: 0, curve: transition === 'flash' ? 3 : 1,
         start: performance.now(), seconds: scene.fade_in ?? (si === 0 ? 3.5 : transition === 'flash' ? 1.0 : FADE_S) };
       later(() => showLine(si, 0), ((scene.lines?.[0]?.pause ?? 0.8) * 1000));
     };
     if (transition === 'cut' || si === 0) { begin(); return; }
+    if (transition === 'dissolve') {
+      // keep the outgoing frame and fade it off the incoming scene, which starts at once (no black between)
+      const src = canvasRef.current;
+      if (src) {
+        const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+        c.getContext('2d')?.drawImage(src, 0, 0);
+        ghost.current = { canvas: c, start: performance.now(), seconds: Math.max(0.05, scenes[si - 1]?.transition_seconds ?? DISSOLVE_S) };
+      }
+      begin();
+      return;
+    }
     const color = transition === 'flash' ? '255,255,255' : '0,0,0';
     setPhase('out');
     fade.current = { color, alpha: 0, from: 0, to: 1, start: performance.now(), seconds: transition === 'flash' ? 0.18 : FADE_S };
@@ -353,6 +369,12 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
           if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(i); playTrack(snd); }
         });
         if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current, grid);
+        const gh = ghost.current;
+        if (gh) {
+          const gk = dissolveAlpha((now - gh.start) / 1000, gh.seconds);
+          if (gk <= 0) ghost.current = null;
+          else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = gk; ctx.drawImage(gh.canvas, 0, 0); ctx.globalAlpha = 1; }
+        }
         const f = fade.current;
         const k = Math.min(1, (now - f.start) / 1000 / f.seconds);
         f.alpha = f.from + (f.to - f.from) * (f.curve && f.curve !== 1 ? 1 - Math.pow(1 - k, f.curve) : k);

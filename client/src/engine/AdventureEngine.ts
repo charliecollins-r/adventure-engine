@@ -3137,18 +3137,24 @@ export class AdventureEngine {
           break;
 
         case 'game_over': {
-          const shown = (e.epilogue ?? []).filter((p) => p.text && this.evaluateConditions(p.when));
+          const held = (e.epilogue ?? []).filter((p) => p.text && this.evaluateConditions(p.when));
+          // a narrator part is the closing line: its own line on the card, its voice said last
+          const shown = held.filter((p) => !p.narrator);
+          const closing = held.filter((p) => p.narrator);
           // the card's voice: the game_over's own, else the first shown part's (a take that reads the reason with
           // that part: one ending, a take per variant, e.g. a name the player learned or never did)
           // voice_parts: the reason's own take, then each shown part's take in turn (no joined recordings)
-          const said = e.voice_parts ? [e.voice, ...shown.map((p) => p.voice)].filter((v): v is string => !!v) : [];
-          const cardVoice = e.voice_parts ? said[0] : e.voice ?? shown.find((p) => p.voice)?.voice;
+          const said0 = e.voice_parts ? [e.voice, ...shown.map((p) => p.voice)].filter((v): v is string => !!v) : [];
+          const voice0 = e.voice_parts ? said0[0] : e.voice ?? shown.find((p) => p.voice)?.voice;
+          const said = [...(voice0 ? [voice0] : []), ...said0.slice(1), ...closing.map((p) => p.voice).filter((v): v is string => !!v)];
+          const cardVoice = said[0];
           this._gameOver = {
             won: e.result === 'win',
             conditionId: 'effect_triggered',
             // epilogue: the parts whose conditions hold, after the reason (an ending that remembers what he did)
             text: [e.reason ?? (e.result === 'win' ? 'You win!' : 'Game over.'),
               ...shown.map((p) => p.text)].join(' '),
+            ...(closing.length ? { closing: closing.map((p) => p.text).join(' ') } : {}),
             ...(e.title ? { title: e.title } : {}),
             ...(e.sound ? { sound: this.adventure.setting.sounds?.[e.sound] ?? e.sound } : {}),
             // the end screen's line, said out loud: the player plays it when the end screen appears, so it never

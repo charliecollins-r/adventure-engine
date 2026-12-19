@@ -672,8 +672,11 @@ export interface IntroScene {
   title_card?: string;
   /** Seconds the scene takes to fade in. Default 0.7 (1 after a flash; 3.5 for the first scene, out of black). */
   fade_in?: number;
-  /** How this scene hands over to the next: fade through black (default), cut, or a white flash. */
-  transition?: 'fade' | 'cut' | 'flash';
+  /** How this scene hands over to the next: fade through black (default), cut, a white flash, or dissolve (the
+   *  next scene cross-fades in over this one's last frame, never through black: a film dissolve). */
+  transition?: 'fade' | 'cut' | 'flash' | 'dissolve';
+  /** Seconds a `dissolve` takes. Default 1.6. */
+  transition_seconds?: number;
 }
 
 /** What finishes a tutorial step. `next` shows a button; the rest advance when the player does it. */
@@ -976,8 +979,10 @@ export interface Effect {
   /** game_over: parts added after `reason` on the end card, each where its `when` holds (in order, joined with a space):
    *  an ending that remembers what the player did, in one effect instead of a tree of endings. A part's `voice` is the
    *  card's voice when that part shows and the game_over has no `voice` of its own: a take that reads the reason with
-   *  this part (the first shown part with one wins), so each variant of an ending can have its own recording. */
-  epilogue?: { when?: Condition[]; text: string; voice?: string }[];
+   *  this part (the first shown part with one wins), so each variant of an ending can have its own recording.
+   *  `narrator: true`: the narrator's closing line, never joined into the hero's words: shown on its own line under
+   *  them, set apart in italics, and its `voice` said last, after every other voice on the card. */
+  epilogue?: { when?: Condition[]; text: string; voice?: string; narrator?: boolean }[];
   /** game_over: say the card in turn instead of as one take: the game_over's own `voice` reads `reason` alone, then
    *  each shown epilogue part's `voice` reads that part alone, one after another (a part with no voice is read on
    *  screen only). Each variant of an ending then needs no joined recording. Default false. */
@@ -1887,8 +1892,11 @@ export interface GameOverResult {
   sound?: string;
   /** The end screen's line said out loud (game_over effect `voice`); the player plays it when the end screen appears. */
   voice?: string;
-  /** game_over `voice_parts`: the clips said after `voice`, one after another (each shown epilogue part's own voice). */
+  /** game_over `voice_parts`: the clips said after `voice`, one after another (each shown epilogue part's own voice),
+   *  then a narrator part's voice. */
   voicesAfter?: string[];
+  /** The narrator's closing line (epilogue parts with `narrator: true`), shown on its own line under `text`. */
+  closing?: string;
   /** The ending's picture (game_over effect `image`), adventure-relative: framed on a win's card, the backdrop of a death. */
   image?: string;
   /** How `image` fills the screen: "cover" (default) or "contain". */

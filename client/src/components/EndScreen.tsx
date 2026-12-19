@@ -170,6 +170,11 @@ const win = {
     fontSize: 'clamp(1.02rem, 1.3vw, 1.45rem)', lineHeight: 1.55, color: '#3b2410', maxWidth: '40em',
     margin: '0 0 clamp(12px, 2vh, 24px)',
   } as CSSProperties,
+  /** The narrator's closing line: set apart from the hero's words, in his storyteller's italic. */
+  closing: {
+    fontSize: 'clamp(0.98rem, 1.2vw, 1.35rem)', lineHeight: 1.5, color: '#6b4514', fontStyle: 'italic', maxWidth: '38em',
+    margin: 'calc(-1 * clamp(4px, 1vh, 12px)) 0 clamp(12px, 2vh, 24px)',
+  } as CSSProperties,
   score: {
     display: 'inline-flex', alignItems: 'center', gap: '0.5em', fontWeight: 'bold',
     fontSize: 'clamp(1.25rem, 1.8vw, 2rem)', color: '#5a3206', letterSpacing: '0.03em',
@@ -223,6 +228,7 @@ export function EndScreen(props: EndScreenProps) {
 function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
+  const picMax = result.closing ? '31vh' : '44vh';
   return (
     <div data-game-over="win" style={win.overlay}>
       <style>{WIN_CSS}</style>
@@ -235,12 +241,14 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExi
                 display: 'block', width: '100%', borderRadius: 6, background: '#2a1a0c',
                 // a framed illustration: 16:9 and cropped ("cover"), or the whole picture at its own shape ("contain"),
                 // never taller than leaves room for the words and buttons
-                ...(fit === 'cover' ? { aspectRatio: '16 / 9', objectFit: 'cover', maxHeight: '44vh' } : { height: 'auto', maxHeight: '44vh', objectFit: 'contain' }),
+                // (a narrator's closing line takes a line or two more: the picture gives up the room)
+                ...(fit === 'cover' ? { aspectRatio: '16 / 9', objectFit: 'cover', maxHeight: picMax } : { height: 'auto', maxHeight: picMax, objectFit: 'contain' }),
               }} />
           </div>
         )}
         <div style={win.title}>{result.title ?? 'You Escaped'}</div>
         <div style={win.text}>{result.text}</div>
+        {result.closing && <div data-end-closing style={win.closing}>{result.closing}</div>}
         {scoreLine && (
           <div data-end-score style={{ ...win.score, ...(bonusLine ? { marginBottom: 'clamp(6px, 1vh, 12px)' } : null) }}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
         )}
@@ -268,6 +276,7 @@ function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, c
       </>)}
       <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
       <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
+      {result.closing && <div data-end-closing style={{ ...deathStyles.text, fontStyle: 'italic', opacity: 0.85 }}>{result.closing}</div>}
       {scoreLine && <div data-end-score style={deathStyles.score}>{scoreLine}</div>}
       <div style={{ display: 'flex', gap: '16px' }}>
         {checkpointLabel && onCheckpoint && (
