@@ -2836,9 +2836,11 @@
                       "text": "I'll be right here. Hic. Where else would I be?",
                       "speaker": "Moon"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Moon"
             }
           ]
@@ -3700,9 +3702,11 @@
                       "text": "Good evening.",
                       "speaker": "Sir Gideon"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Sir Gideon"
             }
           ]

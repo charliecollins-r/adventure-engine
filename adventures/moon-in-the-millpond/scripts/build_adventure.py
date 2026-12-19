@@ -377,8 +377,8 @@ def MOON_TALK():
                                   THEN(MOON("A nightcap! A proper dreamer. Hum with me, dear: listen first, then "
                                             "answer."), WIDGET('rising_song'), voices=VOICES)], when=READY),
         CH("Let the frogs sing it for me.", [*FROGS_CARRY, CLIMAX], when=[*READY, F('song_tried')]),
-        CH("Goodbye for now.", [MOON("I'll be right here. Hic. Where else would I be?")]),
-    ], speaker='Moon')
+        CH("Goodbye for now.", [MOON("I'll be right here. Hic. Where else would I be?")], leave=True),
+    ], speaker='Moon', return_=True)
     return ask
 
 
@@ -450,8 +450,8 @@ pond_objects = [
             CH("Why don't you catch your own fish?", [HERON("Madam. I am a magistrate. I do not catch. I collect.")]),
             CH("She's not yours. I'm taking her back.", HERON_WARNING, when=[NF('heron_warned')]),
             CH("She's not yours. I'm taking her back.", [HERON("Then the bench rules, madam."), *TUMBLE('left', 'heron', 'heron_strike', HERON_DEATH)], when=[F('heron_warned')]),
-            CH("Never mind.", [HERON("Good evening.")]),
-        ], speaker='Sir Gideon'), [NF('toll_paid')]),
+            CH("Never mind.", [HERON("Good evening.")], leave=True),
+        ], speaker='Sir Gideon', return_=True), [NF('toll_paid')]),
         I('talk', HERON("The account is settled, madam. Good evening.")),
         I('hand', HERON_WARNING, [NF('heron_warned')]),
         I('hand', TUMBLE('left', 'heron', 'heron_strike', HERON_DEATH), [F('heron_warned')]),

@@ -22,6 +22,10 @@
     "label": "How do I get you back up?"
   },
   {
+    "do": "choose",
+    "label": "Goodbye for now."
+  },
+  {
     "do": "interact",
     "obj": "signpost",
     "verb": "look"
@@ -34,6 +38,10 @@
   {
     "do": "choose",
     "label": "What's the toll?"
+  },
+  {
+    "do": "choose",
+    "label": "Never mind."
   },
   {
     "do": "interact",

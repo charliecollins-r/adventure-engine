@@ -269,9 +269,12 @@ def WIN(title, reason, **kw):
     d.update(kw)
     return d
 
-def DLG(prompt, choices, **kw):
-    """show_dialogue: a prompt and a list of CH(...) choices."""
+def DLG(prompt, choices, return_=False, **kw):
+    """show_dialogue: a prompt and a list of CH(...) choices. return_=True: a conversation, whose menu comes back after
+    each answer's words until the player leaves (ADVENTURE_SCHEMA → Dialogue Choices)."""
     d = {"type": "show_dialogue", "prompt": prompt, "choices": list(choices)}
+    if return_:
+        d["return"] = True
     d.update(kw)
     return d
 
@@ -279,8 +282,9 @@ def DLG(prompt, choices, **kw):
 _ANSWER_TYPES = frozenset({"message", "random_message", "show_dialogue", "play_sound", "sequence", "visual_cue",
                            "camera_zoom", "play_animation", "set_animation", "show_closeup", "delay_then"})
 
-def CH(label, then, when=None, say=None, words=None):
-    """One dialogue choice. when= hides it until the conditions hold.
+def CH(label, then, when=None, say=None, words=None, ends=False, leave=False):
+    """One dialogue choice. when= hides it until the conditions hold. In a returning conversation (DLG(..., return_=True)):
+    ends=True closes it after this answer; leave=True makes this the way out (Esc picks it; no generic "Goodbye." added).
 
     A choice is something the hero says. Give say= (his recorded clip, or a voice tag) or words= (what he says, first
     person, when the label isn't it: "[Just nod]" -> "I just nod.") and the choice's `then` becomes a SEQ:
@@ -307,6 +311,10 @@ def CH(label, then, when=None, say=None, words=None):
     d = {"label": label, "then": list(then) if isinstance(then, (list, tuple)) else [then]}
     if when:
         d["when"] = list(when)
+    if ends:
+        d["ends"] = True
+    if leave:
+        d["leave"] = True
     return d
 
 def SOUND(sound):

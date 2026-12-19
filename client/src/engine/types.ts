@@ -953,6 +953,9 @@ export interface DialogueChoice {
   then: Effect[];
   /** In a returning conversation (show_dialogue.return): this answer closes it instead of bringing it back ("I'm going down."). */
   ends?: boolean;
+  /** In a returning conversation: this choice is its way out ("Goodbye for now.", with a parting line): it ends it, Esc
+   *  picks it, and no generic "Goodbye." is added while it shows. */
+  leave?: boolean;
 }
 
 export interface Effect {

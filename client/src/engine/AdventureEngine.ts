@@ -2588,14 +2588,20 @@ export class AdventureEngine {
     this._closeupImage = null;
   }
 
-  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string } | null {
+  /** The open dialogue: its prompt, the choices that show, and for a returning conversation (show_dialogue.return) its
+   *  way out: `escape`, the index Esc picks (an author's own `leave` choice, else one past the last choice), and `leave`,
+   *  the generic way out's label when the author gave none. */
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
-    const leave = this._dialogueSpec?.return ? this.leaveLabel(this._dialogueSpec) : null;
+    const ret = !!this._dialogueSpec?.return;
+    const own = ret ? available.findIndex((c) => c.leave) : -1;
+    const leave = ret && own < 0 ? this.leaveLabel(this._dialogueSpec!) : null;
+    const escape = !ret ? undefined : own >= 0 ? own : available.length;
     return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}),
-      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}) };
+      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}), ...(escape !== undefined ? { escape } : {}) };
   }
 
   /** A returning conversation's way out (show_dialogue.leave_label, else setting.dialogue_leave_label, else "Goodbye."). */
@@ -2647,7 +2653,7 @@ export class AdventureEngine {
     this.checkGameEndConditions();
     // show_dialogue.return: the conversation comes back after these words, unless this answer ends it, opened something
     // else, left the room or ended the game
-    if (spec?.return && !choice.ends && !this._gameOver && !this._dialoguePrompt && !this._activeWidgetId && !this._closeupImage
+    if (spec?.return && !choice.ends && !choice.leave && !this._gameOver && !this._dialoguePrompt && !this._activeWidgetId && !this._closeupImage
         && this._currentViewId === view) this._dialogueReturn = { spec, view };
     return messages;
   }

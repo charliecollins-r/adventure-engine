@@ -74,4 +74,15 @@ describe('returning conversations', () => {
     g.interact('teo', 'talk');
     expect(g.getDialogue()?.leave).toBe('See you up top.');
   });
+
+  it("an author's own leave choice is the way out: no generic one, Esc picks it, it never comes back", () => {
+    const own = talk(); (own.choices as unknown[]).push({ label: 'Goodbye for now.', leave: true, then: [{ type: 'message', text: 'Bye, love.' }] });
+    const e = make(own);
+    e.interact('teo', 'talk');
+    const d = e.getDialogue()!;
+    expect(d.leave).toBeUndefined();
+    expect(d.choices[d.escape!].label).toBe('Goodbye for now.');
+    e.selectDialogueChoice(d.escape!);
+    expect(e.hasDialogueReturn()).toBe(false);
+  });
 });
