@@ -173,7 +173,7 @@
         ]
       }
     },
-    "max_score": 21,
+    "max_score": 22,
     "max_bonus": 12,
     "bonus_format": "Pruitt's lessons remembered: {bonus} of {max_bonus}",
     "bonus_none": "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
@@ -297,17 +297,101 @@
             "text": "Flores, in the Petén. March, 1953.",
             "voice": "audio/voice/intro_narr_01.mp3",
             "volume": 0.75,
-            "pause": 0.2
+            "pause": 1.0
           },
           {
             "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
             "voice": "audio/voice/intro_narr_02.mp3",
             "volume": 0.75,
-            "pause": 0.2
+            "pause": 1.1
           }
         ],
         "hold": 7.6,
-        "tail": 0.15,
+        "tail": 0.8,
+        "transition": "dissolve",
+        "transition_seconds": 1.4
+      },
+      {
+        "background": "backgrounds/mountains.webp",
+        "camera": {
+          "from": {
+            "zoom": 1.02,
+            "x": -14,
+            "y": 0
+          },
+          "to": {
+            "zoom": 1.08,
+            "x": 24,
+            "y": 8
+          },
+          "seconds": 18
+        },
+        "sprites": [
+          {
+            "file": "sprites/plane.png",
+            "frame_width": 120,
+            "frame_height": 33,
+            "columns": 2,
+            "frame_rate": 0,
+            "frames": [
+              0
+            ],
+            "scale": 0.95,
+            "at": [-110, 250],
+            "move": {
+              "to": [1100, 200],
+              "seconds": 22
+            },
+            "bob": {
+              "amount": 2,
+              "period": 2.1
+            }
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/intro_cruise.mp3",
+            "delay": 0,
+            "volume": 0.6
+          }
+        ],
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              470,
+              960,
+              110
+            ],
+            "count": 16,
+            "color": [
+              232,
+              238,
+              244
+            ],
+            "size": 12,
+            "alpha": 0.25,
+            "speed": 5
+          }
+        ],
+        "lines": [
+          {
+            "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
+            "voice": "audio/voice/intro_narr_06.mp3",
+            "volume": 0.75,
+            "pause": 1.0
+          },
+          {
+            "text": "Two hundred miles of trees. One engine.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "volume": 0.75,
+            "pause": 1.4
+          }
+        ],
+        "hold": 12,
+        "tail": 1.0,
         "transition": "dissolve",
         "transition_seconds": 1.4
       },
@@ -480,16 +564,10 @@
         ],
         "lines": [
           {
-            "text": "Two hundred miles of trees. One engine.",
-            "voice": "audio/voice/intro_narr_03.mp3",
-            "volume": 0.75,
-            "pause": 0.2
-          },
-          {
             "text": "It picked a poor place to quit.",
             "voice": "audio/voice/intro_narr_04.mp3",
             "volume": 0.75,
-            "pause": 0.5
+            "pause": 2.4
           }
         ],
         "hold": 6.6,
@@ -522,7 +600,52 @@
             "alpha": 0.5
           }
         ],
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.42,
+              "y": 0.25,
+              "radius": 0.25,
+              "color": [
+                255,
+                230,
+                160
+              ],
+              "pulse_speed": 0.2,
+              "pulse_amount": 0.1,
+              "alpha": 0.12
+            }
+          ]
+        },
         "sprites": [
+          {
+            "file": "sprites/crash_path.png",
+            "frame_width": 74,
+            "frame_height": 46,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [600, 720]
+          },
+          {
+            "file": "sprites/morpho.png",
+            "frame_width": 11,
+            "frame_height": 7,
+            "columns": 8,
+            "frame_rate": 5,
+            "scale": 2.0,
+            "at": [590, 292]
+          },
+          {
+            "file": "sprites/sulphur.png",
+            "frame_width": 11,
+            "frame_height": 7,
+            "columns": 8,
+            "frame_rate": 5,
+            "scale": 2.0,
+            "at": [802, 318]
+          },
           {
             "file": "sprites/nell_shadow.png",
             "frame_width": 50,
@@ -546,25 +669,99 @@
             ],
             "scale": 2.0,
             "at": [400, 565]
+          },
+          {
+            "file": "sprites/machete_tin.png",
+            "frame_width": 47,
+            "frame_height": 8,
+            "columns": 12,
+            "frame_rate": 6,
+            "scale": 2.0,
+            "at": [352, 632]
+          },
+          {
+            "file": "sprites/lane_brush.png",
+            "frame_width": 80,
+            "frame_height": 36,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [600, 712]
           }
         ],
         "lines": [
           {
-            "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
-            "voice": "audio/voice/intro_narr_06.mp3",
-            "volume": 0.75,
-            "pause": 0.2
-          },
-          {
             "text": "The rest is up to you.",
             "voice": "audio/voice/intro_narr_05b.mp3",
             "volume": 0.75,
-            "pause": 0.2
+            "pause": 2.2
           }
         ],
-        "hold": 3.4,
-        "tail": 0.15,
+        "hold": 5.0,
+        "tail": 1.2,
         "transition": "cut"
+      }
+    ],
+    "dev_skip": [
+      {
+        "label": "Skip: safe water",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "water_solved",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "bamboo_tube"
+          },
+          {
+            "type": "add_item",
+            "item": "machete"
+          },
+          {
+            "type": "set_flag",
+            "flag": "machete_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "fire_pit",
+            "state": "lit"
+          },
+          {
+            "type": "meter_set",
+            "meter": "water",
+            "value": "max"
+          },
+          {
+            "type": "set_view",
+            "view": "crash",
+            "at": {
+              "x": 480,
+              "y": 588
+            }
+          },
+          {
+            "type": "set_character",
+            "sprite_set": "idle"
+          }
+        ]
+      }
+    ],
+    "passwords": [
+      {
+        "id": "water",
+        "title": "Safe water, boiled in green bamboo",
+        "code": "GREEN BAMBOO",
+        "from_dev_skip": 0,
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "water_solved",
+            "value": "true"
+          }
+        ]
       }
     ],
     "item_tip": {
@@ -675,10 +872,13 @@
         "to_trail",
         "crash_to_swath",
         "crash_path",
+        "lane_brush",
         "crash_morpho",
         "crash_sulphur",
         "nell",
-        "fire_pit_kneel"
+        "fire_pit_kneel",
+        "lane_brush_chop_up",
+        "lane_brush_chop_down"
       ],
       "character": {
         "x": 400,
@@ -745,6 +945,34 @@
             255,
             240,
             190
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [300, 270],
+            [375, 270],
+            [375, 460],
+            [300, 460]
+          ],
+          "count": 24,
+          "angle": -90,
+          "spread": 12,
+          "speed": 22,
+          "sway": 6,
+          "period": [4, 8],
+          "size": [8, 12],
+          "opacity": 0.45,
+          "color": [
+            176,
+            172,
+            160
+          ],
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
           ]
         }
       ],
@@ -936,6 +1164,44 @@
                 "pulse_amount": 0.25,
                 "alpha": 0.22
               }
+            ]
+          }
+        }
+      ],
+      "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lane_cut",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [760, 570],
+              [749, 556],
+              [689, 539],
+              [591, 520],
+              [580, 514],
+              [558, 494],
+              [513, 479],
+              [485, 482],
+              [440, 524],
+              [431, 529],
+              [300, 538],
+              [187, 558],
+              [150, 595],
+              [163, 607],
+              [225, 609],
+              [225, 584],
+              [233, 574],
+              [244, 569],
+              [427, 568],
+              [439, 570],
+              [452, 580],
+              [455, 615],
+              [710, 600]
             ]
           }
         }
@@ -2520,6 +2786,7 @@
         "broken_stumps",
         "fallen_log",
         "swath_to_crash",
+        "mail_sack",
         "jumbie_beads",
         "swath_sulphur",
         "swath_morpho",
@@ -3561,6 +3828,27 @@
       ],
       "fallback": [
         "Green leaves are for smoke, on a fire, under open sky."
+      ]
+    },
+    {
+      "id": "mail_sack",
+      "name": "Mail sack",
+      "description": "A canvas mail sack off the Cub.",
+      "icon_file": "items/mail_sack.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The mail goes to the coast, not into the jungle."
       ]
     }
   ],
@@ -4984,6 +5272,38 @@
         },
         {
           "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lane_cut",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "lane_cut",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through."
+            }
+          ]
+        },
+        {
+          "verb": "move",
           "when": [],
           "then": [
             {
@@ -5046,6 +5366,132 @@
       "initial_state": "default",
       "initially_visible": true,
       "layer": "floor"
+    },
+    {
+      "id": "lane_brush",
+      "name": "Fallen tops",
+      "description": "Broken treetops and vine lying across the lane.",
+      "position": {
+        "x": 600,
+        "y": 712
+      },
+      "size": {
+        "width": 160,
+        "height": 72
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fallen tops"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "lane_brush_chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "object": "lane_brush_chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "object": "lane_brush_chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "object": "lane_brush_chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "lane_cut",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green leaves and wet vine. It would smoke at me and sulk."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 520,
+        "y": 610,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/lane_brush.png",
+        "frame_width": 80,
+        "frame_height": 36,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "lane_cut",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "crash_morpho",
@@ -13523,8 +13969,23 @@
                           "voice": "audio/voice/nell_85d31526.mp3"
                         },
                         {
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "mail_sack"
+                            }
+                          ],
                           "text": "The mail went out on Friday. All of it.",
                           "voice": "audio/voice/nell_52d87b60.mp3"
+                        },
+                        {
+                          "when": [
+                            {
+                              "type": "not_has_item",
+                              "item": "mail_sack"
+                            }
+                          ],
+                          "text": "The mail went out on Friday, all but one sack. It's still up that lane somewhere."
                         },
                         {
                           "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her.",
@@ -14784,6 +15245,88 @@
         "y": 548,
         "facing": "up"
       }
+    },
+    {
+      "id": "mail_sack",
+      "name": "Mail sack",
+      "description": "A canvas mail sack lying in the lane.",
+      "position": {
+        "x": 240,
+        "y": 672
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mail sack"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit the first trees. Somebody's letters."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "mail_sack"
+            },
+            {
+              "type": "add_score",
+              "id": "mail_sack",
+              "points": 1
+            },
+            {
+              "type": "message",
+              "text": "One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. Now I'm walking them there."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Don't worry. You're still going."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 275,
+        "y": 625,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/mail_sack.png",
+        "frame_width": 28,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "not_has_item",
+          "item": "mail_sack"
+        }
+      ]
     },
     {
       "id": "jumbie_beads",
@@ -18446,6 +18989,64 @@
       "position": {
         "x": 720,
         "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_down_r.png",
+        "frame_width": 106,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lane_brush_chop_up",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 520,
+        "y": 610
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_up_r.png",
+        "frame_width": 73,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lane_brush_chop_down",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 520,
+        "y": 610
       },
       "size": {
         "width": 10,

@@ -397,9 +397,25 @@ crash_objs = [
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
     exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
-             (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))]),
+             (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))],
+             when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
+                                              "cut my way through.")]),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
     prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
+    # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
+    # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
+    # it, and the floor runs on down the lane (the crash room's walk_area_variants) to the swath and the mail sack
+    obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 712, 160, 72, [
+        I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
+                      "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
+        I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
+        I('move', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
+        U('machete', [SF('lane_cut'), *SFX('chop'),
+                      SAY("Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and "
+                          "there's the lane, going on down into daylight.")]),
+        U('lighter', SAY("Green leaves and wet vine. It would smoke at me and sulk.")),
+    ], walk_to=(520, 610, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
+        visible_when=[NF('lane_cut')]),
 ]
 
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
@@ -862,7 +878,9 @@ WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celeb
                             "had my plane's number written on his hand.", when=[F('met_tito')]),
                          EP("Somewhere up that trail, a man had been boiling coffee the whole time. I'd have liked "
                             "to meet him.", when=[NF('met_tito')]),
-                         EP("The mail went out on Friday. All of it."),
+                         EP("The mail went out on Friday. All of it.", when=[HAS('mail_sack')]),
+                         EP("The mail went out on Friday, all but one sack. It's still up that lane somewhere.",
+                            when=[NHAS('mail_sack')]),
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: the Sierra bookend)
                          {'text': WIN_NARRATOR, 'narrator': True,
                           **({'voice': NV('win_narr', WIN_NARRATOR)} if NV('win_narr', WIN_NARRATOR) else {})}],
@@ -1084,6 +1102,18 @@ swath_objs = [
     # top of its path, so the crash is back up it); the floor stops short of the far lane, so she walks to its top edge
     exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (420, 385, 140, 75),
              (490, 548, 'up'), [VIEW('crash', at=(600, 676))]),
+    # the swath's find (owner, Dec 19 2026: "give the swath something meaningful"): a mail sack thrown out of the Cub
+    # at the first trees, lying in the ferns at the lane's near edge (build_sprites.py). Picked up, the win
+    # card's "All of it." is true; left, the mail went out one sack short.
+    obj('mail_sack', 'Mail sack', 'A canvas mail sack lying in the lane.', 240, 672, 60, 30, [
+        I('look', SAY("A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit "
+                      "the first trees. Somebody's letters.")),
+        I('hand', [ADD('mail_sack'), SCORE('mail_sack', 1),
+                   SAY("One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. "
+                       "Now I'm walking them there.")]),
+        I('talk', SAY("Don't worry. You're still going.")),
+    ], walk_to=(275, 625, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
+        visible_when=[NHAS('mail_sack')]),
 ]
 
 # ── the chicle grove: Tito's tapped trees behind his shelter (beauty; fruit she can eat) ──────────────────────────────
@@ -1505,6 +1535,7 @@ ITEM_FALLBACK = {
     'ocote': "Fatwood needs a real flame.",
     'torch': "The torch is for lighting the way, or lighting a fire.",
     'green_leaves': "Green leaves are for smoke, on a fire, under open sky.",
+    'mail_sack': "The mail goes to the coast, not into the jungle.",
 }
 items = [
     pocket('lighter', 'Lighter', 'My Zippo, out of fuel.', 'lighter',
@@ -1532,6 +1563,8 @@ items = [
            "Burning ocote, bright and smoky. It'll go for an hour."),
     pocket('green_leaves', 'Green leaves', 'An armful of green cane leaves.', 'green_leaves',
            "Green leaves, heavy with sap. On a hot fire they'll smoke white."),
+    pocket('mail_sack', 'Mail sack', 'A canvas mail sack off the Cub.', 'mail_sack',
+           "Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end."),
 ]
 # the lit torch is in her hand from the fire to the river (a wearable on the sets' `hand` points; it goes into the
 # signal fire with `remove_item`). Panel round 2: she talked about the flame with nothing in her hands.
@@ -1651,8 +1684,8 @@ def _plane_scene():
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 30, b_to[1] - 200, 60, 200], 'count': 40,
              'color': [156, 152, 144], 'size': 12, 'alpha': 0.85, 'speed': 28, 'delay': crash_at + 0.3},
         ],
-        # the joke lands on the cough (2.7 s), the second line on the engine dying and the dive
-        'lines': [{**NL[2], 'pause': 0.2}, {**NL[3], 'pause': 0.5}],
+        # one line, landing on the cough (2.7 s) and the dive; "Two hundred miles" is said over the mountains before it
+        'lines': [{**NL[3], 'pause': 2.4}],
         'hold': 6.6, 'tail': 0.15,
         # the smoke column out of the trees becomes the smoke off the cowling, on the same spot of the frame
         'transition': 'dissolve', 'transition_seconds': 1.3,
@@ -1687,14 +1720,58 @@ def _strip_scene():
                      'size': 10, 'alpha': 0.22, 'speed': 6},
                     {'type': 'particles', 'motion': 'rise', 'area': [520, 500, 420, 50], 'count': 14, 'color': [176, 104, 72],
                      'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
-        'lines': [{**NL[0], 'pause': 0.2}, {**NL[1], 'pause': 0.2}],
-        'hold': 7.6, 'tail': 0.15,
+        # a breath before each line (owner, Dec 19 2026: space between the lines, a film's pace, not a reading)
+        'lines': [{**NL[0], 'pause': 1.0}, {**NL[1], 'pause': 1.1}],
+        'hold': 7.6, 'tail': 0.8,
+        'transition': 'dissolve', 'transition_seconds': 1.4,
+    }
+
+def _mountains_scene():
+    """Over the Maya Mountains (backgrounds/mountains.webp, prompts/mountains.txt, Dec 19 2026): the Cub small and steady
+    across the open sky above ridge after ridge, while the narrator tells who taught her (Pruitt) and what is under her."""
+    pw = S('plane')
+    plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
+    return {
+        'background': 'backgrounds/mountains.webp',
+        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 18},
+        'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-110, 250],
+                     'move': {'to': [1100, 200], 'seconds': 22}, 'bob': {'amount': 2, 'period': 2.1}}],   # still crossing as the scene dissolves
+        **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
+        # the valley mist drifting, far below
+        'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 16, 'color': [232, 238, 244],
+                     'size': 12, 'alpha': 0.25, 'speed': 5}],
+        'lines': [{**NL[5], 'pause': 1.0}, {**NL[2], 'pause': 1.4}],
+        'hold': 12, 'tail': 1.0,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
 INTRO_CRASH, _valley = _plane_scene()
+# the crash room as the player first finds it, for the intro's last shot (owner, Dec 19 2026: the cut into the room
+# must not flicker): the same sprites at their spots (the lane and its fallen tops, the machete's glint, the two
+# butterflies), the room's own light and its cowling smoke, so the hand-over is one picture
+CRASH_LIGHT = {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12)]}
+CRASH_SMOKE = {'kind': 'drift', 'region': [[300, 270], [375, 270], [375, 460], [300, 460]], 'count': 24, 'angle': -90,
+               'spread': 12, 'speed': 22, 'sway': 6, 'period': [4, 8], 'size': [8, 12], 'opacity': 0.45,
+               'color': [176, 172, 160], 'when': [NHAS('machete')]}
+
+
+def _stage(objs, ids):
+    """Intro sprites from room objects: each at its own spot, scale and frames (sprite position is the feet)."""
+    by = {o['id']: o for o in objs}
+    out = []
+    for i in ids:
+        o, sp = by[i], by[i]['sprite']
+        out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate', 'scale')},
+                    'at': [o['position']['x'], o['position']['y']]})
+    return out
+
+
+CRASH_BACK = _stage(crash_objs, ['crash_path', 'crash_morpho', 'crash_sulphur'])     # the floor's, then behind her
+CRASH_FRONT = _stage(crash_objs, ['machete_tin', 'lane_brush'])                       # nearer the camera than she is
+
 INTRO = [
     _strip_scene(),
+    _mountains_scene(),
     _valley,
     {'background': 'backgrounds/crash.webp',
      'sound': 'audio/intro_tick.mp3',
@@ -1702,13 +1779,16 @@ INTRO = [
      # the smoke off the cowling rises left of her head (she sits by the propeller)
      'effects': [{'type': 'particles', 'motion': 'rise', 'area': [300, 270, 75, 190], 'count': 30,
                   'color': [176, 172, 160], 'size': 12, 'speed': 22, 'alpha': 0.5}],
-     'sprites': [{'file': 'sprites/nell_shadow.png', 'frame_width': 50, 'frame_height': 9, 'columns': 1, 'frame_rate': 0,
+     'ambient_lighting': CRASH_LIGHT,
+     'sprites': [*CRASH_BACK,
+                 {'file': 'sprites/nell_shadow.png', 'frame_width': 50, 'frame_height': 9, 'columns': 1, 'frame_rate': 0,
                   'frames': [0], 'scale': 1, 'at': [SIT_AT[0], SIT_AT[1] + 3]},
                  {**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
-                  'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)}],
-     # Pruitt's rules first, over her sitting under the wing, then the hand-over to the player
-     'lines': [{**NL[5], 'pause': 0.2}, {**NL[4], 'pause': 0.2}],
-     'hold': 3.4, 'tail': 0.15, 'transition': 'cut'},
+                  'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)},
+                 *CRASH_FRONT],
+     # the smoke and the ticking engine first, then the hand-over to the player alone (Pruitt is told over the mountains)
+     'lines': [{**NL[4], 'pause': 2.2}],
+     'hold': 5.0, 'tail': 1.2, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1884,11 +1964,13 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
 
 SHAFT = [[330, 0], [560, 0], [520, 400], [400, 400]]
 views = [
-    view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4)],
-         {'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12)]},
+    view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4), CRASH_SMOKE],
+         {'ambient_lighting': CRASH_LIGHT,
           'lighting_variants': [{'when': [pit_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),
-              light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}]}),
+              light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}],
+          # the lane is fallen tops until she cuts it: the floor stops at the foot of the clearing (build_floors.py)
+          'walk_area_variants': [{'when': [NF('lane_cut')], 'walk_area': area('crash_uncut')}]}),
     view('creek', 'The Creek', creek_objs, (780, 600, 'left'),
          [motes([[300, 0], [640, 0], [600, 380], [340, 380]], 8),
           {'kind': 'twinkle', 'region': {'x': 250, 'y': 400, 'width': 520, 'height': 120}, 'anchor': 'bright',
@@ -2064,7 +2146,7 @@ adventure = {
                       'hand': ["Leaf litter, wet through."]},
             'self': {'look': ["Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."]},
         },
-        'max_score': 21,
+        'max_score': 22,
         'max_bonus': 12,
         'bonus_format': "Pruitt's lessons remembered: {bonus} of {max_bonus}",
         'bonus_none': "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
@@ -2073,6 +2155,16 @@ adventure = {
         'wake': {'hold_seconds': 0.6, 'fade_seconds': 2.2},
         'intro_title': False,                    # the card already named the game: the intro opens on the valley
         'intro_scenes': INTRO,
+        # one proven milestone (Dec 19 2026): with Water's twenty drops in the state, start-to-win passed 6 M states;
+        # once she has boiled her own water the meter stops counting, so the proof runs in two exact segments
+        # (make.py prove: --milestones start,0). Its state is softlock-search --emit-skip's for flag:water_solved,
+        # plus the machete's flag and the full meter the first boiled drink gives.
+        'dev_skip': [{'label': 'Skip: safe water',
+                      'effects': [SF('water_solved'), ADD('bamboo_tube'), ADD('machete'), SF('machete_taken'),
+                                  {'type': 'set_state', 'object': 'fire_pit', 'state': 'lit'}, FULL('water'),
+                                  VIEW('crash', at=CENTRE_AT), {'type': 'set_character', 'sprite_set': 'idle'}]}],
+        'passwords': [{'id': 'water', 'title': "Safe water, boiled in green bamboo", 'code': 'GREEN BAMBOO',
+                       'from_dev_skip': 0, 'reveal_when': [F('water_solved')]}],
         'item_tip': (lambda t: {'text': t, 'voice': VOICES[t]} if t in VOICES else t)(
             "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."),
         **({'sounds': SOUNDS} if SOUNDS else {}),
@@ -2186,6 +2278,7 @@ POSED = {
     'water_vine': ('chop', (200, 580, 'left')),
     'stump': ('chop', (640, 525, 'left')),
     'cane': ('chop', (720, 560, 'right')),
+    'lane_brush': ('chop', (520, 610, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),
     # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the

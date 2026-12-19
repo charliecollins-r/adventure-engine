@@ -108,7 +108,11 @@ def prove():
     # exhaustive to the win, meters on (Water and Energy are part of the state); 4 GB heap (shared machine). The cap
     # went from 3 M to 6 M on Dec 18 2026 for the five side views: the room is in the state, and with the Water meter
     # every side trip is new states (1.38 M -> 4.45 M, 16 min, peak 2.06 GB)
-    run(['node', '--max-old-space-size=4000', 'tools/softlock-search.mjs', JSON, '--goal', 'win', '--max', '6000000'])
+    # Dec 19 2026: Water went to twenty drops and the whole game passed 6 M states with no win yet, so the proof runs
+    # in two segments at the one milestone (setting.dev_skip 0, safe water: after it the meter stops counting), each
+    # exhaustive, two at a time with their own 3 GB heaps; never --ignore-meters (the too-tired gates need them)
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,0',
+         '--goal', 'win', '--max', '6000000', '--jobs', '2'])
 
 def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in adventures/ for the dev server to serve it

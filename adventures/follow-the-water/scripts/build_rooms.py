@@ -73,6 +73,7 @@ GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
          'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
          'strip',                                                # the opening's first scene: Flores at dawn (Dec 19 2026)
+         'mountains',                                            # the opening's second: over the Maya Mountains (Dec 19 2026)
          'aguada_hill']                                          # the terrace across the reservoir (the optional crossing)
 for room in ROOMS:
     raw = raw_picture(room)

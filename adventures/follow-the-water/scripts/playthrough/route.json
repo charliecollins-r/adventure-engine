@@ -29,6 +29,36 @@
   },
   {
     "do": "note",
+    "text": "The lane: cut the fallen tops, the mail sack in the swath"
+  },
+  {
+    "do": "interact",
+    "obj": "lane_brush",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "lane_brush",
+    "verb": "use_item",
+    "item": "machete"
+  },
+  {
+    "do": "interact",
+    "obj": "crash_to_swath",
+    "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "mail_sack",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "swath_to_crash",
+    "verb": "move"
+  },
+  {
+    "do": "note",
     "text": "The creek: a bamboo pot, creek water, bananas"
   },
   {

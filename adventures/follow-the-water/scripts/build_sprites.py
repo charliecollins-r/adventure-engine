@@ -605,6 +605,101 @@ def trodden_path(w=74, h=46, top=40, seed=7):
 
 save([trodden_path()], 'crash_path')
 
+
+# the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
+# across the head of the lane in a tangle of wait-a-bit vine, until she cuts it open. Broken limbs with pale splintered
+# ends, leaf clusters in the room's greens with a few gone yellow, a vine looping through.
+def lane_brush(w=80, h=36, seed=11):
+    rng = np.random.default_rng(seed)
+    # kept as dark as the room's shaded floor (the validator's lighting check), the lit leaves no brighter than its ferns
+    bark, bark_d, wood, wood_d = (62, 44, 28), (38, 28, 20), (168, 148, 104), (124, 104, 72)
+    leaf = [(16, 28, 14), (24, 40, 16), (34, 56, 22), (48, 74, 28), (66, 92, 36)]
+    dead = [(104, 88, 40), (84, 68, 32)]
+    a = np.zeros((h, w, 4), np.uint8)
+
+    def put(x, y, c):
+        if 0 <= x < w and 0 <= y < h:
+            a[y, x] = (*c, 255)
+    # the mass of leaves: lumps of foliage heaped across the lane, lit from the upper left, dark underneath
+    blobs = [(14, 24, 12, 9), (30, 18, 14, 12), (48, 20, 15, 12), (64, 24, 13, 9), (40, 28, 20, 7), (24, 10, 8, 6),
+             (56, 9, 9, 6)]
+    for y in range(h):
+        for x in range(w):
+            best = None
+            for cx, cy, rx, ry in blobs:
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1 and (best is None or d < best[0]):
+                    best = (d, (x - cx) / rx, (y - cy) / ry)
+            if best is None:
+                continue
+            d, dx, dy = best
+            if d > 0.8 and rng.random() < 0.45:              # a ragged edge of single leaves
+                continue
+            shade = dx * 0.35 + dy * 0.75 + rng.normal(0, 0.35)
+            i = 4 if shade < -0.75 else 3 if shade < -0.25 else 2 if shade < 0.25 else 1 if shade < 0.7 else 0
+            c = leaf[i]
+            if rng.random() < 0.02:
+                c = dead[rng.integers(2)]
+            put(x, y, c)
+    # broken limbs through it, their pale splintered ends sticking out either side
+    for x0, y0, x1, y1 in ((0, 26, 34, 14), (79, 22, 50, 12), (6, 8, 22, 15), (74, 32, 60, 26)):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            t = i / n
+            x, y = int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t))
+            put(x, y - 1, bark); put(x, y, bark); put(x, y + 1, bark_d)
+        put(x0, y0 - 1, wood); put(x0, y0, wood); put(x0, y0 + 1, wood_d)
+        sx = 1 if x1 > x0 else -1
+        put(x0 + sx, y0, wood); put(x0 + 2 * sx, y0 - 1, wood)
+    # the vine looping over the top, with its hooked thorns
+    for x in range(4, w - 4):
+        y = int(round(8 + np.sin(x * 0.18) * 4 + (x / w) * 4))
+        put(x, y, (24, 36, 18))
+        if x % 6 == 0:
+            put(x, y - 1, (150, 138, 90))
+    return a
+
+
+save([lane_brush()], 'lane_brush')
+
+
+# the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the
+# neck tied and padlocked (the opening's mail cart; "The mail went out on Friday. All of it." on the win card)
+def mail_sack(w=26, h=12):
+    canvas = [(196, 180, 128), (168, 150, 102), (134, 118, 78), (100, 86, 56)]
+    stencil, rope, brass = (64, 58, 82), (206, 186, 136), (222, 182, 72)
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    cx, cy, rx, ry = 10.5, 6.5, 10.5, 5.2
+    for y in range(h):
+        for x in range(w):
+            if x <= 21:
+                dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+                if dx * dx + dy * dy > 1:
+                    continue
+                s = dx * 0.6 + dy * 0.9                       # lit from the upper left
+                c = canvas[0 if s < -0.4 else 1 if s < 0.2 else 2 if s < 0.7 else 3]
+                if y == 5 and 4 <= x <= 15 and x % 2 == 0:
+                    c = stencil                               # the stencilled band
+                a[y + 1, x + 1] = (*c, 255)
+            elif 5 <= y <= 8 and x <= 23:                     # the gathered neck
+                a[y + 1, x + 1] = (*canvas[2 if y > 6 else 1], 255)
+    for y in (4, 9):                                          # the rope tie round the neck
+        a[y + 1, 23] = (*rope, 255)
+    a[6:8, 23] = (*rope, 255)
+    a[9:11, 25:27] = (*brass, 255)                            # the padlock hanging off the tie
+    a[8, 25] = (*brass, 255)
+    al = a[..., 3] > 0                                        # one game pixel of outline
+    ring = ndimage.binary_dilation(al) & ~al
+    a[ring] = (*OUTLINE, 255)
+    return a
+
+
+SACK = mail_sack()
+save([SACK], 'mail_sack')
+_sq = np.zeros((30, 30, 4), np.uint8)
+S.paste(_sq, SACK, (30 - SACK.shape[1]) // 2, (30 - SACK.shape[0]) // 2)
+Image.fromarray(np.repeat(np.repeat(_sq, 6, 0), 6, 1), 'RGBA').save('items/mail_sack.png')
+
 # ── the jungle's small life, drawn here pixel by pixel: two butterflies resting on flowers, a tree frog that blinks ──
 WINGS = [  # open, half raised, closed (the underside), half
     ['kk.......kk', 'kBBk...kBBk', 'kBBBk.kBBBk', 'kbBBBkBBBbk', '.kbBBkBBbk.', '..kbbkbbk..', '...kk.kk...'],

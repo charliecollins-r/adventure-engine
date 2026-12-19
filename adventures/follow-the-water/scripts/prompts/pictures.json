@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.61,
+ "total_usd_est": 3.677,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -591,6 +591,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "Nell floundering waist-deep, arms up: read and sunk in code into the river and the gully mud (nell_swept, nell_mired) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  },
+  {
+   "out": "backgrounds/raw/mountains.png",
+   "prompt": "scripts/prompts/mountains.txt",
+   "refs": [
+    "backgrounds/raw/valley.png",
+    "backgrounds/raw/strip.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening's second scene: the Cub over the Maya Mountains, ridge after ridge to the horizon, so the narration has room to breathe (owner, Dec 19 2026: no clump of lines in the last scene) (480x270; 2.865-px grid, first try)"
   }
  ],
  "rejected": [

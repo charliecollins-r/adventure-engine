@@ -79,6 +79,11 @@ FLOORS = {
     'aguada_hill': ([(240, 552), (480, 542), (720, 542), (760, 560), (740, 620), (580, 650), (400, 655), (280, 642),
                      (230, 600)], []),
 }
+# the crash room before the lane is cut open (owner, Dec 19 2026: the brush across the head of the lane, cut with the
+# machete): the same floor stopping at the foot of the clearing; its walk_area_variant holds until `lane_cut`
+FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((650, 628), (668, 700), (532, 700), (548, 632))],
+                         FLOORS['crash'][1])
+PAINTING = {'crash_uncut': 'crash'}
 
 
 def mask_for(room):
@@ -94,7 +99,7 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(SCN, 'backgrounds', 'floor_masks'), exist_ok=True)
     for room in FLOORS:
         out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png')
-        floors.save_floor_mask(mask_for(room), os.path.join(SCN, 'backgrounds', f'{room}.webp'), out)
+        floors.save_floor_mask(mask_for(room), os.path.join(SCN, 'backgrounds', f'{PAINTING.get(room, room)}.webp'), out)
         area = floors.walk_area_from_mask(out, inset=INSET)
         bad = floors.check_floor(area['floor'], out, inset=10)
         if bad:

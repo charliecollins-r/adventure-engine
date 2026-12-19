@@ -10,6 +10,7 @@ Writes, each mastered for the intro player (one-shots play at 0.9, loops at 0.7;
     audio/intro_birds.mp3    2.4 s: a flock flushed out of the canopy: wings and alarm calls
     audio/intro_tick.mp3     3 s: the hot engine ticking as it cools, under the jungle bed (the last scene)
     audio/intro_takeoff.mp3  7.5 s: the first scene, Flores at dawn: the Cub's engine run up, the roll and the climb out
+    audio/intro_cruise.mp3   17 s: the second scene, over the Maya Mountains: the engine steady and far off, wind
                              to the east, fading as she goes, with a few dawn birds (made last, so the four above are
                              never re-rolled by it)
 
@@ -113,6 +114,16 @@ def tick(secs=3.0):
     return sfx.norm(out)
 
 
+def cruise(secs=17.0):
+    """The second scene, over the mountains: the Cub's engine steady and far off, coming in and going away again."""
+    t = tt(secs)
+    f = 74 + 3 * np.tanh((t - secs / 2) / 3)                             # a slow Doppler as she crosses the frame
+    x = engine_note(f, secs)
+    level = np.clip(t / 3.0, 0.05, 1) ** 1.4 * np.clip((secs - t) / 4.0, 0.05, 1) ** 1.4
+    wind = sfx.noise(secs, 200, 1800) * 0.25                             # air at altitude
+    return sfx.norm(x * level + wind * (0.5 + 0.5 * level))
+
+
 def takeoff(secs=7.5, roll=1.4, lift=3.6):
     """Run-up at the strip's end, the throttle opened at `roll`, airborne about `lift`, then climbing away (fading)."""
     t = tt(secs)
@@ -134,6 +145,7 @@ def takeoff(secs=7.5, roll=1.4, lift=3.6):
 
 # inside the effects band of the loudness table (advkit.audio: -23 to -15 LUFS); the crash leads
 for name, x, lufs in [('intro_flight', flight(), -21), ('intro_crash', crash(), -18), ('intro_birds', birds(), -21),
-                      ('intro_tick', tick(), -21), ('intro_takeoff', takeoff(), -22)]:
+                      ('intro_tick', tick(), -21), ('intro_takeoff', takeoff(), -22),
+                      ('intro_cruise', cruise(), -23)]:     # last, so the seeded noise of the others is unchanged
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
     print(f'audio/{name}.mp3')

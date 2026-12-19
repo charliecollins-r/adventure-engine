@@ -6,22 +6,32 @@ Every picture was made by the agent through the Gemini API (scripts/prompts/pict
 
 ## 1. Nell's silent lines (written since the batch)
 
-**11 lines, one take each. Prompt:**
+**21 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
 1. [dry, warm, matter-of-fact] I should talk to the old man. He knows this valley.
 2. [dry, warm, matter-of-fact] The fallen fruit here is safe to eat when I'm worn out. Back at the camp, the old man knows the valley.
-3. [dry, warm, matter-of-fact] Back down my line, across the stream, and up to the old man's side.
-4. [dry, warm, matter-of-fact] Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first.
-5. [dry, warm, matter-of-fact] I don't put my hand under a log in this country. Anybody who lives out here would tell me that.
-6. [dry, warm, matter-of-fact] Sticky as a promise. It's the chiclero's living, not mine.
-7. [dry, warm, matter-of-fact] Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right.
-8. [dry, warm, matter-of-fact] Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap itself so they don't leak.
-9. [dry, warm, matter-of-fact] A ladder of poles lashed with vine, leaning on the first tree. The old man goes up that with a machete in his teeth, at his age.
-10. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. The old man's trees, the old man's fruit.
-11. [dry, warm, matter-of-fact] Back to the old man's camp.
+3. [dry, warm, matter-of-fact] Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end.
+4. [dry, warm, matter-of-fact] The tops the Cub brought down are lying across the lane. I'd have to cut my way through.
+5. [dry, warm, matter-of-fact] The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it.
+6. [dry, warm, matter-of-fact] Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.
+7. [dry, warm, matter-of-fact] Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight.
+8. [dry, warm, matter-of-fact] Green leaves and wet vine. It would smoke at me and sulk.
+9. [dry, warm, matter-of-fact] Back down my line, across the stream, and up to the old man's side.
+10. [dry, warm, matter-of-fact] Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first.
+11. [dry, warm, matter-of-fact] The mail went out on Friday, all but one sack. It's still up that lane somewhere.
+12. [dry, warm, matter-of-fact] I don't put my hand under a log in this country. Anybody who lives out here would tell me that.
+13. [dry, warm, matter-of-fact] A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit the first trees. Somebody's letters.
+14. [dry, warm, matter-of-fact] One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. Now I'm walking them there.
+15. [dry, warm, matter-of-fact] Don't worry. You're still going.
+16. [dry, warm, matter-of-fact] Sticky as a promise. It's the chiclero's living, not mine.
+17. [dry, warm, matter-of-fact] Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right.
+18. [dry, warm, matter-of-fact] Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap itself so they don't leak.
+19. [dry, warm, matter-of-fact] A ladder of poles lashed with vine, leaning on the first tree. The old man goes up that with a machete in his teeth, at his age.
+20. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. The old man's trees, the old man's fruit.
+21. [dry, warm, matter-of-fact] Back to the old man's camp.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -39,6 +49,36 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "The fallen fruit here is safe to eat when I'm worn out. Back at the camp, the old man knows the valley."
  },
  {
+  "take": "audio/voice/source/nell_rest/canvas_padlocked_damp_flores.mp3",
+  "clip": "canvas_padlocked_damp_flores",
+  "text": "Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/the_tops_the_cub.mp3",
+  "clip": "the_tops_the_cub",
+  "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/the_tops_the_cub_2.mp3",
+  "clip": "the_tops_the_cub_2",
+  "text": "The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/wait_a_bit_vine.mp3",
+  "clip": "wait_a_bit_vine",
+  "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/low_strokes_away_from.mp3",
+  "clip": "low_strokes_away_from",
+  "text": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/green_leaves_and_wet.mp3",
+  "clip": "green_leaves_and_wet",
+  "text": "Green leaves and wet vine. It would smoke at me and sulk."
+ },
+ {
   "take": "audio/voice/source/nell_rest/back_down_my_line.mp3",
   "clip": "back_down_my_line",
   "text": "Back down my line, across the stream, and up to the old man's side."
@@ -49,9 +89,29 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first."
  },
  {
+  "take": "audio/voice/source/nell_rest/the_mail_went_out.mp3",
+  "clip": "the_mail_went_out",
+  "text": "The mail went out on Friday, all but one sack. It's still up that lane somewhere."
+ },
+ {
   "take": "audio/voice/source/nell_rest/i_don_t_put.mp3",
   "clip": "i_don_t_put",
   "text": "I don't put my hand under a log in this country. Anybody who lives out here would tell me that."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_canvas_mail_sack.mp3",
+  "clip": "a_canvas_mail_sack",
+  "text": "A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit the first trees. Somebody's letters."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/one_of_my_sacks.mp3",
+  "clip": "one_of_my_sacks",
+  "text": "One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. Now I'm walking them there."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/don_t_worry_you.mp3",
+  "clip": "don_t_worry_you",
+  "text": "Don't worry. You're still going."
  },
  {
   "take": "audio/voice/source/nell_rest/sticky_as_a_promise.mp3",
