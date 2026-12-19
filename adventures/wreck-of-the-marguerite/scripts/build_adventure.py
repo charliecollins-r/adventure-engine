@@ -322,6 +322,8 @@ def CLOSE(view_id):
 OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a cork. Boots on.")]
 
 # ── the launch: Teo, Odile, the pump, the phonograph, the ladder ─────────────────────────────────────────────────
+# Both talks are conversations (DLG return_=True): the question menu comes back after each answer, and the goodbye
+# choice (leave=True) is the way out, Esc too.
 TEO_TALK = DLG("Teo leans on the pump.", [
     CH("What do I need to know?", [
         TEO_HERE("Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or "
@@ -337,8 +339,8 @@ TEO_TALK = DLG("Teo leans on the pump.", [
     CH("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
                               TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's.")],
        when=[NF('tools')]),
-    CH("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")]),
-])
+    CH("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")], leave=True),
+], return_=True)
 ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
     CH("Why did you come?", [
         ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
@@ -351,8 +353,8 @@ ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
                                       ODILE("That's me in the door of our cabin, with Pomme. I left her on the "
                                             "top bunk when they woke us. Papa said he'd fetch her.")],
        when=[NHAS('photograph'), NF('has_photo')]),
-    CH("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")]),
-])
+    CH("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
+], return_=True)
 # ── the shot line: down over the side, down the line, onto the sand ─────────────────────────────────────────────
 # (owner, Dec 19 2026: she used to climb down past the sand and pop back up.) The rope frame is anchored at its feet
 # like every other set, so a path point is where her boots are: she goes over the side (a dip to black with the

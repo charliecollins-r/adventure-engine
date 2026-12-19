@@ -9118,9 +9118,11 @@
                       "text": "Mind your hose on the coral. I'll be pumping.",
                       "speaker": "teo"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },
@@ -9336,9 +9338,11 @@
                       "text": "Be quick, too. They blast at dusk.",
                       "speaker": "odile"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },

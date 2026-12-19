@@ -21,9 +21,8 @@ OFF = ON = H('ida')     # a Hand on herself: the boots come off (she floats) or 
 ROUTE = [
     N("The launch: tools from Teo, a word with Odile"),
     {'do': 'wait', 'ms': 12000},
-    T('teo'), C('Give me the tools.'),
-    T('odile'), C('What did your mother remember?'),
-    T('odile'), C('Can I take the photograph?'),
+    T('teo'), C('Give me the tools.'), C("I'm going down."),       # a conversation: the menu comes back
+    T('odile'), C('What did your mother remember?'), C('Can I take the photograph?'), C("I'll be careful."),
     MV('ladder'),
     N("The reef and the bow: the leaking hose, the builder's plate"),
     MV('descent_to_bow'),

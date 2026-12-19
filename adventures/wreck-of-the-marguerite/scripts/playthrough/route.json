@@ -17,6 +17,10 @@
     "label": "Give me the tools."
   },
   {
+    "do": "choose",
+    "label": "I'm going down."
+  },
+  {
     "do": "interact",
     "obj": "odile",
     "verb": "talk"
@@ -26,13 +30,12 @@
     "label": "What did your mother remember?"
   },
   {
-    "do": "interact",
-    "obj": "odile",
-    "verb": "talk"
+    "do": "choose",
+    "label": "Can I take the photograph?"
   },
   {
     "do": "choose",
-    "label": "Can I take the photograph?"
+    "label": "I'll be careful."
   },
   {
     "do": "interact",
