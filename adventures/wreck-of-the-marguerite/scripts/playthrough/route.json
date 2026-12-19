@@ -74,7 +74,14 @@
   },
   {
     "do": "note",
-    "text": "The promenade: boots off, the ghost net, the porthole"
+    "text": "The promenade: boots off where she stands (off to the left, not the middle), the ghost net, the porthole"
+  },
+  {
+    "do": "walk",
+    "to": [
+      300,
+      650
+    ]
   },
   {
     "do": "interact",

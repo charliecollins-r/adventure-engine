@@ -1050,6 +1050,11 @@ export interface Effect {
    *  rest of `path` is not used), at the walk speed unless `seconds` is given: a scripted walk to a door that looks
    *  right from any spot. Already there (under 4 units): no walk frames, he turns to `facing` and `then` comes at once. */
   from_here?: boolean;
+  /** traverse: instead of `path`, he goes straight up or down from where he stands to the floor in force now (the
+   *  floor point on the vertical line through him; the nearest floor point if that line misses it), at `seconds` or the
+   *  walk speed; on the floor already, no move and `then` comes at once. A diver settling when her boots go back on,
+   *  anywhere in the room (the Marguerite). */
+  to_floor?: boolean;
   /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view to another room
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */

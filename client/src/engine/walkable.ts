@@ -134,6 +134,28 @@ export function nearestFloorPoint(area: WalkArea, p: Pt): Pt {
   return P.floor.length ? { ...P.floor[0] } : { x: p.x, y: p.y };
 }
 
+/** The floor point straight above or below p (the nearest along the vertical line through it), or p itself if it is
+ *  on the floor; nearestFloorPoint() if that line misses the floor. A diver floating up or settling down: she drifts
+ *  straight to the floor where she is, never across the room. */
+export function floorPointAbove(area: WalkArea, p: Pt): Pt {
+  if (isOnFloor(area, p)) return { x: p.x, y: p.y };
+  const P = prepare(area);
+  let best: Pt | null = null;
+  for (const ring of P.rings) {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      if ((a.x - p.x) * (b.x - p.x) > 0 || a.x === b.x) continue;
+      const y = a.y + ((p.x - a.x) * (b.y - a.y)) / (b.x - a.x);
+      // a hair inside the outline, so the point counts as floor (an edge of a hole is outside it)
+      for (const dy of [0, 0.5, -0.5]) {
+        const c = { x: p.x, y: y + dy };
+        if (isOnFloor(area, c) && (!best || Math.abs(c.y - p.y) < Math.abs(best.y - p.y))) { best = c; break; }
+      }
+    }
+  }
+  return best ?? nearestFloorPoint(area, p);
+}
+
 /** True if the whole straight segment a→b stays on the floor. */
 export function segmentOnFloor(area: WalkArea, a: Pt, b: Pt): boolean {
   if (!isOnFloor(area, a) || !isOnFloor(area, b)) return false;

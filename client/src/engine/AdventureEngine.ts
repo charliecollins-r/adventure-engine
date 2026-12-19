@@ -1,4 +1,4 @@
-import { depthScaleAt, facingFromDelta, findPath, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
+import { depthScaleAt, facingFromDelta, findPath, floorPointAbove, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
 import { passwordEffects, passwordList } from './passwords';
 import { inRegion } from './sizes';
@@ -3083,7 +3083,15 @@ export class AdventureEngine {
             : e.path;
           // `from_here`: he walks there from wherever he stands, by the floor's own shortest path to the route's last
           // point (at the walk speed unless `seconds` is given), so a scripted walk-out looks right from any spot
-          if (e.from_here && !alongLine && routePts?.length) {
+          // `to_floor`: straight up or down from where he stands onto the floor in force now
+          if (e.to_floor && !alongLine) {
+            const here = this.getCharacterPlacement();
+            const area = this.getWalkArea();
+            if (here) {
+              const t = area ? floorPointAbove(area, { x: here.x, y: here.y }) : { x: here.x, y: here.y };
+              routePts = [[here.x, here.y], [t.x, t.y]];
+            }
+          } else if (e.from_here && !alongLine && routePts?.length) {
             const here = this.getCharacterPlacement();
             const [tx, ty] = routePts[routePts.length - 1];
             if (here) {

@@ -28,6 +28,9 @@
         "anton",
         "sully"
       ],
+      "pop_in": {
+        "grouper_roost": "put on his roost as the funnel rings (phase noon), while she is out at the funnel; he swam out of it on screen there, and is already up in the chandelier when she next comes into the ballroom"
+      },
       "accept": {
         "sprite-not-lit-like-its-room": {
           "count": 3,
@@ -566,6 +569,14 @@
                 "sprite_set": "lift",
                 "seconds": 0.83
               }
+            ],
+            "then": [
+              {
+                "type": "traverse",
+                "to_floor": true,
+                "sprite_set": "float",
+                "facing": "down"
+              }
             ]
           },
           {
@@ -738,598 +749,33 @@
         ],
         "effects": [
           {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "promenade"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "type": "set_flag",
+            "flag": "afloat",
+            "value": "false"
           },
           {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "staircase"
-              }
-            ],
+            "type": "traverse",
+            "to_floor": true,
+            "sprite_set": "float",
+            "facing": "down",
             "then": [
               {
-                "type": "traverse",
-                "path": [
-                  [480, 650]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
+                "type": "play_pose",
+                "facing": "down",
+                "steps": [
                   {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
+                    "sprite_set": "settle",
+                    "seconds": 0.83
                   }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "ballroom"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [560, 620]
                 ],
-                "seconds": 1.4,
-                "from_here": true,
                 "then": [
                   {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "cabin14"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [420, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
+                    "type": "set_character",
+                    "sprite_set": "idle"
+                  },
                   {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "dining"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "galley"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [420, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "music"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [640, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "purser"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "wireless"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [600, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "bridge"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 620]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "hold"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "engine"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [480, 600]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "boiler"
-              }
-            ],
-            "then": [
-              {
-                "type": "traverse",
-                "path": [
-                  [560, 620]
-                ],
-                "seconds": 1.4,
-                "from_here": true,
-                "then": [
-                  {
-                    "type": "play_pose",
-                    "facing": "down",
-                    "steps": [
-                      {
-                        "sprite_set": "settle",
-                        "seconds": 0.83
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "set_flag",
-                        "flag": "afloat",
-                        "value": "false"
-                      },
-                      {
-                        "type": "set_character",
-                        "sprite_set": "idle"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_on.mp3"
-                      }
-                    ]
+                    "type": "play_sound",
+                    "sound": "audio/boots_on.mp3"
                   }
                 ]
               }
@@ -3120,10 +2566,10 @@
         {
           "kind": "drift",
           "region": {
-            "x": 460,
-            "y": 250,
+            "x": 640,
+            "y": 280,
             "width": 150,
-            "height": 200
+            "height": 240
           },
           "count": 6,
           "angle": -88,
@@ -3159,6 +2605,35 @@
             200,
             240,
             235
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 630,
+            "y": 300,
+            "width": 260,
+            "height": 260
+          },
+          "count": 28,
+          "angle": -84,
+          "spread": 26,
+          "speed": 45,
+          "sway": 10,
+          "period": [1.5, 3],
+          "size": [1, 3],
+          "opacity": 0.75,
+          "color": [
+            225,
+            245,
+            255
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "grouper_stirs",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -8996,6 +8471,14 @@
                   "sprite_set": "lift",
                   "seconds": 0.83
                 }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "to_floor": true,
+                  "sprite_set": "float",
+                  "facing": "down"
+                }
               ]
             },
             {
@@ -9020,7 +8503,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -9147,7 +8631,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -9160,604 +8645,40 @@
           ],
           "then": [
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "false"
             },
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
+              "type": "traverse",
+              "to_floor": true,
+              "sprite_set": "float",
+              "facing": "down",
               "then": [
                 {
-                  "type": "traverse",
-                  "path": [
-                    [480, 650]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
+                  "type": "play_pose",
+                  "facing": "down",
+                  "steps": [
                     {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
+                      "sprite_set": "settle",
+                      "seconds": 0.83
                     }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [560, 620]
                   ],
-                  "seconds": 1.4,
-                  "from_here": true,
                   "then": [
                     {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [420, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
+                      "type": "set_character",
+                      "sprite_set": "idle"
+                    },
                     {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [420, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [640, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [600, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 620]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 600]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "boiler"
-                }
-              ],
-              "then": [
-                {
-                  "type": "traverse",
-                  "path": [
-                    [560, 620]
-                  ],
-                  "seconds": 1.4,
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "play_pose",
-                      "facing": "down",
-                      "steps": [
-                        {
-                          "sprite_set": "settle",
-                          "seconds": 0.83
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "afloat",
-                          "value": "false"
-                        },
-                        {
-                          "type": "set_character",
-                          "sprite_set": "idle"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/boots_on.mp3"
-                        }
-                      ]
+                      "type": "play_sound",
+                      "sound": "audio/boots_on.mp3"
                     }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -11988,11 +10909,34 @@
               "sound": "audio/basket.mp3"
             },
             {
-              "type": "message",
-              "text": "Clamp coming down. Screw it over the coupling behind your helmet.",
-              "speaker": "teo",
-              "style": "radio",
-              "voice": "audio/voice/teo_e548a5ac.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Clamp coming down. Screw it over the coupling behind your helmet.",
+                      "speaker": "teo",
+                      "style": "radio",
+                      "voice": "audio/voice/teo_e548a5ac.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 3.4,
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "basket",
+                      "path": [
+                        [772, 0]
+                      ],
+                      "seconds": 2.6
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -12011,66 +10955,89 @@
           ],
           "then": [
             {
+              "type": "show_object",
+              "object": "basket"
+            },
+            {
+              "type": "move_object",
+              "object": "basket",
+              "path": [
+                [772, 560]
+              ],
+              "seconds": 2.6
+            },
+            {
+              "type": "add_item",
+              "item": "lamp"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/basket.mp3"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
                     {
-                      "type": "show_object",
-                      "object": "basket"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "basket",
-                      "path": [
-                        [772, 560]
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "equip_item",
+                              "item": "lamp"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "lamp_on",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "lamp",
+                              "points": 1
+                            },
+                            {
+                              "type": "message",
+                              "text": "Lamp's on its way. The cable rides with your hose; don't knot them.",
+                              "speaker": "teo",
+                              "style": "radio",
+                              "voice": "audio/voice/teo_eb77895c.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I clip the lamp to my breastplate. It throws a hard white circle wherever I look.",
+                              "voice": "audio/voice/ida_0618b9af.mp3"
+                            }
+                          ]
+                        }
                       ],
-                      "seconds": 2.6
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "lamp"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/basket.mp3"
-                    },
-                    {
-                      "type": "equip_item",
-                      "item": "lamp"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "lamp_on",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "lamp",
-                      "points": 1
-                    },
-                    {
-                      "type": "message",
-                      "text": "Lamp's on its way. The cable rides with your hose; don't knot them.",
-                      "speaker": "teo",
-                      "style": "radio",
-                      "voice": "audio/voice/teo_eb77895c.mp3"
+                      "in_view": true
                     }
                   ]
                 },
                 {
-                  "wait": 0.5,
-                  "after_voice": true,
+                  "wait": 3.4,
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "I clip the lamp to my breastplate. It throws a hard white circle wherever I look.",
-                      "voice": "audio/voice/ida_0618b9af.mp3"
+                      "type": "move_object",
+                      "object": "basket",
+                      "path": [
+                        [772, 0]
+                      ],
+                      "seconds": 2.6
                     }
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -13924,10 +12891,6 @@
                     {
                       "type": "advance_phase",
                       "phase": "noon"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "grouper_out"
                     }
                   ]
                 }
@@ -13950,16 +12913,36 @@
                   "after_voice": true,
                   "effects": [
                     {
+                      "type": "show_object",
+                      "object": "grouper_out"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "grouper_stirs",
+                      "value": "true"
+                    },
+                    {
                       "type": "move_object",
                       "object": "grouper_out",
                       "path": [
-                        [620, 420],
-                        [1060, 300]
+                        [760, 540],
+                        [900, 520],
+                        [1120, 430]
                       ],
-                      "seconds": 4.0,
+                      "seconds": 5.2,
                       "facing": "right",
-                      "hide_at_end": true,
-                      "fade_out": 0.6
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 3.0,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "grouper_stirs",
+                          "value": "false"
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -14002,12 +12985,12 @@
       "name": "Funnel mouth",
       "description": "The open end of the funnel.",
       "position": {
-        "x": 460,
-        "y": 260
+        "x": 615,
+        "y": 255
       },
       "size": {
-        "width": 150,
-        "height": 200
+        "width": 185,
+        "height": 315
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -14059,8 +13042,8 @@
         }
       ],
       "walk_to": {
-        "x": 552,
-        "y": 604,
+        "x": 700,
+        "y": 640,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -14071,8 +13054,8 @@
       "name": "Bartholomew",
       "description": "Bartholomew.",
       "position": {
-        "x": 540,
-        "y": 430
+        "x": 708,
+        "y": 470
       },
       "size": {
         "width": 10,
@@ -14090,7 +13073,8 @@
         "rows": 1,
         "frame_rate": 1.2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "fade_in": 0.9
       },
       "initial_state": "default",
       "initially_visible": false
@@ -23619,9 +22603,9 @@
           "enter": 0,
           "leave": 10,
           "path": [
-            [900, 600],
+            [1040, 600],
             [500, 600],
-            [60, 620]
+            [-90, 620]
           ],
           "flip": true
         },
@@ -23632,9 +22616,9 @@
           "enter": 10,
           "leave": 20,
           "path": [
-            [900, 620],
+            [1040, 620],
             [500, 600],
-            [60, 620]
+            [-90, 620]
           ],
           "flip": true
         },
@@ -23645,9 +22629,9 @@
           "enter": 20,
           "leave": 30,
           "path": [
-            [900, 620],
+            [1040, 620],
             [500, 600],
-            [60, 620]
+            [-90, 620]
           ],
           "flip": true
         },
@@ -23658,7 +22642,7 @@
           "enter": 30,
           "leave": 40,
           "path": [
-            [900, 640],
+            [1040, 640],
             [700, 620]
           ],
           "flip": true,

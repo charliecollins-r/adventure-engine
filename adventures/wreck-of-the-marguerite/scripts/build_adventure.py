@@ -208,11 +208,6 @@ DEEP = ['hold', 'engine', 'boiler']
 AFLOAT, BOOTED = F('afloat'), NF('afloat')
 IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
 
-# where she settles when she puts her boots back on, room by room (a spot on that room's floor)
-SINK_TO = {'promenade': (480, 600), 'staircase': (480, 650), 'ballroom': (560, 620), 'cabin14': (420, 600),
-           'dining': (480, 600), 'galley': (420, 600), 'music': (640, 600), 'purser': (480, 600),
-           'wireless': (600, 600), 'bridge': (480, 620), 'hold': (480, 600), 'engine': (480, 600),
-           'boiler': (560, 620)}
 # the lift and the settle play toward us, at their sheets' own pace, then she is herself (afloat or booted) again
 def LIFT(set_name, then=None):
     meta = json.load(open(os.path.join(SCN, f'sprites/ida_{set_name}.json')))
@@ -221,7 +216,11 @@ def LIFT(set_name, then=None):
     return {**d, 'then': then} if then else d
 
 
-BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift'),
+# Boots off and on happen where she stands, anywhere on the floor (owner, Dec 19 2026): she rises in place, and
+# settles straight down onto the standing floor below her (traverse `to_floor`), never walked across the room. Each
+# switch first puts the new floor in force, so the drift is to that floor; already on it, there is no drift.
+TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float', 'facing': 'down'}
+BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift', then=[TO_FLOOR]),
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
                     "Floating, I can reach anything. I just can't push anything.")])]
@@ -231,10 +230,8 @@ def UNCLIP_THEN(effects):
             LIFT('lift', then=list(effects))]
 
 
-BOOTS_ON = [*[IF([INV(r)], [TRAVERSE([SINK_TO[r]], from_here=True, seconds=1.4,
-                                     then=[LIFT('settle', [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'),
-                                                           *SFX('boots_on')])])])
-              for r in SINK_TO]]
+BOOTS_ON = [SF('afloat', 'false'),
+            {**TO_FLOOR, 'then': [LIFT('settle', [SET_CHAR(sprite_set='idle'), *SFX('boots_on')])]}]
 OPEN_WATER = ['descent', 'bow', 'funnel', 'stern']
 BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
                             SAY("I unclip one boot, and both feet float up past my knees. The whole sea wants me on "
@@ -302,9 +299,9 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     # both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands), then the line
     U('clamp', LEAK_FIX, [F('leak')]),
     U('leak', SAY("Bubbles from the coupling behind my helmet. The clamp from Teo's basket goes on it."), [F('leak')]),
-    I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')]),
-    I('hand', BLOW_UP, [BOOTED, IN_ANY(OPEN_WATER), NF('climax')]),
-    I('hand', BOOTS_ON, [AFLOAT]),
+    I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')], in_place=True),
+    I('hand', BLOW_UP, [BOOTED, IN_ANY(OPEN_WATER), NF('climax')], in_place=True),
+    I('hand', BOOTS_ON, [AFLOAT], in_place=True),
     U('photograph', SAY("Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.")),
     U('lamp', SAY("It's clipped to my breastplate already, shining on whatever I look at.")),
 ], color='transparent', label='', walk_to=False, look_range=False)
@@ -496,7 +493,9 @@ BASKET_UP = MOVE_OBJ('basket', [(772, 0)], 2.6)
 
 def basket(things, line):
     """The basket comes down the line with `things` in it; she takes them and it goes back up."""
-    return [SHOW('basket'), BASKET_DOWN, *[ADD(t) for t in things], *SFX('basket'), *line]
+    return [SHOW('basket'), BASKET_DOWN, *[ADD(t) for t in things], *SFX('basket'),
+            # back up the line once she has had time to take them out (it arrives in 2.6 s), over Teo's words
+            SEQ(BEAT(*line), BEAT(BASKET_UP, wait=3.4), in_view=False)]
 
 
 bow_objs = [
@@ -633,12 +632,16 @@ promenade_objs = [
 ]
 
 # ── the funnel: the bell that calls Bartholomew out ─────────────────────────────────────────────────────────────
+# he comes out of the funnel's dark (fading up inside its mouth, a stir of bubbles round him), swims toward us and
+# away round the hull to the right, off the frame: never popping in or out
+GROUPER_MOUTH = (708, 470)
 RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_bell'),
-        SHOW('grouper_out'),
         SEQ(BEAT(SAY("I swing the hammer into the funnel's side. It rings like a church bell, long and low, and "
                      "the whole reef goes still.")),
-            BEAT(MOVE_OBJ('grouper_out', [(620, 420), (1060, 300)], 4.0, facing='right', hide_at_end=True,
-                          fade_out=0.6),
+            BEAT(SHOW('grouper_out'), SF('grouper_stirs'),
+                 MOVE_OBJ('grouper_out', [(760, 540), (900, 520), (1120, 430)], 5.2, facing='right',
+                          hide_at_end=True),
+                 DELAY(3.0, [SF('grouper_stirs', 'false')]),
                  SAY("And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks "
                      "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
             in_view=False)]
@@ -655,13 +658,13 @@ funnel_objs = [
         U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, "
                                                "then come back to see what made it.")]),
     ], walk_to=(400, 520, 'up'), look_range=False),
-    obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 460, 260, 150, 200, [
+    obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 615, 255, 185, 315, [
         I('hand', [SAY("I crawl into the funnel's mouth and lie still in the dark."), {'type': 'start_hiding'}],
           [NEAR('sully')]),
         I('look', SAY("Its open end, ringed with coral. A diver could hide in there.")),
         I('hand', SAY("Dark inside, and big enough to lie in.")),
-    ], walk_to=(560, 520, 'up'), hiding_spot=True, look_range=False),
-    prop('grouper_out', 'Bartholomew', 540, 430, S('grouper', pass_through=True), visible=False),
+    ], walk_to=(700, 640, 'up'), hiding_spot=True, look_range=False),
+    prop('grouper_out', 'Bartholomew', *GROUPER_MOUTH, S('grouper', pass_through=True, fade_in=0.9), visible=False),
     obj('funnel_portholes', 'Portholes', 'A row of portholes along her side.', 140, 20, 620, 80, [
         I('look', SAY("A row of portholes along her side, every one a dark eye.")),
     ], look_range=False),
@@ -1546,8 +1549,12 @@ views = [
           motes([[300, 60], [600, 60], [560, 480], [320, 480]], 8),
           BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=HOSE_FROM["promenade"]),
     view('funnel', 'The Funnel', funnel_objs, (200, 640, 'right'),
-         [bubbles({'x': 460, 'y': 250, 'width': 150, 'height': 200}, 6),
-          motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10)], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
+         [bubbles({'x': 640, 'y': 280, 'width': 150, 'height': 240}, 6),
+          motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10),
+          # Bartholomew stirring out of the funnel's mouth: a slow boil of bubbles round him for a few seconds
+          {'kind': 'drift', 'region': {'x': 630, 'y': 300, 'width': 260, 'height': 260}, 'count': 28, 'angle': -84,
+           'spread': 26, 'speed': 45, 'sway': 10, 'period': [1.5, 3], 'size': [1, 3], 'opacity': 0.75,
+           'color': [225, 245, 255], 'when': [F('grouper_stirs')]}], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
     view('stern', 'The Stern', stern_objs, (220, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
@@ -1765,10 +1772,10 @@ SULLY_PATROL = {
     'warn_message': "A hiss, and a dark shape coming along the hull: Sully Corbett's helmet. Hide, or get inside.",
     'sprite': S('sully'), 'shadow': {'width': 54, 'height': 9, 'opacity': 0.45, 'offset_y': -2},
     'stops': [
-        {'views': ['stern'], 'enter': 0, 'leave': 10, 'path': [[900, 600], [500, 600], [60, 620]], 'flip': True},
-        {'views': ['funnel'], 'enter': 10, 'leave': 20, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
-        {'views': ['promenade'], 'enter': 20, 'leave': 30, 'path': [[900, 620], [500, 600], [60, 620]], 'flip': True},
-        {'views': ['bow'], 'enter': 30, 'leave': 40, 'path': [[900, 640], [700, 620]],
+        {'views': ['stern'], 'enter': 0, 'leave': 10, 'path': [[1040, 600], [500, 600], [-90, 620]], 'flip': True},
+        {'views': ['funnel'], 'enter': 10, 'leave': 20, 'path': [[1040, 620], [500, 600], [-90, 620]], 'flip': True},
+        {'views': ['promenade'], 'enter': 20, 'leave': 30, 'path': [[1040, 620], [500, 600], [-90, 620]], 'flip': True},
+        {'views': ['bow'], 'enter': 30, 'leave': 40, 'path': [[1040, 640], [700, 620]],
          'flip': True, 'fade_out': True},
     ],
     'on_caught': [IF([NF('sully_grace')],
@@ -2066,6 +2073,9 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
+                 'pop_in': {'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
+                                             "the funnel; he swam out of it on screen there, and is already up in "
+                                             "the chandelier when she next comes into the ballroom"},
                  'accept': {
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
                                                       "in cool water on purpose; a hue filter turns the copper teal"},
