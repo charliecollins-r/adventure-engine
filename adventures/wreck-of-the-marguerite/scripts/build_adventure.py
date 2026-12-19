@@ -530,7 +530,7 @@ bow_objs = [
         I('look', SAY("The Marguerite. She sits up on the sand as if she meant to sail again, bow first, with the "
                       "coral climbing her. Somewhere aft is a hole the size of a tram where the reef opened her.")),
         I('hand', SAY("Riveted iron under a fur of weed. Cold even through the gloves.")),
-        U('hammer', [*SFX('tap'), SAY("Two taps: all's well."), TEO("Heard you. All's well up here too.")]),
+        U('hammer', [*SFX('tap'), TEO("Heard you. All's well up here too.")]),   # the taps say it; no line reads them out
     ], look_range=False),
     obj('bow_plate', "Builder's plate", 'A brass plate on the bow.', 440, 320, 95, 60, [
         I('look', [CLOSE('closeup_bow_plate'), SF('read_1888')]),
@@ -561,20 +561,20 @@ NET_SNAG = HAZARD('net_warned',
                   "the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, "
                   "never swim through one.", burst='net_fouled')
 # In through the porthole: she rises until her helmet is in the opening and is gone, then comes out of the stair hall's
-# own open porthole, high on its left wall, into the hall (owner, Dec 19 2026: "entering from the top left ... put a
-# porthole, so that it's aligned with what you're entering from on the outside"). The hall was repainted with the two
-# portholes she saw from the deck, mirrored as seen from inside: the open one on the left, the glazed one beside it, and
-# the lit sea through the open one (build_rooms.py, edit_staircase_porthole). One way both ways: the same porthole
+# own open porthole, set in its back wall, into the hall (owner, Dec 19 2026: "put a porthole, so that it's aligned
+# with what you're entering from on the outside"; then: two portholes where neither made sense, keep one). The hall's
+# dome was repainted as one open porthole in the back wall, the lit sea through it and its light across the panelling
+# (build_rooms.py, edit_staircase_porthole). One way both ways: the same porthole
 # brings her back out onto the deck. Afloat her helmet sits about 150 units above her feet point (ida_float's hose
 # point, Dec 18 2026 redraw), so a feet point 150 below an opening's middle puts the helmet in it. Scored on arrival
 # (inside_first).
 PORTHOLE_IN = (482, 320)                    # the deck's open porthole: middle (482, 167)
-HALL_PORTHOLE = (207, 131)                  # the hall's open porthole, its middle (staircase.webp, 960x720)
+HALL_PORTHOLE = (334, 352)                  # the hall's open porthole, its middle (staircase.webp, 960x720)
 HALL_IN = (HALL_PORTHOLE[0], HALL_PORTHOLE[1] + 150)
-HALL_LAND = (290, 600)                      # where she settles, on the hall's floor below the porthole
+HALL_LAND = (350, 620)                      # where she settles, on the hall's floor below the porthole
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
-                            TRAVERSE([HALL_IN, (230, 420), HALL_LAND], 2.8, facing='down')])]
+                            TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='down')])]
 promenade_objs = [
     obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 436, 118, 92, 100, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
@@ -796,8 +796,8 @@ staircase_objs = [
     exit_obj('shaft', 'Shaft', 'A ventilation shaft in the ceiling.', (390, 0, 190, 130), (485, 300, 'up'),
              UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
              blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
-    exit_obj('hall_porthole', 'Open porthole', 'The open porthole I came in by, high on the wall.',
-             (128, 40, 160, 180), (HALL_IN[0], HALL_IN[1] + 50, 'up'),
+    exit_obj('hall_porthole', 'Open porthole', 'The open porthole I came in by.',
+             (262, 244, 145, 216), (HALL_IN[0], HALL_IN[1] + 50, 'up'),
              [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
                        then=[VIEW('promenade', at=(470, 440), walk_in=False),
                              TRAVERSE([PORTHOLE_IN, (470, 440)], 1.6, facing='down')])],
@@ -805,11 +805,6 @@ staircase_objs = [
              "promenade deck out there, and my hose going back through to Teo.",
              blocked=[([BOOTED], "The porthole's my way out, but it's up the wall. I'd have to float up to it. "
                                  "Boots off.")]),
-    obj('glazed_porthole', 'Glazed porthole', 'A porthole with its glass still in.', 298, 77, 90, 160, [
-        I('look', SAY("Its neighbour still has its glass, thick and green as a bottle. From the deck it was the one "
-                      "on the left of my way in. From in here, it's on the right.")),
-        I('hand', SAY("Screwed tight, and the glass is an inch thick. One way in is plenty.")),
-    ], look_range=False),
     obj('balustrade', 'Broken rail', 'A gilt stair rail, snapped and hanging.', 520, 270, 250, 140, [
         I('look', SAY("The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still "
                       "hangs from the gallery like a dropped necklace, by one bracket, and it groans when the "
@@ -1310,7 +1305,7 @@ FINALE = SEQ(
          after_voice=True, wait=0.8),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=0.6),
     BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
-    BEAT(WIN_CARD, after_voice=True, wait=1.0), in_view='sunset')
+    BEAT(WIN_CARD, wait=2.2), in_view='sunset')   # 2.2 s after the zoom back (1.6 s) begins: the beat before says nothing
 # Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 sunset_objs = [prop('teo_sunset', 'Teo', 560, 580, {**S('teo', pass_through=True), 'sequence': [0]}),   # bent over the Edison
@@ -2072,23 +2067,15 @@ adventure = {
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
                  'accept': {
-                     'other': {'count': 2, 'why': "sequence beats with after_voice after an unvoiced line: the engine "
-                                                   "waits the line's reading time (AdventureEngine, forReading), the lint "
-                                                   "does not know it yet; kept so the takes slot in when recorded"},
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
                                                       "in cool water on purpose; a hue filter turns the copper teal"},
-                     'showcase': {'count': 1, 'why': 'the win line waits for its take (voice_pending: no ElevenLabs budget)'},
-                     'showcase-checklist': {'count': 1, 'why': 'the voiced win waits for its take (voice_pending)'}},
+                     'choice-voice': {'count': 8, 'why': "8 conversation choices (Teo's and Odile's menus) wait for "
+                                      "Ida's takes of the questions, in the follow-up batch"}},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
                               "speaking line, so no mouth moves (talk_facing camera turns her to us).",
-                 'voice_pending': {'hero': "Ida's lines are written for takes and shown as subtitles; the "
-                                           "ElevenLabs budget was spent elsewhere",
-                                   'teo': "Teo's lines wait for takes", 'odile': "Odile's lines wait for takes",
-                                   'anton': "Anton's cylinder waits for its takes (the first to record)",
-                                   'sully': "Sully's two lines wait for takes",
-                                   'catch-alls': "the catch-alls are subtitles"}},
+                 },
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
         'made_by': 'an AI agent, plus some human love',
@@ -2321,7 +2308,19 @@ if __name__ == '__main__':
     missing = {o['id'] for o in adventure['objects']} - set(seen) - {'ida'}
     assert not missing, f'objects in no view: {missing}'
     adventure['setting']['intro_scenes'][-1]['sprites'] = landing_sprites(adventure)
-    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('reason', 'voice'),
+                                         ('warn_message', 'warn_voice')))
+    # one clip plays at a time (a new voice stops the last): where one click says several voiced lines, they become one
+    # sequence, each later line waiting for the clip before it (advkit.voice.chain_all, as Blackmarsh and Follow the
+    # Water do); every deed still runs in the first beat, and talk stays skippable
+    voicekit.chain_all(adventure, gap=0.5)
+    # the two voiced texts that aren't effects: the item tip and Sully's patrol warning
+    tip = adventure['setting'].get('item_tip')
+    if isinstance(tip, str) and tip in VOICES:
+        adventure['setting']['item_tip'] = {'text': tip, 'voice': VOICES[tip]}
+    for p in adventure['patrols']:
+        if p.get('warn_message') in VOICES:
+            p['warn_voice'] = VOICES[p['warn_message']]
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(adventure['objects'])} objects, "
           f"{len(items)} items")

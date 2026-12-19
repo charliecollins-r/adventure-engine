@@ -4,9 +4,9 @@ game's 480x270 grid.
 
     backgrounds/edit_raw/staircase_porthole.png   the stair hall repainted inside a magenta mask
                                  (backgrounds/edit_masks/, scripts/prompts/edit_staircase_porthole.txt): the glass dome
-                                 gone, two portholes in its place, the open one onto the lit sea she came in from (the
-                                 owner, Dec 19 2026). Only the masked cells (and the small porthole's whole rim) are
-                                 taken from it, cell for cell on the room's own grid; every other game pixel is the room's.
+                                 gone, one open porthole in the back wall onto the lit sea she came in from (the owner,
+                                 Dec 19 2026). Only the masked cells, the porthole's whole rim and the cells its light
+                                 changed are taken from it, cell for cell on the room's own grid; the rest is the room's.
     backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
                                  attached for its pixel size only; every other picture was drawn with bow.png attached
@@ -41,10 +41,14 @@ SINK = 2
 # whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
 # repainted area is kept.
 EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
-                       [(148, 28, 198, 89)])}
+                       [(130, 87, 206, 175)], (0, 0, 380, 240))}
+# the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
+# dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
+# every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
+CHANGED = 60
 
 
-def merge_edit(low, grid, edit, mask, ellipses):
+def merge_edit(low, grid, edit, mask, ellipses, changed_in=None):
     import numpy as np
     from PIL import Image
     b = P.fit(P.sample(P.load(os.path.join(SCN, edit)), *grid), GAME)
@@ -55,6 +59,11 @@ def merge_edit(low, grid, edit, mask, ellipses):
     for x0, y0, x1, y1 in ellipses:
         cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
         take |= ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+    if changed_in:
+        x0, y0, x1, y1 = changed_in
+        diff = np.abs(b[..., :3].astype(int) - low[..., :3].astype(int)).sum(2) > CHANGED
+        box = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+        take |= diff & box
     out = low.copy()
     out[take] = b[take][..., :low.shape[2]] if b.shape[2] >= low.shape[2] else b[take]
     return out

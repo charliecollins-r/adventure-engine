@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.59,
- "count": 42,
+ "total_usd_est": 2.657,
+ "count": 43,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -499,7 +499,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the stair hall's dome repainted as two portholes, the open one onto the lit sea she came in from (merged in game pixels by build_rooms.py; the first try showed a horizon and was re-prompted)"
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
   },
   {
    "at": "2026-12-19T16:43:30Z",
@@ -512,7 +512,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the stair hall's dome repainted as two portholes, the open one onto the lit sea she came in from (merged in game pixels by build_rooms.py; the first try showed a horizon and was re-prompted)"
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
   },
   {
    "at": "2026-12-19T16:49:43Z",
@@ -525,6 +525,19 @@
    "aspect": "4:3",
    "usd_est": 0.039,
    "use": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)"
+  },
+  {
+   "at": "2026-12-19T19:33:14Z",
+   "out": "backgrounds/edit_raw/backgrounds/edit_raw/staircase_porthole.png",
+   "prompt": "scripts/prompts/edit_staircase_porthole.txt",
+   "refs": [
+    "backgrounds/raw/staircase.png",
+    "backgrounds/edit_masks/staircase_porthole.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
   }
  ]
 }

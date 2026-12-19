@@ -116,8 +116,8 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
    float up, cut the net with the knife, float through. Teo has said where boots off is safe (his "What do I need to
    know?", and on her first arrival here: "Under it you can unclip your boots and float up"). She comes into the stair
-   hall through the open brass porthole in its upper left wall (the same porthole seen from inside, open onto lit
-   water; a glazed one beside it), drifting down to the floor; going out, she floats up and through it. Her air hose
+   hall through the one open brass porthole in its back wall (the same porthole seen from inside, open onto lit
+   water, its light across the panelling), drifting down to the floor; going out, she floats up and through it. Her air hose
    runs out of that porthole, as in every room it runs from the opening she came in by.
 4. **Staircase hub.** The deck plan (close-up) says where things are: cabins forward past the ballroom, the purser off
    the music salon, wireless and bridge up the shaft, the engine and boiler rooms below, reached from the galley's
