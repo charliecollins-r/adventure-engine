@@ -230,7 +230,10 @@ def unvoiced_lines(adventure, voices=None, skip=(), cues=None, default_cue=None,
 
 
 def _speaker_of(node, adventure):
-    """Who says a line: its `speaker`, or "hero" (no speaker, or the hero's own character.name)."""
+    """Who says a line: its `speaker`, "narrator" for an end card's narrator part (`narrator: true`), or "hero" (no
+    speaker, or the hero's own character.name)."""
+    if node.get("narrator") is True and not node.get("speaker"):
+        return "narrator"
     sp = node.get("speaker")
     return "hero" if not sp or sp == ((adventure or {}).get("character") or {}).get("name") else sp
 
