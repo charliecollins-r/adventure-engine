@@ -37,17 +37,17 @@ export function introSeconds(scenes) {
   });
   return Math.round(total * 10) / 10;
 }
-/** The opening's length (owner, Dec 19 2026: "extend the intro … to like 15 to 20 seconds"); the row allows a second
- *  either side of 15-20 for the estimate. */
-export const OPENING_MIN_S = 14;
-export const OPENING_MAX_S = 21;
-export const OPENING_ROW = 'A narrated animated opening (setting.intro_scenes): 15-20 s, two or three scenes that blend, 3-5 lines of back story for the narrator, ending on the first room';
+/** The opening's length (owner, Dec 19 2026: "extend the intro … to like 15 to 20 seconds", then "a good 20 to 30
+ *  second narrated intro, multi-scene"); the row allows a second either side of 20-30 for the estimate. */
+export const OPENING_MIN_S = 19;
+export const OPENING_MAX_S = 31;
+export const OPENING_ROW = 'A narrated animated opening (setting.intro_scenes): 20-30 s, two or three scenes that blend, 3-6 lines of back story for the narrator, ending on the first room';
 
 /** The narrator's lines in the intro: narration or card lines (not radio, not a character's quoted words). */
 export const narratorLines = (scenes) => (scenes || []).flatMap((sc) => sc?.lines || [])
   .filter((ln) => ln && (ln.style ?? 'narration') !== 'radio' && !/^["“]/.test(String(ln.text || '').trim()));
 
-/** The opening row (owner, Dec 16 2026: every adventure opens with a short animated intro; Dec 19 2026: 15-20 s, a
+/** The opening row (owner, Dec 16 2026: every adventure opens with a short animated intro; Dec 19 2026: 20-30 s, a
  *  few scenes that blend like a film, and the platform narrator reading a few lines of back story). A playable
  *  prologue with its own cutscene (The Harvest's spacewalk and abduction) counts. `warn: false`: printed as a FAIL but
  *  not raised as a warning, so the showcases built before the rule keep their --strict checks green while they get
@@ -55,7 +55,7 @@ export const narratorLines = (scenes) => (scenes || []).flatMap((sc) => sc?.line
 export function openingRow(s) {
   const st = s.setting || {};
   const scenes = Array.isArray(st.intro_scenes) ? st.intro_scenes : [];
-  const fix = 'build setting.intro_scenes in the generator: 15-20 s, two or three scenes joined by a `dissolve` (or a `cut` on a matching camera), the inciting event moving on screen with stand-in sounds and an impact cue, 3-5 short lines of back story for the platform narrator (captions wired to clip names until recorded), the last scene on the first room\'s painting with `transition: "cut"` (agent guide → The Opening Cinematic)';
+  const fix = 'build setting.intro_scenes in the generator: 20-30 s, two or three scenes joined by a `dissolve` (or a `cut` on a matching camera), the inciting event moving on screen with stand-in sounds and an impact cue, 3-6 short lines of back story for the platform narrator (captions wired to clip names until recorded), the last scene on the first room\'s painting with `transition: "cut"` (agent guide → The Opening Cinematic)';
   if (!scenes.length) {
     const cut = Object.values(st.cutscenes || {}).flat().filter(Boolean);
     if (st.prologue && cut.some(sceneMoves) && cut.some(sceneSounds))
@@ -69,10 +69,10 @@ export function openingRow(s) {
     !scenes.some(sceneSounds) && 'no sound (a scene sound, loop, sounds[] or music)',
     scenes.length < 2 && 'one scene (make two or three that blend)',
     black.length && `scene ${black.join(', ')} fades through black into the next (blend them: "transition": "dissolve", or "cut" on a matching camera)`,
-    narr < 3 && `${narr} narrator line(s) (3-5 short lines of back story)`,
-    narr > 5 && `${narr} narrator lines (keep it to 3-5)`,
-    secs > OPENING_MAX_S && `about ${secs} s long (keep it to 15-20 s: fewer or shorter lines, a smaller hold)`,
-    secs < OPENING_MIN_S && `about ${secs} s long (make it 15-20 s: a scene of back story before the inciting event)`].filter(Boolean);
+    narr < 3 && `${narr} narrator line(s) (3-6 short lines of back story)`,
+    narr > 6 && `${narr} narrator lines (keep it to 3-6)`,
+    secs > OPENING_MAX_S && `about ${secs} s long (keep it to 20-30 s: fewer or shorter lines, a smaller hold)`,
+    secs < OPENING_MIN_S && `about ${secs} s long (make it 20-30 s: a scene of back story before the inciting event)`].filter(Boolean);
   const title = st.intro_title === false ? '' : ', plus the 5 s title card before it (setting.intro_title: false drops it)';
   return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}`, warn: false }
     : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scenes, about ${secs} s, ${narr} narrator lines${title}`, warn: false };

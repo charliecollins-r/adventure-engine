@@ -136,7 +136,7 @@ test('the music plays from the first beat: a music_when that holds it back at th
   assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
 });
 
-test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 narrator lines), printed but never a warning', () => {
+test('the opening: a narrated animated intro (20-30 s, scenes that blend, 3-6 narrator lines), printed but never a warning', () => {
   const s = room();
   let r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'fail');
@@ -146,14 +146,14 @@ test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 na
     at: [1000, 160], move: { to: [520, 330], seconds: 4 } };
   s.setting.intro_scenes = [
     { background: 'backgrounds/strip.webp', lines: [{ text: 'Flores, 1953. The mail goes out on Tuesdays.', pause: 1 }],
-      hold: 5, transition: 'dissolve' },
+      hold: 9, transition: 'dissolve' },
     { background: 'backgrounds/sky.webp', sprites: [plane], sounds: [{ file: 'audio/sfx/engine.mp3' }],
       lines: [{ text: 'Two hundred miles of trees, and no road.', pause: 1 }, { text: '"Come on, girl."' }], hold: 7, transition: 'dissolve' },
     { background: 'backgrounds/crash_site.webp', sound: 'audio/sfx/crash.mp3', effects: [{ type: 'shake', amount: 6, until: 0.8 }],
       lines: [{ text: 'She walked away from it.' }], hold: 4, transition: 'cut' }];
   r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'pass', r.detail);
-  assert.match(r.detail, /3 scenes, about 18\.2 s, 3 narrator lines, plus the 5 s title card/);   // 5 + 8.4 (the lines outlast hold 7) + 4.8, no black between
+  assert.match(r.detail, /3 scenes, about 22\.2 s, 3 narrator lines, plus the 5 s title card/);   // 9 + 8.4 (the lines outlast hold 7) + 4.8, no black between
   s.setting.intro_scenes[0].transition = 'fade';                                     // through black: not a blend
   assert.match(status(s, /narrated animated opening/).detail, /scene 1 fades through black/);
   s.setting.intro_scenes[0].transition = 'dissolve';
@@ -162,11 +162,11 @@ test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 na
   s.setting.intro_scenes[1].effects = [{ type: 'particles', motion: 'fall', area: [0, 0, 960, 720], count: 40, color: [200, 200, 200] }];
   assert.equal(status(s, /narrated animated opening/).status, 'pass');               // particles move too
   s.setting.intro_scenes[2].hold = 20;                                               // too long
-  assert.match(status(s, /narrated animated opening/).detail, /about 33\.4 s long/);
+  assert.match(status(s, /narrated animated opening/).detail, /about 37\.4 s long/);
   s.setting.intro_scenes[2].hold = 4;
   const all = s.setting.intro_scenes;
   s.setting.intro_scenes = all.slice(1);                                             // no back-story scene: too short
-  assert.match(status(s, /narrated animated opening/).detail, /about 13\.2 s long \(make it 15-20 s/);
+  assert.match(status(s, /narrated animated opening/).detail, /about 13\.2 s long \(make it 20-30 s/);
   s.setting.intro_scenes = all;
   s.setting.intro_scenes[2].lines = [{ text: 'RADIO CHECK', style: 'radio' }];       // radio is a character, not the narrator
   assert.match(status(s, /narrated animated opening/).detail, /2 narrator line\(s\)/);
