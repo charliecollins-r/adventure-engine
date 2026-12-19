@@ -105,7 +105,8 @@ def master(src, dst, target=-16.0, trim=True, fx=None, bitrate="128k", start=0.0
 
 
 def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file="voices.json", log=print):
-    """Install each take ({take, clip, text, fx?, start?, end?}) as voice_dir/<clip>.mp3 and merge text -> clip path into
+    """Install each take ({take, clip, text, fx?, start?, end?, target?}) as voice_dir/<clip>.mp3 (a take's own `target`
+    LUFS wins over the file's: a radio or telephone line sits lower, advkit.audio TARGETS) and merge text -> clip path into
     voice_dir/<map_file>. Missing takes are reported and skipped. Returns the {text: path} map."""
     os.makedirs(voice_dir, exist_ok=True)
     map_path = os.path.join(voice_dir, map_file)
@@ -119,7 +120,7 @@ def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file=
             log(f"{t['clip']}: no take at {t['take']}, skipped")
             continue
         if force or not os.path.exists(clip):
-            got = master(t["take"], clip, target, fx=t.get("fx"), start=t.get("start", 0.0),
+            got = master(t["take"], clip, t.get("target", target), fx=t.get("fx"), start=t.get("start", 0.0),
                          end=t.get("end"))
             log(f"{t['clip']}: installed, {got:.1f} LUFS")
         voices[t["text"]] = clip.replace(os.sep, "/")

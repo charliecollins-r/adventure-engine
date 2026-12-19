@@ -8,7 +8,7 @@ const make = () => new AdventureEngine({
   schema_version: '1.0', metadata: { id: 'exits', title: 'Exits' }, setting: { initial_view: 'cell', exit_hints: true },
   flags: { open: 'false' }, items: [],
   views: [
-    { id: 'cell', name: 'Cell D-14', background_key: 'cell', objects: ['door', 'wall', 'late_door', 'preacher', 'gate', 'hatch'] },
+    { id: 'cell', name: 'Cell D-14', background_key: 'cell', objects: ['door', 'wall', 'late_door', 'preacher', 'gate', 'hatch', 'shaft'] },
     { id: 'yard', name: 'Exercise Yard', background_key: 'yard', objects: ['back'] },
     { id: 'chow', background_key: 'chow', objects: [] },
   ],
@@ -28,20 +28,22 @@ const make = () => new AdventureEngine({
     obj('hatch', [{ verb: 'move', when: [], then: [{ type: 'show_dialogue', prompt: 'Yard?', choices: [
       { label: 'Not today', then: [{ type: 'message', text: 'Fine.' }] },
       { label: 'Yard', then: [{ type: 'set_view', view: 'yard' }] }] }] }]),
+    obj('shaft', [{ verb: 'move', when: [], then: [{ type: 'traverse', path: [[0, 0], [0, -50]], seconds: 1, then: [{ type: 'set_view', view: 'yard' }] }] }]),
     obj('gate', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'yard' }] }]),
     obj('back', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'cell' }] }]),
   ],
 } as unknown as Adventure);
 
 describe('exitHint', () => {
-  it('names the room only while the Move that leads there can run', () => {
+  it('names the room a way out leads to, even while it is shut for now', () => {
     const e = make();
-    expect(e.exitHint('door')).toBeNull();          // locked: the first Move that holds only says so
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // locked: the Move that holds only says so; a later one leads out
     e.interact('door', 'hand');
     expect(e.exitHint('door')).toBe('Exercise Yard');
     expect(e.exitHint('wall')).toBeNull();
     expect(e.exitHint('late_door')).toBe('chow');
-    expect(e.exitHint('hatch')).toBe('Exercise Yard');   // through a dialogue choice   // inside delay_then; a view without a name falls back to its id
+    expect(e.exitHint('hatch')).toBe('Exercise Yard');   // through a dialogue choice
+    expect(e.exitHint('shaft')).toBe('Exercise Yard');   // after a carried walk (traverse.then): a float up a shaft   // inside delay_then; a view without a name falls back to its id
   });
 });
 

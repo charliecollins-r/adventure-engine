@@ -703,8 +703,8 @@ export class AdventureEngine {
   exitHint(objectId: string): string | null {
     const obj = this.objectIndex.get(objectId);
     if (!obj) return null;
-    const move = (obj.interactions ?? []).find((i) => i.verb === 'move' && this.evaluateConditions(i.when));
-    if (!move) return null;
+    const moves = (obj.interactions ?? []).filter((i) => i.verb === 'move');
+    if (!moves.length) return null;
     const dest = (effects: Effect[] | undefined): string | null => {
       for (const e of effects ?? []) {
         if (e.type === 'set_view' && e.view) return e.view;
@@ -718,13 +718,21 @@ export class AdventureEngine {
             if (d) return d;
           }
         }
-        const d = dest(e.effects) ?? (e.type === 'play_pose' || e.type === 'start_hiding' ? dest(e.then) : null);   // delay_then, or after a pose or a way into hiding
+        const d = dest(e.effects) ?? (e.type === 'play_pose' || e.type === 'start_hiding' || e.type === 'traverse'
+          ? dest(e.then) : null);   // delay_then, or after a pose, a way into hiding or a carried walk (a climb, a float)
         if (d) return d;
         for (const b of e.beats ?? []) { const db = dest(b.effects); if (db) return db; }   // a sequence's beats
       }
       return null;
     };
-    const viewId = dest(move.then);
+    // The Move that runs now names the room; a way out that is shut for now (boots on, a locked hour) still names the
+    // room its later Moves lead to, so every exit can be found by hovering.
+    const now = moves.find((i) => this.evaluateConditions(i.when));
+    let viewId = now ? dest(now.then) : null;
+    for (const m of moves) {
+      if (viewId) break;
+      viewId = dest(m.then);
+    }
     if (!viewId || viewId === this._currentViewId) return null;
     const view = this.adventure.views.find((v) => v.id === viewId);
     return view?.name ?? viewId;
