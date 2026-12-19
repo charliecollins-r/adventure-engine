@@ -6543,14 +6543,30 @@
               ]
             },
             {
-              "type": "message",
-              "text": "Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.",
-              "voice": "audio/voice/nell_986846c2.mp3"
-            },
-            {
-              "type": "message",
-              "text": "I hold the cut end over my mouth and drink.",
-              "voice": "audio/voice/nell_069dc462.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.",
+                      "voice": "audio/voice/nell_986846c2.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I hold the cut end over my mouth and drink.",
+                      "voice": "audio/voice/nell_069dc462.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -7630,20 +7646,19 @@
                   "label": "\"Which way to the river?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_river",
-                      "value": "true"
-                    },
-                    {
                       "type": "sequence",
                       "beats": [
                         {
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
-                              "speaker": "tito",
-                              "voice": "audio/voice/tito_cd6d1464.mp3"
+                              "text": "Which way to the river?",
+                              "voice": "audio/voice/nell_939f6f3c.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_river",
+                              "value": "true"
                             }
                           ]
                         },
@@ -7651,10 +7666,31 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
-                              "speaker": "tito",
-                              "voice": "audio/voice/tito_24d95829.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_cd6d1464.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_24d95829.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -7667,15 +7703,35 @@
                   "label": "\"How do you make fire when everything is wet?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_fire",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_f517b332.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do you make fire when everything is wet?",
+                              "voice": "audio/voice/nell_ebea0509.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_fire",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_f517b332.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7683,15 +7739,35 @@
                   "label": "\"Is the creek water safe?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_water",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_9ef39914.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Is the creek water safe?",
+                              "voice": "audio/voice/nell_c5702237.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_water",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_9ef39914.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7699,15 +7775,35 @@
                   "label": "\"How do I get across the gully?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_gully",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_e76b55ea.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do I get across the gully?",
+                              "voice": "audio/voice/nell_cdf773ff.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_gully",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_e76b55ea.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7715,15 +7811,35 @@
                   "label": "\"Will anyone come looking for me?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_rescue",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_df89548c.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Will anyone come looking for me?",
+                              "voice": "audio/voice/nell_d99fe019.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_rescue",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_df89548c.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7731,15 +7847,35 @@
                   "label": "\"A monkey stole my signal mirror.\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_monkey",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_b36937df.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A monkey stole my signal mirror.",
+                              "voice": "audio/voice/nell_31dd411d.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_monkey",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_b36937df.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -7754,33 +7890,81 @@
                   "label": "\"What should I watch out for?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_danger",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_b6661587.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_f91f2ffc.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_ebbd4771.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_766dbae1.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What should I watch out for?",
+                              "voice": "audio/voice/nell_f75ceefd.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_danger",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_b6661587.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_f91f2ffc.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_ebbd4771.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_766dbae1.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7788,21 +7972,57 @@
                   "label": "\"What is there to eat out here?\"",
                   "then": [
                     {
-                      "type": "meter_set",
-                      "meter": "energy",
-                      "value": "max"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_c8ba196a.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_791d2731.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What is there to eat out here?",
+                              "voice": "audio/voice/nell_67963dfe.mp3"
+                            },
+                            {
+                              "type": "meter_set",
+                              "meter": "energy",
+                              "value": "max"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_c8ba196a.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_791d2731.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7810,10 +8030,30 @@
                   "label": "\"Can you walk me out?\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_444a48da.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Can you walk me out?",
+                              "voice": "audio/voice/nell_3b2f564e.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_444a48da.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7821,10 +8061,30 @@
                   "label": "\"Thank you, Don Tito.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Go with God, and with water.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_fc8b996f.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Thank you, Don Tito.",
+                              "voice": "audio/voice/nell_6117008a.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Go with God, and with water.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_fc8b996f.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "leave": true
@@ -7848,20 +8108,19 @@
                   "label": "\"Which way to the river?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_river",
-                      "value": "true"
-                    },
-                    {
                       "type": "sequence",
                       "beats": [
                         {
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
-                              "speaker": "tito",
-                              "voice": "audio/voice/tito_cd6d1464.mp3"
+                              "text": "Which way to the river?",
+                              "voice": "audio/voice/nell_939f6f3c.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_river",
+                              "value": "true"
                             }
                           ]
                         },
@@ -7869,10 +8128,31 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
-                              "speaker": "tito",
-                              "voice": "audio/voice/tito_24d95829.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_cd6d1464.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_24d95829.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -7885,15 +8165,35 @@
                   "label": "\"How do you make fire when everything is wet?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_fire",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_f517b332.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do you make fire when everything is wet?",
+                              "voice": "audio/voice/nell_ebea0509.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_fire",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_f517b332.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7901,15 +8201,35 @@
                   "label": "\"Is the creek water safe?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_water",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_9ef39914.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Is the creek water safe?",
+                              "voice": "audio/voice/nell_c5702237.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_water",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_9ef39914.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7917,15 +8237,35 @@
                   "label": "\"How do I get across the gully?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_gully",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_e76b55ea.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do I get across the gully?",
+                              "voice": "audio/voice/nell_cdf773ff.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_gully",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_e76b55ea.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7933,15 +8273,35 @@
                   "label": "\"Will anyone come looking for me?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_rescue",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_df89548c.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Will anyone come looking for me?",
+                              "voice": "audio/voice/nell_d99fe019.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_rescue",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_df89548c.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -7949,15 +8309,35 @@
                   "label": "\"A monkey stole my signal mirror.\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_monkey",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_b36937df.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A monkey stole my signal mirror.",
+                              "voice": "audio/voice/nell_31dd411d.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_monkey",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_b36937df.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -7972,33 +8352,81 @@
                   "label": "\"What should I watch out for?\"",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "asked_danger",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_b6661587.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_f91f2ffc.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_ebbd4771.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_766dbae1.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What should I watch out for?",
+                              "voice": "audio/voice/nell_f75ceefd.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_danger",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_b6661587.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_f91f2ffc.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_ebbd4771.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_766dbae1.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -8006,21 +8434,57 @@
                   "label": "\"What is there to eat out here?\"",
                   "then": [
                     {
-                      "type": "meter_set",
-                      "meter": "energy",
-                      "value": "max"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_c8ba196a.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_791d2731.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What is there to eat out here?",
+                              "voice": "audio/voice/nell_67963dfe.mp3"
+                            },
+                            {
+                              "type": "meter_set",
+                              "meter": "energy",
+                              "value": "max"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_c8ba196a.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_791d2731.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -8028,10 +8492,30 @@
                   "label": "\"Can you walk me out?\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_444a48da.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Can you walk me out?",
+                              "voice": "audio/voice/nell_3b2f564e.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_444a48da.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -8039,10 +8523,30 @@
                   "label": "\"Thank you, Don Tito.\"",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Go with God, and with water.",
-                      "speaker": "tito",
-                      "voice": "audio/voice/tito_fc8b996f.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Thank you, Don Tito.",
+                              "voice": "audio/voice/nell_6117008a.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Go with God, and with water.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_fc8b996f.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "leave": true

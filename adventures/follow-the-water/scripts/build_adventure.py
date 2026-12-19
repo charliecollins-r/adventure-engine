@@ -472,9 +472,10 @@ fig_objs = [
         I('look', SAY("A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong "
                       "and it all drains back up.")),
         I('hand', SAY("Not by hand. With the machete: high first, then low.")),
-        U('machete', [*LESSON("Cut high first, then low, or the water runs back up the vine. It runs clear and "
-                              "tastes of nothing: that's good. Milky sap would be poison.", 'lesson_vine'),
-                      WATER(4), SF('vine_drunk'), SAY("I hold the cut end over my mouth and drink.")],
+        U('machete', [SCORE('lesson_vine', 1, bonus=True), WATER(4), SF('vine_drunk'),
+                      SEQ(BEAT(SAY("Cut high first, then low, or the water runs back up the vine. It runs clear and "
+                                   "tastes of nothing: that's good. Milky sap would be poison.")),
+                          BEAT(SAY("I hold the cut end over my mouth and drink."), after_voice=True, wait=0.4))],
           [NF('vine_drunk')]),
         U('machete', [WATER(4), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
         U('bamboo_tube', SAY("It drips slow. I'll drink it straight from the cut and save the tube for the creek.")),
@@ -551,7 +552,20 @@ CROSS = [ENERGY(-1),
          TRAVERSE([(480, 455), (560, 520), (620, 545), (680, 480), (720, 415)], 3.4, 'rope', hide_at_end=True,
                   then=[VIEW('ridge', at=(640, 660))]),
          SAY("Hand over hand down the mud, across the stream on the stones, and up the roots on the far side.")]
-ASK = lambda label, answer, when=None: CH(label, list(answer), when=when)
+def SAYS(label):
+    """Nell's own recorded take for a choice she says aloud (the label without its quotes), by exact text."""
+    return VOICES.get(label.strip().strip('"\u201c\u201d'))
+
+
+def ASK(label, answer, when=None, **kw):
+    """A question to Tito: she says it aloud (her take), then his answer once her line ends, his lines one after
+    another (each waits for the clip before it), never two at once."""
+    answer = list(answer)
+    state = [e for e in answer if e.get('type') not in ('message', 'sequence')]
+    said = [e for e in answer if e.get('type') in ('message', 'sequence')]
+    if len(said) > 1:   # voices attach by text after the build, so chain them by hand: each waits for the one before
+        said = [SEQ(BEAT(said[0]), *[BEAT(m, after_voice=True, wait=0.4) for m in said[1:]])]
+    return CH(label, [*state, *said], when=when, say=SAYS(label), **kw)
 TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
     ASK('"Which way to the river?"', [SF('asked_river'), SEQ(BEAT(TITO("Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and "
              "out again by the river. Take a light. And take water: the dark is longer than it looks.")),
@@ -589,7 +603,7 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
     ASK('"Can you walk me out?"', [
         TITO("My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are "
              "only early.")]),
-    CH('"Thank you, Don Tito."', [TITO("Go with God, and with water.")], leave=True),
+    ASK('"Thank you, Don Tito."', [TITO("Go with God, and with water.")], leave=True),
 ], speaker='tito', return_=True)   # a conversation: the questions come back after each answer (owner, Dec 19 2026)
 trail_objs = [
     obj('tito', 'Don Tito', 'An old man in a straw hat, sitting on the edge of his shelter.', 145, 340, 115, 125, [
