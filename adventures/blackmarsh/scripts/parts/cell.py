@@ -213,6 +213,10 @@ add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 83
     I("look", M("Shoes's belt buckle, at slot height. That's the whole view, most mornings.")),
 ], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True), visible_with="shoes_face",
     visible_when=[ST("tray", "full")]))
+# A slow glint on the cup's rim (build_idle_life.py cup_glint), shown exactly while the tray is: the cup is the first
+# thing the player needs, small at the room's right edge.
+add(obj("cup_glint", "", "", 779, 469.3, 10, 85, [], visible_with="tray",
+        sprite=sp("cup_glint", 5, 32, 16, 4, pass_through=True, filter="none")))
 # The guards who come to the window while the slot is open get the same: a uniform through the opening, not a gap
 # under a floating face (owner, Dec 5 2026; build_props.py guards_in_slot).
 for _g, _face, _name, _look in (("kroll", "kroll_day_face", "Kroll", "Kroll's belt and a ring of keys, through the food slot."),
@@ -759,11 +763,20 @@ CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
+# The fishing line's two parts drawn where the Hands find them (build_idle_life.py), so the first pickups are things on
+# screen, not lines hidden in a big painted thing: the white pawn at the front of the board and the loose thread off
+# the blanket's hem, each gone once taken (the flags those Hands already set). They take no clicks: the chess set's
+# and the blanket's hotspots answer as before.
+add(obj("chess_pawn_art", "", "", 481, 298.7, 10, 19, [], visible_when=[NF("pawn_taken")],
+        sprite=sp("chess_pawn", 5, 7, pass_through=True)))
+add(obj("blanket_thread_art", "", "", 225, 554.7, 14, 32, [], visible_when=[NF("thread_taken")],
+        sprite=sp("blanket_thread", 7, 12, pass_through=True)))
+PICKUP_ART = ["chess_pawn_art", "blanket_thread_art"]
 # the sun through the slit, on the floor: by the toilet in the morning, over by the bunk in the evening (build_sunbar.py)
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting"] + CELL_OBJS[16:] + SHELF_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for you, too."),
@@ -838,7 +851,7 @@ V["cell"] = view("cell", "Cell D-14", None, START,
       "Your signal lamp's still hidden."),
 ])
 V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
-    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + ["dummy_in_bunk", "grille_hole", "torch_spot"], hints=[
+    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole", "torch_spot"], hints=[
     H("Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],

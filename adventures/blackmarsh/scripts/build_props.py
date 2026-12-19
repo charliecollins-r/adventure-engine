@@ -234,12 +234,41 @@ def sock():
     print(f'sock_on_roof: frame {f.shape[1]}x{f.shape[0]}, scale 2.0')
 
 # ── Step 26: the tray on the open slot ──
+# The styrofoam cup is the first thing the player needs (it bails the toilet), but read from the raw sheet at 38 game
+# px it came out as a smudge with two dark "eyes" in its rim. It is drawn again here on the same game pixels, by hand:
+# a white rim round the cold coffee, a tapered body shaded on its right, a dark outline against the tray and the door.
+CUP_AT = (4, 0)                               # the grid's top-left in the tray's own game px
+CUP = ["..ooooo....",
+       ".oWWWWWo...",
+       "oWcCCCcWo..",
+       "oWWcccWWo..",
+       ".oWWWWlo...",
+       ".oWWWWlo...",
+       ".oWWWWlo...",
+       ".oWWWlmo...",
+       "..oWWlo....",
+       "..oWWlo....",
+       "..ooooo...."]
+CUP_INK = {'o': (66, 66, 70), 'W': (244, 244, 238), 'l': (204, 204, 198), 'm': (160, 160, 156),
+           'c': (104, 70, 44), 'C': (70, 46, 28)}
+def crisp_cup(f):
+    """Draw CUP over the tray's game-pixel array `f` (in place): the rows above the tray's rim (0-4) are replaced
+    whole, so nothing of the old cup is left beside the new one; lower down only the cup's own pixels are drawn."""
+    cx, cy = CUP_AT
+    for y, row in enumerate(CUP):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                f[cy + y, cx + x] = (*CUP_INK[ch], 255)
+            elif cy + y <= 4:
+                f[cy + y, cx + x] = 0
+
 TRAY_W = 38                                   # game px
 TRAY_AT = (150, 200)                          # bottom-centre on the slot's shelf, in food_slot_open's own (screen) pixels
 def tray():
     a, mask = keyed('sprites/raw/tray_raw.webp')
     (sl, m), = components(mask, 100000)
     f = shrink(rgba(a, sl, m), a, TRAY_W / m.shape[1], off(sl))
+    crisp_cup(f)
     f = np.repeat(np.repeat(f, 4, 0), 4, 1)                    # the slot sprite is in screen pixels, 4 per game px
     slot = np.asarray(Image.open('sprites/source/food_slot_open_empty.png').convert('RGBA')).copy()
     # build_state_sprites.py snaps the slot's crop to whole game pixels, so its grid starts at 0
