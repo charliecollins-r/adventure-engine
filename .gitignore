@@ -27,7 +27,7 @@ shots/
 full_log.json
 __pycache__/
 
-# Adventure packages built by tools/pack-scenario.mjs
+# Adventure packages built by tools/pack-adventure.mjs
 /packages/
 playthrough-out/
 

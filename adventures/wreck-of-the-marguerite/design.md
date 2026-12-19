@@ -1,0 +1,239 @@
+# The Wreck of the Marguerite — design
+
+**Audience:** grown-up adventure players, King's Quest V level (the owner, Dec 17 2026: tone, difficulty and danger,
+never adult themes or gore). **Danger:** seven ways to die, each fair: the hazard is seen or said first, and the first
+careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card in Ida's voice that ends on
+what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
+ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
+Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
+(A Second Sinking); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
+stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
+**Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
+grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
+(`tools/advkit/imagegen.py`, cap US$5.00 for the whole game, every call in `scripts/prompts/pictures.json`).
+**Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
+**Voice:** none yet (the ElevenLabs balance is about 75 credits): every line is written for takes and shown as a
+subtitle; `metadata.lint.voice_pending` says so. The plan for takes is under "Voice plan" below.
+
+## The owner's brief (condensed)
+
+A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly good and cohesive", with amazing
+colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
+never lost. 18 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
+deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
+adventure opens with a ~10 s animated intro that shows what happened.
+
+## Story
+
+**1901.** The Bellweather Line's *Marguerite*, a small, smart liner on the island run, takes the Lantern Reef passage
+at night at full speed: Captain Hale wants the Line's prize for the fastest crossing of the season. The chief engineer,
+Anton Marchand, refuses the order on the speaking tube, is overruled, and the ship strikes. Thirty-one people drown.
+The inquiry reads the bridge log ("half ahead, a sudden current") and blames the engineer, who went down with her.
+Before he went back to run the pumps, Anton borrowed the purser's dictating machine, spoke what happened into a wax
+cylinder, sealed it in a biscuit tin and wedged it where the sea couldn't reach: the bubble of air trapped in the
+crown of the boiler room. He told his wife only "It's safe where the fire lives and the sea can't reach", and put his
+wife and their daughter in a boat.
+
+**1922.** Ida Varga, 23, a salvage diver's apprentice, works for her uncle Teo off the island of Saint Ilse. The
+daughter, Odile Marchand, now a schoolteacher of 28, has paid for one day's diving with her savings. The rival crew,
+the Corbetts, have a permit to blast the hull at slack water this evening to get at the purser's safe. One of them,
+Sully Corbett, was the *Marguerite*'s cabin boy; Anton pulled him out of the flooding stokehold that night.
+
+Ida dives in a brass hard-hat helmet and a canvas dress, on an air hose and a speaking line to Teo's hand pump. She
+finds the doll Odile left in cabin 14 (Papa sewed the key to his store into it), the lamp, the tools, the purser's
+safe and its oilskin pouch, and the tin. At dusk the Corbetts tap "all clear to fire" on the hull; Ida taps back
+S-T-O-P, and a name. On the launch at sunset Odile plays the cylinder on Teo's old phonograph, and her father's voice
+says what happened and asks someone to tell his girl he stayed on purpose. Sully, alongside in his boat, hears it.
+
+## The two ways she moves (the owner's ask)
+
+| Mode | Sprite sets | Floor | What it's for |
+| --- | --- | --- | --- |
+| **Boots on** (walking) | `idle`, `walk` (a heavy, deliberate diver's walk), `talk` | the room's `walk_area`: the sand, the deck, the wall that is now a floor | anything that needs purchase: prying, turning a spanner, hammering, standing in the deep |
+| **Boots off** (floating) | `float` (her `walk` is `swim`: a slow side-on breaststroke), no footsteps | `walk_area_variants` on the flag `afloat`: the same floor plus the high places (the porthole, the bunk, the roost, the shaft, the air pocket's ledge), `motion: "smooth"` | reaching high things, going up a shaft |
+
+Boots come off and on with two HUD buttons (`setting.actions`: **Boots off**, **Boots on**), which run
+`unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
+Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
+promenade, under the overhang of the hull. Exits that need one mode say so in the other: "I'd bob straight back up:
+boots on to go down", "Boots off to rise up the shaft". The rule the player learns: **floating reaches, standing
+pushes.** Inside the boiler room's air pocket she is out of the water and heavy again, so she can pry there afloat.
+
+Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame in every set), drawn on her
+breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
+
+## The map (18 screens)
+
+```
+ SURFACE   [launch] ── [descent]
+                           │ (down the shot line)
+ OUTSIDE   [bow] ── [promenade] ── [funnel] ── [stern]
+                        │ porthole (float)
+ INSIDE    [ballroom] ── [staircase] ── [dining] ── [galley]
+               │          │      │                     │ provisions hatch (boots, lamp)
+           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler]
+                          │      │                              (hatch: spanner)
+                       [purser] [wireless] ── [bridge]
+```
+
+| View | What it is | Why it's there |
+| --- | --- | --- |
+| `launch` | Teo's launch at anchor over the wreck: the brass air pump, Teo, Odile, Teo's Edison phonograph on a crate, the diving ladder; the Corbetts' black launch across the water | The goal, the people; the ending plays here at sunset |
+| `descent` | Blue water and the shot line; turtles and a ray pass; the hull below | The going down (and up) |
+| `bow` | The bow lying on its side in white sand, coral-grown; the brass builder's plate; the anchor; the shot line's weight and Teo's basket | The leak and the basket; the year of the Line |
+| `promenade` | The promenade deck standing up like a wall of teak; deck chairs hanging; a lifeboat davit; the open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
+| `funnel` | The fallen funnel on the sand, a coral tunnel; fish | The noise that draws the grouper out; a hiding place |
+| `stern` | The rudder and the two bronze screws; the Corbetts' line; their charge at dusk | Sully's work; the climax |
+| `staircase` | The grand stair hall on its side, the hub: the deck plan, the shaft up, the hatch down is in the galley | Where everything inside starts |
+| `ballroom` | Chandeliers standing out like coral trees; Bartholomew the grouper in the forward doorway, later on his roost with a glittering hoard | The grouper; the spoon and the watch |
+| `dining` | Tables bolted to what is now the wall; silver everywhere | The spoon; the way to the galley |
+| `galley` | Copper pans, ranges, biscuit tins; the provisions hatch down | The lard; the way down |
+| `music` | The grand piano on its side; the purser's dictating machine on its stand, one cylinder slot empty | The clue: Anton spoke into it |
+| `purser` | The safe, the ledger, the pigeonholes | The riddle and the safe |
+| `cabin14` | Odile's cabin: the bunk high on the wall, Pomme in it; Anton's photograph | The doll |
+| `wireless` | The Marconi set, the spike of last messages, the Morse card | The card |
+| `bridge` | The wheel, the engine-order telegraph still at FULL AHEAD, the log, the Master's cabin door, "7" | The captain's number, the proof |
+| `hold` | Crates, a motor car on its side | The crowbar |
+| `engine` | The triple-expansion engine on its side, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
+| `boiler` | The boilers on their sides, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
+
+Close-ups (views with `back_label`, no extra screens): the photograph, the deck plan, the ledger, the Morse card, the
+builder's plate, the bridge door's plate, the message spike, the telegraph (`camera_zoom`).
+
+## The main thread (each step motivated before the player needs it)
+
+1. **Launch.** Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
+   doll) and the one thing her mother remembered: "safe where the fire lives and the sea can't reach". Teo gives the
+   signal hammer (two taps all's well, three haul me up) and the knife, and says he'll send anything she needs down
+   the shot line in his basket. Down the ladder.
+2. **Bow: the leak.** A hiss: the hose coupling weeps bubbles and Air falls each move (`meters` Air, `active_when`
+   the leak). Talk to the shot line: Teo sends a clamp down in the basket; take it, use it on herself. This teaches the
+   meter, the basket and the speaking line.
+3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
+   float up, cut the net with the knife, float through.
+4. **Staircase hub.** The deck plan (close-up) says where things are: cabins forward past the ballroom, the purser off
+   the music salon, wireless and bridge up the shaft, the engine and boiler rooms below, reached from the galley's
+   provisions hatch. "Where the fire lives" = the boiler room.
+5. **Music salon.** The purser's dictating machine has one cylinder missing from its rack and a tag in the purser's
+   hand: "Lent Mr Marchand, 11.40 p.m." So Anton recorded something.
+6. **Ballroom: Bartholomew.** A grouper the size of a piano fills the forward doorway and won't move (he snaps at the
+   knife, ignores everything). Teo on the line: "Groupers come to a knock, curious. Bang on something big that rings."
+   The funnel outside rings like a bell: hammer on the funnel (boots on), a big noise (`add_noise`), and Bartholomew
+   swims out through the funnel mouth to see. **Noon** (`advance_phase`): the sun stands straight over the wreck; when
+   she comes back in he has settled on his roost up on the great chandelier, out of the doorway.
+7. **Cabin 14.** Pomme is in the bunk, now high on the wall: float up. Anton's photograph on the wall.
+8. **Pomme goes up.** In the basket at the bow. Teo on the line: Odile is crying; then: "Papa sewed a secret into her
+   so I'd never be scared." She opens the seam and the basket comes back with a key on a brass tag, "ENG. STORE".
+   **Afternoon**: Sully Corbett goes down, patrolling the outside decks. His helmet hisses before he comes; hide (the
+   davits, the funnel, the anchor, the screws) or leave.
+9. **The deep needs light.** The galley's provisions hatch is black; Teo sends the electric lamp down in the basket
+   (its cable rides with the hose; its battery is the Lamp meter, Teo swaps it when asked). The deep costs Air each
+   move (the pump can't keep up at that depth).
+10. **Hold:** the motor car's tool roll has a crowbar. **Engine room:** the store key opens the engineer's store: a
+    spanner. The boiler-room hatch is seized; lard from the galley's crock on the threads, then the spanner turns
+    (boots on: "floating, every push pushes me").
+11. **Boiler room.** The trapped air shines like a silver ceiling. Float up to the ledge in the pocket; crack the
+    faceplate for two breaths of twenty-one-year-old air (Air +3). The tin is under a fallen grating: pry it off with
+    the crowbar (out of the water she is heavy again). In the dry she opens the tin: a wax cylinder in a cotton
+    sleeve, and a note, "For my Odile". Wax that has been dry for 21 years cracks in seawater: she won't carry it out
+    bare.
+12. **The safe.** The purser's ledger: "Combination: the Master's own door, then the year the Line was born." The
+    Master's cabin door on the bridge (up the shaft, floating, through the wireless room) says 7; the builder's plate
+    on the bow says the Line was established in 1888. 71888. Inside: gold (she leaves it), the purser's oilskin
+    pouch, and an envelope for cabin 14 with a locket in it (bonus).
+13. **The cylinder, sealed.** Back in the air pocket: oilskin pouch on the tin, the cylinder wrapped dry. **Dusk**,
+    slack water: Teo, urgent: the Corbetts have set their charge at the stern and are tapping "all clear to fire".
+14. **The climax, at the stern.** With the Morse card from the wireless room, hammer on the hull beside the charge:
+    S, T, O, P (the rhythm widget, `widget_solved`). Sully, at the charge, freezes, taps back W-H-O; she taps
+    M-A-R-C-H-A-N-D. A long pause. He lifts the charge off the plates and points up.
+15. **The ending, on the launch at sunset.** Up the shot line. Odile winds Teo's phonograph. Her father's voice.
+    Sully's boat drifts close with its engine off. The card: the inquiry reopened, the wreck a protected reef;
+    keepsakes change the epilogue.
+
+**Bonus keepsakes** (`add_score bonus`, `max_bonus` 3): Anton's pocket watch from Bartholomew's hoard (toss him the
+dining-room spoon: he lunges for the brighter thing), the locket from the safe, the false log page from the bridge.
+
+## Puzzle graph
+
+```mermaid
+graph TD
+  L[Launch: photo, hammer, knife] --> B[Bow: leak]
+  B -->|talk to shot line| CL[clamp in basket] --> FIX[clamp on hose]
+  FIX --> P[Promenade] -->|Boots off, knife on net| S[Staircase]
+  S --> M[Music: dictating machine clue]
+  S --> BR[Ballroom: Bartholomew blocks]
+  BR -->|hammer on funnel outside| NOON[Noon: doorway clear]
+  NOON --> C14[Cabin 14: Pomme, float]
+  C14 -->|basket at the bow| KEY[store key] --> AFT[Afternoon: Sully patrols]
+  S --> G[Galley: lard] -->|dark| LAMP[lamp from the basket]
+  LAMP --> H[Hold: crowbar] --> E[Engine: store key -> spanner]
+  E -->|lard + spanner, boots on| BO[Boiler: air pocket]
+  BO -->|crowbar on grating| TIN[tin: cylinder, needs a dry pouch]
+  S -->|shaft, float| W[Wireless: Morse card] --> BRG[Bridge: door 7]
+  B -->|plate| Y[1888]
+  BRG & Y --> SAFE[Purser: safe 71888 -> oilskin]
+  SAFE & TIN --> SEAL[sealed cylinder] --> DUSK[Dusk: charge set]
+  DUSK -->|Morse card + hammer at stern| STOP[S-T-O-P] --> UP[up the line] --> WIN[sunset: the cylinder plays]
+```
+
+## Items (20, each with one job)
+
+| Item | From | For |
+| --- | --- | --- |
+| Weighted boots (worn) | on her feet | walking; off to float (HUD buttons) |
+| Signal hammer | Teo | the funnel (noise), the Morse taps |
+| Diving knife | Teo | the ghost net on the porthole; the tin's wax seal |
+| Odile's photograph | Odile | cabin 14 and Pomme (a close-up) |
+| Hose clamp | the basket | the leak |
+| Electric lamp | the basket | the deep (Lamp meter; worn on her chest) |
+| Pomme | cabin 14 | sent up to Odile |
+| Engine store key | the basket (from Pomme) | the engineer's store |
+| Crowbar | the hold's motor car | the grating over the tin |
+| Spanner | the engineer's store | the boiler-room hatch |
+| Crock of lard | the galley | the seized hatch bolts |
+| Ledger page | the purser's office | the safe's riddle |
+| Oilskin pouch | the safe | keeping the cylinder dry |
+| Sealed cylinder | the air pocket | the ending |
+| Morse card | the wireless room | tapping S-T-O-P |
+| Silver spoon | the dining saloon | tossed to Bartholomew for the watch |
+| Anton's pocket watch (bonus) | Bartholomew's hoard | the epilogue |
+| The locket (bonus) | the safe | the epilogue |
+| The false log page (bonus) | the bridge | the epilogue |
+| Teo's note | with the key | what Odile said (a Look clue) |
+
+Teo grumbles when her net bag gets heavy (`item_count`).
+
+## Engine features this game shows (the first to use the ones in bold)
+
+**`equip_item`/`unequip_item`** (boots, lamp), **`add_noise`/`set_noise`**, **`noise_above`/`noise_below`** (the
+grouper, Sully), **`meter_below`** (Air, Lamp), **`advance_phase`** (morning, noon, afternoon, dusk),
+**`checkpoint_is`** (each outside deck in the afternoon), **`widget_solved`** (the safe, the Morse), **`item_count`**
+(the net bag), **`object_hidden`**; and `walk_area_variants`, sprite sets swapped with `set_character` (a set's
+`walk`), `setting.actions`, a patrol with warnings, grace and hiding, a keypad and a rhythm widget, a wearable on an
+anchor, `object.line` (the shot line, the hose), `move_object` (turtles, the ray, the grouper, the basket), `camera_zoom`
+(the telegraph), `view.foreground`, `view.particles` (bubbles, plankton, sunbeams), `sprite.glow` (the lamp only),
+comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the journal, passwords, `intro_scenes`.
+
+## The opening (intro_scenes, about 12 s)
+
+1. Night, 1901 (the reef painting under a dark `shade`, stars twinkling): the liner crosses at speed, every porthole
+   lit; a telegraph rings twice. "The Lantern Reef, 1901."
+2. A grinding crunch, the picture shakes, the liner tilts and its lights go out; bubbles rise.
+   "Thirty-one lives. One man blamed."
+3. Morning, 1922, the same water turquoise: Teo's launch drifts in from the right; a splash. "Saint Ilse, 1922."
+
+## Engine requests
+
+- An `item_equipped` condition: the boots are equipped and unequipped with `equip_item`/`unequip_item`, but no
+  condition reads it, so the game keeps a flag (`afloat`) beside it.
+- A wearable's overlay is drawn only on sets with its anchor: the lamp has `chest` points on every set; a single
+  picture can't light up, so the lit lamp is a room light in `lighting_variants`, not on her.
+- `phases[].starts_when` is in the schema but the engine never reads it: a phase only changes with `advance_phase`.
+  The game advances `afternoon` after the key and `dusk` after the cylinder is sealed, explicitly.
+- `tools/playthrough/route-check.mjs` has no step for `setting.actions` or a rhythm widget, so the boots also toggle
+  with a Hand on Ida, and the Morse card used on the hull is a second way to tap STOP.
+- The validator's "sequence beat waits for a voice, but the beat before has no voiced line" warning ignores that the
+  engine waits an unvoiced line's reading time; the game accepts 40 of them (`metadata.lint.accept`) so the takes
+  slot in when recorded.
+- The soft-lock search could not leave a close-up sub-view opened (an item's examine) from inside another close-up:
+  every close-up here is a `show_closeup` picture instead.

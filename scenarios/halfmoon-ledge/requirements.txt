@@ -1,6 +1,0 @@
-# Python packages for this scenario's scripts (tools/advkit, tools/sfx.py, tools/chiptune.py). Also needed:
-#   ffmpeg (audio), Node 20+ (validator, soft-lock search, playthrough), Playwright with Chromium (make.py play)
-numpy>=1.26
-scipy>=1.11
-Pillow>=10.0
-opencv-python-headless>=4.8

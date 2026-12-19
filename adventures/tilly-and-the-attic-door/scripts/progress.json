@@ -1,0 +1,113 @@
+{
+ "phase": "Round 22 (11 personas): 8.91, red, 3 of 11 ready; the agent's art fixes are in, what is left is the owner's",
+ "grid": "painted 1376x768 (gouache)",
+ "steps": [
+  {
+   "name": "Design and generator",
+   "state": "done",
+   "note": "scripts/build_adventure.py"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "the owner's Gemini pictures, poses from his sheets"
+  },
+  {
+   "name": "Opening cinematic",
+   "state": "done",
+   "note": "12 s: rain, the lock, Tilly walks in"
+  },
+  {
+   "name": "Music",
+   "state": "done",
+   "note": "the owner's attic theme and win music"
+  },
+  {
+   "name": "Voices",
+   "state": "done",
+   "note": "148 of 151 lines (b5, Aspyn and Frank Sullivan)"
+  },
+  {
+   "name": "Proof and route",
+   "state": "done",
+   "note": "exhaustive, 0 soft-locked; route wins (66 steps)"
+  },
+  {
+   "name": "Panel rounds 1-22",
+   "state": "done",
+   "note": "round 21: 8.62; round 22: 8.91 (best)"
+  },
+  {
+   "name": "Owner's runbook: pictures",
+   "state": "blocked",
+   "note": "climb, empty lid, win chair, half-open lid, shelf reach with the magnet (the round door, lantern and door swing done by the agent)"
+  },
+  {
+   "name": "Owner's runbook: sound",
+   "state": "blocked",
+   "note": "real rain, payoff foley, a purr"
+  },
+  {
+   "name": "Owner's runbook: voices",
+   "state": "blocked",
+   "note": "item tip, 28 catch-alls, 2 lines (RUNBOOK 10-12)"
+  }
+ ],
+ "issues": [
+  "Real foley and rain are synthesised stand-ins under a fully acted voice track (owner asks 9, 10)",
+  "The 28 catch-alls and the item tip are the only silent text (owner asks 7, 8)",
+  "Grandpa never says the challenge or shows his face (owner asks 0, 1)",
+  "The shelf reach shows empty hands, the magnet already gone (owner ask 3)",
+  "The win painting: Tilly perches on the cat's chair (one agent edit came back unchanged)"
+ ],
+ "spend": {
+  "gemini_usd": 0.134,
+  "gemini_calls": 2,
+  "voice_credits": 4994,
+  "gemini_cap_usd": 0.5
+ },
+ "spend_note": "Pictures were made by the owner in the Gemini app, except two agent edits on Dec 17 2026 ($0.134: the clue's round door with no chest lantern, used; the win chair, came back unchanged); voices: b5 4,040 + the hint takes 954 credits on record (earlier batches not logged).",
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "finish_extra": [
+  {
+   "part": "Catch-alls, one take (RUNBOOK 11)",
+   "lines": 28,
+   "chars": 1064
+  },
+  {
+   "part": "Re-records the panel asked for (Grandpa, six quips, Biscuit), estimated",
+   "lines": 16,
+   "chars": 1000
+  }
+ ],
+ "other_cost": [
+  {
+   "item": "Pictures: the climb, empty lid, win chair, half-open lid, shelf reach and Grandpa at the door",
+   "count": 6,
+   "usd": 0.39,
+   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
+  },
+  {
+   "item": "Music: a sting for the climax and the key",
+   "count": 1,
+   "cost": "owner's recording"
+  },
+  {
+   "item": "Sounds: rain bed, payoff foley set, a purr",
+   "count": 3,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "attic": "/_blob/62c82fd74b2b4dfe5d9d281720745458"
+ },
+ "checks": {
+  "validator": "0 errors, 0 warnings (Dec 17)",
+  "proof": "34 states, exhaustive, 0 soft-locked (Dec 17)",
+  "route-check": "wins in 66 steps, 20 of 20 points (Dec 17)"
+ }
+}
