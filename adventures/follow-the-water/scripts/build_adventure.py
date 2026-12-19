@@ -97,6 +97,19 @@ PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.0)
 STEPS = [f'audio/steps/leaf_step_{i}.mp3' for i in range(1, 7)]
 HANDS = NELL['hands']          # her right hand on every idle, walk and talk frame (build_sprites.py): the torch's grip
 IDLE = S('nell_idle', talk='talk', anchors={'hand': HANDS['nell_idle']})
+# the deaths' own sets (owner, Dec 19 2026: "those little one-off animations are what give these games their charm"):
+# eating something bad, sickening, slipping, tumbling, sliding, lying where she landed, pulled under by the river or
+# the mud, the snake's strike, the torch dying in bad air, and a vulture for the second dry-out
+DEATH_SETS = ('poisoned', 'sicken', 'slip', 'tumbling', 'slide', 'landed', 'swept', 'mired', 'bitten', 'dead_air',
+              'dry_out')
+
+
+def ANIM(name):
+    """Seconds a hero set takes to play once (its frames at its frame rate; build_sprites.py wrote them)."""
+    d = json.load(open(os.path.join(SCN, 'sprites', f'nell_{name}.json')))
+    return round(d['columns'] / max(1, d['frame_rate']), 2)
+
+
 character = {
     'name': 'Nell',
     'sprite_sets': {
@@ -106,6 +119,7 @@ character = {
         'rope': S('nell_rope_r', directions=['right']),
         'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
         'croc_attack': S('nell_croc_attack'),    # the reservoir's crocodile bursting out beside her (CROC_DEATH below)
+        **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
         'sit': S('nell_sit'),                    # the opening: sitting against the Cub while she gets her breath
         'getup': S('nell_getup'),                # ... then onto her knees and up, a hand to her head (GET_UP below)
     },
@@ -152,16 +166,42 @@ def FALL(seconds, sprite_set='collapse', then=(), **step):
     return {'type': 'play_pose', 'steps': [st], **({'then': list(then)} if then else {})}
 
 
-def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False):
+def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None, facing=None, go=None,
+          then_go=None, via=None, after=(), fade=None, instead=None):
     """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river).
-    fall=True: she crumples where she stands as she says it, and stays down under the card."""
+    fall=True: she crumples where she stands as she says it, and stays down under the card.
+    sets=[(set, seconds or None), ...]: her own death moment (owner, Dec 19 2026), played where she stands, each set
+    at least as long as it takes to play; the card comes in its `then`, so she stays on the last frame under it.
+    go=[...]: she walks there first (from wherever she is); via=(path, seconds, set): then she is carried along a path
+    drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set): after the sets she is
+    carried along a path drawn with that set and gone (over the falls). after: effects as the card comes."""
     off = [TRAVERSE(gone, 1.4, 'walk', from_here=True, hide_at_end=True)] if gone else []
     wait = max(2.6, round(len(line) / 16, 1))
+    card = [*after, DIE(title, reason, **DEATH_SOUND)]
+    if sets:
+        steps = []
+        for n, (name, secs) in enumerate(sets):
+            st = {'sprite_set': name, 'seconds': secs or ANIM(name) + 0.6}
+            if n == len(sets) - 1 and not then_go:
+                st['seconds'] = max(st['seconds'], wait)
+            if fade and n == fade[0]:
+                st['effects'] = [CUE('fade_to_black', seconds=fade[1], hold=fade[2], fade_back=fade[3])]
+            steps.append(st)
+        if then_go:
+            path, secs, sset = then_go
+            card = [TRAVERSE(path, secs, sset, hide_at_end=True, then=card)]
+        pose = {'type': 'play_pose', 'steps': steps, 'then': card, **({'facing': facing} if facing else {}),
+                **({'instead_of': list(instead)} if instead else {})}
+        if via:
+            pose = TRAVERSE(via[0], via[1], via[2], then=[pose])
+        if go:
+            pose = TRAVERSE(go, None, 'walk', from_here=True,
+                            **({'facing': facing} if facing else {}), then=[pose])
+        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), pose), in_view=False)
     if fall:
-        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), FALL(wait, then=[DIE(title, reason, **DEATH_SOUND)])),
-                   in_view=False)
+        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), FALL(wait, then=card)), in_view=False)
     return SEQ(BEAT(SAY(line), *off, CUE(cue, seconds=1.2)),
-               BEAT(DIE(title, reason, **DEATH_SOUND), wait=wait), in_view=False)
+               BEAT(*card, wait=wait), in_view=False)
 
 
 def WARNED(flag, warn, death, verbs=('hand',), when=()):
@@ -174,7 +214,8 @@ def WARNED(flag, warn, death, verbs=('hand',), when=()):
 
 RAW_DEATH = DEATH("I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.", "Clear as Gin",
                   "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. "
-                  "Creek water gets boiled: a green bamboo pot, and the fire at the crash.")
+                  "Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                  sets=[('sicken', None)])
 
 
 # Pruitt's lessons (bonus points, setting.max_bonus): twelve real tricks off the path, each said once (two on the terrace across the reservoir)
@@ -419,7 +460,8 @@ falls_objs = [
                                    "drop and I scramble back onto the rock. That moss is wet as soap.")],
                 DEATH("I edge out again for a better look. This time the moss goes first, and I go after it.",
                       "Follow the Water", "You followed it, all right. Pruitt meant downhill the slow way. The way down "
-                      "is over the ridge, not over the falls.", cue='shake', gone=[(470, 490), (425, 470)])),
+                      "is over the ridge, not over the falls.", cue='shake', facing='left', sets=[('slip', 0.7)],
+                      then_go=([(470, 498), (432, 520), (404, 620), (396, 760)], 1.6, 'tumbling'))),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
         U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
         U('bamboo_tube', SAY("I'll fill it at the creek, where I don't have to lean over a drop.")),
@@ -663,7 +705,8 @@ trail_objs = [
                       "is deeper than it looked.", "Mud Season",
                       "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a "
                       "liana round the ceiba first: a hand line, down and across.", cue='shake',
-                      gone=[(520, 500), (575, 560)]),
+                      go=[(520, 500)], facing='right', via=([(548, 536), (590, 600)], 0.8, 'slide'),
+                      sets=[('mired', None)]),
                 verbs=('move', 'hand'), when=[NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
         U('liana', SAY("Tied to what? It needs an anchor at the top. Something rooted.")),
@@ -692,7 +735,7 @@ trail_objs = [
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
 BERRY_DEATH = DEATH("I eat a handful. Sweet, then bitter. Then my tongue goes numb.", "Pretty Berries",
                     "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
-                    "the creek, and you knew their name.", fall=True)
+                    "the creek, and you knew their name.", sets=[('poisoned', None)])
 ridge_objs = [
     obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280, [
         I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "
@@ -775,7 +818,7 @@ cave_objs = [
                 DEATH("I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head "
                       "swims, and the walls lean in to meet me.", "Dead Air",
                       "The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch "
-                      "leans toward the way out: the stream passage.", cue='dim', fall=True),
+                      "leans toward the way out: the stream passage.", cue='dim', sets=[('dead_air', None)]),
                 verbs=('move',), when=[HAS('torch')]),
         I('move', SAY("Into a crack in the dark? Not without a light.")),
         I('hand', SAY("Dry rock, cool and still.")),
@@ -831,10 +874,15 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
 # reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
+# the bite is staged on her own `bitten` set (the snake composed at her side, build_sprites.py): she walks round to
+# stand just right of where it lies, facing it, so the drawn snake lands on the real one's spot (660, 470)
+_SN = NELL['poses']['bitten']['snake']
+BITE_SPOT = (round(660 + _SN[0] * 2), round(470 + _SN[1] * 720 / 270))
 SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
                    "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
                                   "reach: rap the heap with the machete from the near end, and let it go.",
-                   cue='shake', fall=True)
+                   cue='shake', go=[BITE_SPOT], facing='left', sets=[('bitten', None)], instead=['snake'],
+                   after=[HIDE('snake')])
 SNAKE_WARN = [SF('snake_warned'),
               SAY("I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm "
                   "gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.")]
@@ -917,7 +965,7 @@ river_objs = [
                 DEATH("I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot "
                       "faster than it looks from the bar.", "Brown Water",
                       "The river was always going to the sea, and now so were you. Stay on the bar and let them come "
-                      "to you: fire, smoke, the mirror.", cue='shake', gone=[(470, 468), (500, 440)]),
+                      "to you: fire, smoke, the mirror.", cue='shake', go=[(490, 452)], sets=[('swept', None)]),
                 verbs=('move', 'hand')),
         U('mirror', SAY("Nothing out there to aim at but water."), [NF('launch_here')]),
         U('bamboo_tube', SAY("River water's worse than the creek's. My tube's for clear water.")),
@@ -1095,9 +1143,10 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),
-                           DELAY(0.5, [TRAVERSE([STAIR_FOOT], 0.35, 'walk', facing='up', then=[
-                               FALL(5.2, then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
-                                   "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])])])),
+                           {'type': 'play_pose', 'steps': [{'sprite_set': 'slip', 'seconds': 0.6}], 'then': [
+                            TRAVERSE([STAIR_FOOT], 0.6, 'tumbling', facing='left', then=[
+                               FALL(5.2, 'landed', then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
+                                   "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])]}])),
                   in_view=False)
 ruin_objs = [
     obj('stair', 'Stone stair', 'A broken stair straight up the front of the mound.', 420, 190, 140, 290, [
@@ -1307,11 +1356,13 @@ def FOOD(id, name, desc, at, look, eat, sprite=None, walk_to=None, box=(70, 36),
 JUMBIE_DEATH = DEATH("I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what "
                      "it was.", "Pretty as Beads",
                      "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the "
-                     "class and Tito named them. The forest had figs and fruit in nearly every clearing.", fall=True)
+                     "class and Tito named them. The forest had figs and fruit in nearly every clearing.", cue='shake',
+                     sets=[('poisoned', None)])
 MUSHROOM_DEATH = DEATH("I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.",
                        "Mycology 101",
                        "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white "
-                       "ones twice over. There was ramón fruit under the same roots.", fall=True)
+                       "ones twice over. There was ramón fruit under the same roots.",
+                       sets=[('poisoned', 1.4), ('poisoned', 2.4), ('sicken', None)], fade=(1, 1.0, 0.8, 1.0))
 
 fig_objs += [
     FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (580, 514),
@@ -1652,7 +1703,7 @@ meters = [
                          [DELAY(2.4, [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
                                 "You'd been warned twice and dropped once, and you walked on dry anyway. Drink before "
                                 "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim',
-                                fall=True)])],
+                                sets=[('dry_out', None)])])],
                          # she drops where she is, the screen goes black on her lying there, and she is up again
                          [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 4},
                           DELAY(2.4, [FALL(3.6, at_frame=6,

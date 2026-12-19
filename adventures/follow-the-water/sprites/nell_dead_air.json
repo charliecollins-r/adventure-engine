@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_dead_air.png",
+  "frame_width": 106,
+  "frame_height": 88,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

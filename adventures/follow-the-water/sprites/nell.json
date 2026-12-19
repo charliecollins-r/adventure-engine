@@ -56,6 +56,65 @@
       "frame_height": 94,
       "frames": 20,
       "snap_frame": 9
+    },
+    "poisoned": {
+      "frame_width": 52,
+      "frame_height": 86,
+      "frames": 10
+    },
+    "sicken": {
+      "frame_width": 52,
+      "frame_height": 83,
+      "frames": 7
+    },
+    "slip": {
+      "frame_width": 96,
+      "frame_height": 86,
+      "frames": 3
+    },
+    "tumbling": {
+      "frame_width": 64,
+      "frame_height": 96,
+      "frames": 3
+    },
+    "slide": {
+      "frame_width": 64,
+      "frame_height": 63,
+      "frames": 1
+    },
+    "landed": {
+      "frame_width": 106,
+      "frame_height": 19,
+      "frames": 1
+    },
+    "swept": {
+      "frame_width": 68,
+      "frame_height": 66,
+      "frames": 7
+    },
+    "mired": {
+      "frame_width": 68,
+      "frame_height": 66,
+      "frames": 7
+    },
+    "bitten": {
+      "frame_width": 192,
+      "frame_height": 90,
+      "frames": 9,
+      "snake": [
+        26.0,
+        8
+      ]
+    },
+    "dead_air": {
+      "frame_width": 106,
+      "frame_height": 88,
+      "frames": 8
+    },
+    "dry_out": {
+      "frame_width": 218,
+      "frame_height": 104,
+      "frames": 12
     }
   },
   "hands": {

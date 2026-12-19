@@ -1,0 +1,11 @@
+Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached jungle river room: every pixel a clearly visible square block exactly as fine as the blocks in the attached picture, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: a barba amarilla (a fer-de-lance), a thick, deadly pit viper, striking, easy to read at a small size: a heavy body patterned with dark brown triangles and pale tan diamonds edged in cream, a broad flat arrow-shaped head, a bright yellow chin and throat, small dark eyes, and when its mouth is open a pale pink mouth with two long white fangs. A dark one-pixel outline goes all the way round the snake in every frame. Every frame is a side view with the snake's head facing LEFT, lying on flat ground, drawn at the same scale in every frame.
+
+Layout: one horizontal row of 4 frames, evenly spaced, wide clear blue space between them, everything resting on one baseline:
+frame 1: coiled tight in a low pile, its head and neck drawn back into a tall S-shape above the coils, ready to strike, mouth closed;
+frame 2: striking: its neck and the front third of its body flung out straight and level far to the LEFT, mouth gaping wide open with both white fangs out, the coils behind it;
+frame 3: pulling back after the strike, its neck curving back into an S, mouth closing, a flick of its forked tongue;
+frame 4: sliding away to the RIGHT along the ground in long low S-curves, head now facing RIGHT.
+
+Lit like the attached room: warm golden sunlight from the upper left, teal and blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the snake, no ground, no shadow, no scenery. No people. No text, no letters, numbers or labels.

@@ -3731,19 +3731,25 @@
                       "type": "visual_cue",
                       "cue": "red_pulse",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.6,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Clear as Gin",
-                      "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
-                      "voice": "audio/voice/death_clear_as_gin.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sicken",
+                          "seconds": 4.6
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Clear as Gin",
+                          "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                          "voice": "audio/voice/death_clear_as_gin.mp3",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -5091,19 +5097,25 @@
                       "type": "visual_cue",
                       "cue": "red_pulse",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.6,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Clear as Gin",
-                      "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
-                      "voice": "audio/voice/death_clear_as_gin.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sicken",
+                          "seconds": 4.6
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Clear as Gin",
+                          "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                          "voice": "audio/voice/death_clear_as_gin.mp3",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -5865,33 +5877,43 @@
                       "voice": "audio/voice/nell_7aabbbf1.mp3"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [470, 490],
-                        [425, 470]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.3,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Follow the Water",
-                      "reason": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
-                      "voice": "audio/voice/death_follow_the_water.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "slip",
+                          "seconds": 0.7
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [470, 498],
+                            [432, 520],
+                            [404, 620],
+                            [396, 760]
+                          ],
+                          "seconds": 1.6,
+                          "sprite_set": "tumbling",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Follow the Water",
+                              "reason": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
+                              "voice": "audio/voice/death_follow_the_water.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "left"
                     }
                   ]
                 }
@@ -9122,33 +9144,51 @@
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [520, 500],
-                        [575, 560]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.4,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Mud Season",
-                      "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
-                      "voice": "audio/voice/death_mud_season.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "traverse",
+                      "path": [
+                        [520, 500]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [548, 536],
+                            [590, 600]
+                          ],
+                          "seconds": 0.8,
+                          "sprite_set": "slide",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "mired",
+                                  "seconds": 7.4
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Mud Season",
+                                  "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                                  "voice": "audio/voice/death_mud_season.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ],
+                              "facing": "right"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -9210,33 +9250,51 @@
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [520, 500],
-                        [575, 560]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.4,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Mud Season",
-                      "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
-                      "voice": "audio/voice/death_mud_season.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "traverse",
+                      "path": [
+                        [520, 500]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [548, 536],
+                            [590, 600]
+                          ],
+                          "seconds": 0.8,
+                          "sprite_set": "slide",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "mired",
+                                  "seconds": 7.4
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Mud Season",
+                                  "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                                  "voice": "audio/voice/death_mud_season.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ],
+                              "facing": "right"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10062,8 +10120,8 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "collapse",
-                          "seconds": 3.9
+                          "sprite_set": "poisoned",
+                          "seconds": 3.93
                         }
                       ],
                       "then": [
@@ -10952,7 +11010,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "collapse",
+                          "sprite_set": "dead_air",
                           "seconds": 8.1
                         }
                       ],
@@ -11342,21 +11400,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -11657,21 +11734,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -11865,21 +11961,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -11917,21 +12032,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -11969,21 +12103,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -12021,21 +12174,40 @@
                       "seconds": 1.2
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.5
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [712, 491]
                       ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Yellow Chin",
-                          "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                          "voice": "audio/voice/death_yellow_chin.mp3",
-                          "sound": "audio/death.mp3"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Yellow Chin",
+                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                              "voice": "audio/voice/death_yellow_chin.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "instead_of": [
+                            "snake"
+                          ]
                         }
                       ]
                     }
@@ -12748,33 +12920,38 @@
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [470, 468],
-                        [500, 440]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.8,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Brown Water",
-                      "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
-                      "voice": "audio/voice/death_brown_water.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "traverse",
+                      "path": [
+                        [490, 452]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "swept",
+                              "seconds": 7.8
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Brown Water",
+                              "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                              "voice": "audio/voice/death_brown_water.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -12826,33 +13003,38 @@
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
-                      "type": "traverse",
-                      "path": [
-                        [470, 468],
-                        [500, 440]
-                      ],
-                      "seconds": 1.4,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.8,
-                  "effects": [
+                    },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Brown Water",
-                      "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
-                      "voice": "audio/voice/death_brown_water.mp3",
-                      "sound": "audio/death.mp3"
+                      "type": "traverse",
+                      "path": [
+                        [490, 452]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "swept",
+                              "seconds": 7.8
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Brown Water",
+                              "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                              "voice": "audio/voice/death_brown_water.mp3",
+                              "sound": "audio/death.mp3"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14443,14 +14625,14 @@
                     },
                     {
                       "type": "visual_cue",
-                      "cue": "red_pulse",
+                      "cue": "shake",
                       "seconds": 1.2
                     },
                     {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "collapse",
+                          "sprite_set": "poisoned",
                           "seconds": 6.7
                         }
                       ],
@@ -15209,23 +15391,28 @@
                           "seconds": 1.2
                         },
                         {
-                          "type": "delay_then",
-                          "seconds": 0.5,
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "slip",
+                              "seconds": 0.6
+                            }
+                          ],
+                          "then": [
                             {
                               "type": "traverse",
                               "path": [
                                 [470, 535]
                               ],
-                              "seconds": 0.35,
-                              "sprite_set": "walk",
-                              "facing": "up",
+                              "seconds": 0.6,
+                              "sprite_set": "tumbling",
+                              "facing": "left",
                               "then": [
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "collapse",
+                                      "sprite_set": "landed",
                                       "seconds": 5.2
                                     }
                                   ],
@@ -15406,23 +15593,28 @@
                           "seconds": 1.2
                         },
                         {
-                          "type": "delay_then",
-                          "seconds": 0.5,
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "slip",
+                              "seconds": 0.6
+                            }
+                          ],
+                          "then": [
                             {
                               "type": "traverse",
                               "path": [
                                 [470, 535]
                               ],
-                              "seconds": 0.35,
-                              "sprite_set": "walk",
-                              "facing": "up",
+                              "seconds": 0.6,
+                              "sprite_set": "tumbling",
+                              "facing": "left",
                               "then": [
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "collapse",
+                                      "sprite_set": "landed",
                                       "seconds": 5.2
                                     }
                                   ],
@@ -16034,7 +16226,24 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "collapse",
+                          "sprite_set": "poisoned",
+                          "seconds": 1.4
+                        },
+                        {
+                          "sprite_set": "poisoned",
+                          "seconds": 2.4,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 1.0,
+                              "hold": 0.8,
+                              "fade_back": 1.0
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "sicken",
                           "seconds": 5.9
                         }
                       ],
@@ -18119,6 +18328,149 @@
           "right"
         ]
       },
+      "poisoned": {
+        "file": "sprites/nell_poisoned.png",
+        "frame_width": 52,
+        "frame_height": 86,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "sicken": {
+        "file": "sprites/nell_sicken.png",
+        "frame_width": 52,
+        "frame_height": 83,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "slip": {
+        "file": "sprites/nell_slip.png",
+        "frame_width": 96,
+        "frame_height": 86,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "tumbling": {
+        "file": "sprites/nell_tumbling.png",
+        "frame_width": 64,
+        "frame_height": 96,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "slide": {
+        "file": "sprites/nell_slide.png",
+        "frame_width": 64,
+        "frame_height": 63,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "landed": {
+        "file": "sprites/nell_landed.png",
+        "frame_width": 106,
+        "frame_height": 19,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "swept": {
+        "file": "sprites/nell_swept.png",
+        "frame_width": 68,
+        "frame_height": 66,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "mired": {
+        "file": "sprites/nell_mired.png",
+        "frame_width": 68,
+        "frame_height": 66,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "bitten": {
+        "file": "sprites/nell_bitten.png",
+        "frame_width": 192,
+        "frame_height": 90,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "dead_air": {
+        "file": "sprites/nell_dead_air.png",
+        "frame_width": 106,
+        "frame_height": 88,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "dry_out": {
+        "file": "sprites/nell_dry_out.png",
+        "frame_width": 218,
+        "frame_height": 104,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
       "sit": {
         "file": "sprites/nell_sit.png",
         "frame_width": 98,
@@ -18272,8 +18624,8 @@
                               "type": "play_pose",
                               "steps": [
                                 {
-                                  "sprite_set": "collapse",
-                                  "seconds": 3.9
+                                  "sprite_set": "dry_out",
+                                  "seconds": 4.6
                                 }
                               ],
                               "then": [

@@ -26,6 +26,15 @@ pictures.
     items/raw/items.png              twelve objects in three rows of four (prompts/items.txt)
     sprites/raw/nell_collapse.png    a faint in four: swaying, on her knees, toppling, lying (prompts/nell_collapse.txt;
                                      refs nell_model.png and nell_poses.png)
+    sprites/raw/nell_sick.png        sickening: hand to mouth, clutching her throat, doubled over, on her knees, curled
+                                     (prompts/nell_sick.txt): the poison and raw-water deaths
+    sprites/raw/nell_slip.png        boots going out from under her, falling back, tumbling upside down
+                                     (prompts/nell_slip.txt): the falls lip, the gully slide and the ruin stair
+    sprites/raw/nell_flounder.png    floundering waist-deep, arms up (prompts/nell_flounder.txt): sunk in code into the
+                                     river and the mud
+    sprites/raw/snake_strike.png     the barba amarilla coiled, striking, drawing back, rearing, sliding off
+                                     (prompts/snake_strike.txt)
+    sprites/raw/vulture.png          a black vulture gliding and perching (prompts/vulture.txt): the second dry-out
 
 The sheets from gemini-2.5-flash-image came back on a steel-blue gradient instead of #0000FF: they are keyed by
 their distance from the background as it is near each pixel (a coarse median of the sheet), `key_gradient`.
@@ -36,6 +45,10 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
+    sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
+                               steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
+                               bitten (the snake drawn in the frames), dead_air (the flame shrinks to a bead), dry_out
+                               (a vulture glides in and perches)
     sprites/nell_sit.png, nell_getup.png  sitting by the wreck, then getting up (the poses sheet's sit + the faint's first
                                 two frames backwards; hero sprite sets for the opening)
     sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
@@ -858,6 +871,196 @@ for f in CA_FRAMES:
 order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]
 save([[attack[i] for i in order]], 'nell_croc_attack', frame_rate=8, loop=False, directions=['right'])
 POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': 9}
+
+# ── every death its own moment (owner, Dec 19 2026: "those little one-off animations are what give these games their
+# charm"): hero sprite sets played where she stands (play_pose sprite_set), each frame with her spot at its bottom
+# centre, the hazard composed beside her where it acts on her. Five Gemini sheets (prompts/nell_sick.txt,
+# nell_slip.txt, nell_flounder.txt, snake_strike.txt, vulture.txt), read on their own grids at her size; the water
+# and mud she goes into, the blue bead of a dying flame and the dropped torch are drawn here.
+def stage(frames, name, fps, sizes_from=None):
+    """frames: [[(cell, x_left, y_bottom), ...], ...] (x from her spot, y above it, game pixels); one sheet."""
+    reach = max(max(abs(x), abs(x + c.shape[1])) for f in frames for c, x, _ in f)
+    top = max(foot_row(c) + y for f in frames for c, _, y in f)
+    w, hgt = 2 * int(np.ceil(reach)) + 2, int(top) + 1
+    out = []
+    for f in frames:
+        cell = np.zeros((hgt, w, 4), np.uint8)
+        for c, x, y in f:
+            S.paste(cell, c, int(round(w / 2 + x)), hgt - int(round(y)) - foot_row(c))
+        out.append(cell)
+    save([out], name, frame_rate=fps, loop=False, directions=['right'])
+    POSES[name.replace('nell_', '')] = {'frame_width': w, 'frame_height': hgt, 'frames': len(out)}
+    return out
+
+
+def on_feet(c):
+    return (c, -S.feet_xy(c)[0], 0)
+
+
+def on_ground(c, frac):
+    return (c, -ground_x(c, frac)[0], 0)
+
+
+def centre_x(c):
+    """x of the middle of the figure's central column band: a raised arm doesn't pull it sideways."""
+    al = c[..., 3] > 0
+    xs = np.nonzero(al.any(0))[0]
+    return (xs[0] + xs[-1]) / 2
+
+
+def head_top(piece):
+    """The top of her head in a raw figure: the first row of the figure's middle fifth of columns (arms are at the sides)."""
+    sl, own = piece
+    cols = own.any(0).nonzero()[0]
+    mid = own[:, int(cols[0] + 0.4 * (cols[-1] - cols[0])):int(cols[0] + 0.6 * (cols[-1] - cols[0])) + 1]
+    return sl[0].start + int(mid.any(1).nonzero()[0][0])
+
+
+def recolour(c, pal):
+    """Each opaque pixel to the palette colour nearest its brightness (dark → light)."""
+    out = c.copy()
+    al = out[..., 3] > 0
+    lum_ = out[..., :3].astype(int).sum(2)
+    idx = np.clip((lum_ - lum_[al].min()) * len(pal) // max(1, np.ptp(lum_[al]) + 1), 0, len(pal) - 1)
+    for i, col in enumerate(pal):
+        out[al & (idx == i), :3] = col
+    return out
+
+
+# the sick sheet: eating, hands at her throat, doubled over, on her knees, curled on her side, recoiling from a bite
+sk_rgb, sk = figures('sprites/raw/nell_sick.png')
+assert len(sk) == 6, len(sk)
+k_sk = h(sk[0]) / (HERO_H - 2)
+sick = [read(sk_rgb, p, k_sk) for p in sk]
+EAT, THROAT, DOUBLED, KNEES, CURLED, RECOIL = sick
+SICK_TAIL = [[on_feet(DOUBLED)], [on_feet(DOUBLED)], [on_ground(KNEES, 0.6)], [on_ground(KNEES, 0.6)],
+             [on_ground(CURLED, 0.5)]]
+stage([[on_feet(EAT)], [on_feet(EAT)], [on_feet(EAT)], [on_feet(THROAT)], [on_feet(THROAT)], *SICK_TAIL],
+      'nell_poisoned', 3)
+stage([[on_feet(THROAT)], [on_feet(THROAT)], *SICK_TAIL], 'nell_sicken', 3)
+
+# the slip: boots skidding, falling back, upside down, dropping feet first with her arms up (read at her height from
+# the top of her head to her boots in the last, standing straight)
+sl_rgb, sl_p = figures('sprites/raw/nell_slip.png')
+assert len(sl_p) == 4, len(sl_p)
+k_sl = (sl_p[3][0][0].stop - head_top(sl_p[3])) / (HERO_H - 2)
+SKID, BACK, UPSIDE, DROP = [read(sl_rgb, p, k_sl) for p in sl_p]
+stage([[on_feet(SKID)], [on_feet(SKID)], [(BACK, -centre_x(BACK), 6)]], 'nell_slip', 6)
+stage([[(UPSIDE, -centre_x(UPSIDE), 0)], [(DROP, -centre_x(DROP), 0)], [(BACK, -centre_x(BACK), 0)]],
+      'nell_tumbling', 6)
+stage([[(BACK, -centre_x(BACK), 0)]], 'nell_slide', 0)
+LYING = fall[3]
+stage([[on_ground(LYING, 0.42)]], 'nell_landed', 0)
+
+# caught and pulled under (the brown river, the gully's mud): her front-on struggle cut at a waterline that rises up
+# her, a ragged band of foam or mud along it, then only a hand, then the rings
+fl_rgb, fl = figures('sprites/raw/nell_flounder.png')
+assert len(fl) == 3, len(fl)
+k_fl = h(fl[0]) / (HERO_H - 2)
+BALANCE, ARMS_UP, ONE_ARM = [read(fl_rgb, p, k_fl) for p in fl]
+FOAM = [(214, 204, 170), (176, 160, 118), (132, 112, 76)]
+MUD = [(124, 92, 58), (96, 70, 42), (70, 50, 30)]
+
+
+def under(c, frac, band, rng):
+    """The part of figure c above a waterline `frac` of its height up (how deep she is in), a ragged band along it."""
+    al = c[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    cut = ys[-1] + 1 - int(round(frac * (ys[-1] + 1 - ys[0])))
+    top = c[:cut].copy()
+    xs = np.nonzero(al[max(ys[0], cut - 3):cut].any(0))[0]
+    x0, x1 = (xs[0] - 4, xs[-1] + 5) if len(xs) else (c.shape[1] // 2 - 4, c.shape[1] // 2 + 4)
+    out = np.zeros((cut + 3, c.shape[1] + 8, 4), np.uint8)
+    out[:cut, 4:4 + c.shape[1]] = top
+    for x in range(x0 + 4, x1 + 4):
+        for y in range(cut - int(rng.integers(0, 2)), cut + 2 + int(rng.integers(0, 2))):
+            if 0 <= x < out.shape[1] and 0 <= y < out.shape[0]:
+                out[y, x] = (*band[int(rng.integers(0, 3))], 255)
+    return S.crop_to_content(out)
+
+
+def rings(band, w=24):
+    a = np.zeros((4, w, 4), np.uint8)
+    for x in range(w):
+        if (x % 5) != 2:
+            a[1 + (x // 6) % 2, x] = (*band[(x // 3) % 2], 255)
+    return a
+
+
+def pulled_under(band, name, seed):
+    rng = np.random.default_rng(seed)
+    fr = [under(BALANCE, 0.25, band, rng), under(ARMS_UP, 0.45, band, rng), under(ARMS_UP, 0.6, band, rng),
+          under(ONE_ARM, 0.72, band, rng), under(ONE_ARM, 0.88, band, rng)]
+    frames = [[(f, -f.shape[1] / 2, -2)] for f in fr] + [[(rings(band), -12, -1)]] * 2
+    return stage(frames, name, 3)
+
+
+pulled_under(FOAM, 'nell_swept', 3)
+pulled_under(MUD, 'nell_mired', 5)
+
+# the barba amarilla's strike, beside her at the driftwood: it rears, strikes at her, she recoils clutching her arm
+# and goes down; the snake slides off behind her. Gemini drew it facing right: mirrored, so it strikes left at her
+# from her right (the set is mirrored again when she faces left)
+sn_rgb, sn_mask = S.keyed('sprites/raw/snake_strike.png')
+sn = sorted(S.components(sn_mask, 3000, None, 6), key=lambda p: (p[0][0].start > 360, p[0][1].start))
+assert len(sn) == 5, len(sn)
+k_sn = h(sn[0]) / 22                                   # coiled and reared: 22 game pixels, about her knee
+COIL, STRIKE, DRAWBACK, REAR, SLIDE = [S.mirror(read(sn_rgb, p, k_sn)) for p in sn]
+SNX = 14                                                # the coil's near edge, from her spot
+nell_r = idle[1][0]
+SNY = 8                                                 # the snake lies a little up the gravel behind her spot
+BITE = [
+    [on_feet(nell_r), (COIL, SNX, SNY)],
+    [on_feet(nell_r), (COIL, SNX, SNY)],
+    [on_feet(nell_r), (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
+    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
+    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
+    [on_feet(DOUBLED), (SLIDE, SNX + 4, SNY)],
+    [on_ground(KNEES, 0.6), (SLIDE, SNX + 24, SNY)],
+    [on_ground(KNEES, 0.6)],
+    [on_ground(CURLED, 0.5)],
+]
+stage(BITE, 'nell_bitten', 4)
+POSES['bitten']['snake'] = [SNX + COIL.shape[1] / 2, SNY]     # the coil's middle and its ground, from her spot
+
+# bad air: the torch's flame shrinks to a blue bead, she sways and goes down, the torch on the ground beside her
+def FLAME(c):
+    """The torch's flame: bright orange and yellow at the top of the frame, right of her hand (not her face or arm)."""
+    m = (c[..., 3] > 0) & (c[..., 0] > 190) & (c[..., 1] > 90) & (c[..., 2] < 140)
+    m[int(c.shape[0] * 0.4):] = False
+    m[:, :int(c.shape[1] * 0.7)] = False
+    return m
+
+
+tp = torch_pose.copy()
+fl_m = FLAME(tp)
+_lab, _n = ndimage.label(ndimage.binary_dilation(fl_m, iterations=1))
+fl_m &= _lab == 1 + int(np.argmax(ndimage.sum(fl_m, _lab, range(1, _n + 1))))   # the flame itself, not the lit stick
+fy = np.nonzero(fl_m.any(1))[0]
+blue = tp.copy()
+fx = np.nonzero(fl_m.any(0))[0]
+x0, x1, base = fx[0] - 2, fx[-1] + 3, fy[-1]
+blue[:base - 1, x0:x1] = 0                          # the flame and its sparks gone, down to the top of the stick
+bx = int(round((fx[0] + fx[-1]) / 2))
+blue[base - 3:base, bx - 1:bx + 2] = (110, 160, 255, 255)    # a blue bead where the flame stood
+blue[base - 1, bx - 1:bx + 2, :3] = (60, 96, 220)
+DROPPED = pix(['......BB', 'cccccCbB', 'kcccccc.'], {'c': (120, 82, 46), 'C': (86, 58, 32), 'k': (60, 40, 24),
+                                                    'B': (110, 160, 255), 'b': (60, 96, 220)})
+torch_frames = [[on_feet(tp)], [on_feet(tp)], [on_feet(blue)], [on_feet(blue)]]
+fall_frames = [[on_ground(fall[0], 0.5), (DROPPED, 12, 0)], [on_ground(fall[1], 0.62), (DROPPED, 12, 0)],
+               [on_ground(fall[2], 0.55), (DROPPED, 14, 0)], [on_ground(fall[3], 0.42), (DROPPED, 16, 0)]]
+stage(torch_frames + fall_frames, 'nell_dead_air', 3)
+
+# the second dry-out: she goes down, and a black vulture glides in and lands by her head, patient
+vu_rgb, vu = figures('sprites/raw/vulture.png', 3000)
+assert len(vu) == 4, len(vu)
+k_vu = h(vu[3]) / 30                                    # standing: 30 game pixels
+GLIDE, FLAP, LAND, PERCH = [read(vu_rgb, p, k_vu) for p in vu]
+DRY = [[on_ground(fall[i], f)] for i, f in enumerate((0.5, 0.62, 0.55, 0.42))]
+lie = on_ground(fall[3], 0.42)
+DRY += [[lie], [lie, (GLIDE, 64, 70)], [lie, (GLIDE, 52, 52)], [lie, (FLAP, 44, 30)], [lie, (FLAP, 40, 14)],
+        [lie, (LAND, 38, 3)], [lie, (PERCH, 36, 0)], [lie, (PERCH, 36, 0)]]
+stage(DRY, 'nell_dry_out', 3)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

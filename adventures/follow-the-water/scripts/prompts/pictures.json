@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.01,
+ "total_usd_est": 3.61,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -533,6 +533,109 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the terrace at the top of the old steps across the reservoir, the optional crossing's reward (owner, Dec 19 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "sprites/raw/snake_strike.png",
+   "prompt": "scripts/prompts/snake_strike.txt",
+   "refs": [
+    "backgrounds/raw/river.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "the barba amarilla coiled, striking and drawing back: the driftwood bite (nell_bitten) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  },
+  {
+   "out": "sprites/raw/vulture.png",
+   "prompt": "scripts/prompts/vulture.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "a black vulture gliding and perching: the second dry-out (nell_dry_out) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  },
+  {
+   "out": "sprites/raw/nell_sick.png",
+   "prompt": "scripts/prompts/nell_sick.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/nell_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "Nell sickening, doubled over, kneeling and curled: the poison and raw-water deaths (nell_poisoned, nell_sicken) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  },
+  {
+   "out": "sprites/raw/nell_slip.png",
+   "prompt": "scripts/prompts/nell_slip.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/nell_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "Nell's boots going out from under her, a backward fall and an upside-down tumble: the falls lip, the gully and the ruin stair (nell_slip, nell_tumbling, nell_slide) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  },
+  {
+   "out": "sprites/raw/nell_flounder.png",
+   "prompt": "scripts/prompts/nell_flounder.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/nell_front_back.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Nell floundering waist-deep, arms up: read and sunk in code into the river and the gully mud (nell_swept, nell_mired) (owner, Dec 19 2026: a one-off animation per death; first try)"
+  }
+ ],
+ "rejected": [
+  {
+   "out": "sprites/raw/nell_far_leg.png",
+   "refs": [
+    "sprites/raw/nell_side_walk.png",
+    "sprites/raw/nell_model.png",
+    "sprites/raw/ref_far_leg_guide.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
+  },
+  {
+   "out": "sprites/raw/nell_far_leg.png",
+   "refs": [
+    "sprites/raw/nell_side_walk.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
+  },
+  {
+   "out": "sprites/raw/nell_far_leg.png",
+   "refs": [
+    "sprites/raw/ref_near_leg_pair.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
+  },
+  {
+   "out": "sprites/raw/nell_far_leg.png",
+   "refs": [
+    "sprites/raw/nell_side_walk.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
   }
  ]
 }
