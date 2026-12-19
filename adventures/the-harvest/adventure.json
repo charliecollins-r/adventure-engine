@@ -3499,7 +3499,266 @@
       }
     ],
     "max_bonus": 3,
-    "bonus_format": "Tally stalled: {bonus} of {max_bonus}"
+    "bonus_format": "Tally stalled: {bonus} of {max_bonus}",
+    "intro_scenes": [
+      {
+        "background": "closeups/earth_siphon_dark.webp",
+        "fade_in": 2.0,
+        "loop": "intro/audio/bed_space_ambience.mp3",
+        "camera": {
+          "from": {
+            "zoom": 2.3,
+            "x": 30,
+            "y": 90
+          },
+          "to": {
+            "zoom": 2.45,
+            "x": 40,
+            "y": 100
+          },
+          "seconds": 10
+        },
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              0,
+              960,
+              720
+            ],
+            "count": 10,
+            "color": [
+              220,
+              235,
+              255
+            ],
+            "size": 1.3,
+            "alpha": 0.25,
+            "speed": 6
+          }
+        ],
+        "lines": [
+          {
+            "text": "High orbit. Four hundred kilometres above everyone he knows.",
+            "pause": 1.0
+          },
+          {
+            "text": "The Outrider's pilot fixes satellites. Alone, mostly.",
+            "pause": 0.4
+          }
+        ],
+        "hold": 8.6,
+        "tail": 0.4,
+        "transition": "dissolve",
+        "transition_seconds": 1.5
+      },
+      {
+        "background": "intro/backgrounds/intro_orbit.webp",
+        "loop": "intro/audio/bed_space_ambience.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.6,
+            "x": 180,
+            "y": -20
+          },
+          "to": {
+            "zoom": 1.4,
+            "x": 130,
+            "y": -10
+          },
+          "seconds": 9
+        },
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.97,
+              "y": 0.04,
+              "radius": 0.22,
+              "color": [
+                255,
+                214,
+                160
+              ],
+              "alpha": 0.3,
+              "pulse_speed": 0.15,
+              "pulse_amount": 0.3,
+              "phase": 0
+            }
+          ]
+        },
+        "sprites": [
+          {
+            "file": "intro/sprites/eva_tune.png",
+            "frame_width": 521,
+            "frame_height": 1100,
+            "columns": 1,
+            "frame_rate": 0,
+            "frames": [
+              0
+            ],
+            "scale": 0.1167,
+            "at": [330, 450],
+            "bob": {
+              "amount": 5,
+              "period": 4.5
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "rope",
+            "from": [536, 384],
+            "to_sprite": 0,
+            "offset": [-45, -643],
+            "sag": 40,
+            "color": [
+              225,
+              205,
+              150
+            ],
+            "width": 2
+          },
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              300,
+              80,
+              660,
+              520
+            ],
+            "count": 8,
+            "color": [
+              255,
+              236,
+              200
+            ],
+            "size": 1.8,
+            "alpha": 0.22,
+            "speed": 5
+          }
+        ],
+        "lines": [
+          {
+            "text": "LUMEN-7 went quiet nine days ago. Nobody could say why.",
+            "pause": 0.6
+          },
+          {
+            "text": "So: a house call. Routine. They always are.",
+            "pause": 0.4
+          }
+        ],
+        "hold": 7.8,
+        "tail": 0.6,
+        "transition": "dissolve",
+        "transition_seconds": 1.4
+      },
+      {
+        "background": "intro/backgrounds/intro_orbit.webp",
+        "loop": "intro/audio/v2/breath_loop.mp3",
+        "sounds": [
+          {
+            "file": "intro/audio/rumble_deep.mp3",
+            "cue": "line:2",
+            "volume": 0.35
+          }
+        ],
+        "camera": {
+          "from": {
+            "zoom": 2.3,
+            "x": -271,
+            "y": -203
+          },
+          "to": {
+            "zoom": 2.3,
+            "x": -146,
+            "y": -18
+          },
+          "seconds": 7
+        },
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.97,
+              "y": 0.04,
+              "radius": 0.22,
+              "color": [
+                255,
+                214,
+                160
+              ],
+              "alpha": 0.3,
+              "pulse_speed": 0.15,
+              "pulse_amount": 0.3,
+              "phase": 0
+            }
+          ]
+        },
+        "sprites": [
+          {
+            "file": "intro/sprites/eva_tune.png",
+            "frame_width": 521,
+            "frame_height": 1100,
+            "columns": 1,
+            "frame_rate": 0,
+            "frames": [
+              0
+            ],
+            "scale": 0.1167,
+            "at": [330, 450]
+          }
+        ],
+        "effects": [
+          {
+            "type": "rope",
+            "from": [536, 384],
+            "to_sprite": 0,
+            "offset": [-45, -643],
+            "sag": 40,
+            "color": [
+              225,
+              205,
+              150
+            ],
+            "width": 2
+          },
+          {
+            "type": "stars_out",
+            "area": [
+              100,
+              190,
+              260,
+              110
+            ],
+            "count": 40,
+            "seconds": 3.5,
+            "from": "right",
+            "size": 1.4,
+            "color": [
+              236,
+              240,
+              255
+            ],
+            "delay": 4.4
+          }
+        ],
+        "lines": [
+          {
+            "text": "Nobody out here watches the stars.",
+            "pause": 0.8
+          },
+          {
+            "text": "Which is a pity. A few of them have just gone out.",
+            "pause": 0.6
+          }
+        ],
+        "hold": 8.2,
+        "tail": 1.0,
+        "transition": "cut"
+      }
+    ]
   },
   "character": {
     "walk_speed": 118,
@@ -38999,6 +39258,10 @@
                             }
                           ],
                           "text": "Okafor's ring is on a chain round my neck. Someone has been waiting a long time for it."
+                        },
+                        {
+                          "text": "He was late home, of course. Dana had warned the cat he would be.",
+                          "narrator": true
                         }
                       ]
                     }
@@ -39099,6 +39362,10 @@
                             }
                           ],
                           "text": "Okafor's ring is on a chain round my neck. Someone has been waiting a long time for it."
+                        },
+                        {
+                          "text": "He was late home, of course. Dana had warned the cat he would be.",
+                          "narrator": true
                         }
                       ]
                     }
@@ -39200,6 +39467,10 @@
                             }
                           ],
                           "text": "Okafor's ring is on a chain round my neck. Someone has been waiting a long time for it."
+                        },
+                        {
+                          "text": "He was late home, of course. Dana had warned the cat he would be.",
+                          "narrator": true
                         }
                       ]
                     }

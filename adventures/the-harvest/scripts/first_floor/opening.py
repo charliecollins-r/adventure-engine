@@ -4,10 +4,12 @@ wake-up after the cutscene's dark), the first phase's opening line, the pilot's 
 A module like the rooms: it never reads adventure.json; build_first_floor.py assembles it with the rest of the first floor
 (python3 scripts/make.py first_floor, or adventure).
 
-The opening, about 80 seconds (design: the "First Impression" doc):
+The opening, about 80 seconds (design: the "First Impression" doc), after a narrated lead-in of about 25 s (LEAD_IN,
+setting.intro_scenes, at the end of this file: Earth at night, the Outrider at LUMEN-7, a few stars going out, down to
+his helmet and a cut into the spacewalk's first frame):
   1+2. The spacewalk (view intro_spacewalk, the prologue), playable from the first frame: it fades up close on his helmet
      and the camera eases out to the whole picture (view enter_camera) while Relay Control asks for eyes on the
-     satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). No separate cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
+     satellite (R1-R3, Relay Control, an android dispatcher); the pilot answers (P0, P1). The spacewalk itself is play, not a cinematic, so the pilot never changes renderer. The tutorial teaches the verbs here: right-click, MOVE to drift, HAND the panel (P3).
   3. The panel (view intro_panel_closeup): LOOK or HAND inside. The boards are gone (P4); Relay answers (C2).
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
      respond" under the cataloguing, the pods and the dark (C4, fainter each time). Then the wake-up in the Stasis Hold.
@@ -594,7 +596,7 @@ SETTING = {
     'narration': 'first_person',   # the engine's own lines in his voice too ("I can't go that way.")
     'intro_title': False,   # the title card plays after the abduction instead (a title_card scene)
 }
-RETIRED_SETTING = ['intro_scenes']   # no opening cinematic: play starts on the spacewalk, with its enter_camera move
+RETIRED_SETTING = []   # (intro_scenes is the narrated lead-in now: SETTING['intro_scenes'], at the end of this file)
 
 # The wake-up line: his own groggy thought, the first phase's opening message (first_floor/game.py PHASES), voiced by
 # setting.sounds.intro_voice once w01.mp3 exists.
@@ -617,3 +619,109 @@ SPRITE_SETS = {
         'file': 'intro/sprites/eva_tune.png', 'columns': 1, 'rows': 1, 'frame_rate': 0, 'directions': ['right'],
         'frame_width': _TUNE_W, 'frame_height': _TUNE_H, 'scale': round(EVA_SCALE * 698 / _TUNE_H, 4), 'bob': {'amount': 5, 'period': 4.5}, 'walk': 'eva_drift', 'mouth': MOUTH_TUNE},
 }
+
+
+# ── The narrated lead-in (setting.intro_scenes, about 25 s), before the playable spacewalk ─────────────────────────────
+# The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene for each of the
+# adventures"): three scenes that blend like a film, a few lines of back story read by the one narrator every adventure
+# shares (Older Joe), then the game. The pilot's own words stay his: the narrator only sets the table before he speaks.
+#   1. Earth at night, close (closeups/earth_siphon_dark.webp, the ending's picture, framed on the lit continent so
+#      none of the harvester's frame shows: the game opens and closes on the same Earth). Who and where. Dissolves into
+#   2. the Outrider docked at LUMEN-7 (the spacewalk's own painting), the camera easing back off the ship and the gold
+#      relay, the pilot small at the left on his tether. Why he is there: the silent relay, a routine house call.
+#      Dissolves into
+#   3. the stars over LUMEN-7 on the same painting, close: a band of them winks out in a front crossing from the right
+#      (stars_out, with a deep rumble felt more than heard), the hint of the harvester out in the dark, while the camera
+#      pans down to his helmet and lands on exactly the frame the spacewalk opens on (its enter_camera: zoom 2.3 on
+#      HELMET), with him in the same tuning pose and spot, so the `cut` into play is seamless. His radio song starts
+#      on the cut, as he tunes in (the spacewalk's own music).
+# Narrator lines are captions wired to their clips (audio/voice/harvest_intro_narr_0N.mp3, attached on the next build
+# once installed); none is recorded yet.
+INTRO_NARR = [   # (clip, text)
+    ('harvest_intro_narr_01', "High orbit. Four hundred kilometres above everyone he knows."),
+    ('harvest_intro_narr_02', "The Outrider's pilot fixes satellites. Alone, mostly."),
+    ('harvest_intro_narr_03', "LUMEN-7 went quiet nine days ago. Nobody could say why."),
+    ('harvest_intro_narr_04', "So: a house call. Routine. They always are."),
+    ('harvest_intro_narr_05', "Nobody out here watches the stars."),
+    ('harvest_intro_narr_06', "Which is a pity. A few of them have just gone out."),
+]
+
+
+def narr(i, pause=0.4):
+    """A narrator line of the lead-in: its caption, and its clip once audio/voice/<clip>.mp3 is installed."""
+    clip, text = INTRO_NARR[i]
+    ln = {'text': text, 'pause': pause}
+    if os.path.exists(_at(f'audio/voice/{clip}.mp3')):
+        ln['voice'] = f'audio/voice/{clip}.mp3'
+    return ln
+
+
+def _cam(focus, zoom):
+    """An intro camera state centred on a 960x720 point (the intro's x/y are offsets from the frame's centre)."""
+    return {'zoom': zoom, 'x': round(focus[0] - 480, 1), 'y': round(focus[1] - 360, 1)}
+
+
+# the pilot as the spacewalk shows him at its first frame: the tuning pose at START, at his depth there
+_TUNE_SCALE = round(SPRITE_SETS['eva_tune']['scale'] * depth_at(START), 4)
+# where the room's tether (attach [0.5, 0.55]) leaves him, as sprite pixels from his feet: measured on screen against the
+# spacewalk's first frame, so the rope doesn't jump on the cut
+_TUNE_CLIP = [-45, -643]
+
+
+def _tune_tether():
+    return {'type': 'rope', 'from': TETHER_AT, 'to_sprite': 0, 'offset': _TUNE_CLIP, 'sag': 40, **TETHER}
+
+
+def _tuning_pilot(bob=True):
+    sp = {'file': 'intro/sprites/eva_tune.png', 'frame_width': _TUNE_W, 'frame_height': _TUNE_H, 'columns': 1,
+          'frame_rate': 0, 'frames': [0], 'scale': _TUNE_SCALE, 'at': list(START)}
+    if bob:
+        sp['bob'] = {'amount': 5, 'period': 4.5}
+    return sp
+
+
+LEAD_IN = [
+    {   # 1. Earth at night: who and where
+        'background': 'closeups/earth_siphon_dark.webp',
+        'fade_in': 2.0,
+        'loop': 'intro/audio/bed_space_ambience.mp3',
+        'camera': {'from': {'zoom': 2.3, 'x': 30, 'y': 90}, 'to': {'zoom': 2.45, 'x': 40, 'y': 100}, 'seconds': 10},
+        'effects': [   # a few glints of high-altitude dust drifting past the lens
+            {'type': 'particles', 'motion': 'drift', 'area': [0, 0, 960, 720], 'count': 10, 'color': [220, 235, 255],
+             'size': 1.3, 'alpha': 0.25, 'speed': 6}],
+        'lines': [narr(0, pause=1.0), narr(1)],
+        'hold': 8.6, 'tail': 0.4,
+        'transition': 'dissolve', 'transition_seconds': 1.5,
+    },
+    {   # 2. the Outrider docked at LUMEN-7: why he is there
+        'background': 'intro/backgrounds/intro_orbit.webp',
+        'loop': 'intro/audio/bed_space_ambience.mp3',
+        'camera': {'from': {'zoom': 1.6, 'x': 180, 'y': -20}, 'to': {'zoom': 1.4, 'x': 130, 'y': -10}, 'seconds': 9},
+        'ambient_lighting': {'lights': [SUN]},
+        'sprites': [_tuning_pilot()],
+        'effects': [_tune_tether(),
+                    {'type': 'particles', 'motion': 'drift', 'area': [300, 80, 660, 520], 'count': 8,
+                     'color': [255, 236, 200], 'size': 1.8, 'alpha': 0.22, 'speed': 5}],
+        'lines': [narr(2, pause=0.6), narr(3)],
+        'hold': 7.8, 'tail': 0.6,
+        'transition': 'dissolve', 'transition_seconds': 1.4,
+    },
+    {   # 3. the stars go out where nobody is looking; down to his helmet, the spacewalk's first frame
+        'background': 'intro/backgrounds/intro_orbit.webp',
+        'loop': A + 'breath_loop.mp3',
+        'sounds': [{'file': 'intro/audio/rumble_deep.mp3', 'cue': 'line:2', 'volume': 0.35}],   # felt more than heard
+        # the camera lands on enter_camera's opening frame (zoom 2.3 on HELMET) well before the scene ends, and holds
+        'camera': {'from': {'zoom': 2.3, 'x': -271, 'y': -203}, 'to': _cam(HELMET, 2.3), 'seconds': 7},
+        'ambient_lighting': {'lights': [SUN]},
+        'sprites': [_tuning_pilot(bob=False)],   # no bob: the room's own bob starts from rest on the cut
+        'effects': [_tune_tether(),
+                    # a band of stars dying in a front from the right: something vast and dark crossing far out
+                    # (left of him, in sky the camera keeps in view all the way down; small, as the camera is close)
+                    {'type': 'stars_out', 'area': [100, 190, 260, 110], 'count': 40, 'seconds': 3.5, 'from': 'right',
+                     'size': 1.4, 'color': [236, 240, 255], 'delay': 4.4}],   # there from the first frame, dying as line 2 starts
+        'lines': [narr(4, pause=0.8), narr(5, pause=0.6)],
+        'hold': 8.2, 'tail': 1.0,
+        'transition': 'cut',
+    },
+]
+SETTING['intro_scenes'] = LEAD_IN
