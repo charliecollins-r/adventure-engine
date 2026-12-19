@@ -207,6 +207,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 
 **Voice and sound on a budget**
 - Never a silent room, and score the climax: music from the first beat, a sound for every deed, the music dropping out or swelling at the payoff (stand-ins from `tools/chiptune.py` and `tools/sfx.py`).
+- Let the person choose the cast: a casting page with 2-3 candidate voices per speaker, each reading a few of that character's real lines, playable in the page beside the line and the character's picture; the person picks per speaker, and only then is the batch recorded (owner, Dec 19 2026).
 - Cast for clear diction: one short s/sh/th/r test line per candidate voice, transcribed and compared word for word, before any batch; no breathy, whispery or lisping library voice unless the character calls for it. [Sound and Voices](#sound-and-voices).
 - Voice what is heard most first: the opening, the payoffs, the timed warnings and the win (`voice.py --payoff`), after the words are frozen (a reworded voiced line loses its take); ask before a batch over about 1,000 credits.
 - Pictures cost money: no test pictures, many things per sheet, the cheapest model that does the job, `imagegen.py --budget`, every reference kept inside the adventure, and a wrong picture re-prompted once, not repaired. [Making the Pictures Yourself](#making-the-pictures-yourself-the-gemini-api).
