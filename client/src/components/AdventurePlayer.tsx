@@ -3221,6 +3221,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const statusLine = engine.getStatusLine();
   // Full screen: small HUD text (item names, the clock) scales with the picture, 13px at 1080p, never under 12px
   const hudPx = Math.max(12, Math.round(6.5 * stageScale));
+  const actionK = stageScale * 960 < 900 ? 0.78 : 1;   // the prominent action button's size on a narrow stage
   const titleLeft = (
         <div style={styles.titleLeft}>
           {!fullscreen && <div style={styles.title}>{adventure.metadata.title}</div>}
@@ -3679,14 +3680,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               (owner, Dec 19 2026: the Marguerite's boots were tucked up in the top corner) */}
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !engine.isGameOver() && engine.getActions().some((a) => a.prominent) && (
             <div data-prominent-actions style={{ position: 'absolute', left: 12, bottom: 14, zIndex: 71, display: 'flex', gap: 10 }}>
+              {/* a narrow stage (a phone) gets a smaller button, so it stays clear of the subtitle box's left edge */}
               {engine.getActions().filter((a) => a.prominent).map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label}
-                  style={{ ...styles.fsButton, fontSize: Math.round(hudPx * 1.3), padding: `${Math.round(hudPx * 0.55)}px ${Math.round(hudPx * 1.1)}px`,
+                  style={{ ...styles.fsButton, fontSize: Math.round(hudPx * actionK * 1.3), padding: `${Math.round(hudPx * actionK * 0.55)}px ${Math.round(hudPx * actionK * 1.1)}px`,
                     color: '#d8f0f8', background: 'rgba(14,40,52,0.88)', border: '2px solid rgba(120,190,215,0.85)', borderRadius: 8,
                     boxShadow: '0 4px 16px rgba(0,0,0,0.55)', opacity: 1, display: 'flex', alignItems: 'center', gap: Math.round(hudPx * 0.5) }}
                   onClick={(e) => { e.stopPropagation(); onActionUI(a.id); }} onMouseDown={(e) => e.stopPropagation()}>
                   <span>{a.label}</span>
-                  {a.key && <kbd aria-hidden style={{ fontSize: Math.round(hudPx * 0.85), padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(160,210,230,0.6)', color: '#9ad0e0', fontFamily: 'inherit' }}>{a.key.toUpperCase()}</kbd>}
+                  {a.key && <kbd aria-hidden style={{ fontSize: Math.round(hudPx * actionK * 0.85), padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(160,210,230,0.6)', color: '#9ad0e0', fontFamily: 'inherit' }}>{a.key.toUpperCase()}</kbd>}
                 </button>
               ))}
             </div>
