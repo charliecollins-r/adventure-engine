@@ -9,13 +9,13 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 112,
-    "chars": 15618,
-    "credits_estimate": 10152,
-    "credits_cautious": 34360,
-    "draft_lines": 9,
-    "draft_chars": 515,
-    "draft_credits_estimate": 335
+    "lines": 125,
+    "chars": 16672,
+    "credits_estimate": 10837,
+    "credits_cautious": 36678,
+    "draft_lines": 0,
+    "draft_chars": 0,
+    "draft_credits_estimate": 0
   },
   "games": {
     "follow-the-water": {
@@ -1167,92 +1167,79 @@
           "where": [
             "intro_scenes[0].lines[0]"
           ],
-          "text": "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
-          "prompt": "[measured storyteller, unhurried] Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
+          "text": "Hob's watermill, at midnight.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Hob's watermill, at midnight.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 79
+          "chars": 29
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "...and in she goes.",
-          "prompt": "[measured storyteller, unhurried] ...and in she goes.",
+          "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
           "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 19
-        }
-      ],
-      "to_record": 8,
-      "chars": 1305,
-      "drafts": [
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "Midnight at Hob's watermill.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Midnight at Hob's watermill.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 28
+          "chars": 85
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[0]"
           ],
-          "text": "Tamsin, the miller's girl, should have been asleep hours ago.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Tamsin, the miller's girl, should have been asleep hours ago.",
-          "status": "draft",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 61
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "The Moon leans down for a sip from the millpond...",
-          "prompt": "[measured storyteller, unhurried, a little wry] The Moon leans down for a sip from the millpond...",
-          "status": "draft",
+          "text": "Up over the mill, the Moon had the hiccups.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Up over the mill, the Moon had the hiccups.",
+          "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 50
+          "chars": 43
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[1]"
           ],
-          "text": "...and in she goes.",
-          "prompt": "[measured storyteller, unhurried, a little wry] ...and in she goes.",
-          "status": "draft",
+          "text": "She leaned down for a sip from the millpond...",
+          "prompt": "[measured storyteller, unhurried, a little wry] She leaned down for a sip from the millpond...",
+          "status": "new",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 19
+          "chars": 46
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[2]"
+          ],
+          "text": "...and in she went. Which is where Tamsin comes in.",
+          "prompt": "[measured storyteller, unhurried, a little wry] ...and in she went. Which is where Tamsin comes in.",
+          "status": "new",
+          "clip": "intro_narr_05",
+          "install_as": "audio/voice/intro_narr_05.mp3",
+          "chars": 51
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
-          "text": "And so the Moon went home with no hiccups at all, and Tamsin went back to bed, eventually. Sleep well.",
-          "prompt": "[warm, wry storyteller, a closing bow] And so the Moon went home with no hiccups at all, and Tamsin went back to bed, eventually. Sleep well.",
-          "status": "draft",
+          "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+          "prompt": "[warm, wry storyteller, a closing bow] And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+          "status": "new",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 102
+          "chars": 95
         }
       ],
-      "draft_lines": 5,
-      "draft_chars": 260
+      "to_record": 12,
+      "chars": 1556,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "the-harvest": {
       "locale": "en-GB",
@@ -1592,62 +1579,97 @@
           "current_voice": "intro/audio/v2/voice/t10.mp3",
           "note": "was the Silas voice",
           "chars": 87
-        }
-      ],
-      "to_record": 22,
-      "chars": 3809,
-      "drafts": [
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "Low Earth orbit, three hundred miles up.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Low Earth orbit, three hundred miles up.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 40
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[0].lines[0]"
           ],
-          "text": "The Outrider's pilot has one job today: fix a satellite called LUMEN-7.",
-          "prompt": "[measured storyteller, unhurried, a little wry] The Outrider's pilot has one job today: fix a satellite called LUMEN-7.",
-          "status": "draft",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 71
+          "text": "High orbit. Four hundred kilometres above everyone he knows.",
+          "prompt": "[measured storyteller, unhurried, a little wry] High orbit. Four hundred kilometres above everyone he knows.",
+          "status": "new",
+          "clip": "harvest_intro_narr_01",
+          "install_as": "audio/voice/harvest_intro_narr_01.mp3",
+          "chars": 60
         },
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[0].lines[1]"
           ],
-          "text": "Routine work. It will not stay routine.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Routine work. It will not stay routine.",
-          "status": "draft",
-          "clip": "intro_narr_03",
-          "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 39
+          "text": "The Outrider's pilot fixes satellites. Alone, mostly.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The Outrider's pilot fixes satellites. Alone, mostly.",
+          "status": "new",
+          "clip": "harvest_intro_narr_02",
+          "install_as": "audio/voice/harvest_intro_narr_02.mp3",
+          "chars": 53
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[0]"
+          ],
+          "text": "LUMEN-7 went quiet nine days ago. Nobody could say why.",
+          "prompt": "[measured storyteller, unhurried, a little wry] LUMEN-7 went quiet nine days ago. Nobody could say why.",
+          "status": "new",
+          "clip": "harvest_intro_narr_03",
+          "install_as": "audio/voice/harvest_intro_narr_03.mp3",
+          "chars": 55
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[1]"
+          ],
+          "text": "So: a house call. Routine. They always are.",
+          "prompt": "[measured storyteller, unhurried, a little wry] So: a house call. Routine. They always are.",
+          "status": "new",
+          "clip": "harvest_intro_narr_04",
+          "install_as": "audio/voice/harvest_intro_narr_04.mp3",
+          "chars": 43
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[0]"
+          ],
+          "text": "Nobody out here watches the stars.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Nobody out here watches the stars.",
+          "status": "new",
+          "clip": "harvest_intro_narr_05",
+          "install_as": "audio/voice/harvest_intro_narr_05.mp3",
+          "chars": 34
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[1]"
+          ],
+          "text": "Which is a pity. A few of them have just gone out.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Which is a pity. A few of them have just gone out.",
+          "status": "new",
+          "clip": "harvest_intro_narr_06",
+          "install_as": "audio/voice/harvest_intro_narr_06.mp3",
+          "chars": 50
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
-          "text": "And so the Outrider's pilot came home, the long way down. Up above, the stars are back where they belong.",
-          "prompt": "[warm, wry storyteller, a closing bow] And so the Outrider's pilot came home, the long way down. Up above, the stars are back where they belong.",
-          "status": "draft",
-          "clip": "win_narr",
-          "install_as": "audio/voice/win_narr.mp3",
-          "chars": 105
+          "text": "He was late home, of course. Dana had warned the cat he would be.",
+          "prompt": "[warm, wry storyteller, a closing bow] He was late home, of course. Dana had warned the cat he would be.",
+          "status": "new",
+          "clip": "harvest_win_narr",
+          "install_as": "audio/voice/harvest_win_narr.mp3",
+          "chars": 65
         }
       ],
-      "draft_lines": 4,
-      "draft_chars": 255
+      "to_record": 31,
+      "chars": 4612,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "wren-and-the-frozen-flame": {
       "locale": "en-US",
