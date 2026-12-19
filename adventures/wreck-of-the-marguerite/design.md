@@ -21,7 +21,7 @@ A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly
 colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
 never lost. 18 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
 deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
-adventure opens with a ~10 s animated intro that shows what happened.
+adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 15-20 s, narrated).
 
 ## Story
 
@@ -214,13 +214,31 @@ anchor, `object.line` (the shot line, the hose), `move_object` (turtles, the ray
 (the telegraph), `view.foreground`, `view.particles` (bubbles, plankton, sunbeams), `sprite.glow` (the lamp only),
 comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the journal, passwords, `intro_scenes`.
 
-## The opening (intro_scenes, about 12 s)
+## The opening (intro_scenes, about 18 s; owner, Dec 19 2026)
+
+Three shots that dissolve into each other like a film (`transition: "dissolve"`), each with the platform narrator
+(Older Joe, who reads every death card) telling a line of back story: captions until his takes are recorded
+(`intro_narr_01`..`04` in `docs/voice/narrator_batch.json`; `NARR()` in `build_adventure.py` attaches a take once
+`audio/voice/<clip>.mp3` exists).
 
 1. Night, 1901 (the reef painting under a dark `shade`, stars twinkling): the liner crosses at speed, every porthole
-   lit; a telegraph rings twice. "The Lantern Reef, 1901."
-2. A grinding crunch, the picture shakes, the liner tilts and its lights go out; bubbles rise.
-   "Thirty-one lives. One man blamed."
-3. Morning, 1922, the same water turquoise: Teo's launch drifts in from the right; a splash. "Saint Ilse, 1922."
+   lit, strikes (a crunch and a shake) and goes down by the bow; bubbles rise. *"The Lantern Reef, 1901. The
+   Marguerite took it at full speed, at night."* *"Thirty-one drowned. The inquiry blamed her engineer, who went down
+   with her."*
+2. Dissolve down through the water to her bow on the bottom as she lies now, the camera drifting along it, a turtle
+   going by. *"Twenty-one years on, she still keeps her secrets from the fish."*
+3. Dissolve up to the launch at noon, the camera craning down from the sky to the deck, Teo, Odile and Ida where play
+   starts (`landing_sprites()`), then a cut into play. *"Saint Ilse, 1922. Somebody is finally going down to ask her."*
+
+The win card ends on his closing line, under Ida's words (an epilogue part with `narrator: true`, clip `win_narr`):
+*"And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga."*
+
+## Going down and coming up (owner, Dec 19 2026)
+
+The ladder is a played room change: she walks to it, the picture dips to black with the splash, and she comes down
+the painted shot line from above the top of the reef picture (the `rope` set is feet-anchored, so a path point is her
+boots), stops on the sand at the line's foot and takes a pace off the line toward the reef. The shot line back up is
+the same in reverse: up the line and out of the top, the dip, and she stands on deck beside the ladder.
 
 ## Engine requests
 

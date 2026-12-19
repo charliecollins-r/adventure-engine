@@ -9,7 +9,7 @@ Every picture was made by the agent through the Gemini API (`tools/advkit/imageg
 references and its cost are in `prompts/pictures.json`). The game is pixel art on a 480x270 grid, sprites at
 `scale: 2.0`: every picture is read on its own pixel grid (`tools/advkit/pixgrid.py`), one value per cell, never
 averaged or resampled. The bubbles, fish, gulls and the close-ups' words are drawn in code. The sound is stand-in
-(`make_audio.py`); no line is voiced yet (`metadata.lint.voice_pending`).
+(`make_audio.py`); no line is voiced yet (`metadata.lint.voice_pending`); the narrator's lines (the opening, the death cards, the win's closing line) are in `docs/voice/narrator_batch.json`.
 
 | Command | What it does |
 | --- | --- |
@@ -42,7 +42,7 @@ Every script, what it reads and what it writes, in the order `make.py` runs them
 | `build_floors.py` | the room paintings | `backgrounds/floor_masks/<room>.png` (the floor in her boots) and `<room>_float.png` (where she floats, boots off), polygons minus what stands on the floor, proved with `advkit.floors.check_floor` |
 | `log_pictures.py` | `imagegen-log.jsonl` in every raw folder | `prompts/pictures.json` (every picture: prompt file, references, model, aspect, cost, use) |
 | `make_audio.py` | | `audio/*.mp3`: effects heard through the helmet, chimes, boot steps, the opening's sounds, room beds and the reef music (`tools/sfx.py`, `tools/chiptune.py`), mastered to `tools/advkit/audio.py` `TARGETS` |
-| `build_adventure.py` | `sprites/*.json`, `backgrounds/floor_masks/*.png`, `audio/`, `audio/voice/voices.json` once there are takes | `adventure.json` (on `tools/advkit`): the opening, eighteen rooms and the sunset, objects, items, the Air meter, Sully's patrol, the phases (morning, noon, afternoon, dusk), hints, poses, the Morse and safe widgets, `setting.dev_skip` and the passwords, `metadata.lint` |
+| `build_adventure.py` | `sprites/*.json`, `backgrounds/floor_masks/*.png`, `audio/`, `audio/voice/voices.json` once there are takes | `adventure.json` (on `tools/advkit`): the opening (three shots that dissolve, about 18 s, the narrator's four lines as captions; `NARR()` attaches a take once `audio/voice/intro_narr_0N.mp3` exists, and the win card's narrator part once `win_narr.mp3` does), eighteen rooms and the sunset, objects, items, the Air meter, Sully's patrol, the phases (morning, noon, afternoon, dusk), hints, poses, the Morse and safe widgets, `setting.dev_skip` and the passwords, `metadata.lint` |
 | `build_cover.py` | `adventure.json` and its pictures | `covers/cover.webp` (the launch as the game starts, `advkit.cover` `layout: "card"`); `--spec` for `tools/cover-video.mjs` (`covers/cover_live.mp4`/`.webm`, filmed with the dev server running) |
 | `make_route.py` | | `playthrough/route.json`: the winning route, in the order a person plays it |
 | `make.py` | the above; `TOUR` (inside it) and `playthrough/route.json` | runs the steps; `playthrough/tour.json` (`tourjson`); `proof_cache.json` (`prove`) |

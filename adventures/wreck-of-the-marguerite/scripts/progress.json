@@ -48,9 +48,9 @@
       "note": "make_audio.py"
     },
     {
-      "name": "The 10-second opening",
+      "name": "The narrated opening (15-20 s)",
       "state": "done",
-      "note": ""
+      "note": "three shots that dissolve, about 18 s; four narrator lines as captions (Dec 19)"
     },
     {
       "name": "Proofs: validator, soft-lock, route",
@@ -83,6 +83,7 @@
     "Panel": "round 5: 8.35, yellow (6 of 11 ready)"
   },
   "issues": [
+    "The narrator's takes: four opening lines, the win's closing line and eight death cards (Older Joe, docs/voice/narrator_batch.json, about 1,470 credits)",
     "No voices: Anton's cylinder first (about 260 credits), then the payoffs (owner ask)",
     "Stand-in chiptune theme (owner ask: a recorded theme)"
   ],
