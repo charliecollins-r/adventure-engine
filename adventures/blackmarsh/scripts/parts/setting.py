@@ -138,7 +138,7 @@ adventure = {
             {"n": "DEATHS", "label": "ways to die"},
             {"n": "MAX_SCORE", "label": "points to earn"},
         ],
-        "made_note": f"A person gave AI agents one prompt, and the agents designed, wrote, built and tested the game from it. The same person made every picture in Gemini from the agents' prompts and picked the keepers, cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes.",
+        "made_note": f"A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made every picture in Gemini from the agents' prompts and picked the keepers, cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     },
     "setting": {
         "initial_view": "cell",
