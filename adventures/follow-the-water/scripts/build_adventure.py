@@ -1588,7 +1588,8 @@ MUSIC_ROOMS = {v: f'audio/music/jungle_{v}.mp3' for v in ('crash', 'creek', 'fig
 def NARR(clip, text, **kw):
     """An intro line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
     v = NV(clip, text)
-    return {'text': text, **({'voice': v} if v else {}), **kw}
+    # owner, Dec 19 2026: the narrator 25% down in the opening (the line's `volume`; the clips stay mastered at -16)
+    return {'text': text, **({'voice': v, 'volume': 0.75} if v else {}), **kw}
 
 INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
     ('intro_narr_01', "Flores, in the Petén. March, 1953."),

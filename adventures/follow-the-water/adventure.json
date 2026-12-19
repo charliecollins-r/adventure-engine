@@ -296,11 +296,13 @@
           {
             "text": "Flores, in the Petén. March, 1953.",
             "voice": "audio/voice/intro_narr_01.mp3",
+            "volume": 0.75,
             "pause": 0.2
           },
           {
             "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
             "voice": "audio/voice/intro_narr_02.mp3",
+            "volume": 0.75,
             "pause": 0.2
           }
         ],
@@ -480,11 +482,13 @@
           {
             "text": "Two hundred miles of trees. One engine.",
             "voice": "audio/voice/intro_narr_03.mp3",
+            "volume": 0.75,
             "pause": 0.2
           },
           {
             "text": "It picked a poor place to quit.",
             "voice": "audio/voice/intro_narr_04.mp3",
+            "volume": 0.75,
             "pause": 0.5
           }
         ],
@@ -548,11 +552,13 @@
           {
             "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
             "voice": "audio/voice/intro_narr_06.mp3",
+            "volume": 0.75,
             "pause": 0.2
           },
           {
             "text": "The rest is up to you.",
             "voice": "audio/voice/intro_narr_05b.mp3",
+            "volume": 0.75,
             "pause": 0.2
           }
         ],

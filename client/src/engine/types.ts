@@ -506,6 +506,9 @@ export interface IntroLine {
   static?: number;
   /** Seconds of silence before this line. Default 0.4. */
   pause?: number;
+  /** How loud the voice plays, 0 to 1 (default 1): a narrator who sits too far forward over the opening's music
+   *  comes down without re-mastering the clip the rest of the game shares. */
+  volume?: number;
   /** The player says it out loud: sprites with a `mouth` move it while the voice plays. Default: true when the text
    *  holds a quotation mark. */
   spoken?: boolean;

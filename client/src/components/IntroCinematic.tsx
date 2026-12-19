@@ -165,7 +165,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   const playVoice = (line: IntroLine, onEnd: () => void): Promise<number | null> => new Promise((resolve) => {
     if (!line.voice) { resolve(null); return; }
     const a = new Audio(url(line.voice));
-    a.volume = VOICE_VOLUME;
+    a.volume = typeof line.volume === 'number' ? Math.max(0, Math.min(1, line.volume)) : VOICE_VOLUME;
     voice.current = a;
     let settled = false;
     const done = (v: number | null) => { if (!settled) { settled = true; resolve(v); } };
