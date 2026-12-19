@@ -140,12 +140,14 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await p.close();
   }
 
-  // ── Skip at once: straight to the wake-up, with the verb tips ──
+  // ── Skip at once: the lead-in lands in the playable spacewalk; its own skip goes on to the wake-up, with the verb tips ──
   {
     const p = await page(b);
     await p.goto(PLAY); await p.waitForSelector('[data-skip-intro]'); await p.waitForTimeout(1500); await p.click('[data-skip-intro]');
-    check(await waitFor(p, () => window.__engine?.currentViewId === 'act1_stasis_hold' && !document.querySelector('[data-intro-cinematic]'), 4000), 'skip at once: the Stasis Hold');
-    check(!(await p.$('[data-skip-prologue]')), 'no prologue after skipping');
+    check(await waitFor(p, () => window.__engine?.currentViewId === 'intro_spacewalk' && !document.querySelector('[data-intro-cinematic]'), 6000), 'skip at once: the spacewalk (the prologue plays)');
+    check(!!(await p.waitForSelector('[data-skip-prologue]', { timeout: 6000 }).catch(() => null)), "the prologue's own skip button is there");
+    await p.click('[data-skip-prologue]');
+    check(await waitFor(p, () => window.__engine?.currentViewId === 'act1_stasis_hold', 8000), "the prologue's skip: the Stasis Hold");
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown', 40000), 'the right-click nudge shows for a player who skipped, once he is up');
     check(await waitFor(p, () => Number(document.querySelector('[data-verb-nudge]')?.dataset.nudgeCalls) >= 1, 10000), 'ignored for 8 s, the nudge calls for attention');
     await p.close();
