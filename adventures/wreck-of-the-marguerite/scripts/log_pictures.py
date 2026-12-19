@@ -30,6 +30,8 @@ USE = {
     "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)",
     "purser_safe": "edit: the purser's safe open (safe_open)",
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
+    "boiler_ledge": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)",
+    "ida_deaths": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py",
     "sea_life2": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)",
 }
 pics, total = [], 0.0

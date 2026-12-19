@@ -41,7 +41,13 @@ SINK = 2
 # whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
 # repainted area is kept.
 EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
-                       [(130, 87, 206, 175)], (0, 0, 380, 240))}
+                       [(130, 87, 206, 175)], (0, 0, 380, 240)),
+         # the boiler room (owner, Dec 19 2026: "I can barely figure out how to get up there"): an iron rung ladder
+         # between the boilers, up through the silver surface to a flat catwalk ledge in the trapped air; the ledge
+         # runs on past the mask's right edge and the ladder's foot below it, so every cell the edit changed inside
+         # the last box is taken too
+         'boiler': ('backgrounds/edit_raw/boiler_ledge.png', 'backgrounds/edit_masks/boiler_ledge.png',
+                    [], (176, 84, 462, 228))}
 # the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
 # dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
 # every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.

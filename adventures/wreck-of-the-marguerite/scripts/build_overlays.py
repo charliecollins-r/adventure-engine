@@ -41,9 +41,10 @@ def low_of(raw_path, grid):
     return P.fit(P.sample(P.load(raw_path), *grid), GAME)
 
 
-def patch(room, edit, name, window, threshold=36, keep=None):
+def patch(room, edit, name, window, threshold=36, keep=None, close=2):
     """Cut the cells of `edit` that differ from `room` inside window (x0, y0, x1, y1, in game pixels) into a sprite.
-    keep(mask, low_edit, low_room) may narrow the mask further."""
+    keep(mask, low_edit, low_room) may narrow the mask further. close: how far the changed cells are joined before
+    the holes are filled (a big redrawn thing, the store's open cage, wants a solid patch, not a sieve)."""
     grid = P.grid_of(P.load(f'backgrounds/raw/{room}.png'))
     a = np.asarray(Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')).astype(int)
     b = low_of(f'backgrounds/edit_raw/{edit}.png', grid).astype(int)[..., :3]
@@ -51,7 +52,7 @@ def patch(room, edit, name, window, threshold=36, keep=None):
     d = np.abs(a - b).sum(2)
     m = np.zeros(d.shape, bool)
     m[y0:y1, x0:x1] = d[y0:y1, x0:x1] > threshold
-    m = ndimage.binary_closing(m, iterations=2)
+    m = ndimage.binary_closing(m, iterations=close)
     m = ndimage.binary_fill_holes(m)
     m = ndimage.binary_opening(m, iterations=1)
     m = ndimage.binary_dilation(m, iterations=1) & (np.arange(d.shape[1])[None, :] >= x0) & \
@@ -104,14 +105,17 @@ cut('promenade', net, 'net_hung', NET_SHIFT)
 cut('promenade', net, 'net_drift', NET_SHIFT)
 # the wireless room: the Morse card gone from the wall
 patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
-# the engine room: the store open (its shelves; the spanner hangs on the hook as its own prop), the hatch open
-m, a, b = patch('engine', 'engine_open', 'store_open', (236, 70, 390, 172))
-patch('engine', 'engine_open', 'hatch_open', (390, 60, 480, 172))
+# the engine room: the store open (the whole cage: its door swung out to the left, the shelves; the spanner hangs on
+# the hook as its own prop), and the hatch open (the whole ring, its leaf swung back against the wall beside the cage).
+# Each window takes the whole redrawn thing (Dec 19 2026: the old windows stopped at row 172 and cut the cage and the
+# hatch in half); the store's ends at the hatch leaf, so an open store beside a shut hatch has no stray leaf.
+m, a, b = patch('engine', 'engine_open', 'store_open', (220, 98, 362, 236), close=4)
+patch('engine', 'engine_open', 'hatch_open', (362, 92, 474, 226), close=4)
 # the purser's office: the safe open
 patch('purser', 'purser_safe', 'safe_open', (290, 55, 462, 184))
 # the spanner on its hook inside the store: the icon read small
 icon = np.asarray(Image.open('items/spanner.png').convert('RGBA'))
-k = max(icon.shape[:2]) / 16
+k = max(icon.shape[:2]) / 18                       # a big spanner: as long as the two gauges beside the hook are wide
 sp = np.asarray(Image.fromarray(icon).resize((max(1, round(icon.shape[1] / k)), max(1, round(icon.shape[0] / k))),
                                               Image.NEAREST))
 sp = S.crop_to_content(sp)

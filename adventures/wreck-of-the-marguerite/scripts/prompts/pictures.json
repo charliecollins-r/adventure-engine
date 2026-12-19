@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.657,
- "count": 43,
+ "total_usd_est": 2.791,
+ "count": 45,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -538,6 +538,33 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
+  },
+  {
+   "at": "2026-12-19T20:18:26Z",
+   "out": "backgrounds/edit_raw/backgrounds/edit_raw/boiler_ledge.png",
+   "prompt": "scripts/prompts/edit_boiler_ledge.txt",
+   "refs": [
+    "backgrounds/raw/boiler.png",
+    "backgrounds/edit_masks/boiler_ledge.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)"
+  },
+  {
+   "at": "2026-12-19T20:52:41Z",
+   "out": "sprites/raw/sprites/raw/ida_deaths.png",
+   "prompt": "scripts/prompts/ida_deaths.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_deaths.png",
+    "sprites/raw/poses_people3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py"
   }
  ]
 }

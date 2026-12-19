@@ -181,5 +181,38 @@ def poses_sheet():
     return g.save('ref_layout_poses.png')
 
 
+def deaths_sheet():
+    """16:9, six to a row (Dec 19 2026: a one-off reaction for each death): row 1 the hose cut (hands to the back of
+    the helmet), going up like a cork (boots off, toward us, arms flung up), tangled in the net (struggling, then
+    sagging), thrown back by the blast, recoiling from the moray; row 2 shielding the helmet from the falling rail,
+    yanked forward by the grouper, doubled over a stung hand, hands on the window (out of air), hauled up by the hose,
+    lying on her back."""
+    g = G(480, 270)
+    cx = [40 + 80 * i for i in range(6)]
+    R2 = ROW2 + 14                                                                  # clear of row 1's knees
+    g.side(cx[0], ROW1, (6, 0, -8, -4), (196, 150, 190, 146), lean=-4)              # hands to the hose coupling
+    g.front(cx[1], ROW1 - 8, 4, 0, -46, -46)                                        # cork: arms flung up (socks)
+    g.side(cx[2], ROW1, (14, 0, -16, -12), (168, 176, 70, 90), lean=-8)             # tangled: one arm up, fighting
+    g.side(cx[3] - 8, ROW1, (80, 0, 0, -88), (20, 10, 14, 6), lean=46, crouch=24)   # tangled: sagging to her knees
+    g.side(cx[4], ROW1, (24, 14, -28, -22), (110, 120, 100, 112), lean=-34)         # thrown back by the blast
+    g.side(cx[5], ROW1, (-10, -4, -24, -16), (124, 168, 116, 160), lean=-16)        # recoil: hands up at the window
+    g.side(cx[0], R2, (70, -10, -10, -80), (176, 230, 170, 226), lean=24, crouch=18)   # shielding her helmet
+    g.side(cx[1], R2, (30, 12, -34, -30), (92, 90, -40, -34), lean=36)            # yanked forward by the arm
+    g.side(cx[2], R2, (24, 8, -10, -4), (50, 130, 40, 124), lean=56, crouch=12)   # doubled over the stung hand
+    g.front(cx[3], R2, 0, 0, -30, -30)                                            # out of air: hands to the window
+    g.side(cx[4], R2 - 4, (8, -8, -10, 10), (172, 178, 166, 176))                # hauled up: hanging, arms up
+    x, y = cx[5] + 4, R2 - 8                                                      # lying on her back, helmet right
+    g.d.polygon([(x - 26, y - 8), (x + 8, y - 8), (x + 8, y + 8), (x - 26, y + 8)], fill=BODY)
+    g.line((x - 26, y), (x - 64, y - 2), NEAR, 7)
+    g.line((x + 2, y - 6), (x - 14, y - 14), NEAR, 5)
+    g.d.ellipse([x + 8, y - 12, x + 30, y + 10], fill=HEAD)
+    g.d.ellipse([x + 13, y - 14, x + 25, y - 2], fill=(205, 205, 205))             # the front window, up
+    return g.save('ref_layout_deaths.png')
+
+
 if __name__ == '__main__':
-    print(ida_sheet(), poses_sheet())
+    import sys
+    if sys.argv[1:] == ['deaths']:
+        print(deaths_sheet())
+    else:
+        print(ida_sheet(), poses_sheet(), deaths_sheet())

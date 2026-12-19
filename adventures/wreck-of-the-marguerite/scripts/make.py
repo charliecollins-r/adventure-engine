@@ -158,6 +158,14 @@ def floors():
                     checks.append((f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
             else:
                 checks.append((room, os.path.join(masks, f'{room}.png'), None))
+                # a floor up a ladder (the boiler room's ledge): its own mask, <room>_ledge.png; each floor's stand
+                # spots on the other floor are off it by design, so only "off the floor" may fail on either
+                for k, var in enumerate(v.get('walk_area_variants') or []):
+                    side = os.path.join(tmp, f'{room}_{k}.json')
+                    var = var.get('walk_area', var)
+                    json.dump({room: {key: var[key] for key in ('floor', 'blocked') if key in var}}, open(side, 'w'))
+                    checks[-1] = (room, checks[-1][1], 'base')
+                    checks.append((f'{room} (ledge)', os.path.join(masks, f'{room}_ledge.png'), side))
             for label, mask, side in checks:
                 n += 1
                 if not os.path.exists(mask):
@@ -165,7 +173,7 @@ def floors():
                     continue
                 cmd = ['node', 'tools/preview-hotspots.mjs', JSON, room, '--check', '--mask', mask, '--clean', '--ghosts',
                        '--out', os.path.join(shots, label.replace(' ', '_').replace('(', '').replace(')', '') + '.png')]
-                if side:
+                if side and side != 'base':
                     cmd += ['--floors', side]
                 r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
                 floor_lines = [l for l in r.stdout.splitlines() if l.startswith('FLOOR')]

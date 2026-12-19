@@ -414,8 +414,8 @@
   },
   {
     "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
+    "obj": "boiler_ladder",
+    "verb": "move"
   },
   {
     "do": "interact",
@@ -439,6 +439,11 @@
     "obj": "tin_obj",
     "verb": "use_item",
     "item": "oilskin"
+  },
+  {
+    "do": "interact",
+    "obj": "ledge_down",
+    "verb": "move"
   },
   {
     "do": "note",
@@ -468,6 +473,11 @@
     "do": "interact",
     "obj": "dining_to_staircase",
     "verb": "move"
+  },
+  {
+    "do": "interact",
+    "obj": "ida",
+    "verb": "hand"
   },
   {
     "do": "interact",

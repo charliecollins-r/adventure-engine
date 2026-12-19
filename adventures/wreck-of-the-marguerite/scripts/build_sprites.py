@@ -398,6 +398,58 @@ for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
+# ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
+# layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
+D_RGB, DP = figures('sprites/raw/ida_deaths.png', 1200, row_height=None, pure=True, group=4)
+assert len(DP) == 12, len(DP)
+DP = sorted(DP, key=lambda p: (p[0][0].stop > 500, p[0][1].start))   # two rows (frame 11 hangs high in row 2)
+k_d = step_for([DP[9]], HERO_H)
+dd = [read(D_RGB, p, k_d) for p in DP]
+dd[10] = unpole(dd[10])                    # the stub of line Gemini drew above her fists, hauled up
+D_NAMES = ['clutch', 'cork', 'net', 'net_sag', 'blast', 'recoil', 'shield', 'yank', 'doubled', 'gasp', 'hauled',
+           'on_back']
+# every death set in one cell (feet at the bottom centre, as the collapse's), each starting on the frame she was
+# showing (her idle, row by row: right, down, up) so the pose never pops, and ending where it leaves her
+dcells, DW, DH = S.cells([idle_side, idle_front, idle_back, pose['slump'], lying, *dd], anchor='feet', pad=1)
+if DW % 2:
+    dcells = [np.pad(c, ((0, 0), (0, 1), (0, 0))) for c in dcells]
+    DW += 1
+D_IDLE, D_KNEEL, D_LYING = dcells[0:3], dcells[3], dcells[4]
+D = dict(zip(D_NAMES, dcells[5:]))
+DEATH_SETS = {      # name: the frames after her idle one
+    'cut': [D['clutch'], D['clutch'], D_KNEEL, D_LYING],         # the hose opened: hands to it, down
+    'net': [D['net'], D['net'], D['net_sag']],                   # caught in the ghost net, and sagging in it
+    'blast': [D['blast'], D['on_back']],                         # thrown back by the charge
+    'recoil': [D['recoil'], D_KNEEL, D_LYING],                   # the moray's lunge
+    'shield': [D['shield'], D['shield'], D['on_back']],          # the gilt rail coming down
+    'yank': [D['yank'], D['yank']],                              # the grouper has her arm
+    'sting': [D['doubled'], D['doubled'], D_KNEEL, D_LYING],     # the scorpionfish's spines
+    'gasp': [D['gasp'], D['gasp'], D_KNEEL, D_LYING],            # out of air
+}
+
+
+def d_hose(c, last=None):
+    """The hose point; where the net hides the helmet's copper, the point of the frame before (she sags in place)."""
+    try:
+        return hose(c)
+    except ValueError:
+        return last
+
+
+for name, frames in DEATH_SETS.items():
+    rows = [[D_IDLE[i]] + frames for i in range(3)]
+    pts = []
+    for r in rows:
+        row = []
+        for c in r:
+            row.append(d_hose(c, row[-1] if row else None))
+        pts.append(row)
+    save(rows, f'ida_die_{name}', frame_rate=2, directions=['right', 'down', 'up'], loop=False, anchors={'hose': pts})
+# carried off: one frame each, for a traverse (up like a cork, boots off; hauled up the hose by Sully's line)
+for name in ('cork', 'hauled'):
+    (cr,), _, _ = S.cells([D[name]], anchor='feet', pad=1)
+    save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))
+
 anchors = {
     'idle': [[chest(c) for c in row] for row in idle],
     'walk': [[chest(c) for c in row] for row in walk],

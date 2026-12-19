@@ -65,8 +65,12 @@ FLOORS = {
     'hold': ([(150, 600), (225, 580), (390, 580), (800, 565), (860, 600), (800, 706), (200, 706)],
              [[790, 588, 170, 132]]),                       # the crate in the corner
     'engine': ([(175, 625), (770, 625), (790, 640), (770, 706), (205, 706), (175, 640)], []),   # in front of desk, cage
-    'boiler': ([(205, 502), (900, 482), (920, 706), (232, 706), (205, 600)], []),
+    # the plating in front of the boilers' feet (Dec 19 2026: no longer up their faces), the ladder's foot on it
+    'boiler': ([(205, 578), (900, 578), (920, 706), (232, 706), (205, 640)], []),
 }
+# up out of the water: the catwalk ledge in the boiler room's trapped air (the painting's flat strip of plate between
+# the ladder's head and the handrail's far end), traced with a small inset of its own (LEDGES), being a narrow strip
+LEDGES = {'boiler_ledge': ('boiler', [(372, 310), (906, 310), (906, 340), (372, 340)], (22, 10))}
 # where her feet may be while she floats: the floor and the water over it
 FLOATS = {
     'promenade': ([(170, 250), (800, 250), (825, 560), (785, 690), (205, 690), (165, 600)], []),
@@ -81,8 +85,7 @@ FLOATS = {
     'bridge': ([(120, 330), (800, 330), (880, 700), (80, 700)], []),
     'hold': ([(225, 330), (800, 330), (860, 600), (800, 706), (200, 706), (150, 600)], [[790, 588, 170, 132]]),
     'engine': ([(170, 330), (780, 330), (810, 560), (780, 706), (200, 706), (170, 600)], []),
-    'boiler': ([(205, 290), (900, 290), (920, 706), (232, 706), (205, 600)], []),
-}
+}   # (the boiler room has no float: she climbs its ladder up out of the water)
 
 
 def mask_of(poly, exclude):
@@ -93,14 +96,14 @@ def mask_of(poly, exclude):
     return m.astype(bool)
 
 
-def build(name, room, spec, also=None):
+def build(name, room, spec, also=None, inset=None):
     out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{name}.png')
     m = mask_of(*spec)
     if also:    # the water column holds the floor too: afloat she can sink to anywhere she could stand
         m |= mask_of(*also)
     floors.save_floor_mask(m, os.path.join(SCN, 'backgrounds', f'{room}.webp'), out)
-    area = floors.walk_area_from_mask(out, inset=INSET)
-    bad = floors.check_floor(area['floor'], out, inset=10)
+    area = floors.walk_area_from_mask(out, inset=inset or INSET)
+    bad = floors.check_floor(area['floor'], out, inset=min(10, (inset or INSET)[1]))
     if bad:
         sys.exit(f'{name}: the floor leaves the mask: {bad[:5]}')
     print(f'{name}: {len(area["floor"])} points' + (f', {len(area["blocked"])} blocked' if 'blocked' in area else ''))
@@ -112,3 +115,5 @@ if __name__ == '__main__':
         build(room, room, spec)
     for room, spec in FLOATS.items():
         build(f'{room}_float', room, spec, also=FLOORS[room])
+    for name, (room, poly, inset) in LEDGES.items():
+        build(name, room, (poly, []), inset=inset)
