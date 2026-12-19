@@ -43,6 +43,6 @@ Every script, what it reads and what it writes:
 | `runbook.json` (read by `tools/advkit/runbook.py`) | the adventure | `RUNBOOK.md`: what is left for a person (nothing required) |
 | `make.py` | | runs the steps above |
 | `sprites/raw/refs/` | | the try-out picture `keeper_side.png` was drawn against, with its log row |
-| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness; `intro.cjs` plays the opening cinematic in the browser (`node scripts/playthrough/intro.cjs [shots-dir] --base <dev server>`: screenshots of its beats, its sounds, nothing of the game under it, under 12.5 s, Escape skips) |
+| `playthrough/` | `route.json`, `tour.json` | the winning route and the tour of every state, for the shared `tools/playthrough/` harness; `intro.cjs` plays the opening cinematic in the browser (`node scripts/playthrough/intro.cjs [shots-dir] --base <dev server>`: screenshots of its beats and the narrator's lines, its sounds, nothing of the game under it, 20-30 s, Escape skips) |
 
 Install: `pip install -r requirements.txt`, plus ffmpeg, Node 20+ and (for `play`) Playwright with Chromium.
