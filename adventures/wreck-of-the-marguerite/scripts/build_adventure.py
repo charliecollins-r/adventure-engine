@@ -112,7 +112,7 @@ def PHASE_TO(phase_id):
 
 
 def AIR_BELOW(n):
-    return {'type': 'meter_below', 'meter': 'air', 'value': n}
+    return {'type': 'meter_below', 'meter': 'air', 'threshold': n}
 
 
 def CP_IS(cp):
@@ -388,7 +388,7 @@ launch_objs = [
         U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
         U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
     ], walk_to=(400, 600, 'left'), sprite=S('teo'), look_range=False),
-    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 568, 388, 64, 112, [
+    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 566, 343, 68, 157, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
         I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
@@ -443,6 +443,10 @@ launch_objs = [
              blocked=[([NF('tools')], "Not without my hammer and knife. They're on the bench."),
                       ([NF('riddle')], "Odile wants a word before I go. I owe her that.")]),
 ]
+# Odile's head rises in front of the phonograph's horn: her box covers her whole sprite (the head too) and comes after
+# the phonograph's, so a click on her head talks to her instead of the phonograph (it answered with the helmet line)
+_ids = [o['id'] for o in launch_objs]
+launch_objs.insert(_ids.index('odile'), launch_objs.pop(_ids.index('phonograph')))
 
 # ── the descent: the shot line comes down on the reef beside the wreck ──────────────────────────────────────────
 descent_objs = [
