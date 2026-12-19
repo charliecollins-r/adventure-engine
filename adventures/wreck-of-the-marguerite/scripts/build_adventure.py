@@ -945,9 +945,9 @@ dining_objs = [
     obj('dining_portholes', 'Portholes', 'Three portholes, green with light.', 270, 120, 400, 110, [
         I('look', SAY("Portholes, green as bottle glass. The sea looks in on dinner.")),
     ], look_range=False),
-    exit_obj('dining_to_galley', 'Galley door', 'A heavy door, open on the galley.', (575, 120, 110, 310),
-             (640, 520, 'right'), [VIEW('galley', at=(330, 650))], "The galley door, hanging open."),
-    exit_obj('dining_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 40, 90, 390),
+    exit_obj('dining_to_galley', 'Galley door', 'A heavy door, open on the galley.', (780, 110, 165, 400),
+             (750, 560, 'right'), [VIEW('galley', at=(230, 480))], "The galley door, hanging open."),
+    exit_obj('dining_to_staircase', 'Stair hall', 'Back to the stair hall.', (10, 70, 95, 410),
              (210, 520, 'left'), [VIEW('staircase', at=(780, 650))], "Back to the stair hall."),
 ]
 
@@ -999,8 +999,8 @@ galley_objs = [
                                         "down the basket at the bow.")], [NHAS('lamp')]),
         I('move', HATCH_DOWN), I('hand', HATCH_DOWN),
     ], walk_to=(GALLEY_STAND[0], GALLEY_STAND[1], 'right'), color=NAV_COLOR, look_range=False),
-    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (20, 100, 140, 330),
-             (210, 520, 'left'), [VIEW('dining', at=(640, 560))], "Back to the dining saloon."),
+    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (140, 70, 125, 390),
+             (215, 470, 'left'), [VIEW('dining', at=(730, 560))], "Back to the dining saloon."),
 ]
 
 # Into the purser's office from its left-hand arch: his desk fills the floor by the door, so she comes in through the
@@ -1023,8 +1023,8 @@ music_objs = [
         I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.")),
         I('hand', [*SFX('piano'), SAY("One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry.")]),
     ], walk_to=(480, 560, 'left'), look_range=False),
-    exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (605, 120, 115, 330),
-             (660, 520, 'right'), PURSER_IN, "The purser's office, through there."),
+    exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (745, 100, 155, 430),
+             (800, 560, 'right'), PURSER_IN, "The purser's office, through there."),
     exit_obj('music_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 100, 150, 300),
              (300, 660, 'left'), [VIEW('staircase', at=(720, 650))], "Back to the stair hall."),
 ]
@@ -1067,7 +1067,7 @@ purser_objs = [
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
     ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False),
     exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
-             (200, 620, 'left'), [VIEW('music', at=(660, 560))], "Back to the music salon."),
+             (200, 620, 'left'), [VIEW('music', at=(800, 570))], "Back to the music salon."),
 ]
 
 # ── the wireless room: the Morse card, the message spike ────────────────────────────────────────────────────────
@@ -1192,7 +1192,7 @@ engine_objs = [
                       "eleven thirty-five: 'Bridge rings full ahead in the passage. Refused. Overruled.'")),
         I('hand', SAY("I won't take his book. The inquiry should have read it.")),
     ], walk_to=(300, 560, 'up'), look_range=False),
-    obj(HATCH, 'Round hatch', 'A round hatch, bolted shut.', 780, 180, 160, 260, [
+    obj(HATCH, 'Round hatch', 'A round hatch, bolted shut.', 790, 240, 130, 320, [
         I('look', SAY("A round watertight hatch into the boiler room, bolted shut. The bolt heads are seized "
                       "solid with rust."), [ST(HATCH, 'default')]),
         I('look', SAY("Greased. The bolts drip lard and rust."), [ST(HATCH, 'greased')]),
@@ -1212,7 +1212,7 @@ engine_objs = [
         I('move', [VIEW('boiler', at=(300, 640))]), I('hand', [VIEW('boiler', at=(300, 640))]),
     ], walk_to=(760, 560, 'right'), color=NAV_COLOR, look_range=False),
     PATCH('hatch_open', 'Open hatch', 'hatch_open', layer='floor'),
-    exit_obj('engine_to_hold', 'Hold', 'The doorway forward to the hold.', (50, 120, 110, 320),
+    exit_obj('engine_to_hold', 'Hold', 'The doorway forward to the hold.', (45, 180, 105, 360),
              (200, 560, 'left'), [VIEW('hold', at=(760, 600))], "Forward, the hold."),
 ]
 
@@ -1266,7 +1266,7 @@ boiler_objs = [
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
     ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(490, 420, 'right'), look_range=False),   # 160 above her feet point: on the ledge
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
-    exit_obj('boiler_to_engine', 'Hatch', 'The hatch back to the engine room.', (50, 170, 120, 270),
+    exit_obj('boiler_to_engine', 'Hatch', 'The hatch back to the engine room.', (55, 170, 95, 335),
              (240, 620, 'left'), [VIEW('engine', at=(720, 600))], "The hatch, back to the engine room."),
 ]
 
