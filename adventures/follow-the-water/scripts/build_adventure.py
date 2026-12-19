@@ -31,7 +31,7 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
-import json
+import json, re
 from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
@@ -52,11 +52,20 @@ def SFX(name):
 
 
 def NV(clip, text):
-    """The platform narrator's take for a line (Older Joe): by exact text in voices.json, else audio/voice/<clip>.mp3."""
+    """The platform narrator's take for a line (David): by exact text in voices.json, else audio/voice/<clip>.mp3."""
     if text in VOICES:
         return VOICES[text]
     rel = f'audio/voice/{clip}.mp3'
     return rel if have(rel) else None
+
+
+_DIE = DIE
+def DIE(title, reason, **kw):
+    """A death card, read by the platform narrator (David) when his take is in: audio/voice/death_<title slug>.mp3,
+    recorded for this exact reason (a reworded reason loses it: re-record under the same name)."""
+    slug = re.sub(r'[^a-z0-9]+', '_', title.lower()).strip('_')
+    v = NV(f'death_{slug}', reason) if 'voice' not in kw else None
+    return _DIE(title, reason, **({'voice': v} if v else {}), **kw)
 
 
 def V(clip, text):
@@ -1453,7 +1462,7 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 
 # ── the intro cinematic (setting.intro_scenes, about 20 s): three scenes that blend like a film, read by the narrator ──
 # The platform standard (owner, Dec 19 2026): 15-20 s, two or three scenes joined by dissolves, a few lines of back story
-# read by the one narrator every adventure shares (Older Joe, docs/voice/narrator_batch.json), ending on the first room.
+# read by the one narrator every adventure shares (David, library voice ppLqTilh7rH7fbUVlXsf; Follow the Water first, owner Dec 19 2026), ending on the first room.
 #   1. Flores at dawn (backgrounds/strip.webp, prompts/strip.txt, Dec 19 2026): the island town across the lake, the
 #      mail sacks on the cart, and the Cub (sprites/plane.png) running up, rolling and climbing out to the east. The
 #      back story: where, when, who and why she is over the mountains. Dissolves into
@@ -1468,7 +1477,7 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 #   3. the crash room itself, smoke off the cowling on the same spot of the frame (a match dissolve), Nell sitting under
 #      the wing; it cuts onto the same room as play begins, and the game's wake-up fades in on that picture.
 # Every narrator line is a caption wired to its clip (NARR: audio/voice/intro_narr_0N.mp3, or a take installed by exact
-# text in voices.json), so Older Joe's takes attach on the next build. Sounds: make_intro_audio.py (the takeoff's run-up
+# text in voices.json), so David's takes attach on the next build. Sounds: make_intro_audio.py (the takeoff's run-up
 # at 1.4 s and lift at 3.6 s; the flight's cough at 2.7 s, dead about 4 s, the crash at INTRO_CRASH).
 def NARR(clip, text, **kw):
     """An intro line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
@@ -1894,6 +1903,7 @@ adventure = {
                  'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
                                            "(1,238 credits, the whole budget); her other lines are subtitles",
                                    'tito': "his greeting and six answers are voiced; the rest are subtitles",
+                                   'narrator': "David reads the opening, every death card and the win card's close; nothing else is his",
                                    'catch-alls': "the catch-alls are subtitles"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
@@ -1905,9 +1915,10 @@ adventure = {
                       "The agent built each change; the taste was the person's."),
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
-        'rooms': 14,
+        'rooms': 15,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); music "
+                    "and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },

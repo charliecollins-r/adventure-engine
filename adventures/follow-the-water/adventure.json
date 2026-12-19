@@ -81,6 +81,7 @@
       "voice_pending": {
         "hero": "the opening, the fire, the mirror, the climax and the win are voiced (1,238 credits, the whole budget); her other lines are subtitles",
         "tito": "his greeting and six answers are voiced; the rest are subtitles",
+        "narrator": "David reads the opening, every death card and the win card's close; nothing else is his",
         "catch-alls": "the catch-alls are subtitles"
       }
     },
@@ -89,8 +90,8 @@
     "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's.",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
-    "rooms": 14,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "rooms": 15,
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -273,10 +274,12 @@
         "lines": [
           {
             "text": "Flores, in the Petén. March, 1953.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 0.9
           },
           {
             "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.4
           }
         ],
@@ -455,10 +458,12 @@
         "lines": [
           {
             "text": "Two hundred miles of trees. One engine.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 0.4
           },
           {
             "text": "It picked a poor place to quit.",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.8
           }
         ],
@@ -521,6 +526,7 @@
         "lines": [
           {
             "text": "She walked away from it. Mostly. The rest is up to you.",
+            "voice": "audio/voice/intro_narr_05.mp3",
             "pause": 0.5
           }
         ],
@@ -3551,6 +3557,7 @@
                       "result": "lose",
                       "title": "Clear as Gin",
                       "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                      "voice": "audio/voice/death_clear_as_gin.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -4798,6 +4805,7 @@
                       "result": "lose",
                       "title": "Clear as Gin",
                       "reason": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+                      "voice": "audio/voice/death_clear_as_gin.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -5561,6 +5569,7 @@
                       "result": "lose",
                       "title": "Follow the Water",
                       "reason": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
+                      "voice": "audio/voice/death_follow_the_water.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -8213,6 +8222,7 @@
                       "result": "lose",
                       "title": "Mud Season",
                       "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                      "voice": "audio/voice/death_mud_season.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -8298,6 +8308,7 @@
                       "result": "lose",
                       "title": "Mud Season",
                       "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                      "voice": "audio/voice/death_mud_season.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -9110,6 +9121,7 @@
                           "result": "lose",
                           "title": "Pretty Berries",
                           "reason": "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name.",
+                          "voice": "audio/voice/death_pretty_berries.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -9975,6 +9987,7 @@
                           "result": "lose",
                           "title": "Dead Air",
                           "reason": "The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
+                          "voice": "audio/voice/death_dead_air.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -10355,6 +10368,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -10658,6 +10672,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -10860,6 +10875,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -10910,6 +10926,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -10960,6 +10977,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -11010,6 +11028,7 @@
                           "result": "lose",
                           "title": "Yellow Chin",
                           "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                          "voice": "audio/voice/death_yellow_chin.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -11728,6 +11747,7 @@
                       "result": "lose",
                       "title": "Brown Water",
                       "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                      "voice": "audio/voice/death_brown_water.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -11803,6 +11823,7 @@
                       "result": "lose",
                       "title": "Brown Water",
                       "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                      "voice": "audio/voice/death_brown_water.mp3",
                       "sound": "audio/death.mp3"
                     }
                   ]
@@ -12069,7 +12090,8 @@
                         },
                         {
                           "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her.",
-                          "narrator": true
+                          "narrator": true,
+                          "voice": "audio/voice/win_narr.mp3"
                         }
                       ],
                       "voice": "audio/voice/win.mp3",
@@ -13408,6 +13430,7 @@
                           "result": "lose",
                           "title": "Pretty as Beads",
                           "reason": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class and Tito named them. The forest had figs and fruit in nearly every clearing.",
+                          "voice": "audio/voice/death_pretty_as_beads.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -14160,6 +14183,7 @@
                                       "result": "lose",
                                       "title": "Ancient History",
                                       "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                      "voice": "audio/voice/death_ancient_history.mp3",
                                       "sound": "audio/death.mp3"
                                     }
                                   ]
@@ -14354,6 +14378,7 @@
                                       "result": "lose",
                                       "title": "Ancient History",
                                       "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                      "voice": "audio/voice/death_ancient_history.mp3",
                                       "sound": "audio/death.mp3"
                                     }
                                   ]
@@ -14945,6 +14970,7 @@
                           "result": "lose",
                           "title": "Mycology 101",
                           "reason": "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over. There was ramón fruit under the same roots.",
+                          "voice": "audio/voice/death_mycology_101.mp3",
                           "sound": "audio/death.mp3"
                         }
                       ]
@@ -17142,6 +17168,7 @@
                                   "result": "lose",
                                   "title": "Dry Season",
                                   "reason": "You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+                                  "voice": "audio/voice/death_dry_season.mp3",
                                   "sound": "audio/death.mp3"
                                 }
                               ]
@@ -17373,6 +17400,7 @@
               "result": "lose",
               "title": "Water Lily",
               "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+              "voice": "audio/voice/death_water_lily.mp3",
               "sound": "audio/death.mp3"
             }
           ]
@@ -17453,6 +17481,7 @@
               "result": "lose",
               "title": "Water Lily",
               "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+              "voice": "audio/voice/death_water_lily.mp3",
               "sound": "audio/death.mp3"
             }
           ]
