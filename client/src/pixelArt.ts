@@ -3,7 +3,7 @@ import type { PixelArtSetting } from './engine/types';
 
 /**
  * setting.pixel_art: the size of one game pixel in the 960x540 picture (CSS px at stage scale 1), or null for a
- * painted (non-pixel-art) scenario. Sprites read it to snap to the game-pixel grid, so they line up with the background.
+ * painted (non-pixel-art) adventure. Sprites read it to snap to the game-pixel grid, so they line up with the background.
  */
 export const PixelGrid = createContext<number | null>(null);
 

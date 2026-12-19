@@ -19,7 +19,7 @@ interface EquippedOverlay {
 interface CharacterSpriteProps {
   config: CharacterConfig;
   placement: CharacterPlacement;
-  scenarioId: string;
+  adventureId: string;
   scaleX: number;
   scaleY: number;
   cursor?: string;
@@ -40,18 +40,18 @@ interface CharacterSpriteProps {
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const preloaded = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
-function preloadSheets(scenarioId: string, config: CharacterConfig) {
+function preloadSheets(adventureId: string, config: CharacterConfig) {
   for (const set of Object.values(config.sprite_sets)) {
-    const url = resolveAsset(scenarioId, set.file);
+    const url = resolveAsset(adventureId, set.file);
     if (preloaded.has(url)) continue;
     const img = new Image();
     img.src = url;
     img.decode?.().catch(() => {});
     preloaded.set(url, img);
-    preloadOverlay(scenarioId, set.talk_overlay);
+    preloadOverlay(adventureId, set.talk_overlay);
     for (const sz of set.sizes ?? []) {
       if (!sz.file) continue;
-      const u = resolveAsset(scenarioId, sz.file);
+      const u = resolveAsset(adventureId, sz.file);
       if (preloaded.has(u)) continue;
       const im = new Image();
       im.src = u;
@@ -64,7 +64,7 @@ function preloadSheets(scenarioId: string, config: CharacterConfig) {
 export function CharacterSprite({
   config,
   placement,
-  scenarioId,
+  adventureId,
   scaleX,
   scaleY,
   cursor,
@@ -79,7 +79,7 @@ export function CharacterSprite({
   const [currentFrame, setCurrentFrame] = useState(0);
   const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
   // Decode every sheet of this character up front, so switching sets (walk -> idle) never waits on a decode.
-  useEffect(() => { preloadSheets(scenarioId, config); }, [scenarioId, config]);
+  useEffect(() => { preloadSheets(adventureId, config); }, [adventureId, config]);
   const animRef = useRef<number>(0);
   // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
@@ -187,7 +187,7 @@ export function CharacterSprite({
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
-    backgroundImage: `url(${resolveAsset(scenarioId, sheetFile)})`,
+    backgroundImage: `url(${resolveAsset(adventureId, sheetFile)})`,
     backgroundPosition: `${bgX * scale}px ${bgY * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
@@ -237,7 +237,7 @@ export function CharacterSprite({
       top: `${box.top}px`,
       width: `${box.width}px`,
       height: `${box.height}px`,
-      backgroundImage: `url(${resolveAsset(scenarioId, box.file)})`,
+      backgroundImage: `url(${resolveAsset(adventureId, box.file)})`,
       backgroundSize: `${box.width}px ${box.height}px`,
       backgroundRepeat: 'no-repeat',
       imageRendering: rendering,
@@ -266,7 +266,7 @@ export function CharacterSprite({
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
       <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={handleClick}>
         {overlay
-          ? <TalkOverlayPatch overlay={overlay} scenarioId={scenarioId} baseColumns={cols} baseRows={spriteSet.rows}
+          ? <TalkOverlayPatch overlay={overlay} adventureId={adventureId} baseColumns={cols} baseRows={spriteSet.rows}
               column={frame} row={row} openness={mouth} scale={scale} />
           : ownSize && !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
       </div>

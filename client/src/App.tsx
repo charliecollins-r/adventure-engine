@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
-import type { Scenario } from './engine/types';
-import { ScenarioPlayer } from './components/ScenarioPlayer';
-import { ScenarioLoader } from './components/ScenarioLoader';
+import type { Adventure } from './engine/types';
+import { AdventurePlayer } from './components/AdventurePlayer';
+import { AdventureLoader } from './components/AdventureLoader';
 import { DocsViewer } from './components/DocsViewer';
 import { unloadPackage } from './engine/assetResolver';
-import type { CoopSetup } from './components/ScenarioPlayer';
+import type { CoopSetup } from './components/AdventurePlayer';
 import { LoopbackTransport } from './coop/transport';
 import { useLobby } from './coop/useLobby';
 import { InviteCard } from './coop/InviteCard';
@@ -44,7 +44,7 @@ const continueParam = () => new URLSearchParams(window.location.search).has('con
 function App() {
   // the cursor set worn (cursorChoice.ts): ownership asked of Steam once at launch, and whenever the window comes back
   useEffect(() => { startCursorChoice(); }, []);
-  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [adventure, setAdventure] = useState<Adventure | null>(null);
   // a game started from a password (setting.passwords): its id
   const [password, setPassword] = useState<string | undefined>(undefined);
   // Continue (an adventure's card): start from its newest save (saves.ts)
@@ -62,19 +62,19 @@ function App() {
   const endGameRef = useRef<() => void>(() => {});
   const lobby = useLobby({
     inGame: lobbyGame,
-    anyGame: !!scenario,
+    anyGame: !!adventure,
     endGame: () => endGameRef.current(),
-    onStart: ({ scenario: s, setup }) => {
+    onStart: ({ adventure: s, setup }) => {
       unloadPackage();
       setPassword(undefined); setContinueSave(false);
       setCoop(setup); setLobbyGame(true); lobbyGameRef.current = true;
       setCoopKey((k) => k + 1);
-      setScenario(s);
+      setAdventure(s);
     },
     onBack: () => {
       if (!lobbyGameRef.current) return;
       lobbyGameRef.current = false;
-      setLobbyGame(false); setCoop(undefined); setScenario(null); setFirstVisit(false);
+      setLobbyGame(false); setCoop(undefined); setAdventure(null); setFirstVisit(false);
     },
   });
   // ?docs=<id>: the creator guides, read in the app
@@ -86,30 +86,30 @@ function App() {
   }, []);
 
   // a package's files are blob: URLs; once its game has gone (unmounted), revoke them
-  useEffect(() => { if (!scenario) unloadPackage(); }, [scenario]);
+  useEffect(() => { if (!adventure) unloadPackage(); }, [adventure]);
 
   // a friend's invitation that would leave something behind (a game, a lobby with others): asked over any screen
   const inviteCard = lobby.invite && <InviteCard invite={lobby.invite} onJoin={lobby.acceptInvite} onStay={lobby.declineInvite} />;
 
   if (docs !== null) return <DocsViewer docId={docs} />;
 
-  if (scenario) {
+  if (adventure) {
     const exit = () => {
       if (lobbyGame) lobby.leaveGame(); else coop?.onEnd?.('exit');
-      setCoop(undefined); setLobbyGame(false); lobbyGameRef.current = false; setFirstVisit(false); setScenario(null); setPassword(undefined); setContinueSave(false);
+      setCoop(undefined); setLobbyGame(false); lobbyGameRef.current = false; setFirstVisit(false); setAdventure(null); setPassword(undefined); setContinueSave(false);
     };
     endGameRef.current = exit;
     // a lobby game: the lobby's chat over it (T to talk). Rendered before the player, in the same commit, so its key
     // listener comes first and keys typed into the chat never reach the game (coop/ChatOverlay.tsx)
     const chat = lobbyGame ? <ChatOverlay key={`chat:${coopKey}`} lines={lobby.chat} onSend={lobby.sendChat} /> : null;
-    return <>{inviteCard}{chat}<ScenarioPlayer key={`${scenario.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} scenario={scenario} startPassword={password} startSave={continueSave}
+    return <>{inviteCard}{chat}<AdventurePlayer key={`${adventure.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} adventure={adventure} startPassword={password} startSave={continueSave}
       coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
   }
 
-  return <>{inviteCard}<ScenarioLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {
+  return <>{inviteCard}<AdventureLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {
     setPassword(opts?.password ?? (firstVisit ? startParam() : undefined));
     setContinueSave(!!(opts as { continue?: boolean } | undefined)?.continue || (firstVisit && continueParam()));
-    setScenario(s);
+    setAdventure(s);
   }} autoLaunch={firstVisit} /></>;
 }
 

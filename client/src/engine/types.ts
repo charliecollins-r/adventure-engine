@@ -15,9 +15,9 @@ export interface Metadata {
   tags?: string[];
   version: string;
   patterns_used?: string[];
-  /** A short credits line shown on the scenario's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
+  /** A short credits line shown on the adventure's main-menu card, e.g. "Voices by ElevenLabs (elevenlabs.io)". */
   credits?: string;
-  /** A painting (path in the scenario folder) for the title screen behind the menu. Default: the first view's background. */
+  /** A painting (path in the adventure folder) for the title screen behind the menu. Default: the first view's background. */
   cover?: string;
   /** The cover come alive: a short, muted, seamless loop (path, or paths in the order to try, e.g. a .webm then an
    *  .mp4) the card plays over `cover` while the pointer is on it or it has focus. Same framing as the cover; made by
@@ -37,7 +37,7 @@ export interface Metadata {
    *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
   showcase?: boolean;
   /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
-   *  Read only for the adventures that ship in scenarios/manifest.json; a package's or Workshop item's is ignored. */
+   *  Read only for the adventures that ship in adventures/manifest.json; a package's or Workshop item's is ignored. */
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
@@ -48,7 +48,7 @@ export interface Metadata {
   difficulty_rating?: number;
   /** How long a first play takes, as shown on its menu card, e.g. "5–15 min" or "about 2 hours" (else "about <estimated_minutes> min"). */
   play_time?: string;
-  /** A looping ambience (path in the scenario folder) for the title screen. It starts with the first click or key if the
+  /** A looping ambience (path in the adventure folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
   menu_audio?: string;
   /** Its volume, 0..1. Default 0.7. */
@@ -140,7 +140,7 @@ export interface AmbientLighting {
   flicker?: boolean;
 }
 
-/** setting.pixel_art: the game is low-resolution pixel art (a VGA-style picture drawn big). See SCENARIO_SCHEMA → Pixel Art. */
+/** setting.pixel_art: the game is low-resolution pixel art (a VGA-style picture drawn big). See ADVENTURE_SCHEMA → Pixel Art. */
 export interface PixelArtSetting {
   /** The picture's size in game pixels (e.g. 384 x 216; 320 x 180). One game pixel is 960 / width CSS px at stage scale 1. */
   width: number;
@@ -170,7 +170,7 @@ export interface Setting {
   intro_figure?: boolean;
   /** Animated intro cinematic: painted scenes with sprites, lights, particles, narration and sound. Replaces intro_text when present. */
   intro_scenes?: IntroScene[];
-  /** Show the scenario's title card before intro_scenes. Default true; false when a scene places it later (title_card). */
+  /** Show the adventure's title card before intro_scenes. Default true; false when a scene places it later (title_card). */
   intro_title?: boolean;
   sounds?: SoundEffects;
   /** Death screens offer "Undo last move" (back to just before the fatal action). Default true. */
@@ -221,10 +221,10 @@ export interface Setting {
    *  true; false turns it off. An object's `reveal: false` keeps a secret out of it. */
   hotspot_reveal?: boolean;
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
-   *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See SCENARIO_SCHEMA → Journal. */
+   *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
-   *  a string is the scenario's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
+   *  a string is the adventure's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
    *  the hero's voice). It never shows over a puzzle widget. */
   item_tip?: boolean | string | { text: string; voice?: string };
   /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
@@ -240,7 +240,7 @@ export interface Setting {
    *  `grain: false` or `filter: "none"` opts out. Never in a pixel-art game (it blurs the pixel grid). Default off. */
   sprite_grain?: SpriteGrain;
   /** Hovering a way out (an object whose Move interaction leads to another room and can run right now) shows a small
-   *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See SCENARIO_SCHEMA → Exit hints. */
+   *  pill with the room's name beside the hotspot, e.g. "→ Exercise Yard". Default false. See ADVENTURE_SCHEMA → Exit hints. */
   exit_hints?: boolean;
   /** Full screen: multiplies the subtitle text size (default 1). 1.3 suits beginner readers. Clamped to 0.7–2. */
   subtitle_scale?: number;
@@ -250,7 +250,7 @@ export interface Setting {
   subtitle_style?: 'band' | 'soft' | 'box';
   /** Who speaks, by name (message.speaker, show_dialogue.speaker) → their portrait. A line with a `speaker` and no
    *  `portrait` of its own is framed with its speaker's portrait: the first `variants` entry whose `when` holds, else
-   *  `portrait`. The box names the speaker by the portrait's `name` (default: the key). See SCENARIO_SCHEMA → Portraits. */
+   *  `portrait`. The box names the speaker by the portrait's `name` (default: the key). See ADVENTURE_SCHEMA → Portraits. */
   speakers?: Record<string, SpeakerDef>;
   /** Full screen: at most this many lines show in the subtitle band at once; the newest win and older ones drop out
    *  early (the journal keeps every line). Default: no limit. */
@@ -269,10 +269,10 @@ export interface Setting {
   /** The end screen's bonus line when none was found ({max_bonus} filled in), e.g. "Secret giggles: none yet. There
    *  are six hiding up here." Unset: no bonus line then, never "0 of 6". */
   bonus_none?: string;
-  /** The end screen's score line in the scenario's own words: {score} and {max} are filled in (e.g. "{score} of {max}
+  /** The end screen's score line in the adventure's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
-  /** A small chip at the top left of the picture saying where the player is in the scenario's own time (day, time of
+  /** A small chip at the top left of the picture saying where the player is in the adventure's own time (day, time of
    *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
@@ -287,41 +287,41 @@ export interface Setting {
     hold_in_closeups?: boolean;
   };
   /** TEMPORARY testing aid: a title-bar button that runs these effects (e.g. hand over everything and jump to a later
-   *  section). Remove from the scenario before release. */
+   *  section). Remove from the adventure before release. */
   dev_skip?: DevSkip | DevSkip[];
   /** Passwords, like an old console game's: a short code the player types (on the adventure's card or in the in-game
    *  ☰ menu) to start a fresh game in a fully realized later state, and that the game shows him when he gets there.
-   *  Player-facing and packed (unlike dev_skip). See SCENARIO_SCHEMA → Passwords. */
+   *  Player-facing and packed (unlike dev_skip). See ADVENTURE_SCHEMA → Passwords. */
   passwords?: Password[];
   /** false: a reached code shows no banner; it goes to the journal and ☰ → Codes quietly (a young or short game where a
    *  card mid-play would interrupt). Default true. */
   passwords_banner?: boolean;
   /** Buttons beside the verbs for things the player does to himself (hold your breath and listen, squeeze the lung-sac).
-   *  Each runs its effects like an interaction; shown while `when` holds. See SCENARIO_SCHEMA → Player actions. */
+   *  Each runs its effects like an interaction; shown while `when` holds. See ADVENTURE_SCHEMA → Player actions. */
   actions?: PlayerAction[];
   /** Named cinematics, in the same format as intro_scenes, that the play_cutscene effect plays in the middle of the
-   *  game (full screen, skippable). See SCENARIO_SCHEMA → Cutscenes and a playable prologue. */
+   *  game (full screen, skippable). See ADVENTURE_SCHEMA → Cutscenes and a playable prologue. */
   cutscenes?: Record<string, IntroScene[]>;
   /** Who tells the story in the engine's own lines (generic refusals, empty clicks): "second_person" (default: "You can't go
-   *  that way.") or "first_person" (the hero's thoughts: "I can't go that way."). Match it to how the scenario's text is written. */
+   *  that way.") or "first_person" (the hero's thoughts: "I can't go that way."). Match it to how the adventure's text is written. */
   narration?: 'first_person' | 'second_person';
-  /** The scenario's own catch-all lines, in its hero's voice, used instead of the engine's generic ones (one is
+  /** The adventure's own catch-all lines, in its hero's voice, used instead of the engine's generic ones (one is
    *  picked at random). Per verb for an object with no matching interaction (`{object}` = its name, lower case);
    *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
-   *  use_item. A verb left out keeps the engine's line. See SCENARIO_SCHEMA → Fallback lines. */
+   *  use_item. A verb left out keeps the engine's line. See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: Fallbacks;
   /** One smart click for young players: the starting verb is "auto", and a left-click on a thing runs Hand when it
    *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
-   *  look, move, hand and talk (and back to auto). Default false. See SCENARIO_SCHEMA → Setting. */
+   *  look, move, hand and talk (and back to auto). Default false. See ADVENTURE_SCHEMA → Setting. */
   simple_verbs?: boolean;
   /** Walking views: the default look range for every object (game units, 960x720, at the hero's full size). A Look
    *  on a thing farther than this from his feet walks him toward it until he is in range, then the look runs.
    *  Absent or false = off (look from anywhere). A view's `look_range` and an object's own win over it. Exits,
-   *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See SCENARIO_SCHEMA → Look range. */
+   *  `walk_to: false` objects, non-walking views and a hero in hiding are exempt. See ADVENTURE_SCHEMA → Look range. */
   look_range?: number | false;
   /** Walking views: the default talk range (game units), found and measured like look_range: a Talk on a thing
    *  farther than this walks him up to it first, then the talk runs. Absent or false = off (talk from anywhere).
-   *  A view's and an object's own `talk_range` win over it. See SCENARIO_SCHEMA → Talk range. */
+   *  A view's and an object's own `talk_range` win over it. See ADVENTURE_SCHEMA → Talk range. */
   talk_range?: number | false;
   /** A playable opening before the real start: after the intro cinematic the game begins in `view` (not initial_view),
    *  with no wake-up. The prologue ends with a play_cutscene effect that has `wake: true` (the wake-up staging then plays
@@ -341,13 +341,13 @@ export interface PlayerAction {
   effects: Effect[];
 }
 
-/** A counter shown on the HUD (breath, a lung-sac, a countdown). See SCENARIO_SCHEMA → Meters. */
+/** A counter shown on the HUD (breath, a lung-sac, a countdown). See ADVENTURE_SCHEMA → Meters. */
 /** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
 export interface DevSkip { label: string; effects: Effect[] }
 
-/** A password (setting.passwords): a code that starts a fresh game in a later state. See SCENARIO_SCHEMA → Passwords. */
+/** A password (setting.passwords): a code that starts a fresh game in a later state. See ADVENTURE_SCHEMA → Passwords. */
 export interface Password {
-  /** Unique within the scenario; the reached list (localStorage) and the soft-lock search's --from-password use it. */
+  /** Unique within the adventure; the reached list (localStorage) and the soft-lock search's --from-password use it. */
   id: string;
   /** What the player sees: where the code takes him, in the game's voice ("Day 3: the kite is read"). */
   title: string;
@@ -385,7 +385,7 @@ export interface Meter {
   on_empty?: Effect[];
 }
 
-/** A rhythm on the game clock (a lung breathing, vents firing). See SCENARIO_SCHEMA → Cycles. */
+/** A rhythm on the game clock (a lung breathing, vents firing). See ADVENTURE_SCHEMA → Cycles. */
 export interface Cycle {
   id: string;
   /** The phases in order; the cycle's period is the sum of their seconds. */
@@ -399,7 +399,7 @@ export interface Cycle {
 }
 
 /** Something that hunts the player from behind walls, one step per move, and can only reach him at marked views.
- *  See SCENARIO_SCHEMA → Pursuers. */
+ *  See ADVENTURE_SCHEMA → Pursuers. */
 export interface Pursuer {
   id: string;
   name?: string;
@@ -447,7 +447,7 @@ export interface RhythmConfig {
   /** setting.sounds keys or files for her long and short beats. */
   long_sound?: string;
   short_sound?: string;
-  /** The widget's own words (each optional; neutral defaults otherwise). See SCENARIO_SCHEMA → Rhythm widget. */
+  /** The widget's own words (each optional; neutral defaults otherwise). See ADVENTURE_SCHEMA → Rhythm widget. */
   lines?: RhythmLines;
 }
 
@@ -500,7 +500,7 @@ export interface IntroLine {
  * wide open (the last row); its columns are 1 (one patch for every frame), the base sheet's columns (a patch per
  * column, when the face turns or rocks), or columns x rows (a patch per frame, row-major). Silent, nothing is drawn:
  * the base frame already has the closed mouth. `tools/advkit/sprites.py` → talk_overlay() cuts one from a full talk
- * sheet. See SCENARIO_SCHEMA → "Talking overlays".
+ * sheet. See ADVENTURE_SCHEMA → "Talking overlays".
  */
 export interface TalkOverlay {
   file: string;
@@ -665,7 +665,7 @@ export interface IntroScene {
   hold?: number;
   /** Seconds to stay after the last line is done, before the transition. Default 1. */
   tail?: number;
-  /** A title card shown large in this scene (the scenario's name after a dramatic beat): it fades up, holds and fades
+  /** A title card shown large in this scene (the adventure's name after a dramatic beat): it fades up, holds and fades
    *  down over 5 s. On a scene with no background it sits on black. Give the scene `hold` 5 or more. */
   /** A deliberate pause on black (no background, no lines): `hold` seconds of nothing. */
   black?: boolean;
@@ -708,7 +708,7 @@ export interface View {
   background_file?: string;
   background_fit?: 'cover' | 'contain';
   /** This view's own catch-all lines, the same shape as setting.fallbacks (verb pools, `empty`, `self`, `combine`).
-   *  Each pool here wins over the scenario's for clicks in this view. A view with `self` lines also answers a click
+   *  Each pool here wins over the adventure's for clicks in this view. A view with `self` lines also answers a click
    *  on the player character there, even when a hotspot sits behind him (and during a prologue). */
   fallbacks?: Fallbacks;
   /** This view's default look range (game units), over setting.look_range; false = look from anywhere here. */
@@ -787,7 +787,7 @@ export interface WalkArea {
   footsteps?: Footsteps | false;
   /** Draw the character at this size here (multiplies depth_scale): a tiny figure crossing a vast place. Default 1. */
   scale?: number;
-  /** Parts of the floor that set a flag while the hero stands in them (SCENARIO_SCHEMA → Size and perspective): where
+  /** Parts of the floor that set a flag while the hero stands in them (ADVENTURE_SCHEMA → Size and perspective): where
    *  his feet come to rest, each flag named here becomes the value of the first zone holding him, else "false".
    *  Conditions read it like any flag: a letterbox in reach only from the front of the porch, where he is big. */
   zones?: FloorZone[];
@@ -809,7 +809,7 @@ export interface FloorZone {
   region: PointXY[];
 }
 
-/** sprite_set.sizes / sprite.sizes: the same frames drawn at another size (SCENARIO_SCHEMA → Size and perspective). */
+/** sprite_set.sizes / sprite.sizes: the same frames drawn at another size (ADVENTURE_SCHEMA → Size and perspective). */
 export interface SpriteSize {
   /** How tall this sheet draws the figure, as a share of the set itself (0.25: a quarter as tall; 2: twice). */
   size: number;
@@ -830,7 +830,7 @@ export interface PoseStep {
   object?: string;
   /** play_pose only, instead of `object`: one of the hero's own sprite sets (character.sprite_sets), played on him
    *  where he stands: his spot, facing row, depth scale, `sizes`, shadow and room light, as he is drawn walking. A set
-   *  with `loop: false` plays once and holds its last frame (a collapse, a fall). See SCENARIO_SCHEMA → A pose on the hero where he stands. */
+   *  with `loop: false` plays once and holds its last frame (a collapse, a fall). See ADVENTURE_SCHEMA → A pose on the hero where he stands. */
   sprite_set?: string;
   seconds: number;
   /** A sound as this step shows (a setting.sounds key or a file): the creak as the lid lifts, on the step itself
@@ -924,7 +924,7 @@ export interface SpeakerDef {
 }
 
 export interface Portrait {
-  /** The picture (relative to the scenario folder). */
+  /** The picture (relative to the adventure folder). */
   image: string;
   /** Which side of the subtitle or dialogue box it sits on. Default "left". */
   side?: 'left' | 'right';
@@ -958,7 +958,7 @@ export interface Effect {
   flag?: string;
   value?: string;
   /** set_flag: a number added to the flag's numeric value (absent or not a number counts as 0) instead of `value`:
-   *  a counter (the day number in a status line). See SCENARIO_SCHEMA → Effect Types. */
+   *  a counter (the day number in a status line). See ADVENTURE_SCHEMA → Effect Types. */
   add?: number;
   /** show_object/hide_object/...: the object. start_hiding: a hidden pass_through sprite object to show in his place
    *  while he hides (lying in a bunk); it is put away by itself whenever hiding ends (walking, a physical action, stop_hiding). */
@@ -991,7 +991,7 @@ export interface Effect {
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
    *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his
    *  place in turn, as a hiding pose itself (a click to walk gets him up from it with its own exit_steps), then the
-   *  pose `object` and `then`. The hiding and `at` start at once. See SCENARIO_SCHEMA → Getting into and out of a
+   *  pose `object` and `then`. The hiding and `at` start at once. See ADVENTURE_SCHEMA → Getting into and out of a
    *  hiding pose. */
   steps?: PoseStep[];
   /** sequence: the beats, in order (see SequenceStep). */
@@ -1054,7 +1054,7 @@ export interface Effect {
   then?: Effect[];
   else?: Effect[];
   /** set_character, traverse: the hero's sprite set. play_pose: instead of `object`, one of his own sprite sets played
-   *  on him where he stands for `seconds` (a collapse, a fall: SCENARIO_SCHEMA → A pose on the hero where he
+   *  on him where he stands for `seconds` (a collapse, a fall: ADVENTURE_SCHEMA → A pose on the hero where he
    *  stands); he is drawn in it at his spot, depth and facing, then back in his own look, unless `then` ends the game
    *  (the death card shows him on its last frame). */
   sprite_set?: string;
@@ -1112,12 +1112,12 @@ export interface Effect {
    *  the menu still work. */
   lock_input?: boolean;
   /** message and show_dialogue: a talking-head portrait of who speaks, framed beside the subtitle or the dialogue
-   *  box (Sierra KQ5/KQ6 style). A string is the picture's path. See SCENARIO_SCHEMA → Portraits. */
+   *  box (Sierra KQ5/KQ6 style). A string is the picture's path. See ADVENTURE_SCHEMA → Portraits. */
   portrait?: string | Portrait;
   /** message: a line fired by a timer (delay_then, an event, a sequence beat, a pose's `then`) normally waits until
    *  the line being said has finished (its voice, or its reading time). `interrupt: true` says it at once instead,
    *  cutting off the line being said: an urgent warning. Lines the player's click brings always say at once.
-   *  See SCENARIO_SCHEMA → Timed lines wait their turn. */
+   *  See ADVENTURE_SCHEMA → Timed lines wait their turn. */
   interrupt?: boolean;
   /** message and show_dialogue: who says the line (or asks the question). With no `portrait` of its own, the line is
    *  framed with the speaker's `setting.speakers` portrait. The "box" subtitle style names them at the top left of the talk box (a portrait's
@@ -1129,7 +1129,7 @@ export interface Effect {
    *  his (no `speaker` or `portrait` naming someone else) and said out loud (`spoken`, or `character.lip_sync: "always"`). */
   lip_sync?: boolean;
   /** message: a key line (a plan, a code, a clue spoken once). It is pinned at the top of the player's journal, so it
-   *  can be read again after its subtitle fades. See SCENARIO_SCHEMA → Journal. */
+   *  can be read again after its subtitle fades. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;
   /** message: where the line's full-screen subtitle sits: "bottom" (default) or "top" of the picture, for a moment
    *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). */
@@ -1287,7 +1287,7 @@ export interface ForegroundMask {
 export interface RegionBox { x: number; y: number; width: number; height: number }
 
 /** view.particles: one emitter of ambient particles. All lengths are in 960x720 units, angles in screen degrees
- *  (0 = right, 90 = down), times in seconds. Defaults depend on `kind` (SCENARIO_SCHEMA → Particles). */
+ *  (0 = right, 90 = down), times in seconds. Defaults depend on `kind` (ADVENTURE_SCHEMA → Particles). */
 export interface ParticleEmitter {
   /** shooting_star: an occasional streak with a fading tail; twinkle: stars brightening and dimming in place;
    *  drift: dust, motes, embers, snow or bubbles drifting; sparks: little bursts that fly out and fall;
@@ -1336,7 +1336,7 @@ export interface ParticleEmitter {
   seed?: number;
 }
 
-export interface ScenarioObject {
+export interface AdventureObject {
   id: string;
   name: string;
   /** How the name reads mid-sentence in a templated line (`{object}`): "Preacher", "the door to C-Block". Default:
@@ -1360,21 +1360,21 @@ export interface ScenarioObject {
   shadow?: CharacterShadow;
   interactions: Interaction[];
   /** This object's own catch-all lines for a verb (or an item) it has no interaction for, in the voice of whoever
-   *  answers: a guard who answers any item offered in his own words instead of the scenario-wide generic. Verb pools
+   *  answers: a guard who answers any item offered in his own words instead of the adventure-wide generic. Verb pools
    *  only (look, move, hand, talk, use_item; no `empty`/`self`/`combine`). Each pool wins over the view's and the
-   *  scenario's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (mid-sentence case:
+   *  adventure's `fallbacks`. `{object}` = this object's name, `{item}` = the held item's name (mid-sentence case:
    *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
-   *  See SCENARIO_SCHEMA → Fallback lines. */
+   *  See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
    *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
-   *  over view.look_range and setting.look_range. See SCENARIO_SCHEMA → Look range. */
+   *  over view.look_range and setting.look_range. See ADVENTURE_SCHEMA → Look range. */
   look_range?: number | false;
   /** Walking views: how close the hero must be to Talk to it (like look_range); farther away, a Talk walks him up
    *  first. false = talk from anywhere (a voice through a wall, a radio). Wins over view.talk_range and
-   *  setting.talk_range. See SCENARIO_SCHEMA → Talk range. */
+   *  setting.talk_range. See ADVENTURE_SCHEMA → Talk range. */
   talk_range?: number | false;
   /** Walking views, sprite objects: "floor" = always under the character (rugs, grates), "front" = always over him, default sorted by base. */
   layer?: 'floor' | 'sorted' | 'front';
@@ -1388,7 +1388,7 @@ export interface ScenarioObject {
   /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
    *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
-   *  SCENARIO_SCHEMA → Getting into and out of a hiding pose. */
+   *  ADVENTURE_SCHEMA → Getting into and out of a hiding pose. */
   exit_steps?: ExitStep[];
 }
 
@@ -1463,7 +1463,7 @@ export interface Item {
    *  Default: the name in lower case, keeping a possessive ("Dunleavy's marker") or an all-capitals word as written. */
   name_in_line?: string;
   /** This item's own catch-all lines when it is used on a thing with no answer for it (and no object `fallbacks`
-   *  of its own for `use_item`): before the view's and the scenario's `use_item` pools. `{object}` = the thing. One
+   *  of its own for `use_item`): before the view's and the adventure's `use_item` pools. `{object}` = the thing. One
    *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
   fallback?: FallbackLine[];
   description: string;
@@ -1571,7 +1571,7 @@ export interface Phase {
   killer_overrides?: KillerOverrides;
 }
 
-export interface ScenarioEvent {
+export interface AdventureEvent {
   id: string;
   trigger: {
     type: string;
@@ -1667,7 +1667,7 @@ export interface SpriteSet {
   anchors?: Record<string, [number, number][][]>;
   /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every
-   *  pixel stays a whole game pixel (SCENARIO_SCHEMA → Size and perspective). */
+   *  pixel stays a whole game pixel (ADVENTURE_SCHEMA → Size and perspective). */
   sizes?: SpriteSize[];
 }
 
@@ -1769,7 +1769,7 @@ export interface SolutionPath {
   steps: string[];
 }
 
-export interface Scenario {
+export interface Adventure {
   schema_version: string;
   metadata: Metadata;
   setting: Setting;
@@ -1777,10 +1777,10 @@ export interface Scenario {
   flags: Record<string, string>;
   items: Item[];
   combinations?: Combination[];
-  objects: ScenarioObject[];
+  objects: AdventureObject[];
   puzzle_widgets?: PuzzleWidget[];
   phases?: Phase[];
-  events?: ScenarioEvent[];
+  events?: AdventureEvent[];
   killer?: Killer;
   win_conditions?: WinCondition[];
   lose_conditions?: LoseCondition[];
@@ -1889,7 +1889,7 @@ export interface GameOverResult {
   voice?: string;
   /** game_over `voice_parts`: the clips said after `voice`, one after another (each shown epilogue part's own voice). */
   voicesAfter?: string[];
-  /** The ending's picture (game_over effect `image`), scenario-relative: framed on a win's card, the backdrop of a death. */
+  /** The ending's picture (game_over effect `image`), adventure-relative: framed on a win's card, the backdrop of a death. */
   image?: string;
   /** How `image` fills the screen: "cover" (default) or "contain". */
   imageFit?: 'cover' | 'contain';

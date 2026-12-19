@@ -36,7 +36,7 @@ describe('heroMouthMoves: the hero talks only on his own lines', () => {
 /** Every voiced message in the three showcases: other people's lines never move the hero's mouth. */
 describe('the showcases: nobody else moves the hero\'s mouth', () => {
   const lines = (id: string) => {
-    const file = resolve(__dirname, '../../scenarios', id, 'scenario.json');
+    const file = resolve(__dirname, '../../adventures', id, 'adventure.json');
     if (!existsSync(file)) return null;
     const scn = JSON.parse(readFileSync(file, 'utf8'));
     const out: MouthLine[] = [];

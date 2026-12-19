@@ -1,5 +1,5 @@
 /**
- * What a click on a thing is, for "the same click again" (SCENARIO_SCHEMA → Skipping talk): the same thing, verb and
+ * What a click on a thing is, for "the same click again" (ADVENTURE_SCHEMA → Skipping talk): the same thing, verb and
  * item while its lines are still being said is "next line"; anything else is a new action.
  *
  * A click on the hero himself is its own thing. Clicks pass through his figure to the hotspot behind him, and a view

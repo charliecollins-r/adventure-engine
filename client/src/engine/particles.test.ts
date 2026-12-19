@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ScenarioEngine } from './ScenarioEngine';
+import { AdventureEngine } from './AdventureEngine';
 import { PARTICLE_DEFAULTS, ParticleSystem, brightPoints, inPolygon, regionPolygon, resolveEmitter, resolveEmitters } from './particles';
-import type { ParticleEmitter, Scenario } from './types';
+import type { ParticleEmitter, Adventure } from './types';
 
 /** view.particles: emitter parsing and defaults, `when` gating, region bounds, determinism, reduced motion. */
 
@@ -166,14 +166,14 @@ describe('brightPoints', () => {
 });
 
 describe('engine: view.particles', () => {
-  const scenario = {
+  const adventure = {
     schema_version: '1.0', metadata: { id: 'p', title: 'P' }, setting: { initial_view: 'sky' },
     flags: { storm: 'false' }, items: [], objects: [],
     views: [{ id: 'sky', background_key: 's', background_file: 's.png', objects: [],
       particles: [{ kind: 'twinkle' }, { kind: 'flash', when: [{ type: 'flag_is', flag: 'storm' }] }] }],
-  } as unknown as Scenario;
+  } as unknown as Adventure;
   it('gates emitters by `when`', () => {
-    const engine = new ScenarioEngine(scenario);
+    const engine = new AdventureEngine(adventure);
     expect(engine.particlesActive()).toEqual([true, false]);
     expect(engine.getParticles().map((e) => e.kind)).toEqual(['twinkle']);
     engine.runEffects([{ type: 'set_flag', flag: 'storm', value: 'true' }]);

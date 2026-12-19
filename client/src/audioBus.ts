@@ -1,5 +1,5 @@
 /**
- * Every sound the game starts, in one place, so leaving a game (Main menu, Restart, a new scenario) can cut it all
+ * Every sound the game starts, in one place, so leaving a game (Main menu, Restart, a new adventure) can cut it all
  * at once: room ambience, music, voices, one-shot sounds, cinematic tracks and Web Audio filters.
  *
  * It watches HTMLMediaElement.play() (installed once at startup), so no component has to remember to register.

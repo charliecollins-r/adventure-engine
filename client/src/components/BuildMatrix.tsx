@@ -3,7 +3,7 @@ import { ClipVideo, clipFor, useClips, type Clip } from './BuildClips';
 
 /**
  * The Build page's capability map ("What you can make"): twenty kinds of game, the building blocks each one is made
- * from, and the whole toolbox (every effect, condition and design pattern in docs/SCENARIO_SCHEMA.md). Pick a kind
+ * from, and the whole toolbox (every effect, condition and design pattern in docs/ADVENTURE_SCHEMA.md). Pick a kind
  * of game and everything it uses lights up, in the colour of its group; hover anything for a short popover.
  * Kinds of game are described generically: no titles, studios or characters.
  */
@@ -77,7 +77,7 @@ const GROUPS: Group[] = [
 ];
 const groupOf = new Map<Block, Group>(GROUPS.flatMap((g) => g.blocks.map((b) => [b, g] as [Block, Group])));
 
-// The whole toolbox, as docs/SCENARIO_SCHEMA.md lists it, with a one-line meaning for each.
+// The whole toolbox, as docs/ADVENTURE_SCHEMA.md lists it, with a one-line meaning for each.
 const EFFECTS: [string, string][] = [
   ['message', 'Show a line, optionally with a recorded voice.'], ['random_message', 'Say one of several lines, picked at random.'],
   ['set_flag', 'Remember something: a named fact for later.'], ['set_state', 'Change an object: open, broken, lit, empty.'],
@@ -136,7 +136,7 @@ const PATTERNS: [number, string, string][] = [
   [29, 'The echo', 'What you do here changes something there.'], [30, 'Decay clock', 'The world gets worse while you wait.'],
 ];
 /** The toolbox's counts, the one source for every number the menu shows (the Build door and page header read it):
- *  rows as SCENARIO_SCHEMA's tables list them (equip/unequip_item and meter_below/above are one row each; the
+ *  rows as ADVENTURE_SCHEMA's tables list them (equip/unequip_item and meter_below/above are one row each; the
  *  composites all_of/any_of are not counted), and how many of those work today. tools/check-docs.mjs checks EFFECTS,
  *  CONDITIONS and PLANNED against tools/schema-keys.json. */
 export const TOOLBOX = {

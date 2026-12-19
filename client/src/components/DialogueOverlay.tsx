@@ -18,7 +18,7 @@ interface DialogueOverlayProps {
   avoid?: { x: number; y: number } | null;
   /** show_dialogue.portrait: the speaker's talking head, framed beside the box. */
   portrait?: Portrait;
-  scenarioId?: string;
+  adventureId?: string;
   pixelArt?: boolean;
   /** co-op driver mode: choices another player suggests (by index), marked in their colour with their name */
   suggested?: { i: number; colour: string; name: string }[];
@@ -28,7 +28,7 @@ interface DialogueOverlayProps {
  * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
  * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
  */
-export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, scenarioId, pixelArt, suggested }: DialogueOverlayProps) {
+export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, adventureId, pixelArt, suggested }: DialogueOverlayProps) {
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = useRef(false);
@@ -71,7 +71,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
   return (
     <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
       <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
-      {portrait && scenarioId && <PortraitFrame portrait={portrait} scenarioId={scenarioId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
+      {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
       <div style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px` }}>
         <div style={{ ...styles.prompt, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>

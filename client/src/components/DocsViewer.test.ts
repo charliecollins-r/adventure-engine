@@ -4,7 +4,7 @@ import { anchorHeadings, slug } from './DocsViewer';
 describe('guide reader anchors', () => {
   it('slugs headings as GitHub does', () => {
     expect(slug('Fast path: a playable one-room adventure in minutes')).toBe('fast-path-a-playable-one-room-adventure-in-minutes');
-    expect(slug('Quick Start — Your First Scenario')).toBe('quick-start--your-first-scenario');
+    expect(slug('Quick Start — Your First Adventure')).toBe('quick-start--your-first-adventure');
     expect(slug('`setting.passwords`')).toBe('settingpasswords');
   });
   it('gives headings ids, repeats numbered, and lists h2/h3', () => {

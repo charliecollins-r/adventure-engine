@@ -51,14 +51,14 @@ export class LoopbackTransport implements Transport {
 export interface SteamBridge {
   available(): Promise<{ ok: boolean; name?: string; id?: string; reason?: string }>;
   /** A friends-only lobby for four; with no adventure yet (the pre-game lobby), or naming one. */
-  hostLobby(info?: { scenario?: string; hash?: string }): Promise<{ ok: boolean; lobby?: string; reason?: string }>;
+  hostLobby(info?: { adventure?: string; hash?: string }): Promise<{ ok: boolean; lobby?: string; reason?: string }>;
   /** Host only: the adventure the lobby is playing (null: none), so a late joiner knows. */
-  setLobbyAdventure(info: { scenario: string; hash: string } | null): Promise<boolean>;
+  setLobbyAdventure(info: { adventure: string; hash: string } | null): Promise<boolean>;
   /** Host only: the adventure chosen before Begin (null: none), in lobby data: a guest's app fetches a Workshop pick only
    * when its lobby names it (desktop/steam.cjs lobbyNames). Absent in an older app. */
-  setLobbyPick?(scenario: string | null): Promise<boolean>;
+  setLobbyPick?(adventure: string | null): Promise<boolean>;
   invite(): Promise<boolean>;
-  joinLobby(lobby: string): Promise<{ ok: boolean; host?: string; scenario?: string; hash?: string; reason?: string }>;
+  joinLobby(lobby: string): Promise<{ ok: boolean; host?: string; adventure?: string; hash?: string; reason?: string }>;
   leaveLobby(): Promise<void>;
   send(to: string, data: string, reliable: boolean): void;
   onMessage(cb: (from: string, data: string) => void): () => void;

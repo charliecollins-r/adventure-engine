@@ -7,7 +7,7 @@ export function capLines<T>(lines: T[], max?: number): T[] {
 }
 
 /**
- * Does the bottom subtitle band cover any of these figures? Points are feet in the 960x720 scenario space.
+ * Does the bottom subtitle band cover any of these figures? Points are feet in the 960x720 adventure space.
  * The band spans `xFrom`..`xTo` (fractions of the picture's width) and its top edge is `bandTop` (a fraction of
  * the picture's height from the top). A figure whose feet are below the band's top edge is partly hidden by it.
  */

@@ -1,5 +1,5 @@
 /**
- * What the Play an adventure page (the lobby) shows, handed to ScenarioLoader by App.tsx (docs/STEAM.md → Part 3).
+ * What the Play an adventure page (the lobby) shows, handed to AdventureLoader by App.tsx (docs/STEAM.md → Part 3).
  * Every player goes through the lobby: alone it is the adventure grid with Play on each card; once a friend is seated
  * the host chooses and begins for everyone, and guests suggest and wait. Absent, the page behaves as role 'solo' with
  * no invite (the empty seats say "Desktop app").
@@ -31,9 +31,9 @@ export interface LobbyView {
   /** every guest has the pick, at the host's version (Begin waits for it) */
   pickReady?: boolean;
   /** guest: this computer with the host's pick (getting it, ready, or why not) */
-  myHave?: (SeatHave & { scenario: string; detail?: string }) | null;
+  myHave?: (SeatHave & { adventure: string; detail?: string }) | null;
   /** guests' suggestions */
-  suggestions: { slot: number; scenario: string }[];
+  suggestions: { slot: number; adventure: string }[];
   /** guest: what I suggested */
   mySuggestion?: string | null;
   /** a game is being played right now (a guest who left it: Rejoin) */

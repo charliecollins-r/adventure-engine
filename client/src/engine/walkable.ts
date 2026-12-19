@@ -309,7 +309,7 @@ export function outlineProblems(poly: PointXY[]): string[] {
   return out;
 }
 
-// ── look range (SCENARIO_SCHEMA → Look range) ─────────────────────────────────
+// ── look range (ADVENTURE_SCHEMA → Look range) ─────────────────────────────────
 
 /** Floor distance from `a` to `b` in units at the hero's full size: the straight-line distance divided by the
  *  average depth scale at its two ends, so a step in the far part of a depth_scale room counts like one up front. */

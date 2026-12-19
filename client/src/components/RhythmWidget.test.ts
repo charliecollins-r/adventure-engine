@@ -8,7 +8,7 @@ describe('rhythm widget words', () => {
     // no story of its own: no "she", no guard, no brood
     expect(Object.values(l).join(' ')).not.toMatch(/\b(she|her|guard|brood)\b/i);
   });
-  it("takes the scenario's lines over the defaults, one by one", () => {
+  it("takes the adventure's lines over the defaults, one by one", () => {
     const l = rhythmLines({ lines: { solved: 'The Moon hums with you.', failed: 'She hiccups and loses the tune.', call: '' } });
     expect(l.solved).toBe('The Moon hums with you.');
     expect(l.failed).toBe('She hiccups and loses the tune.');

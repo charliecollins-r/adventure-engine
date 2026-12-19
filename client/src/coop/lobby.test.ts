@@ -105,14 +105,14 @@ describe('lobby', () => {
     const host = new LobbySession(b.make('h'), { role: 'host', name: 'H' });
     const guest = new LobbySession(b.make('g'), { role: 'guest', name: 'G', hostId: 'h' }, { state: (s) => { g = s; } });
     guest.suggest('the-harvest');
-    expect(host.state.suggestions).toEqual([{ slot: 1, scenario: 'the-harvest' }]);
-    expect(g!.suggestions).toEqual([{ slot: 1, scenario: 'the-harvest' }]);
+    expect(host.state.suggestions).toEqual([{ slot: 1, adventure: 'the-harvest' }]);
+    expect(g!.suggestions).toEqual([{ slot: 1, adventure: 'the-harvest' }]);
     host.choose('tilly-and-the-attic-door');
     expect(g!.pick).toBe('tilly-and-the-attic-door');
     guest.suggest(null);
     expect(host.state.suggestions).toEqual([]);
     guest.suggest('../x');   // refused before it leaves
-    b.inject('g', 'h', JSON.stringify({ t: 'lsuggest', scenario: '../x' }));
+    b.inject('g', 'h', JSON.stringify({ t: 'lsuggest', adventure: '../x' }));
     expect(host.state.suggestions).toEqual([]);
     guest.suggest('blackmarsh');
     guest.close();           // a guest who leaves takes their suggestion along
@@ -125,7 +125,7 @@ describe('lobby', () => {
     expect(parseLobby('{"t":"cmd"}')).toBeNull();
     expect(parseLobby('not json')).toBeNull();
     expect(parseLobby('x'.repeat(9000))).toBeNull();
-    const bad = { t: 'lstate', v: LOBBY_VERSION, you: 0, players: [{ id: 'h', name: 'H', slot: 0 }], game: { scenario: '../etc', hash: 'a', n: 1 } };
+    const bad = { t: 'lstate', v: LOBBY_VERSION, you: 0, players: [{ id: 'h', name: 'H', slot: 0 }], game: { adventure: '../etc', hash: 'a', n: 1 } };
     expect(parseLobby(JSON.stringify(bad))).toBeNull();
     const dup = { t: 'lstate', v: LOBBY_VERSION, you: 0, players: [{ id: 'a', name: 'A', slot: 0 }, { id: 'b', name: 'B', slot: 0 }], game: null };
     expect(parseLobby(JSON.stringify(dup))).toBeNull();

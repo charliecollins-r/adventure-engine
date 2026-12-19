@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { ObjectMove } from '../engine/ScenarioEngine';
+import type { ObjectMove } from '../engine/AdventureEngine';
 
 /** The point `fraction` (0..1) of the way along a path, by length (a steady speed over the whole route). */
 export function pointAlong(path: { x: number; y: number }[], fraction: number): { x: number; y: number } {

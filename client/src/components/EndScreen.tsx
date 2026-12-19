@@ -193,8 +193,8 @@ const win = {
 
 export interface EndScreenProps {
   result: GameOverResult;
-  scenarioId: string;
-  /** The score line ("Score: 7 of 20"), or null when the scenario keeps no score. */
+  adventureId: string;
+  /** The score line ("Score: 7 of 20"), or null when the adventure keeps no score. */
   scoreLine: string | null;
   /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score on the win card only (a death
    *  card never shows it); null when there is none. */
@@ -220,7 +220,7 @@ export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
+function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   return (
@@ -230,7 +230,7 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
         <div style={win.inner} />
         {result.image && (
           <div style={win.frame}>
-            <img data-end-image src={resolveAsset(scenarioId, result.image)} alt=""
+            <img data-end-image src={resolveAsset(adventureId, result.image)} alt=""
               style={{
                 display: 'block', width: '100%', borderRadius: 6, background: '#2a1a0c',
                 // a framed illustration: 16:9 and cropped ("cover"), or the whole picture at its own shape ("contain"),
@@ -255,12 +255,12 @@ function WinScreen({ result, scenarioId, scoreLine, bonusLine, onRestart, onExit
   );
 }
 
-function DeathScreen({ result, scenarioId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
+function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
       {result.image && (<>
-        <img data-end-image src={resolveAsset(scenarioId, result.image)} alt=""
+        <img data-end-image src={resolveAsset(adventureId, result.image)} alt=""
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: result.imageFit ?? 'cover', zIndex: -1, pointerEvents: 'none' }} />
         {/* a readable pool of shade behind the text in the middle; the picture stays clear toward the edges */}
         <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',

@@ -4,7 +4,7 @@ import { DIM, DISPLAY, GOLD, INK, UI } from './menuStyle';
 
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
- * the same card, the same size and the same layout, driven only by its scenario metadata: the cover painting edge to
+ * the same card, the same size and the same layout, driven only by its adventure metadata: the cover painting edge to
  * edge with the title, one line: its spoiler-free tagline, else the maker line (makerLine) and small chips on a dark fade (the
  * play time, then metadata.tags as many as fit, then "+N"; coloured by family), and under it the action pill (Play, or
  * Continue from a save; Code when there are passwords) and a round "i". "i" opens About over the card itself (the
@@ -34,7 +34,7 @@ export interface AdventureInfo {
   credits?: string;
   showcase?: boolean;
   /** metadata.highlight: a short badge in the card's badge corner ("First community adventure"); read only for the
-   *  adventures that ship in scenarios/manifest.json, never from a package or a Workshop item */
+   *  adventures that ship in adventures/manifest.json, never from a package or a Workshop item */
   highlight?: string;
   /** metadata.tags: "theme: prison break", "feature: day loop", "style: VGA pixel art", or a plain tag */
   tags?: string[];
@@ -63,7 +63,7 @@ export function makerLine(a?: AdventureInfo): string {
   const by = a?.madeBy?.trim();
   if (by) return /^made\b/i.test(by) ? by : `Made by ${by}`;
   const author = a?.author?.trim();
-  // "builder" is new-scenario.mjs's placeholder, not a name
+  // "builder" is new-adventure.mjs's placeholder, not a name
   if (author && !/^(ai-generated|builder)$/i.test(author)) return `By ${author}`;
   return 'Made with Adventure Engine';
 }
@@ -196,7 +196,7 @@ function Badge({ highlight }: { showcase?: boolean; highlight?: string }) {
   return text ? <span data-card-badge data-card-highlight style={s.badge} title={text}>★ {text}</span> : null;
 }
 
-/** A tag's family (SCENARIO_SCHEMA → Tags) picks its chip's colour; the prefix itself is not shown. */
+/** A tag's family (ADVENTURE_SCHEMA → Tags) picks its chip's colour; the prefix itself is not shown. */
 const TAG_FAMILIES: Record<string, { label: string; color: string; bg: string }> = {
   theme: { label: 'Theme', color: '#ffe4a6', bg: 'rgba(242,200,107,0.18)' },
   feature: { label: 'Feature', color: '#bdeee4', bg: 'rgba(120,200,185,0.18)' },

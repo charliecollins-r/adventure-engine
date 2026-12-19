@@ -15,33 +15,33 @@
  *
  * A Workshop pick (docs/STEAM.md milestone 8): the host writes it into the Steam lobby's data as well (setLobbyPick),
  * and each guest's app fetches that item (the bridge subscribes and downloads it only when the joined lobby names it),
- * waits for it, checks its version (Steam's update time and the scenario hash) and reports where it is (lobby.ts
+ * waits for it, checks its version (Steam's update time and the adventure hash) and reports where it is (lobby.ts
  * lhave); the seats show it, and Begin waits until every guest is ready. A guest that can't get it says why.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Scenario } from '../engine/types';
-import type { CoopSetup } from '../components/ScenarioPlayer';
+import type { Adventure } from '../engine/types';
+import type { CoopSetup } from '../components/AdventurePlayer';
 import type { LobbyView } from '../components/lobbyView';
 import { LobbySession, ADVENTURE_ID, everyoneHasPick, type HaveReport, type HaveWhy, type LobbyGame, type LobbyMode, type LobbyState, type PickInfo } from './lobby';
 import { isWorkshopId, workshopBridge, type WorkshopFetch } from '../workshop';
 import type { ChatLine } from './chat';
 import { inviteStep, type InviteEvent, type InviteSeat } from './inviteSeat';
 import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
-import { scenarioHash } from './stateHash';
+import { adventureHash } from './stateHash';
 
 const ROOM = /^[a-z0-9-]{1,40}$/i;
 
 interface Live { session: LobbySession; transport: Transport; name: string; steam: boolean }
 
-/** A game the lobby wants started: the scenario (already checked) and the co-op setup to play it with. */
-export interface LobbyStart { scenario: Scenario; setup: CoopSetup; n: number }
+/** A game the lobby wants started: the adventure (already checked) and the co-op setup to play it with. */
+export interface LobbyStart { adventure: Adventure; setup: CoopSetup; n: number }
 
-async function loadScenario(id: string): Promise<Scenario | null> {
+async function loadAdventure(id: string): Promise<Adventure | null> {
   if (!ADVENTURE_ID.test(id)) return null;
   try {
-    const r = await fetch(`/scenarios/${id}/scenario.json`);
+    const r = await fetch(`/adventures/${id}/adventure.json`);
     if (!r.ok) return null;
-    return (await r.json()) as Scenario;
+    return (await r.json()) as Adventure;
   } catch { return null; }
 }
 
@@ -62,20 +62,20 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * first (subscribed and downloaded), waited for, then checked.
  */
 export async function checkHave(target: string, info: { hash: string; updated?: number }, tell: (h: MyHave) => void, live: () => boolean,
-  deps: { load?: (id: string) => Promise<Scenario | null>; bridge?: ReturnType<typeof workshopBridge>; now?: () => number; wait?: (ms: number) => Promise<void> } = {}): Promise<void> {
-  const load = deps.load ?? loadScenario;
+  deps: { load?: (id: string) => Promise<Adventure | null>; bridge?: ReturnType<typeof workshopBridge>; now?: () => number; wait?: (ms: number) => Promise<void> } = {}): Promise<void> {
+  const load = deps.load ?? loadAdventure;
   const now = deps.now ?? Date.now;
   const wait = deps.wait ?? sleep;
-  const fail = (why: HaveWhy, detail?: string) => tell({ scenario: target, state: 'failed', why, ...(detail ? { detail } : {}) });
+  const fail = (why: HaveWhy, detail?: string) => tell({ adventure: target, state: 'failed', why, ...(detail ? { detail } : {}) });
   const versionOf = async (): Promise<'ready' | 'different' | 'missing'> => {
     const s = await load(target);
     if (!s) return 'missing';
-    return scenarioHash(s) === info.hash ? 'ready' : 'different';
+    return adventureHash(s) === info.hash ? 'ready' : 'different';
   };
   if (!isWorkshopId(target)) {
     const v = await versionOf();
     if (!live()) return;
-    if (v === 'ready') tell({ scenario: target, state: 'ready' }); else fail(v);
+    if (v === 'ready') tell({ adventure: target, state: 'ready' }); else fail(v);
     return;
   }
   const bridge = deps.bridge !== undefined ? deps.bridge : workshopBridge();
@@ -89,26 +89,26 @@ export async function checkHave(target: string, info: { hash: string; updated?: 
     if (!live()) return;
     if (r.ok === false) {
       // the lobby's data can reach this computer a moment after the host's word: wait for it, a while
-      if (r.reason === 'not-named' && now() - started < NOT_NAMED_GRACE_MS) tell({ scenario: target, state: 'getting' });
+      if (r.reason === 'not-named' && now() - started < NOT_NAMED_GRACE_MS) tell({ adventure: target, state: 'getting' });
       else { fail(r.reason === 'no-steam' ? 'no-steam' : r.reason === 'too-many' ? 'too-many' : r.reason === 'not-named' ? 'not-found' : 'failed'); return; }
     } else {
       const it = r.item;
       if (it.state === 'invalid') { fail('refused', it.reason); return; }
-      if (it.state !== 'installed') tell({ scenario: target, state: 'getting', ...(typeof it.progress === 'number' ? { progress: it.progress } : {}) });
+      if (it.state !== 'installed') tell({ adventure: target, state: 'getting', ...(typeof it.progress === 'number' ? { progress: it.progress } : {}) });
       else if (info.updated && it.updated && it.updated > info.updated) { fail('newer-here'); return; }
       else if (info.updated && it.updated && it.updated < info.updated) {
         // Steam updates an installed item on its own (the bridge nudged it); a copy it never updates is a different one
         olderSince ||= now();
         if (now() - olderSince > UPDATE_GRACE_MS) { fail('different'); return; }
-        tell({ scenario: target, state: 'getting' });
+        tell({ adventure: target, state: 'getting' });
       } else {
         const v = await versionOf();
         if (!live()) return;
-        if (v === 'ready') { tell({ scenario: target, state: 'ready' }); return; }
+        if (v === 'ready') { tell({ adventure: target, state: 'ready' }); return; }
         if (v === 'different') { fail('different'); return; }
         // installed but not served yet (the app checks a folder as it lists it): a few more tries
         if (++missingTries > 5) { fail('missing'); return; }
-        tell({ scenario: target, state: 'getting' });
+        tell({ adventure: target, state: 'getting' });
       }
     }
     await wait(FETCH_POLL_MS);
@@ -141,7 +141,7 @@ function makeLoopback(): Loopback {
 }
 
 export function useLobby(opts: {
-  /** Start a lobby game (the App sets the scenario and co-op setup). */
+  /** Start a lobby game (the App sets the adventure and co-op setup). */
   onStart(start: LobbyStart): void;
   /** The lobby's game ended or this player left it: back to the lobby page. */
   onBack(): void;
@@ -278,10 +278,10 @@ export function useLobby(opts: {
   }, [offerInvite]);
 
   // a guest: get and check the host's pick (or the game on, for a late joiner), and tell the host where it is
-  const target = st?.game?.scenario ?? st?.pick ?? null;
+  const target = st?.game?.adventure ?? st?.pick ?? null;
   const targetInfo: { hash: string; updated?: number } | null = !target ? null
-    : st?.pickInfo && st.pickInfo.scenario === target ? { hash: st.pickInfo.hash, ...(st.pickInfo.updated ? { updated: st.pickInfo.updated } : {}) }
-    : st?.game && st.game.scenario === target ? { hash: st.game.hash } : null;
+    : st?.pickInfo && st.pickInfo.adventure === target ? { hash: st.pickInfo.hash, ...(st.pickInfo.updated ? { updated: st.pickInfo.updated } : {}) }
+    : st?.game && st.game.adventure === target ? { hash: st.game.hash } : null;
   const targetKey = target && targetInfo ? `${target}|${targetInfo.hash}|${targetInfo.updated ?? ''}` : '';
   const guestHere = live?.session.role === 'guest' && !!st?.joined;
   useEffect(() => {
@@ -301,7 +301,7 @@ export function useLobby(opts: {
   // a game named by the host: check it and start it (late joiners included); the game gone: back to the lobby
   const game: LobbyGame | null = st?.game ?? null;
   // a Workshop game starts here once this computer has it (a late joiner may still be getting it)
-  const gameReady = !game || !isWorkshopId(game.scenario) || live?.session.role !== 'guest' || (myHave?.scenario === game.scenario && myHave.state === 'ready');
+  const gameReady = !game || !isWorkshopId(game.adventure) || live?.session.role !== 'guest' || (myHave?.adventure === game.adventure && myHave.state === 'ready');
   useEffect(() => {
     const l = liveRef.current;
     if (!l || !st?.joined) return;
@@ -317,16 +317,16 @@ export function useLobby(opts: {
     started.current = game.n;
     setStarting(true);   // the adventure is loading: the dock says so instead of offering Rejoin
     void (async () => {
-      const s = await loadScenario(game.scenario);
+      const s = await loadAdventure(game.adventure);
       if (liveRef.current !== l || started.current !== game.n) return;   // the lobby moved on while it loaded
       setStarting(false);
       if (!s) { say("You don't have the adventure your friend chose.", 'error'); return; }
-      if (scenarioHash(s) !== game.hash) { say('You have a different version of the adventure your friend chose.', 'error'); return; }
+      if (adventureHash(s) !== game.hash) { say('You have a different version of the adventure your friend chose.', 'error'); return; }
       setStatus(null);
       const role = l.session.role;
       const mode = l.session.state.mode;
       lastMode.current = mode;
-      optsRef.current.onStart({ scenario: s, n: game.n, setup: {
+      optsRef.current.onStart({ adventure: s, n: game.n, setup: {
         transport: l.transport, role, name: l.name, mode, hostId: role === 'guest' ? l.session.host ?? undefined : undefined,
         // the host waits for everyone in the lobby before the game, and its opening, starts (lobby ids are transport ids)
         expect: role === 'host' ? (l.session.state.players ?? []).filter((p) => p.id !== l.transport.selfId).map((p) => ({ id: p.id, name: p.name })) : undefined,
@@ -381,10 +381,10 @@ export function useLobby(opts: {
       void bridge?.setLobbyPick?.(null);
       return;
     }
-    const s = await loadScenario(id);
+    const s = await loadAdventure(id);
     if (liveRef.current !== l) return;
     if (!s) { say("That adventure couldn't be loaded.", 'error'); return; }
-    const info: Omit<PickInfo, 'scenario'> = { hash: scenarioHash(s) };
+    const info: Omit<PickInfo, 'adventure'> = { hash: adventureHash(s) };
     const title = typeof s.metadata?.title === 'string' ? s.metadata.title : undefined;
     if (title) info.title = title;
     if (isWorkshopId(id)) {
@@ -406,16 +406,16 @@ export function useLobby(opts: {
     if (!l || l.session.role !== 'host' || !pick) return;
     const lst = l.session.state;
     if (!everyoneHasPick(lst)) {
-      const waiting = lst.players.filter((p) => p.slot !== 0 && !lst.have.some((h) => h.slot === p.slot && h.scenario === pick && h.state === 'ready')).map((p) => p.name);
+      const waiting = lst.players.filter((p) => p.slot !== 0 && !lst.have.some((h) => h.slot === p.slot && h.adventure === pick && h.state === 'ready')).map((p) => p.name);
       say(`Waiting for ${waiting.join(' and ')} to have it.`);
       return;
     }
-    const s = await loadScenario(pick);
+    const s = await loadAdventure(pick);
     if (!s) { say("That adventure couldn't be loaded.", 'error'); return; }
-    const hash = scenarioHash(s);
+    const hash = adventureHash(s);
     if (lst.pickInfo && lst.pickInfo.hash !== hash) { say('This adventure changed since you chose it. Choose it again.', 'error'); return; }
     l.session.startGame(pick, hash);
-    if (l.steam) void steamBridge()?.setLobbyAdventure({ scenario: pick, hash });
+    if (l.steam) void steamBridge()?.setLobbyAdventure({ adventure: pick, hash });
   }, [say]);
 
   const leave = useCallback(() => {
@@ -459,7 +459,7 @@ export function useLobby(opts: {
     return {
       role: guest ? 'guest' : 'host',
       seats: st.players.map((p) => {
-        const h = p.slot !== 0 && st.pick ? st.have.find((x) => x.slot === p.slot && x.scenario === st.pick) : undefined;
+        const h = p.slot !== 0 && st.pick ? st.have.find((x) => x.slot === p.slot && x.adventure === st.pick) : undefined;
         return { slot: p.slot, name: p.name, you: p.slot === st.slot, host: p.slot === 0, ...(st.pick && p.slot !== 0 ? { have: h ? { state: h.state, progress: h.progress, why: h.why } : null } : {}) };
       }),
       invited: guest || !inviteSeat ? 0 : 1,
@@ -467,12 +467,12 @@ export function useLobby(opts: {
       onCancelInvite: () => step({ t: 'cancel' }),
       canInvite: !guest,
       hostName: host?.name,
-      pick: st.game ? st.game.scenario : st.pick,
+      pick: st.game ? st.game.adventure : st.pick,
       pickTitle: st.pickInfo?.title,
       pickReady: everyoneHasPick(st),
       myHave: guest ? myHave : undefined,
       suggestions: st.suggestions,
-      mySuggestion: guest ? st.suggestions.find((x) => x.slot === st.slot)?.scenario ?? null : undefined,
+      mySuggestion: guest ? st.suggestions.find((x) => x.slot === st.slot)?.adventure ?? null : undefined,
       gameOn: !!st.game && !opts.inGame && !starting,
       starting: !!st.game && !opts.inGame && starting,
       status,
@@ -480,7 +480,7 @@ export function useLobby(opts: {
       onChoose: (id) => { if (!guest) void choose(id); },
       onSuggest: (id) => {
         if (!guest) return;
-        const mine = st.suggestions.find((x) => x.slot === st.slot)?.scenario;
+        const mine = st.suggestions.find((x) => x.slot === st.slot)?.adventure;
         live.session.suggest(mine === id ? null : id);
       },
       onBegin: () => { void begin(); },

@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
-import type { Scenario, ScenarioObject, CharacterPlacement } from '../engine/types';
-import { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { Adventure, AdventureObject, CharacterPlacement } from '../engine/types';
+import { AdventureEngine } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 
 interface DevPanelProps {
-  engine: ScenarioEngine;
-  scenario: Scenario;
+  engine: AdventureEngine;
+  adventure: Adventure;
   onViewChange: (viewId: string) => void;
   onHighlightObject: (objectId: string | null) => void;
   onCharacterOverride: (override: Partial<CharacterPlacement> | null) => void;
@@ -90,16 +90,16 @@ function SpritePreview({ src, fw, fh, cols, rows, frameRate, scale, label }: {
 
 // ── Tab: Views ──────────────────────────────────────────────────────────────
 
-function ViewsTab({ scenario, engine, onViewChange }: {
-  scenario: Scenario; engine: ScenarioEngine; onViewChange: (id: string) => void;
+function ViewsTab({ adventure, engine, onViewChange }: {
+  adventure: Adventure; engine: AdventureEngine; onViewChange: (id: string) => void;
 }) {
   const currentId = engine.currentViewId;
   return (
     <div style={{ padding: '6px' }}>
       <div style={{ fontSize: '10px', color: C.textDim, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-        {scenario.views.length} views total
+        {adventure.views.length} views total
       </div>
-      {scenario.views.map(v => {
+      {adventure.views.map(v => {
         const isCurrent = v.id === currentId;
         const objCount = v.objects.length;
         const hasBg = !!v.background_file;
@@ -144,12 +144,12 @@ function ViewsTab({ scenario, engine, onViewChange }: {
 
 // ── Tab: Objects ─────────────────────────────────────────────────────────────
 
-function ObjectsTab({ engine, scenario, onHighlight }: {
-  engine: ScenarioEngine; scenario: Scenario; onHighlight: (id: string | null) => void;
+function ObjectsTab({ engine, adventure, onHighlight }: {
+  engine: AdventureEngine; adventure: Adventure; onHighlight: (id: string | null) => void;
 }) {
   const view = engine.getCurrentView();
   const visibleIds = new Set(engine.getVisibleObjects().map(o => o.id));
-  const allObjects = view.objects.map(id => scenario.objects.find(o => o.id === id)).filter(Boolean) as ScenarioObject[];
+  const allObjects = view.objects.map(id => adventure.objects.find(o => o.id === id)).filter(Boolean) as AdventureObject[];
 
   return (
     <div style={{ padding: '6px' }}>
@@ -201,16 +201,16 @@ function ObjectsTab({ engine, scenario, onHighlight }: {
 
 // ── Tab: Character ──────────────────────────────────────────────────────────
 
-function CharacterTab({ engine, scenario, onOverride, bump }: {
-  engine: ScenarioEngine; scenario: Scenario;
+function CharacterTab({ engine, adventure, onOverride, bump }: {
+  engine: AdventureEngine; adventure: Adventure;
   onOverride: (o: Partial<CharacterPlacement> | null) => void; bump: () => void;
 }) {
-  const charConfig = scenario.character;
+  const charConfig = adventure.character;
   const placement = engine.getCharacterPlacement();
-  const scenarioId = scenario.metadata.id;
+  const adventureId = adventure.metadata.id;
 
   if (!charConfig) {
-    return <div style={{ padding: '16px', color: C.textDim }}>No character config in this scenario.</div>;
+    return <div style={{ padding: '16px', color: C.textDim }}>No character config in this adventure.</div>;
   }
 
   const setNames = Object.keys(charConfig.sprite_sets);
@@ -306,7 +306,7 @@ function CharacterTab({ engine, scenario, onOverride, bump }: {
       {spriteSet && (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '8px' }}>
           <SpritePreview
-            src={resolveAsset(scenarioId, spriteSet.file)}
+            src={resolveAsset(adventureId, spriteSet.file)}
             fw={charConfig.frame_width}
             fh={charConfig.frame_height}
             cols={spriteSet.columns}
@@ -340,19 +340,19 @@ function CharacterTab({ engine, scenario, onOverride, bump }: {
 
 // ── Tab: Sprites ────────────────────────────────────────────────────────────
 
-function SpritesTab({ scenario }: { scenario: Scenario }) {
-  const scenarioId = scenario.metadata.id;
+function SpritesTab({ adventure }: { adventure: Adventure }) {
+  const adventureId = adventure.metadata.id;
 
   // Gather all sprites: character + object sprites
   const sprites: { label: string; src: string; fw: number; fh: number; cols: number; rows: number; fr: number; sc: number }[] = [];
 
   // Character sprite sets
-  if (scenario.character) {
-    const ch = scenario.character;
+  if (adventure.character) {
+    const ch = adventure.character;
     for (const [name, ss] of Object.entries(ch.sprite_sets)) {
       sprites.push({
         label: `char: ${name}`,
-        src: resolveAsset(scenarioId, ss.file),
+        src: resolveAsset(adventureId, ss.file),
         fw: ch.frame_width,
         fh: ch.frame_height,
         cols: ss.columns,
@@ -365,12 +365,12 @@ function SpritesTab({ scenario }: { scenario: Scenario }) {
 
   // Object sprites (deduplicate by file)
   const seenFiles = new Set<string>();
-  for (const obj of scenario.objects) {
+  for (const obj of adventure.objects) {
     if (obj.sprite && !seenFiles.has(obj.sprite.file)) {
       seenFiles.add(obj.sprite.file);
       sprites.push({
         label: obj.name,
-        src: resolveAsset(scenarioId, obj.sprite.file),
+        src: resolveAsset(adventureId, obj.sprite.file),
         fw: obj.sprite.frame_width,
         fh: obj.sprite.frame_height,
         cols: obj.sprite.columns,
@@ -416,16 +416,16 @@ function SpritesTab({ scenario }: { scenario: Scenario }) {
 
 // ── Tab: Export ──────────────────────────────────────────────────────────────
 
-function ExportTab({ engine, scenario }: { engine: ScenarioEngine; scenario: Scenario }) {
+function ExportTab({ engine, adventure }: { engine: AdventureEngine; adventure: Adventure }) {
   const [copied, setCopied] = useState(false);
 
   const view = engine.getCurrentView();
   const placement = engine.getCharacterPlacement();
   const objects = engine.getVisibleObjects();
-  const allViewObjects = view.objects.map(id => scenario.objects.find(o => o.id === id)).filter(Boolean) as ScenarioObject[];
+  const allViewObjects = view.objects.map(id => adventure.objects.find(o => o.id === id)).filter(Boolean) as AdventureObject[];
 
   let text = `=== DEV PANEL EXPORT ===\n`;
-  text += `Scenario: ${scenario.metadata.id}\n`;
+  text += `Adventure: ${adventure.metadata.id}\n`;
   text += `View: ${view.id} (${view.name || 'unnamed'})\n`;
   text += `Date: ${new Date().toISOString()}\n\n`;
 
@@ -452,7 +452,7 @@ function ExportTab({ engine, scenario }: { engine: ScenarioEngine; scenario: Sce
 
   text += `\n=== JSON PATCH ===\n`;
   const patch: Record<string, unknown> = {
-    scenario: scenario.metadata.id,
+    adventure: adventure.metadata.id,
     view: view.id,
   };
   if (placement) {
@@ -524,7 +524,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'export', label: 'Export' },
 ];
 
-export function DevPanel({ engine, scenario, onViewChange, onHighlightObject, onCharacterOverride, bump }: DevPanelProps) {
+export function DevPanel({ engine, adventure, onViewChange, onHighlightObject, onCharacterOverride, bump }: DevPanelProps) {
   const [tab, setTab] = useState<TabId>('views');
 
   return (
@@ -570,11 +570,11 @@ export function DevPanel({ engine, scenario, onViewChange, onHighlightObject, on
 
       {/* Tab content */}
       <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
-        {tab === 'views' && <ViewsTab scenario={scenario} engine={engine} onViewChange={onViewChange} />}
-        {tab === 'objects' && <ObjectsTab engine={engine} scenario={scenario} onHighlight={onHighlightObject} />}
-        {tab === 'character' && <CharacterTab engine={engine} scenario={scenario} onOverride={onCharacterOverride} bump={bump} />}
-        {tab === 'sprites' && <SpritesTab scenario={scenario} />}
-        {tab === 'export' && <ExportTab engine={engine} scenario={scenario} />}
+        {tab === 'views' && <ViewsTab adventure={adventure} engine={engine} onViewChange={onViewChange} />}
+        {tab === 'objects' && <ObjectsTab engine={engine} adventure={adventure} onHighlight={onHighlightObject} />}
+        {tab === 'character' && <CharacterTab engine={engine} adventure={adventure} onOverride={onCharacterOverride} bump={bump} />}
+        {tab === 'sprites' && <SpritesTab adventure={adventure} />}
+        {tab === 'export' && <ExportTab engine={engine} adventure={adventure} />}
       </div>
 
       {/* Status footer */}
@@ -587,7 +587,7 @@ export function DevPanel({ engine, scenario, onViewChange, onHighlightObject, on
         justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <span>{scenario.metadata.id}</span>
+        <span>{adventure.metadata.id}</span>
         <span>{engine.currentViewId}</span>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { AdventureEngine } from '../engine/AdventureEngine';
 import type { CctvFeed as CctvFeedDef, CutsceneFeed as CutsceneFeedDef, ScreenFeed as ScreenFeedDef } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { resolveAsset } from '../engine/assetResolver';
@@ -16,23 +16,23 @@ const depthZ = (y: number) => 10 + 2 * Math.round(Math.max(0, Math.min(720, y)) 
 const DEFAULT_FILTER = 'grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.4) brightness(0.8) contrast(1.25)';
 
 /** One room's live picture at 960x540: its painting, visible sprites and any patrol walking through it now. */
-export function FeedPicture({ engine, viewId, filter, noSprites }: { engine: ScenarioEngine; viewId: string; filter?: string; noSprites?: boolean }) {
-  const scenarioId = engine.getScenario().metadata.id;
-  const view = engine.getScenario().views.find((v) => v.id === viewId);
+export function FeedPicture({ engine, viewId, filter, noSprites }: { engine: AdventureEngine; viewId: string; filter?: string; noSprites?: boolean }) {
+  const adventureId = engine.getAdventure().metadata.id;
+  const view = engine.getAdventure().views.find((v) => v.id === viewId);
   if (!view) return null;
   const area = engine.getWalkArea(viewId);
   const objects = noSprites ? [] : engine.getVisibleObjects(viewId).filter((o) => o.sprite);
   const patrols = noSprites ? [] : engine.getPatrolSightings(viewId).filter((p) => p.sprite);
   return (
     <div style={{ ...styles.picture, filter: filter ?? DEFAULT_FILTER }}>
-      {view.background_file && <img src={resolveAsset(scenarioId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
+      {view.background_file && <img src={resolveAsset(adventureId, view.background_file)} alt="" style={styles.bg} draggable={false} />}
       {objects.map((o) => (
-        <SpriteObject key={o.id} sprite={o.sprite!} shadow={o.shadow} scenarioId={scenarioId} x={o.position.x} y={o.position.y}
+        <SpriteObject key={o.id} sprite={o.sprite!} shadow={o.shadow} adventureId={adventureId} x={o.position.x} y={o.position.y}
           scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} passThrough fixedFrame={engine.getSpriteFrame(o)} roomFilter={view.sprite_filter}
           layerZ={area ? (o.layer === 'floor' ? 2 : depthZ(o.position.y)) : undefined} />
       ))}
       {patrols.map((p) => (
-        <SpriteObject key={`patrol:${p.id}`} patrolId={p.id} passThrough opacity={p.opacity} scenarioId={scenarioId}
+        <SpriteObject key={`patrol:${p.id}`} patrolId={p.id} passThrough opacity={p.opacity} adventureId={adventureId}
           sprite={{ ...p.sprite!, scale: p.sprite!.scale * (area ? depthScaleAt(area, p.y, p.x) : 1), flip: p.flip !== !!p.sprite!.flip }}
           shadow={p.shadow} x={p.x} y={p.y} scaleX={SX} scaleY={SY} cursor="default" onClick={() => {}} layerZ={area ? depthZ(p.y) : 5} roomFilter={view.sprite_filter} />
       ))}
@@ -57,7 +57,7 @@ function useTicker(ms = 0) {
  * It shows while its `when` holds. With `power_on`, a screen that comes on while the room is on screen warms up (a
  * line, static, then the picture: screenPower.ts); one already on when the room is entered just shows.
  */
-export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; feed: ScreenFeedDef; box: { x: number; y: number; w: number; h: number } }) {
+export function ScreenFeedEl({ engine, feed, box }: { engine: AdventureEngine; feed: ScreenFeedDef; box: { x: number; y: number; w: number; h: number } }) {
   const on = engine.conditionsHold(feed.when);
   useTicker(on ? 66 : 120);
   const wasOn = useRef(on);
@@ -81,7 +81,7 @@ export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; fe
     position: 'absolute', left: `${50 - warm.bandX * 50}%`, top: `${50 - warm.bandY * 50}%`, width: `${warm.bandX * 100}%`, height: `${warm.bandY * 100}%`,
     opacity: warm.staticOpacity, boxShadow: '0 0 10px 3px rgba(200,255,230,0.6)',
     ...(warm.bandY < 0.2 ? { background: '#e8fff4' }   // the bright line before it opens
-      : snow ? { backgroundImage: `url(${resolveAsset(engine.getScenario().metadata.id, snow.file)})`, backgroundSize: `${cols * 100}% 100%`,
+      : snow ? { backgroundImage: `url(${resolveAsset(engine.getAdventure().metadata.id, snow.file)})`, backgroundSize: `${cols * 100}% 100%`,
           backgroundPosition: `${(frame / Math.max(1, cols - 1)) * 100}% 0`, filter: feed.filter ?? DEFAULT_FILTER }
       : { background: 'repeating-linear-gradient(0deg, #9a9a9a 0px, #d8d8d8 1px, #6a6a6a 2px, #c0c0c0 3px)', filter: feed.filter ?? DEFAULT_FILTER }),
   } : null;
@@ -101,7 +101,7 @@ export function ScreenFeedEl({ engine, feed, box }: { engine: ScenarioEngine; fe
  * A cutscene scene's `feed` (IntroScene.feed): a room live through the CCTV look, filling the cinematic's stage under
  * its canvas (the scene's own sprites, fades and lines are drawn over it). Scaled from 960x540 to the stage's size.
  */
-export function CutsceneFeedEl({ engine, feed }: { engine: ScenarioEngine; feed: CutsceneFeedDef }) {
+export function CutsceneFeedEl({ engine, feed }: { engine: AdventureEngine; feed: CutsceneFeedDef }) {
   useTicker(66);
   const [scale, setScale] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
@@ -125,10 +125,10 @@ export function CutsceneFeedEl({ engine, feed }: { engine: ScenarioEngine; feed:
   );
 }
 
-export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvFeedDef }) {
+export function CctvFeed({ engine, feed }: { engine: AdventureEngine; feed: CctvFeedDef }) {
   const [cam, setCam] = useState(() => {
     const want = feed.camera_flag ? engine.getFlags()[feed.camera_flag] : undefined;
-    const i = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view)).findIndex((c) => c.view === want);
+    const i = feed.cameras.filter((c) => engine.getAdventure().views.some((v) => v.id === c.view)).findIndex((c) => c.view === want);
     return Math.max(0, i);
   });
   const [staticUntil, setStaticUntil] = useState(0);
@@ -137,11 +137,11 @@ export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvF
   const wantFlag = feed.camera_flag ? engine.getFlags()[feed.camera_flag] : undefined;
   useEffect(() => {
     if (!wantFlag) return;
-    const i = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view)).findIndex((c) => c.view === wantFlag);
+    const i = feed.cameras.filter((c) => engine.getAdventure().views.some((v) => v.id === c.view)).findIndex((c) => c.view === wantFlag);
     if (i >= 0) setCam(i);
   }, [wantFlag, engine, feed.cameras]);
-  const scenarioId = engine.getScenario().metadata.id;
-  const cameras = feed.cameras.filter((c) => engine.getScenario().views.some((v) => v.id === c.view));
+  const adventureId = engine.getAdventure().metadata.id;
+  const cameras = feed.cameras.filter((c) => engine.getAdventure().views.some((v) => v.id === c.view));
   const camera = cameras[Math.min(cam, cameras.length - 1)];
 
 
@@ -168,10 +168,10 @@ export function CctvFeed({ engine, feed }: { engine: ScenarioEngine; feed: CctvF
     <div data-cctv={camera.view} style={styles.root}>
       <FeedPicture engine={engine} viewId={camera.view} filter={feed.filter} />
       {showStatic && (
-        <div style={{ ...styles.fill, zIndex: 3000, backgroundImage: `url(${resolveAsset(scenarioId, feed.static!.file)})`,
+        <div style={{ ...styles.fill, zIndex: 3000, backgroundImage: `url(${resolveAsset(adventureId, feed.static!.file)})`,
           backgroundSize: `${feed.static!.columns * 100}% 100%`, backgroundPosition: `${(staticFrame / Math.max(1, feed.static!.columns - 1)) * 100}% 0` }} />
       )}
-      {feed.overlay && <img src={resolveAsset(scenarioId, feed.overlay)} alt="" style={{ ...styles.fill, zIndex: 3001 }} draggable={false} />}
+      {feed.overlay && <img src={resolveAsset(adventureId, feed.overlay)} alt="" style={{ ...styles.fill, zIndex: 3001 }} draggable={false} />}
       {cameras.length > 1 && (
         <div style={styles.controls} onClick={(e) => e.stopPropagation()}>
           <button data-cctv-prev style={styles.btn} onClick={() => switchTo(-1)} aria-label="Previous camera">◀</button>

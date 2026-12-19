@@ -1,7 +1,7 @@
 /**
  * The intro cinematic (setting.intro_scenes): painted scenes with animated sprites, lights, particles,
  * a slow camera, narration lines (with optional voice clips; radio lines get a radio filter), music and
- * sound. Everything comes from the scenario JSON. Drawn on one canvas; the text is DOM over it.
+ * sound. Everything comes from the adventure JSON. Drawn on one canvas; the text is DOM over it.
  * Click / Space / Enter: next line. Escape or "skip intro": straight to the game.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -10,14 +10,14 @@ import { mouthShape, MOUTH_COLOR } from './Mouth';
 import { trackAudioContext } from '../audioBus';
 import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
-import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { AdventureEngine } from '../engine/AdventureEngine';
 import { CutsceneFeedEl } from './CctvFeed';
 import { pickSize } from '../engine/sizes';
 import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
   scenes: IntroScene[];
-  scenarioId: string;
+  adventureId: string;
   /** The title card before the first scene; none for a mid-game cutscene. */
   title?: string;
   onComplete: () => void;
@@ -34,7 +34,7 @@ interface Props {
   /** Right-click: the game cycles its verb even during the cinematic. */
   onCycleVerb?: () => void;
   /** The running game, for scenes that show a room live (`feed`). Without it a feed scene is black. */
-  engine?: ScenarioEngine;
+  engine?: AdventureEngine;
   /** setting.pixel_art: draw pictures and sprites nearest-neighbour (no smoothing) and particles on the game's grid. */
   pixelArt?: { width: number; height: number };
 }
@@ -71,7 +71,7 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
+export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
   /** Canvas pixels per game pixel in a pixel-art game (0: a painted game, drawn smooth). */
   const grid = pixelArt?.width ? W / pixelArt.width : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -98,7 +98,7 @@ export function IntroCinematic({ scenes, scenarioId, title, onComplete, onSkip, 
   const lineToken = useRef(0);
   const finished = useRef(false);
 
-  const url = useCallback((p: string) => resolveAsset(scenarioId, p), [scenarioId]);
+  const url = useCallback((p: string) => resolveAsset(adventureId, p), [adventureId]);
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 

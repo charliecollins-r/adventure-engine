@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { deleteSave, hasSave, lastFinish, recordFinish, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
-import type { Scenario } from './engine/types';
+import type { Adventure } from './engine/types';
 
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -32,7 +32,7 @@ describe('saves', () => {
     expect(writeSave('t', entry(1, '2026-12-11T10:00:00Z'))).toBe(false);
   });
   it('a save fits only while its room and items still exist', () => {
-    const s = { views: [{ id: 'attic' }], items: [{ id: 'key' }] } as unknown as Scenario;
+    const s = { views: [{ id: 'attic' }], items: [{ id: 'key' }] } as unknown as Adventure;
     expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['key']) })).toBe(true);
     expect(saveFits(s, { ...entry(1, ''), snap: snap('cellar') })).toBe(false);
     expect(saveFits(s, { ...entry(1, ''), snap: snap('attic', ['gone']) })).toBe(false);

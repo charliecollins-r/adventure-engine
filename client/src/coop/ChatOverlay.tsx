@@ -16,13 +16,13 @@ const isField = (t: EventTarget | null) => {
 };
 
 /**
- * The lobby's chat over a lobby game (App.tsx mounts it beside the ScenarioPlayer). Invisible most of the time: a new
+ * The lobby's chat over a lobby game (App.tsx mounts it beside the AdventurePlayer). Invisible most of the time: a new
  * line shows bottom left, above the co-op players chip, for a few seconds and fades; it never takes a click. T opens
  * the chat (the last lines and an input); Enter sends and closes it, Esc or an empty Enter closes, and so does a click elsewhere.
  *
  * While the input has the focus no key reaches the game (Space and Enter skip lines, J opens the journal, F full screen,
  * Esc, digits…): a capture listener on window stops them before any of the game's. It must be registered before the
- * game's own window listeners, so App.tsx renders this before the ScenarioPlayer, in the same commit, and the listener
+ * game's own window listeners, so App.tsx renders this before the AdventurePlayer, in the same commit, and the listener
  * is added once and never re-added.
  */
 export function ChatOverlay({ lines, onSend }: { lines: readonly ChatLine[]; onSend(text: string): boolean }) {

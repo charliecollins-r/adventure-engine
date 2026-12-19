@@ -5,7 +5,7 @@ import type { Clip } from './BuildClips';
 /**
  * The gallery's diagrams: small animated drawings for the features footage can't show well (a meter draining, a
  * cycle's phases, first match against last match). Each is drawn in a 480x270 box (an SVG viewBox, so it scales with
- * its tile) from the tile's own data, which tools/make-build-clips.mjs reads from the scenario: the lines, names and
+ * its tile) from the tile's own data, which tools/make-build-clips.mjs reads from the adventure: the lines, names and
  * numbers are the game's own. Pure CSS animation, paused while off screen (`play`), still under reduced motion.
  */
 

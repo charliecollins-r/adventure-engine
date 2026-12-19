@@ -1,8 +1,8 @@
-import type { EngineSnapshot } from './engine/ScenarioEngine';
-import type { Scenario } from './engine/types';
+import type { EngineSnapshot } from './engine/AdventureEngine';
+import type { Adventure } from './engine/types';
 
 /** Saved games (Sierra's Save / Restore): a few named slots and an autosave per adventure, in this browser's
- *  localStorage under `ae.save.<scenario id>`. A save is the engine's own snapshot (the state Undo uses) plus what
+ *  localStorage under `ae.save.<adventure id>`. A save is the engine's own snapshot (the state Undo uses) plus what
  *  the Restore list shows: the room, the score, when. setting.saves: false turns them off. Every read and write is
  *  guarded: private windows and full storage just mean no saves. */
 
@@ -33,8 +33,8 @@ function read(id: string): SaveFile {
   return { version: 1, slots: {} };
 }
 
-/** Saves are on unless the scenario turns them off. */
-export const savesOn = (scenario: Scenario) => scenario.setting.saves !== false;
+/** Saves are on unless the adventure turns them off. */
+export const savesOn = (adventure: Adventure) => adventure.setting.saves !== false;
 
 /** Every save of this adventure, the autosave first, then slots 1..SAVE_SLOTS (missing ones left out). */
 export function listSaves(id: string): SaveEntry[] {
@@ -67,7 +67,7 @@ export function latestSave(id: string): SaveEntry | null {
 }
 
 /** A finished adventure (owner, Dec 17 2026: a won game shouldn't offer Continue; the card says Play again and the
- *  best score). Kept under `ae.done.<scenario id>`; the autosave is dropped at the win, named slots are kept. */
+ *  best score). Kept under `ae.done.<adventure id>`; the autosave is dropped at the win, named slots are kept. */
 export interface Finish { at: string; score: number; best: number; max?: number }
 const doneKey = (id: string) => `ae.done.${id}`;
 
@@ -95,10 +95,10 @@ export const hasSave = (id: string) => {
   return !f || s.at > f.at;
 };
 
-/** A save this scenario can still load: its room and items still exist (an adventure updated since may have moved on). */
-export function saveFits(scenario: Scenario, e: SaveEntry): boolean {
-  const views = new Set(scenario.views.map((v) => v.id));
-  const items = new Set((scenario.items ?? []).map((i) => i.id));
+/** A save this adventure can still load: its room and items still exist (an adventure updated since may have moved on). */
+export function saveFits(adventure: Adventure, e: SaveEntry): boolean {
+  const views = new Set(adventure.views.map((v) => v.id));
+  const items = new Set((adventure.items ?? []).map((i) => i.id));
   return views.has(e.snap.view) && e.snap.inventory.every((i) => items.has(i));
 }
 

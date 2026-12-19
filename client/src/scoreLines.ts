@@ -1,7 +1,7 @@
 /** The end card's score and bonus lines (setting.score_format, setting.bonus_format, setting.bonus_none). */
-import type { Scenario } from './engine/types';
+import type { Adventure } from './engine/types';
 
-type Setting = Scenario['setting'];
+type Setting = Adventure['setting'];
 
 /** The bonus line under the score, or null when there is none. None found: `bonus_none` ({max_bonus} filled in), or no
  *  line at all when it is unset, so the card never reads "Secret giggles: 0 of 6". */

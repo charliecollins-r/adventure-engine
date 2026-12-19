@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ScenarioEngine } from './engine/ScenarioEngine';
+import type { AdventureEngine } from './engine/AdventureEngine';
 import { resolveAsset } from './engine/assetResolver';
 import { USE_ITEM_CURSOR, useCursors } from './cursors';
 import { ICON_PATHS } from './components/ItemIcon';
@@ -25,18 +25,18 @@ function draw(paint: (ctx: CanvasRenderingContext2D) => void): string | null {
   }
 }
 
-export function useItemCursor(engine: ScenarioEngine, itemId: string | null): string {
+export function useItemCursor(engine: AdventureEngine, itemId: string | null): string {
   // the worn cursor set's use cursor while there is no item picture (cursorSets.ts: cosmetic only)
   const use = useCursors().use;
   const [cursor, setCursor] = useState(use);
-  const scenarioId = engine.getScenario().metadata.id;
+  const adventureId = engine.getAdventure().metadata.id;
   useEffect(() => {
     if (!itemId) { setCursor(use); return; }
-    const key = `${scenarioId}/${itemId}`;
+    const key = `${adventureId}/${itemId}`;
     const hit = cache.get(key);
     if (hit) { setCursor(hit); return; }
     setCursor(use);
-    const item = engine.getScenario().items?.find((it) => it.id === itemId);
+    const item = engine.getAdventure().items?.find((it) => it.id === itemId);
     if (!item) return;
     let live = true;
     const done = (v: string | null) => { if (v) { cache.set(key, v); if (live) setCursor(v); } };
@@ -49,7 +49,7 @@ export function useItemCursor(engine: ScenarioEngine, itemId: string | null): st
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
       }));
-      img.src = resolveAsset(scenarioId, item.icon_file);
+      img.src = resolveAsset(adventureId, item.icon_file);
     } else if (item.icon && ICON_PATHS[item.icon]) {
       done(draw((ctx) => {
         ctx.translate(4, 4); ctx.scale((SIZE - 8) / 24, (SIZE - 8) / 24);
@@ -58,6 +58,6 @@ export function useItemCursor(engine: ScenarioEngine, itemId: string | null): st
       }));
     }
     return () => { live = false; };
-  }, [engine, scenarioId, itemId, use]);
+  }, [engine, adventureId, itemId, use]);
   return cursor;
 }

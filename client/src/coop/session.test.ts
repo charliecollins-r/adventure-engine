@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROTOCOL_VERSION, encode, parse, type Cmd, type Control, type Mode, type Msg, type Player, type Stamp } from './protocol';
 import { CoopSession, ECHO_MS, SUGGEST_MS, type GameHooks, type SessionEvents, type Suggestion } from './session';
-import { scenarioHash } from './stateHash';
+import { adventureHash } from './stateHash';
 import type { Transport } from './transport';
 
 // ── an in-memory network ────────────────────────────────────────────────────
@@ -51,12 +51,12 @@ class FakeTransport implements Transport {
 
 // ── a tiny game: its state is the list of commands it has played ─────────────
 
-const SCENARIO = 'test-adventure';
-const SCENARIO_HASH = scenarioHash({ id: SCENARIO, v: 1 });
+const ADVENTURE = 'test-adventure';
+const ADVENTURE_HASH = adventureHash({ id: ADVENTURE, v: 1 });
 
 class FakeGame implements GameHooks {
-  scenarioId = SCENARIO;
-  scenarioHash = SCENARIO_HASH;
+  adventureId = ADVENTURE;
+  adventureHash = ADVENTURE_HASH;
   log: string[] = [];
   applied: { cmd: Cmd; slot: number }[] = [];
   validated: Cmd[] = [];
@@ -77,7 +77,7 @@ class FakeGame implements GameHooks {
   }
   atRest() { return this.rest; }
   idle?: () => boolean;
-  hash() { return scenarioHash(this.log); }
+  hash() { return adventureHash(this.log); }
   // the host keeps time: what this game was told, in order with its commands
   stampWith: Stamp | undefined = undefined;
   stamps: (Stamp | undefined)[] = [];
@@ -236,8 +236,8 @@ describe('CoopSession: joining', () => {
   it('a guest with a different adventure (hash or id) is refused', () => {
     const bus = new Bus();
     const h = hostOn(bus);
-    const g1 = guestOn(bus, 'G1', 'H', (g) => { g.scenarioHash = 'other'; });
-    const g2 = guestOn(bus, 'G2', 'H', (g) => { g.scenarioId = 'another-game'; });
+    const g1 = guestOn(bus, 'G1', 'H', (g) => { g.adventureHash = 'other'; });
+    const g2 = guestOn(bus, 'G2', 'H', (g) => { g.adventureId = 'another-game'; });
     bus.flush();
     for (const g of [g1, g2]) {
       expect(g.s.isJoined).toBe(false);
@@ -250,7 +250,7 @@ describe('CoopSession: joining', () => {
   it('a hello with another protocol version is refused by the host', () => {
     const bus = new Bus();
     const h = hostOn(bus);
-    bus.inject('R', 'H', { t: 'hello', v: PROTOCOL_VERSION + 1, name: 'R', scenario: SCENARIO, hash: SCENARIO_HASH });
+    bus.inject('R', 'H', { t: 'hello', v: PROTOCOL_VERSION + 1, name: 'R', adventure: ADVENTURE, hash: ADVENTURE_HASH });
     bus.flush();
     expect(bus.sent('refuse', 'R')[0]).toMatchObject({ reason: expect.stringMatching(/versions/) });
     expect(h.s.playerList).toHaveLength(1);
@@ -282,7 +282,7 @@ describe('CoopSession: joining', () => {
     bus.sync = true;
     const h = hostOn(bus);
     const before = vi.getTimerCount();
-    const g = guestOn(bus, 'G1', 'H', (gm) => { gm.scenarioHash = 'other'; });
+    const g = guestOn(bus, 'G1', 'H', (gm) => { gm.adventureHash = 'other'; });
     expect(g.ev.endedWith).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(before);
     h.s.close();
