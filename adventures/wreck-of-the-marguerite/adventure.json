@@ -438,7 +438,7 @@
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 1.4,
-            "at": [300, 560],
+            "at": [330, 562],
             "fade": 0
           },
           {
@@ -9005,8 +9005,8 @@
       "name": "Teo",
       "description": "Uncle Teo, at the air pump.",
       "position": {
-        "x": 300,
-        "y": 560
+        "x": 330,
+        "y": 562
       },
       "size": {
         "width": 1,
@@ -9223,7 +9223,14 @@
         "frame_rate": 1.4,
         "scale": 2.0
       },
-      "look_range": false
+      "look_range": false,
+      "shadow": {
+        "width": 50,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
     },
     {
       "id": "phonograph",
@@ -9547,7 +9554,14 @@
           "flag": "pomme_home",
           "value": "true"
         }
-      ]
+      ],
+      "shadow": {
+        "width": 58,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
     },
     {
       "id": "odile_doll",
@@ -9583,7 +9597,14 @@
           "flag": "pomme_home",
           "value": "true"
         }
-      ]
+      ],
+      "shadow": {
+        "width": 58,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
     },
     {
       "id": "pump",
@@ -10877,7 +10898,14 @@
         ]
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "shadow": {
+        "width": 50,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
     },
     {
       "id": "odile_sunset",
@@ -10906,7 +10934,14 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "shadow": {
+        "width": 58,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
     },
     {
       "id": "basket_line",

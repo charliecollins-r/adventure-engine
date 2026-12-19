@@ -2136,7 +2136,7 @@ for v in views:
         v['ambient_audio'] = 'audio/ambient_hull.mp3'
 
 # sprite objects stand on their feet: (x, y) of each one's bottom-centre
-FEET = {'teo': (300, 560), 'grouper': (620, 480), 'grouper_roost': (790, 330),
+FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330),
         'watch': (760, 640), 'safe_open': ANCHOR('safe_open'), TIN: (540, 262)}
 for o in adventure['objects']:
     if o['id'] in FEET:
@@ -2144,6 +2144,13 @@ for o in adventure['objects']:
         o['position'] = {'x': x, 'y': y}
     if o['id'] == 'tin_lid':
         o['position'] = {'x': FEET[TIN][0], 'y': FEET[TIN][1]}
+# the people on the launch's deck stand (or sit) on the boards: a soft contact shadow under each (owner, Dec 19 2026:
+# Teo "needs to have his feet on the boat")
+DECK_SHADOW = {'teo': 50, 'teo_sunset': 50, 'odile_plain': 58, 'odile_doll': 58, 'odile_sunset': 58}
+for o in adventure['objects']:
+    if o['id'] in DECK_SHADOW:
+        o['shadow'] = {'width': DECK_SHADOW[o['id']], 'height': 9, 'color': 'rgba(40,20,10,0.5)', 'opacity': 0.5,
+                       'offset_y': -2}
 
 
 # ── stand spots on the floor (FTW's method): every walk_to, arrival and start is moved onto its room's floor ────
