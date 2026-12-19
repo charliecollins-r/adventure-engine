@@ -292,18 +292,18 @@ def WARNED(flag, warn, death, verb='use_item', item=None):
 # Regulation Fifteen: a match struck near the oil
 FIRE = WARNED('fire_warned', "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled "
               "right there on the butt. The match is for the lamp, up top.",
-              BLAST("Regulation Fifteen", "I struck a match to see the oil better. I saw it very well, for about a "
+              BLAST("Regulation Fifteen", "You struck a match to see the oil better. You saw it very well, for about a "
                     "second. In Portland, Haskell slept on, proved right."), item='dry_matches')
 STOVE_OIL = WARNED('stove_oil_warned', "I have the can over the stove top before my arm stops me. Kerosene on hot "
                    "iron. That's a bonfire with a lighthouse round it.",
-                   BLAST("Flash Point", "I warmed the oil to make it burn better. It burned better. Kerosene and a hot "
+                   BLAST("Flash Point", "You warmed the oil to make it burn better. It burned better. Kerosene and a hot "
                          "stove don't mix: the can goes up the stairs, cold.",
                          "I tip the can to warm the oil a little. A little runs down the side and finds the iron."),
                    item='oil_can_full')
 LAMP_OIL = WARNED('lamp_oil_warned', "I have the cap off before I see the flame under my hand. Filling a lit lamp: "
                   "that's how keepers' widows get their pensions.",
                   BLAST("Topped Up", "Never fill a lamp that's burning. The Board's book says so on page nine, "
-                        "and I never cut page nine either. The full can is for the lamp up top.",
+                        "and you never cut page nine either. The full can is for the lamp up top.",
                         "I top up the little lamp while it burns. The kerosene finds the flame first."),
                   item='oil_can_full')
 SASH = SAY("I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through "
@@ -313,9 +313,9 @@ WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale ne
                      "next sea comes in with it.",
                      SEQ(BEAT(SASH, CUE('shake', shake=9, seconds=1.2), *SFX('intro_thunder')),
                          after_line(SASH, POSE('blast', 1.2, effects=[CUE('flash', seconds=0.9, color=[200, 230, 240])],
-                                               then=[DIE("Nor'easter", "Nineteen years on this rock and I opened a "
+                                               then=[DIE("Nor'easter", "Nineteen years on this rock, and you opened a "
                                                          "window to a November sea. Nobody out there could have heard "
-                                                         "me anyway. Light the lamp up top: that's how a keeper "
+                                                         "you anyway. Light the lamp up top: that's how a keeper "
                                                          "shouts.")])),
                          in_view=False),
                      verb='hand')
@@ -328,7 +328,7 @@ GALLERY_DEATH = SEQ(
     after_line(LEAN, POSE('gale', 1.4, facing='right', effects=[CUE('shake', shake=8, seconds=1.2)],
                           then=[CUE('flash', seconds=0.9, color=[200, 230, 240]),
                                 DIE("Over the Rail", "A keeper on the gallery in a nor'easter is a weathervane with "
-                                    "opinions. The light was behind me the whole time, and it was out.")])),
+                                    "opinions. The light was behind you the whole time, and it was out.")])),
     in_view=False)
 
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)

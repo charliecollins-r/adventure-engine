@@ -2436,7 +2436,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Nor'easter",
-                          "reason": "Nineteen years on this rock and I opened a window to a November sea. Nobody out there could have heard me anyway. Light the lamp up top: that's how a keeper shouts."
+                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts."
                         }
                       ]
                     }
@@ -2831,7 +2831,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Flash Point",
-                          "reason": "I warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
                         }
                       ]
                     }
@@ -3401,7 +3401,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Topped Up",
-                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and I never cut page nine either. The full can is for the lamp up top."
+                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top."
                         }
                       ]
                     }
@@ -4697,7 +4697,7 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
                 }
               ]
             }
@@ -5021,7 +5021,7 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "I struck a match to see the oil better. I saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
                 }
               ]
             }
@@ -7968,7 +7968,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind me the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
                         }
                       ]
                     }
@@ -8061,7 +8061,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind me the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
                         }
                       ]
                     }
