@@ -19703,28 +19703,6 @@
           "item": "crowbar",
           "when": [
             {
-              "type": "meter_below",
-              "meter": "air",
-              "threshold": 3
-            },
-            {
-              "type": "object_state",
-              "object": "grating",
-              "state": "default"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "My lungs are sawing. I need a breath before I heave on anything: the air up here, faceplate open."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "crowbar",
-          "when": [
-            {
               "type": "object_state",
               "object": "grating",
               "state": "default"

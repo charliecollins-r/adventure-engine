@@ -1230,8 +1230,6 @@ boiler_objs = [
         I('hand', SAY(NEED_FLOAT), [BOOTED]),
         I('hand', SAY("Too heavy to lift, and my hands slip on it."), [ST('grating', 'default')]),
         U('crowbar', SAY(NEED_FLOAT), [BOOTED]),
-        U('crowbar', SAY("My lungs are sawing. I need a breath before I heave on anything: the air up "
-                         "here, faceplate open."), [AIR_BELOW(3), ST('grating', 'default')]),
         U('crowbar', [SS('grating', 'off'), SHOW(TIN), SCORE('grating', 2), *SFX('clang'),
                       SAY("Up here in the dry I'm heavy again, and I can lean. The bar goes under, I lean, and "
                           "the grating lifts and tips. Under it, a biscuit tin, sealed with wax.")],
