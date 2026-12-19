@@ -1078,10 +1078,13 @@ export class AdventureEngine {
     return this.talkChain !== 0 && this.hushedChains.has(this.talkChain);
   }
 
-  private addChainWork(chain: number, d: number): void {
-    if (!chain) return;
-    const n = (this.chainWork.get(chain) ?? 0) + d;
-    if (n > 0) this.chainWork.set(chain, n); else this.chainWork.delete(chain);
+  /** `staged`: a sequence's beat. Outside any action (a room's on_enter, an event) it still counts, under key -1, so
+   *  isAtRest() waits for a staged opening's pause before its first line; a plain delay outside an action doesn't. */
+  private addChainWork(chain: number, d: number, staged = false): void {
+    const key = chain || (staged ? -1 : 0);
+    if (!key) return;
+    const n = (this.chainWork.get(key) ?? 0) + d;
+    if (n > 0) this.chainWork.set(key, n); else this.chainWork.delete(key);
   }
 
   /** Has the player's latest action more lines to come (a sequence beat or chained delay still waiting, or a line of
@@ -1953,7 +1956,7 @@ export class AdventureEngine {
         const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
         this.pendingWork++;
-        this.addChainWork(chain, 1);
+        this.addChainWork(chain, 1, true);
         // v 1: the clip ended first (a later after_voice beat need not wait); 0: the mark's time came
         const g = this.gate('mark', (v) => { if (v === 1) ended = true; goNow(); });
         const go = () => g.trigger(0);
@@ -1961,7 +1964,7 @@ export class AdventureEngine {
           if (done) return;
           done = true;
           this.pendingWork--;
-          this.addChainWork(chain, -1);
+          this.addChainWork(chain, -1, true);
           if (timer) clearTimeout(timer);
           this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== end);
           this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
@@ -2006,12 +2009,12 @@ export class AdventureEngine {
             fired = true;
             clearTimeout(t);
             this.pendingWork--;
-            this.addChainWork(chain, -1);
+            this.addChainWork(chain, -1, true);
             this.hurries = this.hurries.filter((h) => h !== entry);
             go();
           };
           this.pendingWork++;
-          this.addChainWork(chain, 1);
+          this.addChainWork(chain, 1, true);
           const t = setTimeout(fire, wait * 1000);
           if (chain) this.hurries.push(entry);
         };
@@ -2019,7 +2022,7 @@ export class AdventureEngine {
           // never stuck: if the clip never reports back (muted, blocked, missing), carry on after its reading time
           let done = false;
           this.pendingWork++;
-          this.addChainWork(chain, 1);
+          this.addChainWork(chain, 1, true);
           const g = this.gate('voice', () => {
             if (done) return;
             done = true;
@@ -2027,7 +2030,7 @@ export class AdventureEngine {
             // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
             if (this.timing === 'follow') this.voiceStopped(voice!);
             this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
-            this.pendingWork--; this.addChainWork(chain, -1); afterWait();
+            this.pendingWork--; this.addChainWork(chain, -1, true); afterWait();
           });
           const once = () => g.trigger();
           this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
@@ -2045,12 +2048,12 @@ export class AdventureEngine {
             done = true;
             clearTimeout(t);
             this.pendingWork--;
-            this.addChainWork(chain, -1);
+            this.addChainWork(chain, -1, true);
             this.readingWaiters = this.readingWaiters.filter((w) => w !== entry);
             afterWait();
           };
           this.pendingWork++;
-          this.addChainWork(chain, 1);
+          this.addChainWork(chain, 1, true);
           this.readingWaiters.push(entry);
           const t = setTimeout(once, lineReadingSeconds(lines.join(' ')) * 1000);
         } else afterWait();

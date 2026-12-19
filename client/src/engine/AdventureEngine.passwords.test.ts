@@ -145,6 +145,18 @@ describe('isAtRest: when the player may show a reached code', () => {
     expect(e.isBusy()).toBe(true);
     expect(e.isAtRest()).toBe(true);
   });
+
+  it('waits out a staged pause outside any action (an opening sequence before its first line)', () => {
+    vi.useFakeTimers();
+    const base = s2();
+    const e = new AdventureEngine({ ...base, phases: [{ id: 'p1', on_enter: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'First line.' }], wait: 2.2 }] }] }] } as unknown as Adventure);
+    expect(e.isAtRest()).toBe(false);   // the pause before her first line is part of the moment
+    vi.advanceTimersByTime(2300);
+    expect(e.isAtRest()).toBe(false);   // now she is saying it
+    vi.advanceTimersByTime(10000);
+    expect(e.isAtRest()).toBe(true);
+  });
 });
 
 describe('bonus points (add_score bonus: true)', () => {
