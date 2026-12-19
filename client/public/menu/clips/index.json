@@ -3777,7 +3777,7 @@
       "room": "Cell D-14",
       "doc": "passwords-settingpasswords",
       "snippet": {
-        "text": "{\n  \"id\": \"met_preacher\",\n  \"title\": \"Day one: the voice in the pipe has a name\",\n  \"code\": \"TIN CUP\",\n  \"from_dev_skip\": 4,\n  \"effects\": [\n    { \"type\": \"add_score\", \"id\": \"bail\", \"points\": 1 },\n    { \"type\": \"add_score\", \"id\": \"met_preacher\", \"points\": 1 }\n  ],\n  \"reveal_when\": [{ \"type\": \"flag_is\", \"flag\": \"met_preacher\", \"value\": \"true\" }]\n}",
+        "text": "{\n  \"id\": \"met_preacher\",\n  \"title\": \"Day one: the voice in the pipe has a name\",\n  \"code\": \"TIN CUP\",\n  \"effects\": [\n    { \"type\": \"set_flag\", \"flag\": \"door_seen\", \"value\": \"true\" },\n    { \"type\": \"set_flag\", \"flag\": \"grille_known\", \"value\": \"true\" },\n    { \"type\": \"set_flag\", \"flag\": \"grille_seen\", \"value\": \"true\" },\n    … 13 more\n  ],\n  \"reveal_when\": [{ \"type\": \"flag_is\", \"flag\": \"met_preacher\", \"value\": \"true\" }]\n}",
         "note": false,
         "from": "Blackmarsh Supermax"
       },
