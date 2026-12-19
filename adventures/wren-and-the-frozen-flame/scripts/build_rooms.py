@@ -7,6 +7,8 @@
     backgrounds/raw/workshop.png   Oda's workshop (prompts/workshop.txt: the den attached, then its blockout)
     backgrounds/raw/warmhouse.png  the warm house (prompts/warmhouse.txt, the same way)
     backgrounds/raw/ending.png     the win card: Cinder bounding out of the barn, Wren after her (prompts/ending.txt)
+    backgrounds/raw/yard_dusk.png  the opening's first scene: the same barn the evening before, doors shut, nobody
+                                   in the yard (prompts/yard_dusk.txt, the ending attached; Dec 19 2026)
 
 Since Dec 17 2026 the three rooms are read from backgrounds/raw/v2/ (scripts/layout.py ROOM_RAW): an edit of each
 picture above with the partner's painted room attached for its richness (prompts/<room>_rich.txt): the same layout,
@@ -14,7 +16,7 @@ more little things and warmer light.
 
 Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never averaged), fitted to 480x270 and drawn
 back 4x with hard pixels: backgrounds/<room>.webp, and the game pixels in backgrounds/source/<room>_low.png for the
-other art scripts. All four came back on the den's 2.865-pixel grid (advkit.pixgrid.same_grid).
+other art scripts. All five came back on the den's 2.865-pixel grid (advkit.pixgrid.same_grid).
 
     python3 adventures/wren-and-the-frozen-flame/scripts/build_rooms.py
 """
@@ -31,7 +33,7 @@ from PIL import Image, ImageDraw
 GAME = (480, 270)
 anchor = P.load(os.path.join(SCN, 'backgrounds/raw/den.png'))
 os.makedirs(os.path.join(SCN, 'backgrounds/source'), exist_ok=True)
-for name in ('den', 'workshop', 'warmhouse', 'ending'):
+for name in ('den', 'workshop', 'warmhouse', 'ending', 'yard_dusk'):
     raw = P.load(os.path.join(SCN, ROOM_RAW[name]))
     same, *_ = P.same_grid(raw, anchor)
     assert same, f'{name} is not on the den\'s grid: re-prompt it, never resample'
@@ -54,7 +56,7 @@ for name in ('den', 'workshop', 'warmhouse', 'ending'):
         low = low.copy()
         low[mask] = fix[mask]
         print(f'  merged {key}: shift ({best[1]}, {best[2]}), {int(mask.sum())} game pixels')
-    if name != 'ending':
+    if name not in ('ending', 'yard_dusk'):
         P.save(low, os.path.join(SCN, f'backgrounds/source/{name}_low.png'))
     P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{name}.webp'))
     print(f'wrote backgrounds/{name}.webp ({GAME[0] * 4}x{GAME[1] * 4}) from a {grid[0]:.3f}-pixel grid')

@@ -89,6 +89,31 @@ wall repainted as planks; 8 more calls (one discarded), about $0.51
 steam, a bee) are drawn by code. `scripts/make.py art` rebuilds everything from the raw pictures and lays it into
 `adventure.json` (`scripts/README.md` lists each script); the story, words and puzzles are the partner's, unchanged.
 
+## Opening
+
+Since Dec 19 2026 (the owner: "a good 20 to 30 second narrated intro, multi-scene for each of the adventures"), about
+28 s of `setting.intro_scenes`, built by `scripts/build_intro.py` (after `apply_art.py` in `make.py art`). Its back
+story is told only from the game's own words, and it never shows why Cinder's flame went out (that is the first
+puzzle):
+
+1. The yard at dusk (`backgrounds/yard_dusk.webp`: the win card's barn the evening before, doors shut, firelight in
+   the window; one Gemini call with the ending attached, $0.067). Oda's three grown dragons (Bramble, Thistle and
+   Pudding, in their plaques' green, blue and gold, drawn in code) fly off over the hills to the high meadow.
+2. A dissolve into the den that night (its own game pixels graded to firelight): the hearth burning by warm Cinder.
+   On the fourth line the fire puffs out, the room cross-fades to cold moonlight, she turns cold and frost glints
+   round the nest.
+3. A dissolve (night into morning, the same frame) onto the den as the game opens it, Wren by the doors; it cuts into
+   play.
+
+The platform narrator's five lines (captions wired to `audio/voice/intro_narr_01`-`05.mp3` until recorded):
+"Master Oda's dragon farm. A cold night in spring." / "Oda took the grown dragons up to the high meadow, and left
+her apprentice, Wren, in charge." / "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire." /
+"Sometime before dawn, the fire went out." / "Wren didn't know yet. She was busy burning the oats. The rest is up to
+you." He closes the win card after Wren's own words (an epilogue part with `narrator: true`, `win_narr`): "And that
+is how Wren thawed a dragon before Thursday. Thank you for minding the barn." Stand-in sounds (night wind and
+crickets, wings, the hearth, the flame going out) are made by the same script with `tools/sfx.py`.
+`node scripts/playthrough/intro.cjs [shots]` checks it in the browser.
+
 ## Sound
 
 Synthesised by `scripts/make_audio.py`: a room bed, music, footsteps, chimes, and effects for the sneeze, the bee

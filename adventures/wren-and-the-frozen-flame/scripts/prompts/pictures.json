@@ -1,6 +1,6 @@
 {
   "about": "Every picture of the Dec 16 2026 redraw at the 480x270 density and the Dec 17 2026 richer rooms (backgrounds/raw/v2/), in the order made: prompt, references attached in order, model, aspect, cost and use (the logs are the imagegen-log.jsonl files beside each picture). The partner's original painted set is kept in backgrounds/source/v1/, sprites/source/v1/, items/source/v1/ and covers/source/v1/. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 3",
-  "total_usd_est": 1.38,
+  "total_usd_est": 1.447,
   "pictures": [
     {
       "out": "backgrounds/raw/den.png",
@@ -245,6 +245,17 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the warm house's dark teal strip right of the glass door repainted as honey-brown wooden wall with a little ivy; build_rooms.py merges only the masked strip in game pixels (scripts/layout.py FIXES)"
+    },
+    {
+      "out": "backgrounds/raw/yard_dusk.png",
+      "prompt": "scripts/prompts/yard_dusk.txt",
+      "refs": [
+        "backgrounds/raw/ending.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the opening's first scene (Dec 19 2026): the win card's barn and yard the evening before, doors shut, firelight in the window, nobody in the yard; the ending attached for its grid and layout; first try, on the den's 2.865-px grid (build_rooms.py → backgrounds/yard_dusk.webp)"
     }
   ]
 }

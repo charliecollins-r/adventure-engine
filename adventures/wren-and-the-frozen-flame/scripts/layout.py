@@ -20,6 +20,7 @@ ROOM_RAW = {
     'workshop': 'backgrounds/raw/v2/workshop.png',
     'warmhouse': 'backgrounds/raw/v2/warmhouse.png',
     'ending': 'backgrounds/raw/ending.png',
+    'yard_dusk': 'backgrounds/raw/yard_dusk.png',   # the opening's first scene (build_intro.py)
 }
 STATE_RAW = {'barn_open': 'backgrounds/raw/v2/barn_open.png', 'cabinet_open': 'backgrounds/raw/v2/cabinet_open.png'}
 

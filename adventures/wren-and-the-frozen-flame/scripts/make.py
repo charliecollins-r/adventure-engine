@@ -12,7 +12,7 @@ SCN = os.path.dirname(HERE)
 ROOT = os.path.normpath(os.path.join(SCN, '../..'))
 REL = os.path.relpath(SCN, ROOT)
 ART = ['build_refs.py', 'build_rooms.py', 'build_sprites.py', 'build_states.py', 'build_idle_life.py',
-       'build_floors.py', 'apply_art.py']
+       'build_floors.py', 'apply_art.py', 'build_intro.py']
 
 
 def run(*cmd):
