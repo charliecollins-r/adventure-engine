@@ -1894,9 +1894,11 @@ adventure = {
                                    'catch-alls': "the catch-alls are subtitles"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
-        'made_by': 'an AI agent',
-        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the code, the "
-                      "prompts for every picture (made through the Gemini API), and the music and sounds in code."),
+        'made_by': 'an AI agent, plus some human love',
+        'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
+                      "picture (made through the Gemini API), and the music and sounds in code. Then a person played "
+                      "it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to "
+                      "the bottom, how a fall looks. The agent fixed each one, round after round."),
         'rooms': 18,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),

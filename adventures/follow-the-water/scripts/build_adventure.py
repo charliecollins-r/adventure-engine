@@ -1690,9 +1690,12 @@ adventure = {
                                    'catch-alls': "the catch-alls are subtitles"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
-        'made_by': 'an AI agent',
-        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the code, the "
-                      "prompts for every picture (made through the Gemini API), and the music and sounds in code."),
+        'made_by': 'an AI agent, plus some human love',
+        'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
+                      "picture (made through the Gemini API), and the music and sounds in code. Then a person played "
+                      "it again and again and steered it: Nell waking under the wing of her plane, real danger for "
+                      "grown-up players, five more places to explore off the trail, and an opening told like a film. "
+                      "The agent built each change; the taste was the person's."),
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
         'rooms': 14,

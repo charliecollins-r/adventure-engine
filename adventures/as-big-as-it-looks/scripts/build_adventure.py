@@ -969,10 +969,12 @@ adventure = {
                  'accept': {'showcase': {'count': 1, 'why': 'win line unvoiced until the voice batch (no voices yet)'},
                             'showcase-checklist': {'count': 1, 'why': 'opening and win voices wait for the voice batch'}}},
         'generated_by': 'scripts/build_adventure.py',
-        'made_by': 'an AI agent',
-        'made_note': ("Everything in this game was made by an AI agent: the story, the puzzles, the engine's new "
-                      "size feature it needed, the prompts for every picture (made through the Gemini API), and the "
-                      "music and sounds in code."),
+        'made_by': 'an AI agent, plus some human love',
+        'made_note': ("An AI agent laid the foundation: the story, the puzzles, the engine's new size feature it "
+                      "needed, the prompts for every picture (made through the Gemini API), and the music and sounds "
+                      "in code. Then a person played it and sent it back, round after round: a letterbox you couldn't "
+                      "click, sizes that jumped instead of flowing, danger that needed a warning first. The agent fixed "
+                      "each one, until Dot grew and shrank as smoothly as the idea deserved."),
         'made_prompt': ("Play with perspective: a zoomed-out world with a tiny little character, and then one room "
                         "has them really big. Some play on the extremes of that."),
         'rooms': 4,

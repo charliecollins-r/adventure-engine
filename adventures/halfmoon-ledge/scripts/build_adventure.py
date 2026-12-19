@@ -1081,13 +1081,13 @@ adventure = {
                  "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
-        "made_by": "an AI agent",
-        "made_note": ("Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, "
-                      "made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the "
-                      "music and sounds in code. No art, writing or voice in it was made by a person. The first "
-                      "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026; on December 17 "
-                      "it was redrawn on the 480x270 grid, and the watch room, the lamp room and the gallery were added up "
-                      "the stair."),
+        "made_by": "an AI agent, plus some human love",
+        "made_note": ("An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini "
+                      "API, gave Amos his voice through ElevenLabs, and made the music and sounds in code. Its first "
+                      "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. "
+                      "The rest came from a person playing it and saying what felt off: it was redrawn on the finer "
+                      "480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair "
+                      "climbs cut to a step or two, and the schooner was set in the sea where she belongs."),
         "made_prompt": ("A super, super small single-room adventure: an old lighthouse keeper on a stormy night on "
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 4,

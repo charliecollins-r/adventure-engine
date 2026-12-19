@@ -1102,14 +1102,15 @@ adventure = {
                  "widget_verb": {"moon": "the Moon says 'hum with me' first; the song opens after her line"}},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
-        "made_by": "an AI agent",
-        "made_note": ("Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. "
-                      "It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the "
-                      "redraw on a finer grid, Tamsin's two new looks and two more screens), cast and "
-                      "recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made "
-                      "the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent "
-                      "50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee "
-                      "garden and the mill race were added later, when the owner asked for more to look at."),
+        "made_by": "an AI agent, plus some human love",
+        "made_note": ("An AI agent made the story, the puzzles, the words and the code. It drew every picture by "
+                      "writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, "
+                      "Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through "
+                      "ElevenLabs (292 credits, the casting included) and made the music and sounds in code. Its first "
+                      "two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it "
+                      "and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up "
+                      "players, sleep-talk that no longer gave the puzzles away, and a bee garden and a mill race "
+                      "added for more to look at."),
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 4,
