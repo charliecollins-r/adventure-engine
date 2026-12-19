@@ -1,5 +1,5 @@
 {
- "phase": "Panel round 10 running (Dec 19, eleven personas, two-player co-op, the opening reviewed frame by frame), on a 3-hourly loop until the average reaches 9.0. Since round 9: every line voiced (David the narrator), a fourth opening scene over the Maya Mountains, area music, Pruitt named, a lane from the crash to the swath with the mail sack, tinder in the ring, a one-off animation before every death, Rough Camp until Tito says his name, Water 20 in five squares. Left: one more proof milestone before safe water (the first segment caps at 6 M), the far-leg walk frame.",
+ "phase": "Panel round 10 done (Dec 20): 8.89 (round 9: 8.85), five of eleven at 9.0+, no owner asks. Fixing now: the finale (the launch comes in, she stops on the gravel), the opening trimmed from 42.5 s to about 30, Pruitt's rules said once, the signal smoke as a column, the lane brush, the capuchin's snatch, an extra proof milestone; done: intro sounds no longer replay, a readable skip button. Co-op driver drift at the win being fixed. Then round 11, on the hourly loop until the average reaches 9.0.",
  "grid": "480x270: owner raised it from 320x180; a fresh crash room from text came back on a true 480 grid (2.865 px, 1376/2.865=480.3) and every room drawn with it followed",
  "steps": [
   {
