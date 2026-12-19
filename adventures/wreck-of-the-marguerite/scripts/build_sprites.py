@@ -117,7 +117,35 @@ def breath(cell):
     return out
 
 
+def unpurple(cell, whole=True):
+    """The last keying pass on a figure: the blue screen leaves a violet and navy cast where it soaked into dark
+    shadows (behind Ida's helmet, side-on, a patch of indigo) and pale lavender specks on the outline. Nothing of hers
+    is violet or blue (her suit's shadows are teal, green as much as blue), so on her (`whole`) every violet or navy
+    pixel turns a neutral of its own brightness (dark ones the hose's rubber black) and a pale one on the edge goes;
+    on the others (Teo's stripes, Odile's skirt are blue) only the outline is cleaned."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    al = c[..., 3] > 0
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    cast = al & (((b > g + 15) & (r >= g - 4)) | ((b > r + 30) & (b > g + 30)))
+    if not whole:
+        cast &= edge
+    lum = (0.3 * r + 0.59 * g + 0.11 * b).astype(int)
+    halo = cast & edge & (lum > 120)
+    dark = cast & ~halo & (lum < 70)
+    mid = cast & ~halo & ~dark
+    c[halo, 3] = 0
+    c[dark, :3] = (28, 27, 28)
+    c[mid, 0], c[mid, 1], c[mid, 2] = lum[mid], np.maximum(lum[mid] - 3, 0), np.maximum(lum[mid] - 8, 0)
+    return c
+
+
 def save(cells, name, **kw):
+    if name.startswith(('ida_', 'teo', 'odile', 'sully')):
+        clean = lambda c: [clean(x) for x in c] if isinstance(c, (list, tuple)) else \
+            unpurple(c, whole=name.startswith('ida_'))
+        cells = clean(cells)
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
