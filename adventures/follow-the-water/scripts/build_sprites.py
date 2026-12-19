@@ -189,9 +189,15 @@ def mouth_at(cell):
     H = cell.shape[0]
     rows = [y for y in range(int(H * 0.25)) if skin[y].sum() >= 3]
     face_top, face_bot = rows[0], rows[-1]
-    y = face_top + int(round((face_bot - face_top) * 0.78))
-    xs = np.nonzero(skin[y])[0]
-    return int(round(xs.mean())), y
+    # the face's skin runs on down her neck, so a fixed fraction lands on the chin (Dec 19 2026: the owner saw her
+    # mouth open in her neck). The lips are the darkest reddish run across the face's middle, below the eyes.
+    x = int(round(np.nonzero(skin[face_top + (face_bot - face_top) // 2])[0].mean()))
+    def lip_dark(y):
+        px = rgb[y, x - 1:x + 2]
+        return px.sum() if a[y, x - 1:x + 2].all() and (px[:, 0] > px[:, 1]).all() else 10 ** 9
+    span = face_bot - face_top   # the skin rows run from the brow down the neck: the lips sit in the middle of that
+    y = min(range(face_top + int(span * 0.45), face_top + int(span * 0.75) + 1), key=lip_dark)
+    return x, y
 
 
 all_cells, W, H = S.cells([idle_front, breath(idle_front), idle_side, breath(idle_side), idle_back, breath(idle_back),
