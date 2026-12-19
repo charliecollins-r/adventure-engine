@@ -26,6 +26,7 @@ import os
 import sys
 
 import numpy as np
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -75,6 +76,9 @@ ROOMS = {
     ),
     "chow_hall": dict(
         painting="chow_hall.webp",
+        # the floor is found on the owner's painting of the room, plain red and easy to fill: the room was redrawn on
+        # exactly its layout (Dec 19 2026) with stains, a drain and teal shadows that would cut holes in the fill
+        layout="raw/chow_hall_original.webp",
         seeds=[(540, 620), (540, 700), (420, 580), (700, 560)],
         exclude=[[0, 511, 328, 209],         # the left table and its stools
                  [745, 510, 215, 210]],      # the right table and its stools
@@ -94,6 +98,13 @@ def room_mask(view, cfg, done, mask_dir=MASKS):
     path = os.path.join(mask_dir, f"{view}.png")
     if cfg.get("same_as"):
         m = done[cfg["same_as"]]
+        floors.save_floor_mask(m, painting, path)
+        return m
+    if cfg.get("layout"):                       # a raw picture of the same layout, read onto the game grid like the room
+        import build_backgrounds as BG_
+        src = np.asarray(BG_.pixelate(np.asarray(Image.open(os.path.join(BG, cfg["layout"])).convert("RGB")), view))
+        m = floors.floor_mask_from_painting(src, cfg["seeds"], grid=GRID, exclude=cfg.get("exclude", []),
+                                            include=cfg.get("include", []), tolerance=cfg.get("tolerance", 28))
         floors.save_floor_mask(m, painting, path)
         return m
     return floors.floor_mask_from_painting(painting, cfg["seeds"], grid=GRID, exclude=cfg.get("exclude", []),

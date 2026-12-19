@@ -148,9 +148,11 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
 # shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
 # (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are
 # Gus's shins (build_props.py seated_legs)
+# the legs are in the table's shadow (the redrawn room's navy and teal under the tables, Dec 19 2026)
+UNDER_TABLE = "brightness(0.55) saturate(0.85)"
 for _who, _x, _y, _w, _h in (("tank", 129, 669.3, 57, 36), ("tank_stand", 129, 669.3, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
     add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, _w * 2, round(_h * 2 / 0.75),
-            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True),
+            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True, filter=UNDER_TABLE),
             visible_with=_who, walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [

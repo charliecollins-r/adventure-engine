@@ -78,8 +78,11 @@ def pixelate(rgb, room=None):
     return img.resize(OUT, Image.NEAREST)
 
 # Mask edits that change a room for good: (original, edit, box in raw 1376x768 pixels). Only the box is taken
-# from the edit; the rest stays the original painting. The chow hall's spoon is a sprite (build_state_sprites.py).
-MERGES = {'chow_hall': ('backgrounds/raw/chow_hall_original.webp', 'backgrounds/edits/spoon_gone_edit.webp', (300, 548, 390, 592))}
+# from the edit; the rest stays the original painting. None today: the chow hall's (the owner's painting with the spoon
+# edited out) went when the room was redrawn in the house style with a bare table (Dec 19 2026,
+# scripts/prompts/chow_hall.txt); its spoon is a sprite (build_state_sprites.py), and the owner's painting
+# (chow_hall_original.webp) is kept as the room's layout (build_props.py reads its floor) and the spoon's source.
+MERGES = {}
 
 def merge(original, edit, box):
     o = Image.open(original).convert('RGB')

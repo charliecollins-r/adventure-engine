@@ -26,7 +26,7 @@ EDITS = {
     'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
     'food_slot_open_empty': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
     'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
-    'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the painting before the spoon came out
+    'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the room with the spoon on the table (spoon_before())
 }
 # Keep only the pixels that changed (transparent elsewhere), and ignore anything Gemini painted in
 # these raw boxes outside the mask (the gate edit added a floor drain at the bottom left).
@@ -65,7 +65,23 @@ def on_room_grid(room, rgb):
     return out, to_game
 
 def raw_of(path):
+    if path.endswith('/chow_spoon_before.webp'):
+        return spoon_before()
     return np.asarray(Image.open(path).convert('RGB').crop((0, 0) + RAW))   # Gemini's edits are 1377 wide: crop, never resample
+
+SPOON_BOX = (300, 548, 390, 592)
+def spoon_before():
+    """The chow hall with the spoon on the table. The room was redrawn on Dec 19 2026 with a bare table, on exactly the old
+    layout (aligned to a fraction of a cell), so the spoon is the owner's: every raw pixel in its box where the owner's
+    painting (chow_hall_original.webp, the spoon on it) differs from his spoon-gone edit, set onto the new room."""
+    new = np.asarray(Image.open('backgrounds/raw/chow_hall_raw.webp').convert('RGB')).copy()
+    with_spoon = raw_of('backgrounds/raw/chow_hall_original.webp')
+    without = raw_of('backgrounds/edits/spoon_gone_edit.webp')
+    x0, y0, x1, y1 = SPOON_BOX
+    d = np.abs(with_spoon[y0:y1, x0:x1].astype(int) - without[y0:y1, x0:x1].astype(int)).sum(2) > 60
+    d = ndimage.binary_closing(d, iterations=2)
+    new[y0:y1, x0:x1][d] = with_spoon[y0:y1, x0:x1][d]
+    return new
 
 # The padlock comes off when the gate opens (panel round 20: "the lock swings open", and the closed padlock stayed on
 # the open leaf). Gemini's edit hung it on the leaf's hasp, so the open-gate sprite is redrawn in code, in game pixels:

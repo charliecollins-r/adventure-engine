@@ -91,6 +91,16 @@ def paste(cell, f, x0, y0):
     on = sub[..., 3] > 0
     cell[cy0:cy1, cx0:cx1][on] = sub[on]
 
+def chow_floor():
+    """Where the chow hall's floor shows (True) in game px, not a table, post or stool. Read off the owner's painting of the
+    room (backgrounds/raw/chow_hall_original.webp), its plain red floor easy to tell from the steel: the room was
+    redrawn on Dec 19 2026 on exactly that layout, with teal and navy shadows under the tables that a colour test would
+    mistake for the stools' outlines."""
+    import build_backgrounds as BG
+    rgb = np.asarray(Image.open('backgrounds/raw/chow_hall_original.webp').convert('RGB'))
+    bg = np.asarray(BG.pixelate(rgb, 'chow_hall'))[2::4, 2::4].astype(int)
+    return (bg[..., 0] > bg[..., 1] + 30) & (bg[..., 0] > bg[..., 2] + 30)
+
 def room(name):
     """A room at its game-pixel size: the files are drawn 4x, so read each 4x4 block's centre."""
     return np.asarray(Image.open(f'backgrounds/{name}.webp').convert('RGB'))[2::4, 2::4]
@@ -425,8 +435,7 @@ def tank_portrait():
 
 def tank():
     a, _ = keyed(TANK_SHEET)
-    bg = room('chow_hall').astype(int)
-    floor = (bg[..., 0] > bg[..., 1] + 30) & (bg[..., 0] > bg[..., 2] + 30)
+    floor = chow_floor()
     sx0, sy0, sx1, sy1 = TANK_STOOL
     sole_row = TANK_EDGE + int(round((TANK_SOLE - TANK_FIST) * TANK_K))   # where his sandals stand (row 251)
     def placed(i, k):
@@ -741,7 +750,7 @@ SEATED = {  # name: (x centre, first floor row under the table top, sole row + 1
     'ruiz': (445, 213, 238, (456, 213, 464, 230)),
 }
 def seated_legs():
-    bg = np.asarray(Image.open('backgrounds/chow_hall.webp').convert('RGB'))[2::4, 2::4].astype(int)
+    floor_ = chow_floor()
     gus = np.asarray(Image.open('sprites/gus_idle.png').convert('RGBA'))[:124, :80]
     legs = np.concatenate([gus[:, :38], gus[:, 43:]], axis=1)          # the gap between his feet closed up: knees together
     for name, (cx, top, sole, (bx0, by0, bx1, by1)) in SEATED.items():
@@ -753,8 +762,7 @@ def seated_legs():
         for y in range(h):
             for x in range(f.shape[1]):
                 gx, gy = x0 + x, top + y
-                p = bg[gy, gx]
-                floor = p[0] > p[1] + 30 and p[0] > p[2] + 30
+                floor = floor_[gy, gx]
                 if not (floor or (bx0 <= gx < bx1 and by0 <= gy < by1)):
                     f[y, x, 3] = 0
         f[..., 3] = np.where(f[..., 3] > 0, 255, 0)

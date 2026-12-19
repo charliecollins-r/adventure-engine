@@ -73,6 +73,10 @@
         "gus_kneel_bail": "kneeling at the bowl: shorter by design"
       },
       "accept": {
+        "sprite-not-lit-like-its-room": {
+          "count": 3,
+          "why": "the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow (brightness 0.55); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026)"
+        },
         "item-coverage": {
           "count": 12,
           "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20), and standing Tank's legs as Tank (Dec 19 2026: they answer as he does); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
@@ -55176,6 +55180,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.85)",
         "edge_ok": [
           "top",
           "left",
@@ -55546,6 +55551,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.85)",
         "edge_ok": [
           "top",
           "left",
@@ -56056,6 +56062,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "filter": "brightness(0.55) saturate(0.85)",
         "edge_ok": [
           "top",
           "left",
