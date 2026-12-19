@@ -1782,10 +1782,24 @@ A **meter** is a counter on the HUD with a maximum: breath, a lung-sac, a countd
 | `visible_when` | When the HUD shows it (default: while active) |
 | `style`, `color` | `"pips"` (a dot per point, default) or `"bar"` |
 | `tip` | The hover popover on the HUD gauge: what the meter tracks and how to keep it up, a sentence or two. Without it the popover gives the value and, for a meter with `cost_per_move`, that travel uses it up. In full screen the meters are a panel of their own at the top left that never fades with the HUD; a meter pulses as its value changes and glows red while low (at or under its highest warning, else a third of `max`) |
+| `alert_when` | Conditions: while they hold, the HUD gauge glows red and pulses as it does when low, so the player sees at once that something is draining it (a leaking hose, a spreading fire). It changes only the gauge; drain it with `meter_add` (on a timer: a repeatable event on a `cycle_is` phase, below) |
 | `warnings[]` | `{at, message?, sound?}`: given once each time the value drops to `at` or below |
 | `on_empty` | Runs once when the value reaches 0 while active (again only after a refill). Recover him where he stands (a fade, a line, `meter_set`) or end with `game_over`; a `set_view` here carries him to another room wherever he runs out (the validator warns; `metadata.lint.meter_set_view: {"<meter>": "why"}` accepts one) |
 
 Refill with a view's **`on_enter`** effects (run after every `set_view` into it, after the move's cost): `"on_enter": [ { "type": "meter_set", "meter": "breath", "value": "max" } ]`. The same hook carries any line a view should say on arrival ("A cold draught from the north").
+
+**A meter that drains while something holds** (a leak, a fire): a cycle that runs only while it holds and a repeatable event on its short phase, each firing a `meter_add`; `alert_when` on the meter shows the drain. The Wreck of the Marguerite's leaking hose takes a breath every 20 s:
+
+```json
+"cycles": [ { "id": "leak_tick", "when": [ { "type": "flag_is", "flag": "leak" } ],
+              "phases": [ { "id": "hold", "seconds": 19 }, { "id": "drip", "seconds": 1 } ] } ],
+"events": [ { "id": "leak_drain", "one_shot": false,
+              "trigger": { "type": "all_of", "conditions": [ { "type": "cycle_is", "cycle": "leak_tick", "phase": "drip" },
+                                                            { "type": "time_after", "seconds": 0 } ] },
+              "effects": [ { "type": "meter_add", "meter": "air", "amount": -1 } ] } ]
+```
+
+The `time_after` makes the engine check events as the clock runs (it does only when some event reads the clock). The soft-lock search holds cycles on their first phase, so it never sees the drain: give the meter a refill or a recovery the player can always reach.
 
 ### Cycles
 

@@ -1479,6 +1479,8 @@ HINTS = {
     ],
     'descent': [
         H("I should follow the reef to the right, to the wreck.", nudge="Her bow is close."),
+        H("My hose is leaking. I should go back to the bow and tug Teo's basket line for a clamp.", [F('leak')],
+          nudge="That hiss is my air going."),
         H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME,
     ],
     'bow': [
@@ -1791,6 +1793,8 @@ meters = [
     {'id': 'air', 'label': 'Air', 'max': 10, 'initial': 10, 'cost_per_move': 1, 'color': '#9fe6ff',
      'active_when': [ANY(F('leak'), IN_ANY(DEEP))],
      'visible_when': [ANY(F('leak'), IN_ANY(DEEP), AIR_BELOW(10))],
+     # the leak drains it on a timer (cycle leak_tick, event leak_drain) and the gauge glows red while it does
+     'alert_when': [F('leak')],
      'warnings': [{'at': 3, 'message': "My breath is short and the helmet glass fogs. I want air: the shot line "
                                        "up, or the trapped air in the boiler room.",
                    **({'sound': 'audio/gasp.mp3'} if have('audio/gasp.mp3') else {})},
@@ -1985,7 +1989,21 @@ PHASES = [
                            BEAT(SF('sealed_said'), after_voice=True, wait=0.4), in_view=False)])]),
                   CHECKPOINT('dusk', text='dusk, the cylinder sealed')]},
 ]
+# While the hose leaks, the air goes on a timer as well as by the room: a breath every LEAK_EVERY seconds of play
+# (cycle leak_tick runs only while it leaks; the event fires on its one-second phase). From full that is about three
+# minutes standing still, fewer walking; the basket line with the clamp is in the room where it starts. The soft-lock
+# search holds cycles on their first phase, so it never sees the drain (the shot line refills her, always reachable).
+LEAK_EVERY = 20
+LEAK_CYCLE = {'id': 'leak_tick', 'when': [F('leak')],
+              'phases': [{'id': 'hold', 'seconds': LEAK_EVERY - 1}, {'id': 'drip', 'seconds': 1}]}
 EVENTS = [
+    {'id': 'leak_drain', 'one_shot': False,
+     'trigger': ALL({'type': 'cycle_is', 'cycle': 'leak_tick', 'phase': 'drip'}, F('leak'),
+                    {'type': 'time_after', 'seconds': 0}),   # a clock read: events are checked as the clock runs
+     'effects': [MADD('air', -1)]},
+    {'id': 'leak_breath', 'trigger': ALL(F('leak'), AIR_BELOW(8)), 'one_shot': True,
+     'effects': [SAY("Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, "
+                     "before the helmet's empty.")]},
     {'id': 'leak_starts', 'trigger': INV('bow'), 'one_shot': True,
      'effects': [SF('leak'), SF('leak_seen'), ADD('leak'), *SFX('hiss'), CUE('shake', seconds=0.5),
                  SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
@@ -2143,6 +2161,7 @@ adventure = {
     'patrols': [SULLY_PATROL],
     'puzzle_widgets': WIDGETS,
     'events': EVENTS,
+    'cycles': [LEAK_CYCLE],
     'phases': PHASES,
 }
 if not adventure['setting']['music_variants']:

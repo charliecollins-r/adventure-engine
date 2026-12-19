@@ -2248,6 +2248,17 @@
           "nudge": "Her bow is close."
         },
         {
+          "text": "My hose is leaking. I should go back to the bow and tug Teo's basket line for a clamp.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "leak",
+              "value": "true"
+            }
+          ],
+          "nudge": "That hiss is my air going."
+        },
+        {
           "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           "when": [
             {
@@ -22386,6 +22397,13 @@
           ]
         }
       ],
+      "alert_when": [
+        {
+          "type": "flag_is",
+          "flag": "leak",
+          "value": "true"
+        }
+      ],
       "warnings": [
         {
           "at": 3,
@@ -22848,6 +22866,61 @@
     }
   ],
   "events": [
+    {
+      "id": "leak_drain",
+      "one_shot": false,
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "cycle_is",
+            "cycle": "leak_tick",
+            "phase": "drip"
+          },
+          {
+            "type": "flag_is",
+            "flag": "leak",
+            "value": "true"
+          },
+          {
+            "type": "time_after",
+            "seconds": 0
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "meter_add",
+          "meter": "air",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "leak_breath",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "flag_is",
+            "flag": "leak",
+            "value": "true"
+          },
+          {
+            "type": "meter_below",
+            "meter": "air",
+            "threshold": 8
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "message",
+          "text": "Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, before the helmet's empty."
+        }
+      ]
+    },
     {
       "id": "leak_starts",
       "trigger": {
@@ -23326,6 +23399,28 @@
         {
           "type": "message",
           "text": "The doorway's clear. Bartholomew came back from his walk and settled up in the great chandelier, among his treasures."
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "id": "leak_tick",
+      "when": [
+        {
+          "type": "flag_is",
+          "flag": "leak",
+          "value": "true"
+        }
+      ],
+      "phases": [
+        {
+          "id": "hold",
+          "seconds": 19
+        },
+        {
+          "id": "drip",
+          "seconds": 1
         }
       ]
     }

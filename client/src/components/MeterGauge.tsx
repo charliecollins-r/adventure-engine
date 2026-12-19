@@ -4,7 +4,7 @@ import type { MeterView } from '../engine/AdventureEngine';
 /**
  * The meters (adventure.meters) as a gauge the eye finds: in full screen a panel of its own at the top left that never
  * fades with the rest of the HUD, each meter a label and a row of large pips (or a bar). A meter pulses when its value
- * changes and keeps pulsing, red, while it is low (at or under its first warning). Hover or focus shows a popover:
+ * changes and keeps pulsing, red, while it is low (at or under its first warning) or its `alert_when` holds. Hover or focus shows a popover:
  * the value, the meter's `tip` (what it tracks and how to keep it up) or, without one, that travel uses it up.
  * `unit` is the HUD's text size in px (it scales with the picture).
  */
@@ -36,19 +36,20 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
       <style>{css}</style>
       {meters.map((m) => {
         const low = m.value <= (m.lowAt ?? Math.ceil(m.max / 3));
-        const color = low ? '#e65a3c' : (m.color ?? '#9ad0e0');
+        const hot = low || !!m.alert;   // low, or draining (meter.alert_when): red and pulsing either way
+        const color = hot ? '#e65a3c' : (m.color ?? '#9ad0e0');
         const fresh = flash[m.id] && Date.now() - flash[m.id] < 1200;
         const pct = (100 * m.value) / Math.max(1, m.max);
         const say = m.tip ?? (m.perMove ? `Every trip to another place uses ${m.perMove === 1 ? 'one' : m.perMove}. Keep it topped up.` : '');
         return (
-          <div key={m.id} data-meter={m.id} data-value={m.value} data-low={low || undefined} tabIndex={0}
-            aria-label={`${m.label}: ${m.value} of ${m.max}${low ? ', low' : ''}. ${say}`}
+          <div key={m.id} data-meter={m.id} data-value={m.value} data-low={low || undefined} data-alert={m.alert || undefined} tabIndex={0}
+            aria-label={`${m.label}: ${m.value} of ${m.max}${low ? ', low' : m.alert ? ', going down' : ''}. ${say}`}
             onMouseEnter={() => setOpen(m.id)} onMouseLeave={() => setOpen((o) => (o === m.id ? null : o))}
             onFocus={() => setOpen(m.id)} onBlur={() => setOpen((o) => (o === m.id ? null : o))}
             style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: Math.round(u * 0.5), cursor: 'help', outline: 'none',
               borderRadius: 4, padding: '2px 4px', margin: '-2px -4px',
-              animation: low ? 'ae-meter-low 1.6s ease-in-out infinite' : undefined }}>
-            <span style={{ fontFamily: 'Georgia, serif', fontSize: u, color: low ? '#ff8a6a' : '#e8d8b0', minWidth: `${Math.round(u * 3.6)}px`, letterSpacing: '0.5px' }}>{m.label}</span>
+              animation: hot ? 'ae-meter-low 1.6s ease-in-out infinite' : undefined }}>
+            <span style={{ fontFamily: 'Georgia, serif', fontSize: u, color: hot ? '#ff8a6a' : '#e8d8b0', minWidth: `${Math.round(u * 3.6)}px`, letterSpacing: '0.5px' }}>{m.label}</span>
             <span key={fresh ? flash[m.id] : 'still'} style={{ display: 'inline-flex', gap: Math.max(2, Math.round(pip * 0.22)), alignItems: 'center',
               animation: fresh ? 'ae-meter-flash 0.6s ease-out' : undefined }}>
               {m.style === 'bar'
@@ -61,12 +62,12 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
                       transition: 'background 0.3s ease' }} />
                   ))}
             </span>
-            <span style={{ fontFamily: 'Georgia, serif', fontSize: Math.round(u * 0.8), color: low ? '#ff8a6a' : '#b8a888', fontVariantNumeric: 'tabular-nums' }}>{m.value}/{m.max}</span>
+            <span style={{ fontFamily: 'Georgia, serif', fontSize: Math.round(u * 0.8), color: hot ? '#ff8a6a' : '#b8a888', fontVariantNumeric: 'tabular-nums' }}>{m.value}/{m.max}</span>
             {open === m.id && (
               <div role="tooltip" data-meter-tip={m.id} style={{ position: 'absolute', left: 0, top: '100%', marginTop: Math.round(u * 0.5), zIndex: 90,
                 width: Math.round(u * 18), background: 'rgba(12,10,6,0.95)', border: `1px solid ${color}`, borderRadius: 6,
                 padding: `${Math.round(u * 0.5)}px ${Math.round(u * 0.7)}px`, boxShadow: '0 4px 16px rgba(0,0,0,0.6)', pointerEvents: 'none' }}>
-                <div style={{ fontFamily: 'Georgia, serif', fontSize: u, color: '#f0e0b8', marginBottom: 4 }}>{m.label}: {m.value} of {m.max}{low ? ' (low!)' : ''}</div>
+                <div style={{ fontFamily: 'Georgia, serif', fontSize: u, color: '#f0e0b8', marginBottom: 4 }}>{m.label}: {m.value} of {m.max}{low ? ' (low!)' : m.alert ? ' (going down!)' : ''}</div>
                 {say && <div style={{ fontSize: Math.round(u * 0.78), lineHeight: 1.4, color: '#d8c8a0' }}>{say}</div>}
               </div>
             )}

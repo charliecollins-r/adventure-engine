@@ -392,6 +392,9 @@ export interface Meter {
    *  ("Every walk to another place costs a drop. Drink boiled water, or the vine at the fig."). Without it the
    *  popover says only the value and, for a meter with cost_per_move, that travel uses it up. */
   tip?: string;
+  /** The HUD gauge glows red and pulses while these hold, as it does when the value is low (a leak draining it,
+   *  a fire spreading): the player sees at once that something is using it up. Default never. */
+  alert_when?: Condition[];
   /** A message and/or sound when the value drops to `at` or below. */
   warnings?: { at: number; message?: string; sound?: string }[];
   /** Runs once when the value reaches 0 while active (again only after it has been refilled). */
