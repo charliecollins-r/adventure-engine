@@ -696,6 +696,17 @@ export class AdventureEngine {
   }
 
   /**
+   * A Move that carries him along a route inside the room (a `traverse` among the effects of the first Move whose
+   * `when` holds now: up a ladder onto a ledge, down a rope). The player runs it like a way out instead of walking to
+   * the clicked spot, so the walk cursor climbs the ladder as Hand does.
+   */
+  movesAlong(objectId: string): boolean {
+    const obj = this.objectIndex.get(objectId);
+    const mv = (obj?.interactions ?? []).find((i) => i.verb === 'move' && this.evaluateConditions(i.when));
+    return !!mv && (mv.then ?? []).some((e) => e.type === 'traverse');
+  }
+
+  /**
    * setting.exit_hints: the name of the room a Move on this object would take the player to right now (the first Move
    * interaction whose `when` holds, and a `set_view` among its effects, including inside delay_then,
    * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment.

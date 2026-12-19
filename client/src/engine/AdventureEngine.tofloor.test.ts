@@ -48,3 +48,22 @@ describe('traverse to_floor', () => {
     vi.useRealTimers();
   });
 });
+
+describe('movesAlong', () => {
+  it('is true for a Move that carries him along a route (a ladder), false for one that only says a line', () => {
+    const adv = adventure();
+    adv.objects.push({
+      id: 'ladder', name: 'ladder', description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 },
+      visual: { color: '', label: '' }, initial_state: 'default', initially_visible: true,
+      interactions: [
+        { verb: 'move', when: [{ type: 'flag_is', flag: 'afloat' }], then: [{ type: 'message', text: 'Boots on first.' }] },
+        { verb: 'move', when: [], then: [{ type: 'traverse', path: [[300, 640], [300, 320]], seconds: 1 }] }],
+    } as unknown as Adventure['objects'][number]);
+    adv.views[0].objects.push('ladder');
+    const e = new AdventureEngine(adv);
+    expect(e.movesAlong('ladder')).toBe(false);      // afloat: the first Move that holds only says a line
+    (e as unknown as { applyEffects: (x: unknown[]) => void }).applyEffects([{ type: 'set_flag', flag: 'afloat', value: 'false' }]);
+    expect(e.movesAlong('ladder')).toBe(true);
+    expect(e.movesAlong('boots')).toBe(false);
+  });
+});

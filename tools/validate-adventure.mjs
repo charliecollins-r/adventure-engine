@@ -982,7 +982,9 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
     eng.navigateToView(v.id);
     for (const id of v.objects) {
       const o = s.objects.find((x) => x.id === id); if (!o) continue;
-      if (o.walk_to && !W.isOnFloor(wa, o.walk_to)) errors.push(`object ${id}: walk_to (${o.walk_to.x}, ${o.walk_to.y}) is not on the floor of ${v.id}`);
+      // a spot used from a floor variant (a ledge up a ladder, the boots' floor) is on that floor
+      const onVariant = (q) => (v.walk_area_variants || []).some((vr) => vr && vr.walk_area && W.isOnFloor(vr.walk_area, q));
+      if (o.walk_to && !W.isOnFloor(wa, o.walk_to) && !onVariant(o.walk_to)) errors.push(`object ${id}: walk_to (${o.walk_to.x}, ${o.walk_to.y}) is not on the floor of ${v.id}`);
       const ap = eng.getApproach(id); if (!ap) continue;
       const path = W.findPath(wa, start, ap); const end = path[path.length - 1];
       if (Math.hypot(end.x - ap.x, end.y - ap.y) > 0.5) warnings.push(`object ${id}: its stand point (${Math.round(ap.x)}, ${Math.round(ap.y)}) can't be reached from the start spot in ${v.id}`);
