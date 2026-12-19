@@ -343,6 +343,13 @@ async function main(argv) {
       continue;
     }
     if (step.do === 'choose') {
+      // a returning conversation (show_dialogue.return) comes back once the last answer's lines are said and the game
+      // is at rest: wait for it, as a player does (capped like a step's rest)
+      for (let t0 = Date.now(); Date.now() - t0 < (step.maxWait ?? 60000);) {
+        const w = await page.evaluate(() => { const e = window.__engine; return { open: !!e.getDialogue(), ret: !!(e.hasDialogueReturn && e.hasDialogueReturn()) }; });
+        if (w.open || !w.ret) break;
+        await page.waitForTimeout(100);
+      }
       const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? [...d.choices.map((c) => ({ label: c.label, id: c.id })), ...(d.leave ? [{ label: d.leave }] : [])] : null; });   // + a returning conversation's way out
       const pick = offered ? pickChoice(offered, { label: step.label, id: step.id }) : null;
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
