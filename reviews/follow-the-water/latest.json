@@ -2,328 +2,724 @@
   "adventure": "follow-the-water",
   "title": "Follow the Water",
   "date": "2026-12-19",
-  "commit": "f4e2d64",
-  "round": 9,
+  "commit": "a05fb34",
+  "round": 10,
   "status": "red",
   "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
-  "reviewers": "re-review by one reviewer playing the eleven personas in turn on the round 8 fixes and the owner's changes (the corner repaints, the chicle arrival, the reservoir's Look, the optional crossing to the terrace, the banana and other hotspots, the mirror icon, the bigger meters, the intro Cub, the fire in its ring): play.cjs, the machete on the survival tin, full meters at the start, Don Tito's questions coming back after each answer; route-check (83 steps, 21 points), tour.cjs on the crash room, the reservoir, the crossing, the terrace and the side views",
-  "average": 8.85,
-  "why": "Red at 8.85, up 0.15 from round 8, three personas at 9.0 and eight of eleven ready. The two agent items left (ripples where the stone lands, the crossing drawn on screen) are worth under 0.1 together, so the loop stops: what holds every persona under 9 is the owner's, Nell's payoff lines voiced and a recorded score.",
+  "reviewers": "one reviewer playing the eleven personas in turn on the owner's changes since round 9 (the four-scene opening, the recorded music, every line voiced, the lane and mail sack, the old man until he's named, a death animation each, 20 drops of water): play.cjs (89 steps, won, 22 points, 0 errors), play.cjs --mouse, tour.cjs (61 stops, 1 tour-only step error), a frame-by-frame capture of the opening without skipIntro (every 0.5 s, captions and every sound timed), the finale in real time from the last test start, coop.cjs --mode driver (drifted at the win) and --mode free (clean), the validator --showcase (0 errors, the opening row FAIL), voice.py --report (490/490), audio.py --check (0 off the table)",
+  "average": 8.89,
+  "why": "Red at 8.89, up from 8.85: the voices and the score were the round 9 blockers and both landed. Five personas are at 9.0 or more; what holds the rest is agent work: the finale walks Nell across the river onto a launch that never comes in, the opening runs 42.5 s (house rule 20-30) and says Pruitt's rules before she does, an intro race replays the engine drone over the wreck, the signal smoke is grey confetti, and the new lane brush sits under the subtitles.",
   "next": [
-    "Owner: voice the payoff lines (about 2,050 credits) and a recorded jungle score.",
-    "Ripples where the lure stone lands (~0.05).",
-    "Walk the crossing on screen at a smaller drawn size (~0.05)."
+    "Stage the finale on the floor: the launch noses onto the bar (move_object), she walks to its bow on the gravel, then the card (~0.25).",
+    "Cut the opening to about 30 s: the mountain shot 18 -> 10 s, the punchline gap 3.8 -> 1.5 s, and trim 'Water. Fire. Get found.' off intro_narr_06 (~0.35 with the Pruitt fix).",
+    "Fix the IntroCinematic sound replay and draw the signal smoke as a column (~0.2)."
   ],
+  "owner_asks": [],
+  "since": "round 9 (8.85, three at 9.0): every line voiced, a recorded score, the four-scene opening, the lane and mail sack, the Tito reveal, a death animation each. Voices and music took Critic, Casual and Streamer up; the new finale staging, the intro's length and the smoke cost Director and Polish.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.8,
-      "potential": 9.0,
+      "score": 9.0,
+      "potential": 9.3,
       "ready": true,
-      "verdict": "The side views now look like their own places, and the optional crossing is a proper little King's Quest beat: read the rule, throw the stone, go. Still a voice short of 9.",
+      "verdict": "Every line is voiced now and Nell is a real person in her voice: dry, practical, funny about Pruitt's lecture. The four-scene opening sets up who and why. What keeps it from more is an ending staged as a walk on water and an opening that says its thesis twice.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The narrator says Pruitt's three rules, then Nell says them again 30 s later",
+          "summary": "Intro: '...had taught her three rules. Water. Fire. Get found.' Then her first lines in the crash room: 'Pruitt's rules, then. Water, fire, get found.' The payoff is pre-empted; the second time reads as padding.",
+          "where": "audio/voice/intro_narr_06.mp3 and its line in setting.intro_scenes[1].lines[0]",
+          "fix": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text."
+        },
+        {
+          "title": "The opening runs 42.5 s; cut it to about 30 s",
+          "summary": "Measured in real time the intro is 42.5 s before the first room (the validator says 36.3 s and fails the 20-30 s house rule). The flight over the mountains is 18 s of a tiny Cub crossing a still painting under one long line.",
+          "where": "setting.intro_scenes (scripts/build_adventure.py, the intro builder): scene 1 'mountains' hold 12, camera 18 s; scene 0 hold 7.6; scene 2 line pause 2.4",
+          "fix": "- Scene 1 (mountains): hold 12 -> 7.5, camera seconds 18 -> 10, the Cub's path starting 0.3 s in (it enters at about 3.5 s now), tail 1.0 -> 0.4.\n- Scene 2 (valley): the line's pause 2.4 -> 1.0, so 'Two hundred miles of trees. One engine.' / 'It picked a poor place to quit.' land as one setup-punchline across the dissolve (3.8 s apart now).\n- Trim intro_narr_06 (below) to save 3 s more.\n- Target: 29-31 s, validator opening row green.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Timeline measured with my own Playwright capture (every 0.5 s, captions polled every 60 ms, every play() logged): Flores 0-13.3 s (line 1 1.0-5.3, caption to 6.5; line 2 6.5-11.0, caption to 12.3); mountains 12.3-30.3 s (Pruitt 13.3-23.4, caption to 24.9; 'Two hundred miles' 24.9-28.8, caption to 30.3; Cub enters about 16.5 s); valley 30.3-36.9 s ('poor place' 32.7-34.9, crash 35.7, birds 36.0); crash room 36.9-42.5 s ('The rest is up to you.' 39.1-40.8); game at 42.5, Nell's first line 44.7. Narrator speech is 26.8 s of 42.5.",
+          "attach": [
+            {
+              "label": "Now: contact sheet of the intro, every second",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro_montage.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "veteran",
-      "score": 9.0,
-      "potential": 9.1,
+      "score": 9.1,
+      "potential": 9.3,
       "ready": true,
-      "verdict": "The reservoir crossing is exactly the kind of off-path reward the genre runs on: a clue in a Look, a classic lure, a death for the impatient and two lessons for the curious.",
+      "verdict": "Survival logic you can learn from, every death warned, an optional crossing with a clue and a lure. The new lane is fair (a Look says the machete opens it) but the brush is hard to see.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
+          "title": "The lane brush is a dull green smear on the bottom edge, under every subtitle",
+          "summary": "The new brush that hides the swath lane is drawn at y 640-712 of 720, half off the bottom of the frame, and the subtitle box covers it whenever anyone speaks. 'The lane goes on past it into daylight' isn't visible.",
+          "where": "Crash: lane_brush (sprites/lane_brush.png, bottom-centre at 600,712), crash_to_swath at 520,688",
+          "fix": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "attach": [
+            {
+              "label": "Now: the brush at the bottom edge",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/crash_bottom.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The capuchin trade is told, not shown",
+          "summary": "'I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand.' She stands mid-room facing us; the monkey is three metres up a branch and never moves.",
+          "where": "Fig: capuchin use_item bananas (scripts/build_adventure.py)",
+          "fix": "Stand her under the branch (walk_to near x 300, facing up-left), play her existing reach or 'hold up' frame for 1.2 s (the kneel/reach sheets she has), and give the capuchin a two-frame snatch: hide capuchin, show a capuchin_banana sprite (the same sheet with a banana drawn in code, 4-6 pixels of yellow), and drop the mirror sprite with a short move_object from the branch to the ground before the line ends.",
+          "gain": 0.08,
           "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "needs_owner": false,
+          "detail": "Stand her under the branch (walk_to near x 300, facing up-left), play her existing reach or 'hold up' frame for 1.2 s (the kneel/reach sheets she has), and give the capuchin a two-frame snatch: hide capuchin, show a capuchin_banana sprite (the same sheet with a banana drawn in code, 4-6 pixels of yellow), and drop the mirror sprite with a short move_object from the branch to the ground before the line ends.",
+          "attach": [
+            {
+              "label": "Now: the trade",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/play/shots/031.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "casual",
-      "score": 8.9,
-      "potential": 9.1,
+      "score": 9.0,
+      "potential": 9.3,
       "ready": true,
-      "verdict": "The machete glinting on the tin was the first thing I picked up, and full gauges let me look around before worrying. I found the stone trick from the pebbles and loved the view from the top.",
+      "verdict": "The machete glints, the meters start full, and now everybody talks to me out loud. Forty-two seconds of opening before I can click is long the first time; I'd hit skip on a replay and the skip button is hard to find.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "title": "The opening runs 42.5 s; cut it to about 30 s",
+          "summary": "Measured in real time the intro is 42.5 s before the first room (the validator says 36.3 s and fails the 20-30 s house rule). The flight over the mountains is 18 s of a tiny Cub crossing a still painting under one long line.",
+          "where": "setting.intro_scenes (scripts/build_adventure.py, the intro builder): scene 1 'mountains' hold 12, camera 18 s; scene 0 hold 7.6; scene 2 line pause 2.4",
+          "fix": "- Scene 1 (mountains): hold 12 -> 7.5, camera seconds 18 -> 10, the Cub's path starting 0.3 s in (it enters at about 3.5 s now), tail 1.0 -> 0.4.\n- Scene 2 (valley): the line's pause 2.4 -> 1.0, so 'Two hundred miles of trees. One engine.' / 'It picked a poor place to quit.' land as one setup-punchline across the dissolve (3.8 s apart now).\n- Trim intro_narr_06 (below) to save 3 s more.\n- Target: 29-31 s, validator opening row green.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Timeline measured with my own Playwright capture (every 0.5 s, captions polled every 60 ms, every play() logged): Flores 0-13.3 s (line 1 1.0-5.3, caption to 6.5; line 2 6.5-11.0, caption to 12.3); mountains 12.3-30.3 s (Pruitt 13.3-23.4, caption to 24.9; 'Two hundred miles' 24.9-28.8, caption to 30.3; Cub enters about 16.5 s); valley 30.3-36.9 s ('poor place' 32.7-34.9, crash 35.7, birds 36.0); crash room 36.9-42.5 s ('The rest is up to you.' 39.1-40.8); game at 42.5, Nell's first line 44.7. Narrator speech is 26.8 s of 42.5.",
+          "attach": [
+            {
+              "label": "Now: contact sheet of the intro, every second",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro_montage.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The 'skip intro' button is nearly unreadable",
+          "summary": "Brown text at low opacity on a translucent blue-grey box; on the bright sky and on the mountains it vanishes.",
+          "where": "client/src/components/IntroCinematic.tsx (the skip button style)",
+          "fix": "Use the menu's gold on a dark glass pill (rgba(10,8,6,0.55) background, #e8d39a text, 1px gold border), same as the in-game ☰ button.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Use the menu's gold on a dark glass pill (rgba(10,8,6,0.55) background, #e8d39a text, 1px gold border), same as the in-game ☰ button.",
+          "attach": [
+            {
+              "label": "Now: the button at 4x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/skipcrop.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The lane brush is a dull green smear on the bottom edge, under every subtitle",
+          "summary": "The new brush that hides the swath lane is drawn at y 640-712 of 720, half off the bottom of the frame, and the subtitle box covers it whenever anyone speaks. 'The lane goes on past it into daylight' isn't visible.",
+          "where": "Crash: lane_brush (sprites/lane_brush.png, bottom-centre at 600,712), crash_to_swath at 520,688",
+          "fix": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "attach": [
+            {
+              "label": "Now: the brush at the bottom edge",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/crash_bottom.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "builder",
       "score": 8.9,
-      "potential": 9.0,
+      "potential": 9.3,
       "ready": true,
-      "verdict": "Everything is schema: a zone, two events, a first-time exit line, a settling event at the ruin; the corner repaints are committed masked edits.",
+      "verdict": "All schema: four intro scenes, area music by condition, a reveal flag, per-death sprite-set poses. But the validator's opening row fails, its intro test is stale, an IntroCinematic race replays a sound, and co-op driver mode drifted once at the win.",
       "improvements": [
         {
-          "title": "The crossing to the terrace is a dip to black",
-          "summary": "The optional crossing along the reeds and the wall blocks happens in a fade; the wall is on the far bank, so the walk would need her drawn small far off (pixel art never scales).",
-          "where": "aguada: maya_wall / hill_steps CROSS",
-          "fix": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "detail": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
+          "title": "Engine bug: the dying engine's drone replays over the crash room",
+          "summary": "intro_flight.mp3 (the Cub's engine, 8 s) plays again at 36.86 s, the instant the crash-room scene starts, after the crash and birds. The engine you just heard die starts up again over the wreck.",
+          "where": "client/src/components/IntroCinematic.tsx: goTo() begin() clears playedSounds and calls setSceneIndex(si); the rAF draw loop still holds the old sceneIndex for a frame, sees t ~= 0 with an empty playedSounds, and replays the previous scene's delay-0 sounds",
+          "fix": "Key played sounds by scene: playedSounds.current.add(`${sceneIndex}:${i}`) / has(...), or read the scene index from a ref the draw loop shares (sceneIndexRef.current, set in begin()). Add a Vitest case: a cut from a scene with a delay-0 sound to a scene with none plays that sound once.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Repro: load /?play=follow-the-water without skipIntro, log HTMLMediaElement.play: intro_flight.mp3 at 30.26 s (scene 2) and again at 36.86 s with intro_tick.mp3 (scene 3, which has no 'sounds'). It is a race, so it may not happen every run; it happened on the cut into the last scene in my run."
+        },
+        {
+          "title": "The intro's browser test is stale (12 failures)",
+          "summary": "adventures/follow-the-water/scripts/playthrough/intro.cjs still expects the two-scene 20 s opening ('walked away from it', a 15-24 s length, shots at 18.4 s): it would fail on today's four-scene intro, so the intro has no working check.",
+          "where": "adventures/follow-the-water/scripts/playthrough/intro.cjs",
+          "fix": "Rewrite its shots and checks from setting.intro_scenes (read the scenes' hold and lines, not hard-coded times), check every line's caption appears, every scene's sounds play exactly once (catches the replay race), the length is 20-32 s, and the last frame matches the crash room's first.",
           "gain": 0.05,
-          "effort": "M",
-          "needs_owner": false
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite its shots and checks from setting.intro_scenes (read the scenes' hold and lines, not hard-coded times), check every line's caption appears, every scene's sounds play exactly once (catches the replay race), the length is 20-32 s, and the last frame matches the crash room's first."
+        },
+        {
+          "title": "Co-op driver mode: host and guest never agree after the winning step",
+          "summary": "In --mode driver both screens win with 22 points and play the same end-card voices, but the state hashes never matched after 'use_item mirror on launch_look' (both not at rest). --mode free passed clean.",
+          "where": "tools/playthrough/coop.cjs, step 68; likely a timed process still running on one side after game_over (the traverse with hide_at_end, a meter tick, or the sequence's wait beats)",
+          "fix": "Re-run coop.cjs --mode driver twice to see if it repeats; compare engine.serialize() on both tabs at the end (meters, sequence state, objectVisibility of nell/launch). Either stop meters and timed beats on game_over in the engine, or exclude them from stateHash once the game is over.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Driver run: 'ERROR: step 68: the games never agreed: Host seq 69 hash 1r61j0te0cz atRest false; Guest1 seq 69 hash 1ogky41eq5f atRest false'; 'end: Host won score 22; Guest1 won score 22; hashes DIFFER'; visual mismatches 0. Free run: hashes equal, all good."
+        },
+        {
+          "title": "The opening runs 42.5 s; cut it to about 30 s",
+          "summary": "Measured in real time the intro is 42.5 s before the first room (the validator says 36.3 s and fails the 20-30 s house rule). The flight over the mountains is 18 s of a tiny Cub crossing a still painting under one long line.",
+          "where": "setting.intro_scenes (scripts/build_adventure.py, the intro builder): scene 1 'mountains' hold 12, camera 18 s; scene 0 hold 7.6; scene 2 line pause 2.4",
+          "fix": "- Scene 1 (mountains): hold 12 -> 7.5, camera seconds 18 -> 10, the Cub's path starting 0.3 s in (it enters at about 3.5 s now), tail 1.0 -> 0.4.\n- Scene 2 (valley): the line's pause 2.4 -> 1.0, so 'Two hundred miles of trees. One engine.' / 'It picked a poor place to quit.' land as one setup-punchline across the dissolve (3.8 s apart now).\n- Trim intro_narr_06 (below) to save 3 s more.\n- Target: 29-31 s, validator opening row green.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Timeline measured with my own Playwright capture (every 0.5 s, captions polled every 60 ms, every play() logged): Flores 0-13.3 s (line 1 1.0-5.3, caption to 6.5; line 2 6.5-11.0, caption to 12.3); mountains 12.3-30.3 s (Pruitt 13.3-23.4, caption to 24.9; 'Two hundred miles' 24.9-28.8, caption to 30.3; Cub enters about 16.5 s); valley 30.3-36.9 s ('poor place' 32.7-34.9, crash 35.7, birds 36.0); crash room 36.9-42.5 s ('The rest is up to you.' 39.1-40.8); game at 42.5, Nell's first line 44.7. Narrator speech is 26.8 s of 42.5.",
+          "attach": [
+            {
+              "label": "Now: contact sheet of the intro, every second",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro_montage.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "art_sound",
-      "score": 8.8,
-      "potential": 9.0,
+      "score": 8.9,
+      "potential": 9.4,
       "ready": false,
-      "verdict": "Each side view has its own near foreground now (boulders and ferns, ruin blocks, reeds and a log, philodendron, crash debris) and the terrace is lovely. A real score still missing.",
+      "verdict": "The recorded score lifts it: the water theme at the creek and falls, the fig's sketch, music 17 dB under voices, beds 5 dB under music, nothing off the table. The look holds; three things still look unfinished: the smoke squares, the brush on the frame edge and a heroine walking on the river.",
       "improvements": [
         {
-          "title": "A recorded score",
-          "summary": "The jungle and finale loops are code-made stand-ins; the rescue and the death cards need a real cue.",
-          "where": "audio/music_jungle.mp3, audio/music_finale.mp3, audio/death.mp3",
-          "fix": "Three cues from a composer or a music tool, dropped into audio/ under those names; the agent masters them to the loudness table.",
-          "detail": "Prompt (one per cue): 1) \"A 90-second seamless loop for a 1953 Central American rainforest adventure in 16-bit SNES style: marimba and wooden flute over soft hand drums, warm and curious, a little lonely, no vocals, starts and ends on the same bar.\" 2) \"A 40-second rising finale for the same game: the marimba theme on brass and strings, a launch engine rhythm under it, ending on a held major chord of rescue.\" 3) \"A 3-second death sting in the same style: a low marimba falling minor third and a soft drum thud, then silence.\"",
-          "gain": 0.3,
-          "effort": "L",
-          "needs_owner": true,
-          "prompt": "Prompt (one per cue): 1) \"A 90-second seamless loop for a 1953 Central American rainforest adventure in 16-bit SNES style: marimba and wooden flute over soft hand drums, warm and curious, a little lonely, no vocals, starts and ends on the same bar.\" 2) \"A 40-second rising finale for the same game: the marimba theme on brass and strings, a launch engine rhythm under it, ending on a held major chord of rescue.\" 3) \"A 3-second death sting in the same style: a low marimba falling minor third and a soft drum thud, then silence.\"",
-          "prompt_label": "Prompt (music tool, one per cue)",
-          "result": "Drop the three files into audio/ under those names (music_jungle.mp3, music_finale.mp3, death.mp3); the agent masters them to the loudness table and checks the loop seam.",
-          "attach": []
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
         },
         {
-          "title": "The lured croc is hard to see at the far end",
-          "summary": "After the stone, the croc's eyes drift to the far west lilies, small and dark against dark water.",
-          "where": "aguada: croc at LURE_SPOT (250,466)",
-          "fix": "Add a ring of ripples where the stone went in (sprite rings, a few seconds).",
-          "detail": "Add a ring of ripples where the stone went in (sprite rings, a few seconds).",
-          "gain": 0.05,
+          "title": "The signal smoke and the crash smoke are confetti of grey squares",
+          "summary": "'White smoke, straight up' is the money shot, but the river's smoke is a sparse scatter of translucent 4-10 px squares that read like a compression artifact; the valley crash smoke in the intro is the same (12 px squares).",
+          "where": "views river particles[1] (drift, count 260, size [4,10], opacity 0.5); intro_scenes[2] effects particles (size 12); crash room smoke",
+          "fix": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "gain": 0.12,
           "effort": "S",
-          "needs_owner": false
+          "needs_owner": false,
+          "detail": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "attach": [
+            {
+              "label": "Now: the signal smoke, 2x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/smoke_river.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the crash smoke in the valley",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro/t072_36.0.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The lane brush is a dull green smear on the bottom edge, under every subtitle",
+          "summary": "The new brush that hides the swath lane is drawn at y 640-712 of 720, half off the bottom of the frame, and the subtitle box covers it whenever anyone speaks. 'The lane goes on past it into daylight' isn't visible.",
+          "where": "Crash: lane_brush (sprites/lane_brush.png, bottom-centre at 600,712), crash_to_swath at 520,688",
+          "fix": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "attach": [
+            {
+              "label": "Now: the brush at the bottom edge",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/crash_bottom.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Swath: a snapped stump grows out of her head where she picks up the mail",
+          "summary": "At the mail sack she stands at x ~555 with the white splintered stump right behind her head.",
+          "where": "Swath: mail_sack walk_to / stand spot",
+          "fix": "Move the mail sack's walk_to 40-60 units right or lower (down the lane, clear of the stump's silhouette) so her head sits against the dark foliage.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Move the mail sack's walk_to 40-60 units right or lower (down the lane, clear of the stump's silhouette) so her head sits against the dark foliage.",
+          "attach": [
+            {
+              "label": "Now: the stump behind her head",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/play/shots/011.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "agent",
       "score": 8.8,
-      "potential": 9.0,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "The new checklist lines (strike where she stops, corners per room, zone flags start at false) are what a cold agent would have missed.",
+      "verdict": "A cold agent would get this far from the guide now, but the guide's own opening rule (20-30 s) was broken without a gate stopping it, and nothing catches a traverse that walks off the floor onto water.",
       "improvements": [
         {
-          "title": "The crossing to the terrace is a dip to black",
-          "summary": "The optional crossing along the reeds and the wall blocks happens in a fade; the wall is on the far bank, so the walk would need her drawn small far off (pixel art never scales).",
-          "where": "aguada: maya_wall / hill_steps CROSS",
-          "fix": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "detail": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
+          "title": "Lint traverse and pose paths that leave the floor",
+          "summary": "Nothing in validate-adventure flags a traverse whose points lie outside every walk_area polygon (the river finale walks onto water).",
+          "where": "tools/lint/ (new traverse-floor.mjs), tools/validate-adventure.mjs",
+          "fix": "For every traverse/walk path point in a walking view, warn when it is outside the view's walk_area (and its active variants) unless the traverse has 'front', 'along' or 'hide_player'; accept by object in metadata.lint.traverse_floor. Add a First-Try Checklist line: 'A walk-out ends on the floor; to board or leave, move the vehicle to the floor first.'",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "For every traverse/walk path point in a walking view, warn when it is outside the view's walk_area (and its active variants) unless the traverse has 'front', 'along' or 'hide_player'; accept by object in metadata.lint.traverse_floor. Add a First-Try Checklist line: 'A walk-out ends on the floor; to board or leave, move the vehicle to the floor first.'"
+        },
+        {
+          "title": "Make the opening length a --strict failure for new showcases",
+          "summary": "The showcase checklist's opening FAIL isn't a --strict warning, so a 36-42 s intro shipped green.",
+          "where": "tools/lint/showcase-checklist.mjs, make.py check",
+          "fix": "Let metadata.lint.opening_strict (true for every adventure whose opening is already in the new shape: Follow the Water first) promote the opening row to a --strict error, and measure in real time (holds + max(line clip + pause)) as the validator's 36.3 s underestimates the 42.5 s a player sees.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Let metadata.lint.opening_strict (true for every adventure whose opening is already in the new shape: Follow the Water first) promote the opening row to a --strict error, and measure in real time (holds + max(line clip + pause)) as the validator's 36.3 s underestimates the 42.5 s a player sees."
+        },
+        {
+          "title": "The intro's browser test is stale (12 failures)",
+          "summary": "adventures/follow-the-water/scripts/playthrough/intro.cjs still expects the two-scene 20 s opening ('walked away from it', a 15-24 s length, shots at 18.4 s): it would fail on today's four-scene intro, so the intro has no working check.",
+          "where": "adventures/follow-the-water/scripts/playthrough/intro.cjs",
+          "fix": "Rewrite its shots and checks from setting.intro_scenes (read the scenes' hold and lines, not hard-coded times), check every line's caption appears, every scene's sounds play exactly once (catches the replay race), the length is 20-32 s, and the last frame matches the crash room's first.",
           "gain": 0.05,
-          "effort": "M",
-          "needs_owner": false
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Rewrite its shots and checks from setting.intro_scenes (read the scenes' hold and lines, not hard-coded times), check every line's caption appears, every scene's sounds play exactly once (catches the replay race), the length is 20-32 s, and the last frame matches the crash room's first."
         }
       ]
     },
     {
       "persona": "skeptic",
-      "score": 8.6,
-      "potential": 8.9,
+      "score": 8.8,
+      "potential": 9.2,
       "ready": false,
-      "verdict": "The repeated frame was my best screenshot and it's gone from the new rooms. The older rooms still share it, but they were drawn as one walk through the forest.",
+      "verdict": "The voices are consistent and loudness-matched; the writing has opinions (Pruitt's lecture about the lighter, 'Not a thief who wears shoes'). My screenshots this time: Nell strolling across the river to a boat, a smoke column made of grey confetti, and the narrator pre-chewing the rules she says herself.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The signal smoke and the crash smoke are confetti of grey squares",
+          "summary": "'White smoke, straight up' is the money shot, but the river's smoke is a sparse scatter of translucent 4-10 px squares that read like a compression artifact; the valley crash smoke in the intro is the same (12 px squares).",
+          "where": "views river particles[1] (drift, count 260, size [4,10], opacity 0.5); intro_scenes[2] effects particles (size 12); crash room smoke",
+          "fix": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "attach": [
+            {
+              "label": "Now: the signal smoke, 2x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/smoke_river.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the crash smoke in the valley",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro/t072_36.0.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The narrator says Pruitt's three rules, then Nell says them again 30 s later",
+          "summary": "Intro: '...had taught her three rules. Water. Fire. Get found.' Then her first lines in the crash room: 'Pruitt's rules, then. Water, fire, get found.' The payoff is pre-empted; the second time reads as padding.",
+          "where": "audio/voice/intro_narr_06.mp3 and its line in setting.intro_scenes[1].lines[0]",
+          "fix": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text."
         }
       ]
     },
     {
       "persona": "designer",
       "score": 9.0,
-      "potential": 9.1,
+      "potential": 9.2,
       "ready": true,
-      "verdict": "The opening now hands over the one tool everything needs, and Don Tito's menu works like a conversation. Optional content with a clue, a risk and a reward, kept off the critical path and bonus-scored: the right shape for a side quest.",
+      "verdict": "The lane and the mail sack give the first five minutes a reward with a reason (the win card pays it off); Don Tito's reveal is a good small beat. Setup and payoff suffer once: the intro states the three rules that Nell is meant to adopt.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "title": "The narrator says Pruitt's three rules, then Nell says them again 30 s later",
+          "summary": "Intro: '...had taught her three rules. Water. Fire. Get found.' Then her first lines in the crash room: 'Pruitt's rules, then. Water, fire, get found.' The payoff is pre-empted; the second time reads as padding.",
+          "where": "audio/voice/intro_narr_06.mp3 and its line in setting.intro_scenes[1].lines[0]",
+          "fix": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text."
+        },
+        {
+          "title": "The opening runs 42.5 s; cut it to about 30 s",
+          "summary": "Measured in real time the intro is 42.5 s before the first room (the validator says 36.3 s and fails the 20-30 s house rule). The flight over the mountains is 18 s of a tiny Cub crossing a still painting under one long line.",
+          "where": "setting.intro_scenes (scripts/build_adventure.py, the intro builder): scene 1 'mountains' hold 12, camera 18 s; scene 0 hold 7.6; scene 2 line pause 2.4",
+          "fix": "- Scene 1 (mountains): hold 12 -> 7.5, camera seconds 18 -> 10, the Cub's path starting 0.3 s in (it enters at about 3.5 s now), tail 1.0 -> 0.4.\n- Scene 2 (valley): the line's pause 2.4 -> 1.0, so 'Two hundred miles of trees. One engine.' / 'It picked a poor place to quit.' land as one setup-punchline across the dissolve (3.8 s apart now).\n- Trim intro_narr_06 (below) to save 3 s more.\n- Target: 29-31 s, validator opening row green.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Timeline measured with my own Playwright capture (every 0.5 s, captions polled every 60 ms, every play() logged): Flores 0-13.3 s (line 1 1.0-5.3, caption to 6.5; line 2 6.5-11.0, caption to 12.3); mountains 12.3-30.3 s (Pruitt 13.3-23.4, caption to 24.9; 'Two hundred miles' 24.9-28.8, caption to 30.3; Cub enters about 16.5 s); valley 30.3-36.9 s ('poor place' 32.7-34.9, crash 35.7, birds 36.0); crash room 36.9-42.5 s ('The rest is up to you.' 39.1-40.8); game at 42.5, Nell's first line 44.7. Narrator speech is 26.8 s of 42.5.",
+          "attach": [
+            {
+              "label": "Now: contact sheet of the intro, every second",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro_montage.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "director",
-      "score": 8.9,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "The crocodile is the round's best change: her thought on entering sets it up, the eyes sit far out in the lilies, and stepping onto the bank has it burst out beside her in a bow wave, snap her up and crash back in spray before the card. It reads at a glance and is the clip a stream would cut. The terrace gives the reservoir a payoff shot: the river they're walking to, seen from above.",
+      "score": 8.7,
+      "potential": 9.3,
+      "ready": false,
+      "verdict": "The four scenes cut like a film and the last shot matches the first room exactly. But the rhythm sags: an 18 s flight over a still painting under a 10 s line, the joke's setup and punchline 3.8 s apart across a dissolve, the Cub gone before we meet its pilot, the engine heard again over the wreck, and a finale where the boat never comes and she walks to it over water.",
       "improvements": [
         {
-          "title": "The crossing to the terrace is a dip to black",
-          "summary": "The optional crossing along the reeds and the wall blocks happens in a fade; the wall is on the far bank, so the walk would need her drawn small far off (pixel art never scales).",
-          "where": "aguada: maya_wall / hill_steps CROSS",
-          "fix": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "detail": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "gain": 0.05,
-          "effort": "M",
-          "needs_owner": false
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
         },
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
+          "title": "The opening runs 42.5 s; cut it to about 30 s",
+          "summary": "Measured in real time the intro is 42.5 s before the first room (the validator says 36.3 s and fails the 20-30 s house rule). The flight over the mountains is 18 s of a tiny Cub crossing a still painting under one long line.",
+          "where": "setting.intro_scenes (scripts/build_adventure.py, the intro builder): scene 1 'mountains' hold 12, camera 18 s; scene 0 hold 7.6; scene 2 line pause 2.4",
+          "fix": "- Scene 1 (mountains): hold 12 -> 7.5, camera seconds 18 -> 10, the Cub's path starting 0.3 s in (it enters at about 3.5 s now), tail 1.0 -> 0.4.\n- Scene 2 (valley): the line's pause 2.4 -> 1.0, so 'Two hundred miles of trees. One engine.' / 'It picked a poor place to quit.' land as one setup-punchline across the dissolve (3.8 s apart now).\n- Trim intro_narr_06 (below) to save 3 s more.\n- Target: 29-31 s, validator opening row green.",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Timeline measured with my own Playwright capture (every 0.5 s, captions polled every 60 ms, every play() logged): Flores 0-13.3 s (line 1 1.0-5.3, caption to 6.5; line 2 6.5-11.0, caption to 12.3); mountains 12.3-30.3 s (Pruitt 13.3-23.4, caption to 24.9; 'Two hundred miles' 24.9-28.8, caption to 30.3; Cub enters about 16.5 s); valley 30.3-36.9 s ('poor place' 32.7-34.9, crash 35.7, birds 36.0); crash room 36.9-42.5 s ('The rest is up to you.' 39.1-40.8); game at 42.5, Nell's first line 44.7. Narrator speech is 26.8 s of 42.5.",
+          "attach": [
+            {
+              "label": "Now: contact sheet of the intro, every second",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro_montage.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The Cub has left Flores before we're told who flies it",
+          "summary": "The Cub takes off and is gone by 5.5 s, under 'Flores, in the Petén. March, 1953.'; 'Twice a week, Nell Ferris flew the mail...' then plays over 6 s of an empty strip.",
+          "where": "setting.intro_scenes[0] sprites (the Cub's move)",
+          "fix": "Delay the Cub's takeoff move by about 4 s (it rolls at line 2's start and lifts off as the line ends), or hold the plane being loaded at the mail cart under line 1. Shorten hold 7.6 -> 6.8 so the scene doesn't linger after it leaves.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Delay the Cub's takeoff move by about 4 s (it rolls at line 2's start and lifts off as the line ends), or hold the plane being loaded at the mail cart under line 1. Shorten hold 7.6 -> 6.8 so the scene doesn't linger after it leaves."
+        },
+        {
+          "title": "Engine bug: the dying engine's drone replays over the crash room",
+          "summary": "intro_flight.mp3 (the Cub's engine, 8 s) plays again at 36.86 s, the instant the crash-room scene starts, after the crash and birds. The engine you just heard die starts up again over the wreck.",
+          "where": "client/src/components/IntroCinematic.tsx: goTo() begin() clears playedSounds and calls setSceneIndex(si); the rAF draw loop still holds the old sceneIndex for a frame, sees t ~= 0 with an empty playedSounds, and replays the previous scene's delay-0 sounds",
+          "fix": "Key played sounds by scene: playedSounds.current.add(`${sceneIndex}:${i}`) / has(...), or read the scene index from a ref the draw loop shares (sceneIndexRef.current, set in begin()). Add a Vitest case: a cut from a scene with a delay-0 sound to a scene with none plays that sound once.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Repro: load /?play=follow-the-water without skipIntro, log HTMLMediaElement.play: intro_flight.mp3 at 30.26 s (scene 2) and again at 36.86 s with intro_tick.mp3 (scene 3, which has no 'sounds'). It is a race, so it may not happen every run; it happened on the cut into the last scene in my run."
+        },
+        {
+          "title": "The narrator says Pruitt's three rules, then Nell says them again 30 s later",
+          "summary": "Intro: '...had taught her three rules. Water. Fire. Get found.' Then her first lines in the crash room: 'Pruitt's rules, then. Water, fire, get found.' The payoff is pre-empted; the second time reads as padding.",
+          "where": "audio/voice/intro_narr_06.mp3 and its line in setting.intro_scenes[1].lines[0]",
+          "fix": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Cut the tail off the narrator take (no new credits): end the clip in the silence after 'three rules.' (about 7 s in; find the gap with ffmpeg silencedetect), and change the caption to 'Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.' Nell's own 'Pruitt's rules, then. Water, fire, get found.' then pays it off. Re-stamp voices.json for the new text."
+        },
+        {
+          "title": "The capuchin trade is told, not shown",
+          "summary": "'I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand.' She stands mid-room facing us; the monkey is three metres up a branch and never moves.",
+          "where": "Fig: capuchin use_item bananas (scripts/build_adventure.py)",
+          "fix": "Stand her under the branch (walk_to near x 300, facing up-left), play her existing reach or 'hold up' frame for 1.2 s (the kneel/reach sheets she has), and give the capuchin a two-frame snatch: hide capuchin, show a capuchin_banana sprite (the same sheet with a banana drawn in code, 4-6 pixels of yellow), and drop the mirror sprite with a short move_object from the branch to the ground before the line ends.",
+          "gain": 0.08,
           "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "needs_owner": false,
+          "detail": "Stand her under the branch (walk_to near x 300, facing up-left), play her existing reach or 'hold up' frame for 1.2 s (the kneel/reach sheets she has), and give the capuchin a two-frame snatch: hide capuchin, show a capuchin_banana sprite (the same sheet with a banana drawn in code, 4-6 pixels of yellow), and drop the mirror sprite with a short move_object from the branch to the ground before the line ends.",
+          "attach": [
+            {
+              "label": "Now: the trade",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/play/shots/031.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "polish",
-      "score": 8.8,
-      "potential": 9.0,
+      "score": 8.7,
+      "potential": 9.3,
       "ready": false,
-      "verdict": "The chicle arrival is clean, the floors keep off the new corners, and the fire sits in its ring.",
+      "verdict": "Floors, contact and the intro-to-room match are clean; the death poses play where she stands. Found at 200%: the walk over the river at the finale, the smoke squares, the brush cut by the frame edge and covered by subtitles, a stump through her head at the mail sack, and an unreadable skip button.",
       "improvements": [
         {
-          "title": "The lured croc is hard to see at the far end",
-          "summary": "After the stone, the croc's eyes drift to the far west lilies, small and dark against dark water.",
-          "where": "aguada: croc at LURE_SPOT (250,466)",
-          "fix": "Add a ring of ripples where the stone went in (sprite rings, a few seconds).",
-          "detail": "Add a ring of ripples where the stone went in (sprite rings, a few seconds).",
-          "gain": 0.05,
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
           "effort": "S",
-          "needs_owner": false
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
         },
         {
-          "title": "The crossing to the terrace is a dip to black",
-          "summary": "The optional crossing along the reeds and the wall blocks happens in a fade; the wall is on the far bank, so the walk would need her drawn small far off (pixel art never scales).",
-          "where": "aguada: maya_wall / hill_steps CROSS",
-          "fix": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "detail": "Draw her at a smaller drawn size for the far bank (sprite-set `sizes`, as As Big as It Looks does) and walk the blocks on screen, or keep the dip: it matches Halfmoon's stairs.",
-          "gain": 0.05,
-          "effort": "M",
-          "needs_owner": false
+          "title": "The signal smoke and the crash smoke are confetti of grey squares",
+          "summary": "'White smoke, straight up' is the money shot, but the river's smoke is a sparse scatter of translucent 4-10 px squares that read like a compression artifact; the valley crash smoke in the intro is the same (12 px squares).",
+          "where": "views river particles[1] (drift, count 260, size [4,10], opacity 0.5); intro_scenes[2] effects particles (size 12); crash room smoke",
+          "fix": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "attach": [
+            {
+              "label": "Now: the signal smoke, 2x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/smoke_river.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the crash smoke in the valley",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro/t072_36.0.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The lane brush is a dull green smear on the bottom edge, under every subtitle",
+          "summary": "The new brush that hides the swath lane is drawn at y 640-712 of 720, half off the bottom of the frame, and the subtitle box covers it whenever anyone speaks. 'The lane goes on past it into daylight' isn't visible.",
+          "where": "Crash: lane_brush (sprites/lane_brush.png, bottom-centre at 600,712), crash_to_swath at 520,688",
+          "fix": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- Move the brush up into the frame (bottom at about y 660) and lighten it a step toward the foreground ferns' value so it reads as a tangle of fallen tops (cut leaves, a broken branch tip in the Cub's yellow-green light).\n- Set view.subtitle_avoid (or the room's subtitle position to top) in the crash room so the box never covers the tin or the brush.\n- Draw a short sunlit strip below the brush (a lighter band on the dirt) so 'into daylight' has something to point at.",
+          "attach": [
+            {
+              "label": "Now: the brush at the bottom edge",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/crash_bottom.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Swath: a snapped stump grows out of her head where she picks up the mail",
+          "summary": "At the mail sack she stands at x ~555 with the white splintered stump right behind her head.",
+          "where": "Swath: mail_sack walk_to / stand spot",
+          "fix": "Move the mail sack's walk_to 40-60 units right or lower (down the lane, clear of the stump's silhouette) so her head sits against the dark foliage.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Move the mail sack's walk_to 40-60 units right or lower (down the lane, clear of the stump's silhouette) so her head sits against the dark foliage.",
+          "attach": [
+            {
+              "label": "Now: the stump behind her head",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/play/shots/011.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The 'skip intro' button is nearly unreadable",
+          "summary": "Brown text at low opacity on a translucent blue-grey box; on the bright sky and on the mountains it vanishes.",
+          "where": "client/src/components/IntroCinematic.tsx (the skip button style)",
+          "fix": "Use the menu's gold on a dark glass pill (rgba(10,8,6,0.55) background, #e8d39a text, 1px gold border), same as the in-game ☰ button.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Use the menu's gold on a dark glass pill (rgba(10,8,6,0.55) background, #e8d39a text, 1px gold border), same as the in-game ☰ button.",
+          "attach": [
+            {
+              "label": "Now: the button at 4x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/skipcrop.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "One reveal slip: 'Back to the old man's camp' after he's named",
+          "summary": "chicle_to_trail.look has no met_tito variant.",
+          "where": "Chicle grove: chicle_to_trail look (scripts/build_adventure.py)",
+          "fix": "Add the met_tito variant 'Back to Tito's camp.' (unvoiced is fine for a 4-word exit look, or reuse an existing Tito clip pattern; about 20 credits).",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Add the met_tito variant 'Back to Tito's camp.' (unvoiced is fine for a 4-word exit look, or reuse an existing Tito clip pattern; about 20 credits)."
         }
       ]
     },
     {
       "persona": "streamer",
       "score": 8.9,
-      "potential": 9.1,
+      "potential": 9.3,
       "ready": true,
-      "verdict": "The crocodile is the round's best change: her thought on entering sets it up, the eyes sit far out in the lilies, and stepping onto the bank has it burst out beside her in a bow wave, snap her up and crash back in spray before the card. It reads at a glance and is the clip a stream would cut. The stone trick is a chat moment too.",
+      "verdict": "Voiced, scored, funny deaths with a narrator who sounds like he's enjoyed watching you die: chat would stay. The clip they'd post is the last ten seconds: she walks on water to the boat.",
       "improvements": [
         {
-          "title": "Voice the payoff lines first",
-          "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-          "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-          "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-          "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": true,
-          "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-          "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-          "status": "done",
-          "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
+          "title": "The finale: she walks across the river to a launch that never comes in",
+          "summary": "After the boatman shouts \"Hold on, I'm coming in!\" the launch stays mid-river and Nell walks off the gravel, across the brown water at bank size, onto its bow, and vanishes. The best moment of the game ends on a clip-able bug.",
+          "where": "River, the mirror use on launch_look: scripts/build_adventure.py around line 891 (the sequence's last beats); the built traverse path [[400,480],[505,462]] ends on the river at y 462",
+          "fix": "- Add a beat before the traverse: move_object launch_wave along [[505,462],[470,505]] over 3 s (it noses onto the bar; hide_at_end false), with a splash or engine-idle sound.\n- Then traverse from_here to the gravel at the bow (about [440,515]) and stop on the floor; play the existing idle facing right while the boatman's line ends.\n- Then fade_to_black (visual_cue, 1.2 s) or a short hold before game_over, instead of hide_at_end on the water.\n- Check with preview-hotspots --check that every traverse point is on the river floor mask.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in real time from the 'Ending: the last step' test start: c26-c30 show her stepping off the bar at x 400 to the launch at 505,462, drawn at bank scale over the water, then hidden; the launch_wave sprite never moves. The boatman's own line promises he comes in. A lint idea for the agent persona: warn when a traverse or walk path point lies outside every walk_area polygon of its view (no 'front' occluder, no 'along' line).",
+          "attach": [
+            {
+              "label": "Now: Nell on the water at the bow",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c29.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the boat never moved",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/climax/c30.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The signal smoke and the crash smoke are confetti of grey squares",
+          "summary": "'White smoke, straight up' is the money shot, but the river's smoke is a sparse scatter of translucent 4-10 px squares that read like a compression artifact; the valley crash smoke in the intro is the same (12 px squares).",
+          "where": "views river particles[1] (drift, count 260, size [4,10], opacity 0.5); intro_scenes[2] effects particles (size 12); crash room smoke",
+          "fix": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "- River: narrow the region to the plume (x 500-560 at the base widening to 470-600 at the top), size [8,18], opacity 0.75 at the base, count 420, sway 6: a column, as the win painting shows.\n- Or cut the plume out of backgrounds/win.webp as a two-frame sprite (it is already painted in the house style) and loop it over the fire while flag smoke.\n- Intro valley: size 12 -> 6 with double the count, or a short plume sprite.",
+          "attach": [
+            {
+              "label": "Now: the signal smoke, 2x",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/smoke_river.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the crash smoke in the valley",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r10/intro/t072_36.0.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     }
-  ],
-  "owner_asks": [
-    {
-      "title": "Voice the payoff lines first",
-      "summary": "Nell's discoveries, scores and deaths are subtitles; 19 of 63 lines on the winning route and none in the five new rooms are voiced (18 clips in all).",
-      "where": "The 27 payoff lines from round 6 plus 5 from the new rooms (about 2,050 credits at 0.5 a character); then the rest in RUNBOOK.md step 1",
-      "fix": "Record the 32 lines below, one take each, and drop the files in audio/voice/raw/; the agent installs them with advkit.voice.",
-      "detail": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-      "gain": 0.3,
-      "effort": "M",
-      "needs_owner": true,
-      "prompt": "ElevenLabs, Eleven v4. Voice: Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), as in her opening lines (take_nell.mp3). One take per line, each line its own generation; the cue in square brackets is direction, not spoken.\n\n1. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.\n2. [dry, warm, matter-of-fact] I unbuckle the machete from behind the seat, scabbard and all. Now I can work.\n3. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.\n4. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.\n5. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.\n6. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.\n7. [dry, warm, matter-of-fact] I followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.\n8. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.\n9. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.\n10. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.\n11. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.\n12. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.\n13. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.\n14. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.\n15. [dry, warm, matter-of-fact] I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and I knew their name.\n16. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.\n17. [dry, warm, matter-of-fact] The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.\n18. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.\n19. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.\n20. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.\n21. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.\n22. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.\n23. [dry, warm, matter-of-fact] The river was always going to the sea, and now so was I. Stay on the bar and let them come to you: fire, smoke, the mirror.\n24. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.\n25. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.\n26. [dry, warm, matter-of-fact] I'd been warned twice and dropped once, and I walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.\n27. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.\n\nNew with the side views (Dec 18 2026), the same voice and direction:\n28. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.\n29. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.\n30. [dry, warm, matter-of-fact] Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back.\n31. [dry, warm, matter-of-fact] Back down to the edge, quick, while it's away. It never went away.\n32. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.\nThe two new death cards (Ancient History, Water Lily) go to the platform narrator, \"Older Joe\" (qxePw1S1QmBgjlU3GIy5), with the other death cards when they move to him (owner, Dec 18 2026).",
-      "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
-      "result": "Drop the takes in audio/voice/raw/ (one file per numbered line) and tell the agent; it trims, masters to -16 LUFS and attaches them by exact text.",
-      "status": "done",
-      "done_note": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453."
-    },
-    {
-      "title": "A recorded score",
-      "summary": "The jungle and finale loops are code-made stand-ins; the rescue and the death cards need a real cue.",
-      "where": "audio/music_jungle.mp3, audio/music_finale.mp3, audio/death.mp3",
-      "fix": "Three cues from a composer or a music tool, dropped into audio/ under those names; the agent masters them to the loudness table.",
-      "detail": "Prompt (one per cue): 1) \"A 90-second seamless loop for a 1953 Central American rainforest adventure in 16-bit SNES style: marimba and wooden flute over soft hand drums, warm and curious, a little lonely, no vocals, starts and ends on the same bar.\" 2) \"A 40-second rising finale for the same game: the marimba theme on brass and strings, a launch engine rhythm under it, ending on a held major chord of rescue.\" 3) \"A 3-second death sting in the same style: a low marimba falling minor third and a soft drum thud, then silence.\"",
-      "gain": 0.3,
-      "effort": "L",
-      "needs_owner": true,
-      "prompt": "Prompt (one per cue): 1) \"A 90-second seamless loop for a 1953 Central American rainforest adventure in 16-bit SNES style: marimba and wooden flute over soft hand drums, warm and curious, a little lonely, no vocals, starts and ends on the same bar.\" 2) \"A 40-second rising finale for the same game: the marimba theme on brass and strings, a launch engine rhythm under it, ending on a held major chord of rescue.\" 3) \"A 3-second death sting in the same style: a low marimba falling minor third and a soft drum thud, then silence.\"",
-      "prompt_label": "Prompt (music tool, one per cue)",
-      "result": "Drop the three files into audio/ under those names (music_jungle.mp3, music_finale.mp3, death.mp3); the agent masters them to the loudness table and checks the loop seam.",
-      "attach": []
-    }
-  ],
-  "since": "Done after this round: the main session voiced every line (31692b9, 659 of 659; Nell \"Jessica Anne Bogart\", Tito \"Paul Urbina\", the boatman \"Pedro\", the narrator \"David\"), wired in 656b453. Also since: Pruitt introduced in the opening, a visible lane from the crash to the swath, the tinder shown in the ring, Water as a milestone and food on eleven of fifteen screens (round 10 to judge them)."
+  ]
 }
