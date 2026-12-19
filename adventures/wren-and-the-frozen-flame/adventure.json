@@ -6103,7 +6103,7 @@
         "frame_height": 114,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 4.0,
+        "frame_rate": 4.9,
         "scale": 2.0,
         "directions": [
           "right",
@@ -6135,7 +6135,7 @@
       "opacity": 0.75,
       "offset_y": -2
     },
-    "walk_speed": 113,
+    "walk_speed": 136,
     "lip_sync": "always",
     "footsteps": {
       "sounds": [

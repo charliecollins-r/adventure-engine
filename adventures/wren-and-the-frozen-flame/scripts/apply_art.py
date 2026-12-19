@@ -64,7 +64,7 @@ meta = load('sprites/wren.json')
 # ── setting and the hero ─────────────────────────────────────────────────────────────────────────────────────────
 d['setting']['pixel_art'] = {'width': 480, 'height': 270}
 STRIDE = meta['stride_px'] * 2.0                    # the planted foot's travel per step, in units at scale 2
-PACE = walk.numbers(STRIDE, columns=4, seconds_across=8.5)
+PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.05)   # 136 units/s (owner, Dec 19 2026: "a little bit faster"; was 8.5 s, 113)
 ch = d['character']
 idle_set = sheet('hero_idle', talk='talk')
 walk_set = sheet('hero_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE)
