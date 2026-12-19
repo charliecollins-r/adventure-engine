@@ -189,16 +189,31 @@ white smoke 1, the flash 2) and ten bonus **Albrook lessons** (asides that teach
 the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit; since round 7, Dec 19
 2026, the stela and the reservoir's bank) as `bonus: true` points.
 
-## The intro (about 12 s, `setting.intro_scenes`)
+## The intro (about 20 s, `setting.intro_scenes`)
 
-The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Scene 1 is
-the canopy painting pushed in on its left two thirds: "Maya Mountains, British Honduras, 1953." The yellow Cub
-(`sprites/plane.png`, one Gemini call) crosses the valley with its engine droning, coughs (the sheet's stopped-propeller
-frame flickers in), dies; a nose-down copy dives into the trees; the crash, a shake, leaves thrown up, birds flushed
-out, a column of smoke. "The engine coughed. Then it quit." Scene 2 is the crash room itself, smoke off the cowling, the
-engine ticking as it cools: "The pilot, Nell Ferris, walked away from it. Just." It cuts (`transition: "cut"`) onto the
-same room as play begins, and her first voiced line follows. Sounds by code (`scripts/make_intro_audio.py`); tested in
-the browser by `scripts/playthrough/intro.cjs`.
+The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Since
+Dec 19 2026 (the owner: "a kind of back story/lead in with a few lines so that it's not going in cold … a couple scenes
+in the intro that blend together like a movie", a homage to Sierra) it is the platform's model opening: three scenes
+joined by dissolves and five lines read by the platform narrator (Older Joe; captions until his takes, wired to
+`audio/voice/intro_narr_01`-`05.mp3`):
+
+1. **Flores at dawn** (`backgrounds/strip.webp`, one Gemini call, $0.067, drawn with the valley attached): the island
+   town across Lake Petén Itzá, the shed and the cart of mail sacks. The Cub runs up, rolls east along the strip and
+   climbs out over the lake (`audio/intro_takeoff.mp3`). *"Flores, in the Petén. March, 1953."* *"Twice a week, Nell
+   Ferris flew the mail over the Maya Mountains."* Dissolve (1.4 s).
+2. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
+   (the sheet's stopped-propeller frame flickers in), dies; a nose-down copy dives into the trees just west of the fig;
+   the crash, a shake, leaves thrown up, birds flushed out, a column of smoke. *"Two hundred miles of trees. One
+   engine."* (the joke lands on the cough) *"It picked a poor place to quit."* The smoke column dissolves (1.3 s)
+   into the smoke off the cowling on the same spot of the frame: a match dissolve.
+3. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing. *"She walked away from it.
+   Mostly. The rest is up to you."* It cuts (`transition: "cut"`) onto the same room as play begins, and her first
+   voiced line follows.
+
+Sounds by code (`scripts/make_intro_audio.py`); tested in the browser by `scripts/playthrough/intro.cjs`. The same
+narrator reads the ten death cards and closes the win card after Nell's own line: *"And that is how Nell Ferris
+followed the water out of the Maya Mountains. Thank you for flying with her."* (an epilogue part with `narrator: true`,
+clip `audio/voice/win_narr.mp3`). Every narrator line is in `docs/voice/narrator_batch.json`.
 
 ## Engine features shown
 

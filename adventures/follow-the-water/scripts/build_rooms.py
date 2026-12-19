@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Follow the Water: the nine paintings, the win card, the opening's valley (valley.png, drawn Dec 18 2026 for
-the opening alone) and the five side views (pool, ruin, aguada, chicle, swath; Dec 18 2026), from Gemini's raw pictures to the game's 480x270 grid.
+the opening alone) and its first scene, the Flores airstrip at dawn (strip.png, Dec 19 2026) and the five side views (pool, ruin, aguada, chicle, swath; Dec 18 2026), from Gemini's raw pictures to the game's 480x270 grid.
 
     backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). crash.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
@@ -61,7 +61,8 @@ def raw_picture(room):
 
 GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
-         'pool', 'ruin', 'aguada', 'chicle', 'swath']          # the five side views (Dec 18 2026)
+         'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
+         'strip']                                                # the opening's first scene: Flores at dawn (Dec 19 2026)
 for room in ROOMS:
     raw = raw_picture(room)
     grid = P.grid_of(raw)

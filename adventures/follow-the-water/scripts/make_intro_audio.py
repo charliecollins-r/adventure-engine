@@ -8,7 +8,10 @@ Writes, each mastered for the intro player (one-shots play at 0.9, loops at 0.7;
                              4.2 s, then the wind in the wires as she glides down (setting.intro_scenes[0].sound)
     audio/intro_crash.mp3    2.6 s: branches breaking, the thump, a metal crunch, leaves settling
     audio/intro_birds.mp3    2.4 s: a flock flushed out of the canopy: wings and alarm calls
-    audio/intro_tick.mp3     3 s: the hot engine ticking as it cools, under the jungle bed (the second scene)
+    audio/intro_tick.mp3     3 s: the hot engine ticking as it cools, under the jungle bed (the last scene)
+    audio/intro_takeoff.mp3  7.5 s: the first scene, Flores at dawn: the Cub's engine run up, the roll and the climb out
+                             to the east, fading as she goes, with a few dawn birds (made last, so the four above are
+                             never re-rolled by it)
 
 Its own seeded generator, so the game's other sounds (make_audio.py) are never re-rolled by a change here. The
 timings match the first scene in build_adventure.py (INTRO_*): change them together.
@@ -110,8 +113,27 @@ def tick(secs=3.0):
     return sfx.norm(out)
 
 
+def takeoff(secs=7.5, roll=1.4, lift=3.6):
+    """Run-up at the strip's end, the throttle opened at `roll`, airborne about `lift`, then climbing away (fading)."""
+    t = tt(secs)
+    f = 52 + 26 * np.clip((t - roll) / 1.4, 0, 1) ** 0.7 - 6 * np.clip((t - lift) / 3, 0, 1)   # idle, full power, the Doppler drop
+    x = engine_note(f, secs)
+    level = (0.45 + 0.55 * np.clip((t - roll) / 1.0, 0, 1)) * np.clip(1 - (t - lift) / (secs - lift + 0.8), 0.06, 1) ** 1.6
+    x = x * level * np.clip(t / 0.3, 0, 1)
+    out = x
+    for _ in range(9):                                                   # a few dawn birds over the lake
+        t0 = R.random() * (secs - 0.5)
+        d = 0.08 + 0.1 * R.random()
+        k = tt(d)
+        fq = (2600 + 1400 * R.random()) * (1 + 0.25 * np.sin(np.pi * k / d))
+        b = np.sin(2 * np.pi * np.cumsum(fq) / SR) * np.sin(np.pi * k / d) ** 2
+        i = int(t0 * SR)
+        out[i:i + len(b)] += b * 0.08
+    return sfx.norm(out)
+
+
 # inside the effects band of the loudness table (advkit.audio: -23 to -15 LUFS); the crash leads
 for name, x, lufs in [('intro_flight', flight(), -21), ('intro_crash', crash(), -18), ('intro_birds', birds(), -21),
-                      ('intro_tick', tick(), -21)]:
+                      ('intro_tick', tick(), -21), ('intro_takeoff', takeoff(), -22)]:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
     print(f'audio/{name}.mp3')

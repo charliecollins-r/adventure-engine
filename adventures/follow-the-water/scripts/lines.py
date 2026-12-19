@@ -22,6 +22,9 @@ BOATMAN_LINE = "¡Ey! ¡La señora del humo! Hold on, I'm coming in!"
 WIN_LINE = ("Water, fire, get found. Sergeant Pruitt would have given me a passing grade, and a lecture about the "
             "lighter.")
 
+# the narrator's closing line under hers on the win card (Older Joe, the platform narrator: docs/voice/narrator_batch.json)
+WIN_NARRATOR = "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her."
+
 STANDIN = dict(OPENING + [('smoke', SMOKE_LINE), ('launch', LAUNCH_LINE), ('flash', FLASH_LINE), ('win', WIN_LINE)])
 
 SPEAKERS = {

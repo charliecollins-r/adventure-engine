@@ -33,7 +33,7 @@ import json
 from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
-from lines import (OPENING, SMOKE_LINE, LAUNCH_LINE, FLASH_LINE, BOATMAN_LINE, WIN_LINE, STANDIN_DIR, VOICE_PLAN)
+from lines import (OPENING, SMOKE_LINE, LAUNCH_LINE, FLASH_LINE, BOATMAN_LINE, WIN_LINE, WIN_NARRATOR, STANDIN_DIR, VOICE_PLAN)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
@@ -47,6 +47,14 @@ def have(rel):
 def SFX(name):
     rel = f'audio/{name}.mp3'
     return [SOUND(rel)] if have(rel) else []
+
+
+def NV(clip, text):
+    """The platform narrator's take for a line (Older Joe): by exact text in voices.json, else audio/voice/<clip>.mp3."""
+    if text in VOICES:
+        return VOICES[text]
+    rel = f'audio/voice/{clip}.mp3'
+    return rel if have(rel) else None
 
 
 def V(clip, text):
@@ -738,7 +746,10 @@ WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celeb
                                                            "written on his hand."},
                          {'when': [NF('met_tito')], 'text': "Somewhere up that trail, a man had been boiling "
                                                             "coffee the whole time. I'd have liked to meet him."},
-                         {'text': "The mail went out on Friday. All of it."}],
+                         {'text': "The mail went out on Friday. All of it."},
+                         # the narrator closes the book, as he opened it (owner, Dec 19 2026: the Sierra bookend)
+                         {'text': WIN_NARRATOR, 'narrator': True,
+                          **({'voice': NV('win_narr', WIN_NARRATOR)} if NV('win_narr', WIN_NARRATOR) else {})}],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 FLASH = [SF('flashed'), SCORE('flash', 2),
@@ -1251,17 +1262,39 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
     ('bananas', 'machete', "They peel fine by hand."),
 ]]
 
-# ── the intro cinematic (setting.intro_scenes, about 11 s): the Cub over the valley, the engine dying, the crash ────
-# Scene 1 is the valley from high above its south end (backgrounds/valley.webp, prompts/valley.txt), drawn for the opening
-# alone (Dec 18 2026, the owner: the opening used to reuse the view from the fig's top, so the Cub went down far out in
-# front of the very tree that stands one screen east of the wreck): the giant fig is the landmark, and the Cub dies over
-# the valley and dives into the plain treetops just west (left) of it, where the map puts the crash; the falls further
-# west, the burnt ridge and the river to the north. The Cub (sprites/plane.png: propeller blurred, then stopped) crosses on one long
-# eased path cut at its middle, where it moves at an even speed; at the cut a second copy, nose down, takes over and
-# dives into the trees. That copy's move starts a quarter of the way into its own ease (a negative move delay), so it
-# leaves the hand-off at speed instead of stopping there. Scene 2 is the crash room itself, smoke off the cowling, and
-# the game's wake-up fades in on the same picture. Sounds: make_intro_audio.py (its timings are these: cough 2.7 s,
-# dead about 4 s, the crash at INTRO_CRASH).
+# ── the intro cinematic (setting.intro_scenes, about 20 s): three scenes that blend like a film, read by the narrator ──
+# The platform standard (owner, Dec 19 2026): 15-20 s, two or three scenes joined by dissolves, a few lines of back story
+# read by the one narrator every adventure shares (Older Joe, docs/voice/narrator_batch.json), ending on the first room.
+#   1. Flores at dawn (backgrounds/strip.webp, prompts/strip.txt, Dec 19 2026): the island town across the lake, the
+#      mail sacks on the cart, and the Cub (sprites/plane.png) running up, rolling and climbing out to the east. The
+#      back story: where, when, who and why she is over the mountains. Dissolves into
+#   2. the valley from high above its south end (backgrounds/valley.webp, prompts/valley.txt), drawn for the opening
+#      alone (Dec 18 2026, the owner: the opening used to reuse the view from the fig's top, so the Cub went down far
+#      out in front of the very tree that stands one screen east of the wreck): the giant fig is the landmark, and the
+#      Cub dies over the valley and dives into the plain treetops just west (left) of it, where the map puts the crash;
+#      the falls further west, the burnt ridge and the river to the north. The Cub crosses on one long eased path cut at
+#      its middle, where it moves at an even speed; at the cut a second copy, nose down, takes over and dives into the
+#      trees. That copy's move starts a quarter of the way into its own ease (a negative move delay), so it leaves the
+#      hand-off at speed instead of stopping there. Its smoke column dissolves into
+#   3. the crash room itself, smoke off the cowling on the same spot of the frame (a match dissolve), Nell sitting under
+#      the wing; it cuts onto the same room as play begins, and the game's wake-up fades in on that picture.
+# Every narrator line is a caption wired to its clip (NARR: audio/voice/intro_narr_0N.mp3, or a take installed by exact
+# text in voices.json), so Older Joe's takes attach on the next build. Sounds: make_intro_audio.py (the takeoff's run-up
+# at 1.4 s and lift at 3.6 s; the flight's cough at 2.7 s, dead about 4 s, the crash at INTRO_CRASH).
+def NARR(clip, text, **kw):
+    """An intro line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
+    v = NV(clip, text)
+    return {'text': text, **({'voice': v} if v else {}), **kw}
+
+INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
+    ('intro_narr_01', "Flores, in the Petén. March, 1953."),
+    ('intro_narr_02', "Twice a week, Nell Ferris flew the mail over the Maya Mountains."),
+    ('intro_narr_03', "Two hundred miles of trees. One engine."),
+    ('intro_narr_04', "It picked a poor place to quit."),
+    ('intro_narr_05', "She walked away from it. Mostly. The rest is up to you."),
+]
+NL = [NARR(c, t) for c, t in INTRO_LINES]
+
 def _ease(k):
     k = min(1.0, max(0.0, k))
     return k * k * (3 - 2 * k)
@@ -1278,7 +1311,6 @@ def _plane_scene():
     crash_at = cut + b_show
     return crash_at, {
         'background': 'backgrounds/valley.webp',
-        'fade_in': 1.2,
         'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.14, 'x': -40, 'y': 20}, 'seconds': 8},
         'sprites': [
             {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 1.4,
@@ -1303,17 +1335,54 @@ def _plane_scene():
              'until': crash_at + 0.5},
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 15, b_to[1] - 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
              'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
-            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 35, b_to[1] - 200, 70, 200], 'count': 26,
-             'color': [118, 112, 104], 'size': 14, 'alpha': 0.7, 'speed': 28, 'delay': crash_at + 0.3},  # the smoke
+            # the smoke: finer puffs than the crash room's (it is far off), so the column reads as smoke, not blocks
+            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 30, b_to[1] - 200, 60, 200], 'count': 40,
+             'color': [156, 152, 144], 'size': 12, 'alpha': 0.85, 'speed': 28, 'delay': crash_at + 0.3},
         ],
-        'lines': [{'text': "Maya Mountains, British Honduras, 1953.", 'pause': 0.5},
-                  {'text': "The engine coughed. Then it quit.", 'pause': 0.2}],
+        # the joke lands on the cough (2.7 s), the second line on the engine dying and the dive
+        'lines': [{**NL[2], 'pause': 0.4}, {**NL[3], 'pause': 0.8}],
         'hold': 6.6, 'tail': 0.3,
+        # the smoke column out of the trees becomes the smoke off the cowling, on the same spot of the frame
+        'transition': 'dissolve', 'transition_seconds': 1.3,
     }
 
-INTRO_CRASH, _scene1 = _plane_scene()
+def _strip_scene():
+    """Flores at dawn: the Cub runs up by the mail cart, rolls east along the strip and climbs out of the picture."""
+    pw = S('plane')
+    plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
+    start, a_to, a_secs, cut, roll_at = (470, 535), (760, 531), 3.0, 2.2, 1.4    # the roll, cut where she lifts off
+    ka = _ease(cut / a_secs)
+    hand = (start[0] + (a_to[0] - start[0]) * ka, start[1] + (a_to[1] - start[1]) * ka)
+    b_to, b_secs, b_lead = (1300, 170), 5.5, 0.9                              # the climb over the lake, off the right edge
+    kb = _ease(b_lead / b_secs)
+    b_from = tuple(round((h - kb * e) / (1 - kb), 1) for h, e in zip(hand, b_to))
+    return {
+        'background': 'backgrounds/strip.webp',
+        'fade_in': 2.0,
+        'camera': {'from': {'zoom': 1.0}, 'to': {'zoom': 1.05, 'x': 18, 'y': 6}, 'seconds': 9},
+        'sprites': [
+            # the Cub on the strip at one and a half times the valley's size (it is near, the valley shot far), beside the shed and the cart of mail sacks
+            {**plane, 'frame_rate': 0, 'frames': [0], 'scale': 3, 'at': list(start),
+             'move': {'to': list(a_to), 'seconds': a_secs, 'delay': roll_at}, 'until': roll_at + cut, 'fade': 0.001},
+            {**plane, 'frame_rate': 0, 'frames': [0], 'scale': 3, 'rotate': -9,
+             'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
+             'delay': roll_at + cut, 'fade': 0.001},
+        ],
+        'sounds': [{'file': 'audio/intro_takeoff.mp3', 'delay': 0, 'volume': 0.6}],
+        # dawn mist lifting off the lake, and the dust the roll kicks up off the red earth
+        'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 300, 960, 120], 'count': 18, 'color': [236, 226, 214],
+                     'size': 10, 'alpha': 0.22, 'speed': 6},
+                    {'type': 'particles', 'motion': 'rise', 'area': [520, 500, 420, 50], 'count': 14, 'color': [176, 104, 72],
+                     'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
+        'lines': [{**NL[0], 'pause': 0.9}, {**NL[1], 'pause': 0.4}],
+        'hold': 7.6, 'tail': 0.4,
+        'transition': 'dissolve', 'transition_seconds': 1.4,
+    }
+
+INTRO_CRASH, _valley = _plane_scene()
 INTRO = [
-    _scene1,
+    _strip_scene(),
+    _valley,
     {'background': 'backgrounds/crash.webp',
      'sound': 'audio/intro_tick.mp3',
      **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
@@ -1324,8 +1393,8 @@ INTRO = [
                   'frames': [0], 'scale': 1, 'at': [SIT_AT[0], SIT_AT[1] + 3]},
                  {**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)}],
-     'lines': [{'text': "The pilot, Nell Ferris, walked away from it. Just.", 'pause': 0.3}],
-     'hold': 2.6, 'tail': 0.3, 'transition': 'cut'},
+     'lines': [{**NL[4], 'pause': 0.5}],
+     'hold': 3.4, 'tail': 0.3, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────

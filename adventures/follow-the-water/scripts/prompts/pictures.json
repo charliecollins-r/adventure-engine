@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.473,
+ "total_usd_est": 2.54,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -445,6 +445,17 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the lane of snapped trees the Cub cut coming in, south of the crash (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/strip.png",
+   "prompt": "scripts/prompts/strip.txt",
+   "refs": [
+    "backgrounds/raw/valley.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening's first scene: the Flores airstrip at dawn, the island town across the lake, the mail cart; the Cub takes off over it (Dec 19 2026, the narrated 20 s opening) (480x270; 2.865-px grid, first try)"
   }
  ]
 }
