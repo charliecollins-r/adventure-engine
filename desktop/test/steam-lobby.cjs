@@ -23,7 +23,7 @@ async function guestWorld(opts) {
 async function failedJoinKeepsOld(name, setupRemote, opts) {
   const [w, first] = await guestWorld(opts);
   const id = lobbyBig(2).toString();
-  w.remote[id] = { members: [GUEST2, ME], owner: GUEST2, data: { protocol: '2', host: GUEST2.toString() } };
+  w.remote[id] = { members: [GUEST2, ME], owner: GUEST2, data: { protocol: '3', host: GUEST2.toString() } };
   setupRemote(w.remote[id], w);
   w.steam.offer(id);
   const r = await h.settle(w.call('steam:join', id));
@@ -58,7 +58,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
   {
     const w = h.world();
     w.createSpec = { members: [ME], owner: ME, data: {}, membersThrow: true, ownerThrows: true };
-    const r = await w.call('steam:host', { scenario: 'tilly', hash: 'abc' });
+    const r = await w.call('steam:host', { adventure: 'tilly', hash: 'abc' });
     check(r.ok === true, 'a lobby whose members are unreadable is still hosted');
     check(await w.call('steam:invite') === true, "we made it, so we're its host even when Steam can't name the owner");
     check(await w.call('steam:set-adventure', null) === true, '... and we can change its adventure');
@@ -68,11 +68,11 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     const [w, first] = await guestWorld();
     w.createSpec = { members: [ME], owner: ME, data: {}, mergeFails: true };
     check((await w.call('steam:host', {})).ok === false && first.left === 0 && w.canSendTo(HOST), 'a failed host keeps the guest in its lobby');
-    const r = await w.call('steam:host', { scenario: 'blackmarsh', hash: 'z9' });
+    const r = await w.call('steam:host', { adventure: 'blackmarsh', hash: 'z9' });
     const made = w.lobbies[w.lobbies.length - 1];
     check(r.ok && first.left === 1 && made.left === 0, 'a host while a guest leaves the old lobby only after the new one stands');
     check(w.events.indexOf(`leave ${first.id}`) > w.events.findIndex((e) => e.startsWith('create')), 'the old lobby is left after the create');
-    check(made.spec.data.protocol === '2' && made.spec.data.host === ME.toString() && made.spec.data.scenario === 'blackmarsh' && made.spec.data.hash === 'z9', 'the new lobby carries protocol, host and adventure');
+    check(made.spec.data.protocol === '3' && made.spec.data.host === ME.toString() && made.spec.data.adventure === 'blackmarsh' && made.spec.data.hash === 'z9', 'the new lobby carries protocol, host and adventure');
     check(!w.canSendTo(HOST), 'the old host is no longer a peer');
     check(w.events.includes('create 1 4'), 'the lobby is friends-only (type 1) for 4');
   }
@@ -80,8 +80,8 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     // hosting while hosting keeps the lobby
     const w = h.world();
     const a = await w.call('steam:host', {});
-    const b = await w.call('steam:host', { scenario: 'tilly', hash: 'q1' });
-    check(a.ok && b.ok && a.lobby === b.lobby && w.lobbies.length === 1 && w.lobbies[0].spec.data.scenario === 'tilly', 'hosting again keeps one lobby and updates its adventure');
+    const b = await w.call('steam:host', { adventure: 'tilly', hash: 'q1' });
+    check(a.ok && b.ok && a.lobby === b.lobby && w.lobbies.length === 1 && w.lobbies[0].spec.data.adventure === 'tilly', 'hosting again keeps one lobby and updates its adventure');
   }
   {
     // createLobby that never answers: the call gives up, and a late lobby is left at once
@@ -105,11 +105,11 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
   await failedJoinKeepsOld('no host data', (s) => { delete s.data.host; });
   await failedJoinKeepsOld('owner is ourselves', (s) => { s.owner = ME; s.data.host = ME.toString(); });
   await failedJoinKeepsOld('lobby full (5 members)', (s) => { s.members = [GUEST2, ME, GUEST3, GUEST4, STRANGER]; });
-  await failedJoinKeepsOld('bad scenario id', (s) => { s.data.scenario = '../../etc/passwd'; s.data.hash = 'abc'; });
-  await failedJoinKeepsOld('scenario without hash', (s) => { s.data.scenario = 'tilly'; });
-  await failedJoinKeepsOld('hash without scenario', (s) => { s.data.hash = 'abc'; });
-  await failedJoinKeepsOld('bad hash', (s) => { s.data.scenario = 'tilly'; s.data.hash = 'ab-c'; });
-  await failedJoinKeepsOld('overlong hash', (s) => { s.data.scenario = 'tilly'; s.data.hash = 'a'.repeat(33); });
+  await failedJoinKeepsOld('bad adventure id', (s) => { s.data.adventure = '../../etc/passwd'; s.data.hash = 'abc'; });
+  await failedJoinKeepsOld('adventure without hash', (s) => { s.data.adventure = 'tilly'; });
+  await failedJoinKeepsOld('hash without adventure', (s) => { s.data.hash = 'abc'; });
+  await failedJoinKeepsOld('bad hash', (s) => { s.data.adventure = 'tilly'; s.data.hash = 'ab-c'; });
+  await failedJoinKeepsOld('overlong hash', (s) => { s.data.adventure = 'tilly'; s.data.hash = 'a'.repeat(33); });
   await failedJoinKeepsOld('getOwner throws', (s) => { s.ownerThrows = true; });
   await failedJoinKeepsOld('getMembers throws', (s) => { s.membersThrow = true; });
   await failedJoinKeepsOld('getData throws', (s) => { s.getDataThrows = true; });
@@ -125,9 +125,9 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
   {
     // the full answer
     const w = h.world();
-    const id = w.offerLobby(4, { data: { protocol: '2', host: HOST.toString(), scenario: 'the-harvest', hash: 'k3j9' } });
+    const id = w.offerLobby(4, { data: { protocol: '3', host: HOST.toString(), adventure: 'the-harvest', hash: 'k3j9' } });
     const r = await w.call('steam:join', id);
-    check(JSON.stringify(r) === JSON.stringify({ ok: true, host: HOST.toString(), scenario: 'the-harvest', hash: 'k3j9' }), `a join answers the host and adventure only (${JSON.stringify(r)})`);
+    check(JSON.stringify(r) === JSON.stringify({ ok: true, host: HOST.toString(), adventure: 'the-harvest', hash: 'k3j9' }), `a join answers the host and adventure only (${JSON.stringify(r)})`);
     check(w.membersEvents().length === 1 && w.membersEvents()[0].includes(HOST.toString()), 'a join tells the page who is in');
     check((await w.call('steam:join', id)).ok === true && w.lobbies.length === 1, 'joining the lobby we are in answers again without a second join');
     // the host leaves, Steam makes someone else the owner: rejoining "the same lobby" no longer answers ok
@@ -155,14 +155,14 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     w.steam.offer(id);
     const r = await w.call('steam:join', id);
     check(r.ok === false, 'a joinLobby that hangs times out with { ok: false }');
-    const late = h.fakeLobby(w, BigInt(id), { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } });
+    const late = h.fakeLobby(w, BigInt(id), { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } });
     d.resolve(late);
     await h.tick(5);
     check(late.left === 1 && !w.canSendTo(HOST), 'the lobby that arrives late is left, not used');
   }
   {
     // a join that hangs a while but answers in time is fine
-    const w = h.world({ timeoutMs: 500, join: (ww, idBig) => new Promise((res) => setTimeout(() => res(h.fakeLobby(ww, idBig, { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } })), 30)) });
+    const w = h.world({ timeoutMs: 500, join: (ww, idBig) => new Promise((res) => setTimeout(() => res(h.fakeLobby(ww, idBig, { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } })), 30)) });
     const id = lobbyBig(6).toString();
     w.steam.offer(id);
     check((await w.call('steam:join', id)).ok === true, 'a slow join that answers before the timeout succeeds');
@@ -172,7 +172,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
   {
     const w = h.world();
     const id = lobbyBig(8).toString();
-    w.remote[id] = { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } };
+    w.remote[id] = { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } };
     const r = await w.call('steam:join', id);
     check(r.ok === false && !w.events.some((e) => e.startsWith('join')), 'a lobby Steam never offered is refused without asking Steam');
     for (const bad of [HOST.toString(), '0', '-1', '1e5', `${id} `, ` ${id}`, `${id}0`, 5, null, undefined, {}, [id], '18446744073709551616', '0x10']) {
@@ -192,7 +192,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     w.steam.offer(id2);
     w.remote[id2] = { members: [GUEST2, ME], owner: GUEST2, data: { protocol: '1', host: GUEST2.toString() } };
     check((await w.call('steam:join', id2)).ok === false, 'a join refused for its protocol');
-    w.remote[id2].data.protocol = '2';
+    w.remote[id2].data.protocol = '3';
     check((await w.call('steam:join', id2)).ok === true, 'the same offer works once the lobby checks out');
   }
 
@@ -202,7 +202,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     const d = h.deferred();
     const w = h.world({ create: () => d.promise });
     const id = lobbyBig(10).toString();
-    w.remote[id] = { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } };
+    w.remote[id] = { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } };
     w.steam.offer(id);
     const pHost = w.call('steam:host', {});
     const pJoin = w.call('steam:join', id);
@@ -225,7 +225,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     const pJoin = w.call('steam:join', id);
     const pLeave = w.call('steam:leave');
     await h.tick(5);
-    const l = h.fakeLobby(w, BigInt(id), { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } });
+    const l = h.fakeLobby(w, BigInt(id), { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } });
     d.resolve(l);
     const rj = await pJoin; await pLeave;
     check(rj.ok === true && l.left === 1, 'the pending join finishes, then the leave leaves it');
@@ -282,7 +282,7 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     }
     check(w.joinRequests().length === before, 'non-lobby ids in the join callback are ignored');
     // both offered (A via callback before, B now) can be joined; a never-offered id can't
-    w.remote[B] = { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: HOST.toString() } };
+    w.remote[B] = { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: HOST.toString() } };
     check((await w.call('steam:join', B)).ok === true, 'a lobby offered through the join callback can be joined');
     check((await w.call('steam:join', lobbyBig(22).toString())).ok === false, 'one never offered cannot');
   }
@@ -341,13 +341,13 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
     check(await w.call('steam:set-pick', null) === true && !('pick' in w.lobbies[0].spec.data), 'null clears the pick');
     const g = h.world();
     check(await g.call('steam:set-pick', 'ws-1') === false, 'no lobby: the pick is not written');
-    const id = g.offerLobby(41, { data: { protocol: '2', host: HOST.toString(), pick: 'ws-4242' } });
+    const id = g.offerLobby(41, { data: { protocol: '3', host: HOST.toString(), pick: 'ws-4242' } });
     check((await g.call('steam:join', id)).ok === true, 'a guest joins');
     check(g.steam.lobbyNames('ws-4242') === true, 'the joined lobby names its host’s pick');
     check(g.steam.lobbyNames('ws-4243') === false && g.steam.lobbyNames('../x') === false && g.steam.lobbyNames(5) === false, 'and nothing else');
     check(await g.call('steam:set-pick', 'ws-9') === false, 'a guest can’t write the pick');
     const spec = g.lobbies[g.lobbies.length - 1].spec;
-    spec.data.pick = 'tilly'; spec.data.scenario = 'ws-4242';
+    spec.data.pick = 'tilly'; spec.data.adventure = 'ws-4242';
     check(g.steam.lobbyNames('ws-4242') === true, 'the game the host began counts too');
     spec.owner = STRANGER;
     check(g.steam.lobbyNames('ws-4242') === false, 'once someone else owns the lobby (the host left), nothing is vouched for');
@@ -365,10 +365,10 @@ async function failedJoinKeepsOld(name, setupRemote, opts) {
   check(steamId('18446744073709551615') !== null && steamId('18446744073709551616') === null && steamId('00000000000000000001') !== null, 'steamId takes 1 … 2^64-1 (20 digits)');
   check(steamId('٣') === null && steamId('１') === null, 'steamId refuses non-ASCII digits');
   check(adventureArg({}, false).adventure === null && adventureArg(null, true).adventure === null && adventureArg(null, false).bad, 'adventureArg: none chosen, or null where allowed');
-  check(adventureArg(Object.create({ scenario: 'x', hash: 'y' }), false).adventure === null, 'adventureArg ignores inherited keys');
-  check(!!adventureArg({ scenario: 'a', hash: 'b', __proto__: { x: 1 } }, false).adventure, 'adventureArg with a plain prototype key');
-  check(!!adventureArg({ scenario: 'a'.repeat(65), hash: 'b' }, false).bad && !!adventureArg({ scenario: 'a'.repeat(64), hash: 'b' }, false).adventure, 'adventureArg: scenario ids up to 64 characters');
-  check(!!adventureArg({ scenario: 'a\nb', hash: 'b' }, false).bad && !!adventureArg({ scenario: 'a', hash: 'b\n' }, false).bad, 'adventureArg refuses newlines');
+  check(adventureArg(Object.create({ adventure: 'x', hash: 'y' }), false).adventure === null, 'adventureArg ignores inherited keys');
+  check(!!adventureArg({ adventure: 'a', hash: 'b', __proto__: { x: 1 } }, false).adventure, 'adventureArg with a plain prototype key');
+  check(!!adventureArg({ adventure: 'a'.repeat(65), hash: 'b' }, false).bad && !!adventureArg({ adventure: 'a'.repeat(64), hash: 'b' }, false).adventure, 'adventureArg: adventure ids up to 64 characters');
+  check(!!adventureArg({ adventure: 'a\nb', hash: 'b' }, false).bad && !!adventureArg({ adventure: 'a', hash: 'b\n' }, false).bad, 'adventureArg refuses newlines');
 
   t.done();
 })().catch((e) => { console.error(e); process.exit(1); });

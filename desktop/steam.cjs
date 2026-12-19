@@ -35,12 +35,12 @@ const MAX_BYTES_PER_TICK = 8 * 1024 * 1024;
 
 // steamworks.js 0.4.0 const enums (client.d.ts), as numbers: const enums don't exist at run time.
 const LobbyType = { FriendsOnly: 1 };
-const PROTOCOL = '2'; // lobby data version: '2' is the pre-game lobby (the adventure may be chosen later)
+const PROTOCOL = '3'; // lobby data version: '2' is the pre-game lobby (the adventure may be chosen later); '3': its key is `adventure` (was `scenario`)
 const SendType = { UnreliableNoDelay: 1, Reliable: 2 };
 
 const STEAM_ID = /^\d{1,20}$/;
-const SCENARIO_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
-const HASH = /^[a-z0-9]{1,32}$/i; // client/src/coop/stateHash.ts scenarioHash: base 36
+const ADVENTURE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+const HASH = /^[a-z0-9]{1,32}$/i; // client/src/coop/stateHash.ts adventureHash: base 36
 const MAX_U64 = (1n << 64n) - 1n;
 const ORIGIN = 'app://game/';
 const LOBBY_TIMEOUT_MS = 20_000; // createLobby/joinLobby that never answer (Steam lost its connection) give up
@@ -61,21 +61,21 @@ function lobbyId(v) {
 }
 
 /**
- * An adventure argument: { scenario, hash } with both or neither (neither = none chosen yet), or, where `nullable`,
+ * An adventure argument: { adventure, hash } with both or neither (neither = none chosen yet), or, where `nullable`,
  * null. Answers { adventure } (null for none) or { bad: reason }.
  */
 function adventureArg(info, nullable) {
   if (info === null && nullable) return { adventure: null };
   if (!info || typeof info !== 'object' || Array.isArray(info)) return { bad: 'bad request' };
   const keys = Object.keys(info);
-  if (keys.some((k) => k !== 'scenario' && k !== 'hash')) return { bad: 'bad request' };
+  if (keys.some((k) => k !== 'adventure' && k !== 'hash')) return { bad: 'bad request' };
   const own = (k) => (Object.prototype.hasOwnProperty.call(info, k) ? info[k] : undefined); // never inherited keys
-  const scenario = own('scenario');
+  const adventure = own('adventure');
   const hash = own('hash');
-  if (scenario === undefined && hash === undefined) return { adventure: null };
-  if (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario)) return { bad: 'bad adventure id' };
+  if (adventure === undefined && hash === undefined) return { adventure: null };
+  if (typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure)) return { bad: 'bad adventure id' };
   if (typeof hash !== 'string' || !HASH.test(hash)) return { bad: 'bad adventure version' };
-  return { adventure: { scenario, hash } };
+  return { adventure: { adventure, hash } };
 }
 
 /** `+connect_lobby <id>` (or `+connect_lobby=<id>`) in a command line, as a checked lobby id string, or null. */
@@ -255,8 +255,8 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
 
   /** Writes the lobby's adventure (or clears it: null). Only the owner can write lobby data. */
   function writeAdventure(l, adventure) {
-    if (adventure) return l.mergeFullData({ scenario: adventure.scenario, hash: adventure.hash });
-    l.deleteData('scenario');
+    if (adventure) return l.mergeFullData({ adventure: adventure.adventure, hash: adventure.hash });
+    l.deleteData('adventure');
     l.deleteData('hash');
     return true;
   }
@@ -304,25 +304,25 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
   }
 
   /** Host: the adventure chosen in the lobby before Begin (lobby data `pick`), or none. */
-  function setLobbyPick(scenario) {
+  function setLobbyPick(adventure) {
     if (!client || !lobby || !isHost) return false;
     try {
-      if (scenario === null) { lobby.deleteData('pick'); return true; }
-      return lobby.mergeFullData({ pick: scenario }) !== false;
+      if (adventure === null) { lobby.deleteData('pick'); return true; }
+      return lobby.mergeFullData({ pick: adventure }) !== false;
     } catch { return false; }
   }
 
   /**
-   * Whether the lobby this player joined as a guest names `scenario` (an adventure id) as its host's pick or game,
+   * Whether the lobby this player joined as a guest names `adventure` (an adventure id) as its host's pick or game,
    * in lobby data written by the host it joined (Steam lets only a lobby's owner write its data; the owner and the
    * `host` key must both still be that host).
    */
-  function lobbyNames(scenario) {
-    if (!client || !lobby || isHost || !hostId || typeof scenario !== 'string' || !SCENARIO_ID.test(scenario)) return false;
+  function lobbyNames(adventure) {
+    if (!client || !lobby || isHost || !hostId || typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure)) return false;
     try {
       if (lobby.getOwner().steamId64.toString() !== hostId) return false;
       if (lobby.getData('host') !== hostId) return false;
-      return lobby.getData('pick') === scenario || lobby.getData('scenario') === scenario;
+      return lobby.getData('pick') === adventure || lobby.getData('adventure') === adventure;
     } catch { return false; }
   }
 
@@ -336,13 +336,13 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
     if (l.getData('protocol') !== PROTOCOL) return { reason: 'your friend has a different version of the game' };
     if (!lobbyOwner || lobbyOwner === selfId()) return { reason: 'the lobby has no host' };
     if (l.getData('host') !== lobbyOwner) return { reason: "the lobby's host has left" };
-    const scenario = l.getData('scenario');
+    const adventure = l.getData('adventure');
     const hash = l.getData('hash');
     const r = { ok: true, host: lobbyOwner };
-    if (scenario === null && hash === null) return r; // no adventure chosen yet
-    if (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario)) return { reason: 'the lobby names a bad adventure' };
+    if (adventure === null && hash === null) return r; // no adventure chosen yet
+    if (typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure)) return { reason: 'the lobby names a bad adventure' };
     if (typeof hash !== 'string' || !HASH.test(hash)) return { reason: 'the lobby names a bad adventure version' };
-    return { ...r, scenario, hash };
+    return { ...r, adventure, hash };
   }
 
   /**
@@ -427,9 +427,9 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
       const a = adventureArg(info, true);
       return a.bad ? false : serial(() => setLobbyAdventure(a.adventure));
     });
-    handle('steam:set-pick', false, (scenario) => {
-      if (scenario !== null && (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario))) return false;
-      return serial(() => setLobbyPick(scenario));
+    handle('steam:set-pick', false, (adventure) => {
+      if (adventure !== null && (typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure))) return false;
+      return serial(() => setLobbyPick(adventure));
     });
     handle('steam:invite', false, () => invite());
     handle('steam:join', { ok: false, reason: "the lobby couldn't be joined" }, (id) => {

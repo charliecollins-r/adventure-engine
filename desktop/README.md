@@ -3,15 +3,15 @@
 Milestone 1 of [the Steam plan](../docs/STEAM.md): the browser game as an Electron window, with no change to the game.
 
 `main.cjs` loads the client build (`client/dist`) from a privileged `app://game` origin and answers
-`/scenarios/...` itself:
+`/adventures/...` itself:
 
 | Request | Served from |
 | --- | --- |
 | `app://game/<file>` | `client/dist/<file>` |
-| `app://game/scenarios/manifest.json` | made on the spot: the showcases' `scenarios/manifest.json`, then every local adventure folder |
-| `app://game/scenarios/<id>/<path>` | the showcase `scenarios/<id>/`, else the local adventure folder `<id>/` |
+| `app://game/adventures/manifest.json` | made on the spot: the showcases' `adventures/manifest.json`, then every local adventure folder |
+| `app://game/adventures/<id>/<path>` | the showcase `adventures/<id>/`, else the local adventure folder `<id>/` |
 
-A local adventure is a folder holding a `scenario.json` (a package zip, unzipped). They live in `ADVENTURE_DIR`, else
+A local adventure is a folder holding an `adventure.json` (a package zip, unzipped). They live in `ADVENTURE_DIR`, else
 the app's user-data folder under `adventures/`. Paths that climb out of a folder are refused, and a local or Workshop
 adventure's files are served only with a picture, sound, video, font or text type, from inside the folder's real
 path, under a sandboxing CSP. Subscribed Steam Workshop items are listed as `ws-<item id>` once their folder passes
@@ -78,7 +78,7 @@ as before and `window.adventureSteam.available()` answers `{ ok: false }`.
 `workshop.cjs` lists the subscribed Workshop items (steamworks.js `workshop.getSubscribedItems`, `state`,
 `installInfo`, `downloadInfo`; it asks Steam to `download` one that isn't on disk), checks each installed folder as a
 package from a stranger (`checkFolder`: no links, no scripts, pages or programs, bounded sizes, counts and depth, a
-`scenario.json` that is an adventure) and serves it as the adventure `ws-<item id>`, with its scenario.json's
+`adventure.json` that is an adventure) and serves it as the adventure `ws-<item id>`, with its adventure.json's
 `metadata.id` pinned to that and the shipped-only fields removed. The game reaches it through
 `window.adventureSteam.workshopList()`, `workshopUnsubscribe(item)` and `workshopOpen(item | null, 'overlay' | 'steam')`.
 `ADVENTURE_WORKSHOP_FAKE=<folder>` stands in for Steam's Workshop (each sub-folder named by digits is a subscribed,
@@ -100,9 +100,9 @@ run `AdventureEngine.exe`. Inside, next to the exe: `steam_appid.txt` (480, Valv
 | Path | What |
 | --- | --- |
 | `app.asar` | the desktop modules and the production `node_modules`; steamworks.js's `.node` and `steam_api64.dll` sit unpacked in `app.asar.unpacked/` |
-| `client/` | `client/dist` without its copy of `scenarios/` |
-| `scenarios/` | `manifest.json` and each showcase it lists, packed by `tools/pack-scenario.mjs` (its `pack.json`; only the files the scenario uses, `dev_skip` left out) and unzipped |
+| `client/` | `client/dist` without its copy of `adventures/` |
+| `adventures/` | `manifest.json` and each showcase it lists, packed by `tools/pack-adventure.mjs` (its `pack.json`; only the files the adventure uses, `dev_skip` left out) and unzipped |
 
 `--reuse-packages` takes `packages/<id>.zip` as they are instead of packing again. The packager is
 `@electron/packager` 18.3.6 through npx, at the Electron version in `package.json`. In the packaged app `resources/client`
-and `resources/scenarios` must be found through `process.resourcesPath` when `app.isPackaged` (`main.cjs`).
+and `resources/adventures` must be found through `process.resourcesPath` when `app.isPackaged` (`main.cjs`).

@@ -9,8 +9,9 @@
  */
 import { DEFAULT_CURSOR_SET, isCursorSetId } from '../cursorSets';
 
-export const PROTOCOL_VERSION = 5;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode;
-// 5: the host's game keeps time for everyone (`beat`, `tick`, and the host's view of each command, `st`)
+export const PROTOCOL_VERSION = 6;   // 3: the keypad is shared (wkey carries the key, wclear); 4: driver mode;
+// 5: the host's game keeps time for everyone (`beat`, `tick`, and the host's view of each command, `st`);
+// 6: `hello` and the lobby's pick name the game `adventure` (was `scenario`)
 export const MAX_PLAYERS = 4;
 /** No message is bigger than this (a whole-game snapshot is the biggest; the showcases' are well under 200 KB). */
 export const MAX_MESSAGE_BYTES = 900_000;
@@ -22,15 +23,15 @@ const MAX_ENTRY = 32;
  * or resyncs mid-entry sees the same keys. Each press is its key's index and the slot of the player who pressed it. */
 export interface PadState { wid: string; entry: { i: number; slot: number }[] }
 
-/** What is open on the host's screen (a widget's id, a dialogue's prompt, a close-up's picture; ScenarioEngine.openState):
- * the joining game opens it only if its own adventure has it (ScenarioEngine.restoreOpen). */
+/** What is open on the host's screen (a widget's id, a dialogue's prompt, a close-up's picture; AdventureEngine.openState):
+ * the joining game opens it only if its own adventure has it (AdventureEngine.restoreOpen). */
 export interface OpenState { widget?: string; dialogue?: string; closeup?: string; choices?: string[] }
 const MAX_OPEN_TEXT = 2000;
 
 export type Verb = 'look' | 'move' | 'hand' | 'talk' | 'use_item';
 const VERBS: readonly string[] = ['look', 'move', 'hand', 'talk', 'use_item'];
 
-/** One thing a player did, in game terms. Points are in the scenario's 960x720 space. */
+/** One thing a player did, in game terms. Points are in the adventure's 960x720 space. */
 export type Cmd =
   | { k: 'click'; obj: string; verb: Verb; item?: string; x?: number; y?: number }
   | { k: 'walk'; x: number; y: number }
@@ -65,7 +66,7 @@ const FACINGS: readonly string[] = ['down', 'left', 'right', 'up'];
 export const MAX_CLOCK = 1e7;
 /** A clock tick carries at most this many steps (the host sends one about ten times a second). */
 export const MAX_TICK_STEPS = 64;
-/** The longest single clock step (ScenarioEngine.advanceClock never counts more than this as one look). */
+/** The longest single clock step (AdventureEngine.advanceClock never counts more than this as one look). */
 export const MAX_TICK_STEP = 0.25;
 
 /** How the group plays: 'driver', one player at the controls and the others suggesting (the default), or 'free',
@@ -81,7 +82,7 @@ export const SUGGESTABLE: ReadonlySet<Cmd['k']> = new Set(['click', 'walk', 'com
 export const OPENING: ReadonlySet<Cmd['k']> = new Set(['intronext', 'introdone', 'cutend']);
 
 export type Msg =
-  | { t: 'hello'; v: number; name: string; scenario: string; hash: string }
+  | { t: 'hello'; v: number; name: string; adventure: string; hash: string }
   | { t: 'welcome'; v: number; you: number; players: Player[]; seq: number; snap: unknown; rng: number | null; started: boolean; ctl: Control; pad?: PadState; open?: OpenState }
   // the host: everyone is here, the game (and its opening) starts now
   | { t: 'start' }
@@ -89,7 +90,7 @@ export type Msg =
   | { t: 'req'; cmd: Cmd }
   | { t: 'cmd'; seq: number; by: number; cmd: Cmd; st?: Stamp }
   // the host's game keeps time: timed work it ran (a delay, a sequence beat, a walk arriving: its id in
-  // ScenarioEngine's gate, and which way it went) and the game clock's steps, each in order between the commands
+  // AdventureEngine's gate, and which way it went) and the game clock's steps, each in order between the commands
   | { t: 'beat'; seq: number; id: string; v: number }
   | { t: 'tick'; seq: number; d: number[]; c?: number }
   | { t: 'sync'; seq: number; snap: unknown; rng: number | null; pad?: PadState; open?: OpenState }
@@ -219,8 +220,8 @@ export function parse(raw: string): Msg | null {
   if (!isObj(m) || typeof m.t !== 'string') return null;
   switch (m.t) {
     case 'hello':
-      return int(m.v, 0, 1000) && typeof m.name === 'string' && str(m.scenario) && str(m.hash, 64)
-        ? { t: 'hello', v: m.v, name: cleanName(m.name), scenario: m.scenario, hash: m.hash } : null;
+      return int(m.v, 0, 1000) && typeof m.name === 'string' && str(m.adventure) && str(m.hash, 64)
+        ? { t: 'hello', v: m.v, name: cleanName(m.name), adventure: m.adventure, hash: m.hash } : null;
     case 'welcome': {
       const players = parsePlayers(m.players);
       const pad = parsePad(m.pad), open = parseOpen(m.open), ctl = parseControl(m.ctl);

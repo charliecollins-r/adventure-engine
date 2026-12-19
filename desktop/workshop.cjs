@@ -3,13 +3,13 @@
  * to, checked and served like any other adventure folder, behind three IPC calls (preload.cjs exposes them to the
  * game as window.adventureSteam.workshopList / workshopUnsubscribe / workshopOpen).
  *
- * A Workshop item is a folder Steam downloads: an adventure package unzipped (scenario.json at its root, plus its
+ * A Workshop item is a folder Steam downloads: an adventure package unzipped (adventure.json at its root, plus its
  * pictures, sounds and fonts). It is made by a stranger, so everything in it is untrusted data:
  *  - checkFolder() reads it before it is listed: no links (a symlink or junction anywhere refuses the item), no
  *    script, page or program files (.js, .html, .exe, ...: refused), bounded counts, sizes and depth, and a
- *    scenario.json that parses as an adventure (an object with metadata and views). The same check gates
+ *    adventure.json that parses as an adventure (an object with metadata and views). The same check gates
  *    tools/publish-workshop.mjs, so a builder finds out before uploading.
- *  - The game sees an item as the adventure id `ws-<item id>`: its scenario.json is served from the checked copy, with
+ *  - The game sees an item as the adventure id `ws-<item id>`: its adventure.json is served from the checked copy, with
  *    metadata.id set to that id (it can't pose as a showcase or another item, and its saves are its own) and the
  *    fields only shipped adventures may use (showcase, highlight, menu_audio, dev_skip) removed.
  *  - Files are served only from inside the item's real folder (resolved again on every request), only with a picture,
@@ -43,13 +43,16 @@ const LIMITS = {
   depth: 12, // folders deep
   fileBytes: 256 * 1024 * 1024, // one file (a long music track or a video)
   totalBytes: 1024 * 1024 * 1024, // the whole adventure
-  scenarioBytes: 32 * 1024 * 1024, // scenario.json (The Harvest's is about 2.5 MB)
+  adventureBytes: 32 * 1024 * 1024, // adventure.json (The Harvest's is about 2.5 MB)
   pathChars: 240, // one path inside the folder
   lobbyFetches: 20, // new subscriptions a lobby may make in one run (a host switching picks is fine; a flood is not)
 };
 const CALL_TIMEOUT_MS = 20_000;
 
 /** What may be served from an adventure folder, by extension, with its Content-Type. Anything else is never served. */
+/** The adventure file's name before Adventure Engine called its games adventures (Dec 2026): still read, never served raw. */
+const LEGACY_JSON = 'scenario.json';
+
 const SERVE_TYPES = {
   png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', avif: 'image/avif',
   svg: 'image/svg+xml',
@@ -105,22 +108,23 @@ function realFileInside(realRoot, file) {
   } catch { return null; }
 }
 
-/** A path a scenario may name for a picture or video: relative, plain characters, never climbing out. */
+/** A path an adventure may name for a picture or video: relative, plain characters, never climbing out. */
 const SAFE_REF = /^(?!.*\.\.)(?![\\/])[A-Za-z0-9_\-./ ]{1,200}$/;
 
 /**
- * The scenario.json text of an adventure as the game is given it, or { reason }. Checks it is an adventure (an object
+ * The adventure.json text of an adventure as the game is given it, or { reason }. Checks it is an adventure (an object
  * with a metadata object and at least one view) and sets metadata.id to `id`; `untrusted` (a Workshop item) also
- * removes what only a shipped adventure may use, and any cover path that isn't a plain relative path.
+ * removes what only a shipped adventure may use, and any cover path that isn't a plain relative path. `name` is the
+ * file's name in the folder, for the reasons (an older package's scenario.json).
  */
-function scenarioFor(text, id, untrusted) {
+function adventureFor(text, id, untrusted, name = 'adventure.json') {
   let s;
-  try { s = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { return { reason: `scenario.json is not valid JSON (${errText(e).slice(0, 120)})` }; }
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return { reason: "scenario.json doesn't describe an adventure" };
-  if (!s.metadata || typeof s.metadata !== 'object' || Array.isArray(s.metadata)) return { reason: 'scenario.json has no metadata' };
-  if (!Array.isArray(s.views) || s.views.length === 0) return { reason: 'scenario.json has no views (rooms)' };
+  try { s = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { return { reason: `${name} is not valid JSON (${errText(e).slice(0, 120)})` }; }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return { reason: `${name} doesn't describe an adventure` };
+  if (!s.metadata || typeof s.metadata !== 'object' || Array.isArray(s.metadata)) return { reason: `${name} has no metadata` };
+  if (!Array.isArray(s.views) || s.views.length === 0) return { reason: `${name} has no views (rooms)` };
   const meta = s.metadata;
-  if (typeof meta.title !== 'string' || !meta.title.trim()) return { reason: 'scenario.json has no metadata.title' };
+  if (typeof meta.title !== 'string' || !meta.title.trim()) return { reason: `${name} has no metadata.title` };
   meta.id = id;
   if (untrusted) {
     for (const k of ['showcase', 'highlight', 'menu_audio', 'menu_audio_volume']) delete meta[k];
@@ -131,12 +135,12 @@ function scenarioFor(text, id, untrusted) {
     }
     if (s.setting && typeof s.setting === 'object' && !Array.isArray(s.setting)) delete s.setting.dev_skip;
   }
-  try { return { json: JSON.stringify(s), title: meta.title.trim().slice(0, 128) }; } catch (e) { return { reason: `scenario.json can't be read (${errText(e).slice(0, 120)})` }; }
+  try { return { json: JSON.stringify(s), title: meta.title.trim().slice(0, 128) }; } catch (e) { return { reason: `${name} can't be read (${errText(e).slice(0, 120)})` }; }
 }
 
 /**
  * Checks a folder as an adventure package from a stranger. Answers { ok: true, root (its real path), files, bytes,
- * scenario (the game's copy of scenario.json, as text), title } or { ok: false, reason }. `id` is the adventure id it
+ * adventure (the game's copy of adventure.json, as text), title } or { ok: false, reason }. `id` is the adventure id it
  * will be served as. Never follows a link, never reads more than LIMITS allow, never throws.
  */
 function checkFolder(folder, id, limits = LIMITS) {
@@ -150,7 +154,7 @@ function check(folder, id, limits) {
   if (st.isSymbolicLink()) return { ok: false, reason: 'the folder is a link' };
   if (!st.isDirectory()) return { ok: false, reason: 'not a folder' };
   const root = fs.realpathSync(folder);
-  let files = 0, dirs = 0, bytes = 0, scenarioSize = -1;
+  let files = 0, dirs = 0, bytes = 0, adventureSize = -1, legacySize = -1;
   const stack = [{ dir: root, rel: '', depth: 0 }];
   while (stack.length) {
     const { dir, rel, depth } = stack.pop();
@@ -172,15 +176,19 @@ function check(folder, id, limits) {
       if (l.size > limits.fileBytes) return { ok: false, reason: `a file over ${Math.round(limits.fileBytes / 1048576)} MB (${relPath.slice(0, 80)})` };
       bytes += l.size;
       if (bytes > limits.totalBytes) return { ok: false, reason: `over ${Math.round(limits.totalBytes / 1048576)} MB in all` };
-      if (relPath === 'scenario.json') scenarioSize = l.size;
+      if (relPath === 'adventure.json') adventureSize = l.size;
+      else if (relPath === LEGACY_JSON) legacySize = l.size;
     }
   }
-  if (scenarioSize < 0) return { ok: false, reason: 'no scenario.json at the top of the folder' };
-  if (scenarioSize > limits.scenarioBytes) return { ok: false, reason: `scenario.json is over ${Math.round(limits.scenarioBytes / 1048576)} MB` };
-  const text = fs.readFileSync(path.join(root, 'scenario.json'), 'utf8');
-  const s = scenarioFor(text, id, true);
+  // adventure.json first; a package made before the rename has scenario.json instead (LEGACY_JSON)
+  const main = adventureSize >= 0 ? 'adventure.json' : legacySize >= 0 ? LEGACY_JSON : null;
+  const mainSize = adventureSize >= 0 ? adventureSize : legacySize;
+  if (!main) return { ok: false, reason: 'no adventure.json at the top of the folder' };
+  if (mainSize > limits.adventureBytes) return { ok: false, reason: `${main} is over ${Math.round(limits.adventureBytes / 1048576)} MB` };
+  const text = fs.readFileSync(path.join(root, main), 'utf8');
+  const s = adventureFor(text, id, true, main);
   if (s.reason) return { ok: false, reason: s.reason };
-  return { ok: true, root, files, bytes, scenario: s.json, title: s.title };
+  return { ok: true, root, files, bytes, adventure: s.json, title: s.title };
 }
 
 /**
@@ -345,7 +353,7 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
   }
 
   /**
-   * What /scenarios/<id>/<rest> is for a Workshop adventure: { json } for its scenario.json (the checked copy),
+   * What /adventures/<id>/<rest> is for a Workshop adventure: { json } for its adventure.json (the checked copy),
    * { file, type } for a file it may serve, or null.
    */
   function file(id, rest) {
@@ -354,9 +362,10 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
     if (!item || unsubscribed.has(item)) return null;
     const c = checked.get(item);
     if (!c || !c.result.ok) return null;
-    if (rest === 'scenario.json') return { json: c.result.scenario };
-    // the raw file under another spelling (Windows folders ignore case) would skip the checked copy: never served
-    if (typeof rest !== 'string' || /(^|[\\/])scenario\.json$/i.test(rest.replace(/[\\/]+$/, ''))) return null;
+    if (rest === 'adventure.json') return { json: c.result.adventure };
+    // the raw file under another spelling (Windows folders ignore case), or the older name, would skip the checked
+    // copy: never served
+    if (typeof rest !== 'string' || /(^|[\\/])(adventure|scenario)\.json$/i.test(rest.replace(/[\\/]+$/, ''))) return null;
     const type = fileType(rest);
     if (!type) return null;
     const p = inside(c.result.root, rest);
@@ -464,4 +473,4 @@ function createWorkshop({ getClient, getWindow, openExternal = () => {}, log = (
   return { list, ids, file, unsubscribe, open, fetch: fetchItem, listen, get fake() { return !!fake; } };
 }
 
-module.exports = { createWorkshop, checkFolder, scenarioFor, fileType, itemId, inside, realFileInside, folderWorkshop, ItemState, LIMITS, SERVE_TYPES, REFUSED };
+module.exports = { createWorkshop, checkFolder, adventureFor, fileType, itemId, inside, realFileInside, folderWorkshop, ItemState, LIMITS, SERVE_TYPES, REFUSED };

@@ -204,7 +204,7 @@ function world(opts = {}) {
   /** An offered lobby the fake Steam will let us join, owned by `owner` with `members`. Answers its id string. */
   w.offerLobby = (n, { owner = HOST, members = [owner, ME], data } = {}) => {
     const id = lobbyBig(n).toString();
-    w.remote[id] = { members, owner, data: data || { protocol: '2', host: owner.toString() } };
+    w.remote[id] = { members, owner, data: data || { protocol: '3', host: owner.toString() } };
     w.steam.offer(id);
     return id;
   };

@@ -220,14 +220,14 @@ const softFail = (o) => o['steam:available'].ok === false && typeof o['steam:ava
     const w = h.world();
     await w.call('steam:host', {});
     w.lobbies[0].spec.mergeFails = true;
-    check(await w.call('steam:set-adventure', { scenario: 'blackmarsh', hash: 'abc' }) === false, 'setLobbyAdventure is false when Steam refuses the data');
+    check(await w.call('steam:set-adventure', { adventure: 'blackmarsh', hash: 'abc' }) === false, 'setLobbyAdventure is false when Steam refuses the data');
     w.lobbies[0].spec.mergeFails = false; w.lobbies[0].spec.deleteThrows = true;
     check(await w.call('steam:set-adventure', null) === false, 'clearing the adventure is false when Steam throws');
     w.lobbies[0].spec.deleteThrows = false;
     w.lobbies[0].spec.mergeFails = true;
-    const again = await w.call('steam:host', { scenario: 'blackmarsh', hash: 'abc' });
+    const again = await w.call('steam:host', { adventure: 'blackmarsh', hash: 'abc' });
     check(again.ok === false, `hosting again while Steam refuses the lobby data is { ok: false } (${JSON.stringify(again)})`);
-    for (const bad of [undefined, 5, 'x', [], { scenario: 'a', hash: 'b', more: 1 }, { scenario: 'a b', hash: 'c' }, { scenario: 'a', hash: 'c'.repeat(33) }, { scenario: 'a', hash: 'é' }, { scenario: '-a', hash: 'c' }]) {
+    for (const bad of [undefined, 5, 'x', [], { adventure: 'a', hash: 'b', more: 1 }, { adventure: 'a b', hash: 'c' }, { adventure: 'a', hash: 'c'.repeat(33) }, { adventure: 'a', hash: 'é' }, { adventure: '-a', hash: 'c' }]) {
       check(await w.call('steam:set-adventure', bad) === false, `setLobbyAdventure(${JSON.stringify(bad)}) is refused`);
     }
   }

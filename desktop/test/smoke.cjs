@@ -22,10 +22,12 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 
 function adventuresDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adventures-'));
-  const src = path.join(repo, '.claude/skills/scenario-builder/examples', LOCAL_ID, 'scenario.json');
+  const src = path.join(repo, '.claude/skills/adventure-builder/examples', LOCAL_ID, 'adventure.json');
   fs.mkdirSync(path.join(dir, LOCAL_ID));
-  fs.copyFileSync(src, path.join(dir, LOCAL_ID, 'scenario.json'));
-  fs.mkdirSync(path.join(dir, 'not-an-adventure')); // no scenario.json: must stay out of the menu
+  fs.copyFileSync(src, path.join(dir, LOCAL_ID, 'adventure.json'));
+  fs.mkdirSync(path.join(dir, 'not-an-adventure')); // no adventure.json: must stay out of the menu
+  fs.mkdirSync(path.join(dir, 'older-observatory')); // made before the rename: scenario.json, still played
+  fs.copyFileSync(src, path.join(dir, 'older-observatory', 'scenario.json'));
   fs.writeFileSync(path.join(dir, LOCAL_ID, 'page.html'), '<script>alert(1)</script>'); // never served
   return dir;
 }
@@ -33,19 +35,19 @@ function adventuresDir() {
 /** A stand-in Steam Workshop: item 4242 a good adventure, item 6666 one that holds a script, 5555 not subscribed. */
 function workshopDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'workshop-'));
-  const src = path.join(repo, '.claude/skills/scenario-builder/examples', LOCAL_ID, 'scenario.json');
+  const src = path.join(repo, '.claude/skills/adventure-builder/examples', LOCAL_ID, 'adventure.json');
   for (const id of ['4242', '6666']) {
     fs.mkdirSync(path.join(dir, id));
     const s = JSON.parse(fs.readFileSync(src, 'utf8'));
     s.metadata.title = id === '4242' ? 'Workshop Observatory' : 'Bad Item';
     s.metadata.id = 'tilly-and-the-attic-door';
     s.metadata.showcase = true;
-    fs.writeFileSync(path.join(dir, id, 'scenario.json'), JSON.stringify(s));
+    fs.writeFileSync(path.join(dir, id, 'adventure.json'), JSON.stringify(s));
   }
   fs.writeFileSync(path.join(dir, '6666', 'evil.js'), 'alert(1)');
   // 5555 is on the stand-in Workshop, not subscribed: only a lobby's host may name it (milestone 8)
   fs.mkdirSync(path.join(dir, 'available', '5555'), { recursive: true });
-  fs.copyFileSync(src, path.join(dir, 'available', '5555', 'scenario.json'));
+  fs.copyFileSync(src, path.join(dir, 'available', '5555', 'adventure.json'));
   return dir;
 }
 const WORKSHOP = workshopDir();
@@ -95,12 +97,15 @@ async function toPlayPage(page) {
   {
     const { app, page, settle } = await launch(dir, '');
     await page.waitForLoadState('load');
-    const manifest = await page.evaluate(() => fetch('/scenarios/manifest.json').then((r) => r.json()));
-    const showcases = JSON.parse(fs.readFileSync(path.join(repo, 'scenarios/manifest.json'), 'utf8'));
+    const manifest = await page.evaluate(() => fetch('/adventures/manifest.json').then((r) => r.json()));
+    const showcases = JSON.parse(fs.readFileSync(path.join(repo, 'adventures/manifest.json'), 'utf8'));
     check(showcases.every((id) => manifest.includes(id)), `manifest has the showcases (${manifest.join(', ')})`);
     check(manifest.includes(LOCAL_ID), 'manifest has the local adventure folder');
-    check(!manifest.includes('not-an-adventure'), 'a folder without scenario.json is left out');
-    const escape = await page.evaluate(() => fetch('/scenarios/..%2F..%2Fpackage.json').then((r) => r.status));
+    check(!manifest.includes('not-an-adventure'), 'a folder without adventure.json is left out');
+    check(manifest.includes('older-observatory'), 'a folder with scenario.json (before the rename) is listed');
+    const older = await page.evaluate(() => fetch('/adventures/older-observatory/adventure.json').then((r) => (r.ok ? r.json() : null), () => null));
+    check(!!(older && older.metadata && Array.isArray(older.views)), 'its scenario.json answers for adventure.json');
+    const escape = await page.evaluate(() => fetch('/adventures/..%2F..%2Fpackage.json').then((r) => r.status));
     check(escape === 404, `a path climbing out of the folders is refused (${escape})`);
     check(await page.evaluate(() => location.origin === 'app://game'), 'served from app://game');
     await page.waitForTimeout(2500);
@@ -129,7 +134,7 @@ async function toPlayPage(page) {
   {
     const { app, page } = await launch(dir, `play=${LOCAL_ID}&skipIntro`);
     await page.waitForLoadState('load');
-    const title = JSON.parse(fs.readFileSync(path.join(dir, LOCAL_ID, 'scenario.json'), 'utf8')).metadata.title;
+    const title = JSON.parse(fs.readFileSync(path.join(dir, LOCAL_ID, 'adventure.json'), 'utf8')).metadata.title;
     const started = await page.waitForFunction((t) => document.body.innerText.includes(t) || !!document.querySelector('[data-game-root], canvas'), title, { timeout: 15000 }).then(() => true, () => false);
     check(started, `the local adventure starts (${title})`);
     await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-local.png') });
@@ -139,12 +144,12 @@ async function toPlayPage(page) {
   {
     const { app, page, bad: seen, settle } = await launch(dir, '');
     await page.waitForLoadState('load');
-    const manifest = await page.evaluate(() => fetch('/scenarios/manifest.json').then((r) => r.json()));
+    const manifest = await page.evaluate(() => fetch('/adventures/manifest.json').then((r) => r.json()));
     check(manifest.includes('ws-4242') && !manifest.includes('ws-6666'), `the Workshop: the good item is listed, the one with a script is not (${manifest.filter((x) => x.startsWith('ws-')).join(', ')})`);
-    const sj = await page.evaluate(() => fetch('/scenarios/ws-4242/scenario.json').then(async (r) => ({ csp: r.headers.get('content-security-policy'), s: await r.json() })));
-    check(sj.s.metadata.id === 'ws-4242' && !sj.s.metadata.showcase, 'its scenario.json is served with its own id and no showcase flag');
+    const sj = await page.evaluate(() => fetch('/adventures/ws-4242/adventure.json').then(async (r) => ({ csp: r.headers.get('content-security-policy'), s: await r.json() })));
+    check(sj.s.metadata.id === 'ws-4242' && !sj.s.metadata.showcase, 'its adventure.json is served with its own id and no showcase flag');
     check(/sandbox/.test(sj.csp || ''), `under a sandboxing CSP (${sj.csp})`);
-    const statuses = await page.evaluate(() => Promise.all(['/scenarios/ws-6666/scenario.json', '/scenarios/ws-6666/evil.js', '/scenarios/snowbound-observatory/page.html', '/scenarios/ws-4242/..%2F6666%2Fscenario.json']
+    const statuses = await page.evaluate(() => Promise.all(['/adventures/ws-6666/adventure.json', '/adventures/ws-6666/evil.js', '/adventures/snowbound-observatory/page.html', '/adventures/ws-4242/..%2F6666%2Fadventure.json']
       .map((u) => fetch(u).then((r) => r.status))));
     check(statuses.every((x) => x === 404), `a refused item, a script, a local page and a climb out are never served (${statuses.join(', ')})`);
     seen.length = 0; // those 404s were asked for

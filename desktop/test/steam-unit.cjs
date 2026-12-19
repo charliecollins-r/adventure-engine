@@ -75,9 +75,9 @@ const messages = () => sentToPage.filter((m) => m[0] === 'steam:message').map((m
   // joinLobby: only offered lobbies
   const notOffered = await call('steam:join', lobbyBig(3).toString());
   check(notOffered.ok === false, `a lobby Steam didn't offer is not joined (${notOffered.reason})`);
-  lobbyMembers = [HOST, ME]; lobbyOwner = HOST; lobbyData = { protocol: '2', scenario: 'tilly-and-the-attic-door', hash: 'abc123', host: HOST.toString() };
+  lobbyMembers = [HOST, ME]; lobbyOwner = HOST; lobbyData = { protocol: '3', adventure: 'tilly-and-the-attic-door', hash: 'abc123', host: HOST.toString() };
   const joined = await call('steam:join', L2);
-  check(joined.ok && joined.host === HOST.toString() && joined.scenario === 'tilly-and-the-attic-door' && joined.hash === 'abc123', `an offered lobby is joined (${JSON.stringify(joined)})`);
+  check(joined.ok && joined.host === HOST.toString() && joined.adventure === 'tilly-and-the-attic-door' && joined.hash === 'abc123', `an offered lobby is joined (${JSON.stringify(joined)})`);
 
   // as a guest: sessions and packets only from the owner
   lobbyMembers = [HOST, ME, GUEST2];
@@ -101,10 +101,10 @@ const messages = () => sentToPage.filter((m) => m[0] === 'steam:message').map((m
   // leave, then host: sessions from members only, invite only as host
   await call('steam:leave');
   lobbyMembers = [ME]; lobbyOwner = ME; lobbyData = {};
-  const hosted = await call('steam:host', { scenario: 'tilly-and-the-attic-door', hash: 'abc123' });
-  check(hosted.ok && lobbyData.protocol === '2' && lobbyData.scenario === 'tilly-and-the-attic-door' && lobbyData.host === ME.toString(), 'hostLobby makes a lobby with its facts');
+  const hosted = await call('steam:host', { adventure: 'tilly-and-the-attic-door', hash: 'abc123' });
+  check(hosted.ok && lobbyData.protocol === '3' && lobbyData.adventure === 'tilly-and-the-attic-door' && lobbyData.host === ME.toString(), 'hostLobby makes a lobby with its facts');
   check(await call('steam:invite') === true, 'the host can open the invite dialog');
-  check((await call('steam:host', { scenario: '../x', hash: 'abc' })).ok === false, 'a bad adventure id is refused in main too');
+  check((await call('steam:host', { adventure: '../x', hash: 'abc' })).ok === false, 'a bad adventure id is refused in main too');
   accepted.length = 0;
   lobbyMembers = [ME, GUEST2];
   callbacks[5]({ lobby: lobbyBig(1), user_changed: GUEST2, making_change: GUEST2, member_state_change: 0 });
@@ -115,35 +115,35 @@ const messages = () => sentToPage.filter((m) => m[0] === 'steam:message').map((m
   // ---- the pre-game lobby: no adventure yet, chosen later ----
   steam.pageReset(); // a reload keeps the lobby
   check(await call('steam:invite') === true, 'a page reload does not leave the lobby');
-  check(await call('steam:set-adventure', null) === true && lobbyData.scenario === undefined && lobbyData.hash === undefined, 'the host clears the adventure');
-  check(await call('steam:set-adventure', { scenario: 'blackmarsh', hash: 'zz9' }) === true && lobbyData.scenario === 'blackmarsh' && lobbyData.hash === 'zz9', 'the host sets the adventure later');
-  check(await call('steam:set-adventure', { scenario: 'blackmarsh' }) === false && await call('steam:set-adventure', { scenario: 'x', hash: 'y', extra: 1 }) === false
+  check(await call('steam:set-adventure', null) === true && lobbyData.adventure === undefined && lobbyData.hash === undefined, 'the host clears the adventure');
+  check(await call('steam:set-adventure', { adventure: 'blackmarsh', hash: 'zz9' }) === true && lobbyData.adventure === 'blackmarsh' && lobbyData.hash === 'zz9', 'the host sets the adventure later');
+  check(await call('steam:set-adventure', { adventure: 'blackmarsh' }) === false && await call('steam:set-adventure', { adventure: 'x', hash: 'y', extra: 1 }) === false
     && await call('steam:set-adventure', 'blackmarsh') === false, 'a half or odd adventure is refused');
   const again = await call('steam:host', {});
-  check(again.ok && again.lobby === lobbyBig(1).toString() && lobbyData.scenario === undefined, 'hosting while hosting keeps the lobby (adventure cleared)');
+  check(again.ok && again.lobby === lobbyBig(1).toString() && lobbyData.adventure === undefined, 'hosting while hosting keeps the lobby (adventure cleared)');
   await call('steam:leave');
   check(await call('steam:set-adventure', null) === false, 'no lobby, no adventure to set');
 
   lobbyMembers = [ME]; lobbyOwner = ME; lobbyData = {};
   const bare = await call('steam:host', {});
-  check(bare.ok && lobbyData.protocol === '2' && lobbyData.host === ME.toString() && !('scenario' in lobbyData) && !('hash' in lobbyData), `a lobby with no adventure (${JSON.stringify(lobbyData)})`);
-  check((await call('steam:host', { scenario: 'tilly' })).ok === false && (await call('steam:host', { hash: 'abc' })).ok === false, 'one of scenario and hash without the other is refused');
+  check(bare.ok && lobbyData.protocol === '3' && lobbyData.host === ME.toString() && !('adventure' in lobbyData) && !('hash' in lobbyData), `a lobby with no adventure (${JSON.stringify(lobbyData)})`);
+  check((await call('steam:host', { adventure: 'tilly' })).ok === false && (await call('steam:host', { hash: 'abc' })).ok === false, 'one of adventure and hash without the other is refused');
   await call('steam:leave');
 
   // joining: no adventure is fine; a wrong protocol or a host that isn't the owner is not; a failed join keeps the old lobby
   const L4 = lobbyBig(4).toString(), L5 = lobbyBig(5).toString(), L6 = lobbyBig(6).toString();
   steam.offer(L4); steam.offer(L5); steam.offer(L6);
-  lobbyMembers = [HOST, ME]; lobbyOwner = HOST; lobbyData = { protocol: '2', host: HOST.toString() };
+  lobbyMembers = [HOST, ME]; lobbyOwner = HOST; lobbyData = { protocol: '3', host: HOST.toString() };
   const pre = await call('steam:join', L4);
-  check(pre.ok && pre.host === HOST.toString() && !('scenario' in pre) && !('hash' in pre), `a lobby with no adventure is joined (${JSON.stringify(pre)})`);
+  check(pre.ok && pre.host === HOST.toString() && !('adventure' in pre) && !('hash' in pre), `a lobby with no adventure is joined (${JSON.stringify(pre)})`);
   check(JSON.stringify(await call('steam:join', L4)) === JSON.stringify(pre), 'joining the lobby we are in answers its facts');
-  lobbyData = { protocol: '1', host: HOST.toString(), scenario: 'tilly', hash: 'abc' };
+  lobbyData = { protocol: '1', host: HOST.toString(), adventure: 'tilly', hash: 'abc' };
   check((await call('steam:join', L5)).ok === false, 'a protocol 1 lobby is refused');
-  lobbyData = { protocol: '2', host: GUEST2.toString() };
+  lobbyData = { protocol: '3', host: GUEST2.toString() };
   check((await call('steam:join', L6)).ok === false, "a lobby whose host data isn't its owner is refused");
-  lobbyData = { protocol: '2', host: HOST.toString(), scenario: '../etc', hash: 'abc' };
+  lobbyData = { protocol: '3', host: HOST.toString(), adventure: '../etc', hash: 'abc' };
   check((await call('steam:join', L5)).ok === false, 'a lobby naming a bad adventure is refused');
-  lobbyData = { protocol: '2', host: HOST.toString() };
+  lobbyData = { protocol: '3', host: HOST.toString() };
   sent.length = 0;
   listeners['steam:send'](goodEvent, HOST.toString(), 'still here', true);
   check(sent.length === 1, 'after failed joins the guest is still in the first lobby');

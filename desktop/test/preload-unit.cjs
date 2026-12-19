@@ -70,18 +70,18 @@ const H = HOST.toString();
   // ---- argument checks: nothing bad reaches main ----
   {
     const p = loadPreload(() => ({ ok: true, lobby: L }));
-    const hostBad = [null, 5, 'tilly', [], { scenario: '../x', hash: 'a' }, { scenario: 'tilly' }, { hash: 'abc' },
-      { scenario: 'tilly', hash: 'a'.repeat(33) }, { scenario: 'tilly', hash: 'ab-c' }, { scenario: '', hash: 'a' }, { scenario: 5, hash: 'a' },
-      { get scenario() { throw new Error('getter'); }, hash: 'a' }];
+    const hostBad = [null, 5, 'tilly', [], { adventure: '../x', hash: 'a' }, { adventure: 'tilly' }, { hash: 'abc' },
+      { adventure: 'tilly', hash: 'a'.repeat(33) }, { adventure: 'tilly', hash: 'ab-c' }, { adventure: '', hash: 'a' }, { adventure: 5, hash: 'a' },
+      { get adventure() { throw new Error('getter'); }, hash: 'a' }];
     for (const a of hostBad) {
       const r = await p.api.hostLobby(a);
       check(r && r.ok === false && r.reason === 'bad request', `hostLobby(${(() => { try { return JSON.stringify(a); } catch { return 'a throwing getter'; } })()}) is refused in the preload`);
     }
     check(p.invoked.length === 0, 'no bad hostLobby reaches main');
-    await p.api.hostLobby(); await p.api.hostLobby({}); await p.api.hostLobby({ scenario: 'tilly', hash: 'abc', extra: 'dropped', __proto__: { x: 1 } });
-    check(JSON.stringify(p.invoked) === JSON.stringify([['steam:host', {}], ['steam:host', {}], ['steam:host', { scenario: 'tilly', hash: 'abc' }]]), `good hostLobby calls send only scenario and hash (${JSON.stringify(p.invoked)})`);
+    await p.api.hostLobby(); await p.api.hostLobby({}); await p.api.hostLobby({ adventure: 'tilly', hash: 'abc', extra: 'dropped', __proto__: { x: 1 } });
+    check(JSON.stringify(p.invoked) === JSON.stringify([['steam:host', {}], ['steam:host', {}], ['steam:host', { adventure: 'tilly', hash: 'abc' }]]), `good hostLobby calls send only adventure and hash (${JSON.stringify(p.invoked)})`);
     p.invoked.length = 0;
-    for (const a of [undefined, 5, 'x', [], { scenario: 'a' }, { scenario: 'a', hash: '!' }]) {
+    for (const a of [undefined, 5, 'x', [], { adventure: 'a' }, { adventure: 'a', hash: '!' }]) {
       check(await p.api.setLobbyAdventure(a) === false, `setLobbyAdventure(${JSON.stringify(a)}) is false in the preload`);
     }
     check(p.invoked.length === 0, 'no bad setLobbyAdventure reaches main');
@@ -138,7 +138,7 @@ const H = HOST.toString();
       'steam:host': { ok: true, lobby: L, evil: () => 1, extra: 'x' },
       'steam:set-adventure': 'yes',
       'steam:invite': 1,
-      'steam:join': { ok: true, host: 'nobody', scenario: 'tilly' },
+      'steam:join': { ok: true, host: 'nobody', adventure: 'tilly' },
     };
     const p = loadPreload((c) => answers[c]);
     const a = await p.api.available();
@@ -150,11 +150,11 @@ const H = HOST.toString();
     check(jo.ok === false, 'a join answer without a Steam id for its host is { ok: false }');
   }
   {
-    const p = loadPreload((c) => (c === 'steam:available' ? { ok: true, id: ME.toString(), name: 'n'.repeat(300), x: 1 } : c === 'steam:join' ? { ok: true, host: H, scenario: 'tilly', hash: 'abc', x: 1 } : undefined));
+    const p = loadPreload((c) => (c === 'steam:available' ? { ok: true, id: ME.toString(), name: 'n'.repeat(300), x: 1 } : c === 'steam:join' ? { ok: true, host: H, adventure: 'tilly', hash: 'abc', x: 1 } : undefined));
     const a = await p.api.available();
     check(a.ok === true && a.id === ME.toString() && a.name.length === 64 && !('x' in a), 'available() passes on ok, id and name (cut to 64)');
     const jo = await p.api.joinLobby(L);
-    check(JSON.stringify(jo) === JSON.stringify({ ok: true, host: H, scenario: 'tilly', hash: 'abc' }), 'joinLobby passes on ok, host, scenario and hash only');
+    check(JSON.stringify(jo) === JSON.stringify({ ok: true, host: H, adventure: 'tilly', hash: 'abc' }), 'joinLobby passes on ok, host, adventure and hash only');
     const p2 = loadPreload((c) => (c === 'steam:available' ? { ok: true, id: ME.toString(), name: '' } : undefined));
     check((await p2.api.available()).name === 'Player', 'an empty name becomes "Player"');
   }
@@ -257,7 +257,7 @@ const H = HOST.toString();
     const avail = await p.api.available();
     check(avail.ok === false, 'through the bridge: a refused available() is { ok: false }');
     w.mainFrame.url = 'app://game/index.html';
-    check(await p.api.setLobbyAdventure({ scenario: 'tilly', hash: 'abc' }) === true && w.lobbies[0].spec.data.scenario === 'tilly', 'through the bridge: setLobbyAdventure()');
+    check(await p.api.setLobbyAdventure({ adventure: 'tilly', hash: 'abc' }) === true && w.lobbies[0].spec.data.adventure === 'tilly', 'through the bridge: setLobbyAdventure()');
 
     const members = [];
     p.api.onMembers((m) => members.push(m));
@@ -276,7 +276,7 @@ const H = HOST.toString();
     // an invitation that arrived before the page listened
     w.steam.pageReset();
     const L2 = lobbyBig(77).toString();
-    w.remote[L2] = { members: [HOST, ME], owner: HOST, data: { protocol: '2', host: H } };
+    w.remote[L2] = { members: [HOST, ME], owner: HOST, data: { protocol: '3', host: H } };
     w.cb.join({ lobby_steam_id: BigInt(L2) });
     const joins = [];
     p.api.onJoinRequest((l) => joins.push(l));
