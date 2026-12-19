@@ -14,7 +14,7 @@
   },
   {
     "do": "interact",
-    "obj": "cub",
+    "obj": "machete_tin",
     "verb": "hand"
   },
   {
@@ -205,36 +205,16 @@
     "label": "\"Which way to the river?\""
   },
   {
-    "do": "interact",
-    "obj": "tito",
-    "verb": "talk"
-  },
-  {
     "do": "choose",
     "label": "\"How do I get across the gully?\""
-  },
-  {
-    "do": "interact",
-    "obj": "tito",
-    "verb": "talk"
   },
   {
     "do": "choose",
     "label": "\"Will anyone come looking for me?\""
   },
   {
-    "do": "interact",
-    "obj": "tito",
-    "verb": "talk"
-  },
-  {
     "do": "choose",
     "label": "\"What should I watch out for?\""
-  },
-  {
-    "do": "interact",
-    "obj": "tito",
-    "verb": "talk"
   },
   {
     "do": "choose",

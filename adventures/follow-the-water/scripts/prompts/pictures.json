@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.54,
+ "total_usd_est": 3.01,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -456,6 +456,83 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the opening's first scene: the Flores airstrip at dawn, the island town across the lake, the mail cart; the Cub takes off over it (Dec 19 2026, the narrated 20 s opening) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/edit_raw/pool_corners_edit.png",
+   "prompt": "scripts/prompts/pool_corners_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/pool_corners_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 8: the room's bottom corners repainted with its own foreground (mossy boulders and ferns) instead of the crash room's heliconia and orange flowers; a masked edit merged by build_rooms.py, only the mask taken (first try)"
+  },
+  {
+   "out": "backgrounds/edit_raw/ruin_corners_edit.png",
+   "prompt": "scripts/prompts/ruin_corners_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/ruin_corners_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 8: the room's bottom corners repainted with its own foreground (ruin blocks and roots) instead of the crash room's heliconia and orange flowers; a masked edit merged by build_rooms.py, only the mask taken (first try)"
+  },
+  {
+   "out": "backgrounds/edit_raw/aguada_corners_edit.png",
+   "prompt": "scripts/prompts/aguada_corners_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/aguada_corners_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 8: the room's bottom corners repainted with its own foreground (reeds and a sunken log) instead of the crash room's heliconia and orange flowers; a masked edit merged by build_rooms.py, only the mask taken (first try)"
+  },
+  {
+   "out": "backgrounds/edit_raw/chicle_corners_edit.png",
+   "prompt": "scripts/prompts/chicle_corners_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/chicle_corners_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 8: the room's bottom corners repainted with its own foreground (philodendron and bromeliads) instead of the crash room's heliconia and orange flowers; a masked edit merged by build_rooms.py, only the mask taken (first try)"
+  },
+  {
+   "out": "backgrounds/edit_raw/swath_corners_edit.png",
+   "prompt": "scripts/prompts/swath_corners_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/swath_corners_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 8: the room's bottom corners repainted with its own foreground (crash debris) instead of the crash room's heliconia and orange flowers; a masked edit merged by build_rooms.py, only the mask taken (first try)"
+  },
+  {
+   "out": "sprites/raw/croc_attack.png",
+   "prompt": "scripts/prompts/croc_attack.txt",
+   "refs": [
+    "backgrounds/raw/aguada.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crocodile bursting out of the reservoir and taking her (owner, Dec 19 2026): read into nell_croc_attack by build_sprites.py (first try)"
+  },
+  {
+   "out": "backgrounds/raw/aguada_hill.png",
+   "prompt": "scripts/prompts/aguada_hill.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the terrace at the top of the old steps across the reservoir, the optional crossing's reward (owner, Dec 19 2026) (480x270; 2.865-px grid, first try)"
   }
  ]
 }

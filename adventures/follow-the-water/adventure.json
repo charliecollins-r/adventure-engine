@@ -1,5 +1,9 @@
 {
   "schema_version": "1.0",
+  "flags": {
+    "croc_edge": "false",
+    "croc_lured": "false"
+  },
   "metadata": {
     "id": "follow-the-water",
     "title": "Follow the Water",
@@ -71,6 +75,7 @@
       },
       "stand_spot": {
         "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
+        "orchids": "high on the tree past the boulder: her Hand declines to pick them, from the path",
         "snake": "she keeps the whole heap between her and the snake: the rap comes from the near end"
       },
       "voice_pending": {
@@ -150,7 +155,7 @@
       }
     },
     "max_score": 21,
-    "max_bonus": 10,
+    "max_bonus": 12,
     "bonus_format": "Pruitt's lessons remembered: {bonus} of {max_bonus}",
     "bonus_none": "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
     "verb_nudge": true,
@@ -178,14 +183,14 @@
         "sprites": [
           {
             "file": "sprites/plane.png",
-            "frame_width": 60,
-            "frame_height": 17,
+            "frame_width": 120,
+            "frame_height": 33,
             "columns": 2,
             "frame_rate": 0,
             "frames": [
               0
             ],
-            "scale": 3,
+            "scale": 1.5,
             "at": [470, 535],
             "move": {
               "to": [760, 531],
@@ -197,14 +202,14 @@
           },
           {
             "file": "sprites/plane.png",
-            "frame_width": 60,
-            "frame_height": 17,
+            "frame_width": 120,
+            "frame_height": 33,
             "columns": 2,
             "frame_rate": 0,
             "frames": [
               0
             ],
-            "scale": 3,
+            "scale": 1.5,
             "rotate": -9,
             "at": [663.6, 559.6],
             "move": {
@@ -298,8 +303,8 @@
         "sprites": [
           {
             "file": "sprites/plane.png",
-            "frame_width": 60,
-            "frame_height": 17,
+            "frame_width": 120,
+            "frame_height": 33,
             "columns": 2,
             "frame_rate": 4,
             "frames": [
@@ -323,7 +328,7 @@
               1
             ],
             "loop": false,
-            "scale": 1.4,
+            "scale": 0.7,
             "at": [-160, 150],
             "move": {
               "to": [760, 230],
@@ -338,14 +343,14 @@
           },
           {
             "file": "sprites/plane.png",
-            "frame_width": 60,
-            "frame_height": 17,
+            "frame_width": 120,
+            "frame_height": 33,
             "columns": 2,
             "frame_rate": 0,
             "frames": [
               1
             ],
-            "scale": 1.4,
+            "scale": 0.7,
             "rotate": 22,
             "spin": 12,
             "at": [314.0, 146.3],
@@ -568,6 +573,7 @@
         "fire_pit",
         "crash_fire",
         "tin",
+        "machete_tin",
         "big_tree",
         "canopy_hole",
         "to_creek",
@@ -644,14 +650,14 @@
           "nudge": "Pruitt's rules: water, fire, get found."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I need tinder in the fire ring, termite-nest crumbs from the fig, then the lighter.",
@@ -816,8 +822,8 @@
       "objects": [
         "creek_water",
         "bamboo",
-        "bananas_plant",
         "banana_leaves",
+        "bananas_plant",
         "creek_to_falls",
         "creek_to_crash",
         "creek_to_pool",
@@ -900,14 +906,14 @@
           "nudge": "The creek's water, the bamboo's a pot."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should fill the bamboo at the creek.",
@@ -1043,14 +1049,14 @@
           "nudge": "The water goes down the quick way. I need the slow one."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         }
       ],
       "ambient_lighting": {
@@ -1150,14 +1156,14 @@
           "nudge": "This tree has tinder and rope on it."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should give the capuchin bananas from the creek.",
@@ -1266,14 +1272,14 @@
           "nudge": "From up here I can see the way."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         }
       ],
       "back_label": "Climb down",
@@ -1294,8 +1300,8 @@
         "champa",
         "smudge",
         "ceiba",
-        "hand_line",
         "gully",
+        "hand_line",
         "far_trail",
         "trail_to_crash",
         "trail_to_chicle",
@@ -1359,14 +1365,14 @@
           "nudge": "Somebody lives here."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should tie a liana round the ceiba for a hand line.",
@@ -1553,14 +1559,14 @@
           "nudge": "The burnt stump is fatwood."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "The path down to the cave is at the back left. I'll want a torch and boiled water.",
@@ -1692,14 +1698,14 @@
           "nudge": "Light and water."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "The torch flame leans into the stream passage. That's my way.",
@@ -1936,14 +1942,14 @@
           "nudge": "A fire on the open bar would be seen."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "The snake first: I'll rap the heap with the machete from the near end, and let it go.",
@@ -2111,9 +2117,8 @@
       },
       "walk_area": {
         "floor": [
-          [749, 551],
-          [742, 549],
-          [683, 563],
+          [673, 569],
+          [652, 566],
           [428, 581],
           [352, 608],
           [343, 633],
@@ -2121,9 +2126,8 @@
           [414, 664],
           [445, 617],
           [460, 606],
-          [604, 596],
-          [716, 584],
-          [738, 565]
+          [665, 590],
+          [675, 580]
         ]
       },
       "particles": [
@@ -2196,14 +2200,14 @@
           "nudge": "A good place to get my breath back."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
@@ -2317,14 +2321,14 @@
           "nudge": "Where the Cub came down."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
@@ -2463,14 +2467,14 @@
           "nudge": "Fruit I can name."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
@@ -2612,14 +2616,14 @@
           "nudge": "Not everything old is worth climbing."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
@@ -2674,9 +2678,8 @@
         "aguada_water",
         "bank",
         "croc",
-        "croc_lunge",
-        "croc_splash",
         "maya_wall",
+        "pebbles",
         "lilies",
         "sky_gap",
         "hill_steps",
@@ -2694,16 +2697,41 @@
       },
       "walk_area": {
         "floor": [
-          [168, 598],
+          [720, 588],
+          [714, 568],
+          [696, 562],
+          [571, 568],
+          [420, 564],
+          [260, 566],
+          [187, 579],
+          [164, 596],
           [185, 609],
           [252, 624],
           [425, 624],
-          [608, 620],
-          [747, 611],
-          [769, 592],
-          [666, 588],
-          [451, 588],
-          [187, 593]
+          [606, 620],
+          [702, 612]
+        ],
+        "zones": [
+          {
+            "flag": "croc_edge",
+            "value": "west",
+            "region": [
+              [0, 540],
+              [560, 540],
+              [560, 582],
+              [0, 582]
+            ]
+          },
+          {
+            "flag": "croc_edge",
+            "value": "east",
+            "region": [
+              [560, 540],
+              [960, 540],
+              [960, 582],
+              [560, 582]
+            ]
+          }
         ]
       },
       "particles": [
@@ -2754,14 +2782,14 @@
           "nudge": "Still water, and two eyes in it."
         },
         {
-          "text": "My machete is strapped behind the Cub's seat.",
+          "text": "My machete is lying across the survival tin by the Cub.",
           "when": [
             {
               "type": "not_has_item",
               "item": "machete"
             }
           ],
-          "nudge": "A bush pilot never flies without a blade."
+          "nudge": "A bush pilot never goes anywhere without a blade."
         },
         {
           "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
@@ -2806,6 +2834,123 @@
         ]
       },
       "ambient_audio": "audio/ambient_aguada.mp3"
+    },
+    {
+      "id": "aguada_hill",
+      "name": "The Old Steps",
+      "background_key": "aguada_hill",
+      "background_file": "backgrounds/aguada_hill.webp",
+      "objects": [
+        "hill_view",
+        "altar",
+        "hill_blocks",
+        "hill_down",
+        "aguada_hill_sulphur",
+        "aguada_hill_morpho",
+        "nell"
+      ],
+      "character": {
+        "x": 320,
+        "y": 600,
+        "facing": "right",
+        "sprite_set": "idle",
+        "object_id": "nell"
+      },
+      "walk_area": {
+        "floor": [
+          [256, 596],
+          [294, 628],
+          [396, 639],
+          [580, 634],
+          [718, 608],
+          [733, 567],
+          [713, 558],
+          [469, 558],
+          [261, 567]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [300, 60],
+            [760, 60],
+            [740, 320],
+            [320, 320]
+          ],
+          "count": 8,
+          "angle": 80,
+          "spread": 30,
+          "speed": 6,
+          "sway": 4,
+          "period": [6, 11],
+          "size": [1, 2],
+          "opacity": 0.3,
+          "color": [
+            255,
+            250,
+            225
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "Nothing to do up here but look. The way back is down the steps and along the wall.",
+          "nudge": "Look north."
+        },
+        {
+          "text": "My machete is lying across the survival tin by the Cub.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "machete"
+            }
+          ],
+          "nudge": "A bush pilot never goes anywhere without a blade."
+        },
+        {
+          "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "water",
+              "value": 4
+            }
+          ],
+          "nudge": "I'm thirsty. I should drink before I walk."
+        },
+        {
+          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "value": 2
+            }
+          ],
+          "nudge": "I'm worn out. I need to eat something."
+        }
+      ],
+      "sprite_filter": "brightness(0.9)",
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.55,
+            "y": 0.2,
+            "radius": 0.3,
+            "color": [
+              255,
+              245,
+              210
+            ],
+            "pulse_speed": 0.18,
+            "pulse_amount": 0.1,
+            "alpha": 0.1
+          }
+        ]
+      },
+      "ambient_audio": "audio/ambient_swath.mp3"
     }
   ],
   "items": [
@@ -3404,7 +3549,7 @@
           "then": [
             {
               "type": "message",
-              "text": "My Cub. One wing folded, the prop in the dirt. My machete's still strapped behind the seat, where every bush pilot down here keeps one."
+              "text": "My Cub. One wing folded, the prop in the dirt. I got the machete and the survival tin out of her before anything else; the machete's lying across the tin."
             }
           ]
         },
@@ -3429,22 +3574,8 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "machete"
-            },
-            {
-              "type": "set_flag",
-              "flag": "machete_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "machete",
-              "points": 1
-            },
-            {
               "type": "message",
-              "text": "I unbuckle the machete from behind the seat, scabbard and all. Now I can work."
+              "text": "Nothing more in her I can use. My machete's over on the tin."
             }
           ]
         },
@@ -3875,8 +4006,8 @@
       "name": "The fire",
       "description": "The fire.",
       "position": {
-        "x": 648,
-        "y": 482
+        "x": 662,
+        "y": 472
       },
       "size": {
         "width": 10,
@@ -3971,6 +4102,93 @@
         "y": 600,
         "facing": "left"
       }
+    },
+    {
+      "id": "machete_tin",
+      "name": "Machete",
+      "description": "My machete in its scabbard, lying across the tin.",
+      "position": {
+        "x": 352,
+        "y": 632
+      },
+      "size": {
+        "width": 100,
+        "height": 34
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Machete"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My machete, lying across the tin where I dropped it crawling out. Twenty inches of Collins steel, and the first thing anybody needs down here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "machete"
+            },
+            {
+              "type": "set_flag",
+              "flag": "machete_taken",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "machete",
+              "points": 1
+            },
+            {
+              "type": "message",
+              "text": "I pick up the machete, scabbard and all, and buckle it on. Now I can work."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You and me, then."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 466,
+        "y": 600,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/machete_tin.png",
+        "frame_width": 47,
+        "frame_height": 8,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "not_has_item",
+          "item": "machete"
+        }
+      ]
     },
     {
       "id": "big_tree",
@@ -4678,16 +4896,58 @@
       }
     },
     {
+      "id": "banana_leaves",
+      "name": "Banana leaves",
+      "description": "Huge torn banana leaves.",
+      "position": {
+        "x": 780,
+        "y": 20
+      },
+      "size": {
+        "width": 180,
+        "height": 360
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Banana leaves"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Leaves big enough to sleep under. If it rains tonight, I'll be glad of them."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not tonight's problem."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
       "id": "bananas_plant",
       "name": "Wild bananas",
       "description": "Wild banana plants with a bunch of small fruit.",
       "position": {
-        "x": 740,
-        "y": 260
+        "x": 735,
+        "y": 250
       },
       "size": {
-        "width": 80,
-        "height": 100
+        "width": 95,
+        "height": 130
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -4793,48 +5053,6 @@
         "y": 572,
         "facing": "right"
       }
-    },
-    {
-      "id": "banana_leaves",
-      "name": "Banana leaves",
-      "description": "Huge torn banana leaves.",
-      "position": {
-        "x": 780,
-        "y": 20
-      },
-      "size": {
-        "width": 180,
-        "height": 360
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Banana leaves"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Leaves big enough to sleep under. If it rains tonight, I'll be glad of them."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Not tonight's problem."
-            }
-          ]
-        }
-      ],
-      "look_range": false
     },
     {
       "id": "creek_to_falls",
@@ -6933,9 +7151,11 @@
                       "speaker": "tito",
                       "voice": "audio/voice/tito_bye.mp3"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "tito",
               "voice": "audio/voice/tito_hello.mp3"
             }
@@ -7121,9 +7341,11 @@
                       "speaker": "tito",
                       "voice": "audio/voice/tito_bye.mp3"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "tito",
               "voice": "audio/voice/tito_hello.mp3"
             }
@@ -7509,146 +7731,6 @@
       "look_range": false
     },
     {
-      "id": "hand_line",
-      "name": "Hand line",
-      "description": "My liana hand line, tied round the ceiba.",
-      "position": {
-        "x": 535,
-        "y": 380
-      },
-      "size": {
-        "width": 190,
-        "height": 80
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Hand line"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "My hand line, tied round the ceiba and down across the gully."
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "meter_add",
-              "meter": "energy",
-              "amount": -1
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
-              ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
-              "then": [
-                {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
-                }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "Hand over hand down the mud, across the stream on the stones, and up the roots on the far side."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "meter_add",
-              "meter": "energy",
-              "amount": -1
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
-              ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
-              "then": [
-                {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
-                }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "Hand over hand down the mud, across the stream on the stones, and up the roots on the far side."
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "machete",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Cut my own line? Not while I need it."
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 436,
-        "y": 472,
-        "facing": "right"
-      },
-      "look_range": false,
-      "line": {
-        "from": [535, 430],
-        "to": [720, 400],
-        "sag": 46,
-        "width": 3,
-        "color": [
-          92,
-          74,
-          40
-        ],
-        "twist": [
-          70,
-          92,
-          40
-        ]
-      }
-    },
-    {
       "id": "gully",
       "name": "Gully",
       "description": "A steep, muddy gully with a stream at the bottom.",
@@ -7952,6 +8034,146 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "hand_line",
+      "name": "Hand line",
+      "description": "My liana hand line, tied round the ceiba.",
+      "position": {
+        "x": 535,
+        "y": 380
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hand line"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My hand line, tied round the ceiba and down across the gully."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_add",
+              "meter": "energy",
+              "amount": -1
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 455],
+                [560, 520],
+                [620, 545],
+                [680, 480],
+                [720, 415]
+              ],
+              "seconds": 3.4,
+              "sprite_set": "rope",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ridge",
+                  "at": {
+                    "x": 640,
+                    "y": 660
+                  }
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Hand over hand down the mud, across the stream on the stones, and up the roots on the far side."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_add",
+              "meter": "energy",
+              "amount": -1
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [480, 455],
+                [560, 520],
+                [620, 545],
+                [680, 480],
+                [720, 415]
+              ],
+              "seconds": 3.4,
+              "sprite_set": "rope",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ridge",
+                  "at": {
+                    "x": 640,
+                    "y": 660
+                  }
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Hand over hand down the mud, across the stream on the stones, and up the roots on the far side."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cut my own line? Not while I need it."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 436,
+        "y": 472,
+        "facing": "right"
+      },
+      "look_range": false,
+      "line": {
+        "from": [535, 430],
+        "to": [720, 400],
+        "sag": 46,
+        "width": 3,
+        "color": [
+          92,
+          74,
+          40
+        ],
+        "twist": [
+          70,
+          92,
+          40
+        ]
+      }
     },
     {
       "id": "far_trail",
@@ -11022,7 +11244,7 @@
       },
       "size": {
         "width": 600,
-        "height": 150
+        "height": 115
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -11876,7 +12098,7 @@
         "y": 130
       },
       "size": {
-        "width": 470,
+        "width": 350,
         "height": 170
       },
       "visual": {
@@ -11988,11 +12210,11 @@
       "name": "Big tree",
       "description": "A huge old tree with its roots in the water.",
       "position": {
-        "x": 620,
+        "x": 680,
         "y": 0
       },
       "size": {
-        "width": 220,
+        "width": 160,
         "height": 520
       },
       "visual": {
@@ -13796,6 +14018,27 @@
                 "x": 190,
                 "y": 596
               }
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "aguada_seen",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "aguada_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge."
+                }
+              ]
             }
           ]
         },
@@ -13810,6 +14053,27 @@
                 "x": 190,
                 "y": 596
               }
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "aguada_seen",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "aguada_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge."
+                }
+              ]
             }
           ]
         }
@@ -13903,156 +14167,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out in the middle a knobbly log with two bumps on one end."
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "croc_warned",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "text": "A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out past the lilies two knobs on the water that haven't moved since I came."
             }
           ]
         },
@@ -14061,267 +14176,14 @@
           "when": [
             {
               "type": "flag_is",
-              "flag": "croc_warned",
+              "flag": "croc_lured",
               "value": "true"
             }
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "croc_warned",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "type": "message",
+              "text": "It's off at the far end after the stone. I'm still not putting a hand in its water."
             }
           ]
         },
@@ -14330,385 +14192,50 @@
           "when": [
             {
               "type": "flag_is",
-              "flag": "croc_warned",
+              "flag": "croc_lured",
               "value": "true"
             }
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
+              "type": "message",
+              "text": "It's off at the far end after the stone. I'm still not putting a hand in its water."
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_struck",
+              "value": "true"
+            }
+          ],
+          "then": []
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_struck",
+              "value": "true"
+            }
+          ],
+          "then": []
         },
         {
           "verb": "use_item",
           "item": "bamboo_tube",
           "when": [
             {
-              "type": "flag_not",
-              "flag": "croc_warned",
+              "type": "flag_is",
+              "flag": "croc_struck",
               "value": "true"
             }
           ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "bamboo_tube",
-          "when": [],
-          "then": [
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
-            }
-          ]
+          "then": []
         },
         {
           "verb": "use_item",
@@ -14724,7 +14251,7 @@
       ],
       "walk_to": {
         "x": 480,
-        "y": 590,
+        "y": 572,
         "facing": "up"
       },
       "look_range": false
@@ -14768,148 +14295,31 @@
           "verb": "hand",
           "when": [
             {
-              "type": "flag_not",
-              "flag": "croc_warned",
+              "type": "flag_is",
+              "flag": "croc_lured",
               "value": "true"
             }
           ],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
+              "type": "message",
+              "text": "It's off at the far end after the stone. I'm still not putting a hand in its water."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
             {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's off at the far end after the stone. I'm still not putting a hand in its water."
             }
           ]
         },
@@ -14918,659 +14328,39 @@
           "when": [
             {
               "type": "flag_is",
-              "flag": "croc_warned",
+              "flag": "croc_struck",
               "value": "true"
             }
           ],
-          "then": [
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "croc_warned",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+          "then": []
         },
         {
           "verb": "move",
           "when": [
             {
               "type": "flag_is",
-              "flag": "croc_warned",
+              "flag": "croc_struck",
               "value": "true"
             }
           ],
-          "then": [
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
-            }
-          ]
+          "then": []
         },
         {
           "verb": "use_item",
           "item": "bamboo_tube",
           "when": [
             {
-              "type": "flag_not",
-              "flag": "croc_warned",
+              "type": "flag_is",
+              "flag": "croc_struck",
               "value": "true"
             }
           ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "croc_warned",
-              "value": "true"
-            },
-            {
-              "type": "traverse",
-              "path": [
-                [480, 548]
-              ],
-              "seconds": 0.9,
-              "sprite_set": "walk",
-              "from_here": true,
-              "facing": "up",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "croc"
-                },
-                {
-                  "type": "show_object",
-                  "object": "croc_lunge"
-                },
-                {
-                  "type": "move_object",
-                  "object": "croc_lunge",
-                  "path": [
-                    [594, 514]
-                  ],
-                  "seconds": 0.6,
-                  "facing": "right",
-                  "then": [
-                    {
-                      "type": "move_object",
-                      "object": "croc_splash",
-                      "path": [
-                        [526, 518]
-                      ],
-                      "seconds": 0
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "croc_splash"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.4,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "croc_struck",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "croc_splash"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/splash.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.5
-                },
-                {
-                  "type": "message",
-                  "text": "Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [480, 604]
-                  ],
-                  "seconds": 0.7,
-                  "sprite_set": "walk",
-                  "facing": "up",
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "croc_struck",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [620, 442]
-                          ],
-                          "seconds": 3.0,
-                          "facing": "left",
-                          "then": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "croc_struck",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "croc_lunge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "croc"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "bamboo_tube",
-          "when": [],
-          "then": [
-            {
-              "type": "sequence",
-              "beats": [
-                {
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "croc_struck",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Back down to the edge, quick, while it's away. It never went away."
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [480, 548]
-                      ],
-                      "seconds": 0.9,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "croc"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "croc_lunge",
-                          "path": [
-                            [540, 554]
-                          ],
-                          "seconds": 0.55,
-                          "facing": "right",
-                          "then": [
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/splash.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "seconds": 0.6
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_splash",
-                              "path": [
-                                [492, 556]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "play_animation",
-                              "object": "croc_splash"
-                            },
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [505, 526]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "walk",
-                              "hide_at_end": true
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "croc_lunge",
-                              "path": [
-                                [620, 442]
-                              ],
-                              "seconds": 2.4,
-                              "facing": "left",
-                              "hide_at_end": true,
-                              "fade_out": 1.0
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "red_pulse",
-                              "seconds": 1.2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 4.1,
-                  "effects": [
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Water Lily",
-                      "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
-                      "sound": "audio/death.mp3"
-                    }
-                  ]
-                }
-              ],
-              "in_view": false
-            }
-          ]
+          "then": []
         }
       ],
       "walk_to": {
         "x": 480,
-        "y": 590,
+        "y": 572,
         "facing": "up"
       },
       "look_range": false
@@ -15672,8 +14462,8 @@
       },
       "sprite": {
         "file": "sprites/croc.png",
-        "frame_width": 68,
-        "frame_height": 11,
+        "frame_width": 22,
+        "frame_height": 6,
         "columns": 12,
         "rows": 1,
         "frame_rate": 3,
@@ -15681,65 +14471,6 @@
         "pass_through": false
       },
       "look_range": false
-    },
-    {
-      "id": "croc_lunge",
-      "name": "Crocodile",
-      "description": "Crocodile.",
-      "position": {
-        "x": 620,
-        "y": 442
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/croc_lunge.png",
-        "frame_width": 68,
-        "frame_height": 11,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 8,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "croc_splash",
-      "name": "Splash",
-      "description": "Splash.",
-      "position": {
-        "x": 526,
-        "y": 518
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/croc_splash.png",
-        "frame_width": 20,
-        "frame_height": 10,
-        "columns": 3,
-        "rows": 1,
-        "frame_rate": 6,
-        "scale": 2.0,
-        "loop": false,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
     },
     {
       "id": "maya_wall",
@@ -15769,8 +14500,205 @@
               "text": "Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old wall. The ruin's people drank from here."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [740, 574]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada_hill",
+                      "at": {
+                        "x": 320,
+                        "y": 600
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [740, 574]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada_hill",
+                      "at": {
+                        "x": 320,
+                        "y": 600
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A dry way over, block to block, if those eyes weren't lying in the water between. Something for it to look at first, somewhere else."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with it lying between me and the blocks. Something for it to look at first, somewhere else."
+            }
+          ]
         }
       ],
+      "walk_to": {
+        "x": 706,
+        "y": 592,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "pebbles",
+      "name": "Loose stones",
+      "description": "Pebbles and chips of old stone in the clay path.",
+      "position": {
+        "x": 300,
+        "y": 604
+      },
+      "size": {
+        "width": 150,
+        "height": 28
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Loose stones"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pebbles and chips of the old wall's stone, loose in the clay. Pruitt said a crocodile turns to any splash in its water: that's how you get past one, you give it something to go and look at."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's still nosing about the far end where the stone went in. Now, if I'm going over."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, and a V of ripples heads off after the splash."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/splash.mp3"
+            },
+            {
+              "type": "move_object",
+              "object": "croc",
+              "path": [
+                [250, 466]
+              ],
+              "seconds": 3.0
+            },
+            {
+              "type": "set_flag",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 380,
+        "y": 616,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -15813,6 +14741,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 420,
+        "y": 596,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -15878,25 +14811,112 @@
         },
         {
           "verb": "move",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
           "then": [
             {
-              "type": "message",
-              "text": "Old steps climbing away from the water, south and uphill. The river's north."
+              "type": "traverse",
+              "path": [
+                [740, 574]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada_hill",
+                      "at": {
+                        "x": 320,
+                        "y": 600
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "croc_lured",
+              "value": "true"
+            }
+          ],
           "then": [
             {
-              "type": "message",
-              "text": "Worn stone steps, mossy at the edges. They go the wrong way for me."
+              "type": "traverse",
+              "path": [
+                [740, 574]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada_hill",
+                      "at": {
+                        "x": 320,
+                        "y": 600
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": []
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": []
         }
       ],
+      "walk_to": {
+        "x": 480,
+        "y": 572,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -16015,6 +15035,285 @@
         "columns": 8,
         "rows": 1,
         "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hill_view",
+      "name": "The view north",
+      "description": "The forest falling away to a brown river far off.",
+      "position": {
+        "x": 230,
+        "y": 100
+      },
+      "size": {
+        "width": 600,
+        "height": 250
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The view north"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_hill",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "The whole valley north, treetops like a green sea, and the river winding through it, brown and wide. Pruitt's rule in country you don't know: climb and look before you walk. From up here a river shows you a day's walk in a minute, and that one's the road out."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "altar",
+      "name": "Carved altar",
+      "description": "A round carved stone, drum-shaped, mossy on top.",
+      "position": {
+        "x": 500,
+        "y": 380
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Carved altar"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_altar",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "A round altar stone carved with glyphs, on the hill above the reservoir. Pruitt again: old stones mean old water. Where people built to stay, there was water all year, and the Maya built to stay."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cool and gritty, worn smooth where hands have rested on it for a thousand years."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 580,
+        "y": 562,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "hill_blocks",
+      "name": "Tumbled blocks",
+      "description": "Gray wall blocks fallen in the ferns.",
+      "position": {
+        "x": 720,
+        "y": 600
+      },
+      "size": {
+        "width": 240,
+        "height": 120
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tumbled blocks"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "More of the old wall, tumbled into the ferns. They built this hill with their hands."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "hill_down",
+      "name": "Down the steps",
+      "description": "The old stair going back down to the water.",
+      "position": {
+        "x": 90,
+        "y": 430
+      },
+      "size": {
+        "width": 190,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Down the steps"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The old stair going back down to the reservoir, and the wall blocks along the water."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back down and along the wall while it's still nosing round the far end."
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "aguada",
+                  "at": {
+                    "x": 708,
+                    "y": 582
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back down and along the wall while it's still nosing round the far end."
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.5,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "aguada",
+                  "at": {
+                    "x": 708,
+                    "y": 582
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 280,
+        "y": 600,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "aguada_hill_sulphur",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 312,
+        "y": 364
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sulphur.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "aguada_hill_morpho",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 792,
+        "y": 334
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/morpho.png",
+        "frame_width": 11,
+        "frame_height": 7,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true
       },
@@ -16690,6 +15989,19 @@
           "right"
         ]
       },
+      "croc_attack": {
+        "file": "sprites/nell_croc_attack.png",
+        "frame_width": 310,
+        "frame_height": 94,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
       "sit": {
         "file": "sprites/nell_sit.png",
         "frame_width": 98,
@@ -16747,9 +16059,10 @@
       "id": "water",
       "label": "Water",
       "max": 12,
-      "initial": 8,
+      "initial": 12,
       "cost_per_move": 1,
       "color": "#5ab4e6",
+      "tip": "Every walk to another place costs a drop. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
       "warnings": [
         {
           "at": 3,
@@ -16895,8 +16208,9 @@
       "id": "energy",
       "label": "Energy",
       "max": 5,
-      "initial": 4,
+      "initial": 5,
       "color": "#e6b85a",
+      "tip": "Hard work wears it down. Eat to get it back: wild bananas, cut with the machete, or fruit fallen in the grove.",
       "warnings": [
         {
           "at": 1,
@@ -16958,6 +16272,203 @@
           "type": "message",
           "text": "¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.",
           "speaker": "tito"
+        }
+      ]
+    },
+    {
+      "id": "croc_settles",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "ruin"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_lured",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "croc_lured",
+          "value": "false"
+        },
+        {
+          "type": "set_flag",
+          "flag": "croc_edge",
+          "value": "false"
+        },
+        {
+          "type": "move_object",
+          "object": "croc",
+          "path": [
+            [620, 442]
+          ],
+          "seconds": 0.1
+        }
+      ]
+    },
+    {
+      "id": "croc_strikes_west",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "aguada"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_edge",
+            "value": "west"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_struck",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_lured",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "croc_struck",
+          "value": "true"
+        },
+        {
+          "type": "hide_object",
+          "object": "croc"
+        },
+        {
+          "type": "play_pose",
+          "facing": "right",
+          "steps": [
+            {
+              "sprite_set": "croc_attack",
+              "seconds": 4.1,
+              "at_frame": 6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.8
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Water Lily",
+              "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+              "sound": "audio/death.mp3"
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse",
+              "seconds": 1.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "croc_strikes_east",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "aguada"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_edge",
+            "value": "east"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_struck",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_lured",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "croc_struck",
+          "value": "true"
+        },
+        {
+          "type": "hide_object",
+          "object": "croc"
+        },
+        {
+          "type": "play_pose",
+          "facing": "left",
+          "steps": [
+            {
+              "sprite_set": "croc_attack",
+              "seconds": 4.1,
+              "at_frame": 6,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/splash.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.8
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "game_over",
+              "result": "lose",
+              "title": "Water Lily",
+              "reason": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+              "sound": "audio/death.mp3"
+            }
+          ]
+        },
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "visual_cue",
+              "cue": "red_pulse",
+              "seconds": 1.2
+            }
+          ]
         }
       ]
     }

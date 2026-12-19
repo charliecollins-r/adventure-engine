@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_croc_attack.png",
+  "frame_width": 310,
+  "frame_height": 94,
+  "columns": 20,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

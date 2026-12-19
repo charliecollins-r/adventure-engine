@@ -42,10 +42,12 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                                 she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
-    sprites/croc.png, croc_lunge.png, croc_splash.png   the reservoir crocodile at rest (eyes, snout, back, its body
-                                               under the water), lunging with a bow wave, and its splash, drawn here
+    sprites/croc.png                           the reservoir crocodile at rest: eyes and snout above the water, drawn here
+    sprites/nell_croc_attack.png               the crocodile bursting out beside her, a hero sprite set (Gemini's
+                                               sprites/raw/croc_attack.png composed with her own frames)
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
+    sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
@@ -464,13 +466,20 @@ assert len(pl) == 2, len(pl)
 (sl1, own1), p2 = pl
 own1 = own1.copy()
 own1[:, 600 - sl1[1].start:] = False
-PLANE_W = 40                                    # game pixels from tail to spinner: a plane passing low over the valley
+PLANE_W = 80                                    # sheet pixels from tail to spinner, twice the game's grid (owner, Dec 19 2026:
+                                                # a little higher density); the intro draws it at half scale
 pc = [read(pl_rgb, p, (p[0][1].stop - p[0][1].start) / PLANE_W) for p in ((sl1, own1), p2)]
 pcc, PW, PH = S.cells(pc, anchor='feet', pad=1)
 save(pcc, 'plane', frame_rate=0)
 
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 it_rgb, its = figures('items/raw/items.png', 1500, row_height=280, gradient=True, group=10)
+# Reading order by each object's centre, three rows of four (owner, Dec 19 2026: the mirror icon was the torch). Rows by
+# top edge // 280 put the tall ones (the steaming tube, the burning torch) a row early and shifted eight names.
+_cy = lambda p: (p[0][0].start + p[0][0].stop) / 2
+_cx = lambda p: (p[0][1].start + p[0][1].stop) / 2
+_by_y = sorted(its, key=_cy)
+its = [q for r in range(0, len(_by_y), 4) for q in sorted(_by_y[r:r + 4], key=_cx)]
 NAMES = ['lighter', 'machete', 'tinder', 'bamboo_tube', 'tube_creek', 'tube_boiled', 'bananas', 'mirror',
          'liana', 'ocote', 'torch', 'green_leaves']
 assert len(its) == len(NAMES), len(its)
@@ -563,13 +572,9 @@ SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbk
             '.kkkk........kkkkkk........kkk...']]
 save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
 
-# ── the crocodile in the old reservoir, drawn here pixel by pixel (a Morelet's crocodile, real in these lowlands; aguada
-# view). Round 7's panel (Dec 19 2026): the first one, eyes and snout alone, read as a stick. Now twice as tall: at rest
-# the eyes, the snout's knobs and the ridge of its back above the water with its dark body under the surface (blinking
-# now and then); lunging, its head and back up out of the water with a white bow wave in front and a wake (two frames,
-# the spray shifting). Drawn head to the LEFT (toward the path), so the generator runs it with facing "right" (as drawn)
-# when it comes for Nell and "left" (mirrored) when it turns away. A splash in three frames (spray, spray high, the
-# ring left on the water) for the warning and the death, played once (`loop: false`).
+# ── the crocodile in the old reservoir at rest, drawn here pixel by pixel (a Morelet's crocodile, real in these
+# lowlands; aguada view): its eyes and the snout's knobs above the water, blinking now and then. The rings it leaves
+# (SPLASH's last frame) end its attack below.
 CROC_PIX = {'k': OUTLINE, 'g': (52, 66, 34), 'G': (84, 100, 52), 'h': (118, 130, 70), 'L': (176, 168, 104),
             'y': (236, 214, 72), 't': (230, 226, 200), 'w': (236, 244, 236), 'W': (186, 214, 196),
             'r': (150, 184, 156), 's': (16, 36, 24)}
@@ -585,37 +590,13 @@ CROC_REST = ['...........kkk..kkk..............................',
              '...ss........ss...............ss...........ssss...',
              '..............................................ss..']
 CROC_BLINK = [CROC_REST[0], CROC_REST[1].replace('y', 'g'), *CROC_REST[2:]]
-CROC_LUNGE = ['..........kkk..kkk................................',
-              '.....kkkkkhyGkkhyGk...............................',
-              '....khhGGGGGGGGGGGGk....k..k..k..k..k..k..........',
-              '.w.kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
-              'w..ktttktktLLLLkggggggggggggggggggggggggggkk......',
-              '.w.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
-              'ww.kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
-              'wWwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
-              '.wwwwwwWwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwww..',
-              'ww.wWwwrwWwwrrwwrrrrssssssssssssssssssrrrrrrrwwrr.',
-              'w....rr.w.rr..rr..........................rr...ww.']
-CROC_LUNGE2 = [*CROC_LUNGE[:3],
-               'w..kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
-               '.w.ktttktktLLLLkggggggggggggggggggggggggggkk......',
-               'ww.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
-               'w..kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
-               'Wwwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
-               'wwwWwwwwwWwwwwwWwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwww..',
-               '.wwWwwrrwWwwrrwwrrrrssssssssssssssssssrrrrrrrrwwr.',
-               '..w..rr..w.rr..rr........................rr..ww...']
-# twelve feet of crocodile beside a woman of five and a half: the back and tail drawn above are stretched by repeating
-# a run of the scutes (columns 22-39, six scutes) once, so it is about as long as she is tall in game pixels
-CROC_W = 68
+# owner, Dec 19 2026: at rest it is mostly hidden, eyes and the snout's knobs above the water and a ripple, so the
+# burst beside her (nell_croc_attack below) is a surprise; the lunge and splash sheets went with the old warning
+def croc_head(rows):
+    return [r[:22] for r in rows[:6]]
 
 
-def croc_long(rows):
-    return [(r[:40] + r[22:40] + r[40:]).ljust(CROC_W, '.')[:CROC_W] for r in (x.ljust(50, '.') for x in rows)]
-
-
-save([pix(croc_long(f), CROC_PIX) for f in [CROC_REST] * 11 + [CROC_BLINK]], 'croc', frame_rate=3)
-save([pix(croc_long(f), CROC_PIX) for f in (CROC_LUNGE, CROC_LUNGE2)], 'croc_lunge', frame_rate=8)
+save([pix(croc_head(f), CROC_PIX) for f in [CROC_REST] * 11 + [CROC_BLINK]], 'croc', frame_rate=3)
 SPLASH = [['....................',
            '....................',
            '....................',
@@ -646,7 +627,30 @@ SPLASH = [['....................',
            '.r....rrrrrrrr....r.',
            '..rrr..........rrr..',
            '.....rrrrrrrrrr.....']]
-save([pix(f, CROC_PIX) for f in SPLASH], 'croc_splash', frame_rate=6, loop=False)
+
+# ── the machete lying across the open survival tin in the crash room (owner, Dec 19 2026: the first thing a player
+# needs, in plain sight and drawn to be picked up): a broad bush blade in Collins grey with a light edge, a dark wooden
+# grip with a brass rivet, one game pixel of outline round it, lying a little uphill; a glint runs down the blade once
+# every two seconds (frames 9-11), so it reads as something to take ─────────────────────────────────────────────────
+MACHETE_PIX = {'k': OUTLINE, 'l': (226, 228, 230), 'b': (160, 162, 166), 'd': (104, 106, 112), 'g': (52, 50, 48),
+               'H': (92, 50, 32), 'h': (140, 88, 56), 'r': (230, 224, 106), 'w': (255, 255, 250)}
+MACHETE = ['......................................kkkkkk..',
+           '..........................kkkkkkkkkkkklllllk..',
+           '.................kkkkkkkkklllllllllllbbbbbbdk.',
+           '.............kkkkllllllllbbbbbbbbbbbbbbbbbbbdk.',
+           'kkkkkkkkkkkkkgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdk..',
+           'khHhHHrHHhHhkgbbbbbbbbbbbbbbbbbbbbbbbbbbbdddk..',
+           'kHHHHHHHHHHHkgddddddddddddddddddddddddddkkkk...',
+           '.kkkkkkkkkkk.kkkkkkkkkkkkkkkkkkkkkkkkkkk.......']
+def machete_glint(x, big):
+    rows = [list(r) for r in MACHETE]
+    for dx, dy in ([(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)] if big else [(0, 0)]):
+        if 0 <= dy + 3 < len(rows) and rows[dy + 3][x + dx] != '.':
+            rows[dy + 3][x + dx] = 'w'
+    return [''.join(r) for r in rows]
+save([pix(MACHETE, MACHETE_PIX)] * 9 + [pix(machete_glint(x, big), MACHETE_PIX)
+                                        for x, big in ((18, False), (27, True), (36, False))],
+     'machete_tin', frame_rate=6)
 
 # ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
 # stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────
@@ -664,6 +668,75 @@ BLOCK = ['..kkkkkkkk..',
          '.kgggggggggk',
          '..kkkkkkkk..']
 save([np.rot90(pix(BLOCK, BLOCK_PIX), -i).copy() for i in range(4)], 'stone_block', frame_rate=10)
+
+# ── the crocodile's attack (owner, Dec 19 2026: "as soon as they get anywhere close to it, have a crocodile actually
+# pop out as a sprite. And death."): a hero sprite set (`croc_attack`) played where she stands on the reservoir's bank
+# (play_pose sprite_set), so it lands beside her wherever she stops. The croc is Gemini's (sprites/raw/croc_attack.png,
+# prompts/croc_attack.txt, one call): a bow wave, the burst with its jaws open, the snap, the crash back in a fountain
+# of spray, the spray falling. Drawn facing right, mirrored here so it comes from the water at her right and lunges
+# left at her; read at a step that makes the burst about 80 game pixels tall (she is 87), its waterline set 14 pixels
+# above her feet (the pond's edge behind her on the bank). Frames: she stands as the wave comes (twice, nearer), the
+# burst, the snap with her toppling into its jaws (the faint's third frame), the crash and the spray with her gone,
+# then the rings on the water, held under the card.
+CA_RAW = 'sprites/raw/croc_attack.png'
+ca_rgb, ca_mask = S.keyed(CA_RAW)
+ca_mask[405:411] = False                     # the two waterlines Gemini drew right across the sheet
+ca_mask[706:] = False
+CA_CUT = (405, 706)                          # each row's waterline: the figures end on it
+ca = S.components(ca_mask, 800, None, 6)
+assert len(ca) == 5, len(ca)
+# in reading order by each figure's waterline (row), then left to right: the low bow wave starts lower than the burst
+ca = sorted(ca, key=lambda p: (p[0][0].stop > 450, p[0][1].start))
+CA_STEP = (CA_CUT[0] - ca[1][0][0].start) / 80          # the burst, 80 game pixels tall
+
+
+def read_open(rgb, piece, step, cut):
+    """read() for spray: no holes filled (the gaps between drops stay open), cut at the row's waterline."""
+    sl, own = piece
+    own = own.copy()
+    own[max(0, cut - sl[0].start):] = False
+    crop = S.rgba(rgb, sl, own)
+    g = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+
+
+ca_cells = [S.mirror(read_open(ca_rgb, p, CA_STEP, CA_CUT[1] if p[0][0].stop > 450 else CA_CUT[0])) for p in ca]
+WATERLINE = 14
+nell_side = idle[1][0]
+nfx, nfy = S.feet_xy(nell_side)
+topple = fall[2]
+tfx, tfy = ground_x(topple, 0.55)
+# (cell, left edge x from her feet, bottom y above her feet): the croc's pieces sit on the waterline
+CA_FRAMES = [
+    [(nell_side, -nfx, 0), (ca_cells[0], 44, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[0], 24, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[0], 8, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[1], 0, WATERLINE)],
+    [(topple, -tfx, 0), (ca_cells[2], -26, WATERLINE)],
+    [(ca_cells[3], -24, WATERLINE)],
+    [(ca_cells[4], -14, WATERLINE)],
+]
+RINGS = pix(SPLASH[2], CROC_PIX)
+CA_FRAMES.append([(RINGS, -RINGS.shape[1] // 2 + 4, WATERLINE - 4)])
+
+
+def foot_row(c):
+    """The row below the lowest opaque pixel: where a piece stands."""
+    return int(np.nonzero((c[..., 3] > 0).any(1))[0][-1]) + 1
+
+
+reach = max(max(abs(x), abs(x + c.shape[1])) for f in CA_FRAMES for c, x, _ in f)
+top = max(foot_row(c) + y for f in CA_FRAMES for c, _, y in f)
+CAW, CAH = 2 * int(np.ceil(reach)) + 2, int(top) + 1
+attack = []
+for f in CA_FRAMES:
+    cell = np.zeros((CAH, CAW, 4), np.uint8)
+    for c, x, y in f:
+        S.paste(cell, c, int(round(CAW / 2 + x)), CAH - y - foot_row(c))
+    attack.append(cell)
+order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]
+save([[attack[i] for i in order]], 'nell_croc_attack', frame_rate=8, loop=False, directions=['right'])
+POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': 9}
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

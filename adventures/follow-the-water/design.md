@@ -71,6 +71,8 @@ of the place, so the first adventure most people try feels bigger. None is on th
 the first minutes and is reached on screen (she walks off toward it and arrives from the matching side):
 
 ```
+                                            [aguada_hill]  (optional: across the reservoir)
+                                                 :
        [pool]                          [ruin] -- [aguada]
          |                               |
       [creek] -- [CRASH] -- [fig] -------+
@@ -84,7 +86,8 @@ the first minutes and is reached on screen (she walks off toward it and arrives 
 | `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus) |
 | `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
 | `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs two steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
-| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile in the open water (drawn in code: eyes, snout and back above the water, its body dark below; round 7 drew it twice as tall, and a lunging sheet with a bow wave) | danger: the crocodile at the water's edge (owner, Dec 18 2026: get too close to the edge and it gets you): the clay path is the floor and safe; the grass bank is the edge, walked onto only on a Move, Hand or the bamboo on the bank or the pond; a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way) |
+| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile far out in the open water (only its eyes and snout above the surface, drawn in code) | danger: the crocodile at the water's edge (owner, Dec 19 2026: a thought on entering, then death the moment she gets close): her first step in she says she'll keep to the clay path, well back from the edge; the path is safe; the grass bank above it is a floor zone, and wherever she comes to rest on it the crocodile bursts out of the water beside her (her own sprite set `croc_attack`, from one Gemini sheet); a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way); going for them without the safe way walks her onto the bank, and the croc takes her |
+| `aguada_hill` The Old Steps | across the reservoir, up the old steps (optional, Dec 19 2026, the owner's side quest) | a terrace of Maya paving at the top of the old stair, a carved drum altar, and the valley north to the brown river | the crossing: the pebbles' Look gives Pruitt's rule (a crocodile turns to any splash: give it something to go and look at); a stone pitched to the far west end sends the croc after it (`croc_lured`), the bank is safe while it noses there, and the old wall or the steps take her along the reeds and the wall blocks (a dip to black) to the terrace; two bonus lessons (the view north: climb and look; the altar: old stones mean old water); back at the ruin the croc settles back and the next visit needs another stone; never on the way to the win |
 
 No item moved: the main chain stays as short as it was. The fruit is a second way to Energy, not a gate.
 
@@ -176,7 +179,7 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
 | Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
 | Ancient History | ruin, Hand or Move on the stair | she climbs two steps; a block rocks under her boot and bounces down past her (shown), she backs down | the same climb, the stair goes, she slides to its foot and collapses there |
-| Water Lily | old reservoir, walking onto the bank at the water's edge (Move, Hand or the bamboo on the bank or the pond) | Tito ("a lagarto as long as my canoe"), the croc in plain sight, the bank's Look; the first time onto the edge the crocodile lunges in beside her with a bow wave and a splash, and she backs off up the path | played on screen: it comes up the bank to her, a splash and a shake, she is pulled in, it turns away, then the card |
+| Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look; no second chance (owner, Dec 19 2026) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
 | Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
 
 Don Tito warns about the snake, raw water and the river ("What should I watch out for?"), and since round 7 the ruin's
@@ -185,9 +188,10 @@ loose steps and the crocodile in the old pond, and points her to the fallen frui
 ## Score
 
 21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
-white smoke 1, the flash 2) and ten bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
+white smoke 1, the flash 2) and twelve bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
 the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit; since round 7, Dec 19
-2026, the stela and the reservoir's bank) as `bonus: true` points.
+2026, the stela and the reservoir's bank; the view north and the altar on the terrace across the reservoir, Dec 19
+2026) as `bonus: true` points.
 
 ## The intro (about 20 s, `setting.intro_scenes`)
 

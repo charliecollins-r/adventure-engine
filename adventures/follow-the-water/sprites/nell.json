@@ -50,6 +50,12 @@
     "getup": {
       "frame_width": 98,
       "frame_height": 86
+    },
+    "croc_attack": {
+      "frame_width": 310,
+      "frame_height": 94,
+      "frames": 20,
+      "snap_frame": 9
     }
   },
   "hands": {

@@ -7,7 +7,36 @@
         "view": "crash"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
+    "name": "crash-take-machete",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ],
+      "line": "buckle it on"
+    }
   },
   {
     "name": "crash-kneel-at-fire",
@@ -958,15 +987,23 @@
     "effects": [
       {
         "type": "set_view",
-        "view": "aguada"
+        "view": "ruin"
       }
     ],
-    "wait": 1500,
+    "wait": 2500,
     "expect": {
       "visible": [
         "croc"
-      ]
-    }
+      ],
+      "line": "has eyes"
+    },
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ruin_to_aguada",
+        "verb": "move"
+      }
+    ]
   },
   {
     "name": "aguada-bank-look",
@@ -989,7 +1026,7 @@
     }
   },
   {
-    "name": "aguada-croc-warning",
+    "name": "aguada-croc-burst",
     "effects": [
       {
         "type": "set_view",
@@ -1004,11 +1041,10 @@
       }
     ],
     "clicks": true,
-    "wait": 2200,
+    "wait": 2900,
     "expect": {
-      "line": "comes for the bank",
-      "visible": [
-        "croc_lunge"
+      "hidden": [
+        "croc"
       ]
     }
   },
@@ -1018,11 +1054,6 @@
       {
         "type": "set_view",
         "view": "aguada"
-      },
-      {
-        "type": "set_flag",
-        "flag": "croc_warned",
-        "value": "true"
       }
     ],
     "steps": [
@@ -1038,6 +1069,65 @@
     "expect": {
       "game_over": "lose",
       "reason": "Water Lily"
+    },
+    "clicks": true
+  },
+  {
+    "name": "aguada-croc-lured",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pebbles",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "croc"
+      ],
+      "line": "V of ripples"
+    }
+  },
+  {
+    "name": "aguada-hill",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pebbles",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "hill_steps",
+        "verb": "move"
+      },
+      {
+        "do": "interact",
+        "obj": "hill_view",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "aguada_hill_sulphur"
+      ],
+      "line": "climb and look"
     }
   }
 ]

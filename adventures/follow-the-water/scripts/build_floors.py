@@ -56,7 +56,7 @@ FLOORS = {
                (300, 640), (190, 600), (150, 533)],
               [[425, 400, 215, 190]]),           # the driftwood heap
     # the five side views (Dec 18 2026): the open sand, plaza, bank and lane each painting shows, kept off the water
-    'pool': ([(330, 598), (420, 566), (560, 556), (690, 546), (750, 530), (780, 548), (760, 572), (730, 598),
+    'pool': ([(330, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
               (600, 612), (470, 620), (430, 680), (330, 680), (318, 630)], []),
     'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (800, 550), (790, 600), (700, 640),
                (520, 680), (330, 680), (220, 622)], []),       # not up the lane: she'd stand as big as life far off
@@ -68,8 +68,15 @@ FLOORS = {
               (900, 545), (820, 582), (700, 602), (560, 612), (420, 640), (300, 650), (180, 622)],
              [[630, 488, 85, 62],                # a fallen block on the plaza
               [120, 460, 200, 62]]),             # the stela's foot and the carved blocks beside it
-    'aguada': ([(130, 596), (170, 578), (300, 574), (500, 572), (650, 572), (780, 576), (800, 592), (760, 626),
-                (600, 636), (400, 640), (250, 640), (170, 622)], []),
+    # the clay path and, above it, the grass bank up to the water's edge (owner, Dec 19 2026: the bank is the
+    # crocodile's, a floor zone in build_adventure.py; she can walk onto it, and it kills)
+    # (round 8: the east end stops short of the reeds the corner repaint put at the right)
+    'aguada': ([(130, 596), (170, 566), (260, 550), (400, 548), (560, 552), (700, 546), (735, 556), (745, 590),
+                (720, 626), (600, 636), (400, 640), (250, 640), (170, 622)], []),
+    # the terrace at the top of the old steps across the reservoir (the optional crossing, Dec 19 2026): the paving in
+    # front of the altar, short of the ferns and tumbled blocks in the near corners
+    'aguada_hill': ([(240, 552), (480, 542), (720, 542), (760, 560), (740, 620), (580, 650), (400, 655), (280, 642),
+                     (230, 600)], []),
 }
 
 
