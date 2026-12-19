@@ -17,6 +17,8 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
 SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all."
 NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
+# the first chow's one warning before Tank's question at the table (no near miss there since Dec 19 2026)
+TANK_TIP = "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\""
 CHOW_PAUSE = 2.5   # seconds of quiet in the cell before the slot bangs for the first chow (round 20)
 CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
 # the drop never goes through the wand (round 17)
@@ -56,7 +58,8 @@ def forced_chow():
             BEAT_(*chow_count(), *([SF("slip_day", "old")] if slip else [])),
             *lead,
             BEAT_(M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
-            after_said(NOT_A_QUESTION, HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), gap=0.3),
+            after_said(NOT_A_QUESTION, M(TANK_TIP, lock_input=True, speaker="Dunleavy"), gap=0.3),
+            after_said(TANK_TIP, HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), gap=0.3),
             BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
             in_view=False)]
     # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him

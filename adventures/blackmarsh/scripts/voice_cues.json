@@ -5465,19 +5465,6 @@
         }
       ]
     },
-    "h3_144": {
-      "text": "\"...Kidding. Obviously.\"",
-      "file": "audio/voice/h3_144.mp3",
-      "parts": [
-        {
-          "voice": "gus",
-          "take": "b3_11_chow_hall",
-          "prompt": "[quick, nervous] \"...Kidding. Obviously.\"",
-          "start": 62.324,
-          "end": 63.985
-        }
-      ]
-    },
     "h3_145": {
       "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
       "file": "audio/voice/h3_145.mp3",
@@ -7017,18 +7004,6 @@
           "prompt": "[slow, gentle, gruff] Your neighbour. The old man. Took care of me my first year. You get him something nice.",
           "start": 1.644,
           "end": 8.14
-        }
-      ]
-    },
-    "b4_tank_next": {
-      "text": "\"Next time, new man.\"",
-      "file": "audio/voice/b4_tank_next.mp3",
-      "parts": [
-        {
-          "voice": "tank",
-          "take": "b4_tank",
-          "prompt": "[slow, low] Next time, new man.",
-          "start": 8.14
         }
       ]
     },

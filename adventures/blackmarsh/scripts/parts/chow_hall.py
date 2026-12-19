@@ -85,11 +85,9 @@ def tank_talk():
         CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
                                              M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank"),
                                              IF([F("chow_left", "2")], copy.deepcopy(RUIZ_LESSON))]),
-        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
-        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"),
-                                  M("\"Next time, new man.\"", speaker="Tank"),   # his answer waits for both of Gus's lines
-                                  SF("tank_warned")], [NF("tank_warned")]),
-        CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
+        # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
+        # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
+        CH("\"Get your own.\"", [SF("tank_standing"), SOUND("tray_clank"), DELAY(1.2, [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
@@ -107,8 +105,8 @@ add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
 ], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
-# Tank on his feet after the near miss (build_props.py tank(): the same sheet as the seated Tank), in his seat's place:
-# the same table edge under him, the same answers while he stands; he sits again by the next meal
+# Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
+# his seat's place, the same table edge under him, as the Food Fight card comes up
 add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
         color=PERSON, sprite=sp("chow_tank_stand", 67, 77), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 

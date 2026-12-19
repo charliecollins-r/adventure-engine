@@ -1374,11 +1374,6 @@
    {
     "type": "set_view",
     "view": "chow_hall"
-   },
-   {
-    "type": "set_flag",
-    "flag": "tank_warned",
-    "value": "true"
    }
   ],
   "steps": [
@@ -2459,7 +2454,7 @@
   "wait": 3000
  },
  {
-  "name": "r4-tank-near-miss",
+  "name": "chow-tank-stands",
   "effects": [
    {
     "type": "stop_hiding"

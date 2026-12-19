@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "644",
-        "label": "of 815 different lines voiced (1,575 of 1,863 counting repeats)"
+        "n": "642",
+        "label": "of 814 different lines voiced (1,560 of 1,864 counting repeats)"
       },
       {
         "n": "11",
@@ -11635,83 +11635,31 @@
                           "label": "\"Get your own.\"",
                           "then": [
                             {
-                              "type": "sequence",
-                              "beats": [
-                                {
-                                  "effects": [
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "tank_warned",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "message",
-                                      "text": "\"Get your own.\"",
-                                      "voice": "audio/voice/ch_tank_own.mp3"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "tank_standing",
-                                      "value": "true"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "message",
-                                      "text": "\"...Kidding. Obviously.\"",
-                                      "voice": "audio/voice/h3_144.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "message",
-                                      "text": "\"Next time, new man.\"",
-                                      "speaker": "Tank",
-                                      "voice": "audio/voice/b4_tank_next.mp3"
-                                    }
-                                  ]
-                                }
-                              ],
-                              "in_view": true
-                            }
-                          ],
-                          "when": [
-                            {
-                              "type": "flag_not",
-                              "flag": "tank_warned",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "label": "\"Get your own.\"",
-                          "then": [
-                            {
                               "type": "message",
                               "text": "\"Get your own.\"",
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Food Fight",
-                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                              "voice": "audio/voice/b4_death_11.mp3"
-                            }
-                          ],
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "tank_warned",
+                              "type": "set_flag",
+                              "flag": "tank_standing",
                               "value": "true"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "tray_clank"
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 1.2,
+                              "effects": [
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Food Fight",
+                                  "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                  "voice": "audio/voice/b4_death_11.mp3"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -12276,7 +12224,6 @@
     "day": "1",
     "yard_met": "false",
     "crawl_warned": "false",
-    "tank_warned": "false",
     "escaped": "false",
     "shoes_heard": "false",
     "shoes_bye": "false",
@@ -15550,6 +15497,17 @@
                           "wait": 5.77,
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "dunleavy_face"
                             },
@@ -15865,6 +15823,17 @@
                         },
                         {
                           "wait": 5.77,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -16257,6 +16226,17 @@
                           "wait": 5.77,
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "dunleavy_face"
                             },
@@ -16572,6 +16552,17 @@
                         },
                         {
                           "wait": 5.77,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -16964,6 +16955,17 @@
                           "wait": 5.77,
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "dunleavy_face"
                             },
@@ -17279,6 +17281,17 @@
                         },
                         {
                           "wait": 5.77,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -27945,6 +27958,17 @@
                                               "wait": 5.77,
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                                                  "lock_input": true,
+                                                  "speaker": "Dunleavy"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 12.07,
+                                              "effects": [
+                                                {
                                                   "type": "hide_object",
                                                   "object": "dunleavy_face"
                                                 },
@@ -28260,6 +28284,17 @@
                                             },
                                             {
                                               "wait": 5.77,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                                                  "lock_input": true,
+                                                  "speaker": "Dunleavy"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 12.07,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -28693,6 +28728,17 @@
                           "wait": 5.77,
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "dunleavy_face"
                             },
@@ -29008,6 +29054,17 @@
                         },
                         {
                           "wait": 5.77,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -34047,6 +34104,17 @@
                                               "wait": 5.77,
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                                                  "lock_input": true,
+                                                  "speaker": "Dunleavy"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 12.07,
+                                              "effects": [
+                                                {
                                                   "type": "hide_object",
                                                   "object": "dunleavy_face"
                                                 },
@@ -34362,6 +34430,17 @@
                                             },
                                             {
                                               "wait": 5.77,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                                                  "lock_input": true,
+                                                  "speaker": "Dunleavy"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 12.07,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -34795,6 +34874,17 @@
                           "wait": 5.77,
                           "effects": [
                             {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "dunleavy_face"
                             },
@@ -35110,6 +35200,17 @@
                         },
                         {
                           "wait": 5.77,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                              "lock_input": true,
+                              "speaker": "Dunleavy"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 12.07,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -53901,83 +54002,31 @@
                   "label": "\"Get your own.\"",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_warned",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Get your own.\"",
-                              "voice": "audio/voice/ch_tank_own.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_standing",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"...Kidding. Obviously.\"",
-                              "voice": "audio/voice/h3_144.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Next time, new man.\"",
-                              "speaker": "Tank",
-                              "voice": "audio/voice/b4_tank_next.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "tank_warned",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "label": "\"Get your own.\"",
-                  "then": [
-                    {
                       "type": "message",
                       "text": "\"Get your own.\"",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Food Fight",
-                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                      "voice": "audio/voice/b4_death_11.mp3"
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "tank_warned",
+                      "type": "set_flag",
+                      "flag": "tank_standing",
                       "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "tray_clank"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Food Fight",
+                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                          "voice": "audio/voice/b4_death_11.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -54275,83 +54324,31 @@
                   "label": "\"Get your own.\"",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_warned",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Get your own.\"",
-                              "voice": "audio/voice/ch_tank_own.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_standing",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"...Kidding. Obviously.\"",
-                              "voice": "audio/voice/h3_144.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Next time, new man.\"",
-                              "speaker": "Tank",
-                              "voice": "audio/voice/b4_tank_next.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "tank_warned",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "label": "\"Get your own.\"",
-                  "then": [
-                    {
                       "type": "message",
                       "text": "\"Get your own.\"",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Food Fight",
-                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                      "voice": "audio/voice/b4_death_11.mp3"
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "tank_warned",
+                      "type": "set_flag",
+                      "flag": "tank_standing",
                       "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "tray_clank"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Food Fight",
+                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                          "voice": "audio/voice/b4_death_11.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -55163,83 +55160,31 @@
                   "label": "\"Get your own.\"",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_warned",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Get your own.\"",
-                              "voice": "audio/voice/ch_tank_own.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_standing",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"...Kidding. Obviously.\"",
-                              "voice": "audio/voice/h3_144.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Next time, new man.\"",
-                              "speaker": "Tank",
-                              "voice": "audio/voice/b4_tank_next.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "tank_warned",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "label": "\"Get your own.\"",
-                  "then": [
-                    {
                       "type": "message",
                       "text": "\"Get your own.\"",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Food Fight",
-                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                      "voice": "audio/voice/b4_death_11.mp3"
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "tank_warned",
+                      "type": "set_flag",
+                      "flag": "tank_standing",
                       "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "tray_clank"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Food Fight",
+                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                          "voice": "audio/voice/b4_death_11.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -55534,83 +55479,31 @@
                   "label": "\"Get your own.\"",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_warned",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Get your own.\"",
-                              "voice": "audio/voice/ch_tank_own.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "tank_standing",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"...Kidding. Obviously.\"",
-                              "voice": "audio/voice/h3_144.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Next time, new man.\"",
-                              "speaker": "Tank",
-                              "voice": "audio/voice/b4_tank_next.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_not",
-                      "flag": "tank_warned",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "label": "\"Get your own.\"",
-                  "then": [
-                    {
                       "type": "message",
                       "text": "\"Get your own.\"",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Food Fight",
-                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                      "voice": "audio/voice/b4_death_11.mp3"
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "tank_warned",
+                      "type": "set_flag",
+                      "flag": "tank_standing",
                       "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "tray_clank"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Food Fight",
+                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                          "voice": "audio/voice/b4_death_11.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -63678,6 +63571,17 @@
                   "wait": 5.77,
                   "effects": [
                     {
+                      "type": "message",
+                      "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                      "lock_input": true,
+                      "speaker": "Dunleavy"
+                    }
+                  ]
+                },
+                {
+                  "wait": 12.07,
+                  "effects": [
+                    {
                       "type": "hide_object",
                       "object": "dunleavy_face"
                     },
@@ -63993,6 +63897,17 @@
                 },
                 {
                   "wait": 5.77,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                      "lock_input": true,
+                      "speaker": "Dunleavy"
+                    }
+                  ]
+                },
+                {
+                  "wait": 12.07,
                   "effects": [
                     {
                       "type": "hide_object",
