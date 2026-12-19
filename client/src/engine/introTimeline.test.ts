@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lineSeconds, cameraAt, coverCamera, spriteAt, ease, cueSeconds, dissolveAlpha } from './introTimeline';
+import { lineSeconds, cameraAt, coverCamera, spriteAt, ease, cueSeconds, dissolveAlpha, sceneLoopVolume, introSkipLands, LOOP_VOLUME } from './introTimeline';
 import type { IntroSprite } from './types';
 
 const sprite = (extra: Partial<IntroSprite> = {}): IntroSprite => ({
@@ -106,5 +106,28 @@ describe('a dissolve between intro scenes', () => {
     expect(dissolveAlpha(0.2, 1.6)).toBeGreaterThan(0.9);          // eased: slow to start
     expect(dissolveAlpha(1.6, 1.6)).toBe(0);
     expect(dissolveAlpha(5, 1.6)).toBe(0);
+  });
+});
+
+describe('a scene loop\'s volume (loop_volume)', () => {
+  it('defaults to the mixer\'s loop gain', () => {
+    expect(sceneLoopVolume({})).toBe(LOOP_VOLUME);
+    expect(LOOP_VOLUME).toBe(0.7);
+  });
+  it('takes the scene\'s loop_volume, clamped to 0..1', () => {
+    expect(sceneLoopVolume({ loop_volume: 0.35 })).toBe(0.35);
+    expect(sceneLoopVolume({ loop_volume: 0 })).toBe(0);
+    expect(sceneLoopVolume({ loop_volume: 2 })).toBe(1);
+    expect(sceneLoopVolume({ loop_volume: -1 })).toBe(0);
+    expect(sceneLoopVolume({ loop_volume: Number.NaN })).toBe(LOOP_VOLUME);
+  });
+});
+
+describe('skipping the opening cinematic', () => {
+  it('lands in a playable prologue when there is one (it has its own skip)', () => {
+    expect(introSkipLands(true)).toBe('prologue');
+  });
+  it('lands at the game\'s start without one', () => {
+    expect(introSkipLands(false)).toBe('start');
   });
 });

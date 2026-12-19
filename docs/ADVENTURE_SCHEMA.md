@@ -2937,6 +2937,7 @@ For a small one to read end to end, see the agent guide's reference one-room esc
 | `effects` | IntroEffect[] | Procedural effects (below). |
 | `lines` | IntroLine[] | Shown one after another at the bottom of the screen. |
 | `sound` / `loop` | string | A one-shot sound when the scene starts; a sound looped while it lasts (a loop the next scene also uses carries on without a restart). When the scene ends its sounds fade out instead of bleeding into the next one. |
+| `loop_volume` | number | The `loop` sound's volume, 0..1, default 0.7 (ducked a little under voices). Give a room bed mastered for the rooms a lower one (about 0.35) so it sits as it does in play; `advkit/audio.py --check` measures it at this gain. A loop carried on into the next scene takes that scene's `loop_volume`. |
 | `sounds` | IntroSound[] | More sounds on cues: `{ file, cue?, delay?, volume?, loop? }`. |
 | `music` | string \| null | A file crossfades to that track (the same file keeps playing across scenes), `null` fades the music out, omitted keeps what is playing. |
 | `music_loop` | boolean | `false` plays the track once: a scored cue that builds to an ending. Default true. |

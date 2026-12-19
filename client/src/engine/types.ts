@@ -665,6 +665,8 @@ export interface IntroScene {
   /** One-shot sound when the scene starts, and a sound looped while it lasts (a loop carries on into the next scene if it uses the same file). */
   sound?: string;
   loop?: string;
+  /** The `loop` sound's volume 0..1, default 0.7 (as a looped `sounds` entry's `volume`). Ducked under voices. */
+  loop_volume?: number;
   /** More sounds, each on a cue (see IntroSound). */
   sounds?: IntroSound[];
   /** Music: a file switches track (crossfaded; the same file keeps playing across scenes), null fades it out, omitted keeps whatever is playing. */

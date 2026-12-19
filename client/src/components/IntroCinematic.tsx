@@ -13,7 +13,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { CutsceneFeedEl } from './CctvFeed';
 import { pickSize } from '../engine/sizes';
-import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, dissolveAlpha, type CueTimes } from '../engine/introTimeline';
+import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, dissolveAlpha, sceneLoopVolume, LOOP_VOLUME, MUSIC_VOLUME, SOUND_VOLUME, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
   scenes: IntroScene[];
@@ -49,11 +49,8 @@ const FADE_S = 0.7;
 export const DISSOLVE_S = 1.6;
 /** The title card: a slow fade up out of black, a hold, a fade down. */
 const TITLE_MS = 5000;
-/** Default music volume (scene.music_volume overrides). Music and loops are ducked to DUCK while a voice speaks. */
-const MUSIC_VOLUME = 0.5;
-const LOOP_VOLUME = 0.7;
-const SOUND_VOLUME = 0.9;
-/** While a voice speaks: music drops to MUSIC_DUCK, loops to LOOP_DUCK (gently, so beds don't pump between lines). */
+/** Default gains are introTimeline's SOUND_VOLUME, LOOP_VOLUME (scene.loop_volume overrides) and MUSIC_VOLUME (scene.music_volume).
+ *  While a voice speaks: music drops to MUSIC_DUCK, loops to LOOP_DUCK (gently, so beds don't pump between lines). */
 const MUSIC_DUCK = 0.4;
 const LOOP_DUCK = 0.7;
 const VOICE_VOLUME = 1.0;
@@ -285,11 +282,11 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       const keep = scene.loop;
       const carried: Track[] = [];
       for (const t of sceneTracks.current) {
-        if (keep && t.file === keep && t.audio.loop) carried.push(t);
+        if (keep && t.file === keep && t.audio.loop) { t.base = sceneLoopVolume(scene); carried.push(t); }
         else ramp(t, 0, 700, true);
       }
       sceneTracks.current = carried;
-      if (scene.loop && !carried.length) playTrack({ file: scene.loop, loop: true, volume: LOOP_VOLUME });
+      if (scene.loop && !carried.length) playTrack({ file: scene.loop, loop: true, volume: sceneLoopVolume(scene) });
       if (scene.sound) playTrack({ file: scene.sound, volume: SOUND_VOLUME });
       const color = transition === 'flash' ? '255,255,255' : '0,0,0';
       // a flash decays fast at first (ease-out), so the white never sits as a flat grey over a dark scene

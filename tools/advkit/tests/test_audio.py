@@ -91,6 +91,14 @@ class Roles(unittest.TestCase):
         self.assertEqual(r["audio/fall.mp3"], ("effect", 0.9))      # a cutscene plays through the same mixer
         self.assertEqual(r["audio/drip.mp3"], ("effect", 0.5))      # a room's own sound: the effects volume
 
+    def test_intro_loop_volume(self):
+        scn = {"setting": {"sounds": {}, "intro_scenes": [
+                   {"loop": "audio/bed.mp3", "loop_volume": 0.35}, {"loop": "audio/wind.mp3", "loop_volume": 3}]},
+               "views": [], "objects": []}
+        r = audio.sounds_by_role(scn)
+        self.assertEqual(r["audio/bed.mp3"], ("bed", 0.35))        # a scene's loop_volume, not the mixer's 0.7
+        self.assertEqual(r["audio/wind.mp3"], ("bed", 1.0))        # clamped to 0..1, as the player plays it
+
     def test_scope_leaves_out_excluded_rooms_and_their_named_sounds(self):
         full = audio.sounds_by_role(self.SCN)
         self.assertIn("audio/core.mp3", full)
