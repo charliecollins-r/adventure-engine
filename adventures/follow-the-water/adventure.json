@@ -27,6 +27,43 @@
       "no_portrait": [
         "boatman"
       ],
+      "picture_facts": {
+        "pole_ladder": [
+          "a ladder of poles lashed with vine, leaning on the first tree"
+        ],
+        "sap_bags": [
+          "canvas bags tied at the foot of each tree"
+        ],
+        "cauldron": [
+          "a black iron pot on three stones over a fire"
+        ],
+        "wing_fabric": [
+          "a strip of yellow fabric streaming from a broken tree"
+        ],
+        "stela": [
+          "a carved stone taller than she is",
+          "a man in a feathered headdress"
+        ],
+        "stair": [
+          "a stair straight up the mound",
+          "blocks tilted, some fallen at the bottom"
+        ],
+        "bank": [
+          "a rim of bare clay where the water meets the grass"
+        ],
+        "sky_gap": [
+          "a round of blue sky framed in leaves"
+        ],
+        "hill_steps": [
+          "old steps climbing away from the water"
+        ],
+        "orchids": [
+          "pink and white orchids on the bark"
+        ],
+        "maya_wall": [
+          "square stone blocks on the far bank"
+        ]
+      },
       "pose_fit": {
         "fire_pit_kneel": "she kneels: the frame is cropped to the kneeling figure",
         "creek_water_kneel": "she kneels: the frame is cropped to the kneeling figure",

@@ -1596,6 +1596,20 @@ adventure = {
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
         'lint': {'locale': 'en-US', 'no_portrait': ['boatman'],
+                 # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
+                 # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
+                 'picture_facts': {
+                     'pole_ladder': ['a ladder of poles lashed with vine, leaning on the first tree'],
+                     'sap_bags': ['canvas bags tied at the foot of each tree'],
+                     'cauldron': ['a black iron pot on three stones over a fire'],
+                     'wing_fabric': ['a strip of yellow fabric streaming from a broken tree'],
+                     'stela': ['a carved stone taller than she is', 'a man in a feathered headdress'],
+                     'stair': ['a stair straight up the mound', 'blocks tilted, some fallen at the bottom'],
+                     'bank': ['a rim of bare clay where the water meets the grass'],
+                     'sky_gap': ['a round of blue sky framed in leaves'],
+                     'hill_steps': ['old steps climbing away from the water'],
+                     'orchids': ['pink and white orchids on the bark'],
+                     'maya_wall': ['square stone blocks on the far bank']},
                  'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
                  'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end'},

@@ -297,6 +297,7 @@ Every room the hero walks in gets one more mask: the painting with **every bit o
    - `exclude` furniture that has the floor's colour (a steel bunk on grey concrete), **from its top down to its base**, so the floor behind it goes too: he is always drawn over the painting, and standing behind a thing makes him look like he stands on it;
    - `exclude` walls of the floor's colour along their foot (Blackmarsh's concrete yard: the back wall and both side fences), and a small thing at a wall's foot he must not stand behind (a dandelion, a basketball);
    - `include` floor-level things he may stand on that the fill stops at (a drain grate, a puddle).
+   - `exclude` big foreground leaves by box: they are green like ground cover, so a fill or a hand-drawn polygon takes them for floor, and an arrival there puts the hero standing on a leaf in front of the camera (Follow the Water's grove, round 7). `preview-hotspots.mjs --check` notes an arrival on the floor's front edge with no way out in front of it.
 3. **A dark copy of a room** (night, lights out) reuses the lit room's mask: `save_floor_mask(day_mask, night_painting, path)`; a dark painting is too dark to tell floor from wall by colour.
 4. **Only when the fill can't find the floor** (a floor painted in the walls' colours with no edge between them), ask for it in the runbook: the room painting attached, "Paint every bit of open floor where a person could stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits." It is the same file.
 

@@ -61,6 +61,14 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 - When a reach pose changes height its hand point moves: re-run the stand-spot preview.
 - A death the card says happened to someone else ("he came up out of his chair roaring") is shown, not told: one frame of that person swapped in before the card.
 - Talk on a thing the line says the hero leans close to needs a `talk_range`, or it is said from across the room.
+- Foreground leaves are not floor: exclude them from the floor mask by box, and never put an arrival on the floor's
+  front edge (`preview-hotspots.mjs --check` notes one). Follow the Water's grove, round 7: she arrived standing on a
+  painted leaf in front of the camera.
+- A creature that kills is staged, never told: a sprite big enough to read at a glance (the reservoir crocodile was two
+  eyes and read as a stick), a second sheet for the attack (`move_object` head first, ending beside the hero, never
+  over her figure), and the death played on screen before the card (it reaches her, a splash or a shake, she is gone,
+  it turns away). The same for a warning a line describes ("a block bounces past me"): show the block (Follow the
+  Water round 7: `croc_lunge`, `stone_block`).
 - The opening's establishing shot must agree with the map. Never reuse a room's point-of-view painting (the view from the
   top of a tree, framed by its branches) as the opening's wide shot: the crash then lands wherever the plane sprite
   happens to dive, not where the rooms put it. Draw one plain establishing picture (no framing foreground) with the
