@@ -459,11 +459,6 @@
    "text": "I should look for a way in aft, along her side."
   },
   {
-   "take": "audio/voice/source/v1/ida_44999acd.mp3",
-   "clip": "ida_44999acd",
-   "text": "Its neighbour still has its glass, thick and green as a bottle. From the deck it was the one on the left of my way in. From in here, it's on the right."
-  },
-  {
    "take": "audio/voice/source/v1/ida_44aaeaa3.mp3",
    "clip": "ida_44aaeaa3",
    "text": "Teo and Odile both have something for me."
@@ -849,11 +844,6 @@
    "text": "The launch, from underneath: a dark leaf on a ceiling of light."
   },
   {
-   "take": "audio/voice/source/v1/ida_78431261.mp3",
-   "clip": "ida_78431261",
-   "text": "Screwed tight, and the glass is an inch thick. One way in is plenty."
-  },
-  {
    "take": "audio/voice/source/v1/ida_7958dc7c.mp3",
    "clip": "ida_7958dc7c",
    "text": "He shoulders past me and goes on. Next time he won't be so polite."
@@ -937,11 +927,6 @@
    "take": "audio/voice/source/v1/ida_830cb4ae.mp3",
    "clip": "ida_830cb4ae",
    "text": "His name. Teo, I'm coming up. The shot line."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_852e7f02.mp3",
-   "clip": "ida_852e7f02",
-   "text": "Too heavy to lift, and my hands slip on it."
   },
   {
    "take": "audio/voice/source/v1/ida_866f72f8.mp3",
@@ -1334,11 +1319,6 @@
    "text": "Forward, the hold."
   },
   {
-   "take": "audio/voice/source/v1/ida_b5f2d2bb.mp3",
-   "clip": "ida_b5f2d2bb",
-   "text": "Two taps: all's well."
-  },
-  {
    "take": "audio/voice/source/v1/ida_b600ef67.mp3",
    "clip": "ida_b600ef67",
    "text": "It's straight up. I'd have to float. Boots off."
@@ -1709,11 +1689,6 @@
    "text": "The Corbetts' shot line. Their permit says slack water, this evening. That's the tide turning, a little before dusk."
   },
   {
-   "take": "audio/voice/source/v1/ida_edc3958f.mp3",
-   "clip": "ida_edc3958f",
-   "text": "Float up into the trapped air: the tin is under the fallen grating. My crowbar can lever it."
-  },
-  {
    "take": "audio/voice/source/v1/ida_edd29e03.mp3",
    "clip": "ida_edd29e03",
    "text": "Teo."
@@ -1909,11 +1884,6 @@
    "text": "Not here, in the wind. When we're ready."
   },
   {
-   "take": "audio/voice/source/v1/odile_8fa5e8cc.mp3",
-   "clip": "odile_8fa5e8cc",
-   "text": "Please. Before they do."
-  },
-  {
    "take": "audio/voice/source/v1/odile_c1a6fcc8.mp3",
    "clip": "odile_c1a6fcc8",
    "text": "Not yet. When it's over."
@@ -2098,11 +2068,6 @@
    "text": "Mind your hose on the coral. I'll be pumping."
   },
   {
-   "take": "audio/voice/source/v1/teo_94233f99.mp3",
-   "clip": "teo_94233f99",
-   "text": "Tide's with us till dusk, Ida. The Corbetts blast at slack water."
-  },
-  {
    "take": "audio/voice/source/v1/teo_9c758601.mp3",
    "clip": "teo_9c758601",
    "text": "Heard you. All's well up here too.",
@@ -2215,6 +2180,116 @@
    "text": "I'm pumping, I'm pumping. Every room down there costs you. Don't dawdle.",
    "target": -24.6,
    "fx": "highpass=f=300,lowpass=f=3400"
+  },
+  {
+   "take": "audio/voice/source/v2/ida_ee3e43cc.mp3",
+   "clip": "ida_ee3e43cc",
+   "text": "My hose is leaking. I should go back to the bow and tug Teo's basket line for a clamp."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_dd2719b6.mp3",
+   "clip": "ida_dd2719b6",
+   "text": "That hiss is my air going."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_cc906dce.mp3",
+   "clip": "ida_cc906dce",
+   "text": "The ladder between the boilers goes up into the dry. The tin's under the fallen grating up there, and my crowbar can lever it."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_54c47546.mp3",
+   "clip": "ida_54c47546",
+   "text": "The ladder's the way up in here. Boots stay on."
+  },
+  {
+   "take": "audio/voice/source/v2/narr_win.mp3",
+   "clip": "narr_win",
+   "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_09d90990.mp3",
+   "clip": "ida_09d90990",
+   "text": "The air's up above the water. The ladder goes up into it."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_9e3a9992.mp3",
+   "clip": "ida_9e3a9992",
+   "text": "I can't reach it from down here. The ladder goes up out of the water."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_8299a695.mp3",
+   "clip": "ida_8299a695",
+   "text": "Too heavy to lift, and my fingers slip. It wants a lever under it, not hands."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_ec75a63f.mp3",
+   "clip": "ida_ec75a63f",
+   "text": "An iron ladder between the boilers, straight up through the silver to a catwalk ledge in the dry."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_804863dd.mp3",
+   "clip": "ida_804863dd",
+   "text": "Up the ladder, out through the silver, and onto the ledge. My boots ring on dry iron."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_1e75d822.mp3",
+   "clip": "ida_1e75d822",
+   "text": "The ladder's head. Down it, back into the water."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_aaed9ee9.mp3",
+   "clip": "ida_aaed9ee9",
+   "text": "Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, before the helmet's empty."
+  },
+  {
+   "take": "audio/voice/source/v2/teo_827920e8.mp3",
+   "clip": "teo_827920e8",
+   "text": "Tide's with us till dusk, Ida. At slack water the Corbetts blow the Marguerite apart for scrap."
+  },
+  {
+   "take": "audio/voice/source/v2/odile_c9c302f5.mp3",
+   "clip": "odile_c9c302f5",
+   "text": "My father was her chief engineer, and the inquiry blamed him for her. Whatever he left down there, bring it up before they blast."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_98d60337.mp3",
+   "clip": "ida_98d60337",
+   "text": "What do I need to know?"
+  },
+  {
+   "take": "audio/voice/source/v2/ida_4378e8c3.mp3",
+   "clip": "ida_4378e8c3",
+   "text": "Tell me about the Corbetts."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_2e2401c7.mp3",
+   "clip": "ida_2e2401c7",
+   "text": "Give me the tools."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_a474d0e7.mp3",
+   "clip": "ida_a474d0e7",
+   "text": "I'm going down."
+  },
+  {
+   "take": "audio/voice/source/v2/ida_6346d201.mp3",
+   "clip": "ida_6346d201",
+   "text": "Why did you come?"
+  },
+  {
+   "take": "audio/voice/source/v2/ida_180e1060.mp3",
+   "clip": "ida_180e1060",
+   "text": "What did your mother remember?"
+  },
+  {
+   "take": "audio/voice/source/v2/ida_690266fc.mp3",
+   "clip": "ida_690266fc",
+   "text": "Can I take the photograph?"
+  },
+  {
+   "take": "audio/voice/source/v2/ida_9df0fbd8.mp3",
+   "clip": "ida_9df0fbd8",
+   "text": "I'll be careful."
   }
  ]
 }

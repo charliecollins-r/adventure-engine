@@ -35,18 +35,6 @@
         "sprite-not-lit-like-its-room": {
           "count": 3,
           "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal"
-        },
-        "choice-voice": {
-          "count": 8,
-          "why": "8 conversation choices (Teo's and Odile's menus) wait for Ida's takes of the questions, in the follow-up batch"
-        },
-        "unused-voice": {
-          "count": 4,
-          "why": "four takes retired on Dec 19 2026: the old 'float up' hint and the grating's Hand line (the boiler room's ladder), and Teo's and Odile's old opening lines (rewritten to say who she is and what she asks); delete them with the next voice install"
-        },
-        "payoff-voice": {
-          "count": 2,
-          "why": "Teo's and Odile's rewritten opening lines wait for their takes (Dec 19 2026)"
         }
       },
       "pose_fit": {
@@ -1719,7 +1707,9 @@
               "value": "true"
             }
           ],
-          "nudge": "That hiss is my air going."
+          "nudge": "That hiss is my air going.",
+          "voice": "audio/voice/ida_ee3e43cc.mp3",
+          "nudge_voice": "audio/voice/ida_dd2719b6.mp3"
         },
         {
           "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
@@ -7021,6 +7011,7 @@
             }
           ],
           "nudge": "Up in the dry.",
+          "voice": "audio/voice/ida_cc906dce.mp3",
           "nudge_voice": "audio/voice/ida_e7371b3c.mp3"
         },
         {
@@ -8408,7 +8399,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The ladder's the way up in here. Boots stay on."
+              "text": "The ladder's the way up in here. Boots stay on.",
+              "voice": "audio/voice/ida_54c47546.mp3"
             }
           ],
           "in_place": true
@@ -8792,33 +8784,53 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or not. Talk on the line any time: it's wired into your hose.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_b1867026.mp3"
+                              "text": "What do I need to know?",
+                              "voice": "audio/voice/ida_98d60337.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.5,
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "And the basket. Anything you need, I send it down the basket line at the bow. Anything you want brought up, same way.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_59658cd5.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out in the open, never: a diver without her weights goes up like a cork.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_2ee83624.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or not. Talk on the line any time: it's wired into your hose.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_b1867026.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And the basket. Anything you need, I send it down the basket line at the bow. Anything you want brought up, same way.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_59658cd5.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out in the open, never: a diver without her weights goes up like a cork.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_2ee83624.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -8837,21 +8849,41 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "They have a permit to blast her open at slack water, this evening, to get at the purser's safe. Sully Corbett's diving for them today. He was her cabin boy, the night she went down.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_c65cfda1.mp3"
+                              "text": "Tell me about the Corbetts.",
+                              "voice": "audio/voice/ida_4378e8c3.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.5,
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "He's not wicked. He's paid.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_eaa9d53d.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "They have a permit to blast her open at slack water, this evening, to get at the purser's safe. Sully Corbett's diving for them today. He was her cabin boy, the night she went down.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_c65cfda1.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "He's not wicked. He's paid.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_eaa9d53d.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -8864,27 +8896,47 @@
                   "label": "Give me the tools.",
                   "then": [
                     {
-                      "type": "add_item",
-                      "item": "hammer"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "knife"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tools",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/item_pickup.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
-                      "speaker": "teo",
-                      "voice": "audio/voice/teo_e60a4dfd.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Give me the tools.",
+                              "voice": "audio/voice/ida_2e2401c7.mp3"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "hammer"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "knife"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "tools",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/item_pickup.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
+                              "speaker": "teo",
+                              "voice": "audio/voice/teo_e60a4dfd.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -8899,10 +8951,30 @@
                   "label": "I'm going down.",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Mind your hose on the coral. I'll be pumping.",
-                      "speaker": "teo",
-                      "voice": "audio/voice/teo_79e2e665.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I'm going down.",
+                              "voice": "audio/voice/ida_a474d0e7.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Mind your hose on the coral. I'll be pumping.",
+                              "speaker": "teo",
+                              "voice": "audio/voice/teo_79e2e665.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "leave": true
@@ -9167,21 +9239,41 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "They blamed my father. The inquiry read the captain's log and said the engineer stopped the engines too late. Papa went down with her, so nobody asked him.",
-                              "speaker": "odile",
-                              "voice": "audio/voice/odile_0d751e3e.mp3"
+                              "text": "Why did you come?",
+                              "voice": "audio/voice/ida_6346d201.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.5,
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "I want to know what happened. Before the Corbetts blow it to pieces.",
-                              "speaker": "odile",
-                              "voice": "audio/voice/odile_d7a9d71a.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "They blamed my father. The inquiry read the captain's log and said the engineer stopped the engines too late. Papa went down with her, so nobody asked him.",
+                                      "speaker": "odile",
+                                      "voice": "audio/voice/odile_0d751e3e.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "I want to know what happened. Before the Corbetts blow it to pieces.",
+                                      "speaker": "odile",
+                                      "voice": "audio/voice/odile_d7a9d71a.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -9194,15 +9286,35 @@
                   "label": "What did your mother remember?",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea can't reach.' She never knew what he meant.",
-                      "speaker": "odile",
-                      "voice": "audio/voice/odile_60b60757.mp3"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "riddle",
-                      "value": "true"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What did your mother remember?",
+                              "voice": "audio/voice/ida_180e1060.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "riddle",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea can't reach.' She never knew what he meant.",
+                              "speaker": "odile",
+                              "voice": "audio/voice/odile_60b60757.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -9210,23 +9322,43 @@
                   "label": "Can I take the photograph?",
                   "then": [
                     {
-                      "type": "add_item",
-                      "item": "photograph"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "has_photo",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/item_pickup.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
-                      "speaker": "odile",
-                      "voice": "audio/voice/odile_5d7c6140.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Can I take the photograph?",
+                              "voice": "audio/voice/ida_690266fc.mp3"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "photograph"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "has_photo",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/item_pickup.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
+                              "speaker": "odile",
+                              "voice": "audio/voice/odile_5d7c6140.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -9245,10 +9377,30 @@
                   "label": "I'll be careful.",
                   "then": [
                     {
-                      "type": "message",
-                      "text": "Be quick, too. They blast at dusk.",
-                      "speaker": "odile",
-                      "voice": "audio/voice/odile_20991287.mp3"
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I'll be careful.",
+                              "voice": "audio/voice/ida_9df0fbd8.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Be quick, too. They blast at dusk.",
+                              "speaker": "odile",
+                              "voice": "audio/voice/odile_20991287.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "leave": true
@@ -10198,7 +10350,8 @@
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
-                              "narrator": true
+                              "narrator": true,
+                              "voice": "audio/voice/narr_win.mp3"
                             }
                           ],
                           "voice": "audio/voice/narrator_5b5a4da6.mp3"
@@ -10423,7 +10576,8 @@
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
-                              "narrator": true
+                              "narrator": true,
+                              "voice": "audio/voice/narr_win.mp3"
                             }
                           ],
                           "voice": "audio/voice/narrator_5b5a4da6.mp3"
@@ -19883,7 +20037,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The air's up above the water. The ladder goes up into it."
+              "text": "The air's up above the water. The ladder goes up into it.",
+              "voice": "audio/voice/ida_09d90990.mp3"
             }
           ]
         },
@@ -19979,7 +20134,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from down here. The ladder goes up out of the water."
+              "text": "I can't reach it from down here. The ladder goes up out of the water.",
+              "voice": "audio/voice/ida_9e3a9992.mp3"
             }
           ]
         },
@@ -19995,7 +20151,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Too heavy to lift, and my fingers slip. It wants a lever under it, not hands."
+              "text": "Too heavy to lift, and my fingers slip. It wants a lever under it, not hands.",
+              "voice": "audio/voice/ida_8299a695.mp3"
             }
           ]
         },
@@ -20012,7 +20169,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from down here. The ladder goes up out of the water."
+              "text": "I can't reach it from down here. The ladder goes up out of the water.",
+              "voice": "audio/voice/ida_9e3a9992.mp3"
             }
           ]
         },
@@ -20144,7 +20302,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from down here. The ladder goes up out of the water."
+              "text": "I can't reach it from down here. The ladder goes up out of the water.",
+              "voice": "audio/voice/ida_9e3a9992.mp3"
             }
           ]
         },
@@ -20195,7 +20354,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from down here. The ladder goes up out of the water."
+              "text": "I can't reach it from down here. The ladder goes up out of the water.",
+              "voice": "audio/voice/ida_9e3a9992.mp3"
             }
           ]
         },
@@ -20253,7 +20413,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't reach it from down here. The ladder goes up out of the water."
+              "text": "I can't reach it from down here. The ladder goes up out of the water.",
+              "voice": "audio/voice/ida_9e3a9992.mp3"
             }
           ]
         },
@@ -20398,7 +20559,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An iron ladder between the boilers, straight up through the silver to a catwalk ledge in the dry."
+              "text": "An iron ladder between the boilers, straight up through the silver to a catwalk ledge in the dry.",
+              "voice": "audio/voice/ida_ec75a63f.mp3"
             }
           ]
         },
@@ -20457,7 +20619,8 @@
                         },
                         {
                           "type": "message",
-                          "text": "Up the ladder, out through the silver, and onto the ledge. My boots ring on dry iron."
+                          "text": "Up the ladder, out through the silver, and onto the ledge. My boots ring on dry iron.",
+                          "voice": "audio/voice/ida_804863dd.mp3"
                         }
                       ]
                     }
@@ -20522,7 +20685,8 @@
                         },
                         {
                           "type": "message",
-                          "text": "Up the ladder, out through the silver, and onto the ledge. My boots ring on dry iron."
+                          "text": "Up the ladder, out through the silver, and onto the ledge. My boots ring on dry iron.",
+                          "voice": "audio/voice/ida_804863dd.mp3"
                         }
                       ]
                     }
@@ -20572,7 +20736,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The ladder's head. Down it, back into the water."
+              "text": "The ladder's head. Down it, back into the water.",
+              "voice": "audio/voice/ida_1e75d822.mp3"
             }
           ]
         },
@@ -23776,7 +23941,8 @@
       "effects": [
         {
           "type": "message",
-          "text": "Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, before the helmet's empty."
+          "text": "Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, before the helmet's empty.",
+          "voice": "audio/voice/ida_aaed9ee9.mp3"
         }
       ]
     },
@@ -24377,7 +24543,8 @@
                   "type": "message",
                   "text": "Tide's with us till dusk, Ida. At slack water the Corbetts blow the Marguerite apart for scrap.",
                   "speaker": "teo",
-                  "lock_input": true
+                  "lock_input": true,
+                  "voice": "audio/voice/teo_827920e8.mp3"
                 }
               ]
             },
@@ -24389,7 +24556,8 @@
                   "type": "message",
                   "text": "My father was her chief engineer, and the inquiry blamed him for her. Whatever he left down there, bring it up before they blast.",
                   "speaker": "odile",
-                  "lock_input": true
+                  "lock_input": true,
+                  "voice": "audio/voice/odile_c9c302f5.mp3"
                 }
               ]
             },

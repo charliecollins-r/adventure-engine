@@ -360,36 +360,41 @@ OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a 
 # ── the launch: Teo, Odile, the pump, the phonograph, the ladder ─────────────────────────────────────────────────
 # Both talks are conversations (DLG return_=True): the question menu comes back after each answer, and the goodbye
 # choice (leave=True) is the way out, Esc too.
+# A question is something Ida says aloud (advkit CH words=): her take of it, then the answer once it ends.
+def ASK(label, then, **kw):
+    return CH(label, then, words=label, **kw)
+
+
 TEO_TALK = DLG("Teo leans on the pump.", [
-    CH("What do I need to know?", [
+    ASK("What do I need to know?", [
         TEO_HERE("Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or "
                  "not. Talk on the line any time: it's wired into your hose."),
         TEO_HERE("And the basket. Anything you need, I send it down the basket line at the bow. Anything you want "
                  "brought up, same way."),
         TEO_HERE("And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out "
                  "in the open, never: a diver without her weights goes up like a cork.")]),
-    CH("Tell me about the Corbetts.", [
+    ASK("Tell me about the Corbetts.", [
         TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
                  "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
         TEO_HERE("He's not wicked. He's paid.")]),
-    CH("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
+    ASK("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
                               TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's.")],
        when=[NF('tools')]),
-    CH("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")], leave=True),
+    ASK("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")], leave=True),
 ], return_=True)
 ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
-    CH("Why did you come?", [
+    ASK("Why did you come?", [
         ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
               "engines too late. Papa went down with her, so nobody asked him."),
         ODILE("I want to know what happened. Before the Corbetts blow it to pieces.")]),
-    CH("What did your mother remember?", [
+    ASK("What did your mother remember?", [
         ODILE("Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea "
               "can't reach.' She never knew what he meant."), SF('riddle')]),
-    CH("Can I take the photograph?", [ADD('photograph'), SF('has_photo'), *SFX('item_pickup'),
+    ASK("Can I take the photograph?", [ADD('photograph'), SF('has_photo'), *SFX('item_pickup'),
                                       ODILE("That's me in the door of our cabin, with Pomme. I left her on the "
                                             "top bunk when they woke us. Papa said he'd fetch her.")],
        when=[NHAS('photograph'), NF('has_photo')]),
-    CH("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
+    ASK("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
 ], return_=True)
 # ── the shot line: down over the side, down the line, onto the sand ─────────────────────────────────────────────
 # (owner, Dec 19 2026: she used to climb down past the sand and pop back up.) The rope frame is anchored at its feet
@@ -2162,15 +2167,7 @@ adventure = {
                                              "the chandelier when she next comes into the ballroom"},
                  'accept': {
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
-                                                      "in cool water on purpose; a hue filter turns the copper teal"},
-                     'choice-voice': {'count': 8, 'why': "8 conversation choices (Teo's and Odile's menus) wait for "
-                                      "Ida's takes of the questions, in the follow-up batch"},
-                     'unused-voice': {'count': 4, 'why': "four takes retired on Dec 19 2026: the old 'float up' hint "
-                                      "and the grating's Hand line (the boiler room's ladder), and Teo's and "
-                                      "Odile's old opening lines (rewritten to say who she is and what she asks); "
-                                      "delete them with the next voice install"},
-                     'payoff-voice': {'count': 2, 'why': "Teo's and Odile's rewritten opening lines wait for their "
-                                      "takes (Dec 19 2026)"}},
+                                                      "in cool water on purpose; a hue filter turns the copper teal"}},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
