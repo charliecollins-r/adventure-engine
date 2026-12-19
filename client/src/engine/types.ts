@@ -185,6 +185,8 @@ export interface Setting {
   music?: string;
   /** Music volume, 0..1. Default 0.3. */
   music_volume?: number;
+  /** The way out of a returning conversation (show_dialogue.return) when it names none. Default "Goodbye.". */
+  dialogue_leave_label?: string;
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
@@ -949,6 +951,8 @@ export interface DialogueChoice {
   label: string;
   when?: Condition[];
   then: Effect[];
+  /** In a returning conversation (show_dialogue.return): this answer closes it instead of bringing it back ("I'm going down."). */
+  ends?: boolean;
 }
 
 export interface Effect {
@@ -967,6 +971,12 @@ export interface Effect {
    *  `hide_at_end` is set, else none). */
   fade_out?: number;
 
+  /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
+   *  same room, while a choice still shows), until the player leaves with its way out (`leave_label`, shown last; Esc
+   *  too) or picks a choice with `ends`. An answer that leaves the room, opens something else or ends the game closes it. */
+  return?: boolean;
+  /** show_dialogue with `return`: the way out's label (default setting.dialogue_leave_label, else "Goodbye."). */
+  leave_label?: string;
   text?: string;
   flag?: string;
   value?: string;

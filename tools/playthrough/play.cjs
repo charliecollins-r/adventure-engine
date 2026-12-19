@@ -343,7 +343,7 @@ async function main(argv) {
       continue;
     }
     if (step.do === 'choose') {
-      const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? d.choices.map((c) => ({ label: c.label, id: c.id })) : null; });
+      const offered = await page.evaluate(() => { const d = window.__engine.getDialogue(); return d ? [...d.choices.map((c) => ({ label: c.label, id: c.id })), ...(d.leave ? [{ label: d.leave }] : [])] : null; });   // + a returning conversation's way out
       const pick = offered ? pickChoice(offered, { label: step.label, id: step.id }) : null;
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
       step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };

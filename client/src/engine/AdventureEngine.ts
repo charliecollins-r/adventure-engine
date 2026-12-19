@@ -163,6 +163,11 @@ export class AdventureEngine {
   private _screenCueSeq = 0;
   private _dialoguePrompt: string | null;
   private _dialogueChoices: DialogueChoice[];
+  /** The show_dialogue effect now open (its `return`, `leave_label`). */
+  private _dialogueSpec: Effect | null = null;
+  /** show_dialogue.return: the conversation to bring back once the last choice's words are said (in the room it was
+   *  asked in), or null. A new action drops it. */
+  private _dialogueReturn: { spec: Effect; view: string } | null = null;
   private _activeWidgetId: string | null;
   private widgetAttempts: Record<string, number>;
   private solvedWidgets: Record<string, boolean>;
@@ -1054,6 +1059,7 @@ export class AdventureEngine {
 
   /** A player action starts a new chain: its lines, and those its sequences and chained delays say later. */
   private asAction<T>(fn: () => T): T {
+    this._dialogueReturn = null;   // a new action: a conversation waiting to come back stays closed
     const c = ++this.chainSeq;
     this.playerChain = c;
     return this.inChain(c, fn);
@@ -2582,25 +2588,67 @@ export class AdventureEngine {
     this._closeupImage = null;
   }
 
-  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string } | null {
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
+    const leave = this._dialogueSpec?.return ? this.leaveLabel(this._dialogueSpec) : null;
     return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}),
-      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}) };
+      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}) };
+  }
+
+  /** A returning conversation's way out (show_dialogue.leave_label, else setting.dialogue_leave_label, else "Goodbye."). */
+  private leaveLabel(spec: Effect): string {
+    return spec.leave_label || this.adventure.setting.dialogue_leave_label || 'Goodbye.';
+  }
+
+  /** Is a returning conversation (show_dialogue.return) waiting to come back once the words are said? */
+  hasDialogueReturn(): boolean { return this._dialogueReturn !== null; }
+
+  /**
+   * Bring back a returning conversation (show_dialogue.return) after its last answer's words: the player calls it once
+   * the game is at rest. It comes back only in the room it was asked in, with nothing else open and the game not over,
+   * and only while one of its choices still shows; its prompt's voice isn't said again. Returns whether it opened.
+   */
+  reopenDialogue(): boolean {
+    const r = this._dialogueReturn;
+    this._dialogueReturn = null;
+    if (!r || this._gameOver || this._dialoguePrompt || this._activeWidgetId || this._closeupImage || r.view !== this._currentViewId) return false;
+    const e = r.spec;
+    if (!e.prompt || !e.choices?.some((c) => !c.when || this.evaluateConditions(c.when))) return false;
+    this._dialoguePrompt = e.prompt;
+    this._dialogueChoices = e.choices;
+    this._dialogueSpec = e;
+    this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : this.speakerPortrait(e.speaker);
+    this._dialogueVoice = null;
+    return true;
   }
 
   selectDialogueChoice(index: number): string[] {
+    // an answer to a returning conversation that hasn't come back on this screen yet (co-op: a guest's game got to rest
+    // first): bring it back, then answer it
+    if (!this._dialoguePrompt && this._dialogueReturn) this.reopenDialogue();
     const dialogue = this.getDialogue();
-    if (!dialogue || index < 0 || index >= dialogue.choices.length) return [];
+    if (!dialogue || index < 0) return [];
+    // the way out, one past the last choice (show_dialogue.return): close it and say nothing
+    if (dialogue.leave && index === dialogue.choices.length) { this.dismissDialogue(); return []; }
+    if (index >= dialogue.choices.length) return [];
     const choice = dialogue.choices[index];
+    const spec = this._dialogueSpec;
+    const view = this._currentViewId;
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
     this._dialogueVoice = null;
+    this._dialogueSpec = null;
+    this._dialogueReturn = null;
     this._messages = [];
     const messages = this.asAction(() => this.applyEffects(choice.then));
     this.checkGameEndConditions();
+    // show_dialogue.return: the conversation comes back after these words, unless this answer ends it, opened something
+    // else, left the room or ended the game
+    if (spec?.return && !choice.ends && !this._gameOver && !this._dialoguePrompt && !this._activeWidgetId && !this._closeupImage
+        && this._currentViewId === view) this._dialogueReturn = { spec, view };
     return messages;
   }
 
@@ -2608,6 +2656,8 @@ export class AdventureEngine {
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
     this._dialogueVoice = null;
+    this._dialogueSpec = null;
+    this._dialogueReturn = null;
   }
 
   getActiveWidget(): PuzzleWidget | null {
@@ -3317,6 +3367,8 @@ export class AdventureEngine {
           if (e.prompt && e.choices) {
             this._dialoguePrompt = e.prompt;
             this._dialogueChoices = e.choices;
+            this._dialogueSpec = e;
+            this._dialogueReturn = null;
             this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : this.speakerPortrait(e.speaker);
             // the prompt said aloud as it shows (the player stops it when a choice is clicked)
             this._dialogueVoice = e.voice && !this.isHushed() ? e.voice : null;
@@ -3488,6 +3540,7 @@ export class AdventureEngine {
       if (typeof dialogue === 'string' && d) {
         this._dialoguePrompt = d.prompt!;
         this._dialogueChoices = d.choices!;
+        this._dialogueSpec = d;
         this._dialoguePortrait = d.portrait ? (typeof d.portrait === 'string' ? { image: d.portrait } : d.portrait) : this.speakerPortrait(d.speaker);
         this._dialogueVoice = null;   // joined mid-prompt: the prompt shows without its voice starting over
       }
@@ -3519,6 +3572,7 @@ export class AdventureEngine {
    *  any patrol due to come into the player's room sooner than that has its timetable pushed back, so an Undo after a
    *  catch never drops him straight back into the same sweep: he gets the whole warning and time to act. */
   restore(snap: EngineSnapshot, opts: { patrolGrace?: number } = {}): void {
+    this._dialogueReturn = null;   // a conversation waiting to come back belongs to the moment restored away from
     const s = structuredClone(snap);
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
@@ -3536,7 +3590,7 @@ export class AdventureEngine {
     this.hintsNudged = new Set(s.hintsNudged ?? []);
     if (s.journal) { this.journalLog = s.journal; this.journalPinned = s.journalPinned ?? []; this.journalSeq = s.journalSeq ?? this.journalSeq; }
     this.cyclePhaseSeen = {};
-    this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = []; this._dialogueVoice = null;
+    this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = []; this._dialogueVoice = null; this._dialogueSpec = null; this._dialogueReturn = null;
     this._activeWidgetId = null; this._closeupImage = null;
     this.patrolShift = { ...(s.patrolShift ?? {}) };
     if (opts.patrolGrace) this.giveRoomFromPatrols(opts.patrolGrace);

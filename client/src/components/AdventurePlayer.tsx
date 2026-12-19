@@ -2195,6 +2195,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     [engine, bump, playPendingSounds, stopVoice],
   );
 
+  // show_dialogue.return: a conversation comes back once its answer's words are said (the game at rest: no line, voice,
+  // pose or chain), so the player picks the next question or leaves. Each screen brings it back as its own game gets to
+  // rest; in co-op an answer that arrives first brings it back on the host too (validateCmd)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const e = engineRef.current;
+      if (e.hasDialogueReturn() && e.isAtRest() && !walkRef.current && e.reopenDialogue()) bump();
+    }, 150);
+    return () => window.clearInterval(id);
+  }, [bump]);
+
   // tools/playthrough/play.cjs plays a route as the player does: each step through the player's own click handlers, so
   // walking, stand spots, look and talk ranges, traverses and the next-line rule run as they do for a real click.
   // `__playerClick` clicks an object's middle with a verb (and item); false while he can't act (mid-crossing).
@@ -3146,6 +3157,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           adventureId={adventure.metadata.id}
           pixelArt={!!adventure.setting.pixel_art}
           suggested={coopOn ? marked('choose') : undefined}
+          leave={dialogue.leave}
         />
       )}
 

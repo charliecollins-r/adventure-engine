@@ -205,6 +205,9 @@ for (const step of route) {
   }
   const g = over();
   if (g) fail(n, step, `the game is already over (${g.won ? 'won' : 'lost'}) with route steps left`);
+  // a returning conversation (show_dialogue.return) is back by the next step, as in the browser once the words are said:
+  // the route leaves it with its way out (a "choose" step naming its leave label) before doing anything else
+  if (!e.getDialogue() && e.hasDialogueReturn?.()) e.reopenDialogue();
   if (ACTS.has(step.do)) {
     let d = e.getDialogue();
     const key = d && Object.keys(answersMap).find((k) => d.prompt.toLowerCase().startsWith(k.toLowerCase()));
@@ -228,7 +231,8 @@ for (const step of route) {
     case 'choose': {
       const d = e.getDialogue();
       if (!d) fail(n, step, 'no dialogue is open');
-      const pick = pickChoice(d.choices.map((c) => ({ label: c.label, id: c.id })), { label: step.label, id: step.id });
+      // a returning conversation's way out (show_dialogue.return) is one past its choices
+      const pick = pickChoice([...d.choices.map((c) => ({ label: c.label, id: c.id })), ...(d.leave ? [{ label: d.leave }] : [])], { label: step.label, id: step.id });
       if (pick.error) fail(n, step, pick.error);
       e.selectDialogueChoice(pick.index);
       break;
