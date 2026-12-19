@@ -206,22 +206,23 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
             ]), after_voice=True),
             in_view=True,
         ), when=[NF("prisoner_spoken")]),
-        # it faces him while the choices are open (keth_facing: every choice clears it with its deeds, and
-        # keth_face_dropped if he walks out with the choices open). Its own flag, not keth_talking: nothing but the
+        # A conversation (owner, Dec 19 2026): the questions come back after each answer until he says he has to go
+        # (the way out; Esc too). It faces him while the choices are open (keth_facing: the way out and the paste clear
+        # it, and keth_face_dropped if he walks out with the choices open). Its own flag, not keth_talking: nothing but the
         # sprite reads it, so the soft-lock search keeps it out of the state and folds the once-only choices
         # (airlock_hinted, choir_nature_known) again (segment 1 had grown about 3x without that)
         I("talk", [SF("keth_facing"), DLG("The Keth-Vari turns to me, chain swinging.", [
             CH(WAY_OUT, SEQ(
-                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("keth_facing", "false"), SF("airlock_hinted")),
+                BEAT(ASK(WAY_OUT, "pilot_keth_way_out"), SF("airlock_hinted")),
                 BEAT(KETH_WAY(), after_voice=True),
             ), when=[NF("airlock_hinted")]),
             CH(WHAT_ARE_THEY, SEQ(
-                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("keth_facing", "false"), SF("choir_nature_known")),
+                BEAT(ASK(WHAT_ARE_THEY, "pilot_keth_what_are_they"), SF("choir_nature_known")),
                 BEAT(KETH_CHOIR(), after_voice=True),
                 BEAT(CHOIR_HANDS(), after_voice=True),
             ), when=[NF("choir_nature_known")]),
             CH(DUCTS, SEQ(
-                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("keth_facing", "false"), SF("purge_warned"), SF("keth_sleep_water_told")),
+                BEAT(ASK(DUCTS, "pilot_keth_ducts"), SF("purge_warned"), SF("keth_sleep_water_told")),
                 BEAT(M("The walls breathe hot. Where a mouth is scorched black, do not crawl in: that breath cooks. I know the way through. Open my cage, and I will show you.", style="telepathic", voice="audio/voice/keth_purge.mp3"), after_voice=True),
                 # the stasis fluid's "for later": plants the Heart Valve in the Gut
                 BEAT(M("And carry the sleep-water from your pod. Deep in, where the ship's heart clenches shut, it softens what it touches.", style="telepathic", journal=True, voice=VO("keth_sleep_water")), after_voice=True),
@@ -230,15 +231,15 @@ caged_prisoner = obj("caged_prisoner", "Caged Creature",
                     F("prisoner_bond", "silent")),
             ]),
             CH(PROMISE, SEQ(
-                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("keth_facing", "false"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
+                BEAT(ASK(PROMISE, "pilot_keth_promise"), SF("promised_freedom"), SCORE("promised_freedom", 2), SF("prisoner_bond", "empathy")),
                 BEAT(M("Many have said this. I will believe you. Do not make me sorry, small one.", style="telepathic", voice="audio/voice/keth_promise.mp3"), after_voice=True),
             ), when=[NF("promised_freedom")]),
             CH("[Offer it the nutrient paste]", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")]),
             CH(GO, SEQ(
                 BEAT(ASK(GO, "pilot_keth_go"), SF("keth_facing", "false")),
                 BEAT(M("Go. I will be here. I am always here.", style="telepathic", voice="audio/voice/keth_go.mp3"), after_voice=True),
-            )),
-        ])], when=[F("prisoner_spoken"), NF("prisoner_freed")]),
+            ), leave=True),
+        ], return_=True)], when=[F("prisoner_spoken"), NF("prisoner_freed")]),
         I("use_item", FEED_PASTE(), when=[HAS("nutrient_paste_tube"), NF("prisoner_fed")], item="nutrient_paste_tube"),
         I("use_item", M("I hold up the shard. The Keth-Vari's three eyes follow it, then me. It's seen braver plans."), item="pod_glass_shard"),
         I("use_item", M("I poke the scalpel at the barrier. It spits sparks up my arm. The Keth-Vari watches me with something like pity."), item="surgical_probe"),

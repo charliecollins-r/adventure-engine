@@ -17327,9 +17327,11 @@
                             },
                             {
                               "label": "Never mind.",
-                              "then": []
+                              "then": [],
+                              "leave": true
                             }
-                          ]
+                          ],
+                          "return": true
                         }
                       ]
                     }
@@ -17458,9 +17460,11 @@
                     },
                     {
                       "label": "Never mind.",
-                      "then": []
+                      "then": [],
+                      "leave": true
                     }
-                  ]
+                  ],
+                  "return": true
                 }
               ]
             }
@@ -22795,11 +22799,6 @@
                             },
                             {
                               "type": "set_flag",
-                              "flag": "keth_facing",
-                              "value": "false"
-                            },
-                            {
-                              "type": "set_flag",
                               "flag": "airlock_hinted",
                               "value": "true"
                             }
@@ -22840,11 +22839,6 @@
                               "type": "message",
                               "text": "\"What are they? The ones who put us here?\"",
                               "voice": "audio/voice/pilot_keth_what_are_they.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_facing",
-                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -22897,11 +22891,6 @@
                               "type": "message",
                               "text": "\"Do you know the ducts? Is there a safe way through?\"",
                               "voice": "audio/voice/pilot_keth_ducts.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_facing",
-                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -22982,11 +22971,6 @@
                               "type": "message",
                               "text": "\"I'll find a way to open your cage. I promise.\"",
                               "voice": "audio/voice/pilot_keth_promise.mp3"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "keth_facing",
-                              "value": "false"
                             },
                             {
                               "type": "set_flag",
@@ -23137,9 +23121,11 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },
@@ -27731,9 +27717,11 @@
                                 },
                                 {
                                   "label": "Never mind.",
-                                  "then": []
+                                  "then": [],
+                                  "leave": true
                                 }
-                              ]
+                              ],
+                              "return": true
                             }
                           ]
                         }
@@ -27924,9 +27912,11 @@
                                 },
                                 {
                                   "label": "Never mind.",
-                                  "then": []
+                                  "then": [],
+                                  "leave": true
                                 }
-                              ]
+                              ],
+                              "return": true
                             }
                           ]
                         }
@@ -28090,9 +28080,11 @@
                     },
                     {
                       "label": "Never mind.",
-                      "then": []
+                      "then": [],
+                      "leave": true
                     }
-                  ]
+                  ],
+                  "return": true
                 }
               ]
             }
@@ -28505,9 +28497,11 @@
                                 },
                                 {
                                   "label": "Never mind.",
-                                  "then": []
+                                  "then": [],
+                                  "leave": true
                                 }
-                              ]
+                              ],
+                              "return": true
                             }
                           ]
                         }
@@ -28676,9 +28670,11 @@
                                 },
                                 {
                                   "label": "Never mind.",
-                                  "then": []
+                                  "then": [],
+                                  "leave": true
                                 }
-                              ]
+                              ],
+                              "return": true
                             }
                           ]
                         }
@@ -28820,9 +28816,11 @@
                     },
                     {
                       "label": "Never mind.",
-                      "then": []
+                      "then": [],
+                      "leave": true
                     }
-                  ]
+                  ],
+                  "return": true
                 }
               ]
             }
@@ -32391,9 +32389,11 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },
@@ -33916,9 +33916,11 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },
@@ -35213,7 +35215,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "ends": true
                 },
                 {
                   "label": "\"What is the Root?\"",
@@ -35269,9 +35272,11 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
-              ]
+              ],
+              "return": true
             }
           ]
         },

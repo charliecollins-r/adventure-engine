@@ -313,7 +313,7 @@ def TALLY_WRONG(label, oid, x, y, room, recount, after, when):
 def TALLY_TALK(room, oid, x, y, choices, first=None, met=None):
     """Talk to one of the Tallys: the first time in this room it opens with `first` (lines; `met` instead once it has
     named itself somewhere else), then the questions; later Talks go straight to them."""
-    dlg = DLG(TALLY_PROMPT, [*choices, CH("Never mind.", [])])
+    dlg = DLG(TALLY_PROMPT, [*choices, CH("Never mind.", [], leave=True)], return_=True)   # a conversation: back after each answer
     seen = f"tally_{room}_met"
     def opener(lines):   # one beat a line, each once the last has been read, then the questions
         beats, wait = [], None
