@@ -293,12 +293,13 @@ def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
         BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, 3.2),
               {"type": "start_hiding", "object": "gus_kneel_talk", "at": {"x": 560, "y": 612, "facing": "right"}},
+              SHOW("gus_kneel_talk"),   # round 20: without it he stood through the beat (the pose named, never drawn)
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),
               after_voice=True, wait=0.5),
         BEAT_(HIDE("kroll_face"), MOVE_OBJ("torch_spot", TORCH_OUT, 0.9, hide_at_end=True, fade_out=0.6),
               M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
-        BEAT_(dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
+        BEAT_(HIDE("gus_kneel_talk"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
         [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
 
 # ═════════════════════════════════════════════════════════════════════════

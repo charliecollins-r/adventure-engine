@@ -41078,6 +41078,10 @@
                                       }
                                     },
                                     {
+                                      "type": "show_object",
+                                      "object": "gus_kneel_talk"
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.",
                                       "lock_input": true,
@@ -41133,6 +41137,10 @@
                                   "wait": 0.3,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "gus_kneel_talk"
+                                    },
                                     {
                                       "type": "stop_hiding"
                                     }
