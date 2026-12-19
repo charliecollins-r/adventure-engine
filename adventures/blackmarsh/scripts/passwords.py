@@ -48,3 +48,15 @@ def build(adventure):
     route = json.load(open(ROUTE, encoding="utf-8"))
     return [password_from_route(adventure, _until(route, step), pid, title, code, reveal_when=reveal)
             for pid, title, code, step, reveal in CODES]
+
+
+# A testing shortcut in the ☰ menu (setting.dev_skip with "menu": true; the owner's ask, Dec 19 2026, to be removed
+# before release): the chow hall as the route leaves it after Tank's cornbread question on the first step-down meal.
+# Appended after the proof's six milestones, so `make.py prove`'s --order indices are unchanged; packages leave it out.
+CHOW_TEST_STEP = {"do": "choose", "label": "It's your cornbread"}
+
+
+def test_skips(adventure):
+    route = json.load(open(ROUTE, encoding="utf-8"))
+    p = password_from_route(adventure, _until(route, CHOW_TEST_STEP), "test_chow", "", "TESTCHOW")
+    return [{"label": "Test: the chow hall", "menu": True, "effects": p["effects"]}]

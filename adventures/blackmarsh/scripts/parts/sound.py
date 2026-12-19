@@ -295,3 +295,4 @@ _untag_hero(adventure)
 # The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
 # shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
 adventure["setting"]["passwords"] = __import__("passwords").build(adventure)
+adventure["setting"]["dev_skip"] += __import__("passwords").test_skips(adventure)  # the ☰ menu's chow-hall test start (temporary)

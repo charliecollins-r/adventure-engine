@@ -351,7 +351,8 @@ export interface PlayerAction {
 
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See ADVENTURE_SCHEMA → Meters. */
 /** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
-export interface DevSkip { label: string; effects: Effect[] }
+/** A testing shortcut (setting.dev_skip). `menu: true` also shows it in the ☰ menu without ?dev (a temporary testing aid; packages never carry dev_skip). */
+export interface DevSkip { label: string; effects: Effect[]; menu?: boolean }
 
 /** A password (setting.passwords): a code that starts a fresh game in a later state. See ADVENTURE_SCHEMA → Passwords. */
 export interface Password {

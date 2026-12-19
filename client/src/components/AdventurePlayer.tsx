@@ -3309,14 +3309,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               Enter a code
             </button>
           )}
-          {/* testing shortcuts only under ?dev: players never see them */}
-          {dev.isDev && adventure.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(adventure.setting.dev_skip).map((skip, i) => (
+          {/* testing shortcuts under ?dev; one marked `menu: true` shows without it too (a temporary testing aid; packages leave dev_skip out) */}
+          {adventure.setting.dev_skip && !coopOn && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(adventure.setting.dev_skip).map((skip, i) => (dev.isDev || skip.menu) && (
             <button
               key={i}
               data-dev-skip={i}
               title="Testing aid: runs setting.dev_skip"
-              style={{ ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              style={fullscreen && !dev.isDev ? { ...styles.chromeButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
               onClick={() => {
+                setHudMenuOpen(false);
                 stopWalk();
                 undoRef.current = engine.snapshot();
                 engine.runEffects(skip.effects);
