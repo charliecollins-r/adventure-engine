@@ -1,127 +1,2506 @@
 {
-  "_note": "Dec 16 2026, Eleven v4, one generation per take, never retried. Nell: library voice 'Heather Arrington' (plP9aw1rizYgjFfuvLQ7), one take of nine lines with a performance tag each (551 credits), cut in its pauses (ffmpeg silencedetect; every cut sits at a paragraph pause, checked against each line's sentence pauses). Don Tito: 'Luis - Narrator' (pHTIXPU0D9wgfJsumeMt), one take of his greeting and seven answers (549 credits), cut the same way. The boatman: 'Ernesto' (ZwLTvq6uCfb4W00YFl7F), one line (43 credits), shouted across water (fx). Casting tests (an s/sh/th/r line each, kept as test_*.mp3): Heather 35, Luis 36, Ernesto 24. Total 1,238 credits. Unvoiced on purpose (budget): Tito's two optional answers (the monkey, walking her out), his item answers, the hero's other lines.",
-  "target_lufs": -16,
-  "takes": [
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "intro_1",
-      "text": "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel.",
-      "end": 7.29
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "intro_2",
-      "text": "Nobody knows where I came down. The mail isn't missed till Thursday.",
-      "start": 7.77,
-      "end": 12.0
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "intro_3",
-      "text": "Pruitt's rules, then. Water, fire, get found. And when you're lost, follow the water downhill.",
-      "start": 12.34,
-      "end": 18.88
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "fire_lit",
-      "text": "I spin the wheel over the crumbs. Three sparks, a thread of smoke, and I blow on it like Pruitt taught us. It takes. Fire!",
-      "start": 19.2,
-      "end": 25.55
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "mirror_back",
-      "text": "My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be seen ten miles off.",
-      "start": 25.75,
-      "end": 34.19
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "smoke",
-      "text": "Green leaves on a hot fire. White smoke, straight up. Somebody look this way.",
-      "start": 34.38,
-      "end": 39.42
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "launch",
-      "text": "An engine. A launch, coming round the bend. He's slowing. He's looking at the smoke, not at me.",
-      "start": 39.6,
-      "end": 45.37
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "flash",
-      "text": "Arm out, two fingers in a V, the launch between them. Tilt the mirror till the spot of light sits on him.",
-      "start": 45.51,
-      "end": 51.45
-    },
-    {
-      "take": "audio/voice/source/take_nell.mp3",
-      "clip": "win",
-      "text": "Water, fire, get found. Sergeant Pruitt would have given me a passing grade, and a lecture about the lighter.",
-      "start": 51.66
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_hello",
-      "text": "¿Qué tal, señora? Sit, sit.",
-      "end": 2.31
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_river",
-      "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
-      "start": 2.67,
-      "end": 14.21
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_ocote",
-      "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
-      "start": 14.54,
-      "end": 21.82
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_fire",
-      "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
-      "start": 22.2,
-      "end": 31.91
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_water",
-      "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
-      "start": 32.13,
-      "end": 39.1
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_gully",
-      "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
-      "start": 39.33,
-      "end": 49.89
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_rescue",
-      "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
-      "start": 50.03,
-      "end": 60.79
-    },
-    {
-      "take": "audio/voice/source/take_tito.mp3",
-      "clip": "tito_bye",
-      "text": "Go with God, and with water.",
-      "start": 61.08
-    },
-    {
-      "take": "audio/voice/source/take_boatman.mp3",
-      "clip": "boatman",
-      "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!",
-      "fx": "highpass=f=250,lowpass=f=5000,aecho=0.8:0.6:120:0.25"
-    }
-  ]
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/v2/boatman_10c3b05c.mp3",
+   "clip": "boatman_10c3b05c",
+   "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_01d94509.mp3",
+   "clip": "nell_01d94509",
+   "text": "Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get down it. I'd never get back up."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_034e777c.mp3",
+   "clip": "nell_034e777c",
+   "text": "My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. Small muddy hand prints on the lid. Not a thief who wears shoes."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_04d6e0b9.mp3",
+   "clip": "nell_04d6e0b9",
+   "text": "Back down and along the wall while it's still nosing round the far end."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_04dd3ebc.mp3",
+   "clip": "nell_04dd3ebc",
+   "text": "Out on the water, past the edge. I'll look."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_05dc47b4.mp3",
+   "clip": "nell_05dc47b4",
+   "text": "Small wild bananas, freckled and sweet. Food I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_069dc462.mp3",
+   "clip": "nell_069dc462",
+   "text": "I hold the cut end over my mouth and drink."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0741730d.mp3",
+   "clip": "nell_0741730d",
+   "text": "It's full."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0802a5f2.mp3",
+   "clip": "nell_0802a5f2",
+   "text": "A rainbow, put there for nobody. I'll take it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0805d720.mp3",
+   "clip": "nell_0805d720",
+   "text": "Cool and gritty, worn smooth where hands have rested on it for a thousand years."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_084fd59f.mp3",
+   "clip": "nell_084fd59f",
+   "text": "I shake his hand. It's like shaking a tree root."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_088113d7.mp3",
+   "clip": "nell_088113d7",
+   "text": "I've picked one before I hear Pruitt: white ones twice over. I drop it and wipe my hand on my trousers."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0922f2bc.mp3",
+   "clip": "nell_0922f2bc",
+   "text": "Sparks bounce off it. Fatwood needs a flame to start, then it won't stop."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_09ff194e.mp3",
+   "clip": "nell_09ff194e",
+   "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0a5d59cd.mp3",
+   "clip": "nell_0a5d59cd",
+   "text": "Not tonight's problem."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0ade5434.mp3",
+   "clip": "nell_0ade5434",
+   "text": "I have some already. They'll keep on the plant."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0c284568.mp3",
+   "clip": "nell_0c284568",
+   "text": "I'll fill it at the creek, where I don't have to lean over a drop."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0cb9f606.mp3",
+   "clip": "nell_0cb9f606",
+   "text": "I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: there's another way out at the other end."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0cc13561.mp3",
+   "clip": "nell_0cc13561",
+   "text": "A spark, at three hundred yards. Even I'm laughing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0d232604.mp3",
+   "clip": "nell_0d232604",
+   "text": "River water's worse than the creek's. My tube's for clear water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0d6b79ae.mp3",
+   "clip": "nell_0d6b79ae",
+   "text": "The spray of the falls, west of the crash. That's the creek going over the edge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0db7bdcf.mp3",
+   "clip": "nell_0db7bdcf",
+   "text": "N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's in the dirt. She won't fly again, but she got me down alive."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0dfc0ee1.mp3",
+   "clip": "nell_0dfc0ee1",
+   "text": "A strangler fig. It grew down around another tree and the tree inside rotted away, so the trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0e33aec8.mp3",
+   "clip": "nell_0e33aec8",
+   "text": "I wave both arms over my head. He's looking at the smoke. I'm a speck on a bright bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_105a53d3.mp3",
+   "clip": "nell_105a53d3",
+   "text": "Green bamboo burns with a bang when the air in the joints heats up. Not that."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_11fa95d9.mp3",
+   "clip": "nell_11fa95d9",
+   "text": "Past the end of the lane the hill falls away into the treetops."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_123c83f4.mp3",
+   "clip": "nell_123c83f4",
+   "text": "Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_12dadaec.mp3",
+   "clip": "nell_12dadaec",
+   "text": "Boiled and cooling. Safe to drink, and safe to carry."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1352344c.mp3",
+   "clip": "nell_1352344c",
+   "text": "The whole valley north, treetops like a green sea, and the river winding through it, brown and wide. Pruitt's rule in country you don't know: climb and look before you walk. From up here a river shows you a day's walk in a minute, and that one's the road out."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_14b8d5e5.mp3",
+   "clip": "nell_14b8d5e5",
+   "text": "Dry, crumbly, fine as sawdust. Termite nest: the tinder that's dry when nothing else is."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_156b3443.mp3",
+   "clip": "nell_156b3443",
+   "text": "One joint of green bamboo, the node for a bottom. A pot that won't burn while there's water in it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_16b61abd.mp3",
+   "clip": "nell_16b61abd",
+   "text": "I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair trade, as far as he's concerned."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_16cca513.mp3",
+   "clip": "nell_16cca513",
+   "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_16d8e785.mp3",
+   "clip": "nell_16d8e785",
+   "text": "The flame stands straight up. No draft: it goes nowhere."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_16fadf7c.mp3",
+   "clip": "nell_16fadf7c",
+   "text": "Pretty as beads, and that's exactly what they are. I put them down. Chew one and you're dead."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_172984b6.mp3",
+   "clip": "nell_172984b6",
+   "text": "That's boiled. I'm not mixing it with raw."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_17d4ddce.mp3",
+   "clip": "nell_17d4ddce",
+   "text": "A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_18249dfb.mp3",
+   "clip": "nell_18249dfb",
+   "text": "A narrow, dry crack going back into the rock."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_182f0cce.mp3",
+   "clip": "nell_182f0cce",
+   "text": "Two cuts: one below a node, one a joint above it. A green bamboo pot with its own bottom."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_18671238.mp3",
+   "clip": "nell_18671238",
+   "text": "Thirty feet up a broken trunk. It can fly there for me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1a488a23.mp3",
+   "clip": "nell_1a488a23",
+   "text": "Sparks over a pond. The lilies don't care, and neither does whatever's in it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1ad2c38a.mp3",
+   "clip": "nell_1ad2c38a",
+   "text": "Ironwood, or near enough. The machete would bounce."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1b92d67f.mp3",
+   "clip": "nell_1b92d67f",
+   "text": "Ledges of gray limestone hung with curtains of maidenhair fern, every frond dripping. The whole hill is a sponge, and this is where it's wrung out."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1c2ecbe4.mp3",
+   "clip": "nell_1c2ecbe4",
+   "text": "Up the inside of the lattice, root over root. My arms will remember this tomorrow."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1d88cfce.mp3",
+   "clip": "nell_1d88cfce",
+   "text": "Bigger trees, broken off higher up. The Cub hit those with her wheels, I think. I heard it happen and thought it was me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1eee30ea.mp3",
+   "clip": "nell_1eee30ea",
+   "text": "Nothing more in her I can use. My machete's over on the tin."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1f22641a.mp3",
+   "clip": "nell_1f22641a",
+   "text": "Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and it's a pot. Green, it won't burn through while the water in it boils."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1f6f5432.mp3",
+   "clip": "nell_1f6f5432",
+   "text": "A stair straight up the front of the mound, every block tilted a different way, and a good many of them already at the bottom. The roots have been taking it apart for a thousand years."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1fa75dee.mp3",
+   "clip": "nell_1fa75dee",
+   "text": "A strangler fig has grown over the side of the mound like candle wax. Give it another hundred years and it'll be a fig with a temple inside."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_200bb815.mp3",
+   "clip": "nell_200bb815",
+   "text": "I don't put my hand under a log in this country. Tito would tell me that, if I asked."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2203ef69.mp3",
+   "clip": "nell_2203ef69",
+   "text": "His fire is lit. Mine isn't. The crumbs go in my own ring."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_220e6cea.mp3",
+   "clip": "nell_220e6cea",
+   "text": "A launch coming up the river."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_22f943ad.mp3",
+   "clip": "nell_22f943ad",
+   "text": "Cold. Not raw, Nell."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2311ac50.mp3",
+   "clip": "nell_2311ac50",
+   "text": "I hack a corner off the nest. Inside it's dry, brown, crumbly as old cork. I scoop a double handful into my pocket while the termites come out to complain."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_24b336a6.mp3",
+   "clip": "nell_24b336a6",
+   "text": "Burning good rope? No."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_25b46ba5.mp3",
+   "clip": "nell_25b46ba5",
+   "text": "Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2623a205.mp3",
+   "clip": "nell_2623a205",
+   "text": "I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs tinder fine as dust to catch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_26396172.mp3",
+   "clip": "nell_26396172",
+   "text": "Shiny red berries, and plenty of them. I don't know what they are. That's all I need to know about them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_26951e14.mp3",
+   "clip": "nell_26951e14",
+   "text": "It's his house. I'm not going to rummage in it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_27616856.mp3",
+   "clip": "nell_27616856",
+   "text": "Another one, brown-sugar sweet. My legs come back to me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_27956378.mp3",
+   "clip": "nell_27956378",
+   "text": "Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_27c11691.mp3",
+   "clip": "nell_27c11691",
+   "text": "A path going on east past the fig, between stones too square to be rocks."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2813609f.mp3",
+   "clip": "nell_2813609f",
+   "text": "The way the Cub and I came in: up that slope, through the treetops, at sixty miles an hour with nothing turning in front of me. Hills behind hills to the south, and not a roof in any of them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2959b04d.mp3",
+   "clip": "nell_2959b04d",
+   "text": "Scraped, sunburned, all my fingers and toes. The Cub came off worse."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2998a9c1.mp3",
+   "clip": "nell_2998a9c1",
+   "text": "Miles off, and a cliff between us."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2ac9414b.mp3",
+   "clip": "nell_2ac9414b",
+   "text": "Down there to the left, a stone's throw west, is the Cub. The fig's own leaves hide the hole she tore. If I can't see it from up here, nobody flying over will."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2b6174fa.mp3",
+   "clip": "nell_2b6174fa",
+   "text": "I eat a handful. Sweet, then bitter. Then my tongue goes numb."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2ba6f922.mp3",
+   "clip": "nell_2ba6f922",
+   "text": "I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey can keep my chocolate bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2bca2f47.mp3",
+   "clip": "nell_2bca2f47",
+   "text": "Back to my hand line over the gully."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2daf46a1.mp3",
+   "clip": "nell_2daf46a1",
+   "text": "Not by hand. With the machete: high first, then low."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2e231c78.mp3",
+   "clip": "nell_2e231c78",
+   "text": "I step in to my ankles. The gravel shifts under my boots and the current leans on my shins like a dog. Too fast and too deep to swim, and there are crocodiles in these rivers. Back on the bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2ea1ec13.mp3",
+   "clip": "nell_2ea1ec13",
+   "text": "I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2f17c8c2.mp3",
+   "clip": "nell_2f17c8c2",
+   "text": "A ridge to the north with black dead pines on it: lightning, years ago. The creek bends toward it and disappears into the hill beneath it. Water that goes into a hill comes out somewhere lower."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2ffba33d.mp3",
+   "clip": "nell_2ffba33d",
+   "text": "Later. I'm not hungry yet, and it'll still be here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_300c5911.mp3",
+   "clip": "nell_300c5911",
+   "text": "A termite nest, the size of a pumpkin. They build it out of chewed wood, and the inside stays dry in a downpour. Crumble that and it takes a spark like nothing else."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3150cbe9.mp3",
+   "clip": "nell_3150cbe9",
+   "text": "The path back upstream along the creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_319f8139.mp3",
+   "clip": "nell_319f8139",
+   "text": "Sapodilla fruit, fallen and ripe: brown and rough outside like a potato, sweet as brown sugar inside. Chicozapote. Fruit I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_31a3f7bd.mp3",
+   "clip": "nell_31a3f7bd",
+   "text": "Out of fuel. The wheel still sparks, which is something."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_328e8ea4.mp3",
+   "clip": "nell_328e8ea4",
+   "text": "The radio's smashed and the fuel's gone into the ferns. There's nothing more in her I can use."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_32d57fbf.mp3",
+   "clip": "nell_32d57fbf",
+   "text": "Tied to what? It needs an anchor at the top. Something rooted."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_33a6a895.mp3",
+   "clip": "nell_33a6a895",
+   "text": "I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_33b24f29.mp3",
+   "clip": "nell_33b24f29",
+   "text": "Lasso a monkey? He'd laugh at me. They do laugh."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_33d0a721.mp3",
+   "clip": "nell_33d0a721",
+   "text": "A trunk the Cub knocked flat, roots and all, with the bark split down its length."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_33ed03a5.mp3",
+   "clip": "nell_33ed03a5",
+   "text": "A round altar stone carved with glyphs, on the hill above the reservoir. Pruitt again: old stones mean old water. Where people built to stay, there was water all year, and the Maya built to stay."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_34dbd610.mp3",
+   "clip": "nell_34dbd610",
+   "text": "A ceiba right at the lip of the gully, roots like walls. Nothing in this forest is more firmly planted."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_366aabda.mp3",
+   "clip": "nell_366aabda",
+   "text": "Hand over hand down the mud, across the stream on the stones, and up the roots on the far side."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3766094b.mp3",
+   "clip": "nell_3766094b",
+   "text": "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3771cb4d.mp3",
+   "clip": "nell_3771cb4d",
+   "text": "Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_37eca4c9.mp3",
+   "clip": "nell_37eca4c9",
+   "text": "Into a crack in the dark? Not without a light."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_39b07f6a.mp3",
+   "clip": "nell_39b07f6a",
+   "text": "It's empty. Creek water first, then a fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3b9d046f.mp3",
+   "clip": "nell_3b9d046f",
+   "text": "Little orange fruit fallen among the roots: ramón, breadnut. The Maya planted it round their temples, and it still grows wherever they lived. Fruit I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3dc411ff.mp3",
+   "clip": "nell_3dc411ff",
+   "text": "Ripe figs right on the branch, the ones the monkeys haven't got to."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3dc96de3.mp3",
+   "clip": "nell_3dc96de3",
+   "text": "A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It burns now. Nothing in the jungle smells as good."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3e5d39cd.mp3",
+   "clip": "nell_3e5d39cd",
+   "text": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3f530084.mp3",
+   "clip": "nell_3f530084",
+   "text": "Reach out and pat it? It's twelve feet of crocodile, and I'm staying on the path. It drifts a yard nearer anyway, to see if I'll change my mind."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_403dfaae.mp3",
+   "clip": "nell_403dfaae",
+   "text": "My machete, lying across the tin where I dropped it crawling out. Twenty inches of Collins steel, and the first thing anybody needs down here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_405c8cbe.mp3",
+   "clip": "nell_405c8cbe",
+   "text": "I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_41efd756.mp3",
+   "clip": "nell_41efd756",
+   "text": "The pool spills over the rocks and runs off downhill: the side stream I followed up here from the creek. All water goes the same way in the end."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_42d7b4ab.mp3",
+   "clip": "nell_42d7b4ab",
+   "text": "Tied to what? The only thing up there is the doorway, and it's held up by roots."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_430ec575.mp3",
+   "clip": "nell_430ec575",
+   "text": "Climb down a waterfall? I'm a pilot, not a salmon."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_43acad6c.mp3",
+   "clip": "nell_43acad6c",
+   "text": "The roots are worn smooth and cool, and slick with moss."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_444beeb1.mp3",
+   "clip": "nell_444beeb1",
+   "text": "Beyond the gully the trail climbs toward the sunny ridge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_456212c8.mp3",
+   "clip": "nell_456212c8",
+   "text": "I wave the torch. In daylight it's a smudge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_46fc2120.mp3",
+   "clip": "nell_46fc2120",
+   "text": "Back into the dark the way I know, the flame leaning ahead of me, out to the river."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_47976e4c.mp3",
+   "clip": "nell_47976e4c",
+   "text": "A clump of pure white mushrooms, frilled underneath and lovely. Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_47ddf75d.mp3",
+   "clip": "nell_47ddf75d",
+   "text": "A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out past the lilies two knobs on the water that haven't moved since I came."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_485ff13f.mp3",
+   "clip": "nell_485ff13f",
+   "text": "Snapped at the height of my wings, fresh pale wood like broken bread. Every one of them slowed me down a little. Thank you, trees."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4898f364.mp3",
+   "clip": "nell_4898f364",
+   "text": "Nobody knows where I came down. The mail isn't missed till Thursday."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_48eb3ac2.mp3",
+   "clip": "nell_48eb3ac2",
+   "text": "I shout until my throat hurts. The engine's louder than I am."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_49921ee3.mp3",
+   "clip": "nell_49921ee3",
+   "text": "I edge out onto the moss for a look over. My boot slides an inch toward the drop and I scramble back onto the rock. That moss is wet as soap."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4adb2746.mp3",
+   "clip": "nell_4adb2746",
+   "text": "Too tough to break by hand. That's a job for the machete."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4ae6ece5.mp3",
+   "clip": "nell_4ae6ece5",
+   "text": "Out in the middle, ten feet down. I'll let it boil without me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4b7ff997.mp3",
+   "clip": "nell_4b7ff997",
+   "text": "Back to the temple mound."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4ca73619.mp3",
+   "clip": "nell_4ca73619",
+   "text": "Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4dda5dfd.mp3",
+   "clip": "nell_4dda5dfd",
+   "text": "I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. Spruce, dry inside."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_50ed09fa.mp3",
+   "clip": "nell_50ed09fa",
+   "text": "He's out of reach, and capuchins bite. Hard."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_524936b7.mp3",
+   "clip": "nell_524936b7",
+   "text": "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best breakfast I've ever had."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_52ad105a.mp3",
+   "clip": "nell_52ad105a",
+   "text": "Pruitt's rules, then. Water, fire, get found. And when you're lost, follow the water downhill."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5347e61d.mp3",
+   "clip": "nell_5347e61d",
+   "text": "I'm not collecting them for later either."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_534cfdde.mp3",
+   "clip": "nell_534cfdde",
+   "text": "Talking to myself already. Pruitt said that's fine, as long as I keep listening."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5376b1f1.mp3",
+   "clip": "nell_5376b1f1",
+   "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_55780ac4.mp3",
+   "clip": "nell_55780ac4",
+   "text": "I put my hand near it and take it back. Hot."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_559297b1.mp3",
+   "clip": "nell_559297b1",
+   "text": "No. That tree is my anchor."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_55fcd80b.mp3",
+   "clip": "nell_55fcd80b",
+   "text": "A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong and it all drains back up."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_57ccf54e.mp3",
+   "clip": "nell_57ccf54e",
+   "text": "A rim of bare clay where the water meets the grass, and nothing growing on it. Pruitt's rule for still water in the lowlands: whatever lives in it comes out to lie on a bank like this, so stand two body lengths back from the edge. I'll keep to the path."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_581f1cc9.mp3",
+   "clip": "nell_581f1cc9",
+   "text": "The path back down beside the stream, to the creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5870feef.mp3",
+   "clip": "nell_5870feef",
+   "text": "Smooth and cool. Strong enough to hang the Cub from."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_58b9d36b.mp3",
+   "clip": "nell_58b9d36b",
+   "text": "From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5a311c62.mp3",
+   "clip": "nell_5a311c62",
+   "text": "White water lilies, open in the sun, as if somebody set a table out on the water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5a5140fd.mp3",
+   "clip": "nell_5a5140fd",
+   "text": "Sap in my water pot? I'd be chewing it till Christmas."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5ad43d27.mp3",
+   "clip": "nell_5ad43d27",
+   "text": "A round of blue straight up, framed in leaves like the top of a well. Too small for anyone flying over to see me through it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5b323231.mp3",
+   "clip": "nell_5b323231",
+   "text": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5bb1b6e2.mp3",
+   "clip": "nell_5bb1b6e2",
+   "text": "Not without a light. I'd be crawling blind beside running water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5bf74ea4.mp3",
+   "clip": "nell_5bf74ea4",
+   "text": "The path back up to the ridge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5c118961.mp3",
+   "clip": "nell_5c118961",
+   "text": "I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5c81cb12.mp3",
+   "clip": "nell_5c81cb12",
+   "text": "Out of my reach, and the monkey likes it that way."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5d149043.mp3",
+   "clip": "nell_5d149043",
+   "text": "Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5d45339a.mp3",
+   "clip": "nell_5d45339a",
+   "text": "I split one: pink seeds and honey inside. Three more, and my legs come back."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5dced155.mp3",
+   "clip": "nell_5dced155",
+   "text": "I'll fill it at the creek by the crash. That stream is half mud."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5dd60d68.mp3",
+   "clip": "nell_5dd60d68",
+   "text": "His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5f693825.mp3",
+   "clip": "nell_5f693825",
+   "text": "Arm out, two fingers in a V, the launch between them. Tilt the mirror till the spot of light sits on him."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5f90a5ea.mp3",
+   "clip": "nell_5f90a5ea",
+   "text": "Fat pine, heavy with resin. It wants a flame to start and won't go out in the rain."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_60641599.mp3",
+   "clip": "nell_60641599",
+   "text": "Heavy and warm and none of my business."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_611095a0.mp3",
+   "clip": "nell_611095a0",
+   "text": "The leaves have edges like paper cuts. The machete, then."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6227ee03.mp3",
+   "clip": "nell_6227ee03",
+   "text": "The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_62df582e.mp3",
+   "clip": "nell_62df582e",
+   "text": "Water coming up out of the limestone through white sand, clear as window glass. Spring water at its source is the safest water there is, and Pruitt still boiled his: safest isn't safe."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_63675204.mp3",
+   "clip": "nell_63675204",
+   "text": "Blocks fallen off the stair, some of them carved with faces. They came down without anybody's help. That's worth remembering."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6451a6fe.mp3",
+   "clip": "nell_6451a6fe",
+   "text": "Sticky, and it smells like turpentine. The machete will split it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_64c47602.mp3",
+   "clip": "nell_64c47602",
+   "text": "I take three steps in. The flame stands up straight and shrinks, and my head goes light. Dead air, dead end. I back out and breathe."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_652d312c.mp3",
+   "clip": "nell_652d312c",
+   "text": "My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be seen ten miles off."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_66766fdf.mp3",
+   "clip": "nell_66766fdf",
+   "text": "Ocote needs a real flame, and this is all smoke. I'll light it at my own fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_677c5ecd.mp3",
+   "clip": "nell_677c5ecd",
+   "text": "Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That will burn."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_67f9edf4.mp3",
+   "clip": "nell_67f9edf4",
+   "text": "It's laid, not lit. A spark first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_68d2777f.mp3",
+   "clip": "nell_68d2777f",
+   "text": "Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_69323513.mp3",
+   "clip": "nell_69323513",
+   "text": "Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a sponge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_69bf9359.mp3",
+   "clip": "nell_69bf9359",
+   "text": "Cool, wet stone and ferns as soft as hair. Too slick to climb, and nothing up there I need."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6a144a2d.mp3",
+   "clip": "nell_6a144a2d",
+   "text": "Polished steel with a hole in the middle to sight through. Arm out, fingers in a V, and put the light where you're aiming."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6ab7488b.mp3",
+   "clip": "nell_6ab7488b",
+   "text": "One swipe and a hand of bananas drops into my arm."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6bac06f7.mp3",
+   "clip": "nell_6bac06f7",
+   "text": "You and me, then."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6bc450cd.mp3",
+   "clip": "nell_6bc450cd",
+   "text": "Nothing broken. I checked twice."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6be905a3.mp3",
+   "clip": "nell_6be905a3",
+   "text": "Nothing left in it but the smell of chocolate."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6d6184f9.mp3",
+   "clip": "nell_6d6184f9",
+   "text": "Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the kind you can see for miles against the trees."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6fbfae19.mp3",
+   "clip": "nell_6fbfae19",
+   "text": "The spring itself: a patch of white sand that boils and boils without ever getting hot, the grains dancing where the water comes up from under the hill."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_705a2a08.mp3",
+   "clip": "nell_705a2a08",
+   "text": "A path behind his shelter, and trees slashed in zigzags along it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_70806615.mp3",
+   "clip": "nell_70806615",
+   "text": "Chip at a thousand-year-old stair? It's coming down fine without my help."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_70eb8040.mp3",
+   "clip": "nell_70eb8040",
+   "text": "I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_71fe04f7.mp3",
+   "clip": "nell_71fe04f7",
+   "text": "If only."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_73c1261f.mp3",
+   "clip": "nell_73c1261f",
+   "text": "I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7420dfac.mp3",
+   "clip": "nell_7420dfac",
+   "text": "Cut Tito's trees? He'd feed me to the monkey, and he'd be right."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_74838de0.mp3",
+   "clip": "nell_74838de0",
+   "text": "I've got a handful halfway to my mouth before I remember: never eat what you can't name. The birds haven't touched them, either."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_752e6b83.mp3",
+   "clip": "nell_752e6b83",
+   "text": "Flashing the fire? I need something to aim at."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_755161f8.mp3",
+   "clip": "nell_755161f8",
+   "text": "Sparks over a spring. Even the water looks unimpressed."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_75a79f64.mp3",
+   "clip": "nell_75a79f64",
+   "text": "I'm not prodding a fer-de-lance with something two feet long."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_75e64c75.mp3",
+   "clip": "nell_75e64c75",
+   "text": "Warm. I keep it fed with splinters off the spar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7798057d.mp3",
+   "clip": "nell_7798057d",
+   "text": "Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_78119c28.mp3",
+   "clip": "nell_78119c28",
+   "text": "Old steps climbing away from the water, south and uphill. The river's north."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_78b50290.mp3",
+   "clip": "nell_78b50290",
+   "text": "Old pines, killed by lightning years ago and still standing. From the top of the fig they looked like burnt matches."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7aabbbf1.mp3",
+   "clip": "nell_7aabbbf1",
+   "text": "I edge out again for a better look. This time the moss goes first, and I go after it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7ad3a0a0.mp3",
+   "clip": "nell_7ad3a0a0",
+   "text": "No. He's survived worse than me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7b3a3432.mp3",
+   "clip": "nell_7b3a3432",
+   "text": "An engine. A launch, coming round the bend. He's slowing. He's looking at the smoke, not at me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7b6612c7.mp3",
+   "clip": "nell_7b6612c7",
+   "text": "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7bc3dd74.mp3",
+   "clip": "nell_7bc3dd74",
+   "text": "A game trail climbing uphill. Something walks it often enough to have worn steps in the clay."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7bfc94f6.mp3",
+   "clip": "nell_7bfc94f6",
+   "text": "Sparks on the crust do nothing. It's the crumbs inside that catch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7ebbf82d.mp3",
+   "clip": "nell_7ebbf82d",
+   "text": "Cut my own line? Not while I need it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7eda41ee.mp3",
+   "clip": "nell_7eda41ee",
+   "text": "Creek water. Clear, cold, and not to be trusted until it's boiled."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_7f3d4c9c.mp3",
+   "clip": "nell_7f3d4c9c",
+   "text": "My signal fire, burning high on the open bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_82c64cd6.mp3",
+   "clip": "nell_82c64cd6",
+   "text": "It's off at the far end after the stone. I'm still not putting a hand in its water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_82ebd4ae.mp3",
+   "clip": "nell_82ebd4ae",
+   "text": "My hand line, tied round the ceiba and down across the gully."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_845f2eb9.mp3",
+   "clip": "nell_845f2eb9",
+   "text": "A dry way over, block to block, if those eyes weren't lying in the water between. Something for it to look at first, somewhere else."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_848cea67.mp3",
+   "clip": "nell_848cea67",
+   "text": "Back up the lane to the Cub."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_85e8e01b.mp3",
+   "clip": "nell_85e8e01b",
+   "text": "Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_87578ca9.mp3",
+   "clip": "nell_87578ca9",
+   "text": "The gully's in the way. Ten feet of mud down, ten up."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_890b6a07.mp3",
+   "clip": "nell_890b6a07",
+   "text": "Where the stream and I came out of the hill."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8a2f963d.mp3",
+   "clip": "nell_8a2f963d",
+   "text": "Out of reach, and staying that way."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8a65dcc5.mp3",
+   "clip": "nell_8a65dcc5",
+   "text": "The hole I tore in the canopy. A slot of sky, no wider than the Cub. Nobody will see it from the air unless they fly right over."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8af87c06.mp3",
+   "clip": "nell_8af87c06",
+   "text": "The tube's empty. Creek water first, then the fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8b2a97a7.mp3",
+   "clip": "nell_8b2a97a7",
+   "text": "I cut one as high as I can reach and pull. Thirty feet of tough, springy vine comes down in loops. I coil it over my shoulder."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8d4e4f4e.mp3",
+   "clip": "nell_8d4e4f4e",
+   "text": "I practice: sun on the mirror, the spot on a treetop, sighting through the hole. Easy up here. Now I need someone to aim at."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8dc6bfa9.mp3",
+   "clip": "nell_8dc6bfa9",
+   "text": "I fill the bamboo at the riffle, where the water runs fastest."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8df71e75.mp3",
+   "clip": "nell_8df71e75",
+   "text": "I've done my climbing for today. That's his ladder and his tree."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8e068be0.mp3",
+   "clip": "nell_8e068be0",
+   "text": "The stalk's as tough as rope. I'd need the machete."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8eb12c05.mp3",
+   "clip": "nell_8eb12c05",
+   "text": "He's got one. Greedy, but not that greedy."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8ee3a284.mp3",
+   "clip": "nell_8ee3a284",
+   "text": "I have a good stick of it already."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8eeffdef.mp3",
+   "clip": "nell_8eeffdef",
+   "text": "A path toward a fig tree taller than anything else around."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8fc6d1c2.mp3",
+   "clip": "nell_8fc6d1c2",
+   "text": "Light it first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9072d552.mp3",
+   "clip": "nell_9072d552",
+   "text": "Charcoal to the core, and a long way up."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9126ecac.mp3",
+   "clip": "nell_9126ecac",
+   "text": "Warm, smoky, and his."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_91c39627.mp3",
+   "clip": "nell_91c39627",
+   "text": "It's full of chicle. Boiled water that tastes of gum? My own fire, thank you."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_92598854.mp3",
+   "clip": "nell_92598854",
+   "text": "Wild bananas, small and freckled. Food I can name. The bunch is barely touched."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_925996c0.mp3",
+   "clip": "nell_925996c0",
+   "text": "The lane my wing tore through the trees, coming in. Daylight at the end of it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_92909960.mp3",
+   "clip": "nell_92909960",
+   "text": "Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's the gum in every pack of chewing gum in America."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_92b490d1.mp3",
+   "clip": "nell_92b490d1",
+   "text": "Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock from a distance."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9360b587.mp3",
+   "clip": "nell_9360b587",
+   "text": "I'll leave them for something that knows what it's doing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_949a74ff.mp3",
+   "clip": "nell_949a74ff",
+   "text": "It's still nosing about the far end where the stone went in. Now, if I'm going over."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9552e1d0.mp3",
+   "clip": "nell_9552e1d0",
+   "text": "The path goes on east, downhill, toward a smell of still water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_95f0dfdb.mp3",
+   "clip": "nell_95f0dfdb",
+   "text": "I fill the bamboo where the water's clearest. It still gets boiled."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_96bd915f.mp3",
+   "clip": "nell_96bd915f",
+   "text": "Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_976642e9.mp3",
+   "clip": "nell_976642e9",
+   "text": "Nothing down there but trees and more trees."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_986846c2.mp3",
+   "clip": "nell_986846c2",
+   "text": "Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9a6f514c.mp3",
+   "clip": "nell_9a6f514c",
+   "text": "Not with it lying between me and the blocks. Something for it to look at first, somewhere else."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9acfdc3e.mp3",
+   "clip": "nell_9acfdc3e",
+   "text": "Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9b2afc7e.mp3",
+   "clip": "nell_9b2afc7e",
+   "text": "Tart and juicy, more stone than plum. The pigs can have what's left."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9bdf0eca.mp3",
+   "clip": "nell_9bdf0eca",
+   "text": "A giant with buttress roots taller than I am. The ground under them is the only dry ground in this clearing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9c9af975.mp3",
+   "clip": "nell_9c9af975",
+   "text": "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell it by the cupful."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9caece81.mp3",
+   "clip": "nell_9caece81",
+   "text": "It's laid. Now a spark."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9d022aa2.mp3",
+   "clip": "nell_9d022aa2",
+   "text": "I stand the bamboo at the edge of the fire till it boils."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9d53d22a.mp3",
+   "clip": "nell_9d53d22a",
+   "text": "My signal mirror, face up in the leaves."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9e2a25f8.mp3",
+   "clip": "nell_9e2a25f8",
+   "text": "The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9e3b6c55.mp3",
+   "clip": "nell_9e3b6c55",
+   "text": "A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the hand prints on my tin were his. Capuchins will trade, if you've got food."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9ff0e3cd.mp3",
+   "clip": "nell_9ff0e3cd",
+   "text": "Sticky as a promise. It's Tito's living, not mine."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a0bc860e.mp3",
+   "clip": "nell_a0bc860e",
+   "text": "I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a1a5c479.mp3",
+   "clip": "nell_a1a5c479",
+   "text": "My knees go again, and this time the ground comes up and stays."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a1f82662.mp3",
+   "clip": "nell_a1f82662",
+   "text": "Twenty inches of Collins steel. Every bush pilot down here carries one behind the seat."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a2e09bd7.mp3",
+   "clip": "nell_a2e09bd7",
+   "text": "A ceiba, smooth and gray, with buttresses like walls. My hand line is tied round it, two turns and a bowline."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a3822adc.mp3",
+   "clip": "nell_a3822adc",
+   "text": "Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the bamboo first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a426b0e0.mp3",
+   "clip": "nell_a426b0e0",
+   "text": "I push the torch into the heap. The dry wood catches all at once. A fire on the open bar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a48af497.mp3",
+   "clip": "nell_a48af497",
+   "text": "Ribbed yellow pods the size of my fist, fallen from a little tree behind the altar: cacao. The Maya planted it by their shrines. Chocolate, before anybody sweetened it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a647418c.mp3",
+   "clip": "nell_a647418c",
+   "text": "A dry pod split open, spilling seeds red as sealing wax with one black eye each. Jumbie beads, rosary peas. Pruitt passed one round the class: chew one and you're dead."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a65f9b28.mp3",
+   "clip": "nell_a65f9b28",
+   "text": "I cut an armful of the green leaves. They're heavy with sap."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a7d8c23a.mp3",
+   "clip": "nell_a7d8c23a",
+   "text": "Not a log. Two eyes and the knobs of a snout above the water, watching me without blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for something thirsty."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a9173434.mp3",
+   "clip": "nell_a9173434",
+   "text": "It doesn't eat bananas. It eats whatever comes to the water to drink."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a987b434.mp3",
+   "clip": "nell_a987b434",
+   "text": "That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_aa814c05.mp3",
+   "clip": "nell_aa814c05",
+   "text": "The river, beyond the ridge, shining. Over the ridge, then, and down the other side."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_aabea568.mp3",
+   "clip": "nell_aabea568",
+   "text": "I hang my weight on one. It doesn't even creak. I'd have to cut it free."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_abc66bad.mp3",
+   "clip": "nell_abc66bad",
+   "text": "No fire yet to boil it on."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ac2f03d8.mp3",
+   "clip": "nell_ac2f03d8",
+   "text": "No. He has my mirror and I have a blade, and I'd still lose."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_acb73e08.mp3",
+   "clip": "nell_acb73e08",
+   "text": "Green leaves, heavy with sap. On a hot fire they'll smoke white."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_acc5d95b.mp3",
+   "clip": "nell_acc5d95b",
+   "text": "Burning ocote, bright and smoky. It'll go for an hour."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ad32623a.mp3",
+   "clip": "nell_ad32623a",
+   "text": "My creek, or its cousin, running into the hill. Follow the water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ad5162a7.mp3",
+   "clip": "nell_ad5162a7",
+   "text": "Another length, high then low. It runs clear, and I drink it all."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ad7d593b.mp3",
+   "clip": "nell_ad7d593b",
+   "text": "Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ae485f85.mp3",
+   "clip": "nell_ae485f85",
+   "text": "Shiny, yes, but it's my only lighter. He'd never give it back either."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ae846941.mp3",
+   "clip": "nell_ae846941",
+   "text": "Give that back, you little burglar. He tilts the mirror and flashes me in the eye."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ae88aa58.mp3",
+   "clip": "nell_ae88aa58",
+   "text": "A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_af7f3254.mp3",
+   "clip": "nell_af7f3254",
+   "text": "Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air is going somewhere, and so is the water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_afbbc753.mp3",
+   "clip": "nell_afbbc753",
+   "text": "A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. Pruitt's rule for lost country: where people lived, there was water close by. Find their stones and the water isn't far."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b06701ae.mp3",
+   "clip": "nell_b06701ae",
+   "text": "I drink it anyway, cold and sweet, all of it. It tastes of nothing at all."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b258e4cb.mp3",
+   "clip": "nell_b258e4cb",
+   "text": "The stream runs into a low black opening. Black as the inside of a boot."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b259babe.mp3",
+   "clip": "nell_b259babe",
+   "text": "One pot is plenty."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b276344e.mp3",
+   "clip": "nell_b276344e",
+   "text": "I pack the termite crumbs under the driftwood."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b28c4993.mp3",
+   "clip": "nell_b28c4993",
+   "text": "I've an armful already."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b3b67b8a.mp3",
+   "clip": "nell_b3b67b8a",
+   "text": "Later. I'm not hungry yet."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b3d29d8f.mp3",
+   "clip": "nell_b3d29d8f",
+   "text": "A swim? It's ten feet deep in the middle and cold as a bank vault. I'll admire it from here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b442124b.mp3",
+   "clip": "nell_b442124b",
+   "text": "Nice crocodile. It says nothing, which is all a crocodile ever says."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b447b3f5.mp3",
+   "clip": "nell_b447b3f5",
+   "text": "Green leaves on cold wood just makes a pile. The fire first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b564f090.mp3",
+   "clip": "nell_b564f090",
+   "text": "I'll keep it for the forest."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b638ae3d.mp3",
+   "clip": "nell_b638ae3d",
+   "text": "The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, looking at the smoke and not at me. Against the bright gravel I'm nothing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b6e4e190.mp3",
+   "clip": "nell_b6e4e190",
+   "text": "The old stair going back down to the reservoir, and the wall blocks along the water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b7133911.mp3",
+   "clip": "nell_b7133911",
+   "text": "Busy with his banana. He's forgotten I exist."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b836977f.mp3",
+   "clip": "nell_b836977f",
+   "text": "An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b8d60836.mp3",
+   "clip": "nell_b8d60836",
+   "text": "Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_baa02683.mp3",
+   "clip": "nell_baa02683",
+   "text": "A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. Every market from here to Guatemala City sells it for kindling."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_bb3742f8.mp3",
+   "clip": "nell_bb3742f8",
+   "text": "A little dark doorway at the top, the lintel still across it. Whatever was kept in there, the jungle had it first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_be08b610.mp3",
+   "clip": "nell_be08b610",
+   "text": "Into the dark with the stream at my feet. The flame leans ahead of me the whole way, and the water talks to itself. Then daylight, and a sound like wind: a big river."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_be7d257b.mp3",
+   "clip": "nell_be7d257b",
+   "text": "Sparks over water. Useful as a joke."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c079f6d4.mp3",
+   "clip": "nell_c079f6d4",
+   "text": "Blue hills, one behind the other. Somewhere at their feet is the river."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c09e6e42.mp3",
+   "clip": "nell_c09e6e42",
+   "text": "I'm not even going to cut them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c3120fed.mp3",
+   "clip": "nell_c3120fed",
+   "text": "A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard apple. Fruit I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c60c3ce4.mp3",
+   "clip": "nell_c60c3ce4",
+   "text": "An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I lived out here, I'd build my house right here and never leave."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c651e11f.mp3",
+   "clip": "nell_c651e11f",
+   "text": "Smoke, straight up out of the trees, just uphill from the clearing. Somebody's camp. Somebody alive."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c67d871a.mp3",
+   "clip": "nell_c67d871a",
+   "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c6d27e9f.mp3",
+   "clip": "nell_c6d27e9f",
+   "text": "My Zippo. Bone dry since Tuesday. The flint still throws a spark, if I give it something fine enough to catch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c701553f.mp3",
+   "clip": "nell_c701553f",
+   "text": "I spin the wheel over the crumbs. Three sparks, a thread of smoke, and I blow on it like Pruitt taught us. It takes. Fire!"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c7180852.mp3",
+   "clip": "nell_c7180852",
+   "text": "I pick up the machete, scabbard and all, and buckle it on. Now I can work."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c739f3ce.mp3",
+   "clip": "nell_c739f3ce",
+   "text": "Roasted bananas. Later. They're fine raw."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c82ce796.mp3",
+   "clip": "nell_c82ce796",
+   "text": "The trail back down to the crash."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c84a3173.mp3",
+   "clip": "nell_c84a3173",
+   "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c8776c77.mp3",
+   "clip": "nell_c8776c77",
+   "text": "Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this rag is all that shows."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c8fda82f.mp3",
+   "clip": "nell_c8fda82f",
+   "text": "Back down my line, across the stream, and up to Tito's side."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ca1c69fa.mp3",
+   "clip": "nell_ca1c69fa",
+   "text": "A path dropping off the far side of the ridge, toward a cliff."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ca6294b4.mp3",
+   "clip": "nell_ca6294b4",
+   "text": "That's what he burns already. I'll keep mine."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_caa7cb2b.mp3",
+   "clip": "nell_caa7cb2b",
+   "text": "Hot. I keep my distance."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cab2bdf9.mp3",
+   "clip": "nell_cab2bdf9",
+   "text": "A flash in its eyes. It doesn't even blink. Snakes can't."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cb415e08.mp3",
+   "clip": "nell_cb415e08",
+   "text": "A low branch of the fig, in a shaft of sun."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cbd233b2.mp3",
+   "clip": "nell_cbd233b2",
+   "text": "More of the old wall, tumbled into the ferns. They built this hill with their hands."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cc467eff.mp3",
+   "clip": "nell_cc467eff",
+   "text": "It's at the top of the stair, and the stair is the trouble."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cdddacd3.mp3",
+   "clip": "nell_cdddacd3",
+   "text": "A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the mosquitoes off. It wouldn't boil an egg."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ce0fa223.mp3",
+   "clip": "nell_ce0fa223",
+   "text": "Hello! I came down in a plane, the yellow one in the trees. Nell Ferris."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ce16f3f9.mp3",
+   "clip": "nell_ce16f3f9",
+   "text": "One liana won't reach the bottom. And I'd be swinging in the spray."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ce7d7386.mp3",
+   "clip": "nell_ce7d7386",
+   "text": "The creek goes over in one jump into the spray. There's no way down beside it, just black rock and air."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ceb7bec1.mp3",
+   "clip": "nell_ceb7bec1",
+   "text": "Ocote takes a flame, not a spark. First a fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cfa5dfa2.mp3",
+   "clip": "nell_cfa5dfa2",
+   "text": "I don't. I get as far as thinking about it, and my hand decides for me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d0216c53.mp3",
+   "clip": "nell_d0216c53",
+   "text": "Thirty feet of liana, tough and springy. The chicleros call it bejuco and use it as rope."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d0a60883.mp3",
+   "clip": "nell_d0a60883",
+   "text": "A thread of water running off the ledge into the pool, never louder than a tap left on."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d0cbde65.mp3",
+   "clip": "nell_d0cbde65",
+   "text": "Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself so they don't leak."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d183083c.mp3",
+   "clip": "nell_d183083c",
+   "text": "Warm from the sun. I don't know who he was, but he's been standing longer than anybody."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d1840577.mp3",
+   "clip": "nell_d1840577",
+   "text": "Too heavy to shift, and I'd rather not find out what lives underneath."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d27181ae.mp3",
+   "clip": "nell_d27181ae",
+   "text": "One of the snapped saplings is a young cohune palm. I cut it open to the heart, white and crisp as celery. Palmito: the Cub left me a salad."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d2864cea.mp3",
+   "clip": "nell_d2864cea",
+   "text": "A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d2e956c0.mp3",
+   "clip": "nell_d2e956c0",
+   "text": "I've a pocketful of crumbs already."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d37d3639.mp3",
+   "clip": "nell_d37d3639",
+   "text": "A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d45ebc2c.mp3",
+   "clip": "nell_d45ebc2c",
+   "text": "The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d5320bec.mp3",
+   "clip": "nell_d5320bec",
+   "text": "Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old wall. The ruin's people drank from here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d6534a55.mp3",
+   "clip": "nell_d6534a55",
+   "text": "First things first: the machete behind my seat."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d7f2e25d.mp3",
+   "clip": "nell_d7f2e25d",
+   "text": "Green leaves on this fire would make white smoke, under a roof of leaves. Nobody would ever see it. Smoke needs open sky."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d921cd20.mp3",
+   "clip": "nell_d921cd20",
+   "text": "Splinters like knitting needles. I keep my hands to myself."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d9e630ce.mp3",
+   "clip": "nell_d9e630ce",
+   "text": "There's tinder in the ring already."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_db510854.mp3",
+   "clip": "nell_db510854",
+   "text": "It's firewood already. It needs a flame, not a blade."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dcd520c1.mp3",
+   "clip": "nell_dcd520c1",
+   "text": "Smooth, hard bark. Nothing to climb on."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dd4992f7.mp3",
+   "clip": "nell_dd4992f7",
+   "text": "Empty. I have the mirror back, and the monkey has my chocolate for good."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ddc63a70.mp3",
+   "clip": "nell_ddc63a70",
+   "text": "Termite crumbs under the driftwood, ready for a spark."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dddf71ba.mp3",
+   "clip": "nell_dddf71ba",
+   "text": "The way I know now, and no need to carry water for it: the river's at the other end. The flame still leans in, hard."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_df785fdc.mp3",
+   "clip": "nell_df785fdc",
+   "text": "The smoke's going up. I don't need more."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dfbe1f04.mp3",
+   "clip": "nell_dfbe1f04",
+   "text": "They open fine with thumbs."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dfe65b58.mp3",
+   "clip": "nell_dfe65b58",
+   "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e024388a.mp3",
+   "clip": "nell_e024388a",
+   "text": "Sparks on bare driftwood die where they land. It needs tinder, or a flame."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e1b02b0a.mp3",
+   "clip": "nell_e1b02b0a",
+   "text": "It's a smudge, all smoke and no flame. I'd be waiting till Thursday."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e25428f8.mp3",
+   "clip": "nell_e25428f8",
+   "text": "I fill the bamboo. It'll need boiling, same as the other."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e327bc8a.mp3",
+   "clip": "nell_e327bc8a",
+   "text": "I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e3f42384.mp3",
+   "clip": "nell_e3f42384",
+   "text": "Thanks, old girl."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e460565b.mp3",
+   "clip": "nell_e460565b",
+   "text": "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and everything in this forest eats them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e49eb623.mp3",
+   "clip": "nell_e49eb623",
+   "text": "Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e4c93919.mp3",
+   "clip": "nell_e4c93919",
+   "text": "Back west to the fig."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e5ad4bbf.mp3",
+   "clip": "nell_e5ad4bbf",
+   "text": "Orchids, pink and white, growing on the bark with their roots in the air. Somebody in Philadelphia would pay a month's wages for that spray. Here they're just Tuesday."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e6003810.mp3",
+   "clip": "nell_e6003810",
+   "text": "I sit on the lip with my heels in the mud, and feel it start to go. I grab the ceiba's root and haul myself back. Without a line I'd be at the bottom till the rainy season ends."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e753f892.mp3",
+   "clip": "nell_e753f892",
+   "text": "My Cub. One wing folded, the prop in the dirt. I got the machete and the survival tin out of her before anything else; the machete's lying across the tin."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e76017aa.mp3",
+   "clip": "nell_e76017aa",
+   "text": "Dry as old bones. One flame and it'll go up."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e7ecb998.mp3",
+   "clip": "nell_e7ecb998",
+   "text": "I've one coil already. That's enough rope for anything I can think of."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e9f1a210.mp3",
+   "clip": "nell_e9f1a210",
+   "text": "Lianas, thick as my wrist, hanging straight down from the canopy. The chicleros use them as rope, just as they come."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ea118f4a.mp3",
+   "clip": "nell_ea118f4a",
+   "text": "It's lit already."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ea5a7540.mp3",
+   "clip": "nell_ea5a7540",
+   "text": "Back to Tito's camp."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ea761a85.mp3",
+   "clip": "nell_ea761a85",
+   "text": "Green leaves on a hot fire. White smoke, straight up. Somebody look this way."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_eb03dcb8.mp3",
+   "clip": "nell_eb03dcb8",
+   "text": "Back up through the dark, the flame leaning behind me now."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_eb1b02fd.mp3",
+   "clip": "nell_eb1b02fd",
+   "text": "It drips slow. I'll drink it straight from the cut and save the tube for the creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ec2ed3a7.mp3",
+   "clip": "nell_ec2ed3a7",
+   "text": "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ec872804.mp3",
+   "clip": "nell_ec872804",
+   "text": "A black iron pot on three stones. He boils the sap down in it till it's thick enough to pour into blocks. It smells like warm rubber and burnt sugar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ecc2c582.mp3",
+   "clip": "nell_ecc2c582",
+   "text": "I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, and a V of ripples heads off after the splash."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_edcc2698.mp3",
+   "clip": "nell_edcc2698",
+   "text": "It's held up this forest for three hundred years. I'll leave it be."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_edec40ad.mp3",
+   "clip": "nell_edec40ad",
+   "text": "Leaves big enough to sleep under. If it rains tonight, I'll be glad of them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ee2b1812.mp3",
+   "clip": "nell_ee2b1812",
+   "text": "Chopping a fallen trunk won't get me anywhere. It's wet right through."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ee4c2cb3.mp3",
+   "clip": "nell_ee4c2cb3",
+   "text": "Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ee809079.mp3",
+   "clip": "nell_ee809079",
+   "text": "I leave them where they've lived all along."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_eeabe31f.mp3",
+   "clip": "nell_eeabe31f",
+   "text": "Not with my legs like this. I need to eat something first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ef51fce6.mp3",
+   "clip": "nell_ef51fce6",
+   "text": "Nothing out there to aim at but water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_effdd0d6.mp3",
+   "clip": "nell_effdd0d6",
+   "text": "I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f002af36.mp3",
+   "clip": "nell_f002af36",
+   "text": "I've cupped a handful before I stop myself and let it run out between my fingers. Not raw. Pruitt's rule: boil it or go without."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f08e7ae1.mp3",
+   "clip": "nell_f08e7ae1",
+   "text": "My arms are lead. Something to eat first."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f0eb8468.mp3",
+   "clip": "nell_f0eb8468",
+   "text": "He doesn't even look. Crumbs are no use to a monkey."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f111ef09.mp3",
+   "clip": "nell_f111ef09",
+   "text": "The crust is hard as fired clay. A blade would open it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f193a659.mp3",
+   "clip": "nell_f193a659",
+   "text": "The launch, idling out there, the boatman standing, looking at my smoke."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f3e04f99.mp3",
+   "clip": "nell_f3e04f99",
+   "text": "The path follows the creek downstream, toward a roar."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f52b37a1.mp3",
+   "clip": "nell_f52b37a1",
+   "text": "Back toward the Cub."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f537af74.mp3",
+   "clip": "nell_f537af74",
+   "text": "A muddy path, and the sound of running water at the end of it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f54deabb.mp3",
+   "clip": "nell_f54deabb",
+   "text": "A ladder of poles lashed with vine, leaning on the first tree. Tito goes up that with a machete in his teeth, at his age."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f669db67.mp3",
+   "clip": "nell_f669db67",
+   "text": "Pebbles and chips of the old wall's stone, loose in the clay. Pruitt said a crocodile turns to any splash in its water: that's how you get past one, you give it something to go and look at."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f6867dc0.mp3",
+   "clip": "nell_f6867dc0",
+   "text": "The river. Brown, wide and slow, going north to the sea. People live on rivers."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f7b47dce.mp3",
+   "clip": "nell_f7b47dce",
+   "text": "Dry rock, cool and still."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f9faa923.mp3",
+   "clip": "nell_f9faa923",
+   "text": "A ring of stones on dry ground, sheltered by the roots. Everything else in this forest is wet through. What I need is tinder dry enough to take a spark."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fe90196b.mp3",
+   "clip": "nell_fe90196b",
+   "text": "That's boiled. I'm not topping it up with raw."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_1d264400.mp3",
+   "clip": "tito_1d264400",
+   "text": "No gas? Then you need comején. The termite house."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_1f1a9b93.mp3",
+   "clip": "tito_1f1a9b93",
+   "text": "¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_24d95829.mp3",
+   "clip": "tito_24d95829",
+   "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_2983c72f.mp3",
+   "clip": "tito_2983c72f",
+   "text": "Good bejuco. Round the ceiba, two turns, and a knot that does not slip."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_444a48da.mp3",
+   "clip": "tito_444a48da",
+   "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_56db869d.mp3",
+   "clip": "tito_56db869d",
+   "text": "Ah, you got it back. Good. Keep it in your pocket, not in the sun."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_66390a78.mp3",
+   "clip": "tito_66390a78",
+   "text": "Good ocote. That will burn all day."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_766dbae1.mp3",
+   "clip": "tito_766dbae1",
+   "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_791d2731.mp3",
+   "clip": "tito_791d2731",
+   "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_7e849c55.mp3",
+   "clip": "tito_7e849c55",
+   "text": "A good machete. Keep it sharp, keep it dry."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_9ef39914.mp3",
+   "clip": "tito_9ef39914",
+   "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_aa4fb3a2.mp3",
+   "clip": "tito_aa4fb3a2",
+   "text": "Thank you, no. I have more than the monkeys."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_ac2624b5.mp3",
+   "clip": "tito_ac2624b5",
+   "text": "Not on my smudge, señora. It smokes, it does not boil. Make your own fire."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_b36937df.mp3",
+   "clip": "tito_b36937df",
+   "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_b3e554af.mp3",
+   "clip": "tito_b3e554af",
+   "text": "Now you can see in the dark. Go well."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_b6661587.mp3",
+   "clip": "tito_b6661587",
+   "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_c8ba196a.mp3",
+   "clip": "tito_c8ba196a",
+   "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_cd6d1464.mp3",
+   "clip": "tito_cd6d1464",
+   "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_df89548c.mp3",
+   "clip": "tito_df89548c",
+   "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_e76b55ea.mp3",
+   "clip": "tito_e76b55ea",
+   "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_ebbd4771.mp3",
+   "clip": "tito_ebbd4771",
+   "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_f517b332.mp3",
+   "clip": "tito_f517b332",
+   "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_f91f2ffc.mp3",
+   "clip": "tito_f91f2ffc",
+   "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_fc8b996f.mp3",
+   "clip": "tito_fc8b996f",
+   "text": "Go with God, and with water."
+  },
+  {
+   "take": "audio/voice/source/v2/death_clear_as_gin.mp3",
+   "clip": "death_clear_as_gin",
+   "text": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash."
+  },
+  {
+   "take": "audio/voice/source/v2/death_follow_the_water.mp3",
+   "clip": "death_follow_the_water",
+   "text": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls."
+  },
+  {
+   "take": "audio/voice/source/v2/death_mud_season.mp3",
+   "clip": "death_mud_season",
+   "text": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across."
+  },
+  {
+   "take": "audio/voice/source/v2/death_pretty_berries.mp3",
+   "clip": "death_pretty_berries",
+   "text": "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name."
+  },
+  {
+   "take": "audio/voice/source/v2/death_dead_air.mp3",
+   "clip": "death_dead_air",
+   "text": "The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage."
+  },
+  {
+   "take": "audio/voice/source/v2/death_yellow_chin.mp3",
+   "clip": "death_yellow_chin",
+   "text": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go."
+  },
+  {
+   "take": "audio/voice/source/v2/death_brown_water.mp3",
+   "clip": "death_brown_water",
+   "text": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror."
+  },
+  {
+   "take": "audio/voice/source/v2/death_pretty_as_beads.mp3",
+   "clip": "death_pretty_as_beads",
+   "text": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class and Tito named them. The forest had figs and fruit in nearly every clearing."
+  },
+  {
+   "take": "audio/voice/source/v2/death_ancient_history.mp3",
+   "clip": "death_ancient_history",
+   "text": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up."
+  },
+  {
+   "take": "audio/voice/source/v2/death_mycology_101.mp3",
+   "clip": "death_mycology_101",
+   "text": "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over. There was ramón fruit under the same roots."
+  },
+  {
+   "take": "audio/voice/source/v2/death_dry_season.mp3",
+   "clip": "death_dry_season",
+   "text": "You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig."
+  },
+  {
+   "take": "audio/voice/source/v2/death_water_lily.mp3",
+   "clip": "death_water_lily",
+   "text": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled."
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_01.mp3",
+   "clip": "intro_narr_01",
+   "text": "Flores, in the Petén. March, 1953."
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_02.mp3",
+   "clip": "intro_narr_02",
+   "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains."
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_03.mp3",
+   "clip": "intro_narr_03",
+   "text": "Two hundred miles of trees. One engine."
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_04.mp3",
+   "clip": "intro_narr_04",
+   "text": "It picked a poor place to quit."
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_05.mp3",
+   "clip": "intro_narr_05",
+   "text": "She walked away from it. Mostly. The rest is up to you."
+  },
+  {
+   "take": "audio/voice/source/v2/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_012e7c5f.mp3",
+   "clip": "nell_012e7c5f",
+   "text": "Watch the flame."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_03216717.mp3",
+   "clip": "nell_03216717",
+   "text": "A good place to get my breath back."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_042db029.mp3",
+   "clip": "nell_042db029",
+   "text": "The gully needs a line, tied to something rooted."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_09d603db.mp3",
+   "clip": "nell_09d603db",
+   "text": "Fruit I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_0f8e3c19.mp3",
+   "clip": "nell_0f8e3c19",
+   "text": "Nothing here I need but the view. The creek's back down the path; my fire's beyond it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1283526e.mp3",
+   "clip": "nell_1283526e",
+   "text": "The path down to the cave is at the back left. I'll want a torch and boiled water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_1369b1d2.mp3",
+   "clip": "nell_1369b1d2",
+   "text": "I need a lit torch and boiled water in the bamboo to go in."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_154fd316.mp3",
+   "clip": "nell_154fd316",
+   "text": "A bush pilot never goes anywhere without a blade."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_229f6c51.mp3",
+   "clip": "nell_229f6c51",
+   "text": "I should fill the bamboo at the creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_28506f65.mp3",
+   "clip": "nell_28506f65",
+   "text": "From up here I can see the way."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2c0dc64a.mp3",
+   "clip": "nell_2c0dc64a",
+   "text": "He has to see me, not only the smoke."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_2df97c12.mp3",
+   "clip": "nell_2df97c12",
+   "text": "An empty pot, and a creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_32b22f62.mp3",
+   "clip": "nell_32b22f62",
+   "text": "I'm worn out. I need to eat something."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_344554a4.mp3",
+   "clip": "nell_344554a4",
+   "text": "Light and water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_349eaaab.mp3",
+   "clip": "nell_349eaaab",
+   "text": "I should talk to Don Tito. He knows this valley."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_47b3d6cd.mp3",
+   "clip": "nell_47b3d6cd",
+   "text": "I should cut some bananas with the machete. That monkey will trade for food."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4c0f338e.mp3",
+   "clip": "nell_4c0f338e",
+   "text": "That stair is coming apart under its own weight, and there's nothing up there I need."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4dcea04f.mp3",
+   "clip": "nell_4dcea04f",
+   "text": "I should tie a liana round the ceiba for a hand line."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_4f235af9.mp3",
+   "clip": "nell_4f235af9",
+   "text": "Where the Cub came down."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_50ec1610.mp3",
+   "clip": "nell_50ec1610",
+   "text": "The burnt stump is fatwood."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_52d87b60.mp3",
+   "clip": "nell_52d87b60",
+   "text": "The mail went out on Friday. All of it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5690e82b.mp3",
+   "clip": "nell_5690e82b",
+   "text": "I can cut the termite nest for tinder and the lianas for rope, both with the machete."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_57878561.mp3",
+   "clip": "nell_57878561",
+   "text": "This is the way I came in. The way out is the other way: water, fire, get found."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_57914828.mp3",
+   "clip": "nell_57914828",
+   "text": "The creek's water, the bamboo's a pot."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_5cc61dd8.mp3",
+   "clip": "nell_5cc61dd8",
+   "text": "I should hold the ocote in the fire to make a torch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6cd6f105.mp3",
+   "clip": "nell_6cd6f105",
+   "text": "I'm thirsty. I should drink before I walk."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_716b1413.mp3",
+   "clip": "nell_716b1413",
+   "text": "My line's tied."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_72d90a55.mp3",
+   "clip": "nell_72d90a55",
+   "text": "Ocote catches from a flame."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_76d91227.mp3",
+   "clip": "nell_76d91227",
+   "text": "Over the ridge and down."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_80367c22.mp3",
+   "clip": "nell_80367c22",
+   "text": "A fire on the open bar would be seen."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_828d1782.mp3",
+   "clip": "nell_828d1782",
+   "text": "On Thursday a mule train came out of the hills with Don Tito walking at its head. He had my plane's number written on his hand."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_85d31526.mp3",
+   "clip": "nell_85d31526",
+   "text": "Somewhere up that trail, a man had been boiling coffee the whole time. I'd have liked to meet him."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_86c55cd7.mp3",
+   "clip": "nell_86c55cd7",
+   "text": "My machete is lying across the survival tin by the Cub."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_89581cea.mp3",
+   "clip": "nell_89581cea",
+   "text": "I can cut a bamboo joint with the machete, fill it here, and boil it at the fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8a0d4d77.mp3",
+   "clip": "nell_8a0d4d77",
+   "text": "Tito's fallen fruit is safe to eat when I'm worn out. Back at his camp, he knows the valley."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_8bb1fa23.mp3",
+   "clip": "nell_8bb1fa23",
+   "text": "I should flash the signal mirror at the launch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_92dcfd42.mp3",
+   "clip": "nell_92dcfd42",
+   "text": "Something lives in that pond. I'll keep well back from the edge and drink boiled water."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_9e69260d.mp3",
+   "clip": "nell_9e69260d",
+   "text": "I should give the capuchin bananas from the creek."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a0fce3d2.mp3",
+   "clip": "nell_a0fce3d2",
+   "text": "I should light the driftwood with the torch."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a44fa451.mp3",
+   "clip": "nell_a44fa451",
+   "text": "I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_a52cac83.mp3",
+   "clip": "nell_a52cac83",
+   "text": "I should put the tinder in the fire ring."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ab054d4c.mp3",
+   "clip": "nell_ab054d4c",
+   "text": "Still water, and two eyes in it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ac9bdf70.mp3",
+   "clip": "nell_ac9bdf70",
+   "text": "Green cane leaves on the fire will make white smoke. The machete cuts them."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b5afc7f3.mp3",
+   "clip": "nell_b5afc7f3",
+   "text": "I should pick my mirror up out of the leaves."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_b819057d.mp3",
+   "clip": "nell_b819057d",
+   "text": "Fatwood, and no fire up here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_bbafc265.mp3",
+   "clip": "nell_bbafc265",
+   "text": "He dropped it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c1515172.mp3",
+   "clip": "nell_c1515172",
+   "text": "Rope grows on the fig."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c213e6dd.mp3",
+   "clip": "nell_c213e6dd",
+   "text": "The fire ring is dry. Everything else is wet."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c2efa1b1.mp3",
+   "clip": "nell_c2efa1b1",
+   "text": "I can use the hand line to cross to the ridge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c31cea00.mp3",
+   "clip": "nell_c31cea00",
+   "text": "I should stand the creek water in the fire to boil it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c61b1e62.mp3",
+   "clip": "nell_c61b1e62",
+   "text": "Nothing to do up here but look. The way back is down the steps and along the wall."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c8ec65c4.mp3",
+   "clip": "nell_c8ec65c4",
+   "text": "I have tinder."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_caf7f2a9.mp3",
+   "clip": "nell_caf7f2a9",
+   "text": "I need a liana: I can cut one at the fig with the machete."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ce5ec49b.mp3",
+   "clip": "nell_ce5ec49b",
+   "text": "The ocote wants a flame: back down to my fire at the crash, then I'll have a torch for the cave."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cedec3b5.mp3",
+   "clip": "nell_cedec3b5",
+   "text": "The snake first: I'll rap the heap with the machete from the near end, and let it go."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cf217ed8.mp3",
+   "clip": "nell_cf217ed8",
+   "text": "Someone at the fig likes fruit."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d3a27a2a.mp3",
+   "clip": "nell_d3a27a2a",
+   "text": "I need my signal mirror."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d4879041.mp3",
+   "clip": "nell_d4879041",
+   "text": "Look north."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d5ba6ecd.mp3",
+   "clip": "nell_d5ba6ecd",
+   "text": "The torch flame leans into the stream passage. That's my way."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dd9b0b9e.mp3",
+   "clip": "nell_dd9b0b9e",
+   "text": "Water, fire, get found. The creek is to my left, the fig to my right, the trail uphill."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ddbe7265.mp3",
+   "clip": "nell_ddbe7265",
+   "text": "The creek goes into the hill under the burnt ridge, and the river is beyond it. Smoke uphill means somebody's camp."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_dee10553.mp3",
+   "clip": "nell_dee10553",
+   "text": "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e218f15d.mp3",
+   "clip": "nell_e218f15d",
+   "text": "Something's sleeping behind that driftwood."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e36e0b36.mp3",
+   "clip": "nell_e36e0b36",
+   "text": "White smoke: green leaves on a hot fire."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_e47c3158.mp3",
+   "clip": "nell_e47c3158",
+   "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ec3354cc.mp3",
+   "clip": "nell_ec3354cc",
+   "text": "Somebody lives here."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_efd1d7c1.mp3",
+   "clip": "nell_efd1d7c1",
+   "text": "I have water to boil."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f0511543.mp3",
+   "clip": "nell_f0511543",
+   "text": "No way down here. The river's my goal, and the way to it is over the ridge."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f09a8cfb.mp3",
+   "clip": "nell_f09a8cfb",
+   "text": "I should spark the lighter over the tinder in the ring."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f5352add.mp3",
+   "clip": "nell_f5352add",
+   "text": "I need tinder in the fire ring, termite-nest crumbs from the fig, then the lighter."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fb009001.mp3",
+   "clip": "nell_fb009001",
+   "text": "Capuchins trade for food."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fc1ce725.mp3",
+   "clip": "nell_fc1ce725",
+   "text": "The water goes down the quick way. I need the slow one."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fcd9acbc.mp3",
+   "clip": "nell_fcd9acbc",
+   "text": "Pruitt's rules: water, fire, get found."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fe356d3d.mp3",
+   "clip": "nell_fe356d3d",
+   "text": "I should split ocote from the stump with the machete and light it in my fire for a torch. The cave is down the far side."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fe5f0e49.mp3",
+   "clip": "nell_fe5f0e49",
+   "text": "Not everything old is worth climbing."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_fef7f376.mp3",
+   "clip": "nell_fef7f376",
+   "text": "This tree has tinder and rope on it."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ff124375.mp3",
+   "clip": "nell_ff124375",
+   "text": "My mirror is with the capuchin at the fig. Bananas from the creek will buy it back."
+  },
+  {
+   "take": "audio/voice/source/v2/tito_180079ab.mp3",
+   "clip": "tito_180079ab",
+   "text": "¿Qué tal, señora? Sit, sit."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_aefdb549.mp3",
+   "clip": "nell_aefdb549",
+   "text": "Water, fire, get found. Sergeant Pruitt would have given me a passing grade, and a lecture about the lighter."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_31dd411d.mp3",
+   "clip": "nell_31dd411d",
+   "text": "A monkey stole my signal mirror."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_3b2f564e.mp3",
+   "clip": "nell_3b2f564e",
+   "text": "Can you walk me out?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_6117008a.mp3",
+   "clip": "nell_6117008a",
+   "text": "Thank you, Don Tito."
+  },
+  {
+   "take": "audio/voice/source/v2/nell_67963dfe.mp3",
+   "clip": "nell_67963dfe",
+   "text": "What is there to eat out here?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_939f6f3c.mp3",
+   "clip": "nell_939f6f3c",
+   "text": "Which way to the river?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_c5702237.mp3",
+   "clip": "nell_c5702237",
+   "text": "Is the creek water safe?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_cdf773ff.mp3",
+   "clip": "nell_cdf773ff",
+   "text": "How do I get across the gully?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_d99fe019.mp3",
+   "clip": "nell_d99fe019",
+   "text": "Will anyone come looking for me?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_ebea0509.mp3",
+   "clip": "nell_ebea0509",
+   "text": "How do you make fire when everything is wet?"
+  },
+  {
+   "take": "audio/voice/source/v2/nell_f75ceefd.mp3",
+   "clip": "nell_f75ceefd",
+   "text": "What should I watch out for?"
+  }
+ ]
 }

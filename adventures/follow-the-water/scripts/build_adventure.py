@@ -785,13 +785,18 @@ SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss')
          SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
              BEAT(*LAUNCH_IN, after_voice=True, wait=2.5),
              BEAT(SAY(LAUNCH_LINE, 'launch'), wait=4.0), in_view=False)]
+def EP(text, **kw):
+    """A win-card epilogue part in her voice: its take by exact text (voices.json) once recorded."""
+    return {**kw, 'text': text, **({'voice': VOICES[text]} if text in VOICES else {})}
+
+
 WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celebrate=False,
-               epilogue=[{'when': [F('met_tito')], 'text': "On Thursday a mule train came out of the hills with "
-                                                           "Don Tito walking at its head. He had my plane's number "
-                                                           "written on his hand."},
-                         {'when': [NF('met_tito')], 'text': "Somewhere up that trail, a man had been boiling "
-                                                            "coffee the whole time. I'd have liked to meet him."},
-                         {'text': "The mail went out on Friday. All of it."},
+               voice_parts=True,   # her line, then each shown part in its own take, then the narrator's close
+               epilogue=[EP("On Thursday a mule train came out of the hills with Don Tito walking at its head. He "
+                            "had my plane's number written on his hand.", when=[F('met_tito')]),
+                         EP("Somewhere up that trail, a man had been boiling coffee the whole time. I'd have liked "
+                            "to meet him.", when=[NF('met_tito')]),
+                         EP("The mail went out on Friday. All of it."),
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: the Sierra bookend)
                          {'text': WIN_NARRATOR, 'narrator': True,
                           **({'voice': NV('win_narr', WIN_NARRATOR)} if NV('win_narr', WIN_NARRATOR) else {})}],
@@ -1951,7 +1956,8 @@ adventure = {
         'wake': {'hold_seconds': 0.6, 'fade_seconds': 2.2},
         'intro_title': False,                    # the card already named the game: the intro opens on the valley
         'intro_scenes': INTRO,
-        'item_tip': "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink.",
+        'item_tip': (lambda t: {'text': t, 'voice': VOICES[t]} if t in VOICES else t)(
+            "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
         **({'music': 'audio/music_jungle.mp3', 'music_volume': 0.28} if have('audio/music_jungle.mp3') else {}),
