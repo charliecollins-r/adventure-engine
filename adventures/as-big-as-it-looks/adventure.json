@@ -121,9 +121,116 @@
     },
     "intro_scenes": [
       {
-        "background": "backgrounds/lane.webp",
+        "background": "backgrounds/valley.webp",
         "music": "audio/music_lane.mp3",
         "music_volume": 0.35,
+        "loop": "audio/ambient_valley.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.0
+          },
+          "to": {
+            "zoom": 1.1,
+            "x": 30,
+            "y": -14
+          },
+          "seconds": 15
+        },
+        "sprites": [
+          {
+            "file": "sprites/kite.png",
+            "frame_width": 32,
+            "frame_height": 44,
+            "columns": 6,
+            "rows": 1,
+            "frame_rate": 2.5,
+            "scale": 2.0,
+            "at": [-60, 250],
+            "move": {
+              "to": [1030, 120],
+              "seconds": 4.2
+            },
+            "rotate": 12,
+            "bob": {
+              "amount": 14,
+              "period": 1.3
+            },
+            "cue": "line:3",
+            "delay": 0.6
+          }
+        ],
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              120,
+              960,
+              300
+            ],
+            "count": 10,
+            "color": [
+              250,
+              250,
+              240
+            ],
+            "size": 3,
+            "alpha": 0.7,
+            "speed": 18
+          },
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              100,
+              960,
+              260
+            ],
+            "count": 14,
+            "color": [
+              250,
+              250,
+              240
+            ],
+            "size": 3,
+            "alpha": 0.8,
+            "speed": 60,
+            "cue": "line:3",
+            "delay": 0.4,
+            "fade_in": 0.6
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/whoosh.mp3",
+            "cue": "line:3",
+            "delay": 0.5,
+            "volume": 0.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "The valley of Further, where everybody is exactly as big as they look.",
+            "pause": 2.2
+          },
+          {
+            "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
+            "pause": 0.4
+          },
+          {
+            "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
+            "pause": 0.4
+          }
+        ],
+        "hold": 12,
+        "tail": 0.3,
+        "transition": "dissolve",
+        "transition_seconds": 1.4
+      },
+      {
+        "background": "backgrounds/lane.webp",
         "sprites": [
           {
             "file": "sprites/kite.png",
@@ -1217,15 +1324,14 @@
         ],
         "lines": [
           {
-            "text": "In the valley of Further, everybody is exactly as big as they look.",
-            "pause": 3.0
+            "text": "Walk away in Further and you shrink. Come back, and you grow.",
+            "pause": 2.0
           },
           {
-            "text": "Even the new postwoman.",
-            "pause": 0.6
+            "text": "Delivering the letter falls to the new postwoman, on her first day.",
+            "pause": 0.5
           }
         ],
-        "fade_in": 1.2,
         "hold": 10,
         "tail": 0.8,
         "transition": "cut"
@@ -11324,6 +11430,12 @@
                       "title": "Delivered",
                       "reason": "My first letter, delivered. At the fair the children flew their kite from Mr. Little's hat, and he won the marrow contest by a mile. From the back of the field he looked about the same size as everyone else. In Further, that's as big as anybody needs to be.",
                       "celebrate": true,
+                      "epilogue": [
+                        {
+                          "text": "And the postwoman? She was exactly as big as the job.",
+                          "narrator": true
+                        }
+                      ],
                       "sound": "audio/win.mp3"
                     }
                   ]

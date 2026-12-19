@@ -842,6 +842,7 @@ for o in objects:
 
 # ── the climax: Mr. Little comes down the lane, growing as he comes, and plucks the kite out of the elm ─────────────
 WALK_SECONDS = 9.0
+WIN_NARRATOR = "And the postwoman? She was exactly as big as the job."
 climax = SEQ(
     BEAT([SF('climax'), SET_CHAR(facing='right'), MOVE_OBJ('little_walk', [LITTLE_FAR], seconds=0.05), SHOW('little_walk'),
           MOVE_OBJ('little_walk', [LITTLE_FAR, (500, 460), (540, 560), (590, 650), LITTLE_FRONT], seconds=WALK_SECONDS,
@@ -858,6 +859,9 @@ climax = SEQ(
               WIN("Delivered", "My first letter, delivered. At the fair the children flew their kite from Mr. Little's "
                   "hat, and he won the marrow contest by a mile. From the back of the field he looked about the same "
                   "size as everyone else. In Further, that's as big as anybody needs to be.", celebrate=True,
+                  # the narrator closes the book, as he opened it (owner, Dec 19 2026), a caption until recorded
+                  epilogue=[{'text': WIN_NARRATOR, 'narrator': True,
+                             **({'voice': 'audio/voice/win_narr.mp3'} if have('audio/voice/win_narr.mp3') else {})}],
                   **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}),
                   **({'image': 'covers/win.webp'} if have('covers/win.webp') else {}))])], wait=0.8),
     in_view=False)
@@ -910,14 +914,64 @@ stops = [intro_sheet('walk', columns=4, rows=3, row=1, frame_rate=7, at=[LANE_ST
 IDLE_END = intro_sheet('idle', columns=2, rows=3, frames=[0, 0, 0, 1], frame_rate=1.2,
                        size=round(lane_size(LANE_START[1]), 4), at=[LANE_START[0], LANE_START[1]],
                        cue='line:1', delay=T, fade=0.05)
+
+# ── the intro cinematic (setting.intro_scenes, about 26 s): two scenes that blend like a film, read by the narrator ──
+# The platform standard (owner, Dec 19 2026): 20-30 s, two or three scenes joined by dissolves, 3-6 lines of back story
+# read by the one narrator every adventure shares (docs/voice/narrator_batch.json), ending on the first room.
+#   1. Further from the hill (backgrounds/valley.webp, the far side's own painting): the village small down the river,
+#      the Very Far House near on its hill. The camera drifts toward the cottage as the narrator names Mr. Little, and on
+#      the third line the children's kite blows across the sky and off the right edge, dandelion fluff on the wind. The
+#      lane under the cottage dissolves into
+#   2. the lane (the first room): the kite comes in over the hedge from the left and snags in the elm (a shake, leaves),
+#      then Dot walks up the lane toward us, growing as she comes (one sprite drawn by its `sizes`, `size` to
+#      `move.size`), as the narrator gives the rule; it cuts onto the same lane as play begins.
+# Every narrator line is a caption wired to its clip (audio/voice/intro_narr_0N.mp3 once recorded), no voices yet.
+def NARR(clip, text, **kw):
+    """An intro line the platform narrator reads: audio/voice/<clip>.mp3 once recorded, else a caption."""
+    rel = f'audio/voice/{clip}.mp3'
+    return {'text': text, **({'voice': rel} if have(rel) else {}), **kw}
+
+
+INTRO_LINES = [   # (clip, text): the narrator batch and the intro read the same words
+    ('intro_narr_01', "The valley of Further, where everybody is exactly as big as they look."),
+    ('intro_narr_02', "On the farthest hill lives Mr. Little: a giant, and a very shy one."),
+    ('intro_narr_03', "The children wrote to ask him to the fair. Then the wind took their kite."),
+    ('intro_narr_04', "Walk away in Further and you shrink. Come back, and you grow."),
+    ('intro_narr_05', "Delivering the letter falls to the new postwoman, on her first day."),
+]
+NL = [NARR(c, t) for c, t in INTRO_LINES]
+KITE = {k: v for k, v in S('kite').items() if k in ('file', 'frame_width', 'frame_height', 'scale', 'columns', 'rows',
+                                                   'frame_rate')}
+
 INTRO_SCENES = [{
-    'background': 'backgrounds/lane.webp',
+    'background': 'backgrounds/valley.webp',
     **({'music': 'audio/music_lane.mp3', 'music_volume': 0.35} if have('audio/music_lane.mp3') else {}),
+    **({'loop': 'audio/ambient_valley.mp3'} if have('audio/ambient_valley.mp3') else {}),
+    # toward the Very Far House on its hill as Mr. Little is named
+    'camera': {'from': {'zoom': 1.0}, 'to': {'zoom': 1.1, 'x': 30, 'y': -14}, 'seconds': 15},
     'sprites': [
-        # the children's kite, blown in over the hedge and snagged in the elm
-        {**{k: v for k, v in S('kite').items() if k in ('file', 'frame_width', 'frame_height', 'scale', 'columns',
-                                                        'rows', 'frame_rate')},
-         'at': [-40, 120], 'move': {'to': [KITE_AT[0], KITE_AT[1] + 30], 'seconds': 2.2}, 'rotate': -15},
+        # the children's kite, torn loose: across the sky on the wind and away off the right edge, toward the lane
+        {**KITE, 'at': [-60, 250], 'move': {'to': [1030, 120], 'seconds': 4.2}, 'rotate': 12,
+         'bob': {'amount': 14, 'period': 1.3}, 'cue': 'line:3', 'delay': 0.6},
+    ],
+    'effects': [
+        # dandelion fluff on the breeze, then a gust with the kite
+        {'type': 'particles', 'motion': 'drift', 'area': [0, 120, 960, 300], 'count': 10, 'color': [250, 250, 240],
+         'size': 3, 'alpha': 0.7, 'speed': 18},
+        {'type': 'particles', 'motion': 'drift', 'area': [0, 100, 960, 260], 'count': 14, 'color': [250, 250, 240],
+         'size': 3, 'alpha': 0.8, 'speed': 60, 'cue': 'line:3', 'delay': 0.4, 'fade_in': 0.6},
+    ],
+    'sounds': [*({'file': f, 'cue': 'line:3', 'delay': 0.5, 'volume': 0.5} for f in ['audio/whoosh.mp3']
+                 if have(f))],
+    'lines': [{**NL[0], 'pause': 2.2}, {**NL[1], 'pause': 0.4}, {**NL[2], 'pause': 0.4}],
+    'hold': 12, 'tail': 0.3,
+    # the cottage's path down the hill becomes the lane running away from us
+    'transition': 'dissolve', 'transition_seconds': 1.4,
+}, {
+    'background': 'backgrounds/lane.webp',
+    'sprites': [
+        # the kite, blown in over the hedge and snagged in the elm
+        {**KITE, 'at': [-40, 120], 'move': {'to': [KITE_AT[0], KITE_AT[1] + 30], 'seconds': 2.2}, 'rotate': -15},
         *stops,
         IDLE_END,
     ],
@@ -925,9 +979,8 @@ INTRO_SCENES = [{
                 {'type': 'particles', 'motion': 'fall', 'area': [600, 120, 160, 120], 'count': 10,
                  'color': [120, 170, 70], 'size': 2, 'delay': 2.2}],
     'sounds': [*INTRO_SOUND('kite_snag', 1.2, 0.5)],     # the intro's mixer plays one-shots at 0.9: half, for -23
-    'lines': [{'text': "In the valley of Further, everybody is exactly as big as they look.", 'pause': 3.0},
-              {'text': "Even the new postwoman.", 'pause': 0.6}],
-    'fade_in': 1.2,
+    # the rule as she walks up the lane, growing (her walk starts on the first line)
+    'lines': [{**NL[3], 'pause': 2.0}, {**NL[4], 'pause': 0.5}],
     'hold': 10,
     'tail': 0.8,
     'transition': 'cut',
