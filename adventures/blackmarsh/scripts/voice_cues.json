@@ -45,9 +45,9 @@
       "note": "the chow hall CO: plain, bored"
     },
     "narrator": {
-      "name": "Robert - Measured Thriller Narrator",
-      "voice_id": "R5WgLZ1iq28vajcXtks0",
-      "note": "the death cards: dry, second person"
+      "name": "David",
+      "voice_id": "ppLqTilh7rH7fbUVlXsf",
+      "note": "the platform narrator (owner, Dec 19 2026): the opening, every death card and the win close; scripts/narrator_takes.json. Robert read the death cards until then."
     }
   },
   "lines": {
@@ -8283,6 +8283,17 @@
           "take": "b5_gus_grille",
           "prompt": "[flat, looking at the grille] The grille. Four bolts. In the dark I can hear the crawlspace breathing behind it. A saw on these bolts would carry the length of the tier, though, unless something louder covered it.",
           "start": 1.1
+        }
+      ]
+    },
+    "b6_dunleavy_tank_tip": {
+      "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+      "file": "audio/voice/b6_dunleavy_tank_tip.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b6_dunleavy_tank_tip",
+          "prompt": "[weary, low, half-friendly] Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw."
         }
       ]
     }

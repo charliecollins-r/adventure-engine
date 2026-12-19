@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "643",
-        "label": "of 814 different lines voiced (1,568 of 1,864 counting repeats)"
+        "n": "644",
+        "label": "of 814 different lines voiced (1,584 of 1,864 counting repeats)"
       },
       {
         "n": "11",
@@ -15505,12 +15505,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -15833,12 +15835,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -16234,12 +16238,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -16562,12 +16568,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -16963,12 +16971,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -17291,12 +17301,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -27966,12 +27978,14 @@
                                                   "type": "message",
                                                   "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                                                   "lock_input": true,
-                                                  "speaker": "Dunleavy"
+                                                  "speaker": "Dunleavy",
+                                                  "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 12.07,
+                                              "wait": 0.3,
+                                              "after_voice": true,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -28294,12 +28308,14 @@
                                                   "type": "message",
                                                   "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                                                   "lock_input": true,
-                                                  "speaker": "Dunleavy"
+                                                  "speaker": "Dunleavy",
+                                                  "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 12.07,
+                                              "wait": 0.3,
+                                              "after_voice": true,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -28736,12 +28752,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -29064,12 +29082,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -34112,12 +34132,14 @@
                                                   "type": "message",
                                                   "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                                                   "lock_input": true,
-                                                  "speaker": "Dunleavy"
+                                                  "speaker": "Dunleavy",
+                                                  "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 12.07,
+                                              "wait": 0.3,
+                                              "after_voice": true,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -34440,12 +34462,14 @@
                                                   "type": "message",
                                                   "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                                                   "lock_input": true,
-                                                  "speaker": "Dunleavy"
+                                                  "speaker": "Dunleavy",
+                                                  "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 12.07,
+                                              "wait": 0.3,
+                                              "after_voice": true,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -34882,12 +34906,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -35210,12 +35236,14 @@
                               "type": "message",
                               "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                               "lock_input": true,
-                              "speaker": "Dunleavy"
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 12.07,
+                          "wait": 0.3,
+                          "after_voice": true,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -63587,12 +63615,14 @@
                       "type": "message",
                       "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                       "lock_input": true,
-                      "speaker": "Dunleavy"
+                      "speaker": "Dunleavy",
+                      "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 12.07,
+                  "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -63915,12 +63945,14 @@
                       "type": "message",
                       "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
                       "lock_input": true,
-                      "speaker": "Dunleavy"
+                      "speaker": "Dunleavy",
+                      "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 12.07,
+                  "wait": 0.3,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "hide_object",
