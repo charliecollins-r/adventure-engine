@@ -276,6 +276,17 @@ async function desktop(browser) {
     check(after.length === 3 && after[0] === before[1], 'the next arrow turns the row one card on', `${before} → ${after}`);
     await page.click('[data-carousel-prev]');
     await page.waitForTimeout(1500);
+    // fast clicks are never dropped (owner, Dec 19 2026): four quick clicks are four turns, queued while one slides
+    const start = await inView();
+    for (let i = 0; i < 4; i++) { await page.click('[data-carousel-next]'); await page.waitForTimeout(70); }
+    await page.waitForTimeout(2600);
+    const fast = await inView();
+    const order = await page.$$eval('[data-carousel-slot] [data-adventure-card]', (els) => els.map((e) => e.getAttribute('data-adventure-card')));
+    const want = order[(order.indexOf(start[0]) + 4) % order.length];
+    check(fast[0] === want, 'four quick clicks on the next arrow turn the row four cards on', `${start} → ${fast} (want ${want} first)`);
+    for (let i = 0; i < 4; i++) { await page.click('[data-carousel-prev]'); await page.waitForTimeout(70); }
+    await page.waitForTimeout(2600);
+    check((await inView())[0] === start[0], 'four quick clicks back return to where it was', `${await inView()}`);
   }
   await page.click('[data-workshop-browse]');
   await page.waitForTimeout(300);
