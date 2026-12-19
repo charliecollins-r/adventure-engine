@@ -7,7 +7,7 @@ player ("you") that ends on what to do instead. The torn plates at the reef (Cut
 ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
 Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
 (A Second Sinking), the moray under the stern's rudder (The Landlord: walk up to its door and it lunges, short of
-her the first time, and she backs off; walk up again and it bites the hose), and the scorpionfish on a crate lid in
+her the first time, and she backs off; walk up again in the same visit and it bites the hose; every visit warns afresh), and the scorpionfish on a crate lid in
 the hold (Not a Rock: a Look shows a lump that blinks; the first reach only warns); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
 stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
@@ -105,7 +105,7 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 
 ## The main thread (each step motivated before the player needs it)
 
-1. **Launch.** Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
+1. **Launch.** Teo and Odile are conversations: after each answer the questions come back, and the goodbye ("I'm going down.", "I'll be careful.") or Esc leaves. Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
    doll) and the one thing her mother remembered: "safe where the fire lives and the sea can't reach". Teo gives the
    signal hammer (two taps all's well, three haul me up) and the knife (both lie in plain sight on the bench by the
    ladder: the first foothold, a sprite that reads as something to take; Dec 19 2026), and says he'll send anything she needs down
