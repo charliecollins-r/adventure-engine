@@ -11477,7 +11477,6 @@
                                     {
                                       "type": "message",
                                       "text": "\"It's your cornbread, Tank.\"",
-                                      "speaker": "Gus",
                                       "voice": "audio/voice/ch_tank_yours.mp3"
                                     }
                                   ]
@@ -11557,7 +11556,6 @@
                                     {
                                       "type": "message",
                                       "text": "\"Get your own.\"",
-                                      "speaker": "Gus",
                                       "voice": "audio/voice/ch_tank_own.mp3"
                                     },
                                     {
@@ -11574,7 +11572,6 @@
                                     {
                                       "type": "message",
                                       "text": "\"...Kidding. Obviously.\"",
-                                      "speaker": "Gus",
                                       "voice": "audio/voice/h3_144.mp3"
                                     }
                                   ]
@@ -11609,7 +11606,6 @@
                             {
                               "type": "message",
                               "text": "\"Get your own.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
@@ -11639,7 +11635,6 @@
                                     {
                                       "type": "message",
                                       "text": "\"Look! A guard!\"",
-                                      "speaker": "Gus",
                                       "voice": "audio/voice/ch_tank_guard.mp3"
                                     }
                                   ]
@@ -14569,7 +14564,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -14665,7 +14659,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -14871,7 +14864,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -14967,7 +14959,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -15173,7 +15164,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -15269,7 +15259,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -17621,7 +17610,6 @@
                             {
                               "type": "message",
                               "text": "\"Coming.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
                             },
                             {
@@ -17749,7 +17737,6 @@
                             {
                               "type": "message",
                               "text": "\"Not tonight.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_tonight.mp3"
                             }
                           ]
@@ -17976,7 +17963,6 @@
                             {
                               "type": "message",
                               "text": "\"Coming.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
                             },
                             {
@@ -18104,7 +18090,6 @@
                             {
                               "type": "message",
                               "text": "\"Not tonight.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_tonight.mp3"
                             }
                           ]
@@ -18331,7 +18316,6 @@
                             {
                               "type": "message",
                               "text": "\"Coming.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
                             },
                             {
@@ -18459,7 +18443,6 @@
                             {
                               "type": "message",
                               "text": "\"Not tonight.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_tonight.mp3"
                             }
                           ]
@@ -18524,7 +18507,6 @@
                             {
                               "type": "message",
                               "text": "\"No, Sergeant.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_no_sergeant.mp3"
                             }
                           ]
@@ -18560,7 +18542,6 @@
                     {
                       "type": "message",
                       "text": "\"Nothing, Sergeant.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_28.mp3"
                     },
                     {
@@ -18841,7 +18822,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -18959,7 +18939,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -19356,7 +19335,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -19512,7 +19490,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -19902,7 +19879,6 @@
                             {
                               "type": "message",
                               "text": "\"Twenty stamps. A down payment.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dunleavy_stamps.mp3"
                             },
                             {
@@ -19940,7 +19916,6 @@
                             {
                               "type": "message",
                               "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_cell_door_19.mp3"
                             },
                             {
@@ -20014,7 +19989,6 @@
                             {
                               "type": "message",
                               "text": "\"Ruiz says your debt's clear.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
                             },
                             {
@@ -20068,7 +20042,6 @@
                             {
                               "type": "message",
                               "text": "\"Courtesy of D-14.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_cell_door_21b.mp3"
                             }
                           ]
@@ -20246,7 +20219,6 @@
                             {
                               "type": "message",
                               "text": "\"Just the yard.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dun_just_the_yard.mp3"
                             },
                             {
@@ -20262,7 +20234,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -20299,7 +20270,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -20385,7 +20355,6 @@
                     {
                       "type": "message",
                       "text": "\"I owe you a saxophone, Shoes.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_shoes_face_2.mp3"
                     }
                   ]
@@ -20537,7 +20506,6 @@
                             {
                               "type": "message",
                               "text": "\"Got a pencil?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_got_a_pencil.mp3"
                             }
                           ]
@@ -20595,7 +20563,6 @@
                             {
                               "type": "message",
                               "text": "\"Your radio died?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_your_radio_died.mp3"
                             }
                           ]
@@ -20644,7 +20611,6 @@
                             {
                               "type": "message",
                               "text": "\"Here's your radio. Fixed.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_shoes_face_radio.mp3"
                             },
                             {
@@ -20817,7 +20783,6 @@
                             {
                               "type": "message",
                               "text": "\"Any news on the tier?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_any_news_on_the_tier.mp3"
                             }
                           ]
@@ -20978,7 +20943,6 @@
                             {
                               "type": "message",
                               "text": "\"See you, Shoes.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_see_you_shoes.mp3"
                             }
                           ]
@@ -21170,7 +21134,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -21326,7 +21289,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -21593,7 +21555,6 @@
                     {
                       "type": "message",
                       "text": "\"I owe you a saxophone, Shoes.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_shoes_face_2.mp3"
                     }
                   ]
@@ -21744,7 +21705,6 @@
                             {
                               "type": "message",
                               "text": "\"Got a pencil?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_got_a_pencil.mp3"
                             }
                           ]
@@ -21802,7 +21762,6 @@
                             {
                               "type": "message",
                               "text": "\"Your radio died?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_your_radio_died.mp3"
                             }
                           ]
@@ -21851,7 +21810,6 @@
                             {
                               "type": "message",
                               "text": "\"Here's your radio. Fixed.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_shoes_face_radio.mp3"
                             },
                             {
@@ -22024,7 +21982,6 @@
                             {
                               "type": "message",
                               "text": "\"Any news on the tier?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_any_news_on_the_tier.mp3"
                             }
                           ]
@@ -22185,7 +22142,6 @@
                             {
                               "type": "message",
                               "text": "\"See you, Shoes.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_shoes_see_you_shoes.mp3"
                             }
                           ]
@@ -22662,7 +22618,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -22818,7 +22773,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -23498,7 +23452,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -23594,7 +23547,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -23825,7 +23777,6 @@
                             {
                               "type": "message",
                               "text": "\"Coming.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_coming.mp3"
                             },
                             {
@@ -23953,7 +23904,6 @@
                             {
                               "type": "message",
                               "text": "\"Not tonight.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_tonight.mp3"
                             }
                           ]
@@ -24371,7 +24321,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -24527,7 +24476,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -26376,7 +26324,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -27048,7 +26995,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -28430,7 +28376,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -30081,7 +30026,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -30896,7 +30840,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -31630,7 +31573,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -31814,7 +31756,6 @@
             {
               "type": "message",
               "text": "\"Stay asleep, pal. Whatever they ask, you're me.\"",
-              "speaker": "Gus",
               "voice": "audio/voice/c_dummy_in_bunk_2.mp3"
             }
           ]
@@ -32513,7 +32454,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -33185,7 +33125,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -34539,7 +34478,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -36190,7 +36128,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -37005,7 +36942,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -37739,7 +37675,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -37772,7 +37707,6 @@
             {
               "type": "message",
               "text": "\"You and me, blanket. Sixty days.\"",
-              "speaker": "Gus",
               "voice": "audio/voice/c_blanket_2.mp3"
             }
           ]
@@ -38973,7 +38907,6 @@
                     {
                       "type": "message",
                       "text": "\"Pawn to king four.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_chess_set_5.mp3"
                     }
                   ]
@@ -42784,7 +42717,6 @@
                     {
                       "type": "message",
                       "text": "\"I need out, Preacher.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/pipe_gus_3.mp3"
                     }
                   ]
@@ -42891,7 +42823,6 @@
                                                             {
                                                               "type": "message",
                                                               "text": "\"Come with me.\"",
-                                                              "speaker": "Gus",
                                                               "voice": "audio/voice/ch_pipe_come_with_me.mp3"
                                                             }
                                                           ]
@@ -42962,7 +42893,6 @@
                                                             {
                                                               "type": "message",
                                                               "text": "\"Thank you, Preacher.\"",
-                                                              "speaker": "Gus",
                                                               "voice": "audio/voice/ch_pipe_thank_you_preacher.mp3"
                                                             },
                                                             {
@@ -43036,7 +42966,6 @@
                                             {
                                               "type": "message",
                                               "text": "\"Tank, in the chow hall. Big man. Says you looked after him.\"",
-                                              "speaker": "Gus",
                                               "voice": "audio/voice/ch_preacher_tank.mp3"
                                             },
                                             {
@@ -43107,7 +43036,6 @@
                                             {
                                               "type": "message",
                                               "text": "\"Come with me.\"",
-                                              "speaker": "Gus",
                                               "voice": "audio/voice/ch_pipe_come_with_me.mp3"
                                             }
                                           ]
@@ -43178,7 +43106,6 @@
                                             {
                                               "type": "message",
                                               "text": "\"Thank you, Preacher.\"",
-                                              "speaker": "Gus",
                                               "voice": "audio/voice/ch_pipe_thank_you_preacher.mp3"
                                             },
                                             {
@@ -43252,7 +43179,6 @@
                             {
                               "type": "message",
                               "text": "\"Grille's off, Preacher.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_grille_s_off_preacher.mp3"
                             }
                           ]
@@ -43323,7 +43249,6 @@
                             {
                               "type": "message",
                               "text": "\"Cover me tonight. I'm cutting the grille.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_cover_me_tonight_i_m_cut.mp3"
                             },
                             {
@@ -43448,7 +43373,6 @@
                             {
                               "type": "message",
                               "text": "\"Cover me tonight. I'm cutting the grille.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_cover_me_tonight_i_m_cut.mp3"
                             },
                             {
@@ -43557,7 +43481,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43604,7 +43527,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43656,7 +43578,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43713,7 +43634,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43787,7 +43707,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43882,7 +43801,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -43977,7 +43895,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -44048,7 +43965,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -44142,7 +44058,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -44226,7 +44141,6 @@
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
                             }
                           ]
@@ -44315,7 +44229,6 @@
                             {
                               "type": "message",
                               "text": "\"Tell me about this cell.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_tell_me_about_this_cell.mp3"
                             }
                           ]
@@ -44367,7 +44280,6 @@
                             {
                               "type": "message",
                               "text": "\"What are you in for?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_what_are_you_in_for.mp3"
                             }
                           ]
@@ -44454,7 +44366,6 @@
                             {
                               "type": "message",
                               "text": "\"Who's Birdie?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_who_s_birdie.mp3"
                             }
                           ]
@@ -44501,7 +44412,6 @@
                             {
                               "type": "message",
                               "text": "\"Why help me?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_why_help_me.mp3"
                             }
                           ]
@@ -44553,7 +44463,6 @@
                             {
                               "type": "message",
                               "text": "\"That's all for now.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_pipe_that_s_all_for_now.mp3"
                             }
                           ]
@@ -45185,7 +45094,6 @@
                     {
                       "type": "message",
                       "text": "\"Hello?\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_left_wall_2.mp3"
                     }
                   ]
@@ -45324,7 +45232,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -45515,7 +45422,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -45562,7 +45468,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -45753,7 +45658,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -45800,7 +45704,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -45991,7 +45894,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -47196,7 +47098,6 @@
                             {
                               "type": "message",
                               "text": "\"Tell me about the camera.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_tell_me_about_the_camera.mp3"
                             }
                           ]
@@ -47229,7 +47130,6 @@
                             {
                               "type": "message",
                               "text": "\"Where's Birdie?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_where_s_birdie.mp3"
                             }
                           ]
@@ -47269,7 +47169,6 @@
                             {
                               "type": "message",
                               "text": "\"How do I get Dunleavy to look away?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_how_do_i_get_dunleavy_to.mp3"
                             }
                           ]
@@ -47314,7 +47213,6 @@
                             {
                               "type": "message",
                               "text": "\"Nice day.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_nice_day.mp3"
                             }
                           ]
@@ -47361,7 +47259,6 @@
                             {
                               "type": "message",
                               "text": "\"Tell me about the camera.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_tell_me_about_the_camera.mp3"
                             }
                           ]
@@ -47394,7 +47291,6 @@
                             {
                               "type": "message",
                               "text": "\"Where's Birdie?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_where_s_birdie.mp3"
                             }
                           ]
@@ -47434,7 +47330,6 @@
                             {
                               "type": "message",
                               "text": "\"How do I get Dunleavy to look away?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_how_do_i_get_dunleavy_to.mp3"
                             }
                           ]
@@ -47479,7 +47374,6 @@
                             {
                               "type": "message",
                               "text": "\"Nice day.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_yard_nice_day.mp3"
                             }
                           ]
@@ -47787,7 +47681,6 @@
             {
               "type": "message",
               "text": "\"Keep going, kid.\"",
-              "speaker": "Gus",
               "voice": "audio/voice/y3_061.mp3"
             }
           ]
@@ -48068,7 +47961,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -48236,7 +48128,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -48283,7 +48174,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -48451,7 +48341,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -48498,7 +48387,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -48666,7 +48554,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -49028,7 +48915,6 @@
             {
               "type": "message",
               "text": "\"Don't drop the... no. Not doing that joke.\"",
-              "speaker": "Gus",
               "voice": "audio/voice/s3_096.mp3"
             }
           ]
@@ -51485,7 +51371,6 @@
                         {
                           "type": "message",
                           "text": "\"Sleep tight yourself, Sergeant.\"",
-                          "speaker": "Gus",
                           "voice": "audio/voice/t3_176.mp3"
                         }
                       ]
@@ -52137,7 +52022,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -52402,7 +52286,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -52449,7 +52332,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -52714,7 +52596,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -52761,7 +52642,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -53026,7 +52906,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -53725,7 +53604,6 @@
                             {
                               "type": "message",
                               "text": "\"It's your cornbread, Tank.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_yours.mp3"
                             }
                           ]
@@ -53805,7 +53683,6 @@
                             {
                               "type": "message",
                               "text": "\"Get your own.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
@@ -53822,7 +53699,6 @@
                             {
                               "type": "message",
                               "text": "\"...Kidding. Obviously.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/h3_144.mp3"
                             }
                           ]
@@ -53857,7 +53733,6 @@
                     {
                       "type": "message",
                       "text": "\"Get your own.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
@@ -53887,7 +53762,6 @@
                             {
                               "type": "message",
                               "text": "\"Look! A guard!\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_guard.mp3"
                             }
                           ]
@@ -54104,7 +53978,6 @@
                             {
                               "type": "message",
                               "text": "\"It's your cornbread, Tank.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_yours.mp3"
                             }
                           ]
@@ -54184,7 +54057,6 @@
                             {
                               "type": "message",
                               "text": "\"Get your own.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
@@ -54201,7 +54073,6 @@
                             {
                               "type": "message",
                               "text": "\"...Kidding. Obviously.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/h3_144.mp3"
                             }
                           ]
@@ -54236,7 +54107,6 @@
                     {
                       "type": "message",
                       "text": "\"Get your own.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
@@ -54266,7 +54136,6 @@
                             {
                               "type": "message",
                               "text": "\"Look! A guard!\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_guard.mp3"
                             }
                           ]
@@ -54425,7 +54294,6 @@
                             {
                               "type": "message",
                               "text": "\"Heard anything about birds over the yard?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_birds.mp3"
                             }
                           ]
@@ -54458,7 +54326,6 @@
                             {
                               "type": "message",
                               "text": "\"Never mind.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_never.mp3"
                             }
                           ]
@@ -54515,7 +54382,6 @@
                             {
                               "type": "message",
                               "text": "\"Any of the guards on your books?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_books.mp3"
                             }
                           ]
@@ -54555,7 +54421,6 @@
                             {
                               "type": "message",
                               "text": "\"What would it take to clear Dunleavy's marker?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_marker.mp3"
                             }
                           ]
@@ -54607,7 +54472,6 @@
                     {
                       "type": "message",
                       "text": "\"Here. It plays.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/ch_ruiz_plays.mp3"
                     },
                     {
@@ -54700,7 +54564,6 @@
                             {
                               "type": "message",
                               "text": "\"Heard anything about birds over the yard?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_birds.mp3"
                             }
                           ]
@@ -54733,7 +54596,6 @@
                             {
                               "type": "message",
                               "text": "\"Never mind.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_never.mp3"
                             }
                           ]
@@ -55004,7 +54866,6 @@
                             {
                               "type": "message",
                               "text": "\"It's your cornbread, Tank.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_yours.mp3"
                             }
                           ]
@@ -55084,7 +54945,6 @@
                             {
                               "type": "message",
                               "text": "\"Get your own.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
@@ -55101,7 +54961,6 @@
                             {
                               "type": "message",
                               "text": "\"...Kidding. Obviously.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/h3_144.mp3"
                             }
                           ]
@@ -55136,7 +54995,6 @@
                     {
                       "type": "message",
                       "text": "\"Get your own.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
@@ -55166,7 +55024,6 @@
                             {
                               "type": "message",
                               "text": "\"Look! A guard!\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_tank_guard.mp3"
                             }
                           ]
@@ -55321,7 +55178,6 @@
                             {
                               "type": "message",
                               "text": "\"Heard anything about birds over the yard?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_birds.mp3"
                             }
                           ]
@@ -55354,7 +55210,6 @@
                             {
                               "type": "message",
                               "text": "\"Never mind.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_never.mp3"
                             }
                           ]
@@ -55411,7 +55266,6 @@
                             {
                               "type": "message",
                               "text": "\"Any of the guards on your books?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_books.mp3"
                             }
                           ]
@@ -55451,7 +55305,6 @@
                             {
                               "type": "message",
                               "text": "\"What would it take to clear Dunleavy's marker?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_marker.mp3"
                             }
                           ]
@@ -55503,7 +55356,6 @@
                     {
                       "type": "message",
                       "text": "\"Here. It plays.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/ch_ruiz_plays.mp3"
                     },
                     {
@@ -55596,7 +55448,6 @@
                             {
                               "type": "message",
                               "text": "\"Heard anything about birds over the yard?\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_birds.mp3"
                             }
                           ]
@@ -55629,7 +55480,6 @@
                             {
                               "type": "message",
                               "text": "\"Never mind.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_ruiz_never.mp3"
                             }
                           ]
@@ -56767,7 +56617,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -56923,7 +56772,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -56990,7 +56838,6 @@
                             {
                               "type": "message",
                               "text": "\"Twenty stamps. A down payment.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dunleavy_stamps.mp3"
                             },
                             {
@@ -57028,7 +56875,6 @@
                             {
                               "type": "message",
                               "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_cell_door_19.mp3"
                             },
                             {
@@ -57102,7 +56948,6 @@
                             {
                               "type": "message",
                               "text": "\"Ruiz says your debt's clear.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
                             },
                             {
@@ -57156,7 +57001,6 @@
                             {
                               "type": "message",
                               "text": "\"Courtesy of D-14.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/c_cell_door_21b.mp3"
                             }
                           ]
@@ -57334,7 +57178,6 @@
                             {
                               "type": "message",
                               "text": "\"Just the yard.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_dun_just_the_yard.mp3"
                             },
                             {
@@ -57350,7 +57193,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -57387,7 +57229,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -57573,7 +57414,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -57669,7 +57509,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -57859,7 +57698,6 @@
                             {
                               "type": "message",
                               "text": "\"Yard. Yes. Fresh air.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_yard_yes_fresh_air.mp3"
                             }
                           ]
@@ -57955,7 +57793,6 @@
                             {
                               "type": "message",
                               "text": "\"Not today.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_door_not_today.mp3"
                             }
                           ]
@@ -58241,7 +58078,6 @@
                     {
                       "type": "message",
                       "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_19.mp3"
                     },
                     {
@@ -58397,7 +58233,6 @@
                     {
                       "type": "message",
                       "text": "\"Courtesy of D-14.\"",
-                      "speaker": "Gus",
                       "voice": "audio/voice/c_cell_door_21b.mp3"
                     }
                   ]
@@ -58565,7 +58400,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -58756,7 +58590,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -58803,7 +58636,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -58994,7 +58826,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -59041,7 +58872,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back in.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back_in.mp3"
                             },
@@ -59232,7 +59062,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -60000,7 +59829,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -60265,7 +60093,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -60312,7 +60139,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -60577,7 +60403,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -60624,7 +60449,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Walk me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_walk.mp3"
                             }
@@ -60889,7 +60713,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -61290,7 +61113,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -61458,7 +61280,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -61505,7 +61326,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -61673,7 +61493,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -61720,7 +61539,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -61888,7 +61706,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -62277,7 +62094,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -62445,7 +62261,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -62492,7 +62307,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -62660,7 +62474,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]
@@ -62707,7 +62520,6 @@
                             {
                               "type": "message",
                               "text": "\"Done. Take me back.\"",
-                              "speaker": "Gus",
                               "lock_input": true,
                               "voice": "audio/voice/ch_done_back.mp3"
                             },
@@ -62875,7 +62687,6 @@
                             {
                               "type": "message",
                               "text": "\"Not yet.\"",
-                              "speaker": "Gus",
                               "voice": "audio/voice/ch_not_yet.mp3"
                             }
                           ]

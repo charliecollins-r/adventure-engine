@@ -277,6 +277,20 @@ if _scenes:
     adventure["setting"]["intro_title"] = False
     adventure["setting"]["intro_scenes"] = _scenes
 
+# One rule for the hero's name tag (round 20 Polish Lead: "Gus" showed over some of his lines only, the ones written
+# with speaker="Gus", such as his spoken choices): the box names the others, never Gus; his own words go untagged,
+# narrated or said aloud, as stamp_speakers already leaves his recorded lines (names={"gus": None}).
+def _untag_hero(node):
+    if isinstance(node, dict):
+        if node.get("type") in ("message", "show_dialogue") and node.get("speaker") == "Gus":
+            del node["speaker"]
+        for _v in node.values():
+            _untag_hero(_v)
+    elif isinstance(node, list):
+        for _v in node:
+            _untag_hero(_v)
+_untag_hero(adventure)
+
 # The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
 # shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
 adventure["setting"]["passwords"] = __import__("passwords").build(adventure)
