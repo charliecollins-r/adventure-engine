@@ -111,6 +111,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-adventure.mjs     ← Referential/schema lint (run before every commit that touches an adventure)
 │   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache (--cache-status), --profile, --emit-skip (+ tools/test/)
+│   ├── all-progress.py           ← The all-adventures progress board's data (one row per adventure: map, panel, voice, steps, issues)
 │   ├── pack-adventure.mjs         ← Adventure folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
 │   ├── publish-workshop.mjs      ← Publish to the Steam Workshop behind gates: validator --strict, the soft-lock proof (milestones with the proof cache), pack, the desktop app's own folder check; uploads only the staged package + proof.json (private first, workshop.json keeps the item id); --dry-run (+ tools/test/)
 │   ├── adventure-files.mjs        ← Which files an adventure references (shared by pack and validator)
@@ -558,6 +559,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 The claude.ai artifact links below are private to the owner's account; they don't open for anyone else, so never put them in public-facing docs such as README.md.
 
+- **All adventures progress** (one non-scrolling row per adventure: room map, panel average and each reviewer against 9.0, voiced %, build steps, what is open; owner, Dec 19 2026; refresh with `python3 tools/all-progress.py <dir>`, upload the JSON and point the `adv` dataset at it after any change to an adventure's progress or panel): https://claude.ai/artifact/U83w1mCFYTn8QMCRUZHXH8
 - **Adventure Progress dashboard** (live; the single source of truth for asks and ideas; one tile per **game component**: the three adventures and the menu and splash screen): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
 - Agent guide: `.claude/skills/adventure-builder/SKILL.md`; review panel: `.claude/skills/review-dashboard/SKILL.md`.
 - The Harvest:
