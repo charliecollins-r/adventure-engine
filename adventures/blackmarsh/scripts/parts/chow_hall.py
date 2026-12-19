@@ -13,7 +13,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
-            [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), *BACK_IN])]),
+            [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), copy.deepcopy(SOCK_BACK), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
     # the obvious tries on the CO at the arch (round 14 Veteran): his wand is for exactly these
@@ -157,13 +157,22 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
-# The first meal: tray in hand, the one free seat is across from Tank; Gus walks over and Tank opens with the cornbread
-# question. He arrives after the walk's voiced line has finished (forced_chow waits for it), so nothing is talking.
+# The first meal: the one table where nobody stares is across from Tank; Gus walks over from the door as he says so,
+# and Tank opens with the cornbread question only once the line is read (after_said: its reading time while it has no
+# take), so the menu never stacks on the line (round 20). He arrives after the walk's voiced line has finished
+# (forced_chow waits for it), so nothing is talking. The words say what the picture shows: a hall of empty stools, and
+# no tray in his hands (round 20: "exactly one free in the whole room", "tray in hand").
 TANK_SEAT = (382, 650, "left")   # the floor's left edge, side-on to Tank, clear of his legs (the tank_legs stand spot)
+SEAT_LINE = "Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat."
+# The walk to Tank waits for his walk in from the door to end (WALK_IN_S: a traverse taken during the walk-in is dropped
+# by the player's walk-in, so he stood in the aisle while the game had him at the table), then the menu once the line
+# is read (its take, or its reading time from the line's own start: SEAT_READ).
+WALK_IN_S = 2.0
+SEAT_READ = round((voicekit.say_seconds(SEAT_LINE, VOICES, os.path.join(HERE, "..")) if SEAT_LINE in VOICES else voicekit.reading_seconds(SEAT_LINE)) - WALK_IN_S + 0.5, 2)
 FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
-    BEAT_(M("Tray in hand, I look for a seat. There's exactly one free in the whole room, and it's across from the biggest man I've ever seen eat.", lock_input=True)),
-    BEAT_({"type": "traverse", "from_here": True, "path": [list(TANK_SEAT[:2])], "sprite_set": "walk", "facing": TANK_SEAT[2],
-           "then": [tank_talk()]}, wait=5.5))])]   # the unvoiced line's reading time
+    BEAT_(M(SEAT_LINE, lock_input=True)),
+    BEAT_({"type": "traverse", "from_here": True, "path": [list(TANK_SEAT[:2])], "sprite_set": "walk", "facing": TANK_SEAT[2]}, wait=WALK_IN_S),
+    BEAT_(tank_talk(), wait=max(SEAT_READ, 2.6)))])]   # at least his walk to the table (about 2.2 s)
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",

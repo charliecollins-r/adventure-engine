@@ -82,3 +82,4 @@ flags["on_the_pipe"] = "false"   # Preacher's first pipe scene, and 20 s after i
 flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing")})   # first-time lines (folded by the proof)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
+flags.update({f: "false" for f in STASHED.values()})   # the sock behind the bowl during chow (cell.py SOCK_AWAY / SOCK_BACK)

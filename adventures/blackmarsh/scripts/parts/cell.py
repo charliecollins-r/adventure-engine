@@ -16,10 +16,20 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
 # ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
 SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all."
+NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
+CHOW_PAUSE = 2.5   # seconds of quiet in the cell before the slot bangs for the first chow (round 20)
 CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
 # the drop never goes through the wand (round 17)
-SOCK_AWAY = IF([ANY(HAS("hacksaw_blade"), HAS("wrapped_blade"), HAS("penlight"))],
-               [M("First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.")])
+# The stash is real (round 20 Veteran: the line hid the blades behind the bowl and they stayed in his pockets): what
+# is in the sock leaves his items, one flag each (STASHED), and comes back with him from the hall (SOCK_BACK, the
+# detector's walk back: the hall's only way out). The map is paper: it stays on him.
+STASHED = {"hacksaw_blade": "stashed_blades", "wrapped_blade": "stashed_wrapped", "penlight": "stashed_light"}
+SOCK_AWAY = IF([ANY(*[HAS(i) for i in STASHED])],
+               [M("First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back."),
+                *[IF([HAS(i)], [REM(i), SF(f)]) for i, f in STASHED.items()]])
+SOCK_BACK = IF([ANY(*[F(f) for f in STASHED.values()])],
+               [M("First thing, I fish the sock out from behind the bowl. Damp, and all there."),
+                *[IF([F(f)], [ADD(i), SF(f, "false")]) for i, f in STASHED.items()]])
 def chow_count():
     """One of the three meals used: chow_left 3 → 2 → 1 → 0, and ate_chow (tonight's is had)."""
     return [IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
@@ -33,15 +43,24 @@ def forced_chow():
     bangs, Dunleavy's face fills the window and he calls it, the cuffs line, and once it is said Gus walks to the door
     from wherever he is. The meal is counted in the first beat (a knock in a gap can't take him twice). Fired by the
     chow_call event (setting.py) once he is back in the cell on that evening."""
-    return [SEQ(
-        BEAT_(*chow_count(), HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank"),
-              # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
-              IF([F("slip_day", "new")], [SF("slip_day", "old"), M(SAME_DAY_SLIP_LINE, lock_input=True)])),
-        BEAT_(M(CHOW_CALL, lock_input=True, speaker="Dunleavy"), wait=0.8),
-        BEAT_(M("\"That's not a question, first night. Hands through the slot.\"", lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
-        BEAT_(HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), wait=3.6),   # his unvoiced line's reading time
-        BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
-        in_view=False)]
+    # Round 20: it landed as six lines in one go on his walk back from the showers. Now the evening has a beat of its
+    # own first (CHOW_PAUSE seconds in the quiet cell, his walk-in line said), then the slot bangs and Dunleavy's face
+    # comes to the glass with the slip (if it comes today), then his call, each line after the one before it. The deeds
+    # stay in the first beat (the meal counted, the slip read); the two shapes are one IF, so no flag remembers the slip.
+    def chow_beats(slip):
+        arrive = [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank")]
+        lead = (([BEAT_(*arrive, M(SAME_DAY_SLIP_LINE, lock_input=True), wait=CHOW_PAUSE),
+                  after_said(SAME_DAY_SLIP_LINE, M(CHOW_CALL, lock_input=True, speaker="Dunleavy"), gap=0.6)]) if slip else
+                [BEAT_(*arrive, wait=CHOW_PAUSE), BEAT_(M(CHOW_CALL, lock_input=True, speaker="Dunleavy"), wait=0.8)])
+        return [SEQ(
+            BEAT_(*chow_count(), *([SF("slip_day", "old")] if slip else [])),
+            *lead,
+            BEAT_(M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
+            after_said(NOT_A_QUESTION, HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), gap=0.3),
+            BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
+            in_view=False)]
+    # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
+    return [IF([F("slip_day", "new")], chow_beats(True), chow_beats(False))]
 
 CHOW_DUE = [F("chow_privilege"), F("chow_left", "3"), NF("ate_chow")]   # approved, the first meal not had yet (forced_chow's evening)
 # The first chow is never skipped (owner, Dec 17 2026: "it's letting me just not go to chow"): on its evening the
@@ -561,17 +580,33 @@ add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace."
 
 # the "thirty-one years" refrain is kept for the name and the win (the panel's round 11): elsewhere, other words
 GOODBYE_PROMPT = "A lifetime on the other end of that pipe. I owe him more than a goodbye."
+GOODBYE_HOLD = 1.5   # the silences in the goodbye (round 20): before Abel gives his name, and after the river line
 def goodbye_choices():
-    """Gus's goodbye to Preacher (Grille's off): the two answers, offered again after Tank's thanks is passed on."""
+    """Gus's goodbye to Preacher (Grille's off): the two answers, offered again after Tank's thanks is passed on.
+    Staged at the bowl (round 20: it played over Gus standing mid-floor): he kneels there from the talk's start (the
+    toilet's hero_pose) through the whole exchange, each line after the one before it with a real silence where the
+    Director asked for one (GOODBYE_HOLD), and he gets up only after "Tell the river I said hello." has hung there.
+    One hand-built sequence per answer (kit.CH: no automatic talk), so chain_all leaves its timing alone; the lines
+    keep their recorded takes (attached by exact text)."""
+    up = [HIDE("gus_kneel_talk"), STOP_HIDING]
+    def said(label, deeds, *steps):
+        beats = [BEAT_(M(label, speaker="Gus"), *deeds)]
+        for line, wait, sound in steps:
+            if sound:
+                beats.append(BEAT_(SOUND(sound), after_voice=True, wait=0.5))
+                beats.append(BEAT_(line, wait=wait))
+            else:
+                beats.append(BEAT_(line, after_voice=True, wait=wait))
+        beats.append(BEAT_(*up, after_voice=True, wait=GOODBYE_HOLD))
+        return kit.CH(label, [SEQ(*beats, in_view=False)])
     return [
-        CH("\"Come with me.\"", [
-            pause_before(M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
-            M("\"...Go on. Tell the river I said hello.\"", sfx="flush")]),
-        CH("\"Thank you, Preacher.\"", [
-            SF("called_abel"),
-            M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""),
-            pause_before(M("\"Go on.\""), 1.2),
-            M("\"Tell the river I said hello.\"", sfx="flush")]),
+        said("\"Come with me.\"", [],
+             (M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
+             (M("\"...Go on. Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
+        said("\"Thank you, Preacher.\"", [SF("called_abel")],
+             (M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""), GOODBYE_HOLD, None),
+             (M("\"Go on.\""), 1.2, None),
+             (M("\"Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
     ]
 
 PIPE_QUIET = 20   # seconds after Preacher's first pipe scene before Dunleavy's yard call may come (the panel's round 11)
@@ -606,7 +641,8 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         pause_before(M("\"Then make a line, son: a good long thread and a weight. Drop it under your door. I'll tie something on.\""), 1.2),   # his take opens on a cough
         SF("met_preacher"), SCORE("met_preacher", 1)], [ST("toilet", "dry"), NF("met_preacher")]),
     # Gus kneels at the bowl for the whole conversation (the goodbye answer, added last, never had the stand-up)
-    I("talk", [*hero_pose("gus_kneel_talk"), DLG("\"Go on, son.\"", list(map(stand_up, [
+    # The goodbye ("Grille's off") keeps him kneeling: its answers get him up themselves, after the last line (round 20)
+    I("talk", [*hero_pose("gus_kneel_talk"), DLG("\"Go on, son.\"", [
         CH("Grille's off, Preacher.", [
             pause_before(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
@@ -620,6 +656,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
                     DLG(GOODBYE_PROMPT, goodbye_choices())],
                    [NF("chow_left", "3"), NF("thanks_passed")]),
                 *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
+        *map(stand_up, [
         # two choices with the same words, one talk each (a talk's branch says one voiced line at most): the first
         # time he asks, the white king too
         CH("Cover me tonight. I'm cutting the grille.", [
@@ -667,7 +704,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         CH("Why help me?", [M("\"I'm too old to crawl and too stubborn to die in here without winning something.\""),
             M("\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\"")]),
         CH("That's all for now.", [M("\"Go with God, and go quiet.\"")]),
-    ])))], [ST("toilet", "dry")]),
+    ])])], [ST("toilet", "dry")]),
     I("use_item", one_hero_pose("gus_kneel_bail", 3.2) + [M("I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."), SS("toilet", "dry"), SCORE("bail", 1)],
       [ST("toilet", "full")], item="styrofoam_cup"),
     I("use_item", M("It's already dry."), item="styrofoam_cup"),
@@ -739,7 +776,7 @@ V["cell"] = view("cell", "Cell D-14", None, START,
     H("The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.", [F("knocked"), ST("toilet", "full"), NF("met_preacher")],
       "He told you how to reach him. What's between your bowl and his?"),
     H("The bowl's dry. Talk into it.", [ST("toilet", "dry"), NF("met_preacher")], nudge="Empty bowl, open pipe. Who's on the other end?"),
-    H("Preacher wants a line. Make it from a long thread off the blanket and and a heavy little weight from the shelf. Click one item, then the other.", [F("met_preacher"), NHAS("fishing_line"), NHAS("hook_line")],
+    H("Preacher wants a line. Make it from a long thread off the blanket and a heavy little weight from the shelf. Click one item, then the other.", [F("met_preacher"), NHAS("fishing_line"), NHAS("hook_line")],
       "Preacher asked for something long and something heavy. You're sitting on one of them."),
     H("Use the fishing line on the gap under the door.", [F("met_preacher"), NF("kite_received"), ANY(HAS("fishing_line"), HAS("hook_line"))],
       "A line that travels. A door with a gap. Preacher's on the other side of it."),
