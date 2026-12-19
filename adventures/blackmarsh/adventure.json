@@ -894,8 +894,56 @@
         "id": "met_preacher",
         "title": "Day one: the voice in the pipe has a name",
         "code": "TIN CUP",
-        "from_dev_skip": 4,
         "effects": [
+          {
+            "type": "set_flag",
+            "flag": "door_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "window_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
           {
             "type": "add_score",
             "id": "bail",
@@ -905,6 +953,22 @@
             "type": "add_score",
             "id": "met_preacher",
             "points": 1
+          },
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "spork"
+          },
+          {
+            "type": "add_item",
+            "item": "butter_foil"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
           }
         ],
         "reveal_when": [
@@ -919,8 +983,81 @@
         "id": "kite_read",
         "title": "Preacher's kite, read and understood",
         "code": "PIPE TALK",
-        "from_dev_skip": 2,
         "effects": [
+          {
+            "type": "set_flag",
+            "flag": "door_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "window_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
           {
             "type": "add_score",
             "id": "bail",
@@ -940,6 +1077,30 @@
             "type": "add_score",
             "id": "kite_read",
             "points": 2
+          },
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "spork"
+          },
+          {
+            "type": "add_item",
+            "item": "butter_foil"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "kite"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
           }
         ],
         "reveal_when": [
@@ -954,8 +1115,127 @@
         "id": "plan_sent",
         "title": "The plan has gone down the pipe",
         "code": "LIGHTS OUT",
-        "from_dev_skip": 1,
         "effects": [
+          {
+            "type": "set_flag",
+            "flag": "camera_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chow_privilege",
+            "value": "pending"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cough_heard",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "day",
+            "value": "2"
+          },
+          {
+            "type": "set_flag",
+            "flag": "door_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "drone_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_sleep_tight",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pencil_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "window_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "yard_met",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
           {
             "type": "add_score",
             "id": "bail",
@@ -975,6 +1255,42 @@
             "type": "add_score",
             "id": "kite_read",
             "points": 2
+          },
+          {
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "butter_foil"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "kite"
+          },
+          {
+            "type": "add_item",
+            "item": "bent_spork"
+          },
+          {
+            "type": "add_item",
+            "item": "pencil_stub"
+          },
+          {
+            "type": "add_item",
+            "item": "broken_radio"
+          },
+          {
+            "type": "add_item",
+            "item": "reply_kite"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
           }
         ],
         "reveal_when": [
@@ -989,8 +1305,233 @@
         "id": "shower_night",
         "title": "Lights out after the showers: the dummy's made",
         "code": "COLD SOAP",
-        "from_dev_skip": 5,
         "effects": [
+          {
+            "type": "set_flag",
+            "flag": "camera_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chow_left",
+            "value": "2"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cough_heard",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "day",
+            "value": "2"
+          },
+          {
+            "type": "set_flag",
+            "flag": "door_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "drone_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "dummy_made",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hair_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_old_cell",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_sleep_tight",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pencil_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_returned",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "reply_book",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "soap_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tank_standing",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "time",
+            "value": "night"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "went_out",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "window_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "yard_met",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "set_state",
+            "object": "tray",
+            "state": "eaten"
+          },
+          {
+            "type": "show_object",
+            "object": "mirror_gone"
+          },
+          {
+            "type": "hide_object",
+            "object": "shoes_face"
+          },
+          {
+            "type": "hide_object",
+            "object": "shower_mirror"
+          },
+          {
+            "type": "hide_object",
+            "object": "soap_on_dish"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll_art"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube_art"
+          },
+          {
+            "type": "hide_object",
+            "object": "tray"
+          },
           {
             "type": "add_score",
             "id": "bail",
@@ -1018,6 +1559,16 @@
           },
           {
             "type": "add_score",
+            "id": "radio_fixed",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "stamps",
+            "points": 1
+          },
+          {
+            "type": "add_score",
             "id": "debt",
             "points": 2
           },
@@ -1027,9 +1578,44 @@
             "points": 2
           },
           {
-            "type": "add_score",
-            "id": "dummy",
-            "points": 3
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "fishing_line"
+          },
+          {
+            "type": "add_item",
+            "item": "kite"
+          },
+          {
+            "type": "add_item",
+            "item": "bent_spork"
+          },
+          {
+            "type": "add_item",
+            "item": "pencil_stub"
+          },
+          {
+            "type": "add_item",
+            "item": "reply_kite"
+          },
+          {
+            "type": "add_item",
+            "item": "stamp_book"
+          },
+          {
+            "type": "add_item",
+            "item": "steel_mirror"
+          },
+          {
+            "type": "add_item",
+            "item": "dummy_head"
+          },
+          {
+            "type": "set_view",
+            "view": "cell_night"
           }
         ],
         "reveal_when": [
@@ -1054,8 +1640,219 @@
         "id": "drop_day",
         "title": "Drop day, and Dunleavy's been paid",
         "code": "YARD BIRD",
-        "from_dev_skip": 0,
         "effects": [
+          {
+            "type": "set_flag",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "camera_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chow_left",
+            "value": "2"
+          },
+          {
+            "type": "set_flag",
+            "flag": "chow_privilege",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cough_heard",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "day",
+            "value": "3"
+          },
+          {
+            "type": "set_flag",
+            "flag": "door_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "drone_glimpsed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "dummy_made",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grille_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hair_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_old_cell",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_sleep_tight",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knocked",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pawn_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pencil_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_returned",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "reply_book",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "soap_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tank_standing",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "thread_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tray_kept",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tunnels_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "window_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "yard_met",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "toilet",
+            "state": "dry"
+          },
+          {
+            "type": "show_object",
+            "object": "mirror_gone"
+          },
+          {
+            "type": "hide_object",
+            "object": "shoes_face"
+          },
+          {
+            "type": "hide_object",
+            "object": "shower_mirror"
+          },
+          {
+            "type": "hide_object",
+            "object": "soap_on_dish"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll"
+          },
+          {
+            "type": "hide_object",
+            "object": "toilet_paper_roll_art"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube"
+          },
+          {
+            "type": "hide_object",
+            "object": "toothpaste_tube_art"
+          },
           {
             "type": "add_score",
             "id": "bail",
@@ -1083,6 +1880,16 @@
           },
           {
             "type": "add_score",
+            "id": "radio_fixed",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "stamps",
+            "points": 1
+          },
+          {
+            "type": "add_score",
             "id": "debt",
             "points": 2
           },
@@ -1093,8 +1900,8 @@
           },
           {
             "type": "add_score",
-            "id": "dummy",
-            "points": 3
+            "id": "shakedown",
+            "points": 1
           },
           {
             "type": "add_score",
@@ -1102,9 +1909,36 @@
             "points": 3
           },
           {
-            "type": "add_score",
-            "id": "shakedown",
-            "points": 1
+            "type": "add_item",
+            "item": "styrofoam_cup"
+          },
+          {
+            "type": "add_item",
+            "item": "kite"
+          },
+          {
+            "type": "add_item",
+            "item": "pencil_stub"
+          },
+          {
+            "type": "add_item",
+            "item": "reply_kite"
+          },
+          {
+            "type": "add_item",
+            "item": "dummy_head"
+          },
+          {
+            "type": "add_item",
+            "item": "hook_line"
+          },
+          {
+            "type": "add_item",
+            "item": "steel_mirror"
+          },
+          {
+            "type": "set_view",
+            "view": "cell"
           }
         ],
         "reveal_when": [

@@ -276,3 +276,7 @@ _scenes = _intro.scenes(_landing, _cell_view.get("ambient_lighting", {}).get("li
 if _scenes:
     adventure["setting"]["intro_title"] = False
     adventure["setting"]["intro_scenes"] = _scenes
+
+# The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
+# shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
+adventure["setting"]["passwords"] = __import__("passwords").build(adventure)

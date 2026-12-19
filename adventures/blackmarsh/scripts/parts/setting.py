@@ -196,7 +196,7 @@ adventure = {
             SF("time", "night"), SF("sched", "showers"), SF(DAY.counter, "2"), SF("went_out", "true"), SS("toilet", "dry"), SS("tray", "eaten"), HIDE("tray"),
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
             VIEW("cell_night")]}],
-        "passwords": __import__("passwords").PASSWORDS,   # a code at each milestone above, for players (scripts/passwords.py)
+        "passwords": [],   # a code at each milestone above, made last from the route (parts/sound.py, scripts/passwords.py)
         "fallbacks": {
             "look": ["I give it a long look. It gives me nothing back. Fair trade."],
             "hand": ["I try it with both hands. Nothing moves but me.", "Nothing doing. It's as stuck as I am."],
