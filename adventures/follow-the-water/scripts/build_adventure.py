@@ -367,7 +367,7 @@ falls_objs = [
         *WARNED('lip_warned', [SAY("I edge out onto the moss for a look over. My boot slides an inch toward the "
                                    "drop and I scramble back onto the rock. That moss is wet as soap.")],
                 DEATH("I edge out again for a better look. This time the moss goes first, and I go after it.",
-                      "Follow the Water", "I followed it, all right. Pruitt meant downhill the slow way. The way down "
+                      "Follow the Water", "You followed it, all right. Pruitt meant downhill the slow way. The way down "
                       "is over the ridge, not over the falls.", cue='shake', gone=[(470, 490), (425, 470)])),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
         U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
@@ -616,8 +616,8 @@ trail_objs = [
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
 BERRY_DEATH = DEATH("I eat a handful. Sweet, then bitter. Then my tongue goes numb.", "Pretty Berries",
-                    "I broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
-                    "the creek, and I knew their name.", fall=True)
+                    "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
+                    "the creek, and you knew their name.", fall=True)
 ridge_objs = [
     obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280, [
         I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "
@@ -699,7 +699,7 @@ cave_objs = [
                                      "goes light. Dead air, dead end. I back out and breathe.")],
                 DEATH("I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head "
                       "swims, and the walls lean in to meet me.", "Dead Air",
-                      "The flame stood straight up and I went in anyway. Still air in a cave is bad air. The torch "
+                      "The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch "
                       "leans toward the way out: the stream passage.", cue='dim', fall=True),
                 verbs=('move',), when=[HAS('torch')]),
         I('move', SAY("Into a crack in the dark? Not without a light.")),
@@ -833,7 +833,7 @@ river_objs = [
                                      "crocodiles in these rivers. Back on the bar.")],
                 DEATH("I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot "
                       "faster than it looks from the bar.", "Brown Water",
-                      "The river was always going to the sea, and now so was I. Stay on the bar and let them come "
+                      "The river was always going to the sea, and now so were you. Stay on the bar and let them come "
                       "to you: fire, smoke, the mirror.", cue='shake', gone=[(470, 468), (500, 440)]),
                 verbs=('move', 'hand')),
         U('mirror', SAY("Nothing out there to aim at but water."), [NF('launch_here')]),
@@ -1296,7 +1296,7 @@ meters = [
                      [IF([F('collapsed')],
                          # the meter runs dry as she arrives: the fall waits out her walk in (a walk cuts a pose)
                          [DELAY(2.4, [DEATH("My knees go again, and this time the ground comes up and stays.", "Dry Season",
-                                "I'd been warned twice and dropped once, and I walked on dry anyway. Drink before "
+                                "You'd been warned twice and dropped once, and you walked on dry anyway. Drink before "
                                 "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim',
                                 fall=True)])],
                          # she drops where she is, the screen goes black on her lying there, and she is up again
