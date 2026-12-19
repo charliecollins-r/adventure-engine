@@ -1,12 +1,12 @@
 # Spatial Movement & Click-to-Move Design (historical)
 
-> Extends SCENARIO_SCHEMA v1.0 with player avatar movement, distance-based interactions, walkable areas, screen transitions, animated characters, and maze/exploration mechanics.
+> Extends ADVENTURE_SCHEMA v1.0 with player avatar movement, distance-based interactions, walkable areas, screen transitions, animated characters, and maze/exploration mechanics.
 >
-> **Historical design note: superseded.** Walking is built, differently: [SCENARIO_SCHEMA.md → Walkable Areas](SCENARIO_SCHEMA.md#walkable-areas-click-to-walk) is the reference (and [WALKABLE_AREAS.md](WALKABLE_AREAS.md) the design it was built from). Nothing in this document is a spec. The rest of it (hazard zones, NPC paths, edge exits, reach distances) is a deferred idea bank. Nothing else here is implemented. It predates some things that now exist, so read it with these in mind:
-> - The engine already has a static player sprite: a root `character` block of named `sprite_sets` plus a per-view `character` placement (bottom-center, 960×720 space) and the `set_character` effect. See [SCENARIO_SCHEMA.md → Character Sprite](SCENARIO_SCHEMA.md#character-sprite). A spatial implementation should extend that rather than add the separate `player` block proposed below.
+> **Historical design note: superseded.** Walking is built, differently: [ADVENTURE_SCHEMA.md → Walkable Areas](ADVENTURE_SCHEMA.md#walkable-areas-click-to-walk) is the reference (and [WALKABLE_AREAS.md](WALKABLE_AREAS.md) the design it was built from). Nothing in this document is a spec. The rest of it (hazard zones, NPC paths, edge exits, reach distances) is a deferred idea bank. Nothing else here is implemented. It predates some things that now exist, so read it with these in mind:
+> - The engine already has a static player sprite: a root `character` block of named `sprite_sets` plus a per-view `character` placement (bottom-center, 960×720 space) and the `set_character` effect. See [ADVENTURE_SCHEMA.md → Character Sprite](ADVENTURE_SCHEMA.md#character-sprite). A spatial implementation should extend that rather than add the separate `player` block proposed below.
 > - Rendering is still React/CSS (sprite sheets via `background-position`), not Phaser.
 > - Authoring coordinates are 960×720 (rendered at 960×540), not the 1024×768 used in the diagrams here.
-> - Mazes already work in classic mode, as views that share backgrounds: see The Harvest's vent maze (`scenarios/the-harvest/vent-maze-design.md`).
+> - Mazes already work in classic mode, as views that share backgrounds: see The Harvest's vent maze (`adventures/the-harvest/vent-maze-design.md`).
 
 ---
 
@@ -40,7 +40,7 @@ Transform Adventure Engine from a static point-and-click scene viewer into a spa
 3. **Scenes connect geographically** — walk to screen edges to transition between views
 4. **Characters animate** — frame-by-frame walk cycles, idle animations, action poses
 5. **Exploration can be dangerous** — maze navigation, hazard zones, getting lost
-6. **100% backward compatible** — scenarios without spatial data play exactly as before (classic mode)
+6. **100% backward compatible** — adventures without spatial data play exactly as before (classic mode)
 
 ### Two Modes
 
@@ -49,7 +49,7 @@ Transform Adventure Engine from a static point-and-click scene viewer into a spa
 | **Classic** | View has no `walkable_area` | Current behavior: static background, click verbs on hotspots |
 | **Spatial** | View has `walkable_area` defined | Avatar walks within scene, distance gates interactions, screen-edge transitions |
 
-The engine auto-detects which mode based on the view data. A scenario can mix modes — spatial for exploration views, classic for closeup/puzzle views.
+The engine auto-detects which mode based on the view data. An adventure can mix modes — spatial for exploration views, classic for closeup/puzzle views.
 
 ---
 
@@ -354,7 +354,7 @@ If no `player` section exists, the engine renders a simple colored circle avatar
 
 ## Schema Extensions — Navigation
 
-### Exploration Map (for multi-screen scenarios)
+### Exploration Map (for multi-screen adventures)
 
 New top-level `exploration_map` section:
 
@@ -417,7 +417,7 @@ This recreates the KQ5 desert mechanic where walking without the compass randoml
 
 ### Graph-Based Navigation (non-grid)
 
-For scenarios that aren't on a clean grid (buildings, caves, branching paths):
+For adventures that aren't on a clean grid (buildings, caves, branching paths):
 
 ```json
 "exploration_map": {
@@ -730,7 +730,7 @@ Polygons with `when` conditions only appear in the nav mesh when conditions are 
 - Consistent anchor point (feet at bottom-center of each frame)
 - Required animations: idle (4 directions), walk (4 directions), at minimum
 - Optional: run, interact, hide, death, special actions
-- Style: consistent with the scenario's art direction
+- Style: consistent with the adventure's art direction
 
 ### Alternative: Texture Atlas (JSON + PNG)
 
@@ -754,8 +754,8 @@ this.load.spritesheet('player', 'sprites/player_sheet.png', {
   frameHeight: 128
 });
 
-// Creating animations from scenario data
-for (const [name, anim] of Object.entries(scenario.player.animations)) {
+// Creating animations from adventure data
+for (const [name, anim] of Object.entries(adventure.player.animations)) {
   this.anims.create({
     key: `player_${name}`,
     frames: this.anims.generateFrameNumbers('player', { frames: anim.frames }),
@@ -805,7 +805,7 @@ Most views stay at 1024x768 (no scrolling). But large outdoor areas or long hall
 
 The spatial system is **fully additive**:
 
-| Scenario Type | What Happens |
+| Adventure Type | What Happens |
 |---------------|-------------|
 | No `walkable_area` on any view | Pure classic mode. No avatar, no distance checks. Exactly current behavior. |
 | Some views have `walkable_area` | Mixed mode. Spatial views show avatar; closeup views revert to classic. |
@@ -814,7 +814,7 @@ The spatial system is **fully additive**:
 | No `exploration_map` | Views connect only through explicit `set_view` effects and exit definitions. |
 | No `characters` section | No NPCs beyond the killer. |
 
-All existing scenarios work without modification.
+All existing adventures work without modification.
 
 ---
 
@@ -876,7 +876,7 @@ Generate a sprite sheet PNG for a [character description].
 - 8 frames per row
 - Transparent background
 - Consistent foot position at bottom-center of each frame
-- Art style: [scenario art style, e.g., "pixel art", "painted", "realistic"]
+- Art style: [adventure art style, e.g., "pixel art", "painted", "realistic"]
 
 Rows needed (top to bottom):
 Row 1: Idle facing down (4 frames, subtle breathing)

@@ -11,14 +11,14 @@ import { Demo, DEMO_CSS } from './BuildDemos';
  * in a game, a still, or an animated diagram (BuildDemos.tsx) drawn from the tile's data (on the small tile its thumbnail:
  * one picture, a pattern's glyph or the game's item icons, and a few big words; opened, the whole diagram); a few are marked
  * "Example" (written for the tile, no game uses them yet). A click or Enter opens it in a modal: large, its one line,
- * the game and room, the JSON that makes it (read from that scenario.json) and its SCENARIO_SCHEMA heading in the guide
+ * the game and room, the JSON that makes it (read from that adventure.json) and its ADVENTURE_SCHEMA heading in the guide
  * reader (Esc closes and gives focus back to the tile, arrow keys step). The capability map (BuildMatrix.tsx) previews
  * the clips on hover of a chip or a block. Muted, looped, lazy: in the grid a tile plays while hovered or focused (a
  * diagram at rest shows all of itself), in the modal at once; under reduced motion the poster alone.
  */
 export type Clip = {
   key: string; keys: string[]; title: string; what: string;
-  scenario: string; showcase: string; room: string;
+  adventure: string; showcase: string; room: string;
   webm?: string; mp4?: string; poster?: string;
   family?: string; kind?: 'clip' | 'still' | 'demo'; demo?: string; doc?: string | null;
   /** the feature's own name under a type's tile, or a pattern's number; `group`: a More tile's old family */
@@ -154,7 +154,7 @@ function Opened({ t, list, families, onGo, onClose }: { t: Clip; list: Clip[]; f
           <div style={s.openWhere}>{t.example ? 'An example, written for this tile: no game uses it yet' : `${t.kind === 'demo' ? 'Drawn from' : t.kind === 'still' ? 'Seen in' : 'Filmed in'} ${t.kind === 'demo' ? t.snippet?.from : `${t.showcase} · ${t.room}`}`}</div>
           {t.snippet && (
             <>
-              <div style={s.snipHead}>{t.example ? 'In scenario.json, it would read' : t.snippet.note ? 'In scenario.json, for example' : 'The JSON that makes it'}</div>
+              <div style={s.snipHead}>{t.example ? 'In adventure.json, it would read' : t.snippet.note ? 'In adventure.json, for example' : 'The JSON that makes it'}</div>
               <pre data-open-snippet style={s.snipFull}>{t.snippet.text}</pre>
             </>
           )}

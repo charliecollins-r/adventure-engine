@@ -9,7 +9,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { obj, scenario, run, msg, flagIs, setFlag, go, win } from './softlock-search-fixtures.mjs';
+import { obj, adventure, run, msg, flagIs, setFlag, go, win } from './softlock-search-fixtures.mjs';
 
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
 const lose = (reason) => ({ type: 'game_over', result: 'lose', reason });
@@ -29,7 +29,7 @@ const posed = (reason) => [{ type: 'visual_cue', cue: 'shake' }, { type: 'play_p
 // The deck: a grouper (Hand warns, then bites; Hand also says hello, as Talk does) and a boots-off button (warns, then
 // she shoots to the surface). The hatch opens once she has met the grouper, and the hold's chest wins.
 const deck = ({ talkGated = false, elseCounts = false } = {}) => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'deck', objects: ['grouper', 'hatch'] }, { id: 'hold', objects: ['chest'] }],
     objects: [
       obj('grouper', [

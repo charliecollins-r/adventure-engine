@@ -10,7 +10,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { obj, door, pickup, scenario, run, msg, flagIs, has, setFlag, removeItem, hide, win } from './softlock-search-fixtures.mjs';
+import { obj, door, pickup, adventure, run, msg, flagIs, has, setFlag, removeItem, hide, win } from './softlock-search-fixtures.mjs';
 
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
 const die = (reason) => ({ type: 'game_over', result: 'lose', reason });
@@ -37,7 +37,7 @@ function same(sc, ...args) {
 // again. The door out needs the lamp and to be warm. The draft's "fired" bit is never read: keeping it splits every
 // state after his first visit to the hall from the same state before it.
 const coldHall = ({ oneShot = false, wasteful = false } = {}) => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'a', objects: ['door', 'coat', 'lamp', 'out', ...(wasteful ? ['fire'] : [])] }, { id: 'hall', objects: ['back', 'shelf'] }],
     items: ['lamp', 'oil'],
     objects: [
@@ -72,7 +72,7 @@ test('a one_shot event: "fired" is kept, its "held" bit always equals it (checke
 
 test('a repeatable event that kills: deaths are the same either way', () => {
   // the alarm sounds every time he walks into the vault once it is armed
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'lobby', objects: ['button', 'cash', 'vault_door', 'reset'] }, { id: 'vault', objects: ['gold', 'out'] }],
     items: ['cash'],
     objects: [
@@ -91,7 +91,7 @@ test('a repeatable event that kills: deaths are the same either way', () => {
 
 test('an item an event gives can be used: its use_item moves are not pruned as unobtainable', () => {
   // walking into the hall gives the key (an event); the key opens the chest, which wins
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'yard', objects: ['to_hall'] }, { id: 'hall', objects: ['chest'] }],
     items: ['key'],
     objects: [door('to_hall', 'hall'), obj('chest', [{ verb: 'use_item', item: 'key', then: [win] }])],
@@ -102,7 +102,7 @@ test('an item an event gives can be used: its use_item moves are not pruned as u
   assert.match(r.out, /start state can win: YES/);
   assert.match(r.out, /SOFT-LOCKED states: 0\b/);
   // the same item given only by the start (a dev_skip shortcut): usable too
-  const sc2 = scenario({ views: [{ id: 'hall', objects: ['chest'] }], items: ['key'], objects: [obj('chest', [{ verb: 'use_item', item: 'key', then: [win] }])],
+  const sc2 = adventure({ views: [{ id: 'hall', objects: ['chest'] }], items: ['key'], objects: [obj('chest', [{ verb: 'use_item', item: 'key', then: [win] }])],
     devSkip: [{ label: 'Skip: key', effects: [{ type: 'add_item', item: 'key' }] }] });
   const r2 = run(sc2, '--goal', 'win', '--from-dev-skip');
   assert.match(r2.out, /start state can win: YES/, `${r2.out}\n${r2.err}`);

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prove a pixel-art game is crisp without looking at it: every picture is drawn with hard, whole game pixels.
 
-    python3 tools/check-pixel-art.py scenarios/<id>/scenario.json [--min 0.95] [--quiet]
+    python3 tools/check-pixel-art.py adventures/<id>/adventure.json [--min 0.95] [--quiet]
 
-For a scenario with `setting.pixel_art` ({width, height}: the picture in game pixels), it checks:
+For an adventure with `setting.pixel_art` ({width, height}: the picture in game pixels), it checks:
   - every background: its size is a whole multiple of width x height, and the share of its k x k blocks
     (k = background pixels per game pixel) that are one flat colour (advkit.pixgrid.flat_share) is at least --min;
   - every sprite sheet (object sprites and character sprite sets): its scale lands one sheet pixel block on one game

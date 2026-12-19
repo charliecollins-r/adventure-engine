@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Every sound in a scenario, where it plays, its length and measured loudness, plus every voice clip with the line it
+"""Every sound in an adventure, where it plays, its length and measured loudness, plus every voice clip with the line it
 speaks and every line with no clip: what the review panel judges audio from (a persona can't listen).
 
-    python3 tools/playthrough/audio_facts.py <scenario-id> <out.md>
+    python3 tools/playthrough/audio_facts.py <adventure-id> <out.md>
 
 Needs NumPy and ffmpeg (tools/sfx.py measures the files)."""
 import math, os, subprocess, sys
@@ -140,7 +140,7 @@ def main(argv):
     rows.append('Credits: see audio/CREDITS.md.' if os.path.exists(credits) else 'No audio/CREDITS.md: every recording that is not made by a script needs one.')
     rows.append('LUFS needs 0.4 s of sound, so very short clips (a footstep) show only their peak. Volumes set in the JSON play on top of these levels.')
     rows.append('Targets: the loudness table in tools/advkit/audio.py (TARGETS; the agent guide, Sound and Voices), stated as heard '
-                '(file LUFS + 20 log10 of the playback volume). `python3 tools/advkit/audio.py --check scenario.json` measures every sound against it.')
+                '(file LUFS + 20 log10 of the playback volume). `python3 tools/advkit/audio.py --check adventure.json` measures every sound against it.')
     mv = st.get('music_volume', 0.3)
     rows.append(f'The LUFS above are the files. The player plays room beds at 35% volume (-9.1 dB) and music at music_volume '
                 f'({mv}: {20 * math.log10(mv) if mv > 0 else float("-inf"):.1f} dB); cutscenes also duck them under a voice. A bed file '

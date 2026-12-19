@@ -5,13 +5,13 @@ import { preloadUiSounds, playUiSound } from '../uiSound';
 /**
  * The creator guides, read in the app (?docs=<id>): the Markdown files in the repository, served by Vite through
  * the symlinks in client/public/guide/, rendered with marked. Links to the other guides open here; images under
- * docs/images resolve to /guide/images. The agent guide (.claude/skills/scenario-builder/SKILL.md) and the tools index
+ * docs/images resolve to /guide/images. The agent guide (.claude/skills/adventure-builder/SKILL.md) and the tools index
  * (tools/README.md) are here too, so a person can read what their agent reads; an agent can fetch the raw files at
  * /guide/AGENT_GUIDE.md and /guide/TOOLS.md. Under 760 px the side list becomes a top bar: ‹ Menu and a guide picker.
  */
 export const GUIDES = [
   { id: 'builder', file: 'ADVENTURE_BUILDER.md', title: "Builder's guide", blurb: 'Make an adventure from scratch, step by step' },
-  { id: 'schema', file: 'SCENARIO_SCHEMA.md', title: 'Scenario reference', blurb: 'Every field of scenario.json' },
+  { id: 'schema', file: 'ADVENTURE_SCHEMA.md', title: 'Adventure reference', blurb: 'Every field of adventure.json' },
   { id: 'art', file: 'ART_GUIDE.md', title: 'Art guide', blurb: 'Painted rooms, pixel-art sprites, the prompts that work' },
   { id: 'hotspots', file: 'HOTSPOT_POSITIONING_GUIDE.md', title: 'Placing hotspots', blurb: 'From painting pixels to clickable boxes' },
   { id: 'agent', file: 'AGENT_GUIDE.md', title: 'Agent guide', blurb: 'What an AI agent follows to build a whole adventure' },
@@ -55,7 +55,7 @@ const CSS = `
 @media (max-width: 760px) { [data-docs-nav] { display: none; } [data-docs-page] { flex-direction: column; } [data-docs-bar] { display: flex !important; } [data-docs-main] { padding-top: 16px !important; } }
 `;
 
-/** A heading's anchor, GitHub's way ("Quick Start — Your First Scenario" -> "quick-start--your-first-scenario"), so links
+/** A heading's anchor, GitHub's way ("Quick Start — Your First Adventure" -> "quick-start--your-first-adventure"), so links
  *  written for the repository (and ?docs=builder#…) land on the same heading here. */
 export function slug(text: string): string {
   return text.toLowerCase().trim().replace(/<[^>]+>/g, '').replace(/&[a-z]+;|&#\d+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');

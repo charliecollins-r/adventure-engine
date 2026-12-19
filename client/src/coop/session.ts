@@ -23,8 +23,8 @@ import type { Transport } from './transport';
 import { DEFAULT_CURSOR_SET, isCursorSetId } from '../cursorSets';
 
 export interface GameHooks {
-  scenarioId: string;
-  scenarioHash: string;
+  adventureId: string;
+  adventureHash: string;
   /** Host only: may this player do this now (an object in the room, an item they hold, a choice that is offered)? */
   validate(cmd: Cmd): boolean;
   /** Host only: how its game sees this command as it is given (where the hero stands, a click that is "next line"). */
@@ -175,7 +175,7 @@ export class CoopSession {
       }
     } else {
       if (!this.hostId) throw new Error('a guest needs its host');
-      const hello: Msg = { t: 'hello', v: PROTOCOL_VERSION, name: opts.name, scenario: game.scenarioId, hash: game.scenarioHash };
+      const hello: Msg = { t: 'hello', v: PROTOCOL_VERSION, name: opts.name, adventure: game.adventureId, hash: game.adventureHash };
       const started = Date.now();
       const knock = () => {
         if (this.joined || this.closed) return;
@@ -273,7 +273,7 @@ export class CoopSession {
     else if (!this.tickTimer) this.tickTimer = setTimeout(() => { this.tickTimer = null; this.flushTicks(); }, TICK_MS);
   }
 
-  /** Host: its game ran timed work `id` (ScenarioEngine's gate), which way `v`: every guest's game runs it now too. */
+  /** Host: its game ran timed work `id` (AdventureEngine's gate), which way `v`: every guest's game runs it now too. */
   beat(id: string, v = 0): void {
     if (this.closed || this.role !== 'host' || !this.peers.size) return;
     this.flushTicks();
@@ -415,7 +415,7 @@ export class CoopSession {
     if (!peer) {
       if (m.t !== 'hello') return;
       if (m.v !== PROTOCOL_VERSION) { this.sendTo(from, { t: 'refuse', reason: 'Different versions of Adventure Engine: both players need the latest.' }, true); return; }
-      if (m.scenario !== this.game.scenarioId || m.hash !== this.game.scenarioHash) { this.sendTo(from, { t: 'refuse', reason: 'You have a different version of this adventure.' }, true); return; }
+      if (m.adventure !== this.game.adventureId || m.hash !== this.game.adventureHash) { this.sendTo(from, { t: 'refuse', reason: 'You have a different version of this adventure.' }, true); return; }
       const used = new Set([0, ...[...this.peers.values()].map((p) => p.slot)]);
       const slot = [1, 2, 3].find((s) => !used.has(s) && s < MAX_PLAYERS);
       if (slot === undefined) { this.sendTo(from, { t: 'refuse', reason: 'The game is full (four players).' }, true); return; }

@@ -5,10 +5,10 @@
  * app://game origin, so fetch(), audio and localStorage behave as on a web server, and the page needs
  * no change at all:
  *   app://game/<file>                   → client/dist/<file>
- *   app://game/scenarios/manifest.json  → made here: the showcases' manifest plus every local adventure folder
- *   app://game/scenarios/<id>/<path>    → the showcase folder <id>, else the local adventure folder <id>
+ *   app://game/adventures/manifest.json  → made here: the showcases' manifest plus every local adventure folder
+ *   app://game/adventures/<id>/<path>    → the showcase folder <id>, else the local adventure folder <id>
  *
- * Local adventures are folders holding a scenario.json (the same layout as a package zip, unzipped):
+ * Local adventures are folders holding an adventure.json (the same layout as a package zip, unzipped):
  * ADVENTURE_DIR, else <userData>/adventures. Subscribed Steam Workshop items (workshop.cjs) join them as `ws-<item id>`,
  * once their folder passes the same checks as a package from a stranger. Files from either kind of folder are served
  * only with a picture, sound, video, font or text type, from inside the folder's real path, and under a sandboxing CSP.
@@ -33,7 +33,7 @@ const repo = path.resolve(__dirname, '..');
 // A packaged app (scripts/package-win.cjs) ships the client build and the showcases as extra resources.
 const RES = app.isPackaged ? process.resourcesPath : null;
 const DIST = path.resolve(process.env.ADVENTURE_CLIENT_DIST || (RES ? path.join(RES, 'client') : path.join(repo, 'client', 'dist')));
-const SHOWCASES = path.resolve(process.env.ADVENTURE_SHOWCASES || (RES ? path.join(RES, 'scenarios') : path.join(repo, 'scenarios')));
+const SHOWCASES = path.resolve(process.env.ADVENTURE_SHOWCASES || (RES ? path.join(RES, 'adventures') : path.join(repo, 'adventures')));
 
 // ADVENTURE_USER_DATA: another profile folder (saves, codes, local adventures), e.g. one per test run.
 if (process.env.ADVENTURE_USER_DATA) app.setPath('userData', path.resolve(process.env.ADVENTURE_USER_DATA));
@@ -62,12 +62,18 @@ function showcaseIds() {
   } catch { return []; }
 }
 
+/** A local adventure folder holds adventure.json, or scenario.json if it was made before the rename (LEGACY_JSON). */
+const LEGACY_JSON = 'scenario.json';
+function hasAdventureJson(folder) {
+  return fs.existsSync(path.join(folder, 'adventure.json')) || fs.existsSync(path.join(folder, LEGACY_JSON));
+}
+
 function localIds() {
   const dir = adventureDir();
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
   return names
-    .filter((d) => d.isDirectory() && ID.test(d.name) && !WORKSHOP_ID.test(d.name) && fs.existsSync(path.join(dir, d.name, 'scenario.json')))
+    .filter((d) => d.isDirectory() && ID.test(d.name) && !WORKSHOP_ID.test(d.name) && hasAdventureJson(path.join(dir, d.name)))
     .map((d) => d.name)
     .sort();
 }
@@ -80,11 +86,11 @@ function manifest() {
 }
 
 /**
- * What /scenarios/<id>/<rest> is: { file } for a showcase's file, { file, type, untrusted } for a local adventure's or a
+ * What /adventures/<id>/<rest> is: { file } for a showcase's file, { file, type, untrusted } for a local adventure's or a
  * Workshop item's (only the types fileType() names, only inside the folder's real path), { json, untrusted } for a
- * Workshop item's checked scenario.json, or null.
+ * Workshop item's checked adventure.json, or null.
  */
-function scenarioFile(id, rest) {
+function adventureFile(id, rest) {
   if (!ID.test(id)) return null;
   if (WORKSHOP_ID.test(id)) {
     const w = workshop.file(id, rest);
@@ -97,7 +103,10 @@ function scenarioFile(id, rest) {
   }
   const type = fileType(rest);
   const folder = inside(adventureDir(), id);
-  const file = type && folder && inside(folder, rest);
+  let file = type && folder && inside(folder, rest);
+  if (!file) return null;
+  // an older folder's scenario.json answers for its adventure.json (same checks below: inside the real folder, a file)
+  if (rest === 'adventure.json' && !fs.existsSync(file)) file = inside(folder, LEGACY_JSON);
   if (!file) return null;
   let realFolder;
   try { realFolder = fs.realpathSync(folder); } catch { return null; }
@@ -109,9 +118,9 @@ function resolve(urlPath) {
   let parts;
   try { parts = decodeURIComponent(urlPath).replace(/^\/+/, ''); } catch { return {}; } // a bad %-escape
   if (parts.includes('\0')) return {};
-  if (parts === 'scenarios/manifest.json') return { json: manifest() };
-  const m = parts.match(/^scenarios\/([^/]+)\/(.+)$/);
-  if (m) return scenarioFile(m[1], m[2]) || {};
+  if (parts === 'adventures/manifest.json') return { json: manifest() };
+  const m = parts.match(/^adventures\/([^/]+)\/(.+)$/);
+  if (m) return adventureFile(m[1], m[2]) || {};
   const file = inside(DIST, parts || 'index.html');
   return { file: file && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null };
 }

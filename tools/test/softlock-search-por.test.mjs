@@ -10,7 +10,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { obj, door, pickup, scenario, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win } from './softlock-search-fixtures.mjs';
+import { obj, door, pickup, adventure, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win } from './softlock-search-fixtures.mjs';
 
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
 const die = (reason) => ({ type: 'game_over', result: 'lose', reason });
@@ -31,7 +31,7 @@ function same(sc, ...args) {
 
 // A workshop: four things to pick up in any order, a lamp to look at (a Look changes nothing), a drawer that takes the
 // key and gives the gear, and a machine that needs the gear, the spring and the oil can.
-const workshop = ({ wasteful = false } = {}) => scenario({
+const workshop = ({ wasteful = false } = {}) => adventure({
   views: [{ id: 'shop', objects: ['key', 'spring', 'oil', 'rag', 'lamp', 'drawer', 'machine', ...(wasteful ? ['stove'] : [])] }],
   items: ['key', 'spring', 'oil', 'rag', 'gear'],
   objects: [
@@ -57,7 +57,7 @@ test('a soft-lock is still found, with the same dooming action', () => {
 
 test('removing an item that is not held does not commute with taking it', () => {
   // the bin throws the coin away whether or not it is held; picking the coin up after or before differ
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'room', objects: ['coin', 'bin', 'slot'] }],
     items: ['coin'],
     objects: [
@@ -71,7 +71,7 @@ test('removing an item that is not held does not commute with taking it', () => 
 });
 
 test('a conversation inlined into its choices is reused as one move; deaths and wins inside it stay', () => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'cell', objects: ['kroll', 'cup', 'spoon', 'grate'] }],
     items: ['cup', 'spoon'],
     objects: [
@@ -91,7 +91,7 @@ test('a conversation inlined into its choices is reused as one move; deaths and 
 });
 
 test('keypads, rooms and Back: moves that change the room are never reused, and the answers still agree', () => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'hall', objects: ['note', 'safe_door', 'study_door', 'pen'] }, { id: 'study', objects: ['desk', 'hall_door'] },
       { id: 'safe', back_label: 'Back', objects: ['dial'] }],
     items: ['pen', 'deed'],
@@ -110,7 +110,7 @@ test('keypads, rooms and Back: moves that change the room are never reused, and 
 // Events: the engine runs them after every move; whether one has fired is part of the state, so a branch that took
 // another way round still sets it off.
 const lampRoom = (oneShot = true) => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'a', objects: ['door', 'lamp'] }, { id: 'hall', objects: ['exit', 'back'] }],
     items: ['lamp'],
     objects: [door('door', 'hall'), door('back', 'a'), pickup('lamp', 'lamp'), obj('exit', [{ verb: 'hand', when: [flagIs('lit'), has('lamp')], then: [win] }])],
@@ -127,7 +127,7 @@ test('a one-shot event fires in every branch that reaches it (it used to fire on
 
 test('an event that ends the game makes what its trigger reads count, and kills in every branch', () => {
   // the alarm kills you in the vault once it is armed; the cone must track "armed" though no interaction reads it
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'lobby', objects: ['button', 'cash', 'vault_door'] }, { id: 'vault', objects: ['gold', 'out'] }],
     items: ['cash', 'gold'],
     objects: [

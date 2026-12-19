@@ -1,7 +1,7 @@
 /**
  * Save game / Restore game (☰), Sierra style: a list of slots, each with the room, the score and when. Saving asks
  * before writing over a slot; restoring loads the game exactly as it was saved. Drawn in the password screen's
- * console blue. Keyboard first: Tab through the slots, Enter, Esc to close. See SCENARIO_SCHEMA → Saved games.
+ * console blue. Keyboard first: Tab through the slots, Enter, Esc to close. See ADVENTURE_SCHEMA → Saved games.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { playUiSound } from '../uiSound';

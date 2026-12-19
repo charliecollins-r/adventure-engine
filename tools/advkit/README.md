@@ -1,15 +1,15 @@
-# advkit: shared build helpers for Adventure Engine scenarios
+# advkit: shared build helpers for Adventure Engine adventures
 
-A builder's agent writes a scenario's `scripts/build_scenario.py` and its art scripts (`build_backgrounds.py`,
-`build_<hero>.py`, `build_props.py`...) with these instead of copying helpers from another scenario. Everything here
+A builder's agent writes an adventure's `scripts/build_adventure.py` and its art scripts (`build_backgrounds.py`,
+`build_<hero>.py`, `build_props.py`...) with these instead of copying helpers from another adventure. Everything here
 was lifted from Blackmarsh's and Tilly's build scripts, made general, documented and tested.
 
 Needs Python 3.10+, NumPy, SciPy and Pillow (`floors` also needs OpenCV; `voice`, `sfx` and `chiptune` need ffmpeg).
 
 ```python
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # from scenarios/<id>/scripts/
-from advkit.scenario import *          # the JSON helpers
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../tools"))   # from adventures/<id>/scripts/
+from advkit.adventure import *          # the JSON helpers
 from advkit import sprites as S        # the sprite pipeline (painterly sprites)
 from advkit import pixgrid as P        # pixel-art games: read every picture on its own grid
 from advkit import floors, voice       # floors from a floor mask (made by script or painted); voice takes, attach, talk, report
@@ -21,29 +21,29 @@ from advkit import sfx, chiptune       # tools/sfx.py and tools/chiptune.py, re-
 
 | Module | What it is |
 | --- | --- |
-| `advkit/scenario.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); `sheet` (a sprite block, and with `at=True` the position, from the sheet's sidecar); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score` (and `max_bonus` for `SCORE(..., bonus=True)`), `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a password's state from a route replayed in the engine (`password_from_route`); a day loop (`DayLoop`, `day_loop`) |
-| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); sheets saved with their sidecar (`save_sheet(cells, out, frame_rate=, scale=, anchor=)`: the PNG plus `<name>.json`, which `scenario.sheet()` reads); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
+| `advkit/adventure.py` | Effect, condition, interaction, object, item and hint builders; `same_as`; `sprite_file` (a sprite block whose frame size is read from the picture); `sheet` (a sprite block, and with `at=True` the position, from the sheet's sidecar); the cue pass (`Cues`); `patch`; `write_json`; the showcase conventions (`LINE`, `THEN`, `pocket`, `check_score` (and `max_bonus` for `SCORE(..., bonus=True)`), `check_views`, `check_painted_keypad`, `check_painted_hotspots`); a password's state from a route replayed in the engine (`password_from_route`); a day loop (`DayLoop`, `day_loop`) |
+| `advkit/sprites.py` | Keying, cleaning, splitting, scaling, aligning, palettes, compositing behind scenery, mask-edit merges, talking mouths (`blend_mouths`, `mouths_onto`, `talk_overlay`), idle life for still rooms (`idle_loop(kind, ...)`: `pulse`, `flicker`, `drip`, `motes`, `orbit`, `steam`, `glow`, `passing_shadow`; `idle_sheet`); sheets saved with their sidecar (`save_sheet(cells, out, frame_rate=, scale=, anchor=)`: the PNG plus `<name>.json`, which `adventure.sheet()` reads); run sheets (`run_sheet(raw, like, measure='head', order=, anchor='nose', out=, sidecar=)`: a generated run keyed, sized to the still sprite by its head, nose-aligned, feet on one row, sheet + sidecar JSON; `nose_xy`); a stand-in hero drawn by code (`standin_hero(height=240, out_dir=, columns=6)`: idle, walk on the standard cycle, talk, plus a sidecar) |
 | `advkit/pixgrid.py` | Pixel-art games: find a picture's own pixel grid and read one value per cell (never averaged); `fit`, `upscale` by whole numbers, `flat_share` crispness; `same_grid(raw, reference_raw, tol=0.03)` -> `(ok, period, ref_period)`, the install gate (a picture painted at another pixel size gets a re-prompt, never a grid override) |
 | `advkit/floors.py` | Floor masks made by script (`floor_mask_from_painting`: a flood fill from seed points, on the pixel grid for pixel art) or painted by the owner, `walk_area` floors traced from them, and `check_floor` to prove a floor stays on the painted floor |
-| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly"). `coverage(scenario, runbook)` / `--coverage scripts/runbook.json [scenario.json] [--strict]`: every item icon, `play_pose` sprite, speaker with silent lines and room painting still on a stand-in (a path with "standin" or "placeholder") or missing that no step owns (by its text, a voice step's `speaker`, or a step's `covers`: `item:<id>`, `pose:<object>`, `voice:<speaker>`, `painting:<view>`); an `unvoiced` step with `speaker` gathers only that character's lines (`"hero"`: lines with none), and one with no line left drops out |
-| `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from scenario.json), cropped and enlarged for a prompt; `walk_guide(height_px)`, the guide attached to a walk ask (head, chin and sole lines, one cell per frame with the feet of the standard cycle from `gait()`) |
+| `advkit/runbook.py` | The owner's art and voice runbook from one declaration (`scripts/runbook.json`): makes every magenta mask and true-size reference it attaches, drops done steps, gathers unvoiced lines (and the lines `voice.py --report` calls reworded) into one batch of takes with cues, writes `RUNBOOK.md`, a self-contained HTML page (pictures inline in attach order, Copy buttons) and dashboard cards; in a pixel-art game every picture prompt ends with the grid ("<W> x <H> game pixels, each a clean square block; match the attached room's pixel size exactly"). `coverage(adventure, runbook)` / `--coverage scripts/runbook.json [adventure.json] [--strict]`: every item icon, `play_pose` sprite, speaker with silent lines and room painting still on a stand-in (a path with "standin" or "placeholder") or missing that no step owns (by its text, a voice step's `speaker`, or a step's `covers`: `item:<id>`, `pose:<object>`, `voice:<speaker>`, `painting:<view>`); an `unvoiced` step with `speaker` gathers only that character's lines (`"hero"`: lines with none), and one with no line left drops out |
+| `advkit/refs.py` | True-size reference pictures: the room as the game draws it with the hero pasted at his in-game size (frame x `character.scale` x `depth_scale`, read from adventure.json), cropped and enlarged for a prompt; `walk_guide(height_px)`, the guide attached to a walk ask (head, chin and sole lines, one cell per frame with the feet of the standard cycle from `gait()`) |
 | `advkit/voice.py` | Install voice takes (trim, -16 LUFS; `start`/`end` cut a take), attach them by exact text, `stamp_speakers()` (`message.speaker` from who each clip is recorded in, so `setting.speakers` frames it), `talk()` lines that wait for each other (skippable by default; `lock=True` for a staged moment, `beat()` a silence with a sound before a line, `hold_pose_until_end`), `report()` what lost its voice, clip `seconds()` |
-| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check scenario.json`: every sound the game plays, measured as heard; `seamless_loop` cuts a recorded piece into a loop with no jump (`loop_point` on the beat, `make_loop` crossfades, `seam_steps` reads the seam) |
-| `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts the card cover (`layout: "card"`: one room fading into the card's dark; also rooms on a slant, `"stack"`/`"row"`), `cover_main(SPEC)` is a scenario's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
-| `advkit/progress.py` | The status file behind a scenario's one-page progress dashboard (the agent guide's "Progress Dashboard"): counted from `scenario.json` (rooms, items, points, voiced lines, the cost to finish: unvoiced payoff lines, hints and nudges, the rest, in characters and credits) plus the agent's notes (`scripts/progress.json`: phase, steps, checks, issues, spend, room pictures); `python3 tools/advkit/progress.py scenarios/<id> [--out status.json]`; the page is `.claude/skills/scenario-builder/progress/index.html` |
+| `advkit/audio.py` | Master any sound to an exact loudness (`master`, `master_array`: measure, gain, limiter, measure again; never one-pass loudnorm), `lufs` (short clips measured looped), and the loudness table (`TARGETS`) with `--check adventure.json`: every sound the game plays, measured as heard; `seamless_loop` cuts a recorded piece into a loop with no jump (`loop_point` on the beat, `make_loop` crossfades, `seam_steps` reads the seam) |
+| `advkit/cover.py` | Community-card covers: `room_as_played()` draws a view the way the game does (every visible sprite at its place, scale, frame and layer, shadows, filters, lighting, the hero on his spot; `state` from a dev_skip, effects or overrides; pixel grid for pixel art), `collage()` cuts the card cover (`layout: "card"`: one room fading into the card's dark; also rooms on a slant, `"stack"`/`"row"`), `cover_main(SPEC)` is an adventure's whole `build_cover.py` (`--spec` feeds `tools/cover-video.mjs`), `compose_loop()`/`loop_frames()` make the seamless hover loop; `hero()` and `fit_height()` for figures and paintings outside the views |
+| `advkit/progress.py` | The status file behind an adventure's one-page progress dashboard (the agent guide's "Progress Dashboard"): counted from `adventure.json` (rooms, items, points, voiced lines, the cost to finish: unvoiced payoff lines, hints and nudges, the rest, in characters and credits) plus the agent's notes (`scripts/progress.json`: phase, steps, checks, issues, spend, room pictures); `python3 tools/advkit/progress.py adventures/<id> [--out status.json]`; the page is `.claude/skills/adventure-builder/progress/index.html` |
 | `advkit/keying.py` | Soft chroma keys for painterly sheets on a flat blue or green screen: `screen_key(rgb, screen=, soft=(lo, width) or hard=, despill=, despill_where="all"/"edge", despill_lead=)` returns despilled colour and a 0..1 alpha; `rgba()`, `key_file(path)`, `drop_specks(img, min_px)` (`sprites.key_blue` stays the hard mask for pixel art) |
 | `advkit/edits.py` | A generated edit merged back into its painting, only where it was meant to change: `magenta(mask)`, `align()` (ORB + RANSAC on the parts that did not change, crop placement), `warp()`, `changed_near()` (what the model drew past the patch), `weight()`, `blend()`, and `merge()` in one call (grow, feather, sharpen, residual check); `region_from_mask()` |
-| `advkit/imagegen.py` | A picture from a Gemini image model: `generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False)` saves the first picture in the reply (PNG, WebP or JPEG by extension) and logs model, prompt, refs and its cost (`PRICE`, per 1K picture) to `imagegen-log.jsonl` beside it; `budget=` (or `ADVKIT_IMAGE_BUDGET_USD`) refuses a call that would take the scenario over it, and `spent(root)` totals a scenario's logs; a reply with no picture raises `ImageGenError` with the model's words; `image_models()` lists the image models the key can call (free). Default model `gemini-2.5-flash-image` (`ADVKIT_IMAGE_MODEL`) |
+| `advkit/imagegen.py` | A picture from a Gemini image model: `generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False)` saves the first picture in the reply (PNG, WebP or JPEG by extension) and logs model, prompt, refs and its cost (`PRICE`, per 1K picture) to `imagegen-log.jsonl` beside it; `budget=` (or `ADVKIT_IMAGE_BUDGET_USD`) refuses a call that would take the adventure over it, and `spent(root)` totals an adventure's logs; a reply with no picture raises `ImageGenError` with the model's words; `image_models()` lists the image models the key can call (free). Default model `gemini-2.5-flash-image` (`ADVKIT_IMAGE_MODEL`) |
 | `advkit/walk.py` | A walking hero's numbers, pace first (about 9 s across 960 units, changed 10% at a time): `numbers(drawn_footfall_units, columns=4, seconds_across=9.0, width=960)` -> `{walk_speed, frame_rate, slide_pct, footfall, steps_per_second, seconds_across}` (frame rate capped at `MAX_STEPS_PER_SECOND` 3.35 steps a second; `numbers(19.8)` is The Harvest's pilot, 107 at 6.7 fps), `measure(frames)` per frame of a keyed row (planted sole x, its move, its lift, the swinging foot's lift), `footfall(measures, plants=(0, 2), scale=)` the drawn footfall in game units |
-| `advkit/wiring.py` | Sounds declared at the moment that plays them: `with_death_sound(game_over, {title: clip})` (only a recorded clip, else the generic sting), `wire_deaths(scenario, rules)` over a whole file, `step_set()` and `set_footsteps(scenario, view_ids, steps)` for a floor that sounds different |
+| `advkit/wiring.py` | Sounds declared at the moment that plays them: `with_death_sound(game_over, {title: clip})` (only a recorded clip, else the generic sting), `wire_deaths(adventure, rules)` over a whole file, `step_set()` and `set_footsteps(adventure, view_ids, steps)` for a floor that sounds different |
 | `sfx`, `chiptune` | Not copies: `tools/sfx.py` (effect and room-bed recipes) and `tools/chiptune.py` (music from a song file), imported on first use |
 
 Tests: `python3 -m pytest tools/advkit` (or `cd tools/advkit/tests && python3 -m unittest`).
 
-## Writing the scenario: `advkit.scenario`
+## Writing the adventure: `advkit.adventure`
 
 Effects are UPPER CASE, conditions too, an interaction is `I(verb, effects, conditions, item=)`. Every helper
-returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra schema fields pass through as keywords.
+returns a plain dict in the shape `docs/ADVENTURE_SCHEMA.md` describes; extra schema fields pass through as keywords.
 
 | Effects | Conditions | Building blocks |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ returns a plain dict in the shape `docs/SCENARIO_SCHEMA.md` describes; extra sch
 | `IF(when, then, else)` `DLG(prompt, choices)` `CH(label, then, when=, say=, words=)` | | `pose(obj, seconds, after)` `play_pose(obj, seconds, steps=, also=, then=, instead_of=, sound=, effects=, at_frame=)` `pose_step(obj, seconds, sound=, effects=, at_frame=)` |
 | `DIE(title, reason)` `WIN(title, reason)` `SOUND(key)` `ANIM(obj, anim)` | | `START_HIDING` `STOP_HIDING` |
 | `U(item, then, when=)` use_item shorthand | | `prop(id, name, x, y, sprite, visible=)` a sprite-only scenery object |
-| `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (scenario, view_id)) |
+| `BEAT(*effects, after_voice=, wait=, at_voice=)` a `sequence` beat | | `depth_at(area, y, x=)` the floor's `depth_scale` at a spot (walk_area, view, or (adventure, view_id)) |
 
 ```python
 door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
@@ -90,13 +90,13 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
 - `BEAT(..., at_voice=voice.marks()("floor_crack_4", "CLINK"))` fires a beat at a mark inside the previous beat's
   clip (or when it ends, if sooner): a clink on the word CLINK, a purr on Purr. `voice.marks()` reads
   `audio/voice/marks.json` (`{"clip": {"WORD": seconds}}`) and refuses a missing mark or one past the clip's end.
-- `depth_at((scenario, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
+- `depth_at((adventure, "attic"), y)` gives a pose sheet the same size the engine draws the hero at, so a
   `play_pose` sprite fits his spot without a hand-tuned scale.
 - `pose("gus_kneel", 3.2, after=[...])` is the older recipe (start_hiding, show_object, delay_then): the same on
   screen, kept because Blackmarsh's generator uses it. `one_hero=True` names the pose sprite as the hiding pose
   (`start_hiding.object`), so the engine puts away a pose shown before it (lying on the bunk, then kneeling at the
   bowl) and the hero is never on screen twice; `hero_pose(obj)` is the same start for a pose held by hand (its own
-  `stop_hiding` later). `bare_poses(scenario, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
+  `stop_hiding` later). `bare_poses(adventure, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
   assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
 
 ### Warned deaths and played room changes
@@ -116,7 +116,7 @@ FADE([VIEW("village", at=(118, 676))])
 
 ### Lying down, walk-outs, copied answers and fallbacks
 
-**`lie_down(pose_id=None, steps=(), then=(), at=None)`** → a `start_hiding` effect with its way in (SCENARIO_SCHEMA →
+**`lie_down(pose_id=None, steps=(), then=(), at=None)`** → a `start_hiding` effect with its way in (ADVENTURE_SCHEMA →
 Getting into and out of a hiding pose): he hides at once, each step shows in his place in turn, then the hiding pose
 `pose_id`, then `then` runs, only if he is still lying there. `at` is where he stands when he gets up ((x, y),
 (x, y, facing) or a dict). Use it instead of `start_hiding` + `delay_then` + `IF(is_hiding)` timed by hand: change a
@@ -175,11 +175,11 @@ SAY = lambda text, clip=None, lock=False: LINE(text, clip, lock)    # a line by 
 THEN(SAY("I did it!", "lock_open", lock=True), SS("door", "open"), voices=VOICES)   # the deed once the line is said
 SEQ(BEAT(hi), after_line(hi, GRANDPA("Warmer!"), voices=VOICES))    # a middle beat: after the line before it (its take, else its reading time)
 pocket("magnet", "Horseshoe Magnet", "It sticks to anything iron. Even Grandpa's spoons.", "gear", SAY("It sticks to metal!"))   # icon_file items/magnet.png
-fill_made_stats(scenario, {"VOICED_LABEL": "lines voiced"})         # the About numbers counted: DEATHS, VOICED, LINES, MAX_SCORE, PAINTINGS placeholders (card_counts, deaths)
-check_score(scenario); check_views(scenario)                        # max_score == the points; every object in a view
-setting["passwords"] = [password_from_route(scenario, ROUTE, "key", "Got the key!", "PEPPER", reveal_when=[F("key_caught")])]   # its state from the route
+fill_made_stats(adventure, {"VOICED_LABEL": "lines voiced"})         # the About numbers counted: DEATHS, VOICED, LINES, MAX_SCORE, PAINTINGS placeholders (card_counts, deaths)
+check_score(adventure); check_views(adventure)                        # max_score == the points; every object in a view
+setting["passwords"] = [password_from_route(adventure, ROUTE, "key", "Got the key!", "PEPPER", reveal_when=[F("key_caught")])]   # its state from the route
 check_painted_keypad(design_prompt("design.md", "### 1."), lock)    # the room's prompt paints the keypad as built
-check_painted_hotspots(["lantern", ("toy chest", "chest"), "round window"], scenario, "attic")   # every painted thing has a hotspot
+check_painted_hotspots(["lantern", ("toy chest", "chest"), "round window"], adventure, "attic")   # every painted thing has a hotspot
 ```
 
 `THEN` waits for the recording (`after_voice`) when the line is voiced (its own `voice`, or its text in `voices`,
@@ -227,8 +227,8 @@ day = day_loop(schedule=("yard", "showers"), daily={"went_out": "false"},
 # day["loop"], day["flags"], day["bunk"], day["gates"]["yard"], day["hud"]
 ```
 
-Blackmarsh declares its loop this way (`DAY` in `scripts/build_scenario.py`: the conditions, `WAKE`, `TO_EVENING`,
-`LIGHTS_OUT`, the initial flags and the status chip's day plan), with a byte-identical `scenario.json`. Its bunk stays
+Blackmarsh declares its loop this way (`DAY` in `scripts/build_adventure.py`: the conditions, `WAKE`, `TO_EVENING`,
+`LIGHTS_OUT`, the initial flags and the status chip's day plan), with a byte-identical `adventure.json`. Its bunk stays
 its own (a dialogue with a choice, the forced shower day, the dummy), so it uses `when()`, `to()` and `sleep()` rather
 than `bunk()`.
 
@@ -242,11 +242,11 @@ cues = Cues()
 cues.add(says("door bangs shut", "walks me back"), "door_slam")     # a message containing any of these
 cues.add(shows("tray"), "slot_clank")                               # an object appearing
 cues.add(effect_is("set_view", view="yard"), "gate_buzz")            # any effect with these fields
-report = cues.apply(scenario, voice_dir="audio/voice")              # raises ValueError if a cue matched nothing
+report = cues.apply(adventure, voice_dir="audio/voice")              # raises ValueError if a cue matched nothing
 print(report["hits"])
 ```
 
-`apply()` walks every effect list in the scenario (interactions, dialogue choices, branches, delays, `on_enter`,
+`apply()` walks every effect list in the adventure (interactions, dialogue choices, branches, delays, `on_enter`,
 combinations, events, dev skips...), never condition lists. It adds a `play_sound` after each match, turns
 `M(..., sfx=)` tags into `play_sound` effects and `M(..., voice="key")` tags into `voice` paths. With
 `strict=False` it reports unmatched cues in `report["unmatched"]` instead of raising.
@@ -263,7 +263,7 @@ patch(door["interactions"], lambda it: it.get("item") == "stamp_book", lambda it
 ### Writing the file
 
 ```python
-write_json(scenario, "scenarios/<id>/scenario.json")
+write_json(adventure, "adventures/<id>/adventure.json")
 ```
 
 The canonical format: indent 2, real UTF-8 (`ensure_ascii=False`), every `[x, y]` pair on one line, a final newline.
@@ -360,7 +360,7 @@ them by name (`IDLE_KINDS`: pulse, flicker, drip, motes/dust, orbit/moth, steam/
 passing_shadow/footsteps_past). Blackmarsh's `scripts/build_idle_life.py` makes all six of its loops this way.
 
 **Then print what the JSON needs** (frame size, columns, scale, position) and put those numbers in
-`build_scenario.py`.
+`build_adventure.py`.
 
 ## Pixel-art games: `advkit.pixgrid`
 
@@ -384,7 +384,7 @@ frame = P.cells(sheet[y0:y1, x0:x1], P.grid_of(sheet[..., :3]), off=(y0, x0))  #
   cells line up with the room's: `P.sample(edit, *room_grid)`.
 - Sprites go in at `scale` = (960 / game width) / k for a sheet drawn with k sheet pixels per game pixel: 2.0 for a
   one-pixel-per-game-pixel sheet in a 480-wide game, 0.5 for a 4x sheet. Never 2.3 or 2.5: the validator warns.
-- **Prove it without eyes:** `python3 tools/check-pixel-art.py scenarios/<id>/scenario.json` checks every background
+- **Prove it without eyes:** `python3 tools/check-pixel-art.py adventures/<id>/adventure.json` checks every background
   and sheet is drawn in whole, flat game pixels (`P.flat_share`) with no soft edges, and exits 1 if not. Headless
   screenshots hide GPU blur, so this, not a screenshot, is the proof.
 
@@ -413,7 +413,7 @@ view["walk_area"] = floors.walk_area_from_mask(m, inset=(40, 14))   # floor + `b
   `smooth` x `smooth` blur, so a dithered (Bayer, checker) floor reads as one colour, and each game pixel must itself
   be a floor colour (`raw_tolerance`), so outlines, rails and fence wire stop the fill. Holes under `max_hole` square
   units (stains, specks) are filled; bridges `open_cells` wide are cut. `palette` adds floor colours.
-- **Look at the mask once** (`node tools/preview-hotspots.mjs <scenario> <view> --clean --mask <png>` tints it) and fix
+- **Look at the mask once** (`node tools/preview-hotspots.mjs <adventure> <view> --clean --mask <png>` tints it) and fix
   what a colour can't know, in `exclude`/`include`: furniture of the floor's colour, the floor behind furniture
   (he is always drawn over the painting: cover a thing from its top to its base), walls of the floor's colour (a
   concrete yard's back wall: cut along its foot), and a night or dark variant of a room (reuse the day mask:
@@ -424,18 +424,18 @@ view["walk_area"] = floors.walk_area_from_mask(m, inset=(40, 14))   # floor + `b
   everywhere (the trace allows for its own simplifying), in 960x720 units; unpainted islands become `blocked`.
   `inset=(x, y)`: sideways about half the hero's stance at his scale (Gus at 2x: 40), 14 front and back.
   `floor_from_mask` is the outline alone.
-- Prove it: `node tools/preview-hotspots.mjs <scenario> <view> --check --mask <png> --clean --ghosts` exits 1 and lists
+- Prove it: `node tools/preview-hotspots.mjs <adventure> <view> --check --mask <png> --clean --ghosts` exits 1 and lists
   every spot where the floor leaves the mask and every stand point the game needs (start, `walk_to`, `set_view` "at")
   that is off it; then look once at the ghosts picture. `--floors floors.json` checks a sidecar floor before the
   generator reads it. In Python: `check_floor(floor, mask, inset=10)` returns the bad points.
 
-The worked example is `scenarios/blackmarsh/scripts/build_floors.py`: every room's seeds and excludes, masks into
+The worked example is `adventures/blackmarsh/scripts/build_floors.py`: every room's seeds and excludes, masks into
 `backgrounds/floor_masks/`, floors into `scripts/floors.json` (the generator reads it), `--check` for drift and
-stand points, `--compare` against the floors in scenario.json.
+stand points, `--compare` against the floors in adventure.json.
 
 ## Voices: `advkit.voice`
 
-One route for every scenario: ElevenLabs through the connector (one take per line), then this module.
+One route for every adventure: ElevenLabs through the connector (one take per line), then this module.
 
 **1. Install.** A takes file lists each raw take (kept untouched in `audio/voice/source/`), its clip name and the
 line's exact text as the game shows it (no acting cues):
@@ -446,19 +446,19 @@ line's exact text as the game shows it (no acting cues):
             "text": "Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!"}]}
 ```
 
-`python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each
+`python3 tools/advkit/voice.py scripts/voice_takes.json` (from the adventure folder) trims the silence, masters each
 take to -16 LUFS under a limiter (measure, gain, limit, then measure the result and re-gain until it is within
 ±0.5 LU: `voice.level`, which says so if a peaky take never gets there; never one-pass loudnorm), writes `audio/voice/<clip>.mp3` and
 merges `audio/voice/voices.json` (exact text → clip). Installed clips are left alone unless `--force`; optional
 `start` cuts a spoken cue off the head, `fx` adds ffmpeg filters (a voice through a door). In Python:
 `voice.install(takes)`, `voice.master(src, dst, target=-16)`, `voice.level(wav, dst, target, tol=0.5)`,
-`voice.lufs(path)`, `voice.stale(scenario, voices)` (the reworded lines' texts).
+`voice.lufs(path)`, `voice.stale(adventure, voices)` (the reworded lines' texts).
 
 **2. Attach by exact text** in the generator, after the JSON is built:
 
 ```python
 voices = json.load(open("audio/voice/voices.json"))
-voice.attach(scenario, voices, keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))
+voice.attach(adventure, voices, keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))
 ```
 
 A reworded line simply goes unvoiced: never mis-voiced. The validator errors on a line whose `voice` was recorded for
@@ -471,13 +471,13 @@ from a clip's length:
 then = voice.talk(M("Psst. Pipe's open.", voice="audio/voice/p1.mp3"),
                   M("Who's there?", voice="audio/voice/g1.mp3"), SF("met_preacher"),
                   M("A friend.", voice="audio/voice/p2.mp3"))
-voice.queue_lines(scenario)        # or: every effect list in the scenario that says two or more voiced lines
+voice.queue_lines(adventure)        # or: every effect list in the adventure that says two or more voiced lines
 ```
 
-A generator that writes each exchange as one plain list (Blackmarsh) runs `voice.chain_all(scenario, gap=0.5)` once
+A generator that writes each exchange as one plain list (Blackmarsh) runs `voice.chain_all(adventure, gap=0.5)` once
 every line has its voice: `chain()` per list, with a conditional line counted as a line, a `beat()` silence (and its
 sound) before a lone line too, a pose's ending `delay_then` always held to the last line, and an AssertionError on a
-branch with two voiced lines or a deed that would turn a later line; `voice.unmarked(scenario)` lists `beat()` marks
+branch with two voiced lines or a deed that would turn a later line; `voice.unmarked(adventure)` lists `beat()` marks
 left on unvoiced lines. New generators call `talk()` where they write the lines.
 
 `talk()` returns one `sequence` effect: each voiced line is a beat that waits for the clip before it (`after_voice`,
@@ -487,9 +487,9 @@ hand-rolled chain (token flag, words/deeds split, clip lengths from ffprobe) Bla
 that must last as long as a line (a pose held while she speaks), `voice.seconds(clip, root)` reads a clip's length
 and `voice.say_seconds(text, voices)` falls back to the engine's reading time for unrecorded lines.
 
-**4. Check.** `python3 tools/advkit/voice.py --report scenario.json` (or `voice.report(scenario, voices)`) prints how
+**4. Check.** `python3 tools/advkit/voice.py --report adventure.json` (or `voice.report(adventure, voices)`) prints how
 many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
-put it in the scenario's `make.py check`. `--payoff` (or `voice.payoff(scenario)`) lists the unvoiced lines said as
+put it in the adventure's `make.py check`. `--payoff` (or `voice.payoff(adventure)`) lists the unvoiced lines said as
 the player scores, dies, wins or opens a phase: the batch to record first. `talk()` refuses a conditional line whose
 condition a deed at or after it changes (the deed runs as the talk starts and would turn the line to its other branch). **Freeze the words before recording:** record after the script audit and the
 first panel round, payoffs first (opening, combination, solve, win), the rest in one batch.
@@ -497,13 +497,13 @@ first panel round, payoffs first (opening, combination, solve, win), the rest in
 ## Sound and music
 
 `advkit.sfx` is `tools/sfx.py` and `advkit.chiptune` is `tools/chiptune.py`. See their docstrings and the
-scenario-builder skill's "Music and Effects From Code".
+adventure-builder skill's "Music and Effects From Code".
 
 `advkit.audio` masters a file or NumPy samples to a loudness the one right way (measure, gain, limiter, measure again):
 `audio.master("raw/rain.wav", "audio/rain.mp3", -22)`, `audio.master_array(samples, 44100, "audio/pickup.mp3", -20)`.
 Its `TARGETS` is the project's loudness table, as heard (the file's LUFS plus 20 log10 of the volume the player plays
 it at: voices 0.9, effects 0.5, beds 0.35, music `music_volume`, footsteps their `volume`). Put
-`python3 tools/advkit/audio.py --check scenario.json` in the scenario's `make.py check`: it measures every sound the
+`python3 tools/advkit/audio.py --check adventure.json` in the adventure's `make.py check`: it measures every sound the
 game plays and exits 1 when one is off the table (Tilly's does).
 
 `advkit.sprites.merge_edit(original, edit, box, align=True, feather=6)` takes only the edited box from a Gemini edit,
@@ -519,21 +519,21 @@ JSON, so it never drifts when the floor or scale changes.
 
 ```python
 from advkit import refs
-img = refs.true_size("scenario.json", "attic", at=(392, 462),       # feet, 960x720 units
+img = refs.true_size("adventure.json", "attic", at=(392, 462),       # feet, 960x720 units
                      layers=["door_open"],                           # objects drawn as in that state
                      extras=[("biscuit_loaf", (858, 660))],          # a sprite object moved to a spot
                      crop=(380, 250, 840, 560), zoom=2, guides=True) # head and sole lines for a pose
 img.save("sprites/raw/ref_door_walkout.png")
 # a pose standing ON furniture: feet on its top, sized by the floor in front of it (not by the top's depth)
-refs.true_size("scenario.json", "attic", at=(176, 404), scale_at=(176, 566), layers=["magnet_on_shelf"],
+refs.true_size("adventure.json", "attic", at=(176, 404), scale_at=(176, 566), layers=["magnet_on_shelf"],
                crop=(0, 120, 340, 600)).save("sprites/raw/ref_shelf_reach.png")
-refs.hero_height(scenario, "attic", (392, 462))                      # his drawn height there, viewport px
+refs.hero_height(adventure, "attic", (392, 462))                      # his drawn height there, viewport px
 ```
 
 A walk ask attaches the walk guide too: the frames to draw, at the size to draw them, with the feet where the
 engine's footsteps expect them (strides on 0 and columns / 2, the planted foot moving back evenly, the swing foot
 lowest on the settle and highest on the pass). The scaffold's stand-in hero (`sprites.standin_hero`) walks the same
-cycle, so a new scenario walks, idles and talks before any art exists.
+cycle, so a new adventure walks, idles and talks before any art exists.
 
 ```python
 refs.walk_guide(480, head_frac=0.21, columns=6, out="sprites/raw/walk_guide.png")
@@ -541,4 +541,4 @@ sprites.standin_hero(240, out_dir="sprites/standin")    # hero_{idle,walk,talk}.
 ```
 
 Pixel-art games are pasted with nearest-neighbour at whole factors. To check a finished pose in place, use
-`node tools/preview-hotspots.mjs scenario.json <view> --pose <object id>`.
+`node tools/preview-hotspots.mjs adventure.json <view> --pose <object id>`.

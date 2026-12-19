@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Plays a scenario through the real game in a browser, the way a player would, and records everything:
+// Plays an adventure through the real game in a browser, the way a player would, and records everything:
 // every action, the lines it printed, a dialogue's choices, and a screenshot after each step. A step that leaves two
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]
+//   node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]
 //
-// Each step goes through the player's own click handlers (window.__playerClick and friends in ScenarioPlayer), as a
+// Each step goes through the player's own click handlers (window.__playerClick and friends in AdventurePlayer), as a
 // click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
 // --engine acts through the engine directly instead (the older, faster way: no walking; route-check.mjs is that, in Node).
 // --mouse clicks each interact step's object with the real mouse instead, where a player would: at the point of its
@@ -15,7 +15,7 @@
 // door) fails the step ("a real click can't reach it") and is then acted on by id, so the rest of the route still
 // plays. Item uses are hit-tested the same way, then clicked by id with the item (no inventory clicking).
 //
-// route.json defaults to scenarios/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
+// route.json defaults to adventures/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
 // Exits 1 if the route had errors or ended anywhere but a win.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
@@ -41,7 +41,7 @@
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons, overlaps } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps } = require('./common.cjs');
 
 /** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
  *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
@@ -84,25 +84,25 @@ function distance(a, b) {
 }
 
 /** Where a route's "start" step starts: { password } (a setting.passwords entry, or a synthetic one for a dev_skip
- *  milestone: { from_dev_skip: N }, which ScenarioEngine.startFromPassword starts the same way), { opening: 'skip' },
+ *  milestone: { from_dev_skip: N }, which AdventureEngine.startFromPassword starts the same way), { opening: 'skip' },
  *  or { error }. The browser starts there with ?password=<id> or ?devSkip=<N>, or by the skip button. */
-function routeStart(scenario, step) {
-  const pws = [].concat(scenario.setting?.passwords ?? []);
-  const skips = [].concat(scenario.setting?.dev_skip ?? []);
+function routeStart(adventure, step) {
+  const pws = [].concat(adventure.setting?.passwords ?? []);
+  const skips = [].concat(adventure.setting?.dev_skip ?? []);
   if (step.password != null) {
     const p = pws.find((x) => x.id === step.password);
     return p ? { password: p, query: `password=${encodeURIComponent(p.id)}` } : { error: `no setting.passwords "${step.password}" (ids: ${pws.map((x) => x.id).join(', ') || 'none'})` };
   }
   if (step.dev_skip != null) {
     const n = Number(step.dev_skip);
-    if (!skips[n]) return { error: `no setting.dev_skip ${step.dev_skip} (the scenario has ${skips.length})` };
+    if (!skips[n]) return { error: `no setting.dev_skip ${step.dev_skip} (the adventure has ${skips.length})` };
     return { password: { id: `dev_skip:${n}`, title: skips[n].label || `dev_skip ${n}`, code: '', from_dev_skip: n }, query: `devSkip=${n}` };
   }
   if (step.opening === 'skip') return { opening: 'skip' };
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <scenario-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]';
 
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
@@ -142,7 +142,7 @@ async function main(argv) {
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
-  const { title } = scenarioInfo(id);
+  const { title } = adventureInfo(id);
   const route = JSON.parse(fs.readFileSync(routeFile, 'utf8'));
   fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
 
@@ -154,7 +154,7 @@ async function main(argv) {
   // a "start" step (first, before any action) says where the route starts: a password's or dev_skip's state, loaded
   // the way a player gets it (?password=, ?devSkip=), or the game's start with the opening skipped (the skip button)
   const startStep = route.find((s) => s.do === 'start');
-  const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(scenarioInfo(id).dir, 'scenario.json'), 'utf8')), startStep) : null;
+  const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(adventureInfo(id).dir, 'adventure.json'), 'utf8')), startStep) : null;
   if (startPoint?.error) { console.error(`${id}: the route's start step: ${startPoint.error}`); process.exit(1); }
   await load(page, base, id, false, opts.settle, startPoint?.query || '');
   if (startPoint?.opening === 'skip') {
@@ -376,7 +376,7 @@ async function main(argv) {
     }
     const result = mouseResult || await page.evaluate(([s, direct]) => {
       const e = window.__engine;
-      // the player's click path (ScenarioPlayer's __playerClick …), unless --engine or an older player without it
+      // the player's click path (AdventurePlayer's __playerClick …), unless --engine or an older player without it
       const click = !direct && typeof window.__playerClick === 'function';
       if (!click) e.dismissMessages();
       let r;

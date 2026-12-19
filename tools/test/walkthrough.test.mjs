@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 test('walkthrough: no doubled article before a name that has its own', () => {
   const dir = mkdtempSync(join(tmpdir(), 'walk-'));
   const route = join(dir, 'route.json');
-  // Tilly's toy chest renamed "The toy chest" (scenario.json is read through _scn.load, stubbed here)
+  // Tilly's toy chest renamed "The toy chest" (adventure.json is read through _scn.load, stubbed here)
   writeFileSync(route, JSON.stringify([{ do: 'interact', obj: 'toy_chest', verb: 'look' }]));
   const md = execFileSync('python3', ['-c', `
 import sys, re

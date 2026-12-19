@@ -9,7 +9,7 @@ that already fades out on its own over its last ~8 s and starts at full strength
 it again (a 30 ms fade-in keeps the restart click-free).
 
 Level: music under the UI sounds (tools/advkit/audio.py TARGETS["music"] is -38 to -28 as heard). The file is
-mastered to -20 LUFS, stereo, and ScenarioLoader plays it at MENU_MUSIC_VOLUME 0.28 (20 x log10(0.28) = -11 dB), so
+mastered to -20 LUFS, stereo, and AdventureLoader plays it at MENU_MUSIC_VOLUME 0.28 (20 x log10(0.28) = -11 dB), so
 it is heard at about -31 LUFS, as The Harvest's menu bed was (-21.8 at 0.35), and under the UI sounds (-24 to -26;
 the hover tick about -30). Needs ffmpeg.
 """
@@ -26,7 +26,7 @@ MENU = os.path.join(HERE, '..', 'client', 'public', 'menu')
 SRC = os.path.join(MENU, 'source', 'invitation_to_adventure.mp3')
 DST = os.path.join(MENU, 'music', 'invitation_to_adventure.mp3')
 FILE_LUFS = -20.0
-VOLUME = 0.28          # keep in step with MENU_MUSIC_VOLUME in client/src/components/ScenarioLoader.tsx
+VOLUME = 0.28          # keep in step with MENU_MUSIC_VOLUME in client/src/components/AdventureLoader.tsx
 FADE_OUT = 2.0         # seconds: the cue fades out on its own; this only catches the tail
 GAP = 2.5              # seconds of silence before it starts again
 

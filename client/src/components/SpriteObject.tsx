@@ -11,7 +11,7 @@ import { TetherLine } from './TetherLine';
 interface SpriteObjectProps {
   sprite: ObjectSprite;
   shadow?: CharacterShadow;
-  scenarioId: string;
+  adventureId: string;
   x: number;
   y: number;
   scaleX: number;
@@ -67,7 +67,7 @@ export function markViewEntered() { viewEnteredAt = performance.now(); }
 export function SpriteObject({
   sprite,
   shadow,
-  scenarioId,
+  adventureId,
   x,
   y,
   scaleX,
@@ -99,8 +99,8 @@ export function SpriteObject({
   const talking = !!sprite.talk && !sprite.talk_overlay && mouthOpen !== null;
   const file = talking ? sprite.talk!.file : sprite.file;
   const rows = talking ? sprite.talk!.rows : sprite.rows;
-  useEffect(() => { preloadOverlay(scenarioId, sprite.talk_overlay); }, [scenarioId, sprite.talk_overlay?.file]);
-  useEffect(() => { if (sprite.talk) { const img = new Image(); img.src = resolveAsset(scenarioId, sprite.talk.file); } }, [scenarioId, sprite.talk?.file]);
+  useEffect(() => { preloadOverlay(adventureId, sprite.talk_overlay); }, [adventureId, sprite.talk_overlay?.file]);
+  useEffect(() => { if (sprite.talk) { const img = new Image(); img.src = resolveAsset(adventureId, sprite.talk.file); } }, [adventureId, sprite.talk?.file]);
   const talkRow = talking ? Math.round(Math.max(0, Math.min(1, mouthOpen ?? 0)) * (sprite.talk!.rows - 1)) : 0;
 
   useEffect(() => {
@@ -149,7 +149,7 @@ export function SpriteObject({
     top: `${screenY - renderH}px`,
     width: `${renderW}px`,
     height: `${renderH}px`,
-    backgroundImage: `url(${resolveAsset(scenarioId, file)})`,
+    backgroundImage: `url(${resolveAsset(adventureId, file)})`,
     backgroundPosition: `${bgX * scale}px ${-talkRow * fh * scale}px`,
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
@@ -184,7 +184,7 @@ export function SpriteObject({
   } : null;
 
   const mouthLayer = sprite.talk_overlay
-    ? <TalkOverlayPatch overlay={sprite.talk_overlay} scenarioId={scenarioId} baseColumns={columns} baseRows={1}
+    ? <TalkOverlayPatch overlay={sprite.talk_overlay} adventureId={adventureId} baseColumns={columns} baseRows={1}
         column={shownFrame} row={0} openness={mouthOpen} scale={scale} />
     : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />;
 

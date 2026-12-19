@@ -9,7 +9,7 @@
 // hero's voice ("The spork bends, but the thread just slides off."), as Blackmarsh's are. Items in `metadata.lint.
 // near_miss.allow` ("a+b" or an item id) are left out. One warning class ("near-miss combinations: …"); opt-in with
 // "metadata": { "lint": { "near_miss": true } } while the showcases adopt it. Alone: the list is also printed by
-// `node tools/lint/near-miss.mjs <scenario.json>`.
+// `node tools/lint/near-miss.mjs <adventure.json>`.
 import { list } from './util.mjs';
 
 const STOP = new Set(['the', 'a', 'an', 'of', 'old', 'new', 'small', 'big', 'piece', 'bit']);

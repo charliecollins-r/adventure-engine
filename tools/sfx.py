@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Stand-in sound effects and room beds from code: short, punchy, 1990-style, no recording needed.
 
-A builder's agent imports this from a scenario's scripts/make_audio.py, builds each sound from a few recipes, mixes
+A builder's agent imports this from an adventure's scripts/make_audio.py, builds each sound from a few recipes, mixes
 real recordings in where it has them, and saves mastered files. Python 3 with NumPy, and ffmpeg.
 
-    import sys; sys.path.insert(0, '../../tools')          # from scenarios/<id>/
+    import sys; sys.path.insert(0, '../../tools')          # from adventures/<id>/
     import sfx
     sfx.save(sfx.clank(), 'audio/slot_clank.mp3', lufs=-18)
     bed = sfx.bed(45, [sfx.hum(45, 120), sfx.at(sfx.drip(), 7.5, 45), sfx.at(sfx.slam(), 20, 45, gain=0.3, far=True)])
@@ -12,7 +12,7 @@ real recordings in where it has them, and saves mastered files. Python 3 with Nu
 
 Every recipe returns a mono NumPy array at 44.1 kHz. `at()` places a sound in a loop, `far=True` there makes it sound
 down a corridor (duller, thinner, an echo), `load()` reads a recording, `save()` masters and writes an MP3.
-See the effects in scenarios/blackmarsh/scripts/make_audio.py for every recipe in use.
+See the effects in adventures/blackmarsh/scripts/make_audio.py for every recipe in use.
 """
 import json, os, subprocess, tempfile
 import numpy as np

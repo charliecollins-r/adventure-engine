@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import type { JournalEntry } from '../engine/ScenarioEngine';
+import type { JournalEntry } from '../engine/AdventureEngine';
 
 type Entry = JournalEntry & { viewName: string };
 

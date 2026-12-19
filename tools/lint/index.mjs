@@ -1,5 +1,5 @@
-// The validator's lint checks (warnings only), one module each. Each exports check(scenario, ctx) -> warnings[],
-// where ctx = { prefix, file, showcase } (the validator's --views scope, the scenario's path for checks that read
+// The validator's lint checks (warnings only), one module each. Each exports check(adventure, ctx) -> warnings[],
+// where ctx = { prefix, file, showcase } (the validator's --views scope, the adventure's path for checks that read
 // pictures, and --showcase for the checks only the showcase bar runs). Tests: node --test tools/test/lint.test.mjs
 import * as unknownKeys from './unknown-keys.mjs';
 import * as exitVerbs from './exit-verbs.mjs';
@@ -44,7 +44,7 @@ export function lint(s, ctx = {}) {
   const out = [];
   for (const [name, m] of Object.entries(CHECKS)) {
     try { out.push(...m.check(s, ctx)); }
-    catch (err) { out.push(`lint ${name} could not run (${err.message}); report it with the scenario`); }
+    catch (err) { out.push(`lint ${name} could not run (${err.message}); report it with the adventure`); }
   }
   return out;
 }

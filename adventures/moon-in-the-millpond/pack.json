@@ -1,0 +1,8 @@
+{
+  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason.",
+  "args": [
+    "--compact-audio",
+    "--budget",
+    "10"
+  ]
+}

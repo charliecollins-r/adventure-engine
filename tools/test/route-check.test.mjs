@@ -15,7 +15,7 @@ const obj = (id, interactions, extra = {}) => ({ id, name: id, description: `A $
 const msg = (text) => ({ type: 'message', text });
 
 /** A cell with a guard who sells a key (a dialogue), a hidden note the key's use shows, a door that wins with it. */
-function scenario() {
+function adventure() {
   return {
     schema_version: '1.0', metadata: { id: 'rc', title: 'Route check' },
     setting: { initial_view: 'cell' }, flags: {},
@@ -49,7 +49,7 @@ const WIN = [
 function run(route, mutate = (s) => s, extra = []) {
   const d = mkdtempSync(join(tmpdir(), 'route-check-'));
   mkdirSync(join(d, 'scripts', 'playthrough'), { recursive: true });
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(mutate(scenario())));
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(mutate(adventure())));
   writeFileSync(join(d, 'scripts', 'playthrough', 'route.json'), JSON.stringify(route));
   return spawnSync(process.execPath, [TOOL, d, ...extra], { encoding: 'utf8' });
 }

@@ -1,4 +1,4 @@
-// Accepted warnings, by class and count (validate-scenario.mjs --strict).
+// Accepted warnings, by class and count (validate-adventure.mjs --strict).
 //
 // A showcase's check must fail on a new warning (the panel's round 10: a reworded line silently lost its voice while
 // the check said "All steps passed"), yet some warnings stand for a known reason (an owner ask: a portrait, a take
@@ -18,7 +18,7 @@
 const RULES = [
   [/^showcase: (\d+) payoff line\(s\) unvoiced/, 'payoff-voice'],
   [/^showcase checklist: (\d+) item\(s\) fail/, 'showcase-checklist'],
-  [/^(\d+) file\(s\) in the folder that scenario\.json never references/, 'unused-files'],
+  [/^(\d+) file\(s\) in the folder that adventure\.json never references/, 'unused-files'],
   [/^(\d+) voice clip\(s\) in audio\/voice\/ that no line uses/, 'unused-voice'],
   [/^(\d+) line\(s\) have a recorded take/, 'voice-unattached'],
   [/^(\d+) declared flag\(s\) that no condition reads/, 'dead-flags'],

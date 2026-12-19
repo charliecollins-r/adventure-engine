@@ -1,0 +1,114 @@
+{
+ "phase": "Dec 17: the first chow forced on every path, the neighbour's cough moved off Shoes; sprites, floors, stands and entrances fixed; the six-segment proof re-running (~3.4 h)",
+ "grid": "480x270",
+ "steps": [
+  {
+   "name": "Design and generator",
+   "state": "done",
+   "note": "scripts/build_adventure.py + scripts/parts/"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "the owner's Gemini pictures, keyed by the build scripts"
+  },
+  {
+   "name": "Opening cinematic",
+   "state": "done",
+   "note": "11 s: the bus on the causeway, the door slams"
+  },
+  {
+   "name": "Voices batches 1-5",
+   "state": "done",
+   "note": "687 of 845 different lines; the win card in full"
+  },
+  {
+   "name": "Forced first chow",
+   "state": "done",
+   "note": "Dec 17: on every path (13 route variants and the search); same-day approval; 14 lines wait for a batch"
+  },
+  {
+   "name": "Sprites, floors, stands, entrances",
+   "state": "done",
+   "note": "Dec 17: open-gate floor, stands beside doors and guards, walk in through doors"
+  },
+  {
+   "name": "Proof (six milestones)",
+   "state": "doing",
+   "note": "make.py prove started Dec 17 19:41 UTC (~3.4 h)"
+  },
+  {
+   "name": "Panel rounds 1-19",
+   "state": "done",
+   "note": "best 8.40 (round 15); round 19 with nine personas 8.13"
+  },
+  {
+   "name": "Owner: pictures",
+   "state": "blocked",
+   "note": "establishing shot, marsh on the grid, lamp pool, Tank portrait"
+  },
+  {
+   "name": "Owner: music",
+   "state": "blocked",
+   "note": "a main theme and the dawn cue"
+  },
+  {
+   "name": "Owner: voices",
+   "state": "blocked",
+   "note": "the hints and nudges, re-records, the new chow lines"
+  }
+ ],
+ "issues": [
+  "Proof re-running after engine and tool changes (0 of 6 segments current until it ends)",
+  "The end marsh is on a coarser pixel grid than the rooms (check-pixel-art)",
+  "Hints are second person and silent: the owner picks a voice",
+  "Film Director 7.6: no establishing shot of the prison before the cell"
+ ],
+ "spend": {
+  "gemini_usd": null,
+  "gemini_calls": null,
+  "voice_credits": 14240
+ },
+ "spend_note": "Pictures by the owner in the Gemini app; voices on record: batch 4 13,555, batch 5 342, the win card 343 (batches 1-3 not logged).",
+ "voice_rate": {
+  "likely": 0.65,
+  "cautious": 2.2,
+  "note": "library voices: 0.65 credits a character is what the Dec 16 Eleven v4 batches billed (Halfmoon 382 for 606 characters, the Millpond 292 for 473, Follow the Water 1,143 for 1,897, performance tags included); cautious is the older 2.2 a library character (Blackmarsh batch 4 billed about 1.8)."
+ },
+ "finish_extra": [
+  {
+   "part": "Re-records the panel asked for (two breaks of character, Preacher's years, the simile tic), estimated",
+   "lines": 5,
+   "chars": 500
+  }
+ ],
+ "other_cost": [
+  {
+   "item": "Pictures: establishing shot, marsh on the grid, lamp pool edit, dither clean-up, Tank portrait",
+   "count": 5,
+   "usd": 0.33,
+   "note": "about $0.065 a Gemini call (range $0.04-0.13)"
+  },
+  {
+   "item": "Music: main theme and the dawn",
+   "count": 2,
+   "cost": "owner's recording"
+  }
+ ],
+ "images": {
+  "cell": "/_blob/384365fdb2e205ec8726be148f8066b2",
+  "cell_night": "/_blob/7122da4b1dcb07be917fcb5285c0fcd6",
+  "yard": "/_blob/57373b5532273343a038efa487f9a278",
+  "showers": "/_blob/5c9372c255d6cee0a68686fcc971ae2c",
+  "chase_dark": "/_blob/58cc452ae0d89e10041462ff7c74e176",
+  "chow_hall": "/_blob/16e9f572f54d5ffe64140ebad4e72cc5",
+  "chase": "/_blob/d437767a383edb364ed31ae25ab306b8",
+  "marsh": "/_blob/0c21fc982d0edf7fbc051ee1f2e08293"
+ },
+ "checks": {
+  "validator": "0 errors; check --strict green (all warnings accepted) (Dec 17)",
+  "proof": "re-running: make.py prove, started Dec 17 19:41 UTC",
+  "route-check": "wins in 162 steps, 34 points; 13 chow-day variants reach the chow hall (Dec 17)",
+  "floors": "7 rooms: whole-figure ghosts on the floor; stands beside what he uses (Dec 17)"
+ }
+}

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The Community card's hover loop: each slice of a scenario's cover filmed live in the running game (sprites
+// The Community card's hover loop: each slice of an adventure's cover filmed live in the running game (sprites
 // animating, lights flickering), cut on the same slant as the still and looped seamlessly. The card plays it while
 // the pointer is over it (AdventureCard.tsx, metadata.cover_video).
 //
-//   node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>]
+//   node tools/cover-video.mjs adventures/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>]
 //                              [--base http://localhost:5173]
 //
-// Reads the panels from the scenario's scripts/build_cover.py (`--spec`: the same views, slice centres, hero spots
+// Reads the panels from the adventure's scripts/build_cover.py (`--spec`: the same views, slice centres, hero spots
 // and game state the still is drawn with by tools/advkit/cover.py room_as_played), so the loop lines up with the
 // still. For each panel it opens ?play=<id>&view=<view>&skipIntro&noPatrols in Chromium with a fake clock, puts the
 // game in the panel's state (object visibility and states, flags, the hero on his spot or out of the picture), hides
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/cover-video.mjs scenarios/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/cover-video.mjs adventures/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>] [--base http://localhost:5173]';
 
 const args = process.argv.slice(2);
 const opt = { seconds: 6, fps: 25, fade: 0.8, width: 0, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null };
@@ -39,9 +39,9 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!pos[0]) { console.error(USAGE); process.exit(1); }
 const dir = path.resolve(pos[0]);
-const scenario = JSON.parse(fs.readFileSync(path.join(dir, 'scenario.json'), 'utf8'));
-const id = scenario.metadata?.id || path.basename(dir);
-const pixel = !!scenario.setting?.pixel_art;
+const adventure = JSON.parse(fs.readFileSync(path.join(dir, 'adventure.json'), 'utf8'));
+const id = adventure.metadata?.id || path.basename(dir);
+const pixel = !!adventure.setting?.pixel_art;
 const spec = JSON.parse(execFileSync('python3', ['scripts/build_cover.py', '--spec'], { cwd: dir, encoding: 'utf8' }));
 const work = opt.keep ? path.resolve(opt.keep) : fs.mkdtempSync(path.join(os.tmpdir(), `cover-video-${id}-`));
 fs.mkdirSync(work, { recursive: true });

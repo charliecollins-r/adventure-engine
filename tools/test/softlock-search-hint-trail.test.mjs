@@ -8,10 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'fs';
-import { scenario, run, obj, door, pickup, has, flagIs, setFlag, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
+import { adventure, run, obj, door, pickup, has, flagIs, setFlag, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
 
 // cell: take the rope, then the key (it hangs out of reach until you have the rope), then the door; yard: the gate wins.
-const prison = (cellHints, yardHints) => scenario({
+const prison = (cellHints, yardHints) => adventure({
   views: [{ id: 'cell', objects: ['rope', 'key', 'cell_door'], hints: cellHints }, { id: 'yard', name: 'The Yard', objects: ['gate'], ...(yardHints ? { hints: yardHints } : {}) }],
   items: [{ id: 'rope', name: 'Coil of rope', description: 'rope' }, { id: 'brass_key', name: 'Brass key', description: 'key' }],
   objects: [
@@ -52,7 +52,7 @@ test('nudges show on the first ask; the trail can go to a file', () => {
 });
 
 // a keypad whose code is on a note: with --hint-trail the route reads the note before typing the code
-const keypadRoom = () => scenario({
+const keypadRoom = () => adventure({
   views: [{ id: 'study', objects: ['note', 'lock', 'gate'], hints: [{ text: 'Read the note on the desk.' }, { when: [flagIs('code_read')], text: 'Try the lock.' }] }],
   widgets: [{ id: 'pad', widget_type: 'keypad', presentation: 'overlay', config: { keys: ['1', '2', '3'], solution: ['3', '1'] }, on_solve: [setFlag('unlocked')], on_fail: [msg('No.')] }],
   objects: [

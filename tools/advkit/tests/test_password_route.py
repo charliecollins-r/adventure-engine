@@ -1,11 +1,11 @@
-"""advkit.scenario.password_from_route: a password's state is the one the route reaches, replayed in the engine."""
+"""advkit.adventure.password_from_route: a password's state is the one the route reaches, replayed in the engine."""
 import os
 import shutil
 import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from advkit.scenario import ADD, F, SCORE, SF, SS, HIDE, I, password_from_route  # noqa: E402
+from advkit.adventure import ADD, F, SCORE, SF, SS, HIDE, I, password_from_route  # noqa: E402
 
 
 def scn():

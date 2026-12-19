@@ -1,1 +1,1 @@
-../../../.claude/skills/scenario-builder/SKILL.md
+../../../.claude/skills/adventure-builder/SKILL.md

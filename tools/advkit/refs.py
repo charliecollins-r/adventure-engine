@@ -1,13 +1,13 @@
-"""advkit.refs: true-size reference pictures, read from the scenario so they never lie about size.
+"""advkit.refs: true-size reference pictures, read from the adventure so they never lie about size.
 
 Gemini draws a figure at whatever size the reference shows (docs/ART_GUIDE.md -> Reference Pictures at True Size).
 A reference made by hand copies the floor's depth formula and drifts when the floor changes; this one reads
-`character.scale`, the sprite set's frame and `walk_area.depth_scale` from scenario.json, draws the room the way
+`character.scale`, the sprite set's frame and `walk_area.depth_scale` from adventure.json, draws the room the way
 the game does (with any state sprites laid on), pastes each figure at its in-game size with its feet where you say,
 and crops and enlarges the result for the prompt.
 
     from advkit import refs
-    img = refs.true_size("scenario.json", "attic", at=(392, 462),               # Tilly on the door's threshold
+    img = refs.true_size("adventure.json", "attic", at=(392, 462),               # Tilly on the door's threshold
                          layers=["door_open", "chest_open"],                     # objects drawn as in the game
                          extras=[("biscuit_loaf", (858, 660))],                  # another sprite object, placed
                          crop=(380, 250, 840, 560), zoom=2)
@@ -54,8 +54,8 @@ def depth_at(walk_area, x, y):
     return k * (ds["far"] + (ds["near"] - ds["far"]) * t)
 
 
-def _set(scenario, name=None):
-    ch = scenario["character"]
+def _set(adventure, name=None):
+    ch = adventure["character"]
     sets = ch.get("sprite_sets", {})
     ss = sets.get(name) or sets.get("idle") or next(iter(sets.values()))
     fw = ss.get("frame_width", ch.get("frame_width"))
@@ -63,10 +63,10 @@ def _set(scenario, name=None):
     return ss, fw, fh, ss.get("scale", ch.get("scale", 1))
 
 
-def hero_height(scenario, view_id, at, sprite_set=None):
+def hero_height(adventure, view_id, at, sprite_set=None):
     """The hero's drawn height at `at` in 960x540 viewport pixels (frame height x scale x depth there)."""
-    view = next(v for v in scenario["views"] if v["id"] == view_id)
-    _, _, fh, sc = _set(scenario, sprite_set or (view.get("character") or {}).get("sprite_set"))
+    view = next(v for v in adventure["views"] if v["id"] == view_id)
+    _, _, fh, sc = _set(adventure, sprite_set or (view.get("character") or {}).get("sprite_set"))
     return fh * sc * depth_at(view.get("walk_area"), *at)
 
 
@@ -74,26 +74,26 @@ def _frame(path, fw, fh, col=0, row=0):
     return Image.open(path).convert("RGBA").crop((col * fw, row * fh, (col + 1) * fw, (row + 1) * fh))
 
 
-def true_size(scenario, view_id, at=None, sprite_set=None, col=0, row=0, layers=(), extras=(), crop=None, zoom=2,
+def true_size(adventure, view_id, at=None, sprite_set=None, col=0, row=0, layers=(), extras=(), crop=None, zoom=2,
               guides=False, root=None, scale_at=None):
     """The room as the game draws it, the hero pasted at his in-game size with his feet at `at` (None: no hero),
     sized by the floor's depth at `scale_at` (default `at`; give the floor spot in front of a chest or chair when the
     feet stand on top of it, so he keeps the size he has standing beside it),
     `layers` (object ids) drawn at their anchors, `extras` [(object id, (x, y))] drawn moved to (x, y), cropped to
     `crop` (960x720 box) and enlarged `zoom` times. Returns an RGB PIL image."""
-    if isinstance(scenario, str):
-        root = root or os.path.dirname(os.path.abspath(scenario))
-        with open(scenario, encoding="utf-8") as f:
-            scenario = json.load(f)
+    if isinstance(adventure, str):
+        root = root or os.path.dirname(os.path.abspath(adventure))
+        with open(adventure, encoding="utf-8") as f:
+            adventure = json.load(f)
     root = root or "."
-    pixel = bool((scenario.get("setting") or {}).get("pixel_art"))
+    pixel = bool((adventure.get("setting") or {}).get("pixel_art"))
     rs = Image.NEAREST if pixel else Image.LANCZOS
-    view = next(v for v in scenario["views"] if v["id"] == view_id)
+    view = next(v for v in adventure["views"] if v["id"] == view_id)
     room = Image.open(os.path.join(root, view["background_file"])).convert("RGBA")
     W, H = room.size
     ux, uy = W / 960, H / 720          # painting pixels per 960x720 unit
     vp = W / 960                       # painting pixels per 960x540 viewport pixel (a 16:9 painting)
-    objs = {o["id"]: o for o in scenario.get("objects", [])}
+    objs = {o["id"]: o for o in adventure.get("objects", [])}
 
     def paste(img, fig, x, y, k):
         w, h = fig.width * k * vp, fig.height * k * vp
@@ -116,7 +116,7 @@ def true_size(scenario, view_id, at=None, sprite_set=None, col=0, row=0, layers=
         draw_obj(oid, pos)
     head = sole = None
     if at is not None:
-        ss, fw, fh, sc = _set(scenario, sprite_set or (view.get("character") or {}).get("sprite_set"))
+        ss, fw, fh, sc = _set(adventure, sprite_set or (view.get("character") or {}).get("sprite_set"))
         fig = _frame(os.path.join(root, ss["file"]), fw, fh, col, row)
         h = paste(room, fig, at[0], at[1], sc * depth_at(view.get("walk_area"), *(scale_at or at)))
         sole = at[1] * uy

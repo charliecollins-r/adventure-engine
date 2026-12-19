@@ -1,0 +1,461 @@
+{
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
+ "total_usd_est": 2.54,
+ "pictures": [
+  {
+   "out": "(superseded) backgrounds/raw/crash.png at 320x180",
+   "prompt": "scripts/prompts/crash.txt",
+   "refs": [
+    "backgrounds/raw/ref_grid_halfmoon.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crash clearing, the hub and the style anchor (Halfmoon Ledge room attached for its 320x180 pixel size only)"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/creek.png at 320x180",
+   "prompt": "scripts/prompts/creek.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek: bamboo, wild bananas, the water"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/falls.png at 320x180",
+   "prompt": "scripts/prompts/falls.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the falls: the dead end that shows the river"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/fig.png at 320x180",
+   "prompt": "scripts/prompts/fig.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the strangler fig: termite nest, lianas, the capuchin branch"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/canopy.png at 320x180",
+   "prompt": "scripts/prompts/canopy.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the view from the top of the fig (close-up)"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/trail.png at 320x180",
+   "prompt": "scripts/prompts/trail.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Don Tito's camp and the gully"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/ridge.png at 320x180",
+   "prompt": "scripts/prompts/ridge.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the burnt ridge: the ocote stump, the red berries"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/river.png at 320x180",
+   "prompt": "scripts/prompts/river.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the gravel bar on the river: the finale"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/win.png at 320x180",
+   "prompt": "scripts/prompts/win.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the win card: the launch on the bar, the smoke"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/cave.png at 320x180",
+   "prompt": "scripts/prompts/cave.txt (first wording: no picture returned, finish reason NO_IMAGE, not billed)",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.0,
+   "use": "failed call, no picture"
+  },
+  {
+   "out": "(superseded) backgrounds/raw/cave.png at 320x180",
+   "prompt": "scripts/prompts/cave.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the cave mouth: the stream passage and the dry crack (rewritten: seen from outside)"
+  },
+  {
+   "out": "sprites/raw/nell_model.png",
+   "prompt": "scripts/prompts/nell_model.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Nell front, side and back standing: idle frames and the identity reference"
+  },
+  {
+   "out": "sprites/raw/nell_side_walk.png",
+   "prompt": "scripts/prompts/nell_side_walk.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/ref_pose_guide.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "the side walk: near stride, pass, the stride with the near arm forward, pass (far-leg frames made in code)"
+  },
+  {
+   "out": "sprites/raw/nell_front_back.png",
+   "prompt": "scripts/prompts/nell_front_back.txt",
+   "refs": [
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "walking toward and away (four and three frames came back)"
+  },
+  {
+   "out": "sprites/raw/nell_poses.png",
+   "prompt": "scripts/prompts/nell_poses.txt",
+   "refs": [
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "use": "nine poses: kneel, chop, reach, rope, mirror, drink, sit, torch"
+  },
+  {
+   "out": "sprites/raw/tito.png",
+   "prompt": "scripts/prompts/tito.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "Don Tito sitting, and his portrait"
+  },
+  {
+   "out": "sprites/raw/capuchin.png",
+   "prompt": "scripts/prompts/capuchin.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the capuchin with the mirror, begging, eating, sitting"
+  },
+  {
+   "out": "items/raw/items.png",
+   "prompt": "scripts/prompts/items.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.039,
+   "use": "twelve inventory icons"
+  },
+  {
+   "out": "sprites/raw/launch.png",
+   "prompt": "scripts/prompts/launch.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the mission launch: under way, the boatman looking, waving"
+  },
+  {
+   "out": "(discarded) backgrounds/raw/crash.png at 480x270",
+   "prompt": "scripts/prompts/_redraw480.txt",
+   "refs": [
+    "backgrounds/raw/crash.png (320x180)",
+    "Blackmarsh yard (pixel size)"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "try 1 of the owner's 480x270 change (Dec 16): a redraw of the crash room at a finer grid. It came back on the same 4.3-px (320-wide) grid both times, so the game stays on 320x180 and the picture was discarded (prompt rewritten between the two, not retried blind)."
+  },
+  {
+   "out": "(discarded) backgrounds/raw/crash.png at 480x270",
+   "prompt": "scripts/prompts/_redraw480.txt",
+   "refs": [
+    "backgrounds/raw/ref_grid_480_blackmarsh.png",
+    "backgrounds/raw/crash.png (320x180)"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "try 2 of the owner's 480x270 change (Dec 16): a redraw of the crash room at a finer grid. It came back on the same 4.3-px (320-wide) grid both times, so the game stays on 320x180 and the picture was discarded (prompt rewritten between the two, not retried blind)."
+  },
+  {
+   "out": "backgrounds/raw/crash.png",
+   "prompt": "scripts/prompts/crash.txt",
+   "refs": [
+    "backgrounds/raw/ref_grid_480_blackmarsh.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crash clearing at 480x270, fresh from text alone with Blackmarsh's cell attached for pixel size only: came back on a 2.865-px grid (1376/2.865 = 480.3 cells)"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek: bamboo, wild bananas, the water (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/falls.png",
+   "prompt": "scripts/prompts/falls.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the falls: the dead end that shows the river (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/fig.png",
+   "prompt": "scripts/prompts/fig.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the strangler fig: termite nest, lianas, the capuchin branch (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/canopy.png",
+   "prompt": "scripts/prompts/canopy.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the view from the top of the fig (close-up) (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/trail.png",
+   "prompt": "scripts/prompts/trail.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Don Tito's camp and the gully (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/ridge.png",
+   "prompt": "scripts/prompts/ridge.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the burnt ridge: the ocote stump, the red berries (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/cave.png",
+   "prompt": "scripts/prompts/cave.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the cave mouth: the stream passage and the dry crack (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/river.png",
+   "prompt": "scripts/prompts/river.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the gravel bar on the river: the finale (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "backgrounds/raw/win.png",
+   "prompt": "scripts/prompts/win.txt",
+   "refs": [
+    "backgrounds/raw/river.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the win card: the launch on the bar, the smoke (480x270; 2.865-px grid)"
+  },
+  {
+   "out": "sprites/raw/plane.png",
+   "prompt": "scripts/prompts/plane.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.039,
+   "use": "the Cub in flight for the intro cinematic: propeller blurred, then stopped (Dec 16 2026, the owner's animated-opening ask)"
+  },
+  {
+   "out": "backgrounds/edit_raw/canopy_smoke_edit.png",
+   "prompt": "scripts/prompts/canopy_smoke_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/canopy_smoke_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "panel round 3: Tito's camp smoke in the canopy repainted (it was a thin blue zigzag); a masked edit, merged into backgrounds/raw/canopy.png by build_rooms.py (advkit.edits), every pixel outside the smoke kept"
+  },
+  {
+   "out": "sprites/raw/nell_collapse.png",
+   "prompt": "scripts/prompts/nell_collapse.txt",
+   "refs": [
+    "sprites/raw/nell_model.png",
+    "sprites/raw/nell_poses.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "21:9",
+   "usd_est": 0.067,
+   "use": "the faint in four frames (swaying, kneeling, toppling, lying): a hero sprite set for the collapses and the deaths that drop her (panel round 5, Dec 17 2026)"
+  },
+  {
+   "out": "backgrounds/raw/valley.png",
+   "prompt": "scripts/prompts/valley.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening's first shot (Dec 18 2026): the valley from high above its south end, the giant fig as a landmark and the Cub going down just west of it, where the map puts the crash (the opening used to reuse the view from the fig's top)"
+  },
+  {
+   "out": "backgrounds/raw/pool.png",
+   "prompt": "scripts/prompts/pool.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the spring pool up a side stream from the creek (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/ruin.png",
+   "prompt": "scripts/prompts/ruin.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the Maya temple mound east of the fig, its loose stair a warned death (side view; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/aguada.png",
+   "prompt": "scripts/prompts/aguada.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the old Maya reservoir beyond the ruin, a crocodile in the lilies a warned death (side view; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/chicle.png",
+   "prompt": "scripts/prompts/chicle.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Tito's tapped chicle grove behind his shelter, fallen sapodilla fruit to eat (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/swath.png",
+   "prompt": "scripts/prompts/swath.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the lane of snapped trees the Cub cut coming in, south of the crash (side view, beauty; Dec 18 2026) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "backgrounds/raw/strip.png",
+   "prompt": "scripts/prompts/strip.txt",
+   "refs": [
+    "backgrounds/raw/valley.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the opening's first scene: the Flores airstrip at dawn, the island town across the lake, the mail cart; the Cub takes off over it (Dec 19 2026, the narrated 20 s opening) (480x270; 2.865-px grid, first try)"
+  }
+ ]
+}

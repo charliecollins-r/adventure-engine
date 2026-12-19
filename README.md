@@ -2,19 +2,46 @@
 
 [![CI](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml)
 
-A browser engine for point-and-click adventures in the spirit of the early-90s classics, with stealth, timed danger and puzzle machinery borrowed from other genres. The whole game is one JSON file.
+Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Nine adventures ship with it, and every one is co-op out of the box.
+
+**For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. The guides are written so an AI agent handed a one-line theme can build a winnable adventure from them. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
 
 <p align="center">
   <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
 </p>
 
-An adventure is a folder: a `scenario.json`, the room paintings, the sprite sheets and the sounds. The JSON holds every room, hotspot, item, puzzle, line of dialogue, death and ending. The engine reads it and plays it: click to walk, right-click to change the verb, pick things up, combine them, talk, hide, die, undo. The engine has no code for any particular game; the nine adventures below use nothing a new builder can't write in JSON.
+An adventure is a folder: an `adventure.json`, the room paintings, the sprite sheets and the sounds. The JSON holds every room, hotspot, item, puzzle, line of dialogue, death and ending. The engine reads it and plays it: click to walk, right-click to change the verb, pick things up, combine them, talk, hide, die, undo. The engine has no code for any particular game; the nine adventures below use nothing a new builder can't write in JSON.
 
 ```
-scenario.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
+adventure.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-The plan is a Steam release: players subscribe to adventure packages on Steam Workshop, builders publish their own, and up to four friends play an adventure together online, a cursor each ([the plan](docs/STEAM.md)). A desktop app (`desktop/`) plays the showcases, any adventure folder dropped beside it and the adventures you subscribe to on Steam Workshop; builders publish with `node tools/publish-workshop.mjs scenarios/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it from the Workshop and Begin waits until everyone has the same version. Both wait for a first test against Steam itself. Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
+## Play together
+
+Up to four people play the same adventure at once, each with their own cursor on the same screen. You see where your friends are pointing and what they would do there ("Cy · Look at big tree", "Bo · Look at the cub"). Every adventure works this way, including ones from the Workshop, and a builder writes nothing extra for it.
+
+<p align="center">
+  <img src="docs/images/readme-coop-game.webp" width="860" alt="Four players in Follow the Water's crash site, seen from the host's screen: three friends' cursors labelled Bo, Cy and Di, each showing the verb and the thing it points at, a chat line from Bo at the bottom left and the player list with the host's controls" />
+</p>
+
+- **Two ways to play.** *One driver*: one player clicks and the others point and suggest; the wheel can be passed, or asked for. *Everyone drives*: anyone can click. The host chooses in the lobby and can switch during the game.
+- **A lobby on the Play page.** Invite Steam friends to the seats, suggest an adventure (the host sees "Cy likes this"), chat, and press **Begin for everyone**. A friend who joins late is taken straight into the game, and when the host leaves the game, everyone is back in the lobby together.
+- **Chat in the game.** Press **T**, type, and press Enter. While you type, no key reaches the game.
+- **Everyone sees the same game.** The host's game makes every decision: each move and each timed event. The other games replay it in the same order and check a fingerprint of the game state after each step. Puzzles, keypads, deaths and endings all happen for everyone at the same moment.
+- **Over Steam, with no server of ours.** Messages go peer to peer through Steam lobbies. It runs today in the desktop app on Valve's test app, until the game has its own Steam ID. On one machine, `?lobby=host` and `?lobby=join&room=<name>` play it across browser tabs, for testing.
+
+<p align="center">
+  <img src="docs/images/readme-coop-lobby.webp" width="860" alt="The Play page as a four-player lobby: Ann (host), Bo, Cy and Di in the seat bar, Follow the Water chosen with Cy's suggestion tag, the One driver / Everyone drives switch, Begin for everyone, and the lobby chat" />
+</p>
+
+<p align="center">
+  <img src="docs/images/readme-coop-four.webp" width="860" alt="The same moment on all four players' screens, side by side: the same room, the same line of dialogue and the same hero, each screen showing the other three players' cursors" />
+  <br><sub>From a four-player test: the same moment on all four screens. Each player sees the other three cursors, each at half strength so their own stands out.</sub>
+</p>
+
+## Steam and the desktop app
+
+The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; the store page and the game's own Steam ID are still to come ([the plan and what's built](docs/STEAM.md)). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
 
 ## How this was made
 
@@ -34,7 +61,7 @@ cd adventure-engine/client && npm install
 npm run dev          # then open http://localhost:5173
 ```
 
-The repository is about 1 GB (pictures and sound), so the clone takes a few minutes. On Windows, `client/public/scenarios` is a symbolic link: clone with `git clone -c core.symlinks=true` after turning on Developer Mode, or clone inside WSL. If that path turns out to be a small text file, the games won't load.
+The repository is about 1 GB (pictures and sound), so the clone takes a few minutes. On Windows, `client/public/adventures` is a symbolic link: clone with `git clone -c core.symlinks=true` after turning on Developer Mode, or clone inside WSL. If that path turns out to be a small text file, the games won't load.
 
 <details>
 <summary>Or hand the setup to your coding agent</summary>
@@ -45,11 +72,11 @@ Please set up the Adventure Engine on this computer so I can play it in my brows
 1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python and ffmpeg are NOT needed just to play.
 
 2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine (the default branch, `main`, has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
-   - Windows only: the project uses symbolic links (client/public/scenarios points to ../../scenarios). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/scenarios turns out to be a small text file instead of a folder link, the games won't load: fix the link.
+   - Windows only: the project uses symbolic links (client/public/adventures points to ../../adventures). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/adventures turns out to be a small text file instead of a folder link, the games won't load: fix the link.
 
 3. Install and start. In the `client` folder run `npm install`, then `npm run dev`. Leave the server running.
 
-4. Check it works. Open http://localhost:5173 in a browser. I should see a splash screen with a painted gallery; a click opens "Play an adventure" and "Build your own", and the Play page shows a row of adventure cards. If the cards are missing or a game won't load, look at the terminal and the browser console and fix the cause (the usual one is the scenarios link in step 2).
+4. Check it works. Open http://localhost:5173 in a browser. I should see a splash screen with a painted gallery; a click opens "Play an adventure" and "Build your own", and the Play page shows a row of adventure cards. If the cards are missing or a game won't load, look at the terminal and the browser console and fix the cause (the usual one is the adventures link in step 2).
 
 5. Tell me how to start it again next time: open a terminal in the project's client folder and run `npm run dev`, then open http://localhost:5173.
 ```
@@ -81,55 +108,55 @@ Nine adventures ship with the engine, each a different kind of game, listed here
   <img src="docs/images/readme-play-halfmoon-ledge.webp" width="49%" alt="The Light at Halfmoon Ledge in play: the keeper in the lamp room, rain on the glass and the sea beyond" />
 </p>
 
-<a href="scenarios/follow-the-water/"><img src="scenarios/follow-the-water/covers/cover.webp" width="200" align="right" alt="Follow the Water cover" /></a>
+<a href="adventures/follow-the-water/"><img src="adventures/follow-the-water/covers/cover.webp" width="200" align="right" alt="Follow the Water cover" /></a>
 
 **Follow the Water** (`follow-the-water`): *Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.* A fourteen-screen pixel-art adventure, 20–30 minutes: a 1953 mail pilot down in the Maya Mountains, an old chicle tapper, a capuchin with her signal mirror, a spring pool, a Maya ruin and its old reservoir in the green, and a river somewhere downhill. Every trick is real jungle practice (termite-nest tinder, a green-bamboo pot, a liana hand line, fatwood torches, white smoke and a signal mirror); thirst and tiredness end in a collapse she wakes from, but the jungle has its own ways to kill her. Its pictures were all generated by an AI agent through the Gemini API; eighteen key lines are voiced.
 
 <br clear="right"/>
 
-<a href="scenarios/wreck-of-the-marguerite/"><img src="scenarios/wreck-of-the-marguerite/covers/cover.webp" width="200" align="right" alt="The Wreck of the Marguerite cover" /></a>
+<a href="adventures/wreck-of-the-marguerite/"><img src="adventures/wreck-of-the-marguerite/covers/cover.webp" width="200" align="right" alt="The Wreck of the Marguerite cover" /></a>
 
 **The Wreck of the Marguerite** (`wreck-of-the-marguerite`): *Fifteen fathoms down, a drowned liner holds the truth about the night she sank.* An eighteen-room pixel-art adventure, 45–60 minutes: in 1922 a salvage diver's apprentice in a brass helmet goes down to a liner sunk on a reef in 1901, for the daughter of the engineer who was blamed for it, before a rival crew blasts the hull at dusk. She walks the bottom in weighted boots and floats with them off, keeps an eye on her air, hides from the rival diver on the decks, opens the purser's safe and taps S-T-O-P in Morse on the hull. Its pictures were all generated by an AI agent through the Gemini API; its lines are written for voices still to come.
 
 <br clear="right"/>
 
-<a href="scenarios/blackmarsh/"><img src="scenarios/blackmarsh/covers/cover_collage.webp" width="200" align="right" alt="Blackmarsh Supermax cover" /></a>
+<a href="adventures/blackmarsh/"><img src="adventures/blackmarsh/covers/cover_collage.webp" width="200" align="right" alt="Blackmarsh Supermax cover" /></a>
 
 **Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 45–90 minutes: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Built by agents from one prompt; most lines are voiced. A few voices, one painting and the music are still stand-ins.
 
 <br clear="right"/>
 
-<a href="scenarios/as-big-as-it-looks/"><img src="scenarios/as-big-as-it-looks/covers/cover.webp" width="200" align="right" alt="As Big as It Looks cover" /></a>
+<a href="adventures/as-big-as-it-looks/"><img src="adventures/as-big-as-it-looks/covers/cover.webp" width="200" align="right" alt="As Big as It Looks cover" /></a>
 
 **As Big as It Looks** (`as-big-as-it-looks`): *A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.* A four-screen pixel-art storybook, 20–30 minutes: Dot has one letter, for a shy giant on the farthest hill, and every puzzle is her size. Too small to reach an apple until she steps back and pinches it off the tree between finger and thumb; a giant among the mice, who pulls the acorn out of their chimney; small enough to row a walnut shell; and, from the right spot on the path, just big enough to post a letter in a giant's door. The engine draws each size as fresh pixel art (sprite-set `sizes`) and lets the floor say how big she is where she stands (`walk_area.zones`). An AI agent made all of it, the pictures through the Gemini API; there are no voices yet, only subtitles.
 
 <br clear="right"/>
 
-<a href="scenarios/halfmoon-ledge/"><img src="scenarios/halfmoon-ledge/covers/cover.webp" width="200" align="right" alt="The Light at Halfmoon Ledge cover" /></a>
+<a href="adventures/halfmoon-ledge/"><img src="adventures/halfmoon-ledge/covers/cover.webp" width="200" align="right" alt="The Light at Halfmoon Ledge cover" /></a>
 
 **The Light at Halfmoon Ledge** (`halfmoon-ledge`): *The lamp is dark, a gale is rising, and a schooner is making for the ledge.* A four-screen pixel-art puzzle, 10–20 minutes: an old keeper on the 1890s Maine coast climbs from his room past the watch room to the lamp room and the gallery outside, and has to trim, fit, fill and light the lamp before the schooner hits the ledge. Its pictures were all generated by an AI agent through the Gemini API, with no person in the picture loop; six payoff lines are voiced.
 
 <br clear="right"/>
 
-<a href="scenarios/tilly-and-the-attic-door/"><img src="scenarios/tilly-and-the-attic-door/covers/cover.webp" width="200" align="right" alt="Tilly and the Attic Door cover" /></a>
+<a href="adventures/tilly-and-the-attic-door/"><img src="adventures/tilly-and-the-attic-door/covers/cover.webp" width="200" align="right" alt="Tilly and the Attic Door cover" /></a>
 
 **Tilly and the Attic Door** (`tilly-and-the-attic-door`): *Grandpa's cocoa is ready, but the attic door is one of his puzzles.* A one-room escape for young children, 5–15 minutes, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door; six secret giggles hide in the room. An agent built the first playable draft from one sentence; the pictures and the polish took a few rounds with a person. Every line is voiced, Grandpa's too.
 
 <br clear="right"/>
 
-<a href="scenarios/moon-in-the-millpond/"><img src="scenarios/moon-in-the-millpond/covers/cover.webp" width="200" align="right" alt="The Moon Fell in the Millpond cover" /></a>
+<a href="adventures/moon-in-the-millpond/"><img src="adventures/moon-in-the-millpond/covers/cover.webp" width="200" align="right" alt="The Moon Fell in the Millpond cover" /></a>
 
 **The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 15–25 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent made the first version in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code.
 
 <br clear="right"/>
 
-<a href="scenarios/the-harvest/"><img src="scenarios/the-harvest/covers/cover_collage.webp" width="200" align="right" alt="The Harvest cover" /></a>
+<a href="adventures/the-harvest/"><img src="adventures/the-harvest/covers/cover_collage.webp" width="200" align="right" alt="The Harvest cover" /></a>
 
 **The Harvest** (`the-harvest`): *A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold.* Painted science-fiction horror, 2–4 hours, and the hardest of the nine: a playable spacewalk, then the ship: the first floor, then the vents in three zones (the Outer Ducts, the Gut, where a colony lives off the ship, and the Purge Core), and a drop pod home. 39 rooms and close-ups, 141 points. Playable from the spacewalk to the end; the first floor is partly voiced, and past it there are subtitles until the maze and the ending get their voices.
 
 <br clear="right"/>
 
-<a href="scenarios/wren-and-the-frozen-flame/"><img src="scenarios/wren-and-the-frozen-flame/covers/cover.webp" width="200" align="right" alt="Wren and the Frozen Flame cover" /></a>
+<a href="adventures/wren-and-the-frozen-flame/"><img src="adventures/wren-and-the-frozen-flame/covers/cover.webp" width="200" align="right" alt="Wren and the Frozen Flame cover" /></a>
 
 **Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A young dragon's flame has gone out, and nobody can say why.* A cozy three-room puzzle, 15–25 minutes, and the first community adventure: it was built outside the project. A player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package. It passed the validator and the soft-lock proof as received; its pictures were later redrawn as pixel art to match the others.
 
@@ -141,7 +168,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
   <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for Follow the Water, The Wreck of the Marguerite and Blackmarsh: each average score rising toward the bar of 9 (now 8.64, 8.35 and 8.13), with the spread from the lowest persona to the highest; and the eleven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic, game designer, film director, polish lead, streamer" />
 </p>
 
-Each scenario folder holds its design doc and the scripts that generate its `scenario.json`; `scripts/make.py` rebuilds, checks and proves it. The Harvest and Blackmarsh have a `FEATURES.md` that maps each moment to the schema section and script behind it, and Blackmarsh has a `walkthrough.md` generated from its winning route.
+Each adventure folder holds its design doc and the scripts that generate its `adventure.json`; `scripts/make.py` rebuilds, checks and proves it, and `scripts/playthrough/route.json` is its winning route, replayed in CI. The Harvest and Blackmarsh have a `FEATURES.md` that maps each moment to the schema section and script behind it; Blackmarsh, As Big as It Looks and the Millpond have a `walkthrough.md` generated from their winning routes.
 
 ### Playing
 
@@ -156,8 +183,11 @@ Each scenario folder holds its design doc and the scripts that generate its `sce
 | **J** | The journal: every line shown, key lines pinned |
 | **F** | Full screen |
 | Click, Esc, Space or Enter | Skip the line being said |
-| ☰ | Score, tips, the journal, **Enter a code**, the codes you've reached, and **Menu** |
-| After a death | **Undo** the last move, restart from the last checkpoint, or start again |
+| ☰ | Score, tips, the journal, **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu** |
+| After a death | **Undo** the last move, **Restore** a save, restart from the last checkpoint, or start again |
+| **T** (playing together) | Chat with the other players |
+
+Games save themselves as you go (an autosave on every room change, plus five slots of your own), so a card says **Continue**; once you've won it says **Play again** and keeps your best score.
 
 Each game shows you a password at its milestones. Type it under **Code** on the game's card, or **Enter a code** in the ☰ menu, to start a fresh game from there.
 
@@ -165,7 +195,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`, `wren-and-the-frozen-flame`, `halfmoon-ledge`, `moon-in-the-millpond`, `follow-the-water`, `wreck-of-the-marguerite`, `as-big-as-it-looks`) |
+| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `blackmarsh`, `as-big-as-it-looks`, `halfmoon-ledge`, `tilly-and-the-attic-door`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
@@ -175,6 +205,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 | `?noPatrols` | Turn patrols off (used by the browser test suites) |
 | `?debug` | Outline every hotspot without the developer panel |
 | `?menu` | Open the menu without the splash |
+| `?lobby=host` / `?lobby=join&room=<name>` | A co-op lobby between browser tabs on one machine (open the second tab with `join` and the same `room`) |
 | `?docs=<guide>` | Read a guide in the app: `builder`, `schema`, `art`, `hotspots`, `agent`, `tools` |
 | `/editor.html` | The visual editor (a separate page, not a parameter) |
 
@@ -182,25 +213,25 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 ## Build your own
 
-There are two ways in, and both end in the same kind of folder. The in-app **Build your own** page shows both, with a map of every building block, effect and condition.
+There are two ways in, and both end in the same kind of folder. The in-app **Build your own** page shows both, with a map of every building block, effect and condition, and **See it in action**: a gallery of every puzzle pattern, effect and condition with a clip, still or diagram from the games and the JSON behind it.
 
-**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/scenario-builder/SKILL.md`](.claude/skills/scenario-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable scenario with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. Tilly and Blackmarsh were made this way.
+**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/adventure-builder/SKILL.md`](.claude/skills/adventure-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable adventure with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. Every adventure here began this way; Wren and the Frozen Flame was built by a player's own agent from the Build page's prompt.
 
 **By hand.** Start from a scaffold and edit the JSON. [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) walks you through it.
 
 ```bash
-node tools/new-scenario.mjs my-adventure --title "My Adventure"   # a one-room adventure that validates and can be won
-node tools/validate-scenario.mjs scenarios/my-adventure/scenario.json
-node tools/softlock-search.mjs scenarios/my-adventure/scenario.json --goal win
+node tools/new-adventure.mjs my-adventure --title "My Adventure"   # a one-room adventure that validates and can be won
+node tools/validate-adventure.mjs adventures/my-adventure/adventure.json
+node tools/softlock-search.mjs adventures/my-adventure/adventure.json --goal win
 ```
 
-`--template showcase` scaffolds a Python generator instead (`build_scenario.py` on the shared build kit), with stand-in art, sound and a runbook: the way the showcases are built.
+`--template showcase` scaffolds a Python generator instead (`build_adventure.py` on the shared build kit), with stand-in art, sound and a runbook: the way the showcases are built.
 
-A scenario is a folder:
+An adventure is a folder:
 
 ```
-scenarios/my-adventure/
-  scenario.json      the whole game: views, objects, items, puzzles, dialogue, sounds, endings
+adventures/my-adventure/
+  adventure.json      the whole game: views, objects, items, puzzles, dialogue, sounds, endings
   backgrounds/       painted rooms (any resolution; 16:9 recommended)
   sprites/           sprite sheets for the hero, other characters and animated props
   items/             inventory icons
@@ -209,7 +240,7 @@ scenarios/my-adventure/
   design.md          story, puzzle chain, art prompts (optional)
 ```
 
-Add its id to [`scenarios/manifest.json`](scenarios/manifest.json) and it appears on the Play page. A scenario with no art yet still plays: each object is drawn as a labelled box until its picture arrives.
+Add its id to [`adventures/manifest.json`](adventures/manifest.json) and it appears on the Play page. An adventure with no art yet still plays: each object is drawn as a labelled box until its picture arrives.
 
 One interaction from Tilly's attic, a verb with its conditions and effects:
 
@@ -230,14 +261,14 @@ One interaction from Tilly's attic, a verb with its conditions and effects:
 
 ### Packaging and sharing
 
-A package is one `.zip`: the scenario, every file it uses, its design doc and credits. The game opens it in the browser and plays it from memory. A Steam Workshop item is the same package, unzipped (`tools/publish-workshop.mjs`).
+A package is one `.zip`: the adventure, every file it uses, its design doc and credits. The game opens it in the browser and plays it from memory. A Steam Workshop item is the same package, unzipped (`tools/publish-workshop.mjs`).
 
 ```bash
-node tools/pack-scenario.mjs scenarios/my-adventure                # → packages/my-adventure.zip (refuses if the validator finds an error)
+node tools/pack-adventure.mjs adventures/my-adventure                # → packages/my-adventure.zip (refuses if the validator finds an error)
 node tools/check-package-in-browser.cjs packages/my-adventure.zip  # plays it from the package alone (dev server running)
 ```
 
-Options such as `--compact-audio` and `--budget <MB>` can live in the scenario's `pack.json`. Details: [ADVENTURE_BUILDER.md → Packaging and Sharing](ADVENTURE_BUILDER.md#packaging-and-sharing).
+Options such as `--compact-audio` and `--budget <MB>` can live in the adventure's `pack.json`. Details: [ADVENTURE_BUILDER.md → Packaging and Sharing](ADVENTURE_BUILDER.md#packaging-and-sharing).
 
 ### Guides
 
@@ -245,16 +276,16 @@ Every guide below can also be read inside the app with `?docs=builder`, `schema`
 
 | Guide | For | What it covers |
 |---|---|---|
-| [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) | Builders | Start here: a first scenario step by step, then every feature with examples, packaging, and building a big scenario from scripts |
-| [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) | Builders and agents | The JSON reference: every field, condition and effect, and 30 puzzle design patterns |
+| [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) | Builders | Start here: a first adventure step by step, then every feature with examples, packaging, and building a big adventure from scripts |
+| [docs/ADVENTURE_SCHEMA.md](docs/ADVENTURE_SCHEMA.md) | Builders and agents | The JSON reference: every field, condition and effect, and 30 puzzle design patterns |
 | [docs/ART_GUIDE.md](docs/ART_GUIDE.md) | Builders and agents | Art that matches: prompt templates, blue-screen keying, sizing and placing sprites, editing a painting with masks, floor masks, pixel-art games |
 | [docs/HOTSPOT_POSITIONING_GUIDE.md](docs/HOTSPOT_POSITIONING_GUIDE.md) | Builders | Image pixels to hotspot coordinates, with worked numbers |
-| [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md) | Anyone curious | The original click-to-walk design and its reasoning (historical: [SCENARIO_SCHEMA → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk) is the reference) |
-| [Agent guide](.claude/skills/scenario-builder/SKILL.md) | AI agents | How an agent builds a scenario, from a one-room game to a showcase, and proves it. A small reference game ships with it: [`snowbound-observatory`](.claude/skills/scenario-builder/examples/snowbound-observatory/) |
+| [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md) | Anyone curious | The original click-to-walk design and its reasoning (historical: [ADVENTURE_SCHEMA → Walkable Areas](docs/ADVENTURE_SCHEMA.md#walkable-areas-click-to-walk) is the reference) |
+| [Agent guide](.claude/skills/adventure-builder/SKILL.md) | AI agents | How an agent builds an adventure, from a one-room game to a showcase, and proves it. A small reference game ships with it: [`snowbound-observatory`](.claude/skills/adventure-builder/examples/snowbound-observatory/) |
 | [tools/README.md](tools/README.md) | Builders and agents | Every tool and its usual command |
-| [TECHNICAL_DEEP_DIVE.md](TECHNICAL_DEEP_DIVE.md) | Engine contributors | The engine's internals: `ScenarioEngine`, the components, rendering |
+| [TECHNICAL_DEEP_DIVE.md](TECHNICAL_DEEP_DIVE.md) | Engine contributors | The engine's internals: `AdventureEngine`, the components, rendering |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Engine contributors | A one-page map of the system |
-| [docs/STEAM.md](docs/STEAM.md) | Anyone | The Steam plan: the desktop app, Workshop, four-player co-op |
+| [docs/STEAM.md](docs/STEAM.md) | Anyone | Steam: the desktop app, Workshop, four-player co-op and the Supporter Pack, what's built and what's left |
 | [CLAUDE.md](CLAUDE.md) | AI agents working on the engine | The project's rules, current state and hard-won gotchas |
 | [docs/HISTORY.md](docs/HISTORY.md) | Anyone curious | The build log, newest first |
 
@@ -262,7 +293,7 @@ Every guide below can also be read inside the app with `?docs=builder`, `schema`
 
 ## What the engine can do
 
-Each item is a schema feature a builder switches on in JSON. The schema has 43 effects and 23 conditions (plus `all_of` and `any_of`); all but one of each work. [What isn't built](#not-built-yet) is listed below.
+Each item is a schema feature a builder switches on in JSON: 42 working effects and 24 working conditions (the in-app Build page counts them from the code). [What isn't built](#not-built-yet) is listed below.
 
 - **Rooms and walking.** Click-to-walk on floors traced from masks, with exact shortest paths around furniture; perspective scaling; the hero arrives by the door he came through; walk cycles with footsteps per floor type; a Look at a small detail walks him close first. Close-ups, live camera feeds and monitors, a painted foreground that passes in front of him, pulsing and flickering light, particles (dust, sparks, shooting stars), a camera that pushes in.
 - **Characters and voices.** Sprite sheets for everyone, with shadows, idle loops, poses and hiding poses. Any line can carry a voice clip; the hero's mouth moves while he speaks; speakers get portraits; radio and telepathic lines look different; talk can be skipped line by line; a journal keeps every line.
@@ -270,7 +301,10 @@ Each item is a schema feature a builder switches on in JSON. The schema has 43 e
 - **Puzzles.** Items, combinations, object states and flags; keypads with text, glyph or colour keys; a rhythm puzzle; hints that get more specific each time you ask; a one-click mode for young players.
 - **Danger.** Patrols on a game clock that you hear coming and hide from, pursuers behind the walls, meters such as breath, cycles such as a camera's sweep, deaths with **Undo**, and checkpoints.
 - **Passwords.** Console-style password codes for each milestone (`setting.passwords`).
+- **Size and perspective.** A hero drawn at many sizes grows and shrinks smoothly as he walks toward or away from you, and the floor can say how big he is where he stands, for forced-perspective puzzles (As Big as It Looks).
 - **Pixel art.** `setting.pixel_art` keeps hard pixels at any window size.
+- **Playing together.** Co-op for up to four on every adventure, with no extra JSON: driver mode or everyone clicks, chat, and each player's cursor showing their verb or item.
+- **Saves.** Autosave, five slots, Continue and Play again on the card.
 - **Packages.** One `.zip` that plays from the repository, a web server or a file dropped on the page.
 
 ### Not built yet
@@ -278,7 +312,7 @@ Each item is a schema feature a builder switches on in JSON. The schema has 43 e
 - More puzzle widgets: dial, combination lock, toggle panel, sequence (specified in the schema, not drawn).
 - The "killer AI" antagonist: specified, and its `killer_is` condition always returns false. Patrols and pursuers cover the danger the games need so far.
 - `trigger_event` does nothing; condition-triggered events run on their own.
-- The desktop build, Steam and Workshop publishing.
+- On Steam: the game's own Steam ID and store page, the Workshop's first run against Steam's servers, a Workshop browser inside the app, a Publish button on the Build page, cloud saves and achievements.
 - A tooling server (validation as a service, an editor API, save sync).
 
 ---
@@ -287,14 +321,14 @@ Each item is a schema feature a builder switches on in JSON. The schema has 43 e
 
 All in [`tools/`](tools/README.md). The ones that matter most:
 
-- **Validator** (`validate-scenario.mjs`): catches what parses but breaks play: unknown ids, missing files, off-screen pickups, a voice clip recorded for different words, a sprite lit brighter than its room. `--showcase` holds a game to the showcase bar.
+- **Validator** (`validate-adventure.mjs`): catches what parses but breaks play: unknown ids, missing files, off-screen pickups, a voice clip recorded for different words, a sprite lit brighter than its room. `--showcase` holds a game to the showcase bar.
 - **Soft-lock search** (`softlock-search.mjs`): runs the real engine over every reachable game state and proves the game can always still be won, or names the move that made it unwinnable. Blackmarsh's proof covers about 20 million states in six segments.
 - **Visual editor** (`/editor.html`): drag hotspots, place sprites, tune shadows, draw walkable floors and save them back.
 - **Hotspot preview** (`preview-hotspots.mjs`): draws a room, or a new painting not yet installed, with every hotspot, sprite and floor on it; `--check` proves a floor.
 - **Playthrough harness** (`tools/playthrough/`): plays the winning route in a real browser with a screenshot per step, photographs every room in every state, checks footsteps against the walk frames.
 - **Puzzle graph**, **packager**, **pixel-art check**, **docs check**.
 - **Sound from code**: `chiptune.py` renders music written as JSON with early sound-card FM voices; `sfx.py` makes stand-in effects and room sound.
-- **advkit** (`tools/advkit/`): a tested Python kit for scenario build scripts: JSON helpers, sprite keying and edits, pixel grids, floor masks, voices and loudness, card covers.
+- **advkit** (`tools/advkit/`): a tested Python kit for adventure build scripts: JSON helpers, sprite keying and edits, pixel grids, floor masks, voices and loudness, card covers.
 
 <p align="center">
   <img src="docs/images/editor-floor.webp" width="760" alt="The visual editor: hotspots, sprites and the Floor tab over Follow the Water's spring pool, the hero previewed under the mouse" />
@@ -316,31 +350,35 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these, the vali
 
 ## How it works
 
-Everything runs in the browser. A TypeScript state machine, `ScenarioEngine`, loads the JSON, holds the game state, evaluates conditions and applies effects; it has no rendering and runs the same in Node, which is how the soft-lock search uses it. React components draw the rooms, sprites and overlays. Every asset URL goes through one resolver, so a scenario plays the same from `/scenarios/<id>/`, another web server or a dropped package. No server is needed to play.
+Everything runs in the browser. A TypeScript state machine, `AdventureEngine`, loads the JSON, holds the game state, evaluates conditions and applies effects; it has no rendering and runs the same in Node, which is how the soft-lock search uses it. React components draw the rooms, sprites and overlays. Every asset URL goes through one resolver, so an adventure plays the same from `/adventures/<id>/`, another web server or a dropped package. No server is needed to play.
 
 | Layer | Technology |
 |---|---|
-| Engine | TypeScript `ScenarioEngine` (`client/src/engine/`) |
+| Engine | TypeScript `AdventureEngine` (`client/src/engine/`) |
 | Rendering | React 19 and CSS over the paintings; canvases for lighting and particles |
 | Build | Vite 6, TypeScript 5.7, Vitest |
 | Packages | `fflate` unzips packages in the browser |
 | In-app guides | `marked` |
 | Build scripts | Node 20+, and Python 3 with Pillow, NumPy, OpenCV and ffmpeg for art and sound; Playwright for the browser suites |
 
-The showcases' pictures were made with Google Gemini from the agents' prompts and keyed, scaled and placed by scripts. Voices and some sound effects come from ElevenLabs.
+The pictures were made with Google Gemini, in the first games by a person from the agents' prompts and in the later ones by the agents themselves through the Gemini API, then keyed, scaled and placed by scripts. Voices and some sound effects come from ElevenLabs; the music and most sounds are made by code.
+
+Playing together uses the same engine: the host's game decides every move and sends it to the others, whose engines replay it, with a fingerprint of the game state checked after each step so every screen stays in step. Over Steam the messages go peer to peer through Steam lobbies; no server of ours is involved.
 
 ## Repository layout
 
 ```
 client/                 the game: React + TypeScript (Vite)
-  src/engine/           ScenarioEngine, the schema's types, walking geometry, passwords, tests
+  src/coop/             playing together: the lobby, the host-decides protocol, chat, cursors
+  src/engine/           AdventureEngine, the schema's types, walking geometry, passwords, tests
   src/components/       the player, game view, sprites, overlays, menus, journal, dev panel
   public/editor.html    the visual editor
   public/menu/          menu paintings, title theme and UI sounds
-scenarios/              the adventures (listed in manifest.json)
+desktop/                the desktop app (Electron): Steam lobbies and peer-to-peer, the Workshop, the Supporter Pack
+adventures/              the adventures (listed in manifest.json)
 tools/                  validator, soft-lock search, packager, previews, playthrough harness, advkit, sound tools
 docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
-.claude/skills/         the agent guide (scenario-builder) and the review panel (review-dashboard)
+.claude/skills/         the agent guide (adventure-builder) and the review panel (review-dashboard)
 reviews/                the review panel's scores, as data
 ```
 
@@ -348,15 +386,18 @@ reviews/                the review panel's scores, as data
 
 ## Roadmap
 
-- [x] One JSON schema for a whole adventure: 42 working effects, 22 working conditions, 30 puzzle patterns
+- [x] One JSON schema for a whole adventure: 42 working effects, 24 working conditions, 30 puzzle patterns
 - [x] Walking, voices, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal, passwords
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
 - [x] An agent guide a fresh agent can build a winnable adventure from
 - [x] Packages that play from a single `.zip`
-- [ ] Every adventure to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](scenarios/the-harvest/ENGINE_PURITY_PLAN.md)), its maze and ending voiced (one game, no acts)
+- [x] Saved games, passwords, and nine adventures on one Play page
+- [x] Online co-op for up to four over Steam (on Valve's test app), driver mode, chat
+- [x] The desktop app: Steam Workshop subscribe and publish behind the validator and the soft-lock proof (tested against stand-ins), the Supporter Pack's cursor set
+- [ ] Every adventure to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](adventures/the-harvest/ENGINE_PURITY_PLAN.md)), its maze and ending voiced (one game, no acts)
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
-- [ ] A desktop build for Steam, Workshop publishing and subscribing, and online co-op for up to four ([the plan](docs/STEAM.md))
+- [ ] Steam release: the game's own Steam ID and store page, the Workshop's first real upload, cloud saves, achievements ([the plan](docs/STEAM.md))
 - [ ] A tooling server (validation, editor API, save sync)
 
 ---
@@ -369,28 +410,28 @@ reviews/                the review panel's scores, as data
 
 Voices and several sound effects were generated with **[ElevenLabs](https://elevenlabs.io)**.
 
-- **The Harvest**: narration in the voice "Silas – Weathered Villain", the pilot in "Brian – Deep, Resonant and Comforting", the Mission Control radio voice "Emily E. – Operator", the Keth-Vari in a voice designed for the game, the death cards in "Older Joe", and several intro and death sound effects. Some were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; a paid plan is needed before any commercial release. The game shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's card (`metadata.credits`). File-by-file lists: `scenarios/the-harvest/intro/audio/CREDITS.md` and `scenarios/the-harvest/audio/CREDITS.md`.
+- **The Harvest**: the pilot in "Brian – Deep, Resonant and Comforting", the Mission Control radio voice "Emily E. – Operator", the Keth-Vari in a voice designed for the game, the death cards in "Older Joe", the ten tutorial tips in "Silas – Weathered Villain", and several intro and death sound effects. Some of its early takes (the tutorial tips among them) were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; they will be re-recorded on a paid plan before the release. The game shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's card (`metadata.credits`). File-by-file lists: `adventures/the-harvest/intro/audio/CREDITS.md` and `adventures/the-harvest/audio/CREDITS.md`.
 - **Tilly and the Attic Door**: Tilly's voice "Aspyn" and Grandpa's "Frank Sullivan - Warm & Authentic", recorded on a paid plan.
+- **Follow the Water**: Nell in "Heather Arrington", Don Tito in "Luis - Narrator" and the boatman in "Ernesto", from the ElevenLabs library, on a paid plan.
+- **The Light at Halfmoon Ledge**: the keeper, Amos, in "McGrodes - Gentle", on a paid plan.
+- **The Moon Fell in the Millpond**: Tamsin in "Emmaline - young British girl", the Moon in "Imogen - Warm & Professional British Storyteller" and Sir Gideon in "Daniel - Steady Broadcaster", on a paid plan.
 - **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the death cards' narrator in "Robert - Measured Thriller Narrator", recorded on a paid plan.
 
 ### Audio
 
 - **Item pickup chime** (`item_pickup.wav`): [Synth glockenspiel bell item money gold coin pick up.wav](https://freesound.org/s/531175/) by ryusa — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Door open/close** (`door_open_close.mp3`, trimmed and mastered from the original `.wav`): [door_open_close](https://freesound.org/s/156507/) by primeval_polypod — License: [Attribution NonCommercial 3.0](https://creativecommons.org/licenses/by-nc/3.0/)
-- **Lab ambience** (`ambient_lab.mp3`): [Sci-fi Laboratory Ambience](https://freesound.org/s/212025/) by qubodup — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The pilot's helmet radio** (`intro/audio/radio_rock.mp3`, `radio_rock_out.mp3`): [rock music loop](https://freesound.org/s/470766/) by Prime45 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **The helmet radio tuning in and scrambling** (in `radio_rock.mp3` and `radio_rock_out.mp3`): [FM radio tuning](https://freesound.org/s/269702/) by MrAuralization — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The pod crash before the wake-up** (`intro/audio/v2/crash.mp3`): [custom_metal_crash_with_glass_debris_03022026](https://freesound.org/s/847085/) by Artninja — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Industrial ventilation** (`ambient_industrial.wav`, and the loop `ambient_industrial.mp3` made from it): Large ventilation system by kevp888 — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The Harvest's metal footsteps** (`audio/steps/metal_step_1..4.mp3`; also the source of `noise_clang.mp3`, `alarm.mp3` and `curator_steps.mp3`): [Metal Steps](https://freesound.org/s/208101/) by Phil25 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Ship drone and Feeding Station beds** (`ambient_ship_drone.mp3`, `ambient_feeding.mp3`): synthesised for this project (`scenarios/the-harvest/scripts/make_room_beds.py`) — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/). They replace an earlier bed with no licence found, which has been deleted.
-- **Stargazer ambient** (`ambient_vastness.wav`): Stargazer remix of Tim Kahn's freesound #702910 by Timbre — License: [Attribution NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/); also the intro's ambient bed (`intro/audio/bed_stargazer.mp3`, looped and level-matched)
+- **The Harvest's room-change door and its ship drone, Feeding Station and lab beds** (`door_open_close.mp3`, `ambient_ship_drone.mp3`, `ambient_feeding.mp3`, `ambient_lab.mp3`): synthesised for this project (`adventures/the-harvest/scripts/make_room_beds.py`) — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/). They replace recordings a commercial release can't ship (a CC BY-NC door, a lab bed and an earlier ship bed whose licences couldn't be shown), which have been deleted, as has the CC BY-NC "Stargazer" bed the menu and intro once played.
 - **The win applause in Tilly and Blackmarsh Supermax** (`audio/win_applause.mp3` in each: under Blackmarsh's win sting by its `scripts/make_win_applause.py`, under Tilly's win music, the owner's "The Secret Round Door", by its `scripts/make_music.py`): [SW_DHBP_Applause_3](https://freesound.org/s/33564/) by jppi_Stu — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **The Harvest's footsteps in the Gut** (`scenarios/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Blackmarsh Supermax's night coughs** (`scenarios/blackmarsh/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Blackmarsh Supermax's yard fence** (`scenarios/blackmarsh/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **The Harvest's footsteps in the Gut** (`adventures/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Blackmarsh Supermax's night coughs** (`adventures/blackmarsh/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Blackmarsh Supermax's yard fence** (`adventures/blackmarsh/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-Synthesised stand-ins (music from `tools/chiptune.py`, effects and room sound from `tools/sfx.py` and the scenarios' own scripts) were made for this project. Each scenario's `audio/CREDITS.md` lists every file.
+Synthesised stand-ins (music from `tools/chiptune.py`, effects and room sound from `tools/sfx.py` and the adventures' own scripts) were made for this project. Each adventure's `audio/CREDITS.md` lists every file.
 
 ---
 

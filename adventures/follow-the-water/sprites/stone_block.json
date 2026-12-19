@@ -1,0 +1,9 @@
+{
+  "file": "sprites/stone_block.png",
+  "frame_width": 12,
+  "frame_height": 12,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0
+}

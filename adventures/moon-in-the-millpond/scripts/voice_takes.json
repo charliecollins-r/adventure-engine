@@ -1,0 +1,31 @@
+{
+  "_note": "The game's five voiced payoff lines (Dec 16 2026), ElevenLabs Eleven v4, one generation per line, never retried, each with a short performance tag before the text: Tamsin is \"Emmaline - young British girl\" (intro_1, intro_2, win), Sir Gideon is \"Daniel - Steady Broadcaster\" (receipt), the Moon is \"Imogen - Warm & Professional British Storyteller\" (honey_cured); 292 credits for the five. Each voice's first take was its casting test. The raw takes are kept untouched in audio/voice/source/. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json).",
+  "target_lufs": -16,
+  "takes": [
+    {
+      "take": "audio/voice/source/intro_1.mp3",
+      "clip": "intro_1",
+      "text": "Mister Hob's snoring like a millstone, and I've only come out for kettle water."
+    },
+    {
+      "take": "audio/voice/source/intro_2.mp3",
+      "clip": "intro_2",
+      "text": "Oh my stars. That's the Moon. She's sitting in our millpond."
+    },
+    {
+      "take": "audio/voice/source/receipt.mp3",
+      "clip": "receipt",
+      "text": "Toll received: one fish. Your receipt, madam. The Moon is released from salvage."
+    },
+    {
+      "take": "audio/voice/source/honey_cured.mp3",
+      "clip": "honey_cured",
+      "text": "Mm. Sweet as a summer hive. The hiccups are gone, dear, every one of them."
+    },
+    {
+      "take": "audio/voice/source/win.mp3",
+      "clip": "win",
+      "text": "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey."
+    }
+  ]
+}

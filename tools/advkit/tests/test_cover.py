@@ -19,7 +19,7 @@ def solid_sheet(path, colours, fw=20, fh=40):
     sheet.save(path)
 
 
-def scenario(d, pixel=False, walk=True):
+def adventure(d, pixel=False, walk=True):
     Image.new("RGB", (1920, 1080), (40, 40, 40)).save(os.path.join(d, "room.png"))
     solid_sheet(os.path.join(d, "red.png"), [(255, 0, 0), (0, 255, 0)])     # a 2-frame prop: red, then green
     solid_sheet(os.path.join(d, "blue.png"), [(0, 0, 255)])
@@ -59,7 +59,7 @@ def box(img, rgb):
 class RoomAsPlayed(unittest.TestCase):
     def test_sprites_at_their_in_game_place_and_size(self):
         with tempfile.TemporaryDirectory() as d:
-            img = cover.room_as_played(scenario(d), "room", root=d, zoom=2)
+            img = cover.room_as_played(adventure(d), "room", root=d, zoom=2)
             self.assertEqual(img.size, (1920, 1080))
             # prop: 20x40 x scale 2 = 40x80 picture px = 80x160 at zoom 2, feet (bottom centre) at (480, 400*0.75)
             x0, y0, x1, y1 = box(img, (255, 0, 0))
@@ -74,7 +74,7 @@ class RoomAsPlayed(unittest.TestCase):
 
     def test_state_visibility_frames_and_on_enter(self):
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             img = cover.room_as_played(s, "room", root=d, state={"visible": {"hidden": True, "picked": False}})
             self.assertIsNotNone(box(img.crop((0, 0, 400, 1080)), (0, 0, 255)))
             self.assertIsNone(box(img.crop((1500, 0, 1920, 1080)), (0, 0, 255)))
@@ -95,7 +95,7 @@ class RoomAsPlayed(unittest.TestCase):
 
     def test_hero_sorted_by_his_feet_and_overrides(self):
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             self.assertIsNone(box(cover.room_as_played(s, "room", root=d), (255, 255, 0)))
             img = cover.room_as_played(s, "room", root=d, hero=True)
             x0, y0, x1, y1 = box(img, (255, 255, 0))
@@ -110,7 +110,7 @@ class RoomAsPlayed(unittest.TestCase):
         """view.character.tether drawn as the game draws it: from its point to the set's `anchor` point on his
         frame (else `attach`), behind him; `tether: False` leaves it out."""
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             s["views"][0]["character"]["tether"] = {"from": [300, 0], "attach": [0.5, 0.55], "anchor": "hose",
                                                     "color": [255, 0, 255], "width": 4, "sag": 0}
             s["character"]["sprite_sets"]["idle"]["anchors"] = {"hose": [[[10, 5]]]}
@@ -124,7 +124,7 @@ class RoomAsPlayed(unittest.TestCase):
 
     def test_classic_view_and_pixel_grid(self):
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d, pixel=True, walk=False)
+            s = adventure(d, pixel=True, walk=False)
             s["objects"][0]["position"]["x"] = 481                          # off the 2-px grid of a 480-wide game
             img = cover.room_as_played(s, "room", root=d, zoom=2)
             x0, _, x1, _ = box(img, (255, 0, 0))
@@ -136,7 +136,7 @@ class RoomAsPlayed(unittest.TestCase):
         # the painting (grey) inside the polygon is drawn again over sprites whose feet are above its baseline,
         # as the game draws view.foreground: Blackmarsh's sneeze-guard rail over Shoes behind the counter
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             band = [[400, 320], [560, 320], [560, 360], [400, 360]]          # across the prop (480, 400), cover y 480-540
             px = lambda fg: tuple(np.asarray(cover.room_as_played(dict(s, views=[dict(s["views"][0], foreground=fg)]), "room", root=d))[510, 925])   # the prop, clear of the "front" sprite
             self.assertEqual(px([]), (255, 0, 0))                                          # no foreground: the prop
@@ -230,8 +230,8 @@ class Loop(unittest.TestCase):
     def test_card_spec_builds_the_still(self):
         with tempfile.TemporaryDirectory() as d:
             import json
-            with open(os.path.join(d, "scenario.json"), "w") as f:
-                json.dump(scenario(d), f)
+            with open(os.path.join(d, "adventure.json"), "w") as f:
+                json.dump(adventure(d), f)
             spec = {"still": "covers/cover.webp", "layout": "card", "panels": [{"view": "room", "centre": 960, "hero": True}]}
             img = cover.build_cover(spec, d)
             self.assertEqual(img.size, cover.CARD_SIZE)
@@ -265,7 +265,7 @@ class PickSizeTest(unittest.TestCase):
 
     def test_room_as_played_draws_the_drawn_size(self):
         with tempfile.TemporaryDirectory() as d:
-            sc = scenario(d, pixel=True, walk=False)
+            sc = adventure(d, pixel=True, walk=False)
             solid_sheet(os.path.join(d, "hero_big.png"), [(0, 255, 255)], fw=100, fh=200)
             sc["character"]["sprite_sets"]["idle"]["sizes"] = [{"size": 2, "file": "hero_big.png", "frame_width": 100, "frame_height": 200}]
             sc["views"][0]["character"]["scale"] = 2

@@ -1,0 +1,95 @@
+# The Light at Halfmoon Ledge: design
+
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): five fair, warned deaths, no gore. **Art:** VGA pixel art in the house style, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (redrawn Dec 17 2026 from 320x180: "a little too pixelated"). **Length:** 10-20 minutes, four screens up one tower.
+
+## Pitch
+
+November 1891, Halfmoon Ledge Light on the Maine coast. Keeper Amos Pell dozed off over a letter of complaint to the Lighthouse Board, and the lamp at the top of the tower has burned out. A schooner is steering for a light that isn't there. The lamp wants its burnt stub trimmed out, a new wick, a full font and a dry match. The trouble is that the Board's inspector, Haskell, has padlocked the oil, and the cat is asleep on the wick box.
+
+The point of view is Amos's: dry, unhurried, and fed up with the Board. Haskell never appears. He is in the notice, the uncut rulebook and the padlock, and the joke pays off on the last line ("I left out the part about the key").
+
+## The opening cinematic
+
+About 10 s before play (`setting.intro_scenes`, `intro_scenes()` in the generator): the tower stands dark in the sea fog while the schooner, a silhouette with her stern lantern lit, comes on toward the ledge sounding her fog horn; two lines ("The coast of Maine, November 1891." / "Halfmoon Ledge Light, dark for the first time in nineteen years."); a thunderclap and a white flash; then a cut to the keeper's room as play begins, and Amos's three voiced opening lines. The last, unvoiced, sends him up the stair to see the lamp. No new picture: the sea is the win card's own raw turned back an hour in code (`scripts/build_intro.py`). The schooner sails in the water, not on it (owner, Dec 17 2026): a band of the shot's own sea is drawn in front of her from her waterline, a third of the way up her hull, so her keel stays under through every bob; the payoff and the win card's ship sit in the sea the same way.
+
+The ending answers it (`setting.cutscenes.lamp_lit`): the same shot with the lamp lit and its beam on the water, the schooner full size and gold in it, going about and running off while her bell rings and the finale plays, then the card.
+
+## The rooms
+
+Four screens up the tower (Ground Rule 24). The stairs are short on screen (owner, Dec 17 2026: a whole climb never layered right against the spiral's treads): he walks up the spiral's two lowest treads, or to the stairwell's or the hatch's edge, the picture dips to black, and it comes up on him at the stair's end in the next room.
+
+| View | What's there | Exits |
+| --- | --- | --- |
+| `room` (The Keeper's Room) | the stove, Commodore's dish, the arched window (the schooner coming on), the shelf with the green *Instructions to Light-Keepers*, Haskell's notice, the table (the reading lamp, the letter, the wick scissors lying by the lamp, the supper plate with a kipper), the wick box with Commodore asleep on it, the oil butt and its padlocked tap, the spiral stair | up the stair to the watch room |
+| `watch_room` (The Watch Room) | an atmosphere screen halfway up: the fog watch's standing desk, the barometer, a crate of spare lamp chimneys in straw, the arched window on the sea, and the empty oil can he set down at noon | down the stairwell, up the stair to the lamp room |
+| `lamp_room` (The Lamp Room) | the lamp inside its great lens (the burnt stub, the dry font, its states drawn over it), the station log on its shelf (the Board's order of duties), the scissors' empty hook, the glass with the sea and the schooner, the gallery door | down the hatch, out to the gallery |
+| `gallery` (The Gallery) | an atmosphere screen outside: the iron walkway round the lantern in the full gale, the waist-high rail, Halfmoon Ledge white from end to end, the schooner on the sea | back in through the door |
+
+What the player learns upstairs instead of from Amos: the lamp's Look reads what it needs from its own state (stub, wick, oil, match), the log gives the order (trim, wick, fill, light), and the gallery shows the ledge right across the schooner's course.
+
+## Puzzle chain
+
+1. **The matches.** He starts with **wet matches**. Use them on the hot **stove**: they dry in about 14 s (steam rises). Hand them: **dry matches**.
+2. **The notice.** Haskell's notice: the oil key is kept "per Regulation 14, Instructions to Light-Keepers".
+3. **The book.** The green *Instructions* came uncut; Hand it and one fold is slit and pasted shut over something flat and hard. Use the **wick scissors** from the table on it: the **brass key** inside page fourteen.
+4. **The oil.** The key opens the padlock on the oil butt's tap. The empty **oil can** is in the watch room halfway up (he left it there at noon); fill it at the open tap: the **full oil can**.
+5. **The wick.** **Commodore** takes nothing from a hand and nothing cold. Take the **kipper**, warm it on the stove, put it in his **dish**: he leaps down to eat. Hand the **wick box**: the **lamp wick**.
+6. **The lamp.** Up two flights. At the lamp: the **wick scissors** trim the stub, the **lamp wick** goes in, the **full can** fills the font (his pour pose), and a **dry match** lights it (his strike pose): the flame, the lens gold and turning, the beam on the sea, the schooner going about in the pane; then the payoff cutscene and the card. Wrong order is answered from the lamp ("It wants trimming out first", "Oil first").
+
+Steps 1, 2-4 and 5 can be done in any order. 23 points: notice 2, key 4, oil 4, cat 2, wick 2, matches 3, trim 1, fit 1, fill 1, lit 3. Ten bonus "keeper's asides" (`setting.max_bonus`) in all four rooms: the table, the letter, the whale book, Commodore, the notice try, the log, the hook, the fog book, the barometer and the sky. The first one heard says there are ten.
+
+**The schooner comes on.** Three timed events (`schooner_1`-`_3`) bring her nearer in three stages, drawn in code in every room's glass (and over the gallery's sea). Each room's window Look follows her distance; at the last stage Amos names what the lamp still lacks.
+
+## Items
+
+| Item | Where | Used on |
+| --- | --- | --- |
+| `wet_matches` | his pocket at the start | the stove |
+| `dry_matches` | the stove top, once dry | the lamp (and, fatally, the oil butt) |
+| `wick_scissors` | the table, by the reading lamp | the green book, the lamp |
+| `oil_key` (Brass Key) | inside page fourteen | the oil tap's padlock |
+| `oil_can` | the watch room's boards, by the chimney crate | the open oil tap |
+| `oil_can_full` | filled at the tap | the lamp |
+| `kipper` | the supper plate | the stove, then Commodore's dish |
+| `lamp_wick` | the wick box, once the cat is off it | the lamp |
+
+About 50 extra item-on-thing answers (`TRIES` in the generator) and an `item.fallback` for each item.
+
+## Deaths
+
+King's Quest V danger, every death fair: each is said or seen first, the first careless try only warns (a flag), the second is the card, played on him where he stands (`play_pose` with his own `blast` or `gale` set, held under the card):
+
+| Death | Room | The try | The warning |
+| --- | --- | --- | --- |
+| Regulation Fifteen | keeper's room | a dry match at the oil butt or its tap | the stencil, and the first match stopped |
+| Flash Point | keeper's room | the full can on the hot stove | "Kerosene on hot iron" |
+| Topped Up | keeper's room | the full can on the lit reading lamp | "that's how keepers' widows get their pensions" |
+| Nor'easter | keeper's room | Hand the window to hail her | the gale nearly takes the sash |
+| Over the Rail | gallery | Hand or Move the rail to wave her off | "the wind leans on me like a drunk. Waist-high, wet iron" |
+
+## Hero
+
+Amos Pell is a stocky lighthouse keeper in his sixties: a short white beard, a navy wool peacoat, a knitted grey cap, brown trousers and black boots. His voice is ElevenLabs library voice "McGrodes - Gentle", on Eleven v4.
+
+## Art (all made by the agent through the Gemini API)
+
+Every picture was made by the agent through `tools/advkit/imagegen.py`, each call logged in an `imagegen-log.jsonl` beside its output. The 480x270 redraw (Dec 17 2026) is eleven calls, about $0.74, in the house style: the keeper's room drawn first from text with only a pixel-size reference (the anchor), and every other picture with it attached: the lamp room, the watch room, the gallery (with the ending too), the ending, Amos's model sheet, side walk, front and back, poses, Commodore and the item sheet. The whole game, both versions: 25 calls, about $1.65. `scripts/prompts/pictures.json` lists every one with its prompt, references in order, model, aspect, cost and use.
+
+What happens in code:
+- Everything is read on each picture's own grid (2.865 picture pixels a game pixel, 480 across). Nothing is averaged or resampled (`check-pixel-art.py`).
+- Drawn pixel by pixel: the matchbox, the scissors lying flat on the table, the lamp's burnt stub, new wick and flame, Haskell's notice and the Regulation Fifteen stencil.
+- Idle life from the paintings: the stove fire, the reading lamp, the schooner's stages in every room's glass, the stair rails, the stairwell's and the hatch's glow, the lit lens and the beam, the surf on the ledge (`build_idle_life.py`).
+- Each floor is flood-filled from a mask with the furniture boxed out top to base (`build_floors.py`) and proved with `preview-hotspots --check --mask`.
+
+## Sound and voices
+
+All sound is synthesised in `scripts/make_audio.py` with `tools/sfx.py` and `tools/chiptune.py`: a storm bed for each room (rain and the stove below; louder rain halfway up; all glass at the top; the full gale and the surf outside), a D-minor theme and a D-major finale, wood footsteps, and the effects (pour, padlock, cat, hiss, stairs, snip, the gallery door, the lamp, the blast).
+
+Six voiced lines cover the payoffs: three opening lines, the key found, the cat jumping down and the win (Eleven v4, one generation per take, about 383 credits). The fourth opening line ("New wick, full can, dry match. Then ninety-one steps.") was dropped in the redraw rather than reworded: the lamp room now shows what it needs. No credits spent on the redraw. The other lines are subtitles (`metadata.lint.voice_pending`); `scripts/runbook.json` is the optional ask to voice them.
+
+## Proof
+
+- `node tools/validate-adventure.mjs adventures/halfmoon-ledge/adventure.json --showcase --strict`: 0 errors, 0 warnings; checklist 20 pass, 0 fail.
+- `python3 adventures/halfmoon-ledge/scripts/make.py prove`: exhaustive, 1,177 states, 0 soft-locked, a 19-action shortest win.
+- `node tools/playthrough/route-check.mjs halfmoon-ledge`: wins, 23 of 23.
+- `play.cjs` (and `--mouse`), `tour.cjs` (39 stops: the dip to black on the stair, every room, the lamp's states, the climax, the win and all five deaths) and `footsteps.cjs`.

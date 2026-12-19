@@ -576,10 +576,10 @@
 <body>
 
 <div class="toolbar">
-  <label>Scenario</label>
-  <select id="scenarioSelect"><option value="">Loading...</option></select>
+  <label>Adventure</label>
+  <select id="adventureSelect"><option value="">Loading...</option></select>
   <label>View</label>
-  <select id="viewSelect"><option value="">Pick scenario first</option></select>
+  <select id="viewSelect"><option value="">Pick adventure first</option></select>
   <label style="margin-left:8px">
     <input type="checkbox" id="showHotspots" checked style="margin-right:4px;vertical-align:middle;">
     Hotspots
@@ -650,7 +650,7 @@
 </div>
 
 <div class="statusbar">
-  <div class="hint" id="statusHint">Load a scenario to begin. Click + drag on empty space to draw a new hotspot box.</div>
+  <div class="hint" id="statusHint">Load an adventure to begin. Click + drag on empty space to draw a new hotspot box.</div>
   <div class="change-count" id="changeCount"></div>
   <div>960x720 coord space | viewport 960x540 | SCALE_Y=0.75</div>
 </div>
@@ -681,12 +681,12 @@
 // ============================================================
 // State
 // ============================================================
-let scenario = null;
-let scenarioId = '';
+let adventure = null;
+let adventureId = '';
 let currentViewId = '';
 let objects = [];       // { id, name, x, y, w, h, isNav, hasSprite, sprite, origX, origY, origW, origH }
 let character = null;   // { x, y, origX, origY, facing, sprite_set }
-let charConfig = null;  // scenario.character config
+let charConfig = null;  // adventure.character config
 let newBoxes = [];      // { id, x, y, w, h } — user-drawn boxes
 let selectedId = null;
 let selectedSpriteId = null; // for Sprites tab: '__character__' or object ID
@@ -723,16 +723,17 @@ function syncSpriteHitbox(obj) {
 // ============================================================
 async function init() {
   try {
-    const r = await fetch('/scenarios/manifest.json');
+    const r = await fetch('/adventures/manifest.json');
     const ids = await r.json();
-    const sel = document.getElementById('scenarioSelect');
+    const sel = document.getElementById('adventureSelect');
     sel.innerHTML = '<option value="">-- Select --</option>' +
       ids.map(id => `<option value="${id}">${id}</option>`).join('');
-    sel.onchange = () => loadScenario(sel.value);
-    const want = new URLSearchParams(location.search).get('scenario');  // /editor.html?scenario=<id> opens it
-    if (want && ids.includes(want)) { sel.value = want; loadScenario(want); }
+    sel.onchange = () => loadAdventure(sel.value);
+    const q = new URLSearchParams(location.search);
+    const want = q.get('adventure') || q.get('scenario');  // /editor.html?adventure=<id> opens it (?scenario= still works)
+    if (want && ids.includes(want)) { sel.value = want; loadAdventure(want); }
   } catch {
-    document.getElementById('scenarioSelect').innerHTML =
+    document.getElementById('adventureSelect').innerHTML =
       '<option value="">Failed to load manifest</option>';
   }
 
@@ -748,43 +749,43 @@ async function init() {
 }
 
 // ============================================================
-// Scenario / View loading
+// Adventure / View loading
 // ============================================================
-async function loadScenario(id) {
+async function loadAdventure(id) {
   if (!id) return;
-  scenarioId = id;
+  adventureId = id;
   try {
-    const r = await fetch(`/scenarios/${id}/scenario.json`);
-    scenario = await r.json();
-    charConfig = scenario.character || null;
+    const r = await fetch(`/adventures/${id}/adventure.json`);
+    adventure = await r.json();
+    charConfig = adventure.character || null;
 
     const sel = document.getElementById('viewSelect');
-    sel.innerHTML = scenario.views.map(v =>
+    sel.innerHTML = adventure.views.map(v =>
       `<option value="${v.id}">${v.name || v.id}</option>`
     ).join('');
     sel.onchange = () => loadView(sel.value);
-    loadView(scenario.views[0].id);
+    loadView(adventure.views[0].id);
   } catch (e) {
-    alert('Failed to load scenario: ' + e.message);
+    alert('Failed to load adventure: ' + e.message);
   }
 }
 
 function loadView(viewId) {
   cancelAllAnimations();
   currentViewId = viewId;
-  const view = scenario.views.find(v => v.id === viewId);
+  const view = adventure.views.find(v => v.id === viewId);
   if (!view) return;
 
   // Background — respect background_fit from the view JSON (default: cover)
   const bgFile = view.background_file || `backgrounds/${view.background_key}.webp`;
   const bgImg = document.getElementById('bgImage');
-  bgImg.src = `/scenarios/${scenarioId}/${bgFile}`;
+  bgImg.src = `/adventures/${adventureId}/${bgFile}`;
   bgImg.style.objectFit = view.background_fit || 'cover';
 
   // Objects
   objects = [];
   for (const objId of view.objects) {
-    const obj = scenario.objects.find(o => o.id === objId);
+    const obj = adventure.objects.find(o => o.id === objId);
     if (!obj) continue;
     const isNav = objId.startsWith('nav_');
     const entry = {
@@ -1044,7 +1045,7 @@ function renderObjSprite(vp, obj) {
   el.style.top = (screenY - renderH) + 'px';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/scenarios/${scenarioId}/${sp.file})`;
+  el.style.backgroundImage = `url(/adventures/${adventureId}/${sp.file})`;
   el.style.backgroundPosition = `${bgX}px 0px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
 
@@ -1128,7 +1129,7 @@ function renderCharacter(vp) {
   el.style.top = (screenY - renderH) + 'px';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/scenarios/${scenarioId}/${ss.file})`;
+  el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
   el.style.backgroundPosition = `${bgX}px ${bgY}px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
   if (mirrorFacing) {
@@ -1334,7 +1335,7 @@ function renderCharPreview() {
   el.className = 'sprite-el';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/scenarios/${scenarioId}/${ss.file})`;
+  el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
   el.style.backgroundPosition = `${bgX}px ${bgY}px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
   if (mirrorFacing) el.style.transform = 'scaleX(-1)';
@@ -1564,7 +1565,7 @@ function renderSpriteDetailPreview(id) {
     el.className = 'sprite-el';
     el.style.width = rw + 'px';
     el.style.height = rh + 'px';
-    el.style.backgroundImage = `url(/scenarios/${scenarioId}/${ss.file})`;
+    el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
     el.style.backgroundPosition = `${bgX}px ${bgY}px`;
     el.style.backgroundSize = `${sw}px ${sh}px`;
     if (mirror) el.style.transform = 'scaleX(-1)';
@@ -1587,7 +1588,7 @@ function renderSpriteDetailPreview(id) {
     el.className = 'sprite-el';
     el.style.width = rw + 'px';
     el.style.height = rh + 'px';
-    el.style.backgroundImage = `url(/scenarios/${scenarioId}/${sp.file})`;
+    el.style.backgroundImage = `url(/adventures/${adventureId}/${sp.file})`;
     el.style.backgroundPosition = `${bgX}px 0px`;
     el.style.backgroundSize = `${sw}px ${sh}px`;
     box.appendChild(el);
@@ -1618,7 +1619,7 @@ let floorActive = 'floor'; // 'floor' or the index of a blocked area
 let floorDrag = null;
 
 function floorLoad() {
-  const view = scenario && scenario.views.find(v => v.id === currentViewId);
+  const view = adventure && adventure.views.find(v => v.id === currentViewId);
   const wa = view && view.walk_area;
   floorData = wa ? JSON.parse(JSON.stringify({ floor: wa.floor || [], blocked: wa.blocked || [], depth_scale: wa.depth_scale || null }))
                  : { floor: [], blocked: [], depth_scale: null };
@@ -1663,7 +1664,7 @@ function renderFloor() {
   }
   const editing = floorEditing();
   svg.classList.toggle('editing', editing);
-  const showAlways = !!(scenario && scenario.views.find(v => v.id === currentViewId)?.walk_area);
+  const showAlways = !!(adventure && adventure.views.find(v => v.id === currentViewId)?.walk_area);
   svg.style.display = (editing || showAlways) ? '' : 'none';
   const pts = r => r.map(([x, y]) => `${x},${y * SCALE_Y}`).join(' ');
   let html = '';
@@ -1772,21 +1773,21 @@ function renderFloorPanel() {
     <p><label><input type="checkbox" ${floorGhostOpts.cursor ? 'checked' : ''} onchange="floorGhostOpts.cursor=this.checked;floorCursorGhost(null)"> Show him at the mouse (and on the point you drag)</label></p>
     <p><label><input type="checkbox" ${floorGhostOpts.samples ? 'checked' : ''} onchange="floorGhostOpts.samples=this.checked;renderFloor()"> Show sample figures across the floor</label></p>
     <h4>Check</h4>
-    ${probs.length ? probs.map(p => `<p class="fp-warn">• ${p}</p>`).join('') : '<p class="fp-ok">✓ Outline looks good. Run tools/validate-scenario.mjs for the full check.</p>'}
+    ${probs.length ? probs.map(p => `<p class="fp-warn">• ${p}</p>`).join('') : '<p class="fp-ok">✓ Outline looks good. Run tools/validate-adventure.mjs for the full check.</p>'}
     <h4>Perspective (optional)</h4>
     <p><label><input type="checkbox" ${ds ? 'checked' : ''} onchange="floorData.depth_scale=this.checked?{far_y:${Math.round(Math.min(...floorData.floor.map(p=>p[1]), 400) || 400)},far:0.7,near_y:720,near:1}:null;renderFloor()"> Make him smaller further away</label></p>
     ${ds ? `<p>At y <input type="number" id="fpFarY" value="${ds.far_y}" onchange="floorData.depth_scale.far_y=+this.value;renderFloor()"> scale × <input type="number" step="0.05" id="fpFar" value="${ds.far}" onchange="floorData.depth_scale.far=+this.value;renderFloor()"></p>
            <p>At y <input type="number" id="fpNearY" value="${ds.near_y}" onchange="floorData.depth_scale.near_y=+this.value;renderFloor()"> scale × <input type="number" step="0.05" id="fpNear" value="${ds.near}" onchange="floorData.depth_scale.near=+this.value;renderFloor()"></p>` : ''}
     <h4>Save</h4>
-    <button onclick="floorSave(this)">Save to scenario.json</button>
-    <p id="floorSaveStatus">${floorSaveMsg || "Writes this room's floor into the scenario file, refreshes where he appears when he walks in, and runs the validator. Needs the dev server."}</p>
+    <button onclick="floorSave(this)">Save to adventure.json</button>
+    <p id="floorSaveStatus">${floorSaveMsg || "Writes this room's floor into the adventure file, refreshes where he appears when he walks in, and runs the validator. Needs the dev server."}</p>
     <h4>JSON for this view</h4>
     <textarea id="floorJsonOut" readonly>${floorJson()}</textarea>
     <button onclick="(navigator.clipboard?navigator.clipboard.writeText(document.getElementById('floorJsonOut').value):Promise.reject()).then(()=>this.textContent='Copied',()=>{document.getElementById('floorJsonOut').select();this.textContent='Selected — press Ctrl+C'})">Copy JSON</button>
-    <p>Or paste it into this view in scenario.json yourself (replacing any existing <code>walk_area</code>).</p>`;
+    <p>Or paste it into this view in adventure.json yourself (replacing any existing <code>walk_area</code>).</p>`;
 }
 
-// --- Player preview: the character drawn where he would stand (docs: SCENARIO_SCHEMA → Walkable Areas) ---
+// --- Player preview: the character drawn where he would stand (docs: ADVENTURE_SCHEMA → Walkable Areas) ---
 // The player is always drawn over the painting, so the floor must be open floor: every figure has to look like
 // it stands ON the floor, never on or behind furniture.
 const floorGhostOpts = { cursor: true, samples: false };
@@ -1811,7 +1812,7 @@ function floorGhostStyle(el, x, y) {
   const dirs = ss.directions || ['down']; const row = Math.max(0, dirs.indexOf('down'));
   const w = fw * sc, h = fh * sc;
   Object.assign(el.style, { left: `${x - w / 2}px`, top: `${y * SCALE_Y - h}px`, width: `${w}px`, height: `${h}px`,
-    backgroundImage: `url(/scenarios/${scenarioId}/${ss.file})`, backgroundSize: `${(ss.columns || 1) * w}px ${(ss.rows || 1) * h}px`,
+    backgroundImage: `url(/adventures/${adventureId}/${ss.file})`, backgroundSize: `${(ss.columns || 1) * w}px ${(ss.rows || 1) * h}px`,
     backgroundPosition: `0px ${-row * h}px` });
   return true;
 }
@@ -1851,11 +1852,11 @@ async function floorSave(btn) {
   const wa = { floor: floorData.floor, blocked: floorData.blocked.filter(b => b.length >= 3), depth_scale: floorData.depth_scale };
   btn.disabled = true; status.innerHTML = 'Saving…';
   try {
-    const r = await fetch('/__editor/walk-area', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: scenarioId, view: currentViewId, walk_area: wa }) });
+    const r = await fetch('/__editor/walk-area', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adventure: adventureId, view: currentViewId, walk_area: wa }) });
     const res = await r.json();
     if (!r.ok) throw new Error(res.error || r.statusText);
-    const view = scenario.views.find(v => v.id === currentViewId); if (view) view.walk_area = res.walk_area;
-    floorSaveMsg = `<span class="fp-ok">✓ Saved to scenarios/${scenarioId}/scenario.json. ${res.arrivals} arrival spot(s) into this room refreshed.</span>` +
+    const view = adventure.views.find(v => v.id === currentViewId); if (view) view.walk_area = res.walk_area;
+    floorSaveMsg = `<span class="fp-ok">✓ Saved to adventures/${adventureId}/adventure.json. ${res.arrivals} arrival spot(s) into this room refreshed.</span>` +
       (res.findings.length ? res.findings.map(l => `<br><span class="fp-warn">• ${l.replace(/</g, '&lt;')}</span>`).join('') : '<br><span class="fp-ok">✓ The validator has nothing to say about this room.</span>');
     status.innerHTML = floorSaveMsg;
   } catch (err) {
@@ -2279,7 +2280,7 @@ function getChanges() {
 
   // Floor outline edited in the Floor tab
   if (typeof floorData !== 'undefined' && floorData) {
-    const saved = scenario.views.find(v => v.id === currentViewId)?.walk_area;
+    const saved = adventure.views.find(v => v.id === currentViewId)?.walk_area;
     const norm = wa => JSON.stringify({ floor: wa?.floor || [], blocked: (wa?.blocked || []).filter(b => b.length >= 3), depth_scale: wa?.depth_scale || null });
     if (norm(floorData) !== norm(saved)) changes.push({ type: 'floor', walk_area: JSON.parse(`{${floorJson()}}`).walk_area });
   }
@@ -2302,7 +2303,7 @@ function getExportText(tabIdx) {
   if (tabIdx === 0) {
     // Human-readable changes
     let text = `=== HOTSPOT EDITOR EXPORT ===\n`;
-    text += `Scenario: ${scenarioId}\n`;
+    text += `Adventure: ${adventureId}\n`;
     text += `View: ${currentViewId}\n`;
     text += `Date: ${new Date().toISOString()}\n`;
     text += `Changes: ${changes.length}\n\n`;
@@ -2348,21 +2349,21 @@ function getExportText(tabIdx) {
   } else if (tabIdx === 1) {
     // JSON patch
     return JSON.stringify({
-      scenario: scenarioId,
+      adventure: adventureId,
       view: currentViewId,
       changes: changes,
     }, null, 2);
 
   } else {
     // Full view JSON
-    const view = scenario.views.find(v => v.id === currentViewId);
+    const view = adventure.views.find(v => v.id === currentViewId);
     if (!view) return '(no view loaded)';
 
     const viewCopy = JSON.parse(JSON.stringify(view));
 
     // Apply position changes to objects
     for (const obj of objects) {
-      const scenObj = scenario.objects.find(o => o.id === obj.id);
+      const scenObj = adventure.objects.find(o => o.id === obj.id);
       if (scenObj) {
         const patched = JSON.parse(JSON.stringify(scenObj));
         patched.position = { x: obj.x, y: obj.y };
@@ -2599,11 +2600,11 @@ async function narrLoadVoices() {
 }
 
 function narrRefresh() {
-  if (!scenario) {
-    document.getElementById('narrList').innerHTML = '<div style="padding:12px;color:var(--text-dim);">Load a scenario first.</div>';
+  if (!adventure) {
+    document.getElementById('narrList').innerHTML = '<div style="padding:12px;color:var(--text-dim);">Load an adventure first.</div>';
     return;
   }
-  narrEntries = narrExtractText(scenario);
+  narrEntries = narrExtractText(adventure);
   narrAudioCache = {};
 
   const cats = {};
@@ -2649,8 +2650,8 @@ function narrUpdateFilterBtns() {
 function narrGetFiltered() {
   if (narrFilter === 'all') return narrEntries;
   if (narrFilter === '_view') {
-    if (!currentViewId || !scenario) return [];
-    const view = scenario.views.find(v => v.id === currentViewId);
+    if (!currentViewId || !adventure) return [];
+    const view = adventure.views.find(v => v.id === currentViewId);
     if (!view) return [];
     const objIds = new Set(view.objects || []);
     return narrEntries.filter(e => {
@@ -2904,12 +2905,12 @@ async function narrDownloadZip() {
   const blob = new Blob([zip], { type: 'application/zip' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${scenarioId || 'scenario'}-voiceover.zip`;
+  a.download = `${adventureId || 'adventure'}-voiceover.zip`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
 
-// Restore saved API key and wire up scenario reload hook
+// Restore saved API key and wire up adventure reload hook
 function narrInit() {
   try {
     const saved = localStorage.getItem('narr_api_key');
@@ -2920,10 +2921,10 @@ function narrInit() {
   });
 }
 
-// Hook into scenario loading to refresh narration entries
-const _origLoadScenario = loadScenario;
-loadScenario = async function(id) {
-  await _origLoadScenario(id);
+// Hook into adventure loading to refresh narration entries
+const _origLoadAdventure = loadAdventure;
+loadAdventure = async function(id) {
+  await _origLoadAdventure(id);
   narrRefresh();
 };
 

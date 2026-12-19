@@ -1,0 +1,591 @@
+#!/usr/bin/env python3
+"""The Wreck of the Marguerite: every sprite, prop and icon, from Gemini's raw sheets to the game's 480x270 grid.
+
+Each raw sheet is keyed, cut into figures (connected pieces) and READ on a grid whose step makes the figure the size it
+is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never resampled), so one
+sprite pixel is one room pixel at `scale: 2.0` (the method of Follow the Water's build_sprites.py).
+
+    sprites/raw/ida_sheet3.png       Ida, 19 figures on three rows (prompts/ida_sheet3.txt, refs the cabin painting and
+                                     ref_layout_ida.png, the mannequin guide from layout_guide.py that sets every
+                                     figure's place and height): idle front, side, back; four toward us; four side
+                                     steps; three away; four swim strokes (glide, pull, kick, recover); lying down
+    sprites/raw/poses_people3.png    21 figures (prompts/poses_people3.txt, refs ref_layout_poses.png): kneel, pry,
+                                     hammer, spanner, reach, on the line, floating front and 3/4, slumped; Sully
+                                     walking (two), at the charge, pointing up; Teo at the pump (two), talking; Odile
+                                     sitting, with Pomme; Teo's and Odile's portraits
+    sprites/raw/sea_life.png         the grouper (three), the lamp, a turtle (two), an eagle ray (two) (its Sully
+                                     figures are no longer read)
+    sprites/raw/boats.png            the liner lit, the liner (darkened here), the Varga launch, the Corbett launch
+    items/raw/items_a.png, items_b.png   the icons, twelve each
+
+Each group of figures is read at the drawing's own grid (GRID, 2.865 picture pixels a block: Gemini copies the block
+size of the room attached), or coarser only where it was drawn taller than it stands in the game (step_for()).
+Older sheets come back on a blue gradient with lighter panels, not #0000FF: they are keyed
+by their distance from the blue around each pixel, and blue-dominant pixels are dropped (key()).
+
+Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_adventure.py:
+    sprites/ida_idle.png (2 cols: still, breath; rows down, right, up), ida_walk.png (4 cols; right, down, up),
+    ida_float.png (2 cols) and ida_swim.png (6 cols: one stroke), each with per-frame hose anchors; ida_collapse,
+    ida_sink, ida_lift, ida_settle, ida_<pose>.png, sprites/ida.json (stride, chest points)
+    sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
+    sprites/sully.png (walk), sully_charge.png, sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
+    sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
+    sprites/prop_<name>.png   props read small from the icons' art (the basket, Pomme in the bunk, the tin, ...)
+    sprites/bubbles.png, fish.png   small life drawn here pixel by pixel
+    items/<item>.png          inventory icons
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from advkit import pixgrid as P, sprites as S
+
+os.chdir(SCN)
+HERO_H = 93          # Ida standing in her boots, helmet to soles, in game pixels (a third of the 270-pixel picture)
+SCALE = 2.0
+OUTLINE = (20, 22, 34)
+
+
+def key(path, thresh=46, pure=False):
+    """(rgb, mask): figure pixels on a blue screen. Pure #0000FF sheets key by blueness; the cheap model's gradient
+    sheets by distance from the median background around each pixel, minus anything strongly blue-dominant."""
+    rgb = S.load_rgb(path)
+    r, g, b = [rgb[..., i].astype(int) for i in range(3)]
+    bluish = (b > r + 55) & (b > g + 28)
+    if pure:
+        return rgb, ~bluish
+    small = rgb[::8, ::8].astype(float)
+    bg = np.stack([ndimage.median_filter(small[..., c], size=25, mode='nearest') for c in range(3)], -1)
+    bg = np.repeat(np.repeat(bg, 8, 0), 8, 1)[:rgb.shape[0], :rgb.shape[1]]
+    d = np.sqrt(((rgb - bg) ** 2).sum(2))
+    mask = (d > thresh) & ~(bluish & (d < 140))
+    mask = ndimage.binary_opening(mask, iterations=1)
+    return rgb, mask
+
+
+def figures(path, min_px=3000, row_height=None, group=0, pure=False, **kw):
+    rgb, mask = key(path, pure=pure, **kw)
+    return rgb, S.components(mask, min_px, row_height, group)
+
+
+def fringe(cell):
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    blue = al & (rgb[..., 2] - rgb[..., :2].max(2) > 60) & (rgb[..., 2] > 120)
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 30)
+    c[blue, :3] = OUTLINE
+    return c
+
+
+def read(rgb, piece, step):
+    sl, own = piece
+    own = ndimage.binary_fill_holes(own)
+    crop = S.rgba(rgb, sl, own)
+    g = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+
+
+def h(piece):
+    return piece[0][0].stop - piece[0][0].start
+
+
+def w(piece):
+    return piece[0][1].stop - piece[0][1].start
+
+
+def breath(cell):
+    cell = np.concatenate([np.zeros((1,) + cell.shape[1:], np.uint8), cell])
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top, cut = ys[0], ys[0] + int((ys[-1] - ys[0]) * 0.5)
+    out = cell.copy()
+    out[top - 1:cut] = cell[top:cut + 1]
+    return out
+
+
+def save(cells, name, **kw):
+    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
+
+
+def helmet(cell):
+    """The helmet's copper in a frame: the biggest copper piece (not the boots' brass)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    return lab == (1 + int(np.argmax(ndimage.sum(copper, lab, range(1, n + 1)))))
+
+
+def hose(cell):
+    """Where her air hose (the view's character.tether, `anchor: "hose"`) clips on in a frame: the middle of the
+    helmet's copper, wherever the frame has it (upright, on a stroke, on her knees, face down on the bottom, on the
+    line). The line is drawn behind her, so it leaves the helmet's rim toward the launch on every frame."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    sizes = ndimage.sum(copper, lab, range(1, n + 1))
+    keep = np.isin(lab, 1 + np.nonzero(sizes >= 30)[0])
+    ys, xs = np.nonzero(keep)
+    top = ys.min()
+    # the helmet is the highest copper in every frame (the breastplate joins it below on the frames toward us, and
+    # is the bigger piece on the float): the copper in a band one helmet tall from its top
+    band = ys < top + HELMET_PX
+    return [int(round(xs[band].mean())), int(round(ys[band].mean()))]
+
+
+HELMET_PX = 20      # the helmet's height in frame pixels, measured on the idle frames
+
+
+def hoses(rows):
+    """One hose point per frame, rows of them (the anchors shape: one list per row)."""
+    rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
+    return {'hose': [[hose(c) for c in r] for r in rows]}
+
+
+def chest(cell):
+    """The middle of her brass breastplate in a frame: the figure's centre column at 36% of the way down it."""
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    y = int(ys[0] + (ys[-1] - ys[0]) * 0.36)
+    xs = np.nonzero(al[y])[0]
+    return [int((xs[0] + xs[-1]) // 2), y]
+
+
+# ── Ida ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Redrawn Dec 18 2026 (the owner: the first Ida was "too blurry"): drawn simple and bold AT the game's pixel size, on
+# the rooms' own grid, so each sheet is read one cell per room pixel (GRID) and nothing is read down. Two sheets, each
+# laid out by a mannequin guide (scripts/layout_guide.py) that fixes every figure's place, pose and size:
+#   ida_sheet3.png     row 1 idle front, side, back, the walk toward us (4); row 2 the side walk (4), the walk away (3);
+#                      row 3 four breaststrokes and lying face down
+#   poses_people3.png  row 1 kneel, pry, hammer, spanner, reach up afloat, on the line, float toward us, float side-on;
+#                      row 2 slumped on her knees, Sully (walk 2, charge, point), Teo (pump down, up, talking);
+#                      row 3 Odile sitting, with the doll, the portraits of Teo, Odile in her hat (and one unused)
+GRID = 2.865         # the rooms' pixel size in Gemini's 1376x768 pictures (build_rooms.py checks every room is on it)
+
+
+def step_for(pieces, tall):
+    """The read step for a group of figures: the grid's own, unless Gemini drew them taller than they stand in the
+    game, then the step that makes their median height `tall` (never finer than the grid: no cell is read twice)."""
+    return max(GRID, float(np.median([h(p) for p in pieces])) / tall)
+
+
+I_RGB, IS = figures('sprites/raw/ida_sheet3.png', 1200, row_height=280, pure=True)
+P_RGB, PS = figures('sprites/raw/poses_people3.png', 1200, row_height=290, pure=True, group=4)
+assert len(IS) == 19 and len(PS) == 21, (len(IS), len(PS))
+k_i1 = step_for(IS[0:7], HERO_H)                  # row 1 came out 99 cells tall: read at 94
+k_i2 = step_for(IS[7:14], HERO_H)                 # row 2 at 93: its own grid
+k_sw = k_i2
+k_p = step_for([PS[i] for i in (2, 3)], HERO_H - 2)    # the hammer and the spanner stand a little braced
+idle_front, idle_side, idle_back = [read(I_RGB, IS[i], k_i1) for i in (0, 1, 2)]
+from walk_legs import swap_legs
+
+
+def suit(rgb, a):
+    """Her diving dress: tan canvas (red and green close, both over blue; not skin, where red leads) or its teal
+    shading."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    tan = (r > g - 5) & (r - g < 30) & (g > b + 8) & (r + g + b > 200)
+    teal = (g > r + 5) & (b > r) & (r + g + b > 90)
+    return tan | teal
+
+
+def lit(rgb):
+    return rgb[..., 0] > rgb[..., 1] - 5          # the tan, lit side (the teal shade has green over red)
+
+
+# The side walk's far-leg half (walk_legs.swap_legs): Gemini drew the near (tan) leg in front on both strides, so
+# frame 3 (the stride with the near arm forward) trades the legs' colours: the far, teal leg leads. The second pass
+# stays as drawn: in the new art the passing leg is hidden behind the standing one from hip to boot (one leg's
+# silhouette), and trading colours there only broke the leg into tan and teal patches.
+A, B, C, D = [read(I_RGB, IS[i], k_i2) for i in (7, 8, 9, 10)]
+walk_r = [A, B, swap_legs(C, 'contact', cloth=suit, near=lit, legs_from=0.5, wedge=0.1, boots=False), D]
+walk_d = [read(I_RGB, IS[i], k_i1) for i in (3, 4, 5, 6)]
+walk_u = [read(I_RGB, IS[i], k_i2) for i in (11, 12, 13, 12)]
+k_swim = k_i2
+# the breaststroke in order: glide (arms ahead), pull (arms swept back), the kick drawn up (knees bent), recover
+# (hands coming forward past the helmet, the legs kicking straight), back to the glide
+swims = [read(I_RGB, IS[i], k_swim) for i in (14, 16, 15, 17)]
+lying = read(I_RGB, IS[18], k_swim)
+
+
+def unpole(cell):
+    """Take out a line Gemini drew through a pose although the prompt said not to (the shot line in the rope frame):
+    the column of flat grey running the cell's height and its dark outline either side. Where the line crossed her
+    body the gap takes the colour beside it; where it ran in the open it goes."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    grey = al & (np.ptp(rgb, axis=2) < 16) & (rgb.mean(2) > 95) & (rgb.mean(2) < 150)
+    x = int(np.argmax(grey.sum(0)))
+    dark = al & (rgb.sum(2) < 110)
+    for y in range(c.shape[0]):
+        for xx, from_x in ((x - 1, x - 2), (x, x - 2), (x + 1, x + 2)):
+            if not (grey[y, xx] if xx == x else dark[y, xx]):
+                continue
+            inside = al[y, x - 2] and al[y, x + 2] and not grey[y, x - 2] and not grey[y, x + 2]
+            c[y, xx] = c[y, from_x] if inside else 0
+    al = c[..., 3] > 0
+    for y in range(c.shape[0]):           # what is left of the line above her fists: rows a pixel or three wide
+        if al[y].sum() > 3:
+            break
+        c[y] = 0
+    return S.crop_to_content(c)
+
+
+pose = {n: read(P_RGB, PS[i], k_p) for n, i in (('kneel', 0), ('pry', 1), ('hammer', 2), ('spanner', 3),
+                                                 ('reach', 4), ('rope', 5), ('slump', 8))}
+pose['rope'] = unpole(pose['rope'])
+# afloat toward us: frame 8 (her face in the window, socks dangling; frame 7's window came out empty)
+pose['float'] = read(P_RGB, PS[7], step_for([PS[7]], HERO_H))
+
+all_cells, W, H = S.cells([idle_front, breath(idle_front), idle_side, breath(idle_side), idle_back, breath(idle_back),
+                           *walk_r, *walk_d, *walk_u], anchor='feet', pad=1)
+if W % 2:      # an even cell, so a hose point mirrored for the left-facing frames (FW - x) lands on its own pixel
+    all_cells = [np.pad(c, ((0, 0), (0, 1), (0, 0))) for c in all_cells]
+    W += 1
+idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
+walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
+save(idle, 'ida_idle', frame_rate=1.5, directions=['down', 'right', 'up'], anchors=hoses(idle))
+save(walk, 'ida_walk', frame_rate=0, directions=['right', 'down', 'up'], anchors=hoses(walk))
+from advkit import walk as walkkit
+stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
+
+# Floating: the float frame (toward us, socks dangling) and the four breaststrokes, one cell size for both sets.
+# Anchored at the feet, so the figure's bottom sits on the floor point the engine walks.
+fl = pose['float']
+fcells, FW, FH = S.cells([fl, breath(fl), *swims], anchor='feet', pad=1)
+# Her air hose (the view's character.tether, `anchor: "hose"`) clips onto her helmet on every frame: each stroke is
+# moved inside its cell so its hose point lands exactly on the upright float's, on the cell's middle column, so a
+# stroke, a turn (the frame mirrored) or a stop never moves the line's end. The cell grows so the strokes fit.
+PADX = 40
+fcells = [np.pad(c, ((24, 0), (PADX, PADX), (0, 0))) for c in fcells]
+FW += 2 * PADX
+FH += 24
+HOSE_AT = (FW // 2, hose(fcells[0])[1])
+
+
+def helmet_on_hose(cell, by=None):
+    hx, hy = hose(by if by is not None else cell)
+    dx, dy = int(round(HOSE_AT[0] - hx)), int(round(HOSE_AT[1] - hy))
+    ys, xs = np.nonzero(cell[..., 3] > 0)
+    assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0 and ys.max() + dy < FH, (dx, dy)
+    out = np.zeros_like(cell)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+fcells = [helmet_on_hose(fcells[0]), helmet_on_hose(fcells[1], by=fcells[0])] + [helmet_on_hose(c) for c in fcells[2:]]
+# crop the cell to what the frames use (the shared padding was generous), keeping the hose on the middle column
+used = np.nonzero(np.any([c[..., 3] > 0 for c in fcells], axis=0))
+top = int(used[0].min()) - 1
+half = int(max(HOSE_AT[0] - used[1].min(), used[1].max() - HOSE_AT[0])) + 2
+fcells = [c[top:, HOSE_AT[0] - half:HOSE_AT[0] + half] for c in fcells]   # even: the hose x is its own mirror (FW - x)
+FH, FW = fcells[0].shape[:2]
+HOSE_AT = (half, HOSE_AT[1] - top)
+
+# Afloat she hovers HOVER pixels off the floor point (her shadow stays on the floor under her), and she gets there
+# slowly: the lift (boots off) rises from her standing frame, boots and all, until its helmet meets the float's, then
+# the float's own figure rises the last few pixels; the settle (boots on) is the same frames backwards. The hose's
+# end rides the helmet the whole way, so taking the boots off or putting them on never makes the line jump.
+HOVER = 5
+fcells = [np.pad(c, ((0, HOVER), (0, 0), (0, 0))) for c in fcells]
+FH += HOVER
+
+
+def in_float_cell(cell, raise_px=0, toward=1.0):
+    """A frame in the float cell, its feet raise_px above the floor point; sideways, `toward` of the way from where
+    the frame stands in its own cell (centred on the same point) to its hose point on the float's column."""
+    hx, _ = hose(cell)
+    ys, xs = np.nonzero(cell[..., 3] > 0)
+    own = (FW - cell.shape[1]) / 2
+    dx = int(round(own + toward * (HOSE_AT[0] - hx - own)))
+    dy = (FH - 1 - raise_px) - ys.max()
+    assert xs.min() + dx >= 0 and xs.max() + dx < FW and ys.min() + dy >= 0, (dx, dy)
+    out = np.zeros((FH, FW, 4), cell.dtype)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+stand = all_cells[0]                                           # her idle frame toward us
+rise = (FH - 1 - HOVER - int(np.nonzero(fcells[0][..., 3].any(1))[0][0])) \
+    - (H - 1 - int(np.nonzero(stand[..., 3].any(1))[0][0]))    # how far her helmet climbs before the float takes over
+rise = max(rise, 0)
+steps = sorted({round(rise * k / 4) for k in range(5)})
+LIFT = [in_float_cell(stand, raise_px=r, toward=k / max(1, len(steps) - 1)) for k, r in enumerate(steps)] \
+    + [in_float_cell(fcells[0], raise_px=h) for h in (1, 3)] + [fcells[0]]
+LIFT = [LIFT] * 3                                              # toward us whatever way she faced (play_pose facing)
+save(LIFT, 'ida_lift', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(LIFT))
+SETTLE = [row[::-1] for row in LIFT]
+save(SETTLE, 'ida_settle', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SETTLE))
+S1, S2, S3, S4 = fcells[2:6]
+# afloat and still, side-on she holds the glide (the stroke the swim starts from, so a start or stop never pops)
+FLOAT = [[S1, S1], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
+# six frames, 1.2 s a stroke: the glide holds half of it, then the pull, the kick drawn up and the recovery are quick
+# (an even count, as every walk cycle here)
+SWIM = [[S1, S1, S1, S2, S3, S4], [fcells[0]] * 3 + [fcells[1]] * 3, [fcells[0]] * 3 + [fcells[1]] * 3]
+SWIM_FPS = 5
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right', 'down', 'up'], anchors=hoses(FLOAT))
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right', 'down', 'up'], anchors=hoses(SWIM))
+
+# collapsing where she stands (the deaths, play_pose sprite_set): standing, slumped on her knees, face down on the
+# bottom; afloat, she sinks from the float to her knees and down. One cell size for all, feet at the bottom centre,
+# so the lying body spreads both ways from where she stood. Each starts on the frame she was showing, row by row as
+# her idle and float sets do (right, down, up), so the pose never pops at its start.
+ccells, CW, CH = S.cells([idle_side, pose['slump'], lying, idle_front, idle_back], anchor='feet', pad=1)
+if CW % 2:
+    ccells = [np.pad(c, ((0, 0), (0, 1), (0, 0))) for c in ccells]
+    CW += 1
+kneel_c, lying_c = ccells[1], ccells[2]
+COLLAPSE = [[ccells[0], kneel_c, lying_c], [ccells[3], kneel_c, lying_c], [ccells[4], kneel_c, lying_c]]
+save(COLLAPSE, 'ida_collapse', frame_rate=3, directions=['right', 'down', 'up'], loop=False, anchors=hoses(COLLAPSE))
+# the sink in the float sheet's own cell (feet at the same bottom centre), so its first frame is the float's own
+GW, GH = max(FW, CW), max(FH, CH)
+
+
+def into(c, w, hgt):
+    return np.pad(c, ((hgt - c.shape[0], 0), ((w - c.shape[1]) // 2, (w - c.shape[1] + 1) // 2), (0, 0)))
+
+
+SINK = [[into(f, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)] for f in (S1, fcells[0], fcells[0])]
+save(SINK, 'ida_sink', frame_rate=2.5, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SINK))
+
+POSES = {}
+for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
+    (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
+    save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
+    POSES[name] = {'frame_width': PW, 'frame_height': PH}
+
+anchors = {
+    'idle': [[chest(c) for c in row] for row in idle],
+    'walk': [[chest(c) for c in row] for row in walk],
+    'float': [[chest(c) for c in row] for row in FLOAT],
+    'swim': [[chest(c) for c in row] for row in SWIM],
+}
+json.dump({'stride_px': stride_px, 'frame_width': W, 'frame_height': H, 'float_size': [FW, FH], 'poses': POSES,
+           'chest': anchors}, open('sprites/ida.json', 'w'), indent=1)
+
+# ── the people on the launch, and Sully (poses_people3.png, the same simple, bold drawing as Ida) ─────────────
+TEO_H, ODILE_H = 80, 60                       # Teo standing; Odile sitting, hat to heel
+
+
+def uncrank(cell):
+    """Take out the pump's crank Gemini drew in Teo's fists although the prompt said not to: everything right of his
+    fists in the rows of his hands (his feet, below, stay)."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    skin = (c[..., 3] > 0) & (rgb[..., 0] > rgb[..., 1] + 25) & (rgb[..., 1] > rgb[..., 2] + 8) & (rgb[..., 0] > 150)
+    rows = np.nonzero(skin[int(c.shape[0] * 0.4):int(c.shape[0] * 0.75)].any(1))[0] + int(c.shape[0] * 0.4)
+    band = slice(rows.min() - 2, rows.max() + 14)
+    x0 = int(np.nonzero(skin[band].any(0))[0].max()) + 2
+    c[band, x0:] = 0
+    return S.crop_to_content(c)
+
+
+def lean_in(cell, drop=2, at=0.56):
+    """The pump stroke's other half: everything above his belt (head, arms and fists) down `drop` pixels onto the
+    handle, his legs where they were. The sheet's second Teo threw both arms over his head instead of pumping."""
+    c = cell.copy()
+    wy = int(c.shape[0] * at)
+    upper = cell[:wy].copy()
+    c[:drop] = 0
+    m = upper[..., 3] > 0
+    c[drop:wy + drop][m] = upper[m]
+    return c
+
+
+teo0 = S.mirror(uncrank(read(P_RGB, PS[13], step_for([PS[13], PS[15]], TEO_H))))   # he faces LEFT, to the pump
+teo = [teo0, lean_in(teo0)]
+tc, _, _ = S.cells(teo, anchor='feet', pad=1)
+save([tc[0], tc[1]], 'teo', frame_rate=1.4)
+k_od = step_for([PS[16], PS[17]], ODILE_H)
+oc, _, _ = S.cells([read(P_RGB, PS[i], k_od) for i in (16, 17)], anchor='feet', pad=1)
+save([oc[0]], 'odile', frame_rate=0)
+save([oc[1]], 'odile_doll', frame_rate=0)
+os.makedirs('portraits', exist_ok=True)
+for i, who in ((18, 'teo'), (19, 'odile')):
+    pc = read(P_RGB, PS[i], GRID)
+    Image.fromarray(np.repeat(np.repeat(pc, 3, 0), 3, 1), 'RGBA').save(f'portraits/{who}.png')
+
+def uncoil(cell):
+    """Sully's first walking frame carries a coil of rope over his coat that the second hasn't (it would blink on and
+    off as he walks): below his hand, the coat's near side is filled with the coat's own brown up to its outline,
+    and the strands hanging past its edge go."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    skin = al & (rgb[..., 0] > 150) & (rgb[..., 0] - rgb[..., 2] > 50)
+    H_, W_ = al.shape
+    hand = np.nonzero(skin[:int(H_ * 0.7), :W_ // 2])
+    y0, y1 = int(hand[0].max()) + 1, int(H_ * 0.78)
+    edge = int(np.nonzero(al[int(hand[0].min()) - 2])[0].min())   # the coat's near edge just above the hand
+    x2 = int(hand[1].max()) + 3
+    patch = rgb[y0:y1, x2:x2 + 6].reshape(-1, 3)[al[y0:y1, x2:x2 + 6].reshape(-1)]
+    fill = np.median(patch, axis=0).astype(np.uint8)    # the coat's own brown beside the coil
+    for y in range(y0, y1):
+        for x in range(0, x2):
+            if x < edge:
+                c[y, x] = 0
+            elif x == edge:
+                c[y, x] = (24, 16, 12, 255)              # the coat's outline
+            else:
+                c[y, x, :3], c[y, x, 3] = fill, 255
+    return S.crop_to_content(c)
+
+
+k_sully = step_for([PS[9], PS[10], PS[12]], HERO_H)
+sully = [read(P_RGB, PS[i], k_sully) for i in (9, 10, 11, 12)]
+sully[0] = uncoil(sully[0])
+sc, _, _ = S.cells(sully, anchor='feet', pad=1)
+save([sc[0], sc[1]], 'sully', frame_rate=2)
+save([sc[2]], 'sully_charge', frame_rate=0)
+save([sc[3]], 'sully_point', frame_rate=0)
+
+# ── the sea's creatures ─────────────────────────────────────────────────────────────────────────────────────────
+sl_rgb, sl = figures('sprites/raw/sea_life.png', 1500, row_height=260, group=3)
+assert len(sl) == 12, len(sl)
+GROUPER_W = 104
+gr = [read(sl_rgb, sl[i], w(sl[i]) / GROUPER_W) for i in (4, 5, 6)]
+gc, _, _ = S.cells(gr, anchor='feet', pad=1)
+save([gc[0], gc[1]], 'grouper', frame_rate=1.2)
+save([gc[2]], 'grouper_gape', frame_rate=0)
+lamp = read(sl_rgb, sl[7], h(sl[7]) / 11)
+save([lamp], 'lamp_on', frame_rate=0)
+tt = [read(sl_rgb, sl[i], w(sl[i]) / 30) for i in (8, 9)]
+tcs, _, _ = S.cells(tt, anchor='feet', pad=1)
+save(tcs, 'turtle', frame_rate=2)
+rr = [read(sl_rgb, sl[i], w(sl[i]) / 34) for i in (10, 11)]
+rcs, _, _ = S.cells(rr, anchor='feet', pad=1)
+save(rcs, 'ray', frame_rate=2)
+
+# ── boats, for the opening and the ending ───────────────────────────────────────────────────────────────────────
+bt_rgb, bt = figures('sprites/raw/boats.png', 1500, row_height=300, group=10)
+assert len(bt) == 4, len(bt)
+liner = read(bt_rgb, bt[0], w(bt[0]) / 120)
+dark = read(bt_rgb, bt[1], w(bt[1]) / 120)
+rgb = dark[..., :3].astype(int)
+lit = (dark[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 1] > 130) & (rgb[..., 2] < 140)
+dark[lit, :3] = (34, 38, 52)                   # every window put out: the same ship after the strike
+lc, _, _ = S.cells([liner, dark], anchor='feet', pad=1)
+# A ship sits IN the sea, never on top of it (the owner, Dec 17 2026): the hull is cut at its waterline, a third of the
+# way up from the keel, so the sea painted behind it shows where the bottom of the hull would be.
+lit_cell = lc[0]
+ys = np.nonzero((lit_cell[..., 3] > 0).any(1))[0]
+deck = 48                                        # the main deck's rail, in the sheet's rows (the hull runs 48..keel)
+WATERLINE = ys[-1] - (ys[-1] - deck + 1) // 3    # the last row above the sea: the keel, the red boot-top and the bottom
+afloat = lit_cell[:WATERLINE + 1].copy()         # third of the hull go under
+
+
+def wash(cell, row, colour=(150, 172, 204)):
+    """The sea lapping at the hull along the waterline: every other hull pixel on the last row goes pale."""
+    c = cell.copy()
+    xs = np.nonzero(c[row, :, 3] > 0)[0]
+    for x in xs[::2]:
+        c[row, x, :3] = colour
+    if len(xs):
+        c[row, xs[-1], :3] = colour              # the bow's own little wave
+    return c
+
+
+save([wash(afloat, WATERLINE)], 'liner_lit', frame_rate=0)
+# the same ship struck: every window put out, the smoke gone, sinking bow first THROUGH the surface. Each frame is
+# tilted and lowered in code (nearest pixels) and cut at the same waterline, so the sea swallows the hull instead of the
+# hull sliding down in front of the sea; the intro plays the frames in place.
+struck = lit_cell.copy()
+rgb = struck[..., :3].astype(int)
+windows = (struck[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 1] > 130) & (rgb[..., 2] < 180)
+struck[windows, :3] = (34, 38, 52)
+struck[:27, :90] = 0                              # the smoke trail (the mast, right of it, stays)
+struck[:32, :58] = 0
+SINK_FRAMES, TILT, M = 18, 14.0, 24
+tall = np.zeros((struck.shape[0] + 2 * M, struck.shape[1] + 2 * M, 4), np.uint8)
+tall[M:M + struck.shape[0], M:M + struck.shape[1]] = struck
+wl = M + WATERLINE                                # the waterline row in the padded frame
+top = M + int(np.nonzero((struck[..., 3] > 0).any(1))[0][0])
+frames = []
+for k in range(SINK_FRAMES):
+    t = k / (SINK_FRAMES - 1)
+    ang = TILT * min(1.0, t / 0.55)
+    down = int(round((wl - top + 14) * t * t))    # slow at first, then gone (the mast's tip under by the last frame)
+    turned = np.stack([ndimage.rotate(tall[..., c], -ang, reshape=False, order=0, mode='constant', cval=0)
+                       for c in range(4)], -1)
+    sunk = np.zeros_like(turned)
+    sunk[down:] = turned[:turned.shape[0] - down]
+    cell = sunk[:wl + 1].copy()
+    cell[..., 3] = np.where(cell[..., 3] > 0, 255, 0)
+    if (cell[wl, :, 3] > 0).any():                # foam where the hull breaks the surface
+        xs = np.nonzero(cell[wl, :, 3] > 0)[0]
+        for x in range(max(0, xs[0] - 2), min(cell.shape[1], xs[-1] + 3)):
+            if (x + k) % 3:
+                cell[wl, x] = (186, 204, 226, 255)
+        cell[wl - 1, xs[::3], :3] = (150, 172, 204)
+    frames.append(cell)
+save(frames, 'liner_dark', frame_rate=6)
+# ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
+NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
+           'spanner', 'lard', 'ledger_page', 'oilskin']
+NAMES_B = ['sealed_cylinder', 'morse_card', 'spoon', 'locket', 'pocket_watch', 'log_page', 'boots', 'tin',
+           'tin_open', 'basket', 'charge']
+ICON_CELLS = 30
+SHEET_ONLY = {'boots', 'tin', 'tin_open', 'basket', 'charge'}
+art = {}
+for path, names, rh in (('items/raw/items_a.png', NAMES_A, 280), ('items/raw/items_b.png', NAMES_B, 250)):
+    rgb, its = figures(path, 1000, row_height=rh, group=6)
+    its = [p for p in its if max(h(p), w(p)) > 40]
+    assert len(its) == len(names), (path, len(its))
+    for (sl_, own), name in zip(its, names):
+        art[name] = S.rgba(rgb, sl_, ndimage.binary_fill_holes(own))
+        step = max(own.shape) / ICON_CELLS
+        g = P.grid_of(rgb.astype(np.uint8), step)
+        cell = fringe(S.crop_to_content(P.cells(art[name], g, off=(sl_[0].start, sl_[1].start))))
+        side_ = max(cell.shape[:2]) + 2
+        sq = np.zeros((side_, side_, 4), np.uint8)
+        S.paste(sq, cell, (side_ - cell.shape[1]) // 2, (side_ - cell.shape[0]) // 2)
+        k = max(1, 200 // side_)
+        if name not in SHEET_ONLY:    # drawn on the sheets for the props only: no item of that name
+            Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
+
+
+def small(name, cells_wide):
+    crop = art[name]
+    al = crop[..., 3] > 0
+    xs = np.nonzero(al.any(0))[0]
+    g = P.grid_of(crop[..., :3], (np.ptp(xs) + 1) / cells_wide)
+    return fringe(S.crop_to_content(P.cells(crop, g)))
+
+
+# props: things lying in the rooms, read small from their icons' art (one picture, two sizes)
+PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'charge': 14, 'pocket_watch': 6}
+for name, cw in PROPS.items():
+    save([small(name, cw)], f'prop_{name}', frame_rate=0)
+
+
+# ── small life drawn here pixel by pixel ────────────────────────────────────────────────────────────────────────
+def pix(rows, pal):
+    a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                a[y, x] = (*pal[ch], 255)
+    return a
+
+
+FISH_PAL = {'y': (250, 214, 64), 'o': (236, 140, 40), 'k': (30, 30, 46), 'w': (255, 250, 220)}
+FISH = [['..yy...', '.yyyyk.', 'oyywyyy', '.yyyyk.', '..yy...'],
+        ['.yy....', 'oyyyyk.', '.yywyyy', 'oyyyyk.', '.yy....']]
+save([pix(f, FISH_PAL) for f in FISH], 'fish', frame_rate=4)
+print(f'sprites: Ida {W}x{H} (stride {stride_px}), float {FW}x{FH}, poses {POSES}')

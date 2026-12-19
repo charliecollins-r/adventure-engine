@@ -4,7 +4,7 @@ try:
 except ImportError:
     import _path  # noqa: F401
 from advkit import voice
-from advkit.scenario import M, H, IF, F, DELAY
+from advkit.adventure import M, H, IF, F, DELAY
 
 
 class Attach(unittest.TestCase):
@@ -117,7 +117,7 @@ class Talk(unittest.TestCase):
     def test_refuses_a_deed_that_turns_a_later_line(self):
         # every deed runs as the talk starts, so a later line that reads what a deed at or after it sets would take
         # the other branch (the guard Blackmarsh's _chain kept by hand)
-        from advkit.scenario import SF, NF
+        from advkit.adventure import SF, NF
         a = [M("Here's your radio.", voice="audio/voice/a.mp3"), M("Fixed.", voice="audio/voice/f.mp3")]
         b = IF([NF("radio_back")], [M("Thanks, kid.", voice="audio/voice/b.mp3"), SF("radio_back")],
                [M("You again.", voice="audio/voice/c.mp3")])
@@ -195,12 +195,12 @@ class Report(unittest.TestCase):
         self.assertEqual(voice.coverage(scn, "act1", "act1_v6,act1_x"), [("act1_hold", 1, 3)])
         part = voice.scoped(scn, "act1", "act1_v6")
         self.assertEqual(sorted(o["id"] for o in part["objects"]), ["a", "c"])
-        r = voice.report(part, voice.map_from_scenario(scn))
+        r = voice.report(part, voice.map_from_adventure(scn))
         self.assertEqual((r["voiced"], r["unvoiced"]), (2, 2))
         self.assertIs(voice.scoped(scn), scn)
 
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "scenario.json")
+            path = os.path.join(d, "adventure.json")
             with open(path, "w") as f:
                 json.dump(scn, f)
             here = os.path.dirname(os.path.abspath(__file__))
@@ -220,7 +220,7 @@ class Report(unittest.TestCase):
 
     def test_payoff_lines_first(self):
         # the unvoiced lines said as the player scores, dies, wins or opens a phase: the batch to record first
-        from advkit.scenario import SCORE, DIE, WIN, IF, F
+        from advkit.adventure import SCORE, DIE, WIN, IF, F
         act = lambda *es: {"interactions": [{"verb": "hand", "then": list(es)}]}
         scn = {"objects": [
             {"id": "lock", **act(M("It clicks open!"), SCORE("lock", 3), M("Voiced.", voice="audio/voice/v.mp3"))},
@@ -232,7 +232,7 @@ class Report(unittest.TestCase):
         self.assertEqual(got, {"It clicks open!": "scores", "I climb down.": "death", "I fell.": "death",
                                "Out!": "opens a phase, win"})
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "scenario.json")
+            path = os.path.join(d, "adventure.json")
             with open(path, "w") as f:
                 json.dump(scn, f)
             here = os.path.dirname(os.path.abspath(__file__))
@@ -355,7 +355,7 @@ class Chain(unittest.TestCase):
     """chain()/chain_all(): a whole exchange written as one list (Blackmarsh's talks)."""
 
     def test_two_lines_keep_order_and_deeds_run_first(self):
-        from advkit.scenario import SF
+        from advkit.adventure import SF
         a, b = M("One.", voice="audio/voice/a.mp3"), M("Two.", voice="audio/voice/b.mp3")
         pre = {"type": "show_object", "object": "gus_kneel"}
         out = voice.chain([pre, a, M("(aside)"), b, SF("met"), {"type": "play_sound", "sound": "clank"}])
@@ -364,7 +364,7 @@ class Chain(unittest.TestCase):
             {"after_voice": True, "wait": 0.5, "effects": [b, {"type": "play_sound", "sound": "clank"}]}]}])
 
     def test_a_conditional_line_is_a_line_and_splits(self):
-        from advkit.scenario import NF
+        from advkit.adventure import NF
         a = M("One.", voice="audio/voice/a.mp3")
         cond = IF([F("x")], [M("Two.", voice="audio/voice/b.mp3"), {"type": "add_item", "item": "slip"}])
         seq = voice.chain([a, cond])[0]
@@ -389,7 +389,7 @@ class Chain(unittest.TestCase):
         self.assertEqual(voice.unmarked([a, b, c]), [])
 
     def test_a_lone_line_after_a_beat(self):
-        from advkit.scenario import SF
+        from advkit.adventure import SF
         a = voice.beat(M("Then what?", voice="audio/voice/a.mp3"), 1.6, "cough")
         dlg = {"type": "show_dialogue", "choices": []}
         out = voice.chain([a, SF("bye"), dlg])
@@ -399,7 +399,7 @@ class Chain(unittest.TestCase):
         self.assertEqual(voice.chain([M("Alone.", voice="x.mp3"), SF("y")]), [M("Alone.", voice="x.mp3"), SF("y")])
 
     def test_refuses_what_would_talk_over_or_turn_a_line(self):
-        from advkit.scenario import SF
+        from advkit.adventure import SF
         a = M("One.", voice="audio/voice/a.mp3")
         two = IF([F("x")], [M("Two.", voice="b.mp3"), M("Three.", voice="c.mp3")])
         with self.assertRaisesRegex(AssertionError, "several voiced lines"):
@@ -456,7 +456,7 @@ def test_chain_keeps_a_random_line_in_its_turn():
     """The tier news (Blackmarsh, Dec 10 2026): a spoken choice, then a conditional answer whose else is a
     random_message. The random line is words, not a deed: it waits in the answer's beat instead of being said ahead of
     the choice (where his voice cut it off and nothing was heard)."""
-    from advkit.scenario import RANDOM
+    from advkit.adventure import RANDOM
     ask = M('"Any news on the tier?"', voice="audio/voice/ch_news.mp3")
     news = RANDOM('"Kroll wrote up D-9."', '"Dunleavy owes somebody."')
     news["voices"] = ["audio/voice/n0.mp3", "audio/voice/n1.mp3"]

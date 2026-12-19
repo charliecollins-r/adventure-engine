@@ -1,15 +1,15 @@
-"""Shared by the playthrough's Python tools: find a scenario from its id, wherever the tool is run from."""
+"""Shared by the playthrough's Python tools: find an adventure from its id, wherever the tool is run from."""
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-def load(scenario_id):
-    d = os.path.join(ROOT, 'scenarios', scenario_id)
-    f = os.path.join(d, 'scenario.json')
+def load(adventure_id):
+    d = os.path.join(ROOT, 'adventures', adventure_id)
+    f = os.path.join(d, 'adventure.json')
     if not os.path.exists(f):
-        sys.exit(f'no scenario at scenarios/{scenario_id}/scenario.json')
+        sys.exit(f'no adventure at adventures/{adventure_id}/adventure.json')
     s = json.load(open(f, encoding='utf-8'))
-    return d, s, (s.get('metadata') or {}).get('title') or scenario_id
+    return d, s, (s.get('metadata') or {}).get('title') or adventure_id
 
 def files(x):
     """A sound field may be a path, a list of paths, or {file: ...} objects."""

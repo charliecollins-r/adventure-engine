@@ -101,7 +101,7 @@
 
   <!-- Config box -->
   <rect x="30" y="400" width="280" height="160" rx="4" fill="#151210" stroke="#5a4a30" stroke-width="1.5" stroke-dasharray="6,3"/>
-  <text x="170" y="424" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#5a4a30">Killer Config (per scenario)</text>
+  <text x="170" y="424" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#5a4a30">Killer Config (per adventure)</text>
   <line x1="50" y1="433" x2="290" y2="433" stroke="#3a2a18" stroke-width="1"/>
   <text x="50" y="452" font-family="monospace" font-size="9" fill="#5a4a30">patrol_timer: seconds between moves</text>
   <text x="50" y="468" font-family="monospace" font-size="9" fill="#5a4a30">noise_threshold: detection trigger</text>
@@ -109,7 +109,7 @@
   <text x="50" y="500" font-family="monospace" font-size="9" fill="#5a4a30">evidence_awareness: 0.0-1.0</text>
   <text x="50" y="516" font-family="monospace" font-size="9" fill="#5a4a30">personality_dialogue: per-state text</text>
   <text x="50" y="532" font-family="monospace" font-size="9" fill="#5a4a30">phase_escalation: behavior per phase</text>
-  <text x="50" y="548" font-family="monospace" font-size="9" fill="#3a2a18" font-style="italic">no live scenario defines one</text>
+  <text x="50" y="548" font-family="monospace" font-size="9" fill="#3a2a18" font-style="italic">no live adventure defines one</text>
 
   <!-- Legend -->
   <rect x="570" y="475" width="300" height="85" rx="4" fill="#151210" stroke="#2a2018" stroke-width="1"/>

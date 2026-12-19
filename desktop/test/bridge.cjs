@@ -48,13 +48,13 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
 
   const avail = await page.evaluate(() => window.adventureSteam.available());
   check(avail && avail.ok === false && typeof avail.reason === 'string', `available() is { ok: false } with Steam off (${JSON.stringify(avail)})`);
-  const host = await page.evaluate(() => window.adventureSteam.hostLobby({ scenario: 'tilly-and-the-attic-door', hash: 'abc123' }));
+  const host = await page.evaluate(() => window.adventureSteam.hostLobby({ adventure: 'tilly-and-the-attic-door', hash: 'abc123' }));
   check(host.ok === false, `hostLobby fails softly with Steam off (${JSON.stringify(host)})`);
   check(await page.evaluate(() => window.adventureSteam.invite()) === false, 'invite() is false with no lobby');
   const pre = await page.evaluate(() => Promise.all([window.adventureSteam.hostLobby({}), window.adventureSteam.hostLobby()]));
   check(pre.every((r) => r.ok === false && /turned off/.test(r.reason)), `a lobby with no adventure reaches main (fails softly with Steam off)`);
   check(await page.evaluate(() => window.adventureSteam.setLobbyAdventure(null)) === false
-    && await page.evaluate(() => window.adventureSteam.setLobbyAdventure({ scenario: 'tilly-and-the-attic-door', hash: 'abc123' })) === false, 'setLobbyAdventure is false with no lobby');
+    && await page.evaluate(() => window.adventureSteam.setLobbyAdventure({ adventure: 'tilly-and-the-attic-door', hash: 'abc123' })) === false, 'setLobbyAdventure is false with no lobby');
   const join = await page.evaluate((l) => window.adventureSteam.joinLobby(l), LOBBY);
   check(join.ok === false, `joinLobby fails softly with Steam off (${JSON.stringify(join)})`);
   check(await page.evaluate(() => window.adventureSteam.leaveLobby().then((v) => v === undefined)), 'leaveLobby() resolves');
@@ -84,10 +84,10 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
     const s = window.adventureSteam;
     const throws = (f) => { try { f(); return false; } catch { return true; } };
     return {
-      hostBadId: await s.hostLobby({ scenario: '../../etc', hash: 'abc' }),
-      hostBadHash: await s.hostLobby({ scenario: 'tilly', hash: 'x'.repeat(100) }),
+      hostBadId: await s.hostLobby({ adventure: '../../etc', hash: 'abc' }),
+      hostBadHash: await s.hostLobby({ adventure: 'tilly', hash: 'x'.repeat(100) }),
       hostNull: await s.hostLobby(null),
-      hostHalf: await s.hostLobby({ scenario: 'tilly' }),
+      hostHalf: await s.hostLobby({ adventure: 'tilly' }),
       setBad: await s.setLobbyAdventure({ hash: 'abc' }),
       setStr: await s.setLobbyAdventure('tilly'),
       joinBad: await s.joinLobby('12; DROP'),

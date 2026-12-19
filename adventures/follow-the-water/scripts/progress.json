@@ -1,0 +1,134 @@
+{
+ "phase": "The narrated 20 s opening in (Dec 19): Flores at dawn, the valley crash and the crash room, joined by dissolves, five narrator lines and the narrator's close on the win card. Next: panel round 8",
+ "grid": "480x270: owner raised it from 320x180; a fresh crash room from text came back on a true 480 grid (2.865 px, 1376/2.865=480.3) and every room drawn with it followed",
+ "steps": [
+  {
+   "name": "Design",
+   "state": "done",
+   "note": "design.md, real technique per puzzle"
+  },
+  {
+   "name": "Generator",
+   "state": "done",
+   "note": "build_adventure.py, 14 screens"
+  },
+  {
+   "name": "Pictures",
+   "state": "done",
+   "note": "all 10 rooms re-made on a true 480 grid"
+  },
+  {
+   "name": "Floors",
+   "state": "done",
+   "note": "8 floors re-laid, all proved"
+  },
+  {
+   "name": "Sprites & walk",
+   "state": "done",
+   "note": "sheets re-read at 480; 33 of 33 steps planted"
+  },
+  {
+   "name": "Voices",
+   "state": "done",
+   "note": "18 clips, 1,238 credits"
+  },
+  {
+   "name": "Music & sound",
+   "state": "done",
+   "note": "code-made music, beds, effects"
+  },
+  {
+   "name": "Checks",
+   "state": "done",
+   "note": "showcase 19 pass/0 fail, --strict clean, docs ok"
+  },
+  {
+   "name": "Proof",
+   "state": "done",
+   "note": "1,378,372 states, 0 soft-locked (nine deaths in)"
+  },
+  {
+   "name": "Playthrough",
+   "state": "done",
+   "note": "browser route wins, 0 errors"
+  },
+  {
+   "name": "Tour",
+   "state": "done",
+   "note": "33 stops, 0 errors; nine death cards and the collapse"
+  },
+  {
+   "name": "Shared docs & push",
+   "state": "done",
+   "note": "manifest, CLAUDE.md, README, HISTORY, CI; checks green (menu.cjs 163/0); pushed 4f6a381"
+  },
+  {
+   "name": "Panel rounds",
+   "state": "done",
+   "note": "R1 7.63 -> R2 8.02 -> R3 8.11 -> R4 8.32 -> R5 8.48 -> R6 8.64; loop stopped (agent items left under 0.1)"
+  },
+  {
+   "name": "Fair deaths (owner)",
+   "state": "done",
+   "note": "9 warned deaths, a barba amarilla at the river, Tito's warning; difficulty 5"
+  },
+  {
+   "name": "Five new views (owner)",
+   "state": "done",
+   "note": "pool, swath, chicle grove, ruin (stair death), reservoir (the crocodile at the water's edge, owner's note); 5 Gemini calls, $0.34"
+  }
+ ],
+ "checks": {
+  "Validator": "0 errors, 0 warnings (Dec 19, --showcase: 20 pass, 0 fail)",
+  "Soft-lock proof": "4,454,690 states exhaustive, 0 soft-locked, 15 min (Dec 19, after the round 7 fixes)",
+  "Winning route": "wins in 87 steps, 21 points (Dec 19)",
+  "Tour screenshots": "the side views' 11 stops (both warnings and deaths staged), 0 page errors, 0 step errors (Dec 19)",
+  "Footsteps on plant frames": "33 of 33 on a plant frame",
+  "validator": "0 errors, 0 warnings",
+  "check --strict": "all steps passed",
+  "route": "87 steps, wins, 21 of 21",
+  "play.cjs": "87 steps, 0 errors, win",
+  "intro.cjs": "all passed: three scenes, about 21 s with overhead, dissolves, the narrator's five lines on screen in turn (Dec 19)"
+ },
+ "issues": [
+  "Her lines are silent but for the opening, Tito and the climax: voice the 27 payoff lines first (about 1,750 credits)",
+  "Music is the code-made stand-in: a recorded jungle loop, finale and death sting",
+  "footsteps.cjs needs skipIntro to walk in a game with an intro (shared edit filed)",
+  "The five side views' lines are captions only (no voice batch spent)",
+  "The croc's and stair's new lines and Tito's two new warnings are captions (voice pending)",
+  "The narrator's five opening lines and his win-card close are captions until Older Joe's batch (docs/voice/narrator_batch.json)"
+ ],
+ "spend": {
+  "gemini_usd": 2.48,
+  "gemini_cap_usd": 5.0,
+  "gemini_calls": 39,
+  "voice_credits": 1238,
+  "voice_cap_credits": 1313
+ },
+ "images": {
+  "pool": "/_blob/cedd2ad4675731c1d2747c2f3062698f",
+  "ruin": "/_blob/fab0f5735722335cb6e571e38ebde075",
+  "aguada": "/_blob/fb529a52670ddf1c7737f28bb72a638a",
+  "chicle": "/_blob/16460920784341f4d8a269f6f786d411",
+  "swath": "/_blob/c297b70f9ec8f6fe5831e5a6254a6491"
+ },
+ "voice_rate": {
+  "likely": 0.6,
+  "cautious": 2.2,
+  "note": "this game's own takes: 1,143 credits for 1,897 characters (Eleven v4, library voices); cautious is the older 2.2 a library character"
+ },
+ "other_cost": [
+  {
+   "item": "Pictures",
+   "count": 0,
+   "usd": 0,
+   "note": "all in"
+  },
+  {
+   "item": "Music: a recorded score",
+   "count": 1,
+   "cost": "owner's recording"
+  }
+ ],
+ "credits_per_char": 0.6
+}

@@ -1,6 +1,6 @@
 /**
  * How open the player character's mouth is while his voice plays: null when he isn't speaking, else 0 (closed)
- * to 1 (wide open). ScenarioPlayer sets it from the voice's loudness; CharacterSprite reads it to show his sprite
+ * to 1 (wide open). AdventurePlayer sets it from the voice's loudness; CharacterSprite reads it to show his sprite
  * set's `talk` frames. A tiny store, so the mouth can move every animation frame without re-rendering the game.
  */
 type Listener = () => void;

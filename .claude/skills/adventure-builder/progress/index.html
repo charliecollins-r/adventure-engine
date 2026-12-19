@@ -1,0 +1,317 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.pd{display:grid;gap:var(--cds-gap-md);font-family:var(--font-anthropic-sans)}
+.pd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--cds-gap-sm) var(--cds-gap-lg)}
+.pd-head h1{font:400 clamp(28px,3.2vw,40px)/1.05 var(--font-anthropic-serif);margin:0;letter-spacing:-.01em}
+.pd-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);flex:1 1 320px}
+.pd-sub b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pd-prog{display:flex;align-items:center;gap:var(--cds-gap-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pd-prog .big{font:400 28px/1 var(--font-anthropic-serif)}
+.pd-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:start}
+.pd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.pd-card h2{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.pd-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pd-room{position:relative;margin:0;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:#123}
+.pd-room img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.pd-room figcaption{position:absolute;left:4px;bottom:3px;font-size:12px;line-height:1.2;color:#fff;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:4px}
+.pd-room.start{outline:2px solid #f2c14e;outline-offset:-2px}
+.pd-steps{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.pd-steps li{display:grid;grid-template-columns:18px minmax(0,8.5em) minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:1.3}
+.pd-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--color-border-line)}
+.pd-dot.done{background:var(--color-ok);border-color:var(--color-ok)}
+.pd-dot.doing{background:#f2c14e;border-color:#f2c14e}
+.pd-dot.blocked{background:var(--color-bad);border-color:var(--color-bad)}
+.pd-note{color:var(--color-fg-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-md)}
+.pd-bar{margin-bottom:10px}
+.pd-bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.pd-bar .lab span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pd-track{height:10px;border-radius:5px;background:var(--cds-chart-grid);overflow:hidden;margin-top:4px}
+.pd-fill{height:100%;border-radius:5px}
+.pd-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px}
+.pd-counts div{font-size:13px;color:var(--color-fg-muted)}
+.pd-counts b{display:block;font:400 22px/1.1 var(--font-anthropic-serif);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.pd-checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.pd-checks b{font-weight:var(--cds-font-weight-medium);display:block;font-size:14px}
+.pd-checks span{color:var(--color-fg-muted)}
+.pd-issues{margin:0;padding-left:1.1em;font-size:13px;display:grid;gap:4px}
+.pd-grid{font-size:13px;color:var(--color-fg-muted);margin-top:8px}
+.pd-finish{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
+.pd-finish th,.pd-finish td{padding:3px 4px;text-align:right;border-top:1px solid var(--color-border-line)}
+.pd-finish th:first-child,.pd-finish td:first-child{text-align:left}
+.pd-finish tfoot td{font-weight:var(--cds-font-weight-medium)}
+.pd-finish-note{font-size:12px;color:var(--color-fg-muted);margin:4px 0 0}
+.pd-side{display:grid;gap:var(--cds-gap-md);align-content:start}
+.pd-panel-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--color-fg-muted);margin-bottom:6px}
+.pd-panel-head b{font:400 26px/1 var(--font-anthropic-serif);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.pd-light{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--color-bad)}
+.pd-light.yellow{background:#f2c14e}.pd-light.green{background:var(--color-ok)}
+.pd-scores{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.pd-scores li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13px}
+.pd-scores .t{height:8px;border-radius:4px;background:var(--cds-chart-grid);overflow:hidden}
+.pd-scores .f{height:100%;border-radius:4px;background:var(--color-bad)}
+.pd-scores .f.ready{background:var(--color-ok)}
+.pd-scores .v{text-align:right;font-variant-numeric:tabular-nums}
+.pd-trend{font-size:12px;color:var(--color-fg-muted);margin:6px 0 0}
+.pd-voicehead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--color-fg-muted)}
+.pd-voicehead b{font:400 30px/1 var(--font-anthropic-serif);color:var(--color-fg);font-variant-numeric:tabular-nums}
+@media (max-width:820px){.pd-main,.pd-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="pd">
+  <header class="pd-head" id="top">
+    <h1 data-draw="title" data-source="now" data-field="title">—</h1>
+    <p class="pd-sub">Now: <b data-draw="phase" data-source="now" data-field="phase">—</b> <span data-draw="updated" data-source="now" data-field="updated">—</span></p>
+    <div class="pd-prog" id="progress" data-embeddable><span class="big" data-draw="done" data-source="now" data-field="done">—</span><span>of <span data-draw="total" data-source="now" data-field="total">—</span> steps done</span></div>
+  </header>
+
+  <div class="pd-main">
+    <section class="pd-card" id="map" data-embeddable>
+      <h2>The rooms</h2>
+      <div class="pd-map" data-draw="rooms" data-source="rooms"></div>
+    </section>
+
+    <div class="pd-side">
+    <section class="pd-card" id="steps" data-embeddable>
+      <h2>The runbook, step by step</h2>
+      <ol class="pd-steps" data-draw="steps" data-source="steps"></ol>
+    </section>
+    <section class="pd-card" id="panel" data-embeddable>
+      <h2>Latest review panel</h2>
+      <div class="pd-panel-head" data-draw="panelhead" data-source="panelnow"></div>
+      <ul class="pd-scores" data-draw="scores" data-source="scores"></ul>
+      <p class="pd-trend" data-draw="trend" data-source="panelrounds"></p>
+    </section>
+    </div>
+  </div>
+
+  <div class="pd-row">
+    <section class="pd-card" id="budget" data-embeddable>
+      <h2>Spend</h2>
+      <div data-draw="bars" data-source="metrics"></div>
+      <div class="pd-counts" data-draw="counts" data-source="metrics"></div>
+      <h2 style="margin-top:12px">Cost to finish: voices</h2>
+      <div class="pd-voicehead" id="voice-total" data-draw="voicehead" data-source="voicetotal"></div>
+      <div style="overflow-x:auto"><table class="pd-finish" data-draw="finish" data-source="finish"></table></div>
+      <p class="pd-finish-note" data-draw="finishnote" data-source="voicenote"></p>
+      <h2 style="margin-top:12px">Cost to finish: pictures, music, sounds</h2>
+      <div style="overflow-x:auto"><table class="pd-finish" data-draw="other" data-source="othercost"></table></div>
+    </section>
+    <section class="pd-card" id="checks" data-embeddable>
+      <h2>Checks</h2>
+      <ul class="pd-checks" data-draw="checks" data-source="checks"></ul>
+    </section>
+    <section class="pd-card" id="issues" data-embeddable>
+      <h2>Open issues</h2>
+      <ul class="pd-issues" data-draw="issues" data-source="issues"></ul>
+      <p class="pd-grid">Pixel grid: <span data-draw="grid" data-source="now" data-field="grid">—</span></p>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+  dash.calc('steps', {title: 'Runbook steps', description: 'The build steps and their state, from the status file.', inputs: ['status'], fn: (status) => (status && status.steps) || []});
+  dash.calc('metrics', {title: 'Spend and counts', description: 'Gemini and voice spend, and the game\'s counts, from the status file.', inputs: ['status'], fn: (status) => (status && status.metrics) || []});
+  dash.calc('finish', {title: 'Cost to finish', description: 'What voicing the rest of the lines would cost: unvoiced lines and their characters counted from adventure.json (advkit.voice), credits at the rate the game\'s own takes cost (advkit.progress, credits_per_char).', inputs: ['status'], fn: (status) => (status && status.finish) || []});
+  dash.calc('rooms', {title: 'Rooms', description: 'The rooms a player walks through, counted from adventure.json (advkit.progress), with each one\'s picture.', inputs: ['status'], fn: (status) => (status && status.rooms) || []});
+  dash.calc('checks', {title: 'Checks', description: 'The latest result of each check, from the status file.', inputs: ['status'], fn: (status) => (status && status.checks) || []});
+  dash.calc('issues', {title: 'Open issues', description: 'Problems still open, from the status file.', inputs: ['status'], fn: (status) => (status && status.issues) || []});
+  dash.calc('scores', {title: 'Panel scores', description: 'Each persona\'s score in the latest panel round (reviews/<id>/latest.json), from the status file.', inputs: ['status'], fn: (status) => (status && status.panel_latest) || []});
+  dash.calc('panelnow', {title: 'Latest panel round', description: 'The latest panel round, its light and average (reviews/<id>/latest.json), from the status file.', inputs: ['status'], fn: (status) => (status && status.panel_now) ? [status.panel_now] : []});
+  dash.calc('panelrounds', {title: 'Panel averages by round', description: 'The average of each panel round, from the status file.', inputs: ['status'], fn: (status) => (status && status.panel) || []});
+  dash.calc('othercost', {title: 'Pictures, music and sounds to finish', description: 'Open picture, music and sound asks from the runbook and the latest panel, priced at what this game\'s pictures cost per Gemini call (scripts/prompts/pictures.json); music and sounds are the owner\'s recordings, counted, not priced.', inputs: ['status'], fn: (status) => (status && status.other_cost) || []});
+  dash.calc('voicetotal', {title: 'Credits to voice everything still silent', description: 'The sum of the voice parts in the cost to finish: unvoiced lines counted from adventure.json (advkit.progress), at the credits per character this game\'s takes cost, and at the cautious rate.', inputs: ['finish'], fn: (finish) => [{lines: finish.reduce((a, r) => a + (Number(r.lines) || 0), 0), chars: finish.reduce((a, r) => a + (Number(r.chars) || 0), 0), credits: finish.reduce((a, r) => a + (Number(r.credits) || 0), 0), credits_high: finish.reduce((a, r) => a + (Number(r.credits_high) || 0), 0)}]});
+  dash.calc('voicenote', {title: 'How the voice cost is worked out', description: 'The rates and sources behind the voice estimate, from the status file.', inputs: ['status'], fn: (status) => (status && status.finish_note) || ''});
+  dash.calc('now', {title: 'Current step', description: 'What the build is doing now and how many steps are done, from the status file.', inputs: ['status'], fn: (status) => [Object.assign({title: (status && status.title) || ''}, (status && status.now) || {})]});
+
+  const one = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data && d.data[0] ? d.data[0] : null; };
+  const txt = (field) => (el) => { const n = one('now'); el.textContent = n && n[field] != null ? String(n[field]) : '—'; };
+  dash.draw('title', txt('title'));
+  dash.draw('phase', txt('phase'));
+  dash.draw('done', txt('done'));
+  dash.draw('total', txt('total'));
+  dash.draw('grid', txt('grid'));
+  dash.draw('updated', (el) => {
+    const n = one('now');
+    if (!n || !n.updated) { el.textContent = '—'; return; }
+    const t = new Date(n.updated);
+    el.textContent = isNaN(t) ? '' : '(updated ' + t.toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ')';
+  });
+
+  const label = {done: 'Done', doing: 'In progress', todo: 'To do', blocked: 'Blocked'};
+  dash.draw('steps', (ol) => {
+    const d = dash.data('steps');
+    ol.replaceChildren();
+    if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'error' ? 'The status file could not be read.' : '—'; ol.append(li); return; }
+    for (const s of d.data) {
+      const li = document.createElement('li');
+      const dot = document.createElement('span');
+      dot.className = 'pd-dot ' + (label[s.state] ? s.state : 'todo');
+      dot.setAttribute('role', 'img'); dot.setAttribute('aria-label', label[s.state] || String(s.state));
+      dot.dataset.source = 'steps'; dot.dataset.field = 'state'; dot.dataset.where = 'step=' + encodeURIComponent(s.step);
+      const name = document.createElement('span'); name.textContent = s.step;
+      const note = document.createElement('span'); note.className = 'pd-note'; note.textContent = s.note || ''; note.title = s.note || '';
+      note.dataset.source = 'steps'; note.dataset.field = 'note'; note.dataset.where = 'step=' + encodeURIComponent(s.step);
+      li.append(dot, name, note); ol.append(li);
+    }
+  });
+
+  const fmt = (m) => m.value == null ? '—' : m.unit === 'USD' ? '$' + Number(m.value).toFixed(2) : Number(m.value).toLocaleString();
+  dash.draw('bars', (el) => {
+    const d = dash.data('metrics');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The status file could not be read.' : '—'; return; }
+    const colors = {'Picture spend': dash.colors[0], 'Voice credits': dash.colors[1], 'Voiced lines': dash.colors[2]};
+    for (const m of d.data.filter((m) => m.cap)) {
+      const box = document.createElement('div'); box.className = 'pd-bar';
+      const lab = document.createElement('div'); lab.className = 'lab';
+      const a = document.createElement('span'); a.textContent = m.metric;
+      const b = document.createElement('span');
+      const v = document.createElement('span'); v.textContent = fmt(m);
+      v.dataset.source = 'metrics'; v.dataset.field = 'value'; v.dataset.where = 'metric=' + encodeURIComponent(m.metric);
+      b.append(v, ' of ' + fmt({value: m.cap, unit: m.unit}));
+      lab.append(a, b);
+      const tr = document.createElement('div'); tr.className = 'pd-track';
+      const f = document.createElement('div'); f.className = 'pd-fill';
+      f.style.width = Math.min(100, 100 * (Number(m.value) || 0) / m.cap) + '%';
+      f.style.background = colors[m.metric] || dash.colors[0];
+      tr.append(f); box.append(lab, tr); el.append(box);
+    }
+  });
+  dash.draw('counts', (el) => {
+    const d = dash.data('metrics');
+    el.replaceChildren();
+    if (d.status !== 'ok') return;
+    for (const m of d.data.filter((m) => !m.cap)) {
+      const c = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = fmt(m);
+      b.dataset.source = 'metrics'; b.dataset.field = 'value'; b.dataset.where = 'metric=' + encodeURIComponent(m.metric);
+      c.append(b, m.metric); el.append(c);
+    }
+  });
+
+  dash.draw('finish', (t) => {
+    const d = dash.data('finish');
+    t.replaceChildren();
+    if (d.status !== 'ok' || !d.data.length) return;
+    const n = (v) => v == null ? '—' : Number(v).toLocaleString();
+    const head = t.createTHead().insertRow();
+    const hi = d.data.some((r) => r.credits_high != null);
+    for (const c of ['To do', 'Lines', 'Characters', 'Credits'].concat(hi ? ['Cautious'] : [])) { const th = document.createElement('th'); th.textContent = c; head.append(th); }
+    const body = t.createTBody();
+    const rows = d.data.filter((r) => r.credits != null);
+    for (const r of rows) {
+      const tr = body.insertRow();
+      [r.part, n(r.lines), n(r.chars), '~' + n(r.credits)].concat(hi ? ['~' + n(r.credits_high)] : []).forEach((v, i) => {
+        const td = tr.insertCell(); td.textContent = v;
+        if (i === 3 || i === 4) { td.dataset.source = 'finish'; td.dataset.field = i === 3 ? 'credits' : 'credits_high'; td.dataset.where = 'part=' + encodeURIComponent(r.part); }
+      });
+    }
+    const sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+    const f = t.createTFoot().insertRow();
+    ['All voices', n(sum('lines')), n(sum('chars')), '~' + n(sum('credits'))].concat(hi ? ['~' + n(sum('credits_high'))] : []).forEach((v) => { f.insertCell().textContent = v; });
+  });
+  dash.draw('finishnote', (p) => {
+    const d = dash.data('finish');
+    if (d.status !== 'ok') { p.textContent = ''; return; }
+    const fn = dash.data('voicenote');
+    p.textContent = (fn.status === 'ok' && fn.data) || 'Record the payoff lines first: the player hears them when something happens.';
+  });
+
+  dash.draw('rooms', (el) => {
+    const d = dash.data('rooms');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The status file could not be read.' : '—'; return; }
+    for (const r of d.data) {
+      const f = document.createElement('figure'); f.className = 'pd-room' + (r.start ? ' start' : '');
+      if (r.image && /^\/_blob\/[0-9a-f]{32}$/.test(r.image)) { const img = document.createElement('img'); img.src = r.image; img.alt = r.name; f.append(img); }
+      const c = document.createElement('figcaption'); c.textContent = r.start ? r.name + ' (start)' : r.name;
+      f.append(c); el.append(f);
+    }
+  });
+
+  dash.draw('checks', (ul) => {
+    const d = dash.data('checks');
+    ul.replaceChildren();
+    if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'error' ? 'The status file could not be read.' : '—'; ul.append(li); return; }
+    for (const c of d.data) {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = c.check;
+      const s = document.createElement('span'); s.textContent = c.result;
+      s.dataset.source = 'checks'; s.dataset.field = 'result'; s.dataset.where = 'check=' + encodeURIComponent(c.check);
+      li.append(b, s); ul.append(li);
+    }
+  });
+  dash.draw('issues', (ul) => {
+    const d = dash.data('issues');
+    ul.replaceChildren();
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { const li = document.createElement('li'); li.textContent = 'None open.'; ul.append(li); return; }
+    d.data.forEach((r, i) => { const li = document.createElement('li'); li.textContent = r.issue; li.dataset.source = 'issues'; li.dataset.field = 'issue'; li.dataset.row = String(i); ul.append(li); });
+  });
+
+  dash.draw('voicehead', (el) => {
+    const d = dash.data('voicetotal');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+    const r = d.data[0];
+    const b = document.createElement('b'); b.textContent = '~' + Number(r.credits).toLocaleString();
+    b.dataset.source = 'voicetotal'; b.dataset.field = 'credits'; b.dataset.row = '0';
+    const s = document.createElement('span');
+    s.textContent = 'credits for ' + Number(r.lines).toLocaleString() + ' silent lines' + (r.credits_high ? ' (cautious: ~' + Number(r.credits_high).toLocaleString() + ')' : '');
+    el.append(b, s);
+  });
+  dash.draw('other', (t) => {
+    const d = dash.data('othercost');
+    t.replaceChildren();
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { t.createTBody().insertRow().insertCell().textContent = 'Nothing open.'; return; }
+    const head = t.createTHead().insertRow();
+    for (const c of ['To do', 'How many', 'Cost']) { const th = document.createElement('th'); th.textContent = c; head.append(th); }
+    const body = t.createTBody();
+    d.data.forEach((r) => {
+      const tr = body.insertRow();
+      const a = tr.insertCell(); a.textContent = r.item; if (r.note) a.title = r.note;
+      const b = tr.insertCell(); b.textContent = r.count == null ? '—' : String(r.count);
+      b.dataset.source = 'othercost'; b.dataset.field = 'count'; b.dataset.where = 'item=' + encodeURIComponent(r.item);
+      const c = tr.insertCell(); c.textContent = r.usd == null ? (r.cost || 'owner') : '~$' + Number(r.usd).toFixed(2);
+      if (r.usd != null) { c.dataset.source = 'othercost'; c.dataset.field = 'usd'; c.dataset.where = 'item=' + encodeURIComponent(r.item); }
+    });
+  });
+  dash.draw('panelhead', (el) => {
+    const d = dash.data('panelnow');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = 'No panel round yet.'; return; }
+    const r = d.data[0];
+    const light = document.createElement('span'); light.className = 'pd-light ' + (r.status || 'red'); light.setAttribute('role', 'img'); light.setAttribute('aria-label', r.status || 'red');
+    const b = document.createElement('b'); b.textContent = r.average == null ? '—' : Number(r.average).toFixed(2);
+    b.dataset.source = 'panelnow'; b.dataset.field = 'average'; b.dataset.row = '0';
+    const s = document.createElement('span'); s.textContent = 'round ' + r.round + ', ' + r.date + ' · ' + r.ready + ' of ' + r.personas + ' ready';
+    el.append(light, b, s);
+  });
+  dash.draw('scores', (ul) => {
+    const d = dash.data('scores');
+    ul.replaceChildren();
+    if (d.status !== 'ok' || !d.data.length) return;
+    for (const p of d.data) {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.textContent = p.persona;
+      const t = document.createElement('span'); t.className = 't';
+      const f = document.createElement('span'); f.className = 'f' + (p.ready ? ' ready' : ''); f.style.display = 'block';
+      f.style.width = Math.max(0, Math.min(100, (Number(p.score) - 5) / 5 * 100)) + '%';
+      t.append(f);
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = Number(p.score).toFixed(1);
+      v.dataset.source = 'scores'; v.dataset.field = 'score'; v.dataset.where = 'persona=' + encodeURIComponent(p.persona);
+      li.title = p.ready ? 'ready' : 'not ready';
+      li.append(a, t, v); ul.append(li);
+    }
+  });
+  dash.draw('trend', (p) => {
+    const d = dash.data('panelrounds');
+    if (d.status !== 'ok' || !d.data.length) { p.textContent = ''; return; }
+    p.textContent = 'Averages by round: ' + d.data.map((r) => r.round + ': ' + Number(r.average).toFixed(2)).join(' · ') + '. Bar runs from 5 to 10; green = ready.';
+  });
+}
+</script>

@@ -8,7 +8,7 @@ import { deep } from './util.mjs';
 
 const OTHER_STYLES = new Set(['telepathic', 'radio', 'comms']);
 
-/** Every message in the scenario (for the voiced share). */
+/** Every message in the adventure (for the voiced share). */
 function messages(x, out = []) {
   if (Array.isArray(x)) { x.forEach((y) => messages(y, out)); return out; }
   if (!x || typeof x !== 'object') return out;

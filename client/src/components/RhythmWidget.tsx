@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import type { RhythmSetup } from '../engine/ScenarioEngine';
+import type { RhythmSetup } from '../engine/AdventureEngine';
 import type { RhythmConfig, RhythmLines } from '../engine/types';
 
-/** The widget's words: the scenario's `config.lines` over neutral defaults (no story of its own). */
+/** The widget's words: the adventure's `config.lines` over neutral defaults (no story of its own). */
 export const RHYTHM_DEFAULT_LINES: Required<RhythmLines> = {
   start: 'Listen',
   call: 'Listen...',

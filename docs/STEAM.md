@@ -8,11 +8,11 @@ plan that was here before.
 
 ## The shape of it
 
-- **One free app on Steam.** It ships the three Showcase adventures. Everything else comes from the Workshop.
+- **One free app on Steam.** It ships the nine adventures in `adventures/manifest.json`. Everything else comes from the Workshop.
 - **100% client.** No server of ours anywhere. Steam supplies what a server would: Workshop storage, lobbies,
   friend invites, peer-to-peer messages through Valve's relays, cloud saves. The engine keeps running in the player's
   app, as it does in the browser today.
-- **Adventures stay data.** A Workshop item is an adventure package (a `scenario.json` and its pictures and sounds),
+- **Adventures stay data.** A Workshop item is an adventure package (an `adventure.json` and its pictures and sounds),
   never code. The app runs nothing a builder wrote.
 - **Co-op is the engine's, not each adventure's.** Any adventure plays with up to four people, each with their own
   cursor, verb and held item, all sharing one hero. An adventure can opt out; it never has to opt in or add anything.
@@ -44,7 +44,7 @@ its `client.d.ts`). What each part of this plan needs from it:
 **Gaps, and what we do about them.**
 
 1. **No Workshop metadata string.** The old plan put a proof summary there. Instead it travels inside the content
-   folder as `proof.json` (written by the publish gate), which the app reads after download like `scenario.json`. A
+   folder as `proof.json` (written by the publish gate), which the app reads after download like `adventure.json`. A
    card can only show "proven finishable" once the item is downloaded, which is when it matters anyway.
 2. **The older networking API.** Fine for four players sending small JSON messages. If it ever isn't (it is
    deprecated, though still working), the transport is one module behind an interface; a small native addon or a fork
@@ -65,8 +65,8 @@ The main process does five things; the renderer is today's client:
 2. **Adventure folders.** The Workshop's subscribed items, a local `adventures/` folder (for builders and for testing
    without Steam), and the shipped showcases, listed as `{ source, id, version, folder }`.
 3. **Serving them.** The window loads the client build from a privileged `app://game` origin (built, milestone 1:
-   `desktop/main.cjs`). `app://game/scenarios/<id>/<path>` is answered from the adventure folder `<id>`, with paths
-   refused if they climb out of it, and `app://game/scenarios/manifest.json` is made on the spot from the showcases'
+   `desktop/main.cjs`). `app://game/adventures/<id>/<path>` is answered from the adventure folder `<id>`, with paths
+   refused if they climb out of it, and `app://game/adventures/manifest.json` is made on the spot from the showcases'
    manifest plus every folder found. The page reads its adventures exactly as on the dev server, so neither
    `resolveAsset()` nor the menu changes, and localStorage (saves, codes) persists on the fixed origin. A Workshop
    folder joins the list the same way (milestone 4). Dropped zips still play through `registerPackage()` as today
@@ -91,7 +91,7 @@ for the item tab), and the on-screen keyboard for password codes. Aim for "Verif
 
 | Workshop item field | Comes from |
 |---|---|
-| Content folder | The unzipped package, `scenario.json` at its root, plus `proof.json` from the publish gate. Steam stores folders, not our zip; the app serves the folder at `app://game/scenarios/<id>/`. |
+| Content folder | The unzipped package, `adventure.json` at its root, plus `proof.json` from the publish gate. Steam stores folders, not our zip; the app serves the folder at `app://game/adventures/<id>/`. |
 | Title | `metadata.title` |
 | Description | `metadata.description`, then `tagline`, `made_note`, `credits`, and a last line with the engine version it needs |
 | Preview image | `metadata.cover` (16:9), re-encoded to a JPEG under Steam's 1 MB preview limit |
@@ -102,7 +102,7 @@ for the item tab), and the on-screen keyboard for password codes. Aim for "Verif
 **Tags.** Items can carry any tag, but the Workshop browses only by the tags the app declares in Steamworks, so they
 come from one shared list:
 
-1. The app declares the tag families (SCENARIO_SCHEMA → Tags) as categories: **Theme**, **Feature**, **Style**, each
+1. The app declares the tag families (ADVENTURE_SCHEMA → Tags) as categories: **Theme**, **Feature**, **Style**, each
    with a curated list, plus **Difficulty** (from `difficulty_rating`), **Length** (from `play_time`) and **Co-op**
    (every adventure that doesn't opt out).
 2. The publish tool maps each `metadata.tags` entry to a declared tag by its words, case-insensitively ("theme:
@@ -114,20 +114,20 @@ come from one shared list:
 
 `tools/publish-workshop.mjs` (tests: `tools/test/publish-workshop.test.mjs`) refuses to upload unless, in order:
 
-1. `validate-scenario.mjs --strict` passes.
+1. `validate-adventure.mjs --strict` passes.
 2. `softlock-search.mjs` proves it winnable with no soft-lock: `--goal win` for a game without `setting.dev_skip`,
-   else `--milestones --goal win` with the scenario's `scripts/proof_cache.json` (segments already proven are read
+   else `--milestones --goal win` with the adventure's `scripts/proof_cache.json` (segments already proven are read
    from it). A capped search, one out of time, a soft-lock or an unreachable goal blocks the upload. Its summary
    (states per segment, date, the engine version) goes into the package as `proof.json`. `--max-states` and
    `--proof-args '<JSON array>'` (e.g. `["--views","act1"]`) pass through to the search.
-3. `pack-scenario.mjs` packs it (with its `pack.json`), and the zip is unzipped into a fresh staging folder (an entry
+3. `pack-adventure.mjs` packs it (with its `pack.json`), and the zip is unzipped into a fresh staging folder (an entry
    that would land outside it refuses the package). Only the packed files and `proof.json` are in that folder: nothing
    else from the builder's disk can go up.
 4. The staging folder passes `checkFolder()` from `desktop/workshop.cjs`, the very check every player's app runs on
    a subscribed item (below), so a builder finds out first.
 
 Then it uploads with steamworks.js from `desktop/node_modules` (Steam running and signed in): `createItem` the first
-time (the id is kept in `<scenario>/workshop.json`, so later runs update the same item; `--item <id>` names one),
+time (the id is kept in `<adventure>/workshop.json`, so later runs update the same item; `--item <id>` names one),
 then `updateItemWithCallback` with the title, description, change note, preview, tags, the staging folder as the
 content, and visibility **private** for a new item (`--visibility private|unlisted|friends|public`; an update keeps
 the item's visibility unless given). Upload progress prints as it goes. When Steam answers `needsToAcceptAgreement`,
@@ -164,9 +164,9 @@ Workshop part of `test/smoke.cjs`). An item is a stranger's data, never code:
 - The folder is walked without following links: a symlink or junction anywhere, or a folder that is one, refuses the
   item (it could point outside). So does any script, page or program file (the `REFUSED` list: `.js .mjs .html
   .htm .xhtml .xml .wasm .exe .dll .bat .ps1 .sh .py .lnk …`; an SVG picture is allowed). OS clutter (`.DS_Store`,
-  `Thumbs.db`) is ignored. Limits: 5,000 files, 1,000 folders, 12 deep, 256 MB a file, 1 GB in all, scenario.json
+  `Thumbs.db`) is ignored. Limits: 5,000 files, 1,000 folders, 12 deep, 256 MB a file, 1 GB in all, adventure.json
   32 MB, paths 240 characters. Steam's folder must be named by the item's own id.
-- `scenario.json` must parse as an adventure (an object, a `metadata` object with a title, at least one view). The
+- `adventure.json` must parse as an adventure (an object, a `metadata` object with a title, at least one view). The
   game gets a checked copy: `metadata.id` set to `ws-<item>` (an item can't pose as a showcase or another item, and its
   saves and codes are its own), `showcase`, `highlight`, `menu_audio(_volume)` and `setting.dev_skip` removed, and a
   cover path that isn't a plain relative path dropped. The menu also keeps every card fact to its type, so a title
@@ -213,10 +213,10 @@ id in `desktop/steam.cjs` `APP_ID`). Spacewar's Workshop is shared by every deve
    Workshop** opens Spacewar's Workshop in the overlay (Shift+Tab); if no overlay shows over the game, **In Steam**
    opens it in Steam. Quit the app.
 3. **Publish Tilly** from the repository root (the app closed, Steam running):
-   `node tools/publish-workshop.mjs scenarios/tilly-and-the-attic-door --dry-run` → four gates "ok" and what would
+   `node tools/publish-workshop.mjs adventures/tilly-and-the-attic-door --dry-run` → four gates "ok" and what would
    go up (title, the seven tags, private, about 237 files). Then the same without `--dry-run`: it creates the item,
    uploads (progress lines), prints `Published: https://steamcommunity.com/sharedfiles/filedetails/?id=<id>` and
-   writes `scenarios/tilly-and-the-attic-door/workshop.json` (the item id; commit it or not, it only decides which item
+   writes `adventures/tilly-and-the-attic-door/workshop.json` (the item id; commit it or not, it only decides which item
    later runs update). If it says to accept the Workshop legal agreement, open the printed link signed in as the same
    account and accept, or the item stays hidden.
 4. **Subscribe** with the same account: open the printed item link (in Steam, or a browser signed in) and press
@@ -275,7 +275,7 @@ in the order they arrive and sends every change to everyone as a numbered comman
 Why not let four engines run side by side from the same clicks (lockstep)? The engine isn't deterministic across
 machines today, and shouldn't need to be for single play:
 
-- timed lines wait on wall-clock time (`Date.now()` in the talk timing, 10 `setTimeout`s in `ScenarioEngine.ts`), so
+- timed lines wait on wall-clock time (`Date.now()` in the talk timing, 10 `setTimeout`s in `AdventureEngine.ts`), so
   when a delayed effect fires depends on how long a voice clip took to start on that machine;
 - `random_message` and fallback pools use `Math.random()`;
 - the hero arrives and acts when his walk ends, which depends on frame timing.
@@ -319,7 +319,7 @@ commands), and every screen runs the same presentation code it runs today.
 
 | Situation | Rule |
 |---|---|
-| Two players act at once | The host takes them in arrival order. A new action drops the rest of the previous action's words but never its effects, the same rule as single play (SCENARIO_SCHEMA → Skipping talk). |
+| Two players act at once | The host takes them in arrival order. A new action drops the rest of the previous action's words but never its effects, the same rule as single play (ADVENTURE_SCHEMA → Skipping talk). |
 | A pose, traverse or `lock_input` moment | Everyone waits, as in single play; every cursor shows the busy cursor. |
 | Skipping a line | Anyone can skip. (Later, an option: a line skips when everyone has clicked.) |
 | A conversation | Anyone picks a choice; everyone's cursors show where they are pointing. |
@@ -396,10 +396,10 @@ sorted paths and bytes, computed by the app when it lists a folder):
 - **Showcases** ship in the app; the app version is enough.
 - **Workshop adventures** (built Dec 17 2026, milestone 8): the host's Workshop adventures are on the lobby's grid
   like any other. When the host chooses one, its page writes the pick into the Steam lobby's data (`setLobbyPick`)
-  and sends it to the guests with its version (`pickInfo`: the scenario hash, Steam's update time for that copy and
+  and sends it to the guests with its version (`pickInfo`: the adventure hash, Steam's update time for that copy and
   its title). Each guest's app asks for that item (`workshopFetch`): main subscribes and downloads it at high
   priority **only if the lobby this player joined names it** in data its host wrote (`steam.cjs` `lobbyNames`: the
-  lobby's owner and its `host` key are still the host it joined, and its `pick` or `scenario` is `ws-<item>`), at most
+  lobby's owner and its `host` key are still the host it joined, and its `pick` or `adventure` is `ws-<item>`), at most
   20 new subscriptions a run; then the folder is checked like every Workshop item (`checkFolder`) before anything
   loads. The guest tells the host where it is (`lhave`: getting with a progress, ready, or failed with a reason code;
   the host stamps the seat from the transport id and keeps only reports about its current pick). The seat bar shows
@@ -467,7 +467,7 @@ JSON in a `Buffer`; reliable unless marked.
 
 1. **In Node, no browser** (CI): `tools/playthrough/coop-check.mjs <id>` runs one host engine and three followers,
    plays the adventure's `route.json` through the host with requests taken in turn from seats 1-4, and checks every
-   follower's state hash after every command. All three showcases.
+   follower's state hash after every command. Every shipped adventure.
 2. **Same machine** (CI): a loopback transport (`BroadcastChannel`) under `?coop=loopback&seat=N`, with adjustable
    delay, jitter and dropped cursor packets; a Playwright suite opens four pages, plays through clicking from all
    four, and screenshots four cursors, credits and pings.
@@ -581,12 +581,12 @@ choice.
 | # | Milestone | Proven by | Who |
 |---|---|---|---|
 | 1 | **Desktop shell.** Electron wraps the Vite build; `app://game` serves it, the showcases and a local `adventures/` folder (built Dec 13 2026: `desktop/`, `npm run smoke`). Saves stay in localStorage until Steam Cloud (milestone 9). | The browser suites pass against the app; a package folder dropped in `adventures/` plays. | Agent |
-| 2 | **Engine for co-op.** The `Commands` gate, follower mode, scheduler keys, seeded dice, state hash. | `coop-check.mjs` on all three showcases, in CI: every follower's hash matches after every command. Single play unchanged (all existing suites green). | Agent |
+| 2 | **Engine for co-op.** The `Commands` gate, follower mode, scheduler keys, seeded dice, state hash. | `coop-check.mjs` on every shipped adventure, in CI: every follower's hash matches after every command. Single play unchanged (all existing suites green). | Agent |
 | 3 | **Co-op on one machine.** Loopback transport, four cursors, own verb and item, credit, pings, the shared-play rules, joining mid-game, leaving. | The four-page Playwright suite, with delay and jitter. | Agent |
 | 4 | **Steamworks in the shell.** Init, overlay, presence; the Steam transport behind the same interface; lobby create, invite, join (both ways in). | On Spacewar: two accounts on two machines play Tilly together. | Agent builds; owner plays the test |
 | 5 | **Our app id.** Steam Direct, the Steamworks settings (Workshop on, tag categories, presence strings, achievements, Cloud quota). | The app starts under its own id. | Owner (with a checklist from the agent) |
 | 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
-| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
+| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on every shipped adventure; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. Built Dec 17 2026 (the guest's app fetches only what the joined lobby's host names; Begin waits for everyone; honest failures), tested with fakes and two tabs. | Two machines, one without the item, start together. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
 | 9b | **The Supporter Pack.** Cursor sets as data, the Moonsilver set, ownership through the bridge, the Play page's banner, the Cursors panel, sets in co-op. Built Dec 17 2026 (stand-in DLC answers). | The owner buys the DLC on a test account: the banner turns to thanks, Moonsilver can be worn, a friend sees it. | Agent; owner creates the DLC and tests |

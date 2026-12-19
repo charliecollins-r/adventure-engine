@@ -1,7 +1,7 @@
 // Delay after a pose: a delay_then whose seconds equal a traverse's or play_pose's seconds in the same effect list is
 // timing itself to the pose by hand ("the pose takes 1.3 s, so wait 1.3 s"). Change the pose's length and the two drift
 // apart, and a skipped or interrupted pose still waits the full time. Put the effects in the pose's own `then`, which
-// runs when the pose ends (SCENARIO_SCHEMA → traverse, play_pose). A play_pose with steps counts the steps' seconds
+// runs when the pose ends (ADVENTURE_SCHEMA → traverse, play_pose). A play_pose with steps counts the steps' seconds
 // together, and so does a start_hiding with steps (its way in): put what follows in its `then`, which runs once he is
 // in the pose. Effects that should run partway through a pose are not caught (their seconds differ).
 //

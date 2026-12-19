@@ -54,7 +54,7 @@ test('the hero talks with no mouths when the owner decided so (metadata.lint.her
   assert.equal(status(s, /walks, idles and talks/).status, 'fail');
 });
 
-test('small details make him walk closer: checked even before the scenario uses look_range', () => {
+test('small details make him walk closer: checked even before the adventure uses look_range', () => {
   const s = room();
   const r = status(s, /walk closer to look/);
   assert.equal(r.status, 'fail');
@@ -136,31 +136,43 @@ test('the music plays from the first beat: a music_when that holds it back at th
   assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
 });
 
-test('the opening: a short animated intro (moving sprite or particles, a sound, under ~15 s), printed but never a warning', () => {
+test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 narrator lines), printed but never a warning', () => {
   const s = room();
-  let r = status(s, /short animated opening/);
+  let r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'fail');
   assert.equal(r.warn, false);                                                       // a FAIL row, never a --strict warning
   assert.match(r.detail, /no setting\.intro_scenes/);
   const plane = { file: 'sprites/plane.png', frame_width: 32, frame_height: 16, columns: 2, frame_rate: 6, scale: 2,
     at: [1000, 160], move: { to: [520, 330], seconds: 4 } };
   s.setting.intro_scenes = [
+    { background: 'backgrounds/strip.webp', lines: [{ text: 'Flores, 1953. The mail goes out on Tuesdays.', pause: 1 }],
+      hold: 5, transition: 'dissolve' },
     { background: 'backgrounds/sky.webp', sprites: [plane], sounds: [{ file: 'audio/sfx/engine.mp3' }],
-      lines: [{ text: 'Maya Mountains, 1953.', pause: 1 }], hold: 4.5, tail: 0.5 },
+      lines: [{ text: 'Two hundred miles of trees, and no road.', pause: 1 }, { text: '"Come on, girl."' }], hold: 7, transition: 'dissolve' },
     { background: 'backgrounds/crash_site.webp', sound: 'audio/sfx/crash.mp3', effects: [{ type: 'shake', amount: 6, until: 0.8 }],
-      hold: 3, transition: 'cut' }];
-  r = status(s, /short animated opening/);
+      lines: [{ text: 'She walked away from it.' }], hold: 4, transition: 'cut' }];
+  r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'pass', r.detail);
-  assert.match(r.detail, /2 scene\(s\), about 8\.2 s, plus the 5 s title card/);   // 4.5 + 0.7 fade + 3
-  s.setting.intro_scenes[0].sprites = [{ ...plane, move: undefined }];               // a still sprite: nothing moves
-  assert.match(status(s, /short animated opening/).detail, /nothing moves/);
-  s.setting.intro_scenes[0].effects = [{ type: 'particles', motion: 'fall', area: [0, 0, 960, 720], count: 40, color: [200, 200, 200] }];
-  assert.equal(status(s, /short animated opening/).status, 'pass');                  // particles move too
-  s.setting.intro_scenes[1].hold = 20;                                                 // too long
-  assert.match(status(s, /short animated opening/).detail, /about 25\.2 s long/);
-  s.setting.intro_scenes[1].hold = 3;
-  delete s.setting.intro_scenes[0].sounds; delete s.setting.intro_scenes[1].sound;
-  assert.match(status(s, /short animated opening/).detail, /no sound/);
+  assert.match(r.detail, /3 scenes, about 18\.2 s, 3 narrator lines, plus the 5 s title card/);   // 5 + 8.4 (the lines outlast hold 7) + 4.8, no black between
+  s.setting.intro_scenes[0].transition = 'fade';                                     // through black: not a blend
+  assert.match(status(s, /narrated animated opening/).detail, /scene 1 fades through black/);
+  s.setting.intro_scenes[0].transition = 'dissolve';
+  s.setting.intro_scenes[1].sprites = [{ ...plane, move: undefined }];               // a still sprite: nothing moves
+  assert.match(status(s, /narrated animated opening/).detail, /nothing moves/);
+  s.setting.intro_scenes[1].effects = [{ type: 'particles', motion: 'fall', area: [0, 0, 960, 720], count: 40, color: [200, 200, 200] }];
+  assert.equal(status(s, /narrated animated opening/).status, 'pass');               // particles move too
+  s.setting.intro_scenes[2].hold = 20;                                               // too long
+  assert.match(status(s, /narrated animated opening/).detail, /about 33\.4 s long/);
+  s.setting.intro_scenes[2].hold = 4;
+  const all = s.setting.intro_scenes;
+  s.setting.intro_scenes = all.slice(1);                                             // no back-story scene: too short
+  assert.match(status(s, /narrated animated opening/).detail, /about 13\.2 s long \(make it 15-20 s/);
+  s.setting.intro_scenes = all;
+  s.setting.intro_scenes[2].lines = [{ text: 'RADIO CHECK', style: 'radio' }];       // radio is a character, not the narrator
+  assert.match(status(s, /narrated animated opening/).detail, /2 narrator line\(s\)/);
+  s.setting.intro_scenes[2].lines = [{ text: 'She walked away from it.' }];
+  delete s.setting.intro_scenes[1].sounds; delete s.setting.intro_scenes[2].sound;
+  assert.match(status(s, /narrated animated opening/).detail, /no sound/);
 });
 
 test('the opening: a playable prologue with an animated cutscene counts (The Harvest)', () => {
@@ -168,5 +180,5 @@ test('the opening: a playable prologue with an animated cutscene counts (The Har
   s.setting.prologue = { view: 'room' };
   s.setting.cutscenes = { taken: [{ sound: 'a.mp3', sprites: [{ file: 'ship.png', frame_width: 9, frame_height: 9, columns: 1,
     frame_rate: 0, scale: 1, at: [1700, 250], move: { to: [430, 250], seconds: 9 } }] }] };
-  assert.equal(status(s, /short animated opening/).status, 'pass');
+  assert.equal(status(s, /narrated animated opening/).status, 'pass');
 });

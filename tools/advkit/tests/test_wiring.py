@@ -39,7 +39,7 @@ class Deaths(unittest.TestCase):
         win = {"type": "game_over", "result": "win", "title": "Gassed"}
         self.assertNotIn("sound", wiring.with_death_sound(win, rules, root=self.root))
 
-    def test_rules_with_context_over_a_scenario(self):
+    def test_rules_with_context_over_a_adventure(self):
         rules = [("Caught", lambda ctx: ctx == "event:noise_caught", "caught_curator.mp3"), ("Caught", "gas.mp3")]
         scn = {"views": [], "objects": [{"id": "door", "interactions": [{"then": [die("Caught")]}]}],
                "events": [{"id": "noise_caught", "effects": [die("Caught")]}]}

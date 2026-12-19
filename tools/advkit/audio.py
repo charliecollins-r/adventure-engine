@@ -1,4 +1,4 @@
-"""advkit.audio: master a sound to an exact loudness, the one way every scenario does it.
+"""advkit.audio: master a sound to an exact loudness, the one way every adventure does it.
 
 ffmpeg's one-pass `loudnorm` misses its target by up to 9 dB on short clips (CLAUDE.md, Sound and voice), so this
 measures, applies the gain, limits the peaks, and measures again until the file lands within `tol` LUFS:
@@ -16,8 +16,8 @@ block measures as near silence).
 Seamless music loops: `seamless_loop(src, dst, bpm, beats)` (below), `loop_point`, `make_loop`, `seam_steps`.
 
 CLI: python3 tools/advkit/audio.py <file>...                prints each file's loudness (LUFS) and true peak (dBTP)
-     python3 tools/advkit/audio.py --check <scenario.json> [--views PREFIX] [--exclude PREFIX[,PREFIX]]
-                                                             measures every sound the scenario plays against the
+     python3 tools/advkit/audio.py --check <adventure.json> [--views PREFIX] [--exclude PREFIX[,PREFIX]]
+                                                             measures every sound the adventure plays against the
                                                              loudness table (TARGETS), as heard; exit 1 if any is off.
                                                              --views/--exclude keep it to the sounds the rooms in
                                                              scope play (the validator passes its own scope on)
@@ -240,7 +240,7 @@ def _view_ids(x, out):
 
 
 def _scoped(scn, views=None, exclude=None):
-    """The scenario cut to the rooms in scope: views, the objects in them, the patrols that sweep them, the events
+    """The adventure cut to the rooms in scope: views, the objects in them, the patrols that sweep them, the events
     not tied to rooms out of scope. Everything else (setting, cutscenes, phases, items) stays."""
     ok = _in_scope(views, exclude)
     vs = [v for v in scn.get("views", []) if ok(v.get("id", ""))]
@@ -281,7 +281,7 @@ def _strings(x, out):
 
 
 def sounds_by_role(scn, views=None, exclude=None):
-    """{path: (role, playback volume)} for every sound a scenario plays (a path in two roles keeps the first).
+    """{path: (role, playback volume)} for every sound an adventure plays (a path in two roles keeps the first).
     `views`/`exclude` (view id prefixes) keep it to the rooms in scope; setting.sounds then counts only the names
     the player itself plays (ENGINE_SOUNDS) and those the rooms in scope name."""
     scoped = views or exclude
@@ -387,13 +387,13 @@ def sounds_by_role(scn, views=None, exclude=None):
     return out
 
 
-def check(scenario_path, log=print, views=None, exclude=None):
-    """Measure every sound the scenario plays (in the rooms in scope: `views`/`exclude`, view id prefixes) against
+def check(adventure_path, log=print, views=None, exclude=None):
+    """Measure every sound the adventure plays (in the rooms in scope: `views`/`exclude`, view id prefixes) against
     TARGETS, as heard. Returns the list of problems (empty: all in)."""
     import json
     import math
-    root = os.path.dirname(os.path.abspath(scenario_path))
-    with open(scenario_path, encoding="utf-8") as f:
+    root = os.path.dirname(os.path.abspath(adventure_path))
+    with open(adventure_path, encoding="utf-8") as f:
         scn = json.load(f)
     bad = []
     rows = sorted(sounds_by_role(scn, views, exclude).items(), key=lambda kv: (kv[1][0], kv[0]))

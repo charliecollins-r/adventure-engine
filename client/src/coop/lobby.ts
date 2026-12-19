@@ -7,14 +7,14 @@
  *
  * Trust: as in the game session, the host decides. A guest listens only to its host; the host only answers lhello,
  * lping, lbye, lsuggest and lchat, from at most three other players, at a capped rate. What the host names as the game (an adventure
- * id and its scenarioHash) is checked by the guest before anything loads (App.tsx): the id against a strict pattern,
+ * id and its adventureHash) is checked by the guest before anything loads (App.tsx): the id against a strict pattern,
  * the adventure against the guest's own copy.
  *
  * Chat (coop/chat.ts): a guest sends its text (lchat); the host stamps the sender's slot from the transport id (a
  * claimed slot is never read), cleans and caps the text, rate-limits each player, and relays the line to everyone
  * (lchatmsg), its own lines too. The last CHAT_KEEP lines are kept in memory, never saved.
  *
- * Who has the pick (docs/STEAM.md milestone 8): the host's pick comes with its version (pickInfo: the scenario hash,
+ * Who has the pick (docs/STEAM.md milestone 8): the host's pick comes with its version (pickInfo: the adventure hash,
  * and for a Workshop item when Steam last updated it, plus its title for guests who don't have it yet). Each guest
  * checks its own copy (or gets the Workshop item: useLobby.ts) and tells the host where it is (lhave: ready, getting
  * with a progress, or failed with a reason code, never text). The host stamps the slot from the transport id, keeps
@@ -41,17 +41,17 @@ export const ADVENTURE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const HASH = /^[a-z0-9]{1,32}$/i;
 
 /** The game the lobby is playing: an adventure and its version; `n` counts games, so a new start is never mistaken for the last. */
-export interface LobbyGame { scenario: string; hash: string; n: number }
+export interface LobbyGame { adventure: string; hash: string; n: number }
 /** A guest's suggestion: which adventure the player in that slot would like. */
-export interface LobbySuggestion { slot: number; scenario: string }
+export interface LobbySuggestion { slot: number; adventure: string }
 /** The host's pick with its version: what a guest checks its copy against (and the title, for a guest without it). */
-export interface PickInfo { scenario: string; hash: string; title?: string; updated?: number }
+export interface PickInfo { adventure: string; hash: string; title?: string; updated?: number }
 /** Where a guest is with the host's pick. */
 export type HaveState = 'ready' | 'getting' | 'failed';
 /** Why a guest can't play the pick (a code; each screen words it itself). */
 export type HaveWhy = 'no-steam' | 'missing' | 'different' | 'newer-here' | 'refused' | 'not-found' | 'too-many' | 'failed';
 export const HAVE_WHYS: readonly HaveWhy[] = ['no-steam', 'missing', 'different', 'newer-here', 'refused', 'not-found', 'too-many', 'failed'];
-export interface LobbyHave { slot: number; scenario: string; state: HaveState; progress?: number; why?: HaveWhy }
+export interface LobbyHave { slot: number; adventure: string; state: HaveState; progress?: number; why?: HaveWhy }
 /** A guest's report, before the host stamps its slot. */
 export type HaveReport = Omit<LobbyHave, 'slot'>;
 const MAX_TITLE = 80;
@@ -80,18 +80,18 @@ export function cleanTitle(v: unknown): string | undefined {
 
 function parsePickInfo(v: unknown): PickInfo | null | undefined {
   if (v === null || v === undefined) return null;
-  if (!isObj(v) || typeof v.scenario !== 'string' || !ADVENTURE_ID.test(v.scenario) || typeof v.hash !== 'string' || !HASH.test(v.hash)) return undefined;
-  const out: PickInfo = { scenario: v.scenario, hash: v.hash };
+  if (!isObj(v) || typeof v.adventure !== 'string' || !ADVENTURE_ID.test(v.adventure) || typeof v.hash !== 'string' || !HASH.test(v.hash)) return undefined;
+  const out: PickInfo = { adventure: v.adventure, hash: v.hash };
   if (v.title !== undefined) { const t = cleanTitle(v.title); if (t) out.title = t; }
   if (v.updated !== undefined) { if (!int(v.updated, 1, MAX_UPDATED)) return undefined; out.updated = v.updated; }
   return out;
 }
 
-/** A report's fields (scenario, state, progress, why), checked; null when anything is off. */
+/** A report's fields (adventure, state, progress, why), checked; null when anything is off. */
 function parseReport(m: Record<string, unknown>): HaveReport | null {
-  if (typeof m.scenario !== 'string' || !ADVENTURE_ID.test(m.scenario)) return null;
+  if (typeof m.adventure !== 'string' || !ADVENTURE_ID.test(m.adventure)) return null;
   if (m.state !== 'ready' && m.state !== 'getting' && m.state !== 'failed') return null;
-  const out: HaveReport = { scenario: m.scenario, state: m.state };
+  const out: HaveReport = { adventure: m.adventure, state: m.state };
   if (m.progress !== undefined) {
     if (m.state !== 'getting' || typeof m.progress !== 'number' || !(m.progress >= 0 && m.progress <= 1)) return null;
     out.progress = Math.round(m.progress * 1000) / 1000;
@@ -106,14 +106,14 @@ function parseReport(m: Record<string, unknown>): HaveReport | null {
 /** Whether every guest in `st` is ready with the host's pick (true with no guests). */
 export function everyoneHasPick(st: Pick<LobbyState, 'pick' | 'players' | 'have'>): boolean {
   if (!st.pick) return false;
-  return st.players.filter((p) => p.slot !== 0).every((p) => st.have.some((h) => h.slot === p.slot && h.scenario === st.pick && h.state === 'ready'));
+  return st.players.filter((p) => p.slot !== 0).every((p) => st.have.some((h) => h.slot === p.slot && h.adventure === st.pick && h.state === 'ready'));
 }
 
 type LMsg =
   | { t: 'lhello'; v: number; name: string }
   | { t: 'lstate'; v: number; you: number; players: Player[]; game: LobbyGame | null; pick: string | null; suggestions: LobbySuggestion[]; mode: LobbyMode; pickInfo: PickInfo | null; have: LobbyHave[] }
   | ({ t: 'lhave' } & HaveReport)
-  | { t: 'lsuggest'; scenario: string | null }
+  | { t: 'lsuggest'; adventure: string | null }
   | { t: 'lchat'; text: string }
   | { t: 'lchatmsg'; slot: number; name?: string; text: string; at: number }
   | { t: 'lrefuse'; reason: string }
@@ -144,8 +144,8 @@ export function parseLobby(raw: string): LMsg | null {
       let game: LobbyGame | null = null;
       if (m.game !== null) {
         const g = m.game;
-        if (!isObj(g) || typeof g.scenario !== 'string' || !ADVENTURE_ID.test(g.scenario) || typeof g.hash !== 'string' || !HASH.test(g.hash) || !int(g.n, 1, 2 ** 31)) return null;
-        game = { scenario: g.scenario, hash: g.hash, n: g.n };
+        if (!isObj(g) || typeof g.adventure !== 'string' || !ADVENTURE_ID.test(g.adventure) || typeof g.hash !== 'string' || !HASH.test(g.hash) || !int(g.n, 1, 2 ** 31)) return null;
+        game = { adventure: g.adventure, hash: g.hash, n: g.n };
       }
       const pick = m.pick === null || m.pick === undefined ? null : typeof m.pick === 'string' && ADVENTURE_ID.test(m.pick) ? m.pick : undefined;
       if (pick === undefined) return null;
@@ -153,8 +153,8 @@ export function parseLobby(raw: string): LMsg | null {
       if (m.suggestions !== undefined) {
         if (!Array.isArray(m.suggestions) || m.suggestions.length > MAX_PLAYERS) return null;
         for (const x of m.suggestions) {
-          if (!isObj(x) || !int(x.slot, 0, MAX_PLAYERS - 1) || typeof x.scenario !== 'string' || !ADVENTURE_ID.test(x.scenario)) return null;
-          suggestions.push({ slot: x.slot, scenario: x.scenario });
+          if (!isObj(x) || !int(x.slot, 0, MAX_PLAYERS - 1) || typeof x.adventure !== 'string' || !ADVENTURE_ID.test(x.adventure)) return null;
+          suggestions.push({ slot: x.slot, adventure: x.adventure });
         }
       }
       // the mode: absent is the default ('driver'); anything but the two names refuses the whole message
@@ -162,7 +162,7 @@ export function parseLobby(raw: string): LMsg | null {
       if (!mode) return null;
       // the pick's version names the pick itself (or is absent with no pick)
       const pickInfo = parsePickInfo(m.pickInfo);
-      if (pickInfo === undefined || (pickInfo && pickInfo.scenario !== pick) || (!pick && pickInfo)) return null;
+      if (pickInfo === undefined || (pickInfo && pickInfo.adventure !== pick) || (!pick && pickInfo)) return null;
       const have: LobbyHave[] = [];
       if (m.have !== undefined) {
         if (!Array.isArray(m.have) || m.have.length > MAX_PLAYERS) return null;
@@ -178,7 +178,7 @@ export function parseLobby(raw: string): LMsg | null {
       return { t: 'lstate', v: m.v, you: m.you, players, game, pick, suggestions, mode, pickInfo, have };
     }
     case 'lhave': { const r = parseReport(m); return r ? { t: 'lhave', ...r } : null; }
-    case 'lsuggest': return m.scenario === null || (typeof m.scenario === 'string' && ADVENTURE_ID.test(m.scenario)) ? { t: 'lsuggest', scenario: m.scenario as string | null } : null;
+    case 'lsuggest': return m.adventure === null || (typeof m.adventure === 'string' && ADVENTURE_ID.test(m.adventure)) ? { t: 'lsuggest', adventure: m.adventure as string | null } : null;
     case 'lchat': {
       if (typeof m.text !== 'string' || m.text.length > MAX_CHAT_RAW) return null;
       const text = cleanChat(m.text);
@@ -276,11 +276,11 @@ export class LobbySession {
   }
 
   /** Host: start an adventure for everyone (or switch to another). */
-  startGame(scenario: string, hash: string): LobbyGame {
+  startGame(adventure: string, hash: string): LobbyGame {
     if (this.role !== 'host' || this.closed) throw new Error('only the host starts a game');
-    if (!ADVENTURE_ID.test(scenario) || !HASH.test(hash)) throw new Error('bad adventure');
+    if (!ADVENTURE_ID.test(adventure) || !HASH.test(hash)) throw new Error('bad adventure');
     this.gameCount += 1;
-    const game = { scenario, hash, n: this.gameCount };
+    const game = { adventure, hash, n: this.gameCount };
     this.update({ game });
     return game;
   }
@@ -289,13 +289,13 @@ export class LobbySession {
    * Host: the adventure chosen in the lobby (before Begin), or none, with its version (`info`: the host's copy). A new
    * pick forgets every guest's report; the same pick again keeps them.
    */
-  choose(scenario: string | null, info?: Omit<PickInfo, 'scenario'>): void {
+  choose(adventure: string | null, info?: Omit<PickInfo, 'adventure'>): void {
     if (this.role !== 'host' || this.closed) return;
-    if (scenario !== null && !ADVENTURE_ID.test(scenario)) throw new Error('bad adventure');
-    const pickInfo = scenario && info ? parsePickInfo({ ...info, scenario }) : null;
+    if (adventure !== null && !ADVENTURE_ID.test(adventure)) throw new Error('bad adventure');
+    const pickInfo = adventure && info ? parsePickInfo({ ...info, adventure }) : null;
     if (pickInfo === undefined) throw new Error('bad adventure version');
-    const same = scenario === this.st.pick && pickInfo?.hash === this.st.pickInfo?.hash && pickInfo?.updated === this.st.pickInfo?.updated;
-    this.update({ pick: scenario, pickInfo, have: same ? this.st.have : [] });
+    const same = adventure === this.st.pick && pickInfo?.hash === this.st.pickInfo?.hash && pickInfo?.updated === this.st.pickInfo?.updated;
+    this.update({ pick: adventure, pickInfo, have: same ? this.st.have : [] });
   }
 
   /**
@@ -304,7 +304,7 @@ export class LobbySession {
    */
   private myHave: HaveReport | null = null;
   report(h: HaveReport): void {
-    if (this.role !== 'guest' || this.closed || !this.hostId || !this.st.joined || h.scenario !== this.st.pick) return;
+    if (this.role !== 'guest' || this.closed || !this.hostId || !this.st.joined || h.adventure !== this.st.pick) return;
     const r = parseReport(h as unknown as Record<string, unknown>);
     if (!r) return;
     const same = this.myHave && JSON.stringify(this.myHave) === JSON.stringify(r);
@@ -313,10 +313,10 @@ export class LobbySession {
   }
 
   /** Guest: suggest an adventure to the host (null: take it back). */
-  suggest(scenario: string | null): void {
+  suggest(adventure: string | null): void {
     if (this.role !== 'guest' || this.closed || !this.hostId) return;
-    if (scenario !== null && !ADVENTURE_ID.test(scenario)) return;
-    this.send(this.hostId, { t: 'lsuggest', scenario });
+    if (adventure !== null && !ADVENTURE_ID.test(adventure)) return;
+    this.send(this.hostId, { t: 'lsuggest', adventure });
   }
 
   /** Host: the game is over; everyone back to the lobby. */
@@ -410,7 +410,7 @@ export class LobbySession {
         if (m.pick !== this.st.pick || m.pickInfo?.hash !== this.st.pickInfo?.hash || m.pickInfo?.updated !== this.st.pickInfo?.updated) this.myHave = null;
         // the host's state doesn't show this player's report (forgotten with a re-pick, or crossed in flight): again
         const mine = this.myHave;
-        if (mine && mine.scenario === m.pick) {
+        if (mine && mine.adventure === m.pick) {
           const shown = m.have.find((x) => x.slot === m.you);
           if (!shown || JSON.stringify({ slot: m.you, ...mine }) !== JSON.stringify(shown)) this.send(from, { t: 'lhave', ...mine });
         }
@@ -459,10 +459,10 @@ export class LobbySession {
       this.update({ players: this.hostPlayers(), suggestions: this.st.suggestions.filter((x) => x.slot !== peer.slot), have: this.st.have.filter((x) => x.slot !== peer.slot) });
     } else if (m.t === 'lsuggest' && peer) {
       const rest = this.st.suggestions.filter((x) => x.slot !== peer.slot);
-      this.update({ suggestions: m.scenario ? [...rest, { slot: peer.slot, scenario: m.scenario }].sort((a, b) => a.slot - b.slot) : rest });
+      this.update({ suggestions: m.adventure ? [...rest, { slot: peer.slot, adventure: m.adventure }].sort((a, b) => a.slot - b.slot) : rest });
     } else if (m.t === 'lhave' && peer) {
       // only about the pick the host has now; the seat is the sender's own, never one it claims
-      if (m.scenario !== this.st.pick) return;
+      if (m.adventure !== this.st.pick) return;
       const { t: _t, ...r } = m;
       const mine = { slot: peer.slot, ...r };
       const old = this.st.have.find((x) => x.slot === peer.slot);

@@ -1,10 +1,10 @@
 """Community-card covers: a room drawn as the player first sees it (`room_as_played`: the painting with every sprite
 that is showing, at its in-game place, size and layer), a collage of rooms cut on a slant, and the hero drawn into a
-painting at the size he is in the game. Used by each scenario's scripts/build_cover.py.
+painting at the size he is in the game. Used by each adventure's scripts/build_cover.py.
 
     from advkit.cover import room_as_played, collage
-    attic = room_as_played("scenario.json", "attic", hero=True)          # props as the game starts, Tilly on her spot
-    cell = room_as_played("scenario.json", "cell", state={"dev_skip": 0})  # the room after a dev_skip's effects
+    attic = room_as_played("adventure.json", "attic", hero=True)          # props as the game starts, Tilly on her spot
+    cell = room_as_played("adventure.json", "cell", state={"dev_skip": 0})  # the room after a dev_skip's effects
     collage([(attic, 960), (cell, 900)], "covers/cover_collage.webp")
 
 A cover that leaves the pickups out gives the puzzle away (the owner: "show them with the sprites on, so we don't
@@ -248,17 +248,17 @@ def _apply(effects, st):
             _apply(e.get("then") if _truthy_conditions(e.get("when"), st) else e.get("else"), st)
 
 
-def play_state(scenario, view_id, state=None, on_enter=True):
-    """The game state a cover draws: flags, object states, visibility and items as the game starts (scenario.flags,
+def play_state(adventure, view_id, state=None, on_enter=True):
+    """The game state a cover draws: flags, object states, visibility and items as the game starts (adventure.flags,
     initial_state, initially_visible), then `state`, then the view's on_enter effects (on_enter=True).
     state: {"dev_skip": n} (that setting.dev_skip entry's effects), {"effects": [...]}, and/or direct overrides
     {"flags": {...}, "states": {...}, "visible": {obj: bool}, "items": [...]}."""
-    st = {"view": view_id, "flags": dict(scenario.get("flags") or {}), "items": set(),
-          "states": {o["id"]: o.get("initial_state", "default") for o in scenario.get("objects", [])},
-          "visible": {o["id"]: o.get("initially_visible") is not False for o in scenario.get("objects", [])}}
+    st = {"view": view_id, "flags": dict(adventure.get("flags") or {}), "items": set(),
+          "states": {o["id"]: o.get("initial_state", "default") for o in adventure.get("objects", [])},
+          "visible": {o["id"]: o.get("initially_visible") is not False for o in adventure.get("objects", [])}}
     state = state or {}
     if "dev_skip" in state:
-        _apply(((scenario.get("setting") or {}).get("dev_skip") or [])[state["dev_skip"]].get("effects"), st)
+        _apply(((adventure.get("setting") or {}).get("dev_skip") or [])[state["dev_skip"]].get("effects"), st)
     _apply(state.get("effects"), st)
     st["flags"].update(state.get("flags") or {})
     st["states"].update(state.get("states") or {})
@@ -266,7 +266,7 @@ def play_state(scenario, view_id, state=None, on_enter=True):
     st["items"].update(state.get("items") or [])
     st["view"] = view_id                    # a dev_skip's set_view never moves the room being drawn
     if on_enter:
-        view = next(v for v in scenario["views"] if v["id"] == view_id)
+        view = next(v for v in adventure["views"] if v["id"] == view_id)
         _apply(view.get("on_enter"), st)
     return st
 
@@ -387,7 +387,7 @@ def pick_size(ss, m, pixel_art):
     return best if pixel_art else {**best, "scale": best["scale"] * k / size}
 
 
-def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_enter=True, lighting=True, root=None):
+def room_as_played(adventure, view_id, state=None, hero=None, zoom=2, t=0.0, on_enter=True, lighting=True, root=None):
     """The view as the player sees it: the painting filling the 960x540 picture, every object sprite that is
     showing in `state` (see play_state; default: as the game starts) at its in-game place, scale, frame and layer,
     with its shadow and filter. Returns an RGB image (960 x zoom) x (540 x zoom): zoom 2 is 1920x1080.
@@ -401,18 +401,18 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
     character.tether (a diver's hose) is drawn to him as the game draws it, unless "tether" is False. He is sorted
     among the sprites by his feet, like the game. Pixel-art games (setting.pixel_art) scale nearest-neighbour and
     snap to the game's pixel grid."""
-    if isinstance(scenario, str):
-        root = root or os.path.dirname(os.path.abspath(scenario))
-        with open(scenario, encoding="utf-8") as f:
-            scenario = json.load(f)
+    if isinstance(adventure, str):
+        root = root or os.path.dirname(os.path.abspath(adventure))
+        with open(adventure, encoding="utf-8") as f:
+            adventure = json.load(f)
     root = root or "."
-    setting = scenario.get("setting") or {}
+    setting = adventure.get("setting") or {}
     pa = setting.get("pixel_art")
     grid = 960 / pa["width"] if pa and pa.get("width") else None
     snap = (lambda v: round(v / grid) * grid) if grid else (lambda v: v)
     rs = Image.NEAREST if grid else Image.LANCZOS
-    view = next(v for v in scenario["views"] if v["id"] == view_id)
-    st = play_state(scenario, view_id, state, on_enter)
+    view = next(v for v in adventure["views"] if v["id"] == view_id)
+    st = play_state(adventure, view_id, state, on_enter)
     W, H = round(960 * zoom), round(540 * zoom)
     bgc = ((setting.get("room_style") or {}).get("background_color") or "#0a1520").lstrip("#")
     canvas = Image.new("RGBA", (W, H), tuple(int(bgc[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
@@ -427,8 +427,8 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
         _lights(canvas, _lighting_now(view, st), t, zoom)
     painting = canvas.copy()                              # the lit painting, before sprites: view.foreground cuts from it
     room_filter = view.get("sprite_filter")
-    objs = {o["id"]: o for o in scenario.get("objects", [])}
-    layered = bool(view.get("walk_area") and view.get("character") and scenario.get("character"))
+    objs = {o["id"]: o for o in adventure.get("objects", [])}
+    layered = bool(view.get("walk_area") and view.get("character") and adventure.get("character"))
     draws = []                                            # (z, order, fn)
 
     def sprite_frame(sp):
@@ -475,7 +475,7 @@ def room_as_played(scenario, view_id, state=None, hero=None, zoom=2, t=0.0, on_e
         draws.append((z, i, draw))
 
     if hero:
-        ch = scenario["character"]
+        ch = adventure["character"]
         place = dict(view.get("character") or {})
         h = hero if isinstance(hero, dict) else {}
         at = h.get("at") or (place.get("x", 480), place.get("y", 600))
@@ -568,8 +568,8 @@ def _composite_clipped(canvas, f, x, y):
     canvas.alpha_composite(f.crop((x0, y0, x1, y1)), (x + x0, y + y0))
 
 
-# ── A scenario's cover from one spec: the still and the live hover loop ────────────────────────────────────────────
-# Each scenario's scripts/build_cover.py holds a SPEC and calls build_cover(SPEC); `--spec` prints it as JSON for
+# ── An adventure's cover from one spec: the still and the live hover loop ────────────────────────────────────────────
+# Each adventure's scripts/build_cover.py holds a SPEC and calls build_cover(SPEC); `--spec` prints it as JSON for
 # tools/cover-video.mjs, which films the same panels in the running game, so the loop lines up with the still.
 #
 # SPEC = {"still": "covers/cover_collage.webp",            # metadata.cover
@@ -590,14 +590,14 @@ def _hero_arg(h):
 def build_cover(spec, root=".", out=None):
     """The still: each panel drawn with room_as_played (props in, as the player first sees them) and cut on a slant
     with collage(). Writes spec["still"] (or `out`) under `root` and returns the image."""
-    scen = os.path.join(root, spec.get("scenario", "scenario.json"))
+    scen = os.path.join(root, spec.get("adventure", "adventure.json"))
     with open(scen, encoding="utf-8") as f:
-        scenario = json.load(f)
-    panels = [_panel(room_as_played(scenario, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
+        adventure = json.load(f)
+    panels = [_panel(room_as_played(adventure, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
               for p in spec["panels"]]
     out = out or os.path.join(root, spec["still"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    pixel = bool((scenario.get("setting") or {}).get("pixel_art"))
+    pixel = bool((adventure.get("setting") or {}).get("pixel_art"))
     return collage(panels, out, quality=spec.get("quality", 90), **_collage_args(spec, pixel))
 
 
@@ -652,13 +652,13 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=None, pixel
 def resolved_spec(spec, root="."):
     """The spec plus, per panel, the state it is drawn in (play_state: the view's objects' visibility and states,
     and the flags), so the filmed game can be put in exactly that state."""
-    with open(os.path.join(root, spec.get("scenario", "scenario.json")), encoding="utf-8") as f:
-        scenario = json.load(f)
+    with open(os.path.join(root, spec.get("adventure", "adventure.json")), encoding="utf-8") as f:
+        adventure = json.load(f)
     out = dict(spec)
     out["panels"] = []
     for p in spec["panels"]:
-        st = play_state(scenario, p["view"], p.get("state"))
-        view = next(v for v in scenario["views"] if v["id"] == p["view"])
+        st = play_state(adventure, p["view"], p.get("state"))
+        view = next(v for v in adventure["views"] if v["id"] == p["view"])
         ids = view.get("objects", [])
         hero = p.get("hero")
         if hero is True:
@@ -670,8 +670,8 @@ def resolved_spec(spec, root="."):
 
 
 def cover_main(spec, argv=None):
-    """The body of a scenario's scripts/build_cover.py: `--spec` prints the spec as JSON (for tools/cover-video.mjs),
-    otherwise the still is built in the scenario folder (the script's parent's parent)."""
+    """The body of an adventure's scripts/build_cover.py: `--spec` prints the spec as JSON (for tools/cover-video.mjs),
+    otherwise the still is built in the adventure folder (the script's parent's parent)."""
     import sys
     argv = sys.argv[1:] if argv is None else argv
     root = os.path.dirname(os.path.dirname(os.path.abspath(sys.modules["__main__"].__file__)))

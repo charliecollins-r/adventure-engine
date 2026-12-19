@@ -1,0 +1,31 @@
+{
+  "title": "Follow the Water: what's left for the owner",
+  "intro": "Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and the payoff lines are recorded (scripts/voice_takes.json, 1,238 credits, the whole budget). What is left is only voice, if the owner wants to spend more credits: the agent records them with the ElevenLabs connector on the owner's go. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
+  "steps": [
+    {
+      "id": "nell_rest",
+      "kind": "unvoiced",
+      "title": "Nell's remaining silent lines (on a credit go-ahead)",
+      "voice": "Nell: \"Heather Arrington\" (plP9aw1rizYgjFfuvLQ7), Eleven v4, as in take_nell.mp3; library voice, about 0.5 credits a character",
+      "adventure": "adventure.json",
+      "default_cue": "dry, warm, matter-of-fact",
+      "result": "Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.",
+      "covers": [
+        "voice:hero"
+      ]
+    },
+    {
+      "id": "tito_rest",
+      "kind": "unvoiced",
+      "speaker": "tito",
+      "title": "Don Tito's remaining silent lines (on a credit go-ahead)",
+      "voice": "Don Tito: \"Luis - Narrator\" (pHTIXPU0D9wgfJsumeMt), Eleven v4, as in take_tito.mp3",
+      "adventure": "adventure.json",
+      "default_cue": "warm, slow, amused",
+      "result": "Say the budget; the agent records them in one take and installs them.",
+      "covers": [
+        "voice:tito"
+      ]
+    }
+  ]
+}

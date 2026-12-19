@@ -2,7 +2,7 @@
 // recording goes unvoiced and its clip goes unused: two warnings that are one event. pairs() matches each unused clip
 // (its recorded words, from audio/voice/voices.json) with the closest unvoiced line, by the same similarity Python's
 // difflib.SequenceMatcher(None, a, b).ratio() gives (ported below, autojunk included), at 0.75 or more.
-// tools/advkit/voice.py --report does the same in Python. Used by tools/validate-scenario.mjs.
+// tools/advkit/voice.py --report does the same in Python. Used by tools/validate-adventure.mjs.
 
 export const REWORDED_RATIO = 0.75;
 

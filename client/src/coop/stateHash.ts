@@ -4,7 +4,7 @@
  * clock, the journal and hints are left out: they follow from timing, which differs a little on every machine, and
  * never decide a puzzle on their own.
  */
-import type { EngineSnapshot } from '../engine/ScenarioEngine';
+import type { EngineSnapshot } from '../engine/AdventureEngine';
 
 const LEFT_OUT = new Set(['characterPos', 'posHistory', 'clock', 'patrolStarted', 'patrolShift', 'journal', 'journalPinned', 'journalSeq', 'hintsNudged', 'noise']);
 
@@ -41,6 +41,6 @@ export function stateHash(snap: EngineSnapshot): string {
 }
 
 /** A fingerprint of the adventure itself, so players only join a game they have the same version of. */
-export function scenarioHash(scenario: unknown): string {
-  return cyrb53(stableStringify(scenario));
+export function adventureHash(adventure: unknown): string {
+  return cyrb53(stableStringify(adventure));
 }

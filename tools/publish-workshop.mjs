@@ -2,21 +2,21 @@
 /**
  * Publish an adventure to the Steam Workshop (docs/STEAM.md → The publish gate, Testing the Workshop).
  *
- *   node tools/publish-workshop.mjs scenarios/<id> [--dry-run] [--item <id>] [--visibility private|unlisted|friends|public]
+ *   node tools/publish-workshop.mjs adventures/<id> [--dry-run] [--item <id>] [--visibility private|unlisted|friends|public]
  *        [--change-note "..."] [--app-id 480] [--max-states N] [--proof-args '<JSON array>'] [--keep]
  *
  * It refuses to upload unless every gate passes, in this order:
- *   1. tools/validate-scenario.mjs --strict passes.
+ *   1. tools/validate-adventure.mjs --strict passes.
  *   2. tools/softlock-search.mjs proves it can be won with no soft-lock: `--goal win` for a game without
- *      setting.dev_skip, else `--milestones` with the scenario's scripts/proof_cache.json (segments already proven are
+ *      setting.dev_skip, else `--milestones` with the adventure's scripts/proof_cache.json (segments already proven are
  *      read from it; a stale one is searched). A capped search, one out of time, or any soft-lock blocks the upload.
  *      The summary goes into the package as proof.json (states, exhaustive, the date, the engine version it needs).
- *   3. tools/pack-scenario.mjs packs it (its pack.json options), and the package is unzipped into a fresh staging
+ *   3. tools/pack-adventure.mjs packs it (its pack.json options), and the package is unzipped into a fresh staging
  *      folder: only the packed files and proof.json, nothing else from your disk.
  *   4. The staging folder passes the very check the desktop app runs on every subscribed item (desktop/workshop.cjs
- *      checkFolder: no links, no scripts or pages, bounded sizes, a scenario.json that is an adventure).
+ *      checkFolder: no links, no scripts or pages, bounded sizes, an adventure.json that is an adventure).
  * Then it uploads through steamworks.js (desktop/node_modules; Steam must be running and signed in): a new item the
- * first time (its id is kept in <scenario>/workshop.json so later runs update the same item), private unless
+ * first time (its id is kept in <adventure>/workshop.json so later runs update the same item), private unless
  * --visibility says otherwise (an update keeps the visibility unless --visibility is given), with:
  *   title: metadata.title; description: metadata.description, tagline, made_note, credits and an engine line;
  *   preview: metadata.cover (a PNG/JPEG/GIF under 1 MB as it is, else re-encoded to a JPEG by Python's Pillow);
@@ -64,10 +64,10 @@ export function parseArgs(argv) {
         opts.proofArgs = p;
       }
     } else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
-    else if (opts.dir) throw new Error('one scenario folder at a time');
+    else if (opts.dir) throw new Error('one adventure folder at a time');
     else opts.dir = a;
   }
-  if (!opts.dir) throw new Error('Usage: node tools/publish-workshop.mjs scenarios/<id> [--dry-run] [--item <id>] [--visibility private|unlisted|friends|public] [--change-note "..."]');
+  if (!opts.dir) throw new Error('Usage: node tools/publish-workshop.mjs adventures/<id> [--dry-run] [--item <id>] [--visibility private|unlisted|friends|public] [--change-note "..."]');
   return opts;
 }
 
@@ -89,9 +89,9 @@ export function workshopTags(tags) {
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
-/** The item's title, description and change note from scenario.json's metadata. */
-export function itemText(scenario, changeNote = '') {
-  const md = scenario && typeof scenario.metadata === 'object' && scenario.metadata ? scenario.metadata : {};
+/** The item's title, description and change note from adventure.json's metadata. */
+export function itemText(adventure, changeNote = '') {
+  const md = adventure && typeof adventure.metadata === 'object' && adventure.metadata ? adventure.metadata : {};
   const title = clip(str(md.title), LIMITS.title);
   const parts = [str(md.description), str(md.tagline), str(md.made_note), str(md.credits)].filter(Boolean);
   const seen = new Set();
@@ -108,17 +108,17 @@ function defaultRun(cmd, args, opts = {}) {
 }
 
 /** Gate 2: the proof. Answers { ok, proof } or { ok: false, why }. */
-export function prove(scenarioPath, scenario, opts, run, work) {
+export function prove(adventurePath, adventure, opts, run, work) {
   const sum = join(work, 'proof-summary.json');
-  const skips = Array.isArray(scenario?.setting?.dev_skip) ? scenario.setting.dev_skip.length : 0;
+  const skips = Array.isArray(adventure?.setting?.dev_skip) ? adventure.setting.dev_skip.length : 0;
   const heap = ['--max-old-space-size=6000'];
   const tool = join(ROOT, 'tools', 'softlock-search.mjs');
   let args;
   if (skips) {
-    const cache = join(dirname(scenarioPath), 'scripts', 'proof_cache.json');
-    args = [...heap, tool, scenarioPath, '--milestones', '--goal', 'win', '--cache', cache, '--max', String(opts.maxStates), '--summary-json', sum, ...opts.proofArgs];
+    const cache = join(dirname(adventurePath), 'scripts', 'proof_cache.json');
+    args = [...heap, tool, adventurePath, '--milestones', '--goal', 'win', '--cache', cache, '--max', String(opts.maxStates), '--summary-json', sum, ...opts.proofArgs];
   } else {
-    args = [...heap, tool, scenarioPath, '--goal', 'win', '--max', String(opts.maxStates), '--summary-json', sum, ...opts.proofArgs];
+    args = [...heap, tool, adventurePath, '--goal', 'win', '--max', String(opts.maxStates), '--summary-json', sum, ...opts.proofArgs];
   }
   const r = run(process.execPath, args);
   if (!existsSync(sum)) return { ok: false, why: `the soft-lock search wrote no summary (exit ${r.status})\n${r.out.slice(-1500)}` };
@@ -144,7 +144,7 @@ export function unzipPackage(zipFile, dest) {
   const files = unzipSync(readFileSync(zipFile));
   const names = Object.keys(files).filter((n) => !n.endsWith('/'));
   const tops = new Set(names.map((n) => n.split('/')[0]));
-  const strip = tops.size === 1 && !names.includes('scenario.json') ? `${[...tops][0]}/` : '';
+  const strip = tops.size === 1 && !names.includes('adventure.json') ? `${[...tops][0]}/` : '';
   const root = resolve(dest);
   for (const n of names) {
     const rel = n.startsWith(strip) ? n.slice(strip.length) : n;
@@ -158,8 +158,8 @@ export function unzipPackage(zipFile, dest) {
 }
 
 /** The preview: the cover as it is when Steam takes it, else a JPEG under 1 MB made with Pillow. Answers a path or null. */
-export function preview(content, scenario, work, run) {
-  const cover = str(scenario?.metadata?.cover) || str(scenario?.views?.[0]?.background_file);
+export function preview(content, adventure, work, run) {
+  const cover = str(adventure?.metadata?.cover) || str(adventure?.views?.[0]?.background_file);
   if (!cover) return { path: null, note: 'no metadata.cover: the item has no preview picture' };
   const src = resolve(content, cover);
   if (!src.startsWith(resolve(content) + sep) || !existsSync(src)) return { path: null, note: `the cover ${cover} is not in the package` };
@@ -226,29 +226,29 @@ export async function publish(argv, deps = {}) {
   let opts;
   try { opts = parseArgs(argv); } catch (e) { log(e.message); return 2; }
   const dir = resolve(opts.dir.endsWith('.json') ? dirname(opts.dir) : opts.dir);
-  const scenarioPath = join(dir, 'scenario.json');
-  if (!existsSync(scenarioPath)) { log(`No scenario.json in ${dir}`); return 2; }
-  let scenario;
-  try { scenario = JSON.parse(readFileSync(scenarioPath, 'utf8')); } catch (e) { log(`scenario.json is not JSON: ${e.message}`); return 1; }
-  const id = str(scenario?.metadata?.id) || basename(dir);
+  const adventurePath = join(dir, 'adventure.json');
+  if (!existsSync(adventurePath)) { log(`No adventure.json in ${dir}`); return 2; }
+  let adventure;
+  try { adventure = JSON.parse(readFileSync(adventurePath, 'utf8')); } catch (e) { log(`adventure.json is not JSON: ${e.message}`); return 1; }
+  const id = str(adventure?.metadata?.id) || basename(dir);
   const work = mkdtempSync(join(deps.tmp || tmpdir(), 'publish-workshop-'));
   const content = join(work, 'content');
   const done = (code) => { if (!opts.keep) rmSync(work, { recursive: true, force: true }); else log(`staging kept: ${work}`); return code; };
 
   log(`== Publishing ${id} to the Steam Workshop${opts.dryRun ? ' (dry run)' : ''}`);
   log('\n== 1. validator (--strict)');
-  const v = run(process.execPath, [join(ROOT, 'tools', 'validate-scenario.mjs'), scenarioPath, '--strict']);
+  const v = run(process.execPath, [join(ROOT, 'tools', 'validate-adventure.mjs'), adventurePath, '--strict']);
   if (v.status !== 0) { log(v.out.slice(-3000)); log('REFUSED: the validator found errors or unaccepted warnings. Fix them, then publish again.'); return done(1); }
   log('ok: the validator passes --strict');
 
   log('\n== 2. soft-lock proof');
-  const p = prove(scenarioPath, scenario, opts, run, work);
+  const p = prove(adventurePath, adventure, opts, run, work);
   if (!p.ok) { log(`REFUSED: ${p.why}`); return done(1); }
   log(`ok: proven, ${p.proof.states.toLocaleString()} states, no soft-lock (${p.proof.segments.length} segment${p.proof.segments.length > 1 ? 's' : ''})`);
 
   log('\n== 3. pack');
   const zip = join(work, `${id}.zip`);
-  const pk = run(process.execPath, [join(ROOT, 'tools', 'pack-scenario.mjs'), dir, '--out', zip, '--budget', '100000']);
+  const pk = run(process.execPath, [join(ROOT, 'tools', 'pack-adventure.mjs'), dir, '--out', zip, '--budget', '100000']);
   if (pk.status !== 0 || !existsSync(zip)) { log(pk.out.slice(-3000)); log('REFUSED: packing failed.'); return done(1); }
   mkdirSync(content);
   let count;
@@ -262,9 +262,9 @@ export async function publish(argv, deps = {}) {
   if (!c.ok) { log(`REFUSED: the app would refuse this package: ${c.reason}`); return done(1); }
   log(`ok: ${c.files} files, ${(c.bytes / 1048576).toFixed(1)} MB, nothing a player's app would refuse`);
 
-  const text = itemText(scenario, opts.changeNote);
-  const tags = workshopTags(scenario?.metadata?.tags);
-  const pv = preview(content, scenario, work, run);
+  const text = itemText(adventure, opts.changeNote);
+  const tags = workshopTags(adventure?.metadata?.tags);
+  const pv = preview(content, adventure, work, run);
   const recordFile = join(dir, 'workshop.json');
   let record = {};
   try { record = existsSync(recordFile) ? JSON.parse(readFileSync(recordFile, 'utf8')) : {}; } catch { record = {}; }

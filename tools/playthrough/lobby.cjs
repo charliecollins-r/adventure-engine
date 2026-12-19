@@ -8,13 +8,13 @@
 // Pack's, ?cursorDemo=owned standing in for Steam) drawn on the host's screen while the host, who doesn't own it, wears
 // the default. Reads window.__lobby (tabs mode only) and window.__coop. LOBBY_SHOTS=<dir> saves a screenshot of that.
 //
-//   node tools/playthrough/lobby.cjs <scenario-id> [--base http://localhost:5173]
+//   node tools/playthrough/lobby.cjs <adventure-id> [--base http://localhost:5173]
 //
 // Needs the dev server (cd client && npm run dev). Exits 1 on the first step that doesn't happen.
 const { chromium } = require('playwright');
 const { parseArgs } = require('./common.cjs');
 
-const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby.cjs <scenario-id> [--base url]', {});
+const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby.cjs <adventure-id> [--base url]', {});
 const id = pos[0];
 
 async function until(what, fn, ms = 20000) {
@@ -61,7 +61,7 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
     }));
     await step('the guest suggests an adventure and the host sees it', async () => {
       await call(guest, 'onSuggest', id);
-      await until('suggestion', async () => (await lob(host)).suggestions.some((s) => s.scenario === id));
+      await until('suggestion', async () => (await lob(host)).suggestions.some((s) => s.adventure === id));
     });
     await step('the host chooses it and the guest sees the pick', async () => {
       await call(host, 'onChoose', id);
@@ -132,7 +132,7 @@ const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : nu
       await until('the line fades away on the host', () => host.evaluate(() => !document.querySelector('[data-chat-line]')), 10000);
     });
     await step('the guest\'s cursor set (Supporter Pack) shows on the host\'s screen; the host, not owning it, wears the default', async () => {
-      const box = await guest.evaluate(() => { const r = document.querySelector('[data-game-view], [data-scenario-view]')?.getBoundingClientRect() || document.body.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const box = await guest.evaluate(() => { const r = document.querySelector('[data-game-view], [data-adventure-view]')?.getBoundingClientRect() || document.body.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       for (let i = 0; i < 6; i++) { await guest.mouse.move(box.x + i * 7, box.y + i * 3); await guest.waitForTimeout(90); }
       await until('the host draws the guest in Moonsilver', () => host.evaluate(() => !!document.querySelector('[data-coop-cursor="1"][data-coop-cursor-set="moonsilver"]')), 8000);
       for (let i = 0; i < 4; i++) { await host.mouse.move(300 + i * 9, 300); await host.waitForTimeout(90); }

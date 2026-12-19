@@ -6,7 +6,7 @@ import { ItemIcon } from './ItemIcon';
 interface InventoryPanelProps {
   items: Item[];
   selectedItem: string | null;
-  scenarioId: string;
+  adventureId: string;
   onItemSelect: (itemId: string) => void;
   onItemExamine: (itemId: string) => void;
   /** Show the "click two items to combine" tip (until the player has combined something once). */
@@ -46,7 +46,7 @@ function itemStyle(selected: boolean, hovered: boolean, combineTarget = false): 
 export function InventoryPanel({
   items,
   selectedItem,
-  scenarioId,
+  adventureId,
   onItemSelect,
   onItemExamine,
   showCombineTip,
@@ -120,7 +120,7 @@ export function InventoryPanel({
             {combineTarget && <span style={vertical ? { ...styles.plus, position: 'absolute', top: 1, left: 4, margin: 0 } : styles.plus} aria-hidden="true">+</span>}
             {item.icon_file ? (
               <img
-                src={resolveAsset(scenarioId, item.icon_file)}
+                src={resolveAsset(adventureId, item.icon_file)}
                 alt={item.name}
                 style={{
                   height: vertical ? `${stripIcon}px` : '26px',
@@ -138,7 +138,7 @@ export function InventoryPanel({
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
             {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${labelPx}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
-                "Using X" sits at the top centre of the picture instead (ScenarioPlayer), clear of the room */}
+                "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
             {vertical && hovered === item.id && (
               <span data-item-label style={{ ...styles.flyout, fontSize: `${selectedItem === item.id ? usingPx : labelPx + 1}px` }}>
                 {selectedItem === item.id ? `Using ${item.name}` : combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}

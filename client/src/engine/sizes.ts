@@ -1,5 +1,5 @@
 /**
- * Size and perspective (SCENARIO_SCHEMA → Size and perspective): which sheet draws a figure at a size, and how big.
+ * Size and perspective (ADVENTURE_SCHEMA → Size and perspective): which sheet draws a figure at a size, and how big.
  *
  * A sprite set (or an object sprite) may carry `sizes`: the same frames drawn at other sizes. The figure's size
  * multiplier `m` (the floor's depth_scale and walk_area.scale, times the placement's scale) picks the nearest of the

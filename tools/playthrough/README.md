@@ -1,26 +1,26 @@
-# tools/playthrough: play a scenario like a player, and record it
+# tools/playthrough: play an adventure like a player, and record it
 
-A route file and a tour file are all a scenario needs to get a full record of itself: a playthrough log with a
+A route file and a tour file are all an adventure needs to get a full record of itself: a playthrough log with a
 screenshot after every step, a picture of every room in every state, every sound with its measured loudness, and every
-line a player can read. The review panel judges a scenario from these, and `walkthrough.py` turns the route into a
-human walkthrough. Blackmarsh and Tilly and the Attic Door use it; `tools/new-scenario.mjs --generated` sets it up for a
-new scenario.
+line a player can read. The review panel judges an adventure from these, and `walkthrough.py` turns the route into a
+human walkthrough. Blackmarsh and Tilly and the Attic Door use it; `tools/new-adventure.mjs --generated` sets it up for a
+new adventure.
 
 Needs the dev server (`cd client && npm run dev`, http://localhost:5173) and Playwright with Chromium
 (`npm i -g playwright && npx playwright install chromium`) for the browser tools; Python 3 with NumPy and ffmpeg for
-`audio_facts.py`. Run from anywhere: scenario ids are looked up in `scenarios/<id>/`.
+`audio_facts.py`. Run from anywhere: adventure ids are looked up in `adventures/<id>/`.
 
 | Tool | Command | Writes |
 | --- | --- | --- |
 | `play.cjs` | `node tools/playthrough/play.cjs <id> <out-dir> [route.json] [--settle ms] [--base url] [--engine\|--mouse]` | `<out-dir>/log.md` and `shots/NNN.png`; exits 1 unless the route wins with 0 route errors (a step that leaves two heroes on screen, the character and a pose of his or two poses, is one). Each step goes through the player's own click handlers, so he walks to his stand spot and into look and talk range first; A step on an object that isn't on screen (a timed event took it away while the route waited for its lines) is a ROUTE WARNING, acted through the engine so the route plays on, and listed at the end; `--engine` acts through the engine directly (faster, no walking); `--mouse` clicks each interact step with the real mouse where a player would (the point of the object's box nearest its middle that a click really reaches, after right-clicks that turn the cursor to the step's verb; item uses are hit-tested, then clicked by id), so a hotspot another box covers (a letterbox listed before its door) fails the step: "a real click can't reach `letterbox`: `door` takes the clicks on it" (a ROUTE ERROR); one only the hero stands over is a ROUTE WARNING (a player walks aside first). Run it once before a review: it catches what clicking by id can't |
 | `tour.cjs` | `node tools/playthrough/tour.cjs <id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base url]` (`--viewport` default 1920x1080; try 1440x900 for a laptop; a death, pose or win stop with no `expect` fails, `--lenient` makes it a warning; `--strict` is still accepted and is the default) | `<out-dir>/<stop>.png` and `index.md`; exits 1 on a page error or a step that failed |
 | `footsteps.cjs` | `node tools/playthrough/footsteps.cjs <id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--viewport WxH] [--base url]` (default: the start view, the clear floor points furthest left and right, 3 crossings, 1920x1080 full screen; picks the Move verb in games without `simple_verbs`) | `<out-dir>/footsteps.md` (every step sound: time, the walk frame painted with it, units since the last step; the footfall against the drawn height) and `plant-<frame>-<n>.png`, default out-dir `playthrough-out/<id>/footsteps`; exits 1 if a step lands off frame 0 or `columns/2`, or none plays |
-| `route-check.mjs` | `node tools/playthrough/route-check.mjs <id> [route.json] [--verbose]` (no dev server, no browser) | nothing: replays `route.json` through the engine in Node and exits 1 at the first step a player couldn't take (an object not shown in the room, an item not held, a verb nothing answers but the fallback, a dialogue left open, a choice not offered) or if the route doesn't win, and when a password's state has a different counter (a flag a `set_flag` `add` changes: the day on a status chip) than the route has at the step its `reveal_when` first holds (the code would start on the wrong day). It is the engine-only check, for CI; `play.cjs` is the same route through the player's clicks, in a browser. `--state [--reveal '<conditions>']`: the route may end anywhere; prints the effects that build the state it ends in (a password's state: `advkit.scenario.password_from_route`) |
+| `route-check.mjs` | `node tools/playthrough/route-check.mjs <id> [route.json] [--verbose]` (no dev server, no browser) | nothing: replays `route.json` through the engine in Node and exits 1 at the first step a player couldn't take (an object not shown in the room, an item not held, a verb nothing answers but the fallback, a dialogue left open, a choice not offered) or if the route doesn't win, and when a password's state has a different counter (a flag a `set_flag` `add` changes: the day on a status chip) than the route has at the step its `reveal_when` first holds (the code would start on the wrong day). It is the engine-only check, for CI; `play.cjs` is the same route through the player's clicks, in a browser. `--state [--reveal '<conditions>']`: the route may end anywhere; prints the effects that build the state it ends in (a password's state: `advkit.adventure.password_from_route`) |
 | `audio_facts.py` | `python3 tools/playthrough/audio_facts.py <id> <out.md>` | every sound: where it plays, seconds, LUFS, peak; every voice clip with its line; every unvoiced line |
 | `script_dump.py` | `python3 tools/playthrough/script_dump.py <id> <out.md>` | every player-facing line with where it lives and when it shows, counted by kind; a Facts section (per item, every sentence in a line about it with a side, a colour or a number, side by side for the script audit); then the item × object matrix per room (Y = a `use_item` line of its own, . = the generic fallback only; from `tools/lint/item-coverage.mjs`) |
-| `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `scenarios/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
+| `walkthrough.py` | `python3 tools/playthrough/walkthrough.py <id> [log.md] [--out f] [--intro text] [--people-like obj] [--wait-text text]` | `adventures/<id>/walkthrough.md` from the route, quoting each step's first line when given a play log |
 
-`route.json` and `tour.json` default to `scenarios/<id>/scripts/playthrough/`. `--base` (or `PLAYTHROUGH_BASE`) points
+`route.json` and `tour.json` default to `adventures/<id>/scripts/playthrough/`. `--base` (or `PLAYTHROUGH_BASE`) points
 at another server. `--settle` is how long the game runs after loading before the first step or a tour stop's state
 (play 3000 ms, tour 2500 ms): a spoken opening on timers needs longer, or its lines land on every picture.
 The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and the right-click badge is hidden.
@@ -38,14 +38,14 @@ error (exit 1). Give each new piece of UI a tour stop at the moment it appears, 
 ## route.json: the winning route
 
 A JSON list of steps, played in order through the real game: `play.cjs` sends each one through the player's own click
-handlers (`window.__playerClick`, `__playerChoose`, `__playerExamine`, `__playerBack` in `ScenarioPlayer.tsx`: a click
+handlers (`window.__playerClick`, `__playerChoose`, `__playerExamine`, `__playerBack` in `AdventurePlayer.tsx`: a click
 on the object's middle with the step's verb and item, so the walk, the stand spot, look and talk ranges and traverses
 all run), `route-check.mjs` through the engine (`--engine` makes `play.cjs` do the same). Each step's lines go in the log; a screenshot is taken after it. Write it in the order a person plays, with
 `note` headings: `walkthrough.py` turns the same file into the walkthrough.
 
 | Step | Fields | What it does |
 | --- | --- | --- |
-| `start` | `password` (an id), `dev_skip` (N) or `opening: "skip"` | first, before any action: where the route starts. `password` loads the game as a player who typed that code (`?password=<id>`; `ScenarioEngine.startFromPassword`), `dev_skip` from that milestone's state the same way (`?devSkip=N`, a password with `from_dev_skip` N), `opening: "skip"` at the game's start with the intro and prologue skipped by the skip button (the wake-up still plays). Without it a route starts from a fresh game, opening and all. A later leg (The Harvest's gap → override) plays on its own |
+| `start` | `password` (an id), `dev_skip` (N) or `opening: "skip"` | first, before any action: where the route starts. `password` loads the game as a player who typed that code (`?password=<id>`; `AdventureEngine.startFromPassword`), `dev_skip` from that milestone's state the same way (`?devSkip=N`, a password with `from_dev_skip` N), `opening: "skip"` at the game's start with the intro and prologue skipped by the skip button (the wake-up still plays). Without it a route starts from a fresh game, opening and all. A later leg (The Harvest's gap → override) plays on its own |
 | `interact` | `obj`, `verb` (`look`, `hand`, `talk`, `move`, or `use_item` with `item`) | an action on a world object |
 | `choose` | `label` | picks the open dialogue's choice by exact label, then choice id, then label prefix, then the one label that contains the words; a miss prints the closest labels |
 | `combine` | `a`, `b` | combines two items |
@@ -87,7 +87,7 @@ steps, and takes one screenshot named after the stop.
 | Field | What it does |
 | --- | --- |
 | `name` | the screenshot's file name (`<name>.png`) |
-| `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from SCENARIO_SCHEMA) |
+| `effects` | engine effects run first (`set_view`, `set_flag`, `add_item`, `show_object`...: any effect from ADVENTURE_SCHEMA) |
 | `steps` | `interact`, `combine`, `choose`, `examine` or `back` steps run after (an action that kills, a pose); their sounds and voices start at once, as after a click (`window.__playPending`), so a line timed after a voice (`after_voice`, a queued line) lands when it does in the game |
 | `phase_on_enter` | `true`: an `advance_phase` in `effects` runs as in the game, its `on_enter` lines and all. By default the stop's phase is set first and silently: a state's phase is where the game is, not a change the player sees now (what `on_enter` shows or hides is in the state already), so the room is drawn as a player arrives in it |
 | `code_banner` | `true`: show the banner of a password the stop's `effects` reach. By default it counts as shown when the player got there (like the phase), so no stop's picture carries a code banner its state only implies; a code the stop's `steps` reach still shows |
@@ -127,11 +127,11 @@ does, so a line timed after a voice can land a little early in game time on an `
 Cover every view, every state sprite and pose, every death and the win: the tour is what the Art and Sound Director
 judges, and anything not on it goes unseen.
 
-## A scenario's own copy
+## An adventure's own copy
 
-Keep `route.json` and `tour.json` in `scenarios/<id>/scripts/playthrough/`. A scenario may keep thin wrappers there
-so `node scenarios/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Blackmarsh and Tilly do): a wrapper only
-names the scenario and its own settings, for example Tilly's tour waits out her spoken opening:
+Keep `route.json` and `tour.json` in `adventures/<id>/scripts/playthrough/`. An adventure may keep thin wrappers there
+so `node adventures/<id>/scripts/playthrough/play.cjs <out-dir>` keeps working (Blackmarsh and Tilly do): a wrapper only
+names the adventure and its own settings, for example Tilly's tour waits out her spoken opening:
 
 ```js
 const path = require('path');

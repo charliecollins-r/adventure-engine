@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
-import type { ScenarioEngine } from '../engine/ScenarioEngine';
+import type { AdventureEngine } from '../engine/AdventureEngine';
 import { revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
-import type { CharacterPlacement, ScenarioObject } from '../engine/types';
+import type { CharacterPlacement, AdventureObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
@@ -22,7 +22,7 @@ import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 export { VERB_CURSORS };
 
 interface GameViewProps {
-  engine: ScenarioEngine;
+  engine: AdventureEngine;
   activeVerb: string;
   selectedItem: string | null;
   debugMode: boolean;
@@ -36,7 +36,7 @@ interface GameViewProps {
   onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
   onClickPoint?: (point: { x: number; y: number }) => void;
-  /** Where the pointer is over the picture, in the scenario's 960x720 space (co-op cursors). */
+  /** Where the pointer is over the picture, in the adventure's 960x720 space (co-op cursors). */
   /** co-op: where the pointer is, and the thing under it (its hotspot's object id), for the other players' screens */
   onPointerWorld?: (point: { x: number; y: number }, obj?: string, key?: number) => void;
   /** Drawn over the picture in the same 960x720 space (co-op: the other players' cursors). */
@@ -44,7 +44,7 @@ interface GameViewProps {
   /** While walking: position, facing and sprite set that override the engine's placement. */
   characterPose?: Partial<CharacterPlacement> | null;
   /** Getting out of a hiding pose (object.exit_steps): the pose sprite object drawn in the hero's place right now. */
-  heroStandIn?: ScenarioObject | null;
+  heroStandIn?: AdventureObject | null;
   /** False: the next room change appears at once, without the fade from black (a cinematic cutting straight into play). */
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
@@ -62,8 +62,8 @@ interface GameViewProps {
 }
 
 const preloadedSprites = new Map<string, HTMLImageElement>();   // kept alive so the browser keeps them decoded
-function preloadViewSprites(engine: ScenarioEngine, viewId: string) {
-  const sc = engine.getScenario();
+function preloadViewSprites(engine: AdventureEngine, viewId: string) {
+  const sc = engine.getAdventure();
   const view = sc.views.find((v) => v.id === viewId);
   for (const id of view?.objects ?? []) {
     const sp = sc.objects.find((o) => o.id === id)?.sprite;
@@ -289,7 +289,7 @@ export function GameView({
 
   const bgColor = engine.getBackgroundColor();
   const bgFile = engine.getBackgroundFile();
-  const scenarioId = engine.getScenario().metadata.id;
+  const adventureId = engine.getAdventure().metadata.id;
   const cursor = selectedItem
     ? itemCursor
     : verbCursors[activeVerb] ?? 'default';
@@ -349,18 +349,18 @@ export function GameView({
   const layered = !!walkArea;
   const basePlacement = engine.getCharacterPlacement();
   const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
-  const charConfig = engine.getScenario().character;
+  const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
-  const charClickable = !!placement?.object_id && engine.getScenario().objects.some((o) => o.id === placement.object_id);
+  const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
   // view.sprite_filter: the hero and every sprite lit like the room
   const roomFilter = engine.getCurrentView().sprite_filter;
   // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
-  const grain = grainOf(engine.getScenario().setting, engine.getCurrentView());
+  const grain = grainOf(engine.getAdventure().setting, engine.getCurrentView());
   const characterEl = charConfig && placement ? (
     <CharacterSprite
       config={charConfig}
       placement={placement}
-      scenarioId={scenarioId}
+      adventureId={adventureId}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
       cursor={cursor}
@@ -378,15 +378,15 @@ export function GameView({
     ? keptSheets(charConfig, (placement.scale ?? 1) * (layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1)).map((k) => (
       <div key={`keep:${k.name}`} data-keep-sheet={k.name} aria-hidden style={{
         position: 'absolute', left: placement.x * SCALE_X, top: placement.y * SCALE_Y - 2, width: 1, height: 1,
-        opacity: 0.004, pointerEvents: 'none', backgroundImage: `url(${resolveAsset(scenarioId, k.file)})`,
+        opacity: 0.004, pointerEvents: 'none', backgroundImage: `url(${resolveAsset(adventureId, k.file)})`,
         backgroundRepeat: 'no-repeat', backgroundSize: k.size, backgroundPosition: k.pos,
         imageRendering: k.pixelated ? 'pixelated' : 'auto',
       }} />
     )) : null;
   // `at`: a move_object run's current point (ObjectRunner); it takes no clicks on the way
   // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
-  const authored = (id: string) => engine.getScenario().objects.find((o) => o.id === id)?.position;
-  const pixelArt = !!engine.getScenario().setting.pixel_art;
+  const authored = (id: string) => engine.getAdventure().objects.find((o) => o.id === id)?.position;
+  const pixelArt = !!engine.getAdventure().setting.pixel_art;
   const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
     const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
     if (!home) return obj.sprite!;
@@ -403,7 +403,7 @@ export function GameView({
       objectId={obj.id}
       sprite={depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y)}
       shadow={obj.shadow}
-      scenarioId={scenarioId}
+      adventureId={adventureId}
       x={at?.x ?? obj.position.x}
       y={at?.y ?? obj.position.y}
       scaleX={SCALE_X}
@@ -435,13 +435,13 @@ export function GameView({
 
   // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
   const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
-    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(scenarioId, bgFile)} alt="" aria-hidden
+    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
         pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
         zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
   )) : [];
 
-  // Patrol units walking through this room (scenario.patrols), scaled by the floor's depth like the character.
+  // Patrol units walking through this room (adventure.patrols), scaled by the floor's depth like the character.
   const patrolEls = engine.getPatrolSightings().filter((p) => p.sprite).map((p) => (
     <SpriteObject
       key={`patrol:${p.id}`}
@@ -452,7 +452,7 @@ export function GameView({
       shadow={p.shadow}
       roomFilter={roomFilter}
       grain={!!grain}
-      scenarioId={scenarioId}
+      adventureId={adventureId}
       x={p.x}
       y={p.y}
       scaleX={SCALE_X}
@@ -469,7 +469,7 @@ export function GameView({
   };
 
   return (
-    <PixelGrid.Provider value={pixelGridOf(engine.getScenario().setting.pixel_art)}>
+    <PixelGrid.Provider value={pixelGridOf(engine.getAdventure().setting.pixel_art)}>
     <div
       ref={viewRef}
       data-game-view
@@ -486,7 +486,7 @@ export function GameView({
       {/* Background image */}
       {bgFile && (
         <img
-          src={resolveAsset(scenarioId, bgFile)}
+          src={resolveAsset(adventureId, bgFile)}
           alt=""
           onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
           style={{
@@ -517,8 +517,8 @@ export function GameView({
       {/* view.particles: shooting stars, twinkles, drifting motes, sparks, flashes ("back" behind sprites, "front" over them) */}
       {view.particles?.length ? (
         <ParticleCanvas key={`particles:${view.id}`} viewId={view.id} emitters={view.particles} active={engine.particlesActive(view)}
-          pixelWidth={engine.getScenario().setting.pixel_art?.width || null}
-          backgroundUrl={bgFile ? resolveAsset(scenarioId, bgFile) : null} backgroundFit={view.background_fit}
+          pixelWidth={engine.getAdventure().setting.pixel_art?.width || null}
+          backgroundUrl={bgFile ? resolveAsset(adventureId, bgFile) : null} backgroundFit={view.background_fit}
           zBack={1} zFront={8} />
       ) : null}
 
@@ -715,7 +715,7 @@ export function GameView({
       })}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
-      {engine.getScenario().setting.exit_hints && hoveredObject && !selectedItem && (() => {
+      {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && (() => {
         const obj = objects.find((o) => o.id === hoveredObject);
         const name = obj ? engine.exitHint(obj.id) : null;
         if (!obj || !name) return null;

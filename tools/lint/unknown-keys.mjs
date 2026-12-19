@@ -54,7 +54,7 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
   };
   const inScope = (vid) => !prefix || String(vid).startsWith(prefix);
 
-  node('scenario', s, '(root)');
+  node('adventure', s, '(root)');
   node('metadata', s.metadata, 'metadata');
   node('setting', s.setting, 'setting');
   const viewOfObj = new Map();

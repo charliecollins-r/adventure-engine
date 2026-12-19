@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Plays a scenario's winning route as a co-op game: a host tab and a guest tab in one browser, joined over the
+// Plays an adventure's winning route as a co-op game: a host tab and a guest tab in one browser, joined over the
 // loopback transport (BroadcastChannel, ?coop=host|join&room=…). The route's steps alternate between the two
 // players, each going through the co-op session as a click would; a keypad's keys go round all the players, and every
-// screen must show the same shared entry after each key; (window.__coop in ScenarioPlayer: a guest's click
+// screen must show the same shared entry after each key; (window.__coop in AdventurePlayer: a guest's click
 // is a request to the host, the host checks it and sends a numbered command, both games apply it). After every step
 // both games must come to rest on the same command number with the same state hash; at the end both must show the win.
 //
-//   node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--base http://localhost:5173] [--guests N] [--mode driver|free]
+//   node tools/playthrough/coop.cjs <adventure-id> [route.json] [--lag ms] [--base http://localhost:5173] [--guests N] [--mode driver|free]
 //
 // --lag: the loopback's one-way delay in ms, with jitter (default 0). --guests: 1-3 extra players (default 1); the
 // route's steps go round all of them. --mode driver (the default): one player drives, so the host passes the wheel to
@@ -20,9 +20,9 @@
 // Exits 1 on a refused step, a drift that doesn't heal, a visual mismatch, or a route that doesn't end in a win on every screen.
 const path = require('path');
 const { chromium } = require('playwright');
-const { parseArgs, scenarioInfo, defaultFile } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/coop.cjs <scenario-id> [route.json] [--lag ms] [--guests N] [--mode driver|free] [--base url]';
+const USAGE = 'usage: node tools/playthrough/coop.cjs <adventure-id> [route.json] [--lag ms] [--guests N] [--mode driver|free] [--base url]';
 // --mode takes a word (parseArgs reads numbers only), so it is taken out first
 const argv = process.argv.slice(2);
 const mi = argv.indexOf('--mode');
@@ -33,7 +33,7 @@ const { pos, opts, base } = parseArgs(argv, USAGE, { lag: 0, guests: 1 });
 opts.mode = mode;
 if (opts.mode !== 'driver' && opts.mode !== 'free') { console.error(USAGE); process.exit(2); }
 const id = pos[0];
-scenarioInfo(id);
+adventureInfo(id);
 const routeFile = pos[1] || defaultFile(id, 'route.json');
 const route = require(path.resolve(routeFile));
 const fs = require('fs');

@@ -1,5 +1,5 @@
 /**
- * What co-op draws: the other players' cursors over the picture (in the scenario's 960x720 space, inside GameView so
+ * What co-op draws: the other players' cursors over the picture (in the adventure's 960x720 space, inside GameView so
  * they move with the room) and a small chip with who is playing. Names are printed as text, never as HTML.
  */
 import { memo, useState } from 'react';

@@ -16,6 +16,11 @@ export function ease(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
+/** A dissolve's outgoing frame: its opacity `t` seconds into a `seconds`-long cross-fade (1 → 0, eased). */
+export function dissolveAlpha(t: number, seconds: number): number {
+  return 1 - ease(t / Math.max(0.001, seconds));
+}
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export interface CameraState { zoom: number; x: number; y: number }

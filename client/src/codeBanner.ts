@@ -1,7 +1,7 @@
 /**
  * The reached-code banner (setting.passwords): when it may show, and when it goes away.
  *
- * It shows only at rest (ScenarioPlayer waits for engine.isAtRest() about a second), never over a conversation, a
+ * It shows only at rest (AdventurePlayer waits for engine.isAtRest() about a second), never over a conversation, a
  * puzzle widget (the keypad), a close-up or the end card. Once up, it goes at the first of: the player's next action
  * (any click or key), a new line said that isn't part of the moment that earned it (a line already on screen as it
  * appeared is that moment's), something opening over the picture, or `CODE_BANNER_MS` on screen. The panel saw it

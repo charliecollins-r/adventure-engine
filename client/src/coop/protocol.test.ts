@@ -6,7 +6,7 @@ const players = [{ id: 'host', name: 'Ann', slot: 0 }, { id: 'g1', name: 'Bo', s
 
 describe('protocol.parse: every valid message', () => {
   const valid: Msg[] = [
-    { t: 'hello', v: PROTOCOL_VERSION, name: 'Ann', scenario: 'tilly', hash: 'abc123' },
+    { t: 'hello', v: PROTOCOL_VERSION, name: 'Ann', adventure: 'tilly', hash: 'abc123' },
     { t: 'welcome', v: PROTOCOL_VERSION, you: 1, players, seq: 0, snap: { view: 'room' }, rng: 12345, started: false, ctl: { mode: 'driver', driver: 0 } },
     { t: 'welcome', v: PROTOCOL_VERSION, you: 3, players, seq: 7, snap: {}, rng: null, started: true, ctl: { mode: 'free', driver: 2 } },
     { t: 'refuse', reason: 'The game is full.' },
@@ -64,7 +64,7 @@ describe('protocol.parse: every valid message', () => {
   });
 
   it('cleans names inside hello and players', () => {
-    const h = P({ t: 'hello', v: 1, name: '‮Ann\u0007', scenario: 's', hash: 'h' });
+    const h = P({ t: 'hello', v: 1, name: '‮Ann\u0007', adventure: 's', hash: 'h' });
     expect(h).toMatchObject({ name: 'Ann' });
     const p = P({ t: 'players', players: [{ id: 'x', name: '​​', slot: 0 }] });
     expect(p).toEqual({ t: 'players', players: [{ id: 'x', name: 'Player', slot: 0 }] });
@@ -78,8 +78,8 @@ describe('protocol.parse: rejects', () => {
   });
 
   it('missing fields', () => {
-    expect(P({ t: 'hello', v: 1, name: 'A', scenario: 's' })).toBeNull();
-    expect(P({ t: 'hello', v: 1, scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', adventure: 's' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, adventure: 's', hash: 'h' })).toBeNull();
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, rng: null })).toBeNull();          // no snap
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: null })).toBeNull(); // no started
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: {}, rng: null, started: 'yes' })).toBeNull();
@@ -95,8 +95,8 @@ describe('protocol.parse: rejects', () => {
   });
 
   it('wrong types', () => {
-    expect(P({ t: 'hello', v: '1', name: 'A', scenario: 's', hash: 'h' })).toBeNull();
-    expect(P({ t: 'hello', v: 1, name: 7, scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: '1', name: 'A', adventure: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 7, adventure: 's', hash: 'h' })).toBeNull();
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: [], rng: null })).toBeNull();      // snap an array
     expect(P({ t: 'welcome', v: 1, you: 1, players, seq: 0, snap: 'x', rng: null })).toBeNull();
     expect(P({ t: 'welcome', v: 1, you: 1, players: 'all', seq: 0, snap: {}, rng: null })).toBeNull();
@@ -141,7 +141,7 @@ describe('protocol.parse: rejects', () => {
     expect(P({ t: 'sync', seq: 1, snap: {}, rng: 0.5 })).toBeNull();
     expect(P({ t: 'hash', seq: -3, h: 'a' })).toBeNull();
     expect(P({ t: 'needsync', seq: 1.25 })).toBeNull();
-    expect(P({ t: 'hello', v: 1001, name: 'A', scenario: 's', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1001, name: 'A', adventure: 's', hash: 'h' })).toBeNull();
     expect(P({ t: 'ping', at: -1 })).toBeNull();
     expect(P({ t: 'ping', at: 2 ** 60 })).toBeNull();
     expect(P({ t: 'cursor', x: 2000, y: 2, verb: 'look' })).toBeNull();
@@ -151,9 +151,9 @@ describe('protocol.parse: rejects', () => {
 
   it('over-long and empty strings', () => {
     const long = 'x'.repeat(129);
-    expect(P({ t: 'hello', v: 1, name: 'A', scenario: long, hash: 'h' })).toBeNull();
-    expect(P({ t: 'hello', v: 1, name: 'A', scenario: 's', hash: 'h'.repeat(65) })).toBeNull();
-    expect(P({ t: 'hello', v: 1, name: 'A', scenario: '', hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', adventure: long, hash: 'h' })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', adventure: 's', hash: 'h'.repeat(65) })).toBeNull();
+    expect(P({ t: 'hello', v: 1, name: 'A', adventure: '', hash: 'h' })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'click', obj: long, verb: 'look' } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'click', obj: '', verb: 'look' } })).toBeNull();
     expect(P({ t: 'req', cmd: { k: 'action', id: long } })).toBeNull();
@@ -245,8 +245,8 @@ describe('protocol: the shared keypad and action cursors (version 3)', () => {
     expect(parse(encode({ t: 'cursor', x: 1, y: 1, verb: 'hand', key: 5 } as Msg))).toMatchObject({ key: 5 });
     for (const key of [-1, 64, 2.5, '1']) expect(parse(JSON.stringify({ t: 'cursor', x: 1, y: 1, verb: 'hand', key }))).toBeNull();
   });
-  it('is version 5 (the host keeps time), so an older build is refused rather than playing by other rules', () => {
-    expect(PROTOCOL_VERSION).toBe(5);
+  it('is version 6 (the game is named `adventure` on the wire), so an older build is refused rather than playing by other rules', () => {
+    expect(PROTOCOL_VERSION).toBe(6);
   });
 });
 

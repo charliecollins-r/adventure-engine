@@ -14,7 +14,7 @@ interface TutorialCoachProps {
 /**
  * First-play tips (setting.tutorial). Sits in the top-left corner of the picture and never blocks
  * play (the box is click-through; only its buttons take clicks): each tip moves on when the player does what it says (or with the button on `next` tips).
- * "Skip tutorial" is always there for veterans and is remembered per scenario.
+ * "Skip tutorial" is always there for veterans and is remembered per adventure.
  */
 export function TutorialCoach({ steps, index, onNext, onSkip, number, total }: TutorialCoachProps) {
   const step = steps[index];

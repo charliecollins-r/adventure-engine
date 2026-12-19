@@ -3,7 +3,7 @@
 // words run over MAX_LEN characters (the family prefix doesn't count), a tag given twice (ignoring case and spaces),
 // more than MAX_TAGS tags, and an unknown family prefix ("theme:", "feature:", "style:" are the families; a plain tag
 // with no prefix is fine).
-// SCENARIO_SCHEMA → Metadata → Tags.
+// ADVENTURE_SCHEMA → Metadata → Tags.
 
 export const MAX_LEN = 24;
 export const MAX_TAGS = 10;

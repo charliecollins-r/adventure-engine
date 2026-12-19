@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import json
 from advkit.cover import room_as_played, collage
 
-# (scenario folder, view, the x in the 1920-wide room that sits at the panel's centre, the hero, the state), the hero
+# (adventure folder, view, the x in the 1920-wide room that sits at the panel's centre, the hero, the state), the hero
 # and state as each game's own scripts/build_cover.py draws them where it shows him
 PANELS = [
     ('follow-the-water', 'crash', 700, True, None),
@@ -35,10 +35,10 @@ OUT = os.path.join(ROOT, 'docs', 'images', 'readme-hero.webp')
 def main():
     panels = []
     for folder, view, centre, hero, state in PANELS:
-        root = os.path.join(ROOT, 'scenarios', folder)
-        with open(os.path.join(root, 'scenario.json'), encoding='utf-8') as f:
-            scenario = json.load(f)
-        panels.append((room_as_played(scenario, view, state=state, hero=hero, root=root), centre))
+        root = os.path.join(ROOT, 'adventures', folder)
+        with open(os.path.join(root, 'adventure.json'), encoding='utf-8') as f:
+            adventure = json.load(f)
+        panels.append((room_as_played(adventure, view, state=state, hero=hero, root=root), centre))
     collage(panels, OUT, size=SIZE, quality=86, nearest=True)
     print(f'wrote {os.path.relpath(OUT, ROOT)}')
 

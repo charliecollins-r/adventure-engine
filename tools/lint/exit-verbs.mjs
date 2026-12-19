@@ -33,7 +33,7 @@ function moveAlways(o, s, statesOf) {
   return false;
 }
 
-/** Every effect list in the scenario (a broad sweep: any array of objects with a `type`). */
+/** Every effect list in the adventure (a broad sweep: any array of objects with a `type`). */
 function collectEffects(s) {
   const out = [];
   (function walk(x) {

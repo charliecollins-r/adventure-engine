@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * ElevenLabs voiceover generator for Adventure Engine scenarios.
+ * ElevenLabs voiceover generator for Adventure Engine adventures.
  *
- * Extracts all player-facing narrative text from a scenario JSON,
+ * Extracts all player-facing narrative text from an adventure JSON,
  * calls the ElevenLabs TTS API, and saves MP3 files into the
- * scenario's audio/voice/ folder.
+ * adventure's audio/voice/ folder.
  *
  * Usage:
- *   node tools/generate-voiceover.mjs <scenario-folder> [options]
+ *   node tools/generate-voiceover.mjs <adventure-folder> [options]
  *
  * Options:
  *   --dry-run          List all text that would be generated, don't call API
@@ -107,7 +107,7 @@ async function generateSpeech(text, outputPath) {
 }
 
 // ---------------------------------------------------------------------------
-// Text extraction — walks the scenario JSON and collects every piece of
+// Text extraction — walks the adventure JSON and collects every piece of
 // player-facing narrative text with a category and a stable filename slug.
 // ---------------------------------------------------------------------------
 
@@ -119,14 +119,14 @@ function slugify(text, maxLen = 40) {
     .slice(0, maxLen);
 }
 
-function extractText(scenario) {
+function extractText(adventure) {
   const entries = [];
   let counter = 0;
   const nextId = () => String(++counter).padStart(3, '0');
 
   // --- Intro text ---
-  if (scenario.setting?.intro_text) {
-    scenario.setting.intro_text.forEach((line, i) => {
+  if (adventure.setting?.intro_text) {
+    adventure.setting.intro_text.forEach((line, i) => {
       entries.push({
         id: `intro_${nextId()}`,
         category: 'intro',
@@ -137,18 +137,18 @@ function extractText(scenario) {
   }
 
   // --- Ambient text ---
-  if (scenario.setting?.ambient_text) {
+  if (adventure.setting?.ambient_text) {
     entries.push({
       id: `ambient_${nextId()}`,
       category: 'ambient',
-      text: scenario.setting.ambient_text,
+      text: adventure.setting.ambient_text,
       source: 'setting.ambient_text',
     });
   }
 
   // --- Phase ambient text ---
-  if (scenario.phases) {
-    for (const phase of scenario.phases) {
+  if (adventure.phases) {
+    for (const phase of adventure.phases) {
       if (phase.ambient_text) {
         entries.push({
           id: `ambient_phase_${slugify(phase.id)}_${nextId()}`,
@@ -219,8 +219,8 @@ function extractText(scenario) {
   }
 
   // Object interactions
-  if (scenario.objects) {
-    for (const obj of scenario.objects) {
+  if (adventure.objects) {
+    for (const obj of adventure.objects) {
       for (let ix = 0; ix < obj.interactions.length; ix++) {
         const inter = obj.interactions[ix];
         const prefix = `objects[${obj.id}].interactions[${ix}]`;
@@ -241,8 +241,8 @@ function extractText(scenario) {
   }
 
   // Item examine interactions
-  if (scenario.items) {
-    for (const item of scenario.items) {
+  if (adventure.items) {
+    for (const item of adventure.items) {
       if (item.examine) {
         for (let ix = 0; ix < item.examine.length; ix++) {
           const ex = item.examine[ix];
@@ -253,9 +253,9 @@ function extractText(scenario) {
   }
 
   // Combinations
-  if (scenario.combinations) {
-    for (let i = 0; i < scenario.combinations.length; i++) {
-      const combo = scenario.combinations[i];
+  if (adventure.combinations) {
+    for (let i = 0; i < adventure.combinations.length; i++) {
+      const combo = adventure.combinations[i];
       if (combo.message) {
         entries.push({
           id: `msg_${nextId()}`,
@@ -268,22 +268,22 @@ function extractText(scenario) {
   }
 
   // Events
-  if (scenario.events) {
-    for (const evt of scenario.events) {
+  if (adventure.events) {
+    for (const evt of adventure.events) {
       walkEffects(evt.effects, `events[${evt.id}]`);
     }
   }
 
   // Phase on_enter
-  if (scenario.phases) {
-    for (const phase of scenario.phases) {
+  if (adventure.phases) {
+    for (const phase of adventure.phases) {
       walkEffects(phase.on_enter, `phases[${phase.id}].on_enter`);
     }
   }
 
   // Win/lose conditions (text is in the condition itself, not effects)
-  if (scenario.win_conditions) {
-    for (const wc of scenario.win_conditions) {
+  if (adventure.win_conditions) {
+    for (const wc of adventure.win_conditions) {
       if (wc.description) {
         entries.push({
           id: `gameover_win_${nextId()}`,
@@ -294,8 +294,8 @@ function extractText(scenario) {
       }
     }
   }
-  if (scenario.lose_conditions) {
-    for (const lc of scenario.lose_conditions) {
+  if (adventure.lose_conditions) {
+    for (const lc of adventure.lose_conditions) {
       if (lc.description) {
         entries.push({
           id: `gameover_lose_${nextId()}`,
@@ -308,8 +308,8 @@ function extractText(scenario) {
   }
 
   // Hints
-  if (scenario.hints) {
-    for (const hint of scenario.hints) {
+  if (adventure.hints) {
+    for (const hint of adventure.hints) {
       entries.push({
         id: `hint_${nextId()}`,
         category: 'hint',
@@ -320,8 +320,8 @@ function extractText(scenario) {
   }
 
   // View hints
-  if (scenario.views) {
-    for (const view of scenario.views) {
+  if (adventure.views) {
+    for (const view of adventure.views) {
       if (view.hints) {
         for (let i = 0; i < view.hints.length; i++) {
           entries.push({
@@ -358,28 +358,28 @@ async function main() {
     return;
   }
 
-  // Resolve scenario folder
-  const scenarioArg = positional[0];
-  if (!scenarioArg) {
-    console.error('Usage: node tools/generate-voiceover.mjs <scenario-folder> [options]');
+  // Resolve adventure folder
+  const adventureArg = positional[0];
+  if (!adventureArg) {
+    console.error('Usage: node tools/generate-voiceover.mjs <adventure-folder> [options]');
     console.error('       node tools/generate-voiceover.mjs --list-voices');
     console.error('\nRun with --dry-run to preview without calling the API.');
     process.exit(1);
   }
 
-  const scenarioDir = path.resolve(ROOT, 'scenarios', scenarioArg);
-  const jsonPath = path.join(scenarioDir, 'scenario.json');
+  const adventureDir = path.resolve(ROOT, 'adventures', adventureArg);
+  const jsonPath = path.join(adventureDir, 'adventure.json');
   if (!fs.existsSync(jsonPath)) {
-    console.error(`Error: scenario.json not found at ${jsonPath}`);
+    console.error(`Error: adventure.json not found at ${jsonPath}`);
     process.exit(1);
   }
 
-  const scenario = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
-  const scenarioId = scenario.metadata?.id || scenarioArg;
-  console.log(`\nScenario: ${scenario.metadata?.title || scenarioId}`);
+  const adventure = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+  const adventureId = adventure.metadata?.id || adventureArg;
+  console.log(`\nAdventure: ${adventure.metadata?.title || adventureId}`);
 
   // Extract all text
-  let entries = extractText(scenario);
+  let entries = extractText(adventure);
   console.log(`Found ${entries.length} text entries total.\n`);
 
   // Apply category filter
@@ -394,7 +394,7 @@ async function main() {
   }
 
   // Output directory
-  const voiceDir = path.join(scenarioDir, 'audio', 'voice');
+  const voiceDir = path.join(adventureDir, 'audio', 'voice');
 
   // Character/size summary
   const totalChars = entries.reduce((sum, e) => sum + e.text.length, 0);

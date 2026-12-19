@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { EngineSnapshot } from '../engine/ScenarioEngine';
-import { scenarioHash, stableStringify, stateHash } from './stateHash';
+import type { EngineSnapshot } from '../engine/AdventureEngine';
+import { adventureHash, stableStringify, stateHash } from './stateHash';
 
 function snap(over: Partial<EngineSnapshot> = {}): EngineSnapshot {
   return {
@@ -71,9 +71,9 @@ describe('stateHash', () => {
   });
 });
 
-describe('scenarioHash', () => {
+describe('adventureHash', () => {
   it('is stable under key order and changes with the content', () => {
-    expect(scenarioHash({ a: 1, b: [1, 2] })).toBe(scenarioHash({ b: [1, 2], a: 1 }));
-    expect(scenarioHash({ a: 1, b: [1, 2] })).not.toBe(scenarioHash({ a: 1, b: [2, 1] }));
+    expect(adventureHash({ a: 1, b: [1, 2] })).toBe(adventureHash({ b: [1, 2], a: 1 }));
+    expect(adventureHash({ a: 1, b: [1, 2] })).not.toBe(adventureHash({ a: 1, b: [2, 1] }));
   });
 });

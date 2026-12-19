@@ -10,16 +10,16 @@
  *   2. A clean app folder: desktop/'s top-level modules (main.cjs, preload.cjs, steam.cjs, ...), package.json and the production node_modules
  *      (desktop/package.json's dependencies and theirs; steamworks.js keeps only its win64 binaries:
  *      the .node and steam_api64.dll). A missing dependency is a warning, not a failure: install it and run again.
- *   3. resources/client: client/dist without its scenarios/ copy (the public/scenarios symlink copies every source).
- *   4. resources/scenarios: manifest.json and, for each id it lists, the scenario as a package ships it
- *      (tools/pack-scenario.mjs with the scenario's own pack.json: only the files scenario.json uses, dev_skip left
+ *   3. resources/client: client/dist without its adventures/ copy (the public/adventures symlink copies every source).
+ *   4. resources/adventures: manifest.json and, for each id it lists, the adventure as a package ships it
+ *      (tools/pack-adventure.mjs with the adventure's own pack.json: only the files adventure.json uses, dev_skip left
  *      out, PNGs shrunk, voices compacted; --compact-audio for one with no pack.json), unzipped. --reuse-packages takes packages/<id>.zip as it is; if a pack
  *      fails, the existing packages/<id>.zip is used with a warning.
  *   5. @electron/packager (pinned) for win32/x64 at the Electron version in desktop/package.json, asar on with
  *      native modules (.node, .dll) unpacked, the two resource folders as extra resources.
  *   6. steam_appid.txt (480, Valve's test app "Spacewar") next to the exe, then the zip.
  *
- * main.cjs must look in process.resourcesPath when app.isPackaged (resources/client, resources/scenarios).
+ * main.cjs must look in process.resourcesPath when app.isPackaged (resources/client, resources/adventures).
  */
 'use strict';
 const fs = require('node:fs');
@@ -34,7 +34,7 @@ const DESKTOP = path.resolve(__dirname, '..');
 const ROOT = path.resolve(DESKTOP, '..');
 const CLIENT = path.join(ROOT, 'client');
 const DIST = path.join(CLIENT, 'dist');
-const SCENARIOS = path.join(ROOT, 'scenarios');
+const ADVENTURES = path.join(ROOT, 'adventures');
 const OUT = path.join(ROOT, 'dist-desktop');
 const STAGE = path.join(OUT, 'stage');
 const APP = path.join(STAGE, 'app');
@@ -136,16 +136,16 @@ const clientOut = path.join(RES, 'client');
 fs.cpSync(DIST, clientOut, {
   recursive: true,
   dereference: true,
-  filter: (src) => { const rel = path.relative(DIST, src).split(path.sep); return rel[0] !== 'scenarios'; },
+  filter: (src) => { const rel = path.relative(DIST, src).split(path.sep); return rel[0] !== 'adventures'; },
 });
-console.log(`  ${mb(dirSize(clientOut))} (client/dist without its scenarios/ copy)`);
+console.log(`  ${mb(dirSize(clientOut))} (client/dist without its adventures/ copy)`);
 
-// ---- 4. resources/scenarios ---------------------------------------------------------------------------------
-step('resources/scenarios');
-const scenOut = path.join(RES, 'scenarios');
+// ---- 4. resources/adventures ---------------------------------------------------------------------------------
+step('resources/adventures');
+const scenOut = path.join(RES, 'adventures');
 fs.mkdirSync(scenOut, { recursive: true });
-const ids = JSON.parse(fs.readFileSync(path.join(SCENARIOS, 'manifest.json'), 'utf8'));
-fs.copyFileSync(path.join(SCENARIOS, 'manifest.json'), path.join(scenOut, 'manifest.json'));
+const ids = JSON.parse(fs.readFileSync(path.join(ADVENTURES, 'manifest.json'), 'utf8'));
+fs.copyFileSync(path.join(ADVENTURES, 'manifest.json'), path.join(scenOut, 'manifest.json'));
 for (const id of ids) {
   const existing = path.join(ROOT, 'packages', `${id}.zip`);
   let zip = null;
@@ -153,18 +153,18 @@ for (const id of ids) {
     zip = existing;
     console.log(`  ${id}: reusing packages/${id}.zip`);
   } else {
-    console.log(`  ${id}: packing (tools/pack-scenario.mjs, its pack.json)`);
+    console.log(`  ${id}: packing (tools/pack-adventure.mjs, its pack.json)`);
     const out = path.join(PACKS, `${id}.zip`);
-    // a big --budget: the shipped build has no per-package budget (the scenario's make.py check keeps that gate).
-    // A scenario without a pack.json (Blackmarsh keeps its options in make.py) gets --compact-audio, as every showcase packs.
-    const extra = fs.existsSync(path.join(SCENARIOS, id, 'pack.json')) ? [] : ['--compact-audio'];
-    const s = run(process.execPath, [path.join(ROOT, 'tools', 'pack-scenario.mjs'), path.join('scenarios', id), '--out', out, '--budget', '100000', ...extra], { cwd: ROOT });
+    // a big --budget: the shipped build has no per-package budget (the adventure's make.py check keeps that gate).
+    // An adventure without a pack.json (Blackmarsh keeps its options in make.py) gets --compact-audio, as every showcase packs.
+    const extra = fs.existsSync(path.join(ADVENTURES, id, 'pack.json')) ? [] : ['--compact-audio'];
+    const s = run(process.execPath, [path.join(ROOT, 'tools', 'pack-adventure.mjs'), path.join('adventures', id), '--out', out, '--budget', '100000', ...extra], { cwd: ROOT });
     if (s === 0 && fs.existsSync(out)) zip = out;
     else if (fs.existsSync(existing)) { warn(`packing ${id} failed; used the existing packages/${id}.zip (${fs.statSync(existing).mtime.toISOString()})`); zip = existing; }
     else { console.error(`packing ${id} failed and there is no packages/${id}.zip`); process.exit(1); }
   }
   must('unzip', ['-q', '-o', zip, '-d', scenOut]);
-  if (!fs.existsSync(path.join(scenOut, id, 'scenario.json'))) { console.error(`${zip} has no ${id}/scenario.json at its top`); process.exit(1); }
+  if (!fs.existsSync(path.join(scenOut, id, 'adventure.json'))) { console.error(`${zip} has no ${id}/adventure.json at its top`); process.exit(1); }
   console.log(`  ${id}: ${mb(dirSize(path.join(scenOut, id)))} unpacked`);
 }
 

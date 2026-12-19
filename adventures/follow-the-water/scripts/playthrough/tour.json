@@ -1,0 +1,1043 @@
+[
+  {
+    "name": "crash-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "crash-kneel-at-fire",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "set_state",
+        "object": "fire_pit",
+        "state": "laid"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fire_pit",
+        "verb": "use_item",
+        "item": "lighter"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "fire_pit_kneel"
+    }
+  },
+  {
+    "name": "crash-fire-lit",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "set_state",
+        "object": "fire_pit",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "crash_fire"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "crash_fire"
+      ]
+    }
+  },
+  {
+    "name": "creek-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "creek-chop-bamboo",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bamboo",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "bamboo_chop_up"
+    }
+  },
+  {
+    "name": "creek-fill-kneel",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "bamboo_tube"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "creek_water",
+        "verb": "use_item",
+        "item": "bamboo_tube"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "creek_water_kneel"
+    }
+  },
+  {
+    "name": "falls",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "fig-capuchin",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "capuchin"
+      ]
+    }
+  },
+  {
+    "name": "fig-trade",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "bananas"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "capuchin",
+        "verb": "use_item",
+        "item": "bananas"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "visible": [
+        "mirror_ground",
+        "capuchin_eat"
+      ]
+    }
+  },
+  {
+    "name": "fig-chop-liana",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lianas",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "lianas_chop_down"
+    }
+  },
+  {
+    "name": "canopy",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "canopy"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "trail-tito",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tito",
+        "verb": "talk"
+      }
+    ],
+    "wait_for": "dialogue",
+    "wait": 800
+  },
+  {
+    "name": "trail-line-tied",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "set_flag",
+        "flag": "line_tied",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "hand_line"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "hand_line"
+      ]
+    }
+  },
+  {
+    "name": "trail-crossing",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "set_flag",
+        "flag": "line_tied",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "hand_line"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "hand_line",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1800,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Hand over hand"
+    }
+  },
+  {
+    "name": "ridge-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ridge"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "ridge-chop-ocote",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ridge"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stump",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "stump_chop_down"
+    }
+  },
+  {
+    "name": "ridge-berry-death",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ridge"
+      },
+      {
+        "type": "set_flag",
+        "flag": "berries_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "berries",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "cave-with-torch",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "cave"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "river-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "river-snake-coiled",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ]
+    }
+  },
+  {
+    "name": "river-snake-rapped",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 2600,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "driftwood_kneel"
+    }
+  },
+  {
+    "name": "river-signal-fire",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "signal_fire"
+      ]
+    }
+  },
+  {
+    "name": "river-launch-looking",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "set_flag",
+        "flag": "smoke",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "launch_here",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "launch_look"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "launch_look"
+      ]
+    }
+  },
+  {
+    "name": "river-mirror",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "set_flag",
+        "flag": "smoke",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "launch_here",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "launch_look"
+      },
+      {
+        "type": "add_item",
+        "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_look",
+        "verb": "use_item",
+        "item": "mirror"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "launch_look_mirror"
+    }
+  },
+  {
+    "name": "death-falls-lip",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lip_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "waterfall",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Follow the Water"
+    }
+  },
+  {
+    "name": "death-raw-water",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "set_flag",
+        "flag": "raw_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "creek_water",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Clear as Gin"
+    }
+  },
+  {
+    "name": "death-gully-mud",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "set_flag",
+        "flag": "gully_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "gully",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Mud Season"
+    }
+  },
+  {
+    "name": "death-dead-air",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "cave"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crack_warned",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crack",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Dead Air"
+    }
+  },
+  {
+    "name": "death-river",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_flag",
+        "flag": "river_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "river_water",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Brown Water"
+    }
+  },
+  {
+    "name": "death-snake",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_warned",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "torch"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Yellow Chin"
+    }
+  },
+  {
+    "name": "pose-collapse-water",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "meter_set",
+        "meter": "water",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fig_to_crash",
+        "verb": "move"
+      }
+    ],
+    "wait": 3700,
+    "expect": {
+      "heroes": 1
+    }
+  },
+  {
+    "name": "death-dry-season",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "set_flag",
+        "flag": "collapsed",
+        "value": "true"
+      },
+      {
+        "type": "meter_set",
+        "meter": "water",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fig_to_crash",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Dry Season"
+    }
+  },
+  {
+    "name": "win",
+    "kind": "win",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "set_flag",
+        "flag": "smoke",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "launch_here",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "launch_look"
+      },
+      {
+        "type": "add_item",
+        "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_look",
+        "verb": "use_item",
+        "item": "mirror"
+      }
+    ],
+    "until_end_card": true,
+    "score_ok": true,
+    "expect": {
+      "game_over": "win"
+    }
+  },
+  {
+    "name": "pool-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pool"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "swath-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "swath"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "chicle-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "chicle"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "chicle-eat-fruit",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "chicle"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "zapote",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "Pruitt's rule for food"
+    }
+  },
+  {
+    "name": "ruin-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "ruin-stair-warning",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "a block rocks under my boot"
+    }
+  },
+  {
+    "name": "death-ruin-stair",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      },
+      {
+        "type": "set_flag",
+        "flag": "stair_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Ancient History"
+    }
+  },
+  {
+    "name": "aguada-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "croc"
+      ]
+    }
+  },
+  {
+    "name": "aguada-bank-look",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "two body lengths"
+    }
+  },
+  {
+    "name": "aguada-croc-warning",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 2200,
+    "expect": {
+      "line": "comes for the bank",
+      "visible": [
+        "croc_lunge"
+      ]
+    }
+  },
+  {
+    "name": "death-aguada-croc",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      },
+      {
+        "type": "set_flag",
+        "flag": "croc_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Water Lily"
+    }
+  }
+]

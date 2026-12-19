@@ -21,7 +21,7 @@ export const STEAM = '#66c0f4';
 const face = (family: string, weight: number, url: string) =>
   `@font-face { font-family: '${family}'; font-style: normal; font-display: swap; font-weight: ${weight}; src: url(${url}) format('woff2'); }`;
 
-/** Rendered once by the menu (ScenarioLoader). */
+/** Rendered once by the menu (AdventureLoader). */
 export const MENU_CSS = `
 ${face('Fraunces', 600, fraunces600)}
 ${face('Fraunces', 700, fraunces700)}

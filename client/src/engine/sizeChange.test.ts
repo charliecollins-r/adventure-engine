@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { followSize, pickSize, SIZE_TELEPORT } from './sizes';
 import { spriteAt } from './introTimeline';
 
-// character.size_change and intro sprite sizes (SCENARIO_SCHEMA → Size and perspective)
+// character.size_change and intro sprite sizes (ADVENTURE_SCHEMA → Size and perspective)
 const ladder = [2, 1.5, 1.25, 0.8, 0.6, 0.5].map((size) => ({ size, file: `s${size}.png`, frame_width: 10, frame_height: 10 }));
 const base = { file: 'own.png', frame_width: 10, frame_height: 10, scale: 2, sizes: ladder };
 

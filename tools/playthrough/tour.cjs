@@ -2,12 +2,12 @@
 // A screenshot of every room in every state it can be in, every person and pose, every death and the win,
 // for the review panel's Art and Sound Director (and everyone else). Each stop starts from a fresh load.
 //
-//   node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]
+//   node tools/playthrough/tour.cjs <adventure-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--base http://localhost:5173]
 //
 // --viewport: the browser window (default 1920x1080; e.g. 1440x900 or 1280x720 to see how a laptop sees it).
 // --settle: how long to let the game run after loading, before setting a stop's state (default 2500 ms; a spoken
 // opening on timers needs longer, or its lines land on every picture). A stop's own "settle" overrides it.
-// tour.json defaults to scenarios/<id>/scripts/playthrough/tour.json; its format is in tools/playthrough/README.md.
+// tour.json defaults to adventures/<id>/scripts/playthrough/tour.json; its format is in tools/playthrough/README.md.
 // In short, a list of stops: { "name": "cell-night", "effects": [ ...engine effects that set the state... ],
 //   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
@@ -55,9 +55,9 @@
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, scenarioInfo, defaultFile, load, idle, overlaps } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, load, idle, overlaps } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/tour.cjs <scenario-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/tour.cjs <adventure-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
 const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
@@ -160,10 +160,10 @@ async function main(argv) {
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'tour');
   const tour = JSON.parse(fs.readFileSync(pos[2] || defaultFile(id, 'tour.json'), 'utf8'));
-  const { title, dir } = scenarioInfo(id);
-  const scenario = JSON.parse(fs.readFileSync(path.join(dir, 'scenario.json'), 'utf8'));
-  const skips = [].concat(scenario.setting?.dev_skip || []);
-  const sprited = new Set((scenario.objects || []).filter((o) => o.sprite).map((o) => o.id));
+  const { title, dir } = adventureInfo(id);
+  const adventure = JSON.parse(fs.readFileSync(path.join(dir, 'adventure.json'), 'utf8'));
+  const skips = [].concat(adventure.setting?.dev_skip || []);
+  const sprited = new Set((adventure.objects || []).filter((o) => o.sprite).map((o) => o.id));
   fs.mkdirSync(out, { recursive: true });
 
   const { chromium } = require('playwright');
@@ -206,7 +206,7 @@ async function main(argv) {
     const pre = [];
     if (stop.dev_skip !== undefined) {
       const sk = skips[stop.dev_skip];
-      if (!sk) pre.push(`no setting.dev_skip ${stop.dev_skip} (the scenario has ${skips.length})`);
+      if (!sk) pre.push(`no setting.dev_skip ${stop.dev_skip} (the adventure has ${skips.length})`);
       else effects = [...(sk.effects || []), ...(effects || [])];
     }
     // The game is held still (its clock paused, the page left 100 ms to draw what it already holds) while the
@@ -326,7 +326,7 @@ async function main(argv) {
       const zero = await page.evaluate(() => {
         const e = window.__engine;
         const over = e.isGameOver() ? e.getGameOverResult() : null;
-        return !!(over && over.won && e.getScenario().setting.max_score && e.getScore() === 0 && document.querySelector('[data-game-over]'));
+        return !!(over && over.won && e.getAdventure().setting.max_score && e.getScore() === 0 && document.querySelector('[data-game-over]'));
       });
       if (zero) r.bad.push('the win card says Score: 0: start the stop from a password or dev_skip with the real score, or set "score_ok": true');
     }

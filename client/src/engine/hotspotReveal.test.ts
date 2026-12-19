@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ScenarioEngine } from './ScenarioEngine';
+import { AdventureEngine } from './AdventureEngine';
 import { revealMarkers } from './hotspotReveal';
-import type { Scenario } from './types';
+import type { Adventure } from './types';
 
 const obj = (id: string, x: number, y: number, w: number, h: number, extra: Record<string, unknown> = {}, interactions: unknown[] = []) => ({
   id, name: id, description: '', position: { x, y }, size: { width: w, height: h }, visual: { color: '', label: '' },
   initial_state: 'default', initially_visible: true, interactions, ...extra,
 });
 
-function scenario(setting: Record<string, unknown> = {}): Scenario {
+function adventure(setting: Record<string, unknown> = {}): Adventure {
   return {
     schema_version: '1.0', metadata: { id: 'reveal', title: 'Reveal' }, setting: { initial_view: 'lab', ...setting },
     flags: {}, items: [],
@@ -22,12 +22,12 @@ function scenario(setting: Record<string, unknown> = {}): Scenario {
       obj('drone', 500, 600, 10, 10, { sprite: { file: 'd.png', frame_width: 100, frame_height: 300, columns: 1, rows: 1, frame_rate: 0, scale: 0.5 } }),
       obj('backdrop', 0, 0, 960, 720),
     ],
-  } as unknown as Scenario;
+  } as unknown as Adventure;
 }
 
 describe('revealMarkers', () => {
   it('marks clickable things (middle of the box), exits as exits, and sprites by the middle of their picture', () => {
-    const m = revealMarkers(new ScenarioEngine(scenario()));
+    const m = revealMarkers(new AdventureEngine(adventure()));
     expect(m.map((x) => x.id)).toEqual(['scalpel', 'door', 'drone']);
     expect(m[0]).toMatchObject({ x: 120, y: 210, exit: false });
     expect(m[1].exit).toBe(true);
@@ -36,6 +36,6 @@ describe('revealMarkers', () => {
   });
 
   it('setting.hotspot_reveal false turns it off', () => {
-    expect(revealMarkers(new ScenarioEngine(scenario({ hotspot_reveal: false })))).toEqual([]);
+    expect(revealMarkers(new AdventureEngine(adventure({ hotspot_reveal: false })))).toEqual([]);
   });
 });

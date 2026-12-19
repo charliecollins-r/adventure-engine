@@ -4,7 +4,7 @@ import { resolveAsset } from '../engine/assetResolver';
 
 interface KeypadWidgetProps {
   widget: PuzzleWidget;
-  scenarioId: string;
+  adventureId: string;
   onKeyPress: () => void;
   onSubmit: (entry: string[]) => WidgetSubmitResult;
   onClose: () => void;
@@ -15,7 +15,7 @@ interface KeypadWidgetProps {
   /**
    * Co-op: one entry for everyone. Keys go to the host, which orders them (two players pressing at once both count, in
    * the order they reached it) and every screen shows the same entry, each glyph ringed in its presser's colour. The
-   * submit runs on every screen as the last key lands (ScenarioPlayer's coopKeypadPress), so this widget only shows.
+   * submit runs on every screen as the last key lands (AdventurePlayer's coopKeypadPress), so this widget only shows.
    */
   shared?: SharedKeypad;
 }
@@ -46,7 +46,7 @@ export function keypadLength(w: PuzzleWidget): number {
   return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
 }
 
-export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose, playSound, referenceImage, shared }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, shared }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = keypadKeys(widget);
   const length = keypadLength(widget);
@@ -132,13 +132,13 @@ export function KeypadWidget({ widget, scenarioId, onKeyPress, onSubmit, onClose
         background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 28%), ${k.color}`,
         boxShadow: 'inset 0 -4px 6px rgba(0,0,0,0.28), 0 2px 3px rgba(0,0,0,0.35)', border: '2px solid rgba(60,35,15,0.55)' }} />
     ) : k?.image ? (
-      <img src={resolveAsset(scenarioId, k.image)} alt={k.label ?? k.value} style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none' }} />
+      <img src={resolveAsset(adventureId, k.image)} alt={k.label ?? k.value} style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none' }} />
     ) : (
       <span style={{ fontSize: size * 0.45 }}>{k?.label ?? k?.value}</span>
     );
 
   const reference = referenceImage && (
-    <img data-keypad-reference src={resolveAsset(scenarioId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+    <img data-keypad-reference src={resolveAsset(adventureId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
   );
   const slots = (
     <>

@@ -1,5 +1,5 @@
 // Day-bound words in a line that plays on any day. In a game with a day loop (the time of day and a day counter as
-// flags: advkit.scenario.DayLoop), a line that says "today", "tonight", "this morning" or "Day one" must be gated on
+// flags: advkit.adventure.DayLoop), a line that says "today", "tonight", "this morning" or "Day one" must be gated on
 // the flags that make it true: the hint, interaction, branch or event it is said in has a condition on the time or
 // the day. A catch-all (setting, view or object `fallbacks`) has no conditions at all, so a day word in one is always
 // a guess (Blackmarsh, round 17: "Day one" in a fallback heard on day 3). By default any condition on the way to the

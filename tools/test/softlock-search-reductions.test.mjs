@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'child_process';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
-import { obj, door, pickup, scenario, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win, TOOL, dir } from './softlock-search-fixtures.mjs';
+import { obj, door, pickup, adventure, run, msg, flagIs, has, setFlag, addItem, removeItem, hide, win, TOOL, dir } from './softlock-search-fixtures.mjs';
 
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
 const die = (reason) => ({ type: 'game_over', result: 'lose', reason });
@@ -37,7 +37,7 @@ function compare(sc, ...args) {
 
 // A cell: a vent to crawl into once a dummy is in the bunk. Trying it before warns once ("they'd see the empty bunk");
 // after the warning, crawling with no dummy is a death. A kroll at the door warns before a fatal insult (a dialogue).
-const cell = ({ throwable = false, warnAlsoGives = false, readElsewhere = false } = {}) => scenario({
+const cell = ({ throwable = false, warnAlsoGives = false, readElsewhere = false } = {}) => adventure({
   views: [{ id: 'cell', objects: ['vent', 'bunk', 'pillow', 'kroll', ...(throwable ? ['toilet'] : []), ...(readElsewhere ? ['bell'] : [])] }],
   items: ['pillow_item', 'coin'],
   objects: [
@@ -84,7 +84,7 @@ test('a flag read anywhere but its warning is not folded', () => {
 
 test('the printed route plays in the real game: a warned click is said twice', () => {
   // the only way out is through the warning: try the vent (warned), then crawl after the dummy... here, no dummy needed
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'room', objects: ['hatch'] }],
     objects: [obj('hatch', [
       { verb: 'move', when: [flagNot('hatch_warned')], then: [msg('Careful: it is a long drop.'), setFlag('hatch_warned')] },
@@ -98,7 +98,7 @@ test('the printed route plays in the real game: a warned click is said twice', (
 });
 
 // Dialogues: a guard who gives the key, a choice that throws it away again (a soft-lock), nested dialogues
-const guard = (throwAway) => scenario({
+const guard = (throwAway) => adventure({
   views: [{ id: 'yard', objects: ['guard', 'gate'] }],
   items: ['key'],
   objects: [
@@ -129,7 +129,7 @@ test('a soft-lock made inside a nested dialogue is still found', () => {
 });
 
 test('a warning choice and the fatal choice it unlocks (offered once warned) fold too', () => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'cell', objects: ['kroll', 'door'] }],
     objects: [
       obj('kroll', [{ verb: 'talk', then: [{ type: 'show_dialogue', prompt: '"Well?"', choices: [
@@ -147,7 +147,7 @@ test('a warning choice and the fatal choice it unlocks (offered once warned) fol
 
 // A first line said on the way through a door (the Harvest's "… that's what I'm calling them. The Choir."): the door
 // moves you either way, and the first time it also sets the flag
-const corridor = (elseGives) => scenario({
+const corridor = (elseGives) => adventure({
   views: [{ id: 'hold', objects: ['arch', 'locker'] }, { id: 'hall', objects: ['back', 'hatch'] }],
   items: ['coin'],
   objects: [
@@ -176,7 +176,7 @@ test('a first line whose other branch does something that counts is not folded',
 // ask him to cover and to stop as often as he likes, and flush the toilet, so the plain state space has every mix.
 const setState = (object, state) => ({ type: 'set_state', object, state });
 const stateIs = (object, state) => ({ type: 'object_state', object, state });
-const grille = ({ unguardedRead = false, rebolt = false, king = false } = {}) => scenario({
+const grille = ({ unguardedRead = false, rebolt = false, king = false } = {}) => adventure({
   views: [{ id: 'cell', objects: ['grille', 'preacher', 'toilet', ...(unguardedRead ? ['bell'] : []), ...(king ? ['board', 'box'] : [])] }],
   items: ['blade', 'king'],
   objects: [

@@ -6,7 +6,7 @@
  * after refitting.
  *
  * Usage:
- *   node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image path] [--out file.png]
+ *   node tools/preview-hotspots.mjs <adventure.json> <view_id> [--image path] [--out file.png]
  *
  *   --image   Render this image instead of the view's background_file (e.g. a fresh
  *             Gemini output you haven't installed yet).
@@ -28,7 +28,7 @@
  *   (on a sprite, reaching from afar, his back to us as he speaks), and a STAND line per spot.
  *
  * --floors <floors.json>: draw (and --check) the walk_area this sidecar holds for the view ({"<view>": {"floor": [...],
- *   "blocked": [...]}}, what advkit.floors writes) instead of the one in scenario.json: a new floor before it is wired in.
+ *   "blocked": [...]}}, what advkit.floors writes) instead of the one in adventure.json: a new floor before it is wired in.
  * --mask <png>: tint the painted floor of a floor mask (magenta on the painting, or white-on-black) on the picture.
  *
  * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture). Every failing
@@ -37,6 +37,9 @@
  *     every floor edge point and inside point is at least --inset units (default 10) inside the painted floor;
  *   - always: the view's start spot, every walk_to of its objects and every set_view "at" into it are on the floor
  *     (a floor traced from a mask that is too strict loses a stand point the game needs);
+ *   - always (a LOOK note): an arrival (the start spot, a set_view "at") on the floor's front edge (under 8 units of
+ *     floor in front of her) with no way out in front of it: big foreground leaves painted green like ground cover put
+ *     her standing on one (Follow the Water's grove, round 7);
  *   - always (a LOOK note, not a failure: a hotspot box is not the thing's footprint): the floor reaching under the
  *     base of a large object that is not a way out (a table, a bunk, a pod). Things that lie flat on the floor (the
  *     top of their box is floor too: a drain, a grate) and layer "floor" are skipped. Check each note on --ghosts.
@@ -48,7 +51,7 @@ import { createCanvas, loadImage } from 'canvas';
 
 const args = process.argv.slice(2);
 const [file, viewId] = args;
-if (!file || !viewId) { console.log('Usage: node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image path] [--out file.png]'); process.exit(1); }
+if (!file || !viewId) { console.log('Usage: node tools/preview-hotspots.mjs <adventure.json> <view_id> [--image path] [--out file.png]'); process.exit(1); }
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const s = JSON.parse(readFileSync(file, 'utf8'));
 const view = s.views.find((v) => v.id === viewId);
@@ -260,6 +263,23 @@ if (process.argv.includes('--check')) {
     const segDist = (x, y, [x0, y0], [x1, y1]) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / ((dx * dx + dy * dy) || 1))); return Math.hypot(x - x0 - t * dx, y - y0 - t * dy); };
     const onEdge = (x, y) => fl.some((p, i) => segDist(x, y, p, fl[(i + 1) % fl.length]) <= 1) && !(wa.blocked || []).some((b) => inside(x, y, b));
     for (const [what, x, y] of need) if (!onFloor(x, y) && !onEdge(x, y)) { checkProblems.push(`${what} (${x}, ${y}) is off the floor`); g.strokeStyle = '#ff2d55'; g.strokeRect(x - 6, y * SY - 6, 12, 12); }
+    // an arrival (the start spot, a set_view "at") on the floor's FRONT edge: big foreground leaves are green
+    // like ground cover, so a mask drawn round them puts her standing on one (Follow the Water's grove, round 7). A
+    // LOOK note: check it on --ghosts, and exclude the foliage by box if she stands on it
+    const goesOut = (es) => (es || []).some((e) => e.type === 'set_view' || goesOut(e.then) || goesOut(e.else) || goesOut(e.effects) || (e.beats || []).some((bt) => goesOut(bt.effects)));
+    const exitBoxes = view.objects.map((id) => objs[id]).filter((o) => o && !o.sprite && (o.interactions || []).some((it) => goesOut(it.then)))
+      .map((o) => [o.position.x, o.position.y, o.size?.width ?? 0, o.size?.height ?? 0]);
+    // a way out in FRONT of the spot (its box starting at or below her feet): she came in from the front, fine
+    const nearExit = (x, y) => exitBoxes.some(([bx, by, bw, bh]) => by >= y - 10 && Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh)) < 80);
+    const seenArrival = new Set();
+    for (const [what, x, y] of need) {
+      if (!/start spot|set_view/.test(what) || seenArrival.has(`${x},${y}`) || nearExit(x, y)) continue;   // a way in from the front is fine
+      seenArrival.add(`${x},${y}`);
+      // how much floor is in front of (below) her: none, or a sliver, means she stands at the floor's front edge
+      if (x < 0 || x > 960) continue;                                               // a walk-in from off screen
+      let d = 0; while (d < 8 && onFloor(x, y + d + 2)) d += 2;
+      if (d < 8) checkNotes.push(`${what} (${x}, ${y}) is on the floor's front edge (${d} units of floor in front of her): if foliage is painted in front of her there, she stands on it (exclude it from the mask by box and move the spot back)`);
+    }
     const leads = (es) => (es || []).some((e) => e.type === 'set_view' || leads(e.then) || leads(e.else) || leads(e.effects) || (e.beats || []).some((b) => leads(b.effects)));
     for (const id of view.objects) {
       const o = objs[id]; if (!o || o.pass_through || o.initially_visible === false || o.layer === 'floor') continue;

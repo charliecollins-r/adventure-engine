@@ -4,10 +4,10 @@ import { resolveAsset } from '../engine/assetResolver';
 
 interface PortraitFrameProps {
   portrait: Portrait;
-  scenarioId: string;
+  adventureId: string;
   /** About how tall to draw it, in CSS px. */
   height: number;
-  /** Pixel-art scenario (setting.pixel_art): hard pixels, and the picture drawn at a whole multiple of its own size. */
+  /** Pixel-art adventure (setting.pixel_art): hard pixels, and the picture drawn at a whole multiple of its own size. */
   pixelArt?: boolean;
 }
 
@@ -15,7 +15,7 @@ interface PortraitFrameProps {
  * A Sierra-style talking head: the speaker's picture in a dark bevelled frame, beside a subtitle or a dialogue box
  * (message.portrait, show_dialogue.portrait).
  */
-export function PortraitFrame({ portrait, scenarioId, height, pixelArt }: PortraitFrameProps) {
+export function PortraitFrame({ portrait, adventureId, height, pixelArt }: PortraitFrameProps) {
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   let h = height;
   let w: number | undefined;
@@ -31,7 +31,7 @@ export function PortraitFrame({ portrait, scenarioId, height, pixelArt }: Portra
   };
   return (
     <div data-portrait={portrait.image} style={styles.frame}>
-      <img src={resolveAsset(scenarioId, portrait.image)} alt={portrait.name ?? ''} style={img}
+      <img src={resolveAsset(adventureId, portrait.image)} alt={portrait.name ?? ''} style={img}
         onLoad={(e) => { const el = e.currentTarget; setNatural({ w: el.naturalWidth, h: el.naturalHeight }); }} />
       {portrait.name && <div style={{ ...styles.name, fontSize: Math.max(11, Math.round(height * 0.055)) }}>{portrait.name}</div>}
     </div>

@@ -8,14 +8,14 @@
   <em>The room, the hero, the floor she walks on, the meters, the items, the dialogue and the puzzles are all declared in one JSON file. The showcases also use build scripts to line up their art and write that file; a game of your own needs neither.</em>
 </p>
 
-This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-scenario), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md).
+This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-adventure), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/ADVENTURE_SCHEMA.md](docs/ADVENTURE_SCHEMA.md).
 
 ---
 
 ## Table of Contents
 
 1. [Package Structure](#package-structure)
-2. [Quick Start — Your First Scenario](#quick-start--your-first-scenario) (and the three showcases to learn from)
+2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the three showcases to learn from)
 3. [The Four Verbs](#the-four-verbs)
 4. [Coordinate System](#coordinate-system)
 5. [Views](#views)
@@ -34,7 +34,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
 20. [Packaging and Sharing](#packaging-and-sharing)
-21. [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts)
+21. [Building a Big Adventure From Scripts](#building-a-big-adventure-from-scripts)
 22. [Design Patterns](#design-patterns)
 23. [Art Direction](#art-direction)
 24. [Voiceover Narration](#voiceover-narration)
@@ -44,11 +44,11 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 
 ## Package Structure
 
-A scenario is a self-contained folder inside `scenarios/`. Everything about your game lives in one place:
+An adventure is a self-contained folder inside `adventures/`. Everything about your game lives in one place:
 
 ```
-scenarios/my-scenario/
-├── scenario.json          # Game definition (required)
+adventures/my-adventure/
+├── adventure.json          # Game definition (required)
 ├── design.md              # Story/puzzle design doc (optional, but recommended)
 ├── backgrounds/           # Background images for each view
 │   ├── main_room.webp     #   1920x1080 recommended, any resolution works
@@ -65,22 +65,22 @@ scenarios/my-scenario/
 
 Making the art (prompts, blue-screen keying, sizing, placement, icons, checking it in-game) is covered step by step in **[docs/ART_GUIDE.md](docs/ART_GUIDE.md)**. New adventures are VGA pixel art throughout, on a 480x270 grid like a 1993 adventure (rooms, characters, icons on one pixel grid), unless you choose painted rooms.
 
-The engine discovers your scenario by its folder name and reads `scenario.json` from it. The engine itself needs no build step and no compilation: change `scenario.json`, refresh the browser, see the change.
+The engine discovers your adventure by its folder name and reads `adventure.json` from it. The engine itself needs no build step and no compilation: change `adventure.json`, refresh the browser, see the change.
 
 > **Two ways to work**
 >
-> - **Hand-edited JSON** (small scenarios: one to three rooms, a few dozen objects, little art to process). You edit `scenario.json` directly, as in the Quick Start below. Nothing to run but the validator and the soft-lock search.
-> - **Generated** (showcase scenarios such as Blackmarsh and Tilly). `scripts/build_scenario.py` writes `scenario.json`, scripts make every sprite and sound from raw pictures and recordings, and `scripts/make.py` rebuilds and re-proves everything in one command. Here nobody edits the JSON: edit the script, run it, refresh. Start one with `node tools/new-scenario.mjs <id> --generated`.
+> - **Hand-edited JSON** (small adventures: one to three rooms, a few dozen objects, little art to process). You edit `adventure.json` directly, as in the Quick Start below. Nothing to run but the validator and the soft-lock search.
+> - **Generated** (showcase adventures such as Blackmarsh and Tilly). `scripts/build_adventure.py` writes `adventure.json`, scripts make every sprite and sound from raw pictures and recordings, and `scripts/make.py` rebuilds and re-proves everything in one command. Here nobody edits the JSON: edit the script, run it, refresh. Start one with `node tools/new-adventure.mjs <id> --generated`.
 >
-> Switch when you repeat yourself, when art comes from raw pictures that need keying and aligning, when the game has state you can't check by eye, or when several people or agents work on it. Switching costs little: a first `build_scenario.py` can load your hand-written JSON and write it back unchanged. See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts).
+> Switch when you repeat yourself, when art comes from raw pictures that need keying and aligning, when the game has state you can't check by eye, or when several people or agents work on it. Switching costs little: a first `build_adventure.py` can load your hand-written JSON and write it back unchanged. See [Building a Big Adventure From Scripts](#building-a-big-adventure-from-scripts).
 
 ---
 
-## Quick Start — Your First Scenario
+## Quick Start — Your First Adventure
 
-Here is a complete scenario: a locked room and a close-up of its desk, with a key in the drawer. Find the key, unlock the door, get out.
+Here is a complete adventure: a locked room and a close-up of its desk, with a key in the drawer. Find the key, unlock the door, get out.
 
-Create `scenarios/my-first-escape/scenario.json`:
+Create `adventures/my-first-escape/adventure.json`:
 
 ```json
 {
@@ -325,7 +325,7 @@ Create `scenarios/my-first-escape/scenario.json`:
 
 ### What just happened
 
-- **`metadata`** — Who you are, what this game is. The title and description show on the scenario selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See SCENARIO_SCHEMA → Metadata.
+- **`metadata`** — Who you are, what this game is. The title and description show on the adventure selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See ADVENTURE_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
 - **`flags`** — Global state variables, as strings. Here `drawer_opened` is set when the drawer opens and read by the drawer's second Look. (An object state, like the drawer's `open`, would do the same job; a flag is for facts that belong to no one object.)
@@ -333,15 +333,15 @@ Create `scenarios/my-first-escape/scenario.json`:
 - **`objects`** — Everything clickable in the world. Each has a position, size, visual appearance, state, and a list of interactions.
 - **`win_conditions`** — What triggers the victory screen. Here: unlocking the door.
 
-**Check it.** Run `node tools/validate-scenario.mjs scenarios/my-first-escape/scenario.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs scenarios/my-first-escape/scenario.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
+**Check it.** Run `node tools/validate-adventure.mjs adventures/my-first-escape/adventure.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs adventures/my-first-escape/adventure.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
 
 **Where to go next.** The three showcase adventures are the worked examples for everything after this, and each one is built by scripts you can read:
 
 | Adventure | What to learn from it | Start with |
 |---|---|---|
-| **Tilly and the Attic Door** (`scenarios/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_scenario.py` |
-| **Blackmarsh Supermax** (`scenarios/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
-| **The Harvest** (`scenarios/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
+| **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
+| **Blackmarsh Supermax** (`adventures/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
+| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
 
 ---
 
@@ -375,7 +375,7 @@ While an item is selected, the cursor becomes that item: its `icon_file` picture
 
 ### Verb Fallback
 
-The engine tries `hand` first. If no interaction matches, it automatically retries with `take` — this ensures backwards compatibility with older scenario JSONs that used separate hand/take verbs.
+The engine tries `hand` first. If no interaction matches, it automatically retries with `take` — this ensures backwards compatibility with older adventure JSONs that used separate hand/take verbs.
 
 ### Every Click Gets Feedback
 
@@ -489,7 +489,7 @@ The game has a **Debug Mode** button in the title bar that shows all hotspot bou
 - **Red outlines**: Navigation hotspots (objects starting with `nav_`)
 - **Labels**: Object names appear on hover in debug mode
 
-**Workflow**: Set approximate positions → launch `npm run dev` → load the scenario → toggle Debug Mode → compare outlines to background art → adjust JSON values → refresh.
+**Workflow**: Set approximate positions → launch `npm run dev` → load the adventure → toggle Debug Mode → compare outlines to background art → adjust JSON values → refresh.
 
 ### Visual Editor
 
@@ -503,7 +503,7 @@ The engine includes a standalone **Visual Editor** at `/editor.html` (accessible
 - **Live coordinate display** — mouse position shows both JSON coordinates (960×720) and screen coordinates
 - **Export** — three export formats: human-readable change summary, JSON patch, and full view JSON with updated positions
 
-**Editor workflow**: Load your scenario → navigate to a view → drag objects into position → switch to Character tab to preview sprite sets and facing → Export Changes → paste to Claude or apply manually.
+**Editor workflow**: Load your adventure → navigate to a view → drag objects into position → switch to Character tab to preview sprite sets and facing → Export Changes → paste to Claude or apply manually.
 
 ### Positioning Tips and Common Mistakes
 
@@ -559,7 +559,7 @@ Views are the screens/locations in your game. A room, a close-up of a desk, a zo
 | `back_label` | string | No | If set, a "◀ label" button appears at the top-left and returns to the previous view. Used for close-up/detail views. |
 | `character` | object | No | Where the player sprite stands in this view (see [Creating Sprite Sheets](#creating-sprite-sheets)). Omit it on close-ups. |
 | `hints` | array | No | Progressive hints (see [View Hints](#view-hints)). |
-| `ambient_audio` | string \| string[] | No | Overrides the scenario's ambient track(s) for this view; `[]` is silence (see [Audio](#audio)). |
+| `ambient_audio` | string \| string[] | No | Overrides the adventure's ambient track(s) for this view; `[]` is silence (see [Audio](#audio)). |
 | `ambient_lighting` | object | No | Pulsing light glows drawn over the background (see [Ambient Lighting](#ambient-lighting)). |
 | `particles` | array | No | Shooting stars, twinkles, drifting motes, sparks, flashes (see [Particles](#particles)). |
 
@@ -629,7 +629,7 @@ Objects are everything the player can see and interact with — furniture, doors
 | `initially_visible` | boolean | Yes | Whether visible at game start. Hidden objects can be revealed with `show_object` effects. |
 | `visible_with`, `visible_when` | string, Condition[] | No | A part that goes with another: shown exactly while that object is shown (and `visible_when` holds), never by show/hide of its own. Blackmarsh's open slot follows the tray; Shoes's body follows his face while breakfast is in the slot. |
 | `hiding_spot` | boolean | No | If `true`, the player can hide here (used with killer AI). Default `false`. |
-| `fallbacks` | object | No | This thing's own catch-all lines per verb (`look`, `move`, `hand`, `talk`, `use_item`), `{object}` and `{item}` filled in; they win over the room's and the scenario's. See "Your hero's catch-all lines". |
+| `fallbacks` | object | No | This thing's own catch-all lines per verb (`look`, `move`, `hand`, `talk`, `use_item`), `{object}` and `{item}` filled in; they win over the room's and the adventure's. See "Your hero's catch-all lines". |
 | `interactions` | array | Yes | What happens when the player interacts. See [Interactions](#interactions). |
 
 ### Object States
@@ -641,7 +641,7 @@ Objects track state as a simple string. States are implicit — they exist by be
 - Switch: `"off"` → `"on"`
 - Destructible: `"intact"` → `"broken"`
 
-The engine doesn't interpret state names — it just stores and compares strings. Use whatever names make sense for your scenario.
+The engine doesn't interpret state names — it just stores and compares strings. Use whatever names make sense for your adventure.
 
 ---
 
@@ -771,7 +771,7 @@ Conditions gate when interactions, events, and phases fire. A `when` array is AN
 | `checkpoint_is` | `value` | The saved zone start is this checkpoint | `{"type": "checkpoint_is", "value": "gut"}` |
 | `killer_is` | `state` | Killer AI is in named state (planned: always false for now) | `{"type": "killer_is", "state": "searching"}` |
 
-**Patrols (timed danger, no code).** A top-level `patrols` array makes a unit sweep a fixed route of rooms on the game clock: every `period` seconds it walks through each room in `stops` (its `enter`/`leave` seconds and a `path` to walk), warns the player `warn_seconds` before it comes into their room (a sound and a message), and runs `on_caught` if it finds them there and not hiding. Turn on `"setting": { "clock": { "show": true } }` so players can learn the rhythm. Every room on the route needs a way out or a hiding spot whose hiding interaction is gated by `patrol_near`. Full reference: SCENARIO_SCHEMA → "Patrols and the game clock". To let players learn a sweep before they risk it, give them a **security feed**: a view with `cctv` shows the rooms on the route live, patrol included (SCENARIO_SCHEMA → "Security feeds"); an object with `screen_feed` makes a painted monitor show its room live. A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound; keep `notice_seconds` short (0.5–0.6), since the warning is the player's chance.
+**Patrols (timed danger, no code).** A top-level `patrols` array makes a unit sweep a fixed route of rooms on the game clock: every `period` seconds it walks through each room in `stops` (its `enter`/`leave` seconds and a `path` to walk), warns the player `warn_seconds` before it comes into their room (a sound and a message), and runs `on_caught` if it finds them there and not hiding. Turn on `"setting": { "clock": { "show": true } }` so players can learn the rhythm. Every room on the route needs a way out or a hiding spot whose hiding interaction is gated by `patrol_near`. Full reference: ADVENTURE_SCHEMA → "Patrols and the game clock". To let players learn a sweep before they risk it, give them a **security feed**: a view with `cctv` shows the rooms on the route live, patrol included (ADVENTURE_SCHEMA → "Security feeds"); an object with `screen_feed` makes a painted monitor show its room live. A patrol's `warn_cue` (`{shake, color, seconds}`) jiggles the picture and pulses it faintly red with the warning sound; keep `notice_seconds` short (0.5–0.6), since the warning is the player's chance.
 
 ### Composite Conditions
 
@@ -830,28 +830,28 @@ Effects change the game world. They execute in order within a `then` array.
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at`, `steps`, `then` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up; `steps` (as `play_pose`'s) show him getting in, `then` runs once he is in the pose, only if he is still hiding |
 | `stop_hiding` | — | Player leaves hiding |
-| `play_pose` | `object` + `seconds`, `sprite_set` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `facing`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows, and its `effects` run then (or `at_frame` frames into it: the magnet leaves the shelf as her hand closes); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot. A step with `sprite_set` instead of `object` plays one of the hero's own sprite sets on him wherever he stands (his spot, `facing`, depth and sizes): a stumble, a collapse, a fall; a `game_over` in `then` keeps him on its last frame under the death card (SCENARIO_SCHEMA → A pose on the hero where he stands) |
+| `play_pose` | `object` + `seconds`, `sprite_set` + `seconds`, or `steps`; `also`, `instead_of`, `hide_player`, `facing`, `then` | Play a pose in the hero's place: a hidden `pass_through` sprite (sitting, riding, kneeling) shows while he hides, then it goes, he is back and `then` runs. `steps: [{object, seconds}, ...]` plays several in turn (climb up, sit, climb down); `also` are shown for the whole pose (the empty floor under a horse); `instead_of` are hidden for it and come back after (the sleeping cat while her peek plays); a step's `sound` plays as that step shows, and its `effects` run then (or `at_frame` frames into it: the magnet leaves the shelf as her hand closes); `hide_player: false` plays someone else's sheets in turn (a cat trotting off). One effect instead of a `start_hiding`/`show_object`/`delay_then` chain. Tilly's ride, tug, chair, fishing, raisin and Biscuit's trot. A step with `sprite_set` instead of `object` plays one of the hero's own sprite sets on him wherever he stands (his spot, `facing`, depth and sizes): a stumble, a collapse, a fall; a `game_over` in `then` keeps him on its last frame under the death card (ADVENTURE_SCHEMA → A pose on the hero where he stands) |
 
 ### Visual & Animation Effects
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `set_animation` | `object`, `value` | Change or clear an object's `visual.animation`. Empty string `""` stops glimmer/pulse effects. Use to suppress attention-drawing animations after an object has been fully interacted with. |
-| `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to scenario folder (e.g. `"closeups/vent_map_v6.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
+| `show_closeup` | `image`, `layers`? | Show a framed close-up image in a dismissable overlay. Path relative to adventure folder (e.g. `"closeups/vent_map_v6.webp"`). Player clicks anywhere or presses Escape to dismiss. For a close-up with clickable parts, make a sub-view with `back_label` instead (see [Close-up Views](#close-up-views)). |
 | `set_character` | `sprite_set`, `facing`, `x`, `y`, `frame`, `flip_h` (all optional) | Change the player sprite for the rest of the session, e.g. `{"type": "set_character", "sprite_set": "rope"}`. A `facing` alone turns him where he stands until his next walk (`{"type": "set_character", "facing": "down"}`: he turns to the camera). To put something on him (a helmet), give the item a `wearable` and `equip_item` it instead: no extra sheets. |
 | `show_dialogue` | `prompt`, `choices`, `portrait`?, `speaker`?, `voice`? | Open a branching dialogue (`portrait` frames the speaker's talking head beside the box; `speaker` alone gets their `setting.speakers` face; `voice` says the prompt aloud as it opens, stopped when a choice is clicked). See [Dialogue Choices](#dialogue-choices). |
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
-**Atmosphere fields** (all optional, see SCENARIO_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
+**Atmosphere fields** (all optional, see ADVENTURE_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
 
 ### Advanced Effects
 
 | Type | Fields | What It Does |
 |------|--------|-------------|
-| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: SCENARIO_SCHEMA → Timed lines wait their turn. **Talk is always skippable**: a click, Esc, Space or Enter skips the line being said, the same click again is "next line", and a new action drops the rest of the last one's lines (never its flags, items or states; a `lock_input` staged moment skips only line by line): SCENARIO_SCHEMA → Skipping talk |
+| `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: ADVENTURE_SCHEMA → Timed lines wait their turn. **Talk is always skippable**: a click, Esc, Space or Enter skips the line being said, the same click again is "next line", and a new action drops the rest of the last one's lines (never its flags, items or states; a `lock_input` staged moment skips only line by line): ADVENTURE_SCHEMA → Skipping talk |
 | `sequence` | `beats`, `in_view`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains: each beat `{wait?, after_voice?, at_voice?, effects}` runs after the one before, once its line has ended (`after_voice`: the clip, or the line's reading time if it has no voice) and then `wait` more seconds; `at_voice: N` runs it N seconds into the previous beat's clip (a mark in the recording: the CLINK as the key comes up). `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
-| `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see SCENARIO_SCHEMA → Cutscenes and a playable prologue) |
+| `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see ADVENTURE_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
 | `visual_cue` | `cue` | Screen cue: `"shake"`, `"red_pulse"`, `"flash"`, `"flicker"`, `"dim"` (optional `shake`, `color`, `seconds`). `"fade_to_black"` fades the picture out over `seconds` (default 1.5), holds black for `hold` (0.8) and fades back over `fade_back` (1.2): going to sleep, time passing |
@@ -953,7 +953,7 @@ The engine never removes an item by itself. You decide, per interaction:
 - **Use it up (an ingredient):** add `{ "type": "remove_item", "item": "..." }` to that interaction's `then`.
 - **Combinations:** `"consumes": true` removes both inputs; `false` keeps them.
 
-The same item can be both. In The Harvest, the surgical probe cuts a restraint strap free in the lab and is **kept**, then is jammed into a fan in the vents and **consumed**. Before you write a `remove_item`, check that nothing later still needs the item. That's the most common way to soft-lock a player. Full reference: [SCENARIO_SCHEMA.md → Item Consumption](docs/SCENARIO_SCHEMA.md#item-consumption-tools-vs-ingredients).
+The same item can be both. In The Harvest, the surgical probe cuts a restraint strap free in the lab and is **kept**, then is jammed into a fan in the vents and **consumed**. Before you write a `remove_item`, check that nothing later still needs the item. That's the most common way to soft-lock a player. Full reference: [ADVENTURE_SCHEMA.md → Item Consumption](docs/ADVENTURE_SCHEMA.md#item-consumption-tools-vs-ingredients).
 
 ### Dual-Purpose Items
 
@@ -1073,7 +1073,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
 
 ### Mazes (Classic Adventure Style)
 
-A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`scenarios/the-harvest/vent-maze-design.md`):
+A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`adventures/the-harvest/vent-maze-design.md`):
 
 - **Fixed compass.** The camera always faces north. The left opening is west, the right is east, the tunnel straight ahead is north, and a strip along the bottom edge goes back south. Walking west lands you in the next cell still facing north, so the passage you came through is now on your right. Draw the in-game map north-up and it matches the screens one-to-one.
 - **Few frames, many cells.** Classify each cell by which of N/W/E it shows: left + forward, right + forward, left turn, right turn, dead end, and so on. Generate one frame per class, mirror the left-handed ones for the right-handed classes, and point every cell's `background_file` at its class frame. South needs no art; it's behind the viewer.
@@ -1179,7 +1179,7 @@ Give a static background life with soft, pulsing light glows drawn over it. Add 
 
 `"flicker": true` adds a faint shared flicker, good for failing overhead lights. Put lights on the painted light sources (screens, lamps, glowing growths). The canvas is non-interactive and sits between the background and hotspots.
 
-(Older scenarios use a `room_animation` field on views. It is no longer rendered; use `ambient_lighting`.)
+(Older adventures use a `room_animation` field on views. It is no longer rendered; use `ambient_lighting`.)
 
 ### Particles
 
@@ -1192,7 +1192,7 @@ Shooting stars, twinkling stars, drifting dust, snow or embers, sparks and a fli
 ]
 ```
 
-Every field, kind and default: SCENARIO_SCHEMA → Particles. Pixel-art games get hard-edged particles on their own pixel grid; players who prefer reduced motion get them still.
+Every field, kind and default: ADVENTURE_SCHEMA → Particles. Pixel-art games get hard-edged particles on their own pixel grid; players who prefer reduced motion get them still.
 
 ---
 
@@ -1225,7 +1225,7 @@ All tracks play simultaneously, all loop, all respect the mute toggle.
 
 ### Supported Formats
 
-MP3, WAV, and OGG are supported. Place audio files in an `audio/` subfolder inside your scenario directory.
+MP3, WAV, and OGG are supported. Place audio files in an `audio/` subfolder inside your adventure directory.
 
 ---
 
@@ -1256,7 +1256,7 @@ Phases are story chapters that change the game's tone, ambient text, and (option
 ]
 ```
 
-The engine starts in the **first** phase in the array and runs its `on_enter` effects. While a phase is active, its `ambient_text` replaces the scenario's.
+The engine starts in the **first** phase in the array and runs its `on_enter` effects. While a phase is active, its `ambient_text` replaces the adventure's.
 
 Move between phases with the `advance_phase` effect. (`starts_when` is part of the schema for automatic transitions, but the engine doesn't evaluate it yet, so trigger every transition explicitly with `advance_phase`.)
 
@@ -1336,10 +1336,10 @@ A keypad is a modal panel the player opens from a world object. They press keys,
 Design notes:
 - **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise, or like The Harvest an alarm and a hunter drone after six wrong codes) so brute force is possible but unattractive.
 - **`max_attempts` never locks.** It just fires `on_max_fail` and resets the count, so a keypad can't soft-lock the game.
-- **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline. See `scenarios/the-harvest/scripts/extract_glyphs.py`.
+- **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline. See `adventures/the-harvest/scripts/extract_glyphs.py`.
 - **After solving**, switch the object's interaction with a flag set in `on_solve`, or with the `widget_solved` condition.
 
-Full reference: [SCENARIO_SCHEMA.md → Puzzle Widgets](docs/SCENARIO_SCHEMA.md#puzzle-widgets). Dials, combination locks, toggle panels and sequence puzzles are specified there but not implemented yet.
+Full reference: [ADVENTURE_SCHEMA.md → Puzzle Widgets](docs/ADVENTURE_SCHEMA.md#puzzle-widgets). Dials, combination locks, toggle panels and sequence puzzles are specified there but not implemented yet.
 
 ### First-Play Tutorial
 
@@ -1404,7 +1404,7 @@ The player character is an optional root-level `character` block of named sprite
 - `frame_rate: 0` shows a static frame (pick it with `"frame": n` in the placement); `"loop": false` plays once and holds the last frame.
 - Leave `character` off close-up views; they show no player.
 - **Intro stand-up:** a set named exactly `standup` plays once during the opening fade-in, then the engine switches to the set named `idle`. Use those two names if you want this.
-- Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: SCENARIO_SCHEMA → Character Sprite → Wearables).
+- Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: ADVENTURE_SCHEMA → Character Sprite → Wearables).
 
 Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheets](#creating-sprite-sheets) and [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
@@ -1420,15 +1420,15 @@ Give a view a floor and the player can walk around it, classic adventure style: 
 ```
 
 - **`floor`**: the outline of the floor as `[x, y]` points (960x720 space), in order around the edge. **`blocked`** (optional): outlines inside the floor he walks around, such as a table. **`depth_scale`** (optional): `{ "far_y": 450, "far": 0.7, "near_y": 720, "near": 1 }` shrinks him as he walks away from the camera.
-- **Draw it, don't type it**: open the visual editor (`/editor.html`, dev server running), pick the view, open the **Floor** tab, click points around the floor, drag to adjust, right-click to delete. The player stands under your mouse (and on the point you drag) and turns red off the floor; **Show sample figures** scatters him across the whole floor. **Save to scenario.json** writes the floor into the file, refreshes the arrival spots into that room and shows what the validator says about it (or use **Copy JSON** and paste it yourself). The **Export** tab includes floor edits too, alongside moved hotspots, sprites and shadows.
-- **Only open floor**: the character is always drawn over the background, so the painting can never hide him. If the floor reaches behind a table, cabinet, pipe or pod, he looks like he is standing on it. Trace only open floor, with room for his whole body, and let exits sit off the floor (clicking one walks him to the nearest floor point). Full rule: SCENARIO_SCHEMA → Walkable Areas.
-- **Check it**: `node tools/preview-hotspots.mjs scenario.json <view> --grid` draws the floor on the painting, and `--clean --ghosts` draws his sprite at sample spots across it (every figure must look like it stands on the floor); `node tools/validate-scenario.mjs` checks outlines, start spots and that every object can be reached.
+- **Draw it, don't type it**: open the visual editor (`/editor.html`, dev server running), pick the view, open the **Floor** tab, click points around the floor, drag to adjust, right-click to delete. The player stands under your mouse (and on the point you drag) and turns red off the floor; **Show sample figures** scatters him across the whole floor. **Save to adventure.json** writes the floor into the file, refreshes the arrival spots into that room and shows what the validator says about it (or use **Copy JSON** and paste it yourself). The **Export** tab includes floor edits too, alongside moved hotspots, sprites and shadows.
+- **Only open floor**: the character is always drawn over the background, so the painting can never hide him. If the floor reaches behind a table, cabinet, pipe or pod, he looks like he is standing on it. Trace only open floor, with room for his whole body, and let exits sit off the floor (clicking one walks him to the nearest floor point). Full rule: ADVENTURE_SCHEMA → Walkable Areas.
+- **Check it**: `node tools/preview-hotspots.mjs adventure.json <view> --grid` draws the floor on the painting, and `--clean --ghosts` draws his sprite at sample spots across it (every figure must look like it stands on the floor); `node tools/validate-adventure.mjs` checks outlines, start spots and that every object can be reached.
 - **Where he stands for an object** is automatic (the floor point nearest the bottom of its hotspot or sprite). Override with `"walk_to": { "x": 525, "y": 640, "facing": "down" }`, or `"walk_to": false` to use it from anywhere.
-- **Size and perspective**: a floor that draws him bigger near the camera and tiny far away can drive puzzles. Give his sprite sets `sizes` (the same sheet drawn at other sizes; required in pixel art, where he changes size in crisp steps, never resampled: draw the walk and idle about 3% apart so the steps read as a smooth progression, and `character.size_change` eases a size that jumps where he stands) and the floor `zones` (regions that set a flag by where he stands: `dot_size` = `big` at the front). With `"in_place": true` an interaction is answered where he stands, so a letterbox far up a door can take a letter only while he looks big enough to reach it. Full spec: SCENARIO_SCHEMA → Size and perspective.
-- **Look range** (off by default): small print, a label, a code or a face behind glass can't be made out from across the room. Give such a thing `"look_range": 140` (game units, from his feet to where he'd stand for it) and a Look from farther away walks him toward it until he's in range, then the look runs; he stops as soon as he's close enough, not at `walk_to`. `setting.look_range` or a view's `look_range` sets a default for every object; `"look_range": false` keeps a window, the sky or a whole machine lookable from anywhere. Exits, close-ups, `walk_to: false` objects and a hero in hiding never walk for a look, and `depth_scale` is taken into account so the back of a deep room isn't penalised. About 100–160 for small details; the validator warns on a small detail with no range (once you use it) and on a big thing that inherits one. Full rule: SCENARIO_SCHEMA → Look range.
-- **Talk range** (off by default): people are talked to face to face. Give a person `"talk_range": 60` (or set `setting.talk_range`) and a Talk from farther away walks him up to them first, exactly like a look range; `false` keeps a voice through a wall talkable from anywhere. Full rule: SCENARIO_SCHEMA → Talk range.
-- **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Blackmarsh's bunk at night gives its prompt from the bed). Full rule: SCENARIO_SCHEMA → Interactions.
-- **Arriving by the right door**: `set_view` takes `"at": { "x": 120, "y": 640, "facing": "right" }`. `node tools/arrival-spots.mjs scenario.json --write` fills these in for every door automatically (it puts him by the exit that leads back).
+- **Size and perspective**: a floor that draws him bigger near the camera and tiny far away can drive puzzles. Give his sprite sets `sizes` (the same sheet drawn at other sizes; required in pixel art, where he changes size in crisp steps, never resampled: draw the walk and idle about 3% apart so the steps read as a smooth progression, and `character.size_change` eases a size that jumps where he stands) and the floor `zones` (regions that set a flag by where he stands: `dot_size` = `big` at the front). With `"in_place": true` an interaction is answered where he stands, so a letterbox far up a door can take a letter only while he looks big enough to reach it. Full spec: ADVENTURE_SCHEMA → Size and perspective.
+- **Look range** (off by default): small print, a label, a code or a face behind glass can't be made out from across the room. Give such a thing `"look_range": 140` (game units, from his feet to where he'd stand for it) and a Look from farther away walks him toward it until he's in range, then the look runs; he stops as soon as he's close enough, not at `walk_to`. `setting.look_range` or a view's `look_range` sets a default for every object; `"look_range": false` keeps a window, the sky or a whole machine lookable from anywhere. Exits, close-ups, `walk_to: false` objects and a hero in hiding never walk for a look, and `depth_scale` is taken into account so the back of a deep room isn't penalised. About 100–160 for small details; the validator warns on a small detail with no range (once you use it) and on a big thing that inherits one. Full rule: ADVENTURE_SCHEMA → Look range.
+- **Talk range** (off by default): people are talked to face to face. Give a person `"talk_range": 60` (or set `setting.talk_range`) and a Talk from farther away walks him up to them first, exactly like a look range; `false` keeps a voice through a wall talkable from anywhere. Full rule: ADVENTURE_SCHEMA → Talk range.
+- **Answered where he lies** (`"in_place": true` on an interaction): while he is hiding or lying in a pose, a click that matches runs without walking him or getting him up (Blackmarsh's bunk at night gives its prompt from the bed). Full rule: ADVENTURE_SCHEMA → Interactions.
+- **Arriving by the right door**: `set_view` takes `"at": { "x": 120, "y": 640, "facing": "right" }`. `node tools/arrival-spots.mjs adventure.json --write` fills these in for every door automatically (it puts him by the exit that leads back).
 - **Draw order**: he's drawn in front of or behind sprite objects by where his feet are. Set `"draw_order": "front"` on the `character` block to always draw him on top, or give a flat object (a floor grate) `"layer": "floor"` and a foreground object `"layer": "front"`.
 - **Footsteps**: `"footsteps": { "sounds": ["audio/steps/step_1.mp3", "audio/steps/step_2.mp3"], "volume": 0.45 }` on the `character` block plays a step in time with the walk cycle; give a carpeted room `"walk_area": { ..., "footsteps": { "sounds": [...] } }` or `"footsteps": false`.
 - **Stepping, not gliding**: by default (`"walk_motion": "paced"`) he moves continuously but slows as each foot plants and speeds up mid-stride, in time with the walk frames and footsteps (`"walk_pulse"`, 0–0.95, default 0.6, sets how strong). `"stepped"` jumps one stride per walk frame like an old Sierra game; `"smooth"` glides at constant speed.
@@ -1436,11 +1436,11 @@ Give a view a floor and the player can walk around it, classic adventure style: 
 - **Walk cycle**: the character's `walk` sprite set is used while walking; a sprite set can name its own (`"idle_sitting": { ..., "walk": "walk_limp" }`). `character.walk_speed` sets the speed (default 150).
 - **Talking, subtitles and the journal**: see [Words on Screen](#words-on-screen) and [Poses and Staging](#poses-and-staging).
 
-Full reference: [SCENARIO_SCHEMA.md → Walkable Areas](docs/SCENARIO_SCHEMA.md#walkable-areas-click-to-walk). The original design notes ([docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md)) are historical: where they differ, the schema wins.
+Full reference: [ADVENTURE_SCHEMA.md → Walkable Areas](docs/ADVENTURE_SCHEMA.md#walkable-areas-click-to-walk). The original design notes ([docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md)) are historical: where they differ, the schema wins.
 
 ### Breath, rhythms, checkpoints and hunters
 
-These general features built The Harvest's vent maze. Full fields: [SCENARIO_SCHEMA.md → Meters … Rhythm widget](docs/SCENARIO_SCHEMA.md#meters).
+These general features built The Harvest's vent maze. Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
 
 - **Meters** (`meters`): a HUD counter with a `max`, a `cost_per_move` (taken on every `set_view` while `active_when` holds; close-ups are free), `warnings` (a line and a sound at a value) and `on_empty` (usually a `game_over`). Refill with `meter_set` in a view's **`on_enter`** effects (a room with air). `meter_transfer` pours one meter into another (a lung-sac into your breath). Conditions: `meter_below`, `meter_above`.
 - **Cycles** (`cycles`): a rhythm on the game clock with named phases (a lung breathing in and out). Gate an exit with `cycle_is`; make a sprite follow it with `sprite.sync_cycle`, or pick a still frame by state with `sprite.frame_when`. Give a timing-critical exit `walk_to: false` so it acts the moment the player clicks.
@@ -1493,7 +1493,7 @@ Settings for the subtitles, all in `setting`:
 }
 ```
 
-A thing can have its own too: an object's `fallbacks` (verb lists only) win over the room's and the scenario's, so a guard or a prisoner answers any item offered in his own voice instead of the hero's generic shrug:
+A thing can have its own too: an object's `fallbacks` (verb lists only) win over the room's and the adventure's, so a guard or a prisoner answers any item offered in his own voice instead of the hero's generic shrug:
 
 ```json
 "fallbacks": {
@@ -1502,11 +1502,11 @@ A thing can have its own too: an object's `fallbacks` (verb lists only) win over
 }
 ```
 
-Names are filled in as they read mid-sentence: lower case, but a possessive ("Dunleavy's marker") and an all-capitals word stay as written; give a name with a proper noun inside its own `name_in_line` (`"Letter to Danny"` → `"name_in_line": "letter to Danny"`), and write `{Item}` or `{Object}` for the name exactly as written. An item can carry its own catch-all for things it doesn't fit, `"fallback": ["The scalpel's too fine for the {object}."]`, said before the room's and the scenario's. A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-scenario.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
+Names are filled in as they read mid-sentence: lower case, but a possessive ("Dunleavy's marker") and an all-capitals word stay as written; give a name with a proper noun inside its own `name_in_line` (`"Letter to Danny"` → `"name_in_line": "letter to Danny"`), and write `{Item}` or `{Object}` for the name exactly as written. An item can carry its own catch-all for things it doesn't fit, `"fallback": ["The scalpel's too fine for the {object}."]`, said before the room's and the adventure's. A line with `{item}` is used only when an item is in hand; a Look with nothing written still says the thing's `description`. Give every person in your game one: `validate-adventure.mjs --showcase` (its item coverage) warns on a person (a thing whose Talk opens a dialogue or speaks with someone else's `speaker`; `metadata.lint.people` adds more) who answers under half the items tried on him with anything but the generic line.
 
 A catch-all line can be voiced: write `{"text": "Nope, that stays put.", "voice": "audio/voice/fb_hand_1.mp3"}` in place of the string. In a fully voiced game these are the clicks a player makes most, so record them too (with the words written out: a take can't say a filled-in `{object}`). `voice.py --report` counts them.
 
-A view can have its own `fallbacks` (the same shape as the scenario's), which win over the scenario's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
+A view can have its own `fallbacks` (the same shape as the adventure's), which win over the adventure's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
 
 ### Poses and Staging
 
@@ -1541,9 +1541,9 @@ Other staging tools:
 | sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
 | `character.tether` | A safety line from a fixed point to the hero; its `anchor` names a body point per frame (sprite set `anchors`), so the line stays on his helmet through a fall | The Harvest's spacewalk; the Marguerite's air hose |
 
-**Every adventure opens with a short animated intro** (owner, Dec 16 2026): about 10 seconds of `setting.intro_scenes` that show what happened (a plane crossing the sky and crashing, the Moon dropping into the pond) with a sprite moving along a path or particles, a few sounds and an impact, at most a line of place and year, ending on the first room's painting so play starts on the same picture. Reuse pictures you already have; the player can skip it. Full reference: [SCENARIO_SCHEMA.md → Intro Cinematic](docs/SCENARIO_SCHEMA.md#intro-cinematic); `validate-scenario.mjs --showcase` checks it (the opening row).
+**Every adventure opens with a narrated animated intro** (owner, Dec 16 and 19 2026): 15-20 seconds of `setting.intro_scenes` in two or three scenes that blend like a film (`"transition": "dissolve"`, best on a matching shape: smoke into smoke), 3-5 short lines of back story read by the platform's one narrator (who, where, when; captions until the takes are recorded), the inciting event shown with a sprite moving along a path or particles, a few sounds and an impact, ending on the first room's painting so play starts on the same picture. The same narrator reads the death cards and closes the win card (an epilogue part with `"narrator": true`). Reuse pictures you already have; the player can skip it. Full reference: [ADVENTURE_SCHEMA.md → Intro Cinematic](docs/ADVENTURE_SCHEMA.md#intro-cinematic); `validate-adventure.mjs --showcase` checks it (the opening row).
 
-**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; `"camera"` also turns him from a side his talking art has no frames for (Blackmarsh: a talk sheet facing us only), so his mouth moves on every line; a pose or a `set_character` facing in the same click still wins. Full fields: [SCENARIO_SCHEMA.md → Character Sprite](docs/SCENARIO_SCHEMA.md#character-sprite).
+**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; `"camera"` also turns him from a side his talking art has no frames for (Blackmarsh: a talk sheet facing us only), so his mouth moves on every line; a pose or a `set_character` facing in the same click still wins. Full fields: [ADVENTURE_SCHEMA.md → Character Sprite](docs/ADVENTURE_SCHEMA.md#character-sprite).
 
 ### Endings
 
@@ -1584,16 +1584,16 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 }
 ```
 
-- `cover`: the card's upright picture: one room, the game's first screen as it starts, with the hero on his spot and the hook in the top half, fading into the card's dark (every card the same way; never a later room or a solved puzzle). Draw it **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage(layout="card")` cuts the card's slice and fades it (ART_GUIDE → Cover Pictures). Each scenario's `scripts/build_cover.py` is just a `SPEC` (one panel: view, slice centre, hero, state) and `cover_main(SPEC)`.
-- `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs scenarios/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
+- `cover`: the card's upright picture: one room, the game's first screen as it starts, with the hero on his spot and the hook in the top half, fading into the card's dark (every card the same way; never a later room or a solved puzzle). Draw it **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage(layout="card")` cuts the card's slice and fades it (ART_GUIDE → Cover Pictures). Each adventure's `scripts/build_cover.py` is just a `SPEC` (one panel: view, slice centre, hero, state) and `cover_main(SPEC)`.
+- `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs adventures/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
-- `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (SCENARIO_SCHEMA → Tags).
+- `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (ADVENTURE_SCHEMA → Tags).
 
 ### Killer AI (not built yet)
 
-The engine does not run this yet: `killer_is` always returns false. Use patrols and pursuers for danger today. The design: an AI antagonist that patrols, responds to noise, searches for the player, and has configurable personality dialogue. Define the killer in the `killer` object with base behavior (check intervals, noise thresholds), search behavior (thoroughness, evidence awareness), and personality (approach/search/catch dialogue). See [SCENARIO_SCHEMA.md](docs/SCENARIO_SCHEMA.md) for full configuration.
+The engine does not run this yet: `killer_is` always returns false. Use patrols and pursuers for danger today. The design: an AI antagonist that patrols, responds to noise, searches for the player, and has configurable personality dialogue. Define the killer in the `killer` object with base behavior (check intervals, noise thresholds), search behavior (thoroughness, evidence awareness), and personality (approach/search/catch dialogue). See [ADVENTURE_SCHEMA.md](docs/ADVENTURE_SCHEMA.md) for full configuration.
 
 ### Events
 
@@ -1605,7 +1605,7 @@ Named events triggered by conditions. Each has an `id`, a `trigger` (any conditi
                { "type": "play_sound", "sound": "curator" } ] }
 ```
 
-**Noise, guards and hiding** is one recipe (none of the showcases uses noise today: The Harvest cut it, and its danger is patrols and pursuers): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/SCENARIO_SCHEMA.md` → "Pattern: noise, guards and hiding".
+**Noise, guards and hiding** is one recipe (none of the showcases uses noise today: The Harvest cut it, and its danger is patrols and pursuers): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/ADVENTURE_SCHEMA.md` → "Pattern: noise, guards and hiding".
 
 ### View Hints
 
@@ -1645,7 +1645,7 @@ Progressive hint system. Each view has a `hints` array of context-sensitive guid
 ```
 
 **Design tips:**
-- Empty `when: []` means the hint is always active. Put it **first**, as the fallback. Placed later, it matches every time and masks every hint before it, because the last match wins. `tools/validate-scenario.mjs` warns about this.
+- Empty `when: []` means the hint is always active. Put it **first**, as the fallback. Placed later, it matches every time and masks every hint before it, because the last match wins. `tools/validate-adventure.mjs` warns about this.
 - Each hint's conditions should be a superset of the previous, so the last match is the most specific
 - Guide the player toward the **next action** — what to look at, where to go, what to try
 - Keep the tone atmospheric and in-character, not "game guide" voice
@@ -1654,7 +1654,7 @@ Progressive hint system. Each view has a `hints` array of context-sensitive guid
 
 ### Status Line
 
-A scenario that runs on a day loop or a schedule shows where the player is in it with `setting.status_line`: the first entry whose conditions hold appears as a small chip at the top left of the picture.
+An adventure that runs on a day loop or a schedule shows where the player is in it with `setting.status_line`: the first entry whose conditions hold appears as a small chip at the top left of the picture.
 
 ```json
 "status_line": [
@@ -1667,7 +1667,7 @@ A scenario that runs on a day loop or a schedule shows where the player is in it
 
 ### Hiding Spots
 
-A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`). Give the pose object `exit_steps` to show how he gets out of it when the player clicks to walk away, instead of popping from lying into a stride: `"exit_steps": [{"object": "gus_sit_edge", "seconds": 0.4, "sound": "bunk_creak"}, {"object": "gus_bunk_rise", "seconds": 0.3}]`, each a hidden `pass_through` pose sprite in the same room, shown in his place in turn before he walks to the click. Clicks meanwhile only change where he walks; the hiding itself ends at once (presentation only, like `traverse`), and reduced motion skips the steps. A scripted get-up whose in-between poses are hiding poses gives each of them the rest of the way. The way in is data too: `start_hiding`'s `steps` (the same shape as `play_pose` steps) show each pose in his place before the hiding pose, and its `then` runs once he is in it, only if he is still hiding then: `{"type": "start_hiding", "object": "gus_lie_back", "at": {...}, "steps": [{"object": "gus_sit_edge", "seconds": 0.6, "sound": "bunk_creak"}, {"object": "gus_bunk_swing", "seconds": 0.4}], "then": [{"type": "set_flag", "flag": "eyes_shut", "value": "true"}]}`. The hiding and `at` start at once; a click to walk mid-way gets him up from the step he is in (its own `exit_steps`) and drops `then`. Use `then` for what follows "once he is lying" instead of a `delay_then` timed to the steps with an `is_hiding` check inside (the validator flags a `delay_then` exactly as long as the steps). Full rule: SCENARIO_SCHEMA → Getting into and out of a hiding pose; Blackmarsh's bunk (`BED_UP` in its generator).
+A hiding spot is an object the player can get into. While he hides, patrols pass him by (`is_hiding`, `not_hiding`); any Hand, Move, item use or walking ends it. `start_hiding` can show a pose in his place (`"object": "gus_in_bunk"`) and stand him at a spot when he gets up (`"at": {"x": 640, "y": 600, "facing": "left"}`). Give the pose object `exit_steps` to show how he gets out of it when the player clicks to walk away, instead of popping from lying into a stride: `"exit_steps": [{"object": "gus_sit_edge", "seconds": 0.4, "sound": "bunk_creak"}, {"object": "gus_bunk_rise", "seconds": 0.3}]`, each a hidden `pass_through` pose sprite in the same room, shown in his place in turn before he walks to the click. Clicks meanwhile only change where he walks; the hiding itself ends at once (presentation only, like `traverse`), and reduced motion skips the steps. A scripted get-up whose in-between poses are hiding poses gives each of them the rest of the way. The way in is data too: `start_hiding`'s `steps` (the same shape as `play_pose` steps) show each pose in his place before the hiding pose, and its `then` runs once he is in it, only if he is still hiding then: `{"type": "start_hiding", "object": "gus_lie_back", "at": {...}, "steps": [{"object": "gus_sit_edge", "seconds": 0.6, "sound": "bunk_creak"}, {"object": "gus_bunk_swing", "seconds": 0.4}], "then": [{"type": "set_flag", "flag": "eyes_shut", "value": "true"}]}`. The hiding and `at` start at once; a click to walk mid-way gets him up from the step he is in (its own `exit_steps`) and drops `then`. Use `then` for what follows "once he is lying" instead of a `delay_then` timed to the steps with an `is_hiding` check inside (the validator flags a `delay_then` exactly as long as the steps). Full rule: ADVENTURE_SCHEMA → Getting into and out of a hiding pose; Blackmarsh's bunk (`BED_UP` in its generator).
 
 ```json
 {
@@ -1708,32 +1708,32 @@ Noise is a global value (0-100) that tracks how much sound the player makes. Use
 
 ## Builder Tools
 
-Two tools help you visually verify and fine-tune your scenario during development, and two command-line checks prove it's playable:
+Two tools help you visually verify and fine-tune your adventure during development, and two command-line checks prove it's playable:
 
 ```bash
 # Lint: duplicate keys, use_item without item, wrong IDs, missing files, off-screen pickups
-node tools/validate-scenario.mjs scenarios/my-scenario/scenario.json
+node tools/validate-adventure.mjs adventures/my-adventure/adventure.json
 
 # Prove there is no soft-lock: explores every reachable state with the real engine
-node tools/softlock-search.mjs scenarios/my-scenario/scenario.json --goal "flag:escaped=true"
+node tools/softlock-search.mjs adventures/my-adventure/adventure.json --goal "flag:escaped=true"
 #   goal forms: win | state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
 #   more: --views <prefix>, --exclude <prefix>, --max <states>, --from-dev-skip --dev-skip <n>, --ignore-meters
 ```
 
-Run both before you share a scenario. The validator takes a second. The search takes seconds for a one-room scenario. A big game is proved in milestones, each one starting from a `setting.dev_skip` shortcut (see [Prove it in milestones](#prove-it-in-milestones)); Blackmarsh's legs run to a few million states each.
+Run both before you share an adventure. The validator takes a second. The search takes seconds for a one-room adventure. A big game is proved in milestones, each one starting from a `setting.dev_skip` shortcut (see [Prove it in milestones](#prove-it-in-milestones)); Blackmarsh's legs run to a few million states each.
 
-Two more get a scenario started and reviewed:
+Two more get an adventure started and reviewed:
 
 ```bash
-# Start a scenario: a one-room adventure that validates and can be won, design.md and the manifest entry
-node tools/new-scenario.mjs my-scenario --title "My Scenario"            # add --generated for a script-built package
+# Start an adventure: a one-room adventure that validates and can be won, design.md and the manifest entry
+node tools/new-adventure.mjs my-adventure --title "My Adventure"            # add --generated for a script-built package
 
 # Play it like a player, with a screenshot per step; a picture tour of every state (dev server running)
-node tools/playthrough/play.cjs my-scenario /tmp/my/play                # route: scenarios/my-scenario/scripts/playthrough/route.json
-node tools/playthrough/tour.cjs my-scenario /tmp/my/tour
+node tools/playthrough/play.cjs my-adventure /tmp/my/play                # route: adventures/my-adventure/scripts/playthrough/route.json
+node tools/playthrough/tour.cjs my-adventure /tmp/my/tour
 ```
 
-See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts) and `tools/playthrough/README.md`.
+See [Building a Big Adventure From Scripts](#building-a-big-adventure-from-scripts) and `tools/playthrough/README.md`.
 
 **Checks you switch on in `metadata.lint`.** Some of the validator's checks need to know your game, so you turn them on:
 `locale` (`"en-US"` or `"en-GB"`: every word spelt one way), `reveals` (a name the hero can't know before a flag),
@@ -1742,7 +1742,7 @@ See [Building a Big Scenario From Scripts](#building-a-big-scenario-from-scripts
 answer it) and `picture_facts` (what the words say each clue picture shows: `{"balloon_drawing": ["a round door",
 "balloons red, yellow, blue, green, left to right"]}`). With `--showcase`, `picture_facts` crops each picture beside
 its facts into `playthrough-out/picture-facts/<id>/index.md`, a page you check by eye, so a clue line never promises
-what the painting doesn't show. Full list: SCENARIO_SCHEMA → metadata → `lint`.
+what the painting doesn't show. Full list: ADVENTURE_SCHEMA → metadata → `lint`.
 
 ### In-Game Dev Panel (`?dev`)
 
@@ -1786,19 +1786,19 @@ http://localhost:5173/editor.html
 ```
 
 Features:
-- **Load any scenario** — paste a scenario JSON or load from the server
+- **Load any adventure** — paste an adventure JSON or load from the server
 - **See actual sprites** — character and object sprites render with animation on the background
 - **Draw hotspot boxes** — click and drag to create/resize object hotspot rectangles
 - **Drag sprites** — reposition character and object sprites by dragging them
 - **Character controls** — dropdown for sprite set and facing direction, play/pause animation
 - **Shadow controls** — real-time sliders for offset, opacity, width, height, and directional skew per sprite per view
-- **Floor tab** — draw the walkable floor and blocked areas, preview the hero at the mouse or as sample figures, and **Save to scenario.json** (dev server; refused for generated scenarios)
-- **Narration tab** — batch-generate voice clips for the scenario's lines with your own ElevenLabs key and download them as a zip
+- **Floor tab** — draw the walkable floor and blocked areas, preview the hero at the mouse or as sample figures, and **Save to adventure.json** (dev server; refused for generated adventures)
+- **Narration tab** — batch-generate voice clips for the adventure's lines with your own ElevenLabs key and download them as a zip
 - **Toggle overlays** — show/hide hotspot boxes and sprite overlays independently
 - **Coordinate readout** — live 960x720 coordinates as you move the mouse
 - **3-tab export** — human-readable changes, JSON patch, and full view JSON
 
-The editor reads your scenario JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
+The editor reads your adventure JSON and renders everything the game engine would render, but lets you visually adjust positions and export the changes.
 
 <p align="center">
   <img src="docs/images/editor-overview.webp" width="800" alt="Visual Editor: Follow the Water's spring pool with hotspots, sprites and the floor outline" />
@@ -1832,17 +1832,17 @@ No composer or sound library yet? Write the stand-ins as code, and replace them 
 
 ```bash
 # A song is a small JSON file: tempo, chords and notes, played by AdLib-style FM voices (bass, harmonica, pad, brass, drums...)
-python3 tools/chiptune.py scenarios/my-scenario/audio/songs/theme.json scenarios/my-scenario/audio/theme.mp3
+python3 tools/chiptune.py adventures/my-adventure/audio/songs/theme.json adventures/my-adventure/audio/theme.mp3
 python3 tools/chiptune.py --voices
 ```
 
-`tools/sfx.py` is a Python library of effect and room-bed recipes (`clank`, `slam`, `knock`, `flush`, `buzz`, `drip`, `chime`, brass stings, `wind`, `hum`, `hiss`, ...) with `at()` to place a sound in a loop (`far=True` for "down the corridor"), `load()` for real recordings and `save()` to master at an exact loudness. Blackmarsh's `scenarios/blackmarsh/scripts/make_audio.py` builds its whole soundtrack this way; the agent guide (`.claude/skills/scenario-builder/SKILL.md`, "Music and Effects From Code") explains how to write a cue that works.
+`tools/sfx.py` is a Python library of effect and room-bed recipes (`clank`, `slam`, `knock`, `flush`, `buzz`, `drip`, `chime`, brass stings, `wind`, `hum`, `hiss`, ...) with `at()` to place a sound in a loop (`far=True` for "down the corridor"), `load()` for real recordings and `save()` to master at an exact loudness. Blackmarsh's `adventures/blackmarsh/scripts/make_audio.py` builds its whole soundtrack this way; the agent guide (`.claude/skills/adventure-builder/SKILL.md`, "Music and Effects From Code") explains how to write a cue that works.
 
 ## Registration & Testing
 
-### Register Your Scenario
+### Register Your Adventure
 
-Add your scenario's folder name to `scenarios/manifest.json`:
+Add your adventure's folder name to `adventures/manifest.json`:
 
 ```json
 [
@@ -1870,43 +1870,45 @@ cd client
 npx tsc -b
 ```
 
-This checks the engine code, not your JSON. For the JSON, use `tools/validate-scenario.mjs` and `tools/softlock-search.mjs` (see [Builder Tools](#builder-tools)).
+This checks the engine code, not your JSON. For the JSON, use `tools/validate-adventure.mjs` and `tools/softlock-search.mjs` (see [Builder Tools](#builder-tools)).
 
 ### Common Issues
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| Scenario doesn't appear in list | Not in `scenarios/manifest.json` | Add folder name to `manifest.json` array |
+| Adventure doesn't appear in list | Not in `adventures/manifest.json` | Add folder name to `manifest.json` array |
 | "View not found" error | A `set_view` effect references a view ID that doesn't exist | Check spelling of view IDs |
 | Object not clickable | Object ID not in the view's `objects` array | Add the object ID to the correct view |
 | Item use does nothing | No `use_item` interaction matches | Add an interaction with `"verb": "use_item"` and the correct `"item"` ID |
-| Background not loading | Wrong path in `background_file` | Path is relative to scenario folder: `"backgrounds/room.webp"` |
+| Background not loading | Wrong path in `background_file` | Path is relative to adventure folder: `"backgrounds/room.webp"` |
 | No way back from close-up | Missing `back_label` on view or missing nav object | Add `back_label` to the close-up view |
 
 ---
 
 ## Packaging and Sharing
 
-To give your adventure to someone else, pack it into an **adventure package**: one `.zip` with `scenario.json` and every picture and sound it uses. This is the format Steam Workshop items will use.
+To give your adventure to someone else, pack it into an **adventure package**: one `.zip` with `adventure.json` and every picture and sound it uses. This is the format Steam Workshop items will use.
 
 ```bash
-node tools/pack-scenario.mjs scenarios/my-first-escape
+node tools/pack-adventure.mjs adventures/my-first-escape
 # validator: 0 error(s), 0 warning(s)
 # packed 42 files (6.10 MB unpacked): audio/ 3.90 MB, sprites/ 1.70 MB, backgrounds/ 0.42 MB, …
 # packages/my-first-escape.zip: 5.80 MB
 ```
 
-- **The validator is the gate.** The tool runs `tools/validate-scenario.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
-- **What goes in.** It packs `scenario.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
-- **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready scenario folder. The engine also accepts `scenario.json` at the top of the zip, so zipping your folder by hand works too.
-- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `scenario.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `scenario.json` (its buttons only show under `?dev`, and the repo keeps it for testing); `setting.passwords` ship, with any `from_dev_skip` copied into the password's effects.
+- **The validator is the gate.** The tool runs `tools/validate-adventure.mjs` first, and if it finds errors it writes nothing. Pass `--views <prefix>` through when your later acts are still stubs.
+- **What goes in.** It packs `adventure.json`, every file it references (any string naming an image, sound, video or font that exists in the folder), `design.md`, any `README` or `LICENSE` at the top, and every `CREDITS` file (they carry the attributions your licences ask for). Raw art, `source/` folders and build scripts stay out. Use `--with-sources` to pack the whole folder instead, for someone who wants to edit it.
+- **Layout.** The files sit inside one top folder named after `metadata.id`, so unzipping it gives a ready adventure folder. The engine also accepts `adventure.json` at the top of the zip, so zipping your folder by hand works too.
+- **Options.** `--out file.zip` writes somewhere else (the default is `packages/<id>.zip`, which git ignores), and `--list` prints every packed file. The timestamps are fixed, so the same folder always packs to the same bytes. `--report` lists the asset files `adventure.json` references and the ones it doesn't (raw and source art apart from the rest), to find leftovers and backups worth deleting (the validator also warns, in one summarised line, about files nothing references, and lists unused `audio/voice/` clips). `setting.dev_skip` is left out of the packed `adventure.json` (its buttons only show under `?dev`, and the repo keeps it for testing); `setting.passwords` ship, with any `from_dev_skip` copied into the password's effects.
 - **Smaller PNGs, same pixels.** The packed copies of PNGs (never your files) are re-encoded by `tools/optimize-png.py`: `oxipng` or `optipng` if installed, otherwise Pillow at zlib level 9 in the smallest exact pixel format. A copy is kept only if it is smaller and decodes to exactly the same pixels; results are cached in `packages/.png-cache/`. Painted sprite sheets barely shrink this way (Tilly: 11.1 → 11.0 MB); pixel art shrinks a lot (Blackmarsh: 0.42 → 0.16 MB). `--lossy` quantizes them to 256 colours (`pngquant` if installed, else Pillow, dithered), which took Tilly's PNGs from 11.1 to 2.5 MB: check the sprites in the game before you publish one. `--no-optimize` packs the files as they are.
 - **Size budget.** Over 10 MB (`--budget <MB>` to change it, 0 to turn it off) the tool warns and names the five biggest files. The usual culprits are long room beds and music (encode them at a lower bitrate) and talk sheets that repeat the whole figure for every mouth shape.
-- **Keep your options with the scenario.** Put the flags your package needs in `<scenario>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
+- **Keep your options with the adventure.** Put the flags your package needs in `<adventure>/pack.json`: `{"args": ["--compact-audio", "--lossy-match", "character_"]}`. They are added after the command line's own (which win), so every way of packing it (by hand, `make.py pack`, a CI job) packs it the same way. `pack.json` itself is never packed; `--no-pack-json` ignores it.
 
-**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Play an adventure page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `scenario.json` still opens the same way, but its pictures and sounds can only come from the server's `scenarios/` folder.
+**Playing a package.** In the game, open **Play an adventure → Load an adventure file** and pick the `.zip`, or drag it onto the Play an adventure page. The browser unzips it, makes a `blob:` URL for every file and points the asset resolver at them (`registerPackage()` in `client/src/engine/assetResolver.ts`), then starts the game. Nothing is uploaded anywhere. Leaving the game frees the files. A plain `adventure.json` still opens the same way, but its pictures and sounds can only come from the server's `adventures/` folder.
 
-If a package can't be opened, a message says why: no `scenario.json` (or one buried more than one folder deep), JSON that doesn't parse, or a scenario with no views. A file the package lacks shows as a failed load, with a `[package] <path> is not in the adventure package` warning in the browser console, never as a same-named file from the server.
+A package made before Adventure Engine called its games adventures (Dec 2026) has `scenario.json` instead of `adventure.json`: it still opens (from a zip, as a bare file, as a local adventure folder in the desktop app, or as a Workshop item), with the same checks; when a zip has both, `adventure.json` is used.
+
+If a package can't be opened, a message says why: no `adventure.json` (or one buried more than one folder deep), JSON that doesn't parse, or an adventure with no views. A file the package lacks shows as a failed load, with a `[package] <path> is not in the adventure package` warning in the browser console, never as a same-named file from the server.
 
 **Check it like a player.** With the dev server running:
 
@@ -1914,22 +1916,22 @@ If a package can't be opened, a message says why: no `scenario.json` (or one bur
 node tools/check-package-in-browser.cjs packages/my-first-escape.zip          # or --drop to drag it in
 ```
 
-It loads the package through the Play an adventure page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/scenarios/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
+It loads the package through the Play an adventure page in a real browser (Playwright) and checks that the first room's painting, the sprites and the room sound all come from the package, that nothing is fetched from `/adventures/`, and that there are no failed requests or page errors. It saves a screenshot: look at it.
 
 ---
 
-## Building a Big Scenario From Scripts
+## Building a Big Adventure From Scripts
 
-You can write a one-room escape by hand. A scenario with eighty objects, a day loop, a dozen poses and a soundtrack is
+You can write a one-room escape by hand. An adventure with eighty objects, a day loop, a dozen poses and a soundtrack is
 harder. A line gets fixed in one place and not in another. A renamed flag breaks a puzzle three rooms away. Nobody
 remembers how a sprite sheet was cut. Blackmarsh (four rooms and a pipe chase, about 80 objects, 34 items, a four-day
 prison break that is proven winnable) is built from scripts instead. Its
-[`scripts/README.md`](scenarios/blackmarsh/scripts/README.md) is the model to copy. The Harvest is a second, messier
+[`scripts/README.md`](adventures/blackmarsh/scripts/README.md) is the model to copy. The Harvest is a second, messier
 example (see [A second example: The Harvest](#a-second-example-the-harvest)).
 
 ### When to switch from hand-written JSON
 
-Stay with hand-written JSON while the scenario is small: one or two rooms, a few dozen objects, no art to process.
+Stay with hand-written JSON while the adventure is small: one or two rooms, a few dozen objects, no art to process.
 Switch to a generator when any of these is true:
 
 - **You repeat yourself.** The same dialogue opens on Hand and on Talk. Five objects share a warning. Every pose is the
@@ -1941,28 +1943,28 @@ Switch to a generator when any of these is true:
 - **Several people or agents work on it.** A diff of a generator is easy to read. A diff of a 10,000-line JSON file is
   not.
 
-Switching costs little. `scenario.json` is plain data, so a first `build_scenario.py` can load the hand-written file and
+Switching costs little. `adventure.json` is plain data, so a first `build_adventure.py` can load the hand-written file and
 write it back out unchanged with `write_json()`. Then you move one room at a time into Python.
 
 ### The generator is the source of truth
 
-`scenario.json` is generated by `scripts/build_scenario.py`, and **nobody edits the JSON**. Every art file is made by a
+`adventure.json` is generated by `scripts/build_adventure.py`, and **nobody edits the JSON**. Every art file is made by a
 script from the untouched raw pictures (`backgrounds/raw/`, `sprites/raw/`). Every sound is made by a script from a
-recipe or a recording (`audio/source/`). Running a build twice gives the same bytes, so a diff of `scenario.json` shows
+recipe or a recording (`audio/source/`). Running a build twice gives the same bytes, so a diff of `adventure.json` shows
 exactly what a change did.
 
 Commit the generator from the first day, never only in a scratch folder. Say so at the top of the script:
 
 ```python
-"""Writes Blackmarsh's scenario.json. This script is the source of truth: edit it, never the JSON by hand.
+"""Writes Blackmarsh's adventure.json. This script is the source of truth: edit it, never the JSON by hand.
 
-Run from the repo root:  python3 scenarios/blackmarsh/scripts/build_scenario.py scenarios/blackmarsh/scenario.json
-then:                    node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
+Run from the repo root:  python3 adventures/blackmarsh/scripts/build_adventure.py adventures/blackmarsh/adventure.json
+then:                    node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json
 """
 ```
 
-Set `metadata.generated_by` (`tools/new-scenario.mjs --generated` sets it to `scripts/build_scenario.py`). A
-`scripts/build_scenario.py` in the folder also counts. The visual editor's **Save to scenario.json** then refuses to
+Set `metadata.generated_by` (`tools/new-adventure.mjs --generated` sets it to `scripts/build_adventure.py`). A
+`scripts/build_adventure.py` in the folder also counts. The visual editor's **Save to adventure.json** then refuses to
 write, because the next build would wipe the edit. Draw in the editor, press **Copy JSON**, and put the numbers into
 the script (for a floor, into that view's `walk_area`).
 
@@ -1973,11 +1975,11 @@ are written with. It was lifted from Blackmarsh's and Tilly's scripts.
 
 ```python
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../tools"))
-from advkit.scenario import *          # M, SF, ADD, VIEW, DIE, I, obj, item, H, sprite, pose, Cues, write_json ...
+from advkit.adventure import *          # M, SF, ADD, VIEW, DIE, I, obj, item, H, sprite, pose, Cues, write_json ...
 from advkit import sprites as S        # the sprite pipeline
 ```
 
-- `advkit.scenario` has the effect and condition helpers: `M` (message), `SF` (set flag), `ADD`/`REM`, `SHOW`/`HIDE`,
+- `advkit.adventure` has the effect and condition helpers: `M` (message), `SF` (set flag), `ADD`/`REM`, `SHOW`/`HIDE`,
   `VIEW`, `DIE`, `WIN`, `SCORE`, `F`/`NF`, `HAS`, `ST`, `ANY`/`ALL`. It also has `I(verb, then, when, item=)` for an
   interaction, `obj()`, `item()`, `combo()`, `H()` for hints, `same_as()`, `pose()`, the cue pass (`Cues`), `patch()`
   and `write_json()` (the canonical format: `[x, y]` pairs on one line, real UTF-8).
@@ -2008,7 +2010,7 @@ Some things to notice:
 - **Loops replace copies.** The two ways to free the mirror are one comprehension, so the two lines can't drift apart.
   `same_as(I("hand", ...), "talk")` gives the same dialogue on Hand and Talk.
 - **Shared moments are functions.** `bend_spork(how)`, `send_order()` and `enter_chase()` sit at the top of
-  `build_scenario.py` and are called wherever the moment happens.
+  `build_adventure.py` and are called wherever the moment happens.
 - **Order still matters.** The engine runs the *first* interaction whose conditions hold, so specific ones go first.
   Hints are the other way round: the *last* match wins.
 - **Thin local variants are fine.** Blackmarsh wraps `obj()`, `item()` and a one-row `sp()` sprite helper for its own
@@ -2019,7 +2021,7 @@ Don't use plain search-and-replace, which fails silently when a line is reworded
 always better.
 
 The structure of Blackmarsh's generator, as written in its docstring: (1) shared moments, (2) the rooms in play order,
-each room's objects then its view and hints, (3) items, combinations, flags, (4) art wiring, (5) the scenario's
+each room's objects then its view and hints, (3) items, combinations, flags, (4) art wiring, (5) the adventure's
 `setting`, character, cycles and patrols, (6) sound.
 
 ### Tag sounds where the line is written
@@ -2031,7 +2033,7 @@ M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_cla
 ```
 
 Some sounds belong to a thing appearing rather than to a line. For those, write a short **cue table**. This is
-Blackmarsh's, from the end of `build_scenario.py`:
+Blackmarsh's, from the end of `build_adventure.py`:
 
 ```python
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
@@ -2039,10 +2041,10 @@ Blackmarsh's, from the end of `build_scenario.py`:
 cues = Cues()
 cues.add(shows("tray"), "slot_clank")
 cues.add(shows("gate_open"), "padlock_snap")
-cues.apply(scenario)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
+cues.apply(adventure)            # raises if a cue matched nothing; turns every sfx= tag into a play_sound
 ```
 
-`cues.apply()` walks every effect list in the scenario: interactions, dialogue choices, branches, delays, `on_enter`,
+`cues.apply()` walks every effect list in the adventure: interactions, dialogue choices, branches, delays, `on_enter`,
 combinations, events and dev skips. It adds a `play_sound` after each match. A cue that matches nothing is an error,
 so a reworded line can't silently lose its sound. The tests are `says("door bangs shut", ...)` (a message containing
 any of these words), `shows(obj)` and `effect_is("set_view", view="yard")`. `M(..., voice="key")` works the same way
@@ -2068,7 +2070,7 @@ placing. Blackmarsh's art scripts, in the order `make.py art` runs them:
 
 Order matters. The state sprites read the rebuilt backgrounds, and the props are composited onto the state sprites.
 
-**The scripts print the numbers the JSON needs**, and `build_scenario.py` holds them. `build_gus.py` ends with:
+**The scripts print the numbers the JSON needs**, and `build_adventure.py` holds them. `build_gus.py` ends with:
 
 ```python
 print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; slot {OW}x{OH}; crawl ... (all drawn at scale 2.0)')
@@ -2091,39 +2093,39 @@ An interaction plays a pose with `pose("gus_crouch", 3) + send_order()`. `pose()
 sprite in his place. After three seconds it hides the sprite, brings him back and runs its `after=` effects. Effects
 added with `+`, like `send_order()` here, run straight away, while the pose plays.
 
-`pose()` writes that as three effects (start_hiding, show_object, delay_then). New scenarios can use the `play_pose`
+`pose()` writes that as three effects (start_hiding, show_object, delay_then). New adventures can use the `play_pose`
 effect instead, through `play_pose("gus_crouch", 3, then=[...])`: one effect, and `steps=[(obj, seconds), ...]` plays
-a climb, a sit and a climb down in turn. Tilly's `build_scenario.py` uses it for every pose.
+a climb, a sit and a climb down in turn. Tilly's `build_adventure.py` uses it for every pose.
 
-For a new scenario, write the art scripts with `advkit.sprites` instead of copying Blackmarsh's local helpers. The
+For a new adventure, write the art scripts with `advkit.sprites` instead of copying Blackmarsh's local helpers. The
 [advkit README](tools/advkit/README.md) walks through the eight steps: key the blue, clean the mask, split into frames,
 scale, line up, make sheets, set the colours, and make the sprite belong in the room. **In a pixel-art game, every
 picture is read on its own pixel grid with `advkit.pixgrid`** (never averaged, never resampled by a fraction, no
-palette cut), sprites go in at scale 2.0 in a 480-wide game, and `python3 tools/check-pixel-art.py <scenario.json>`
+palette cut), sprites go in at scale 2.0 in a 480-wide game, and `python3 tools/check-pixel-art.py <adventure.json>`
 proves it ([ART_GUIDE → Pixel-Art Games](docs/ART_GUIDE.md#pixel-art-games)). The agent guide's
 "Build Scripts: Let Code Line Up the Art" lists what Gemini gets wrong and the new prompt that fixes each problem.
 
-### Start one: `tools/new-scenario.mjs`
+### Start one: `tools/new-adventure.mjs`
 
 ```bash
-node tools/new-scenario.mjs the-haunted-lighthouse --title "The Haunted Lighthouse" --generated
+node tools/new-adventure.mjs the-haunted-lighthouse --title "The Haunted Lighthouse" --generated
 ```
 
-This writes `scenarios/the-haunted-lighthouse/` with a one-room adventure that already validates and can be won (a
+This writes `adventures/the-haunted-lighthouse/` with a one-room adventure that already validates and can be won (a
 drawer, a key, a locked door). It also writes `design.md`, the manifest entry and, with `--generated`, the files below.
-Without `--generated` you get just `scenario.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint over, for editing by hand. `--author "Your Name"` puts your name on the card; `--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the
-scenario somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
+Without `--generated` you get just `adventure.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint over, for editing by hand. `--author "Your Name"` puts your name on the card; `--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the
+adventure somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
 one. `--force` writes into an existing folder, overwriting its files.
 
 From the menu: with the dev server running (`cd client && npm run dev`), **Build your own → Two ways to build → Build it
 by hand → Start a new adventure** does the same without a terminal. Type a title (the id follows it, or type your
 own), press **Create**, and it answers with **Play it** and **Open it in the editor**. It makes the plain one-room
-scenario (no `--generated`); an id that already exists is refused. A built or packaged copy of the menu doesn't show it.
+adventure (no `--generated`); an id that already exists is refused. A built or packaged copy of the menu doesn't show it.
 
 | File | What it is |
 | --- | --- |
-| `scripts/build_scenario.py` | the generator, on advkit: grow the game here |
-| `scripts/make.py` | one command per job: `scenario`, `audio`, `check`, `check --strict`, `play` |
+| `scripts/build_adventure.py` | the generator, on advkit: grow the game here |
+| `scripts/make.py` | one command per job: `adventure`, `audio`, `check`, `check --strict`, `play` |
 | `scripts/make_audio.py` | stand-in effects, a room bed and a tune from `tools/sfx.py` and `tools/chiptune.py` |
 | `scripts/playthrough/route.json`, `tour.json` | the winning route and the picture tour, for the shared harness |
 | `scripts/README.md`, `requirements.txt` | what each script does; the Python packages |
@@ -2136,25 +2138,25 @@ README is the model.
 Blackmarsh's `make.py` runs its steps in a fixed order, whatever order you name them in:
 
 ```bash
-python3 scenarios/blackmarsh/scripts/make.py all             # art, audio, scenario, check, prove
-python3 scenarios/blackmarsh/scripts/make.py art             # backgrounds, state sprites, Gus, people, props and icons
-python3 scenarios/blackmarsh/scripts/make.py audio           # room beds, effects and music
-python3 scenarios/blackmarsh/scripts/make.py scenario check  # after any change to build_scenario.py
-python3 scenarios/blackmarsh/scripts/make.py check --strict  # before committing
-python3 scenarios/blackmarsh/scripts/make.py prove           # the soft-lock milestones
-python3 scenarios/blackmarsh/scripts/make.py play /tmp/blackmarsh   # the review harness (dev server running)
+python3 adventures/blackmarsh/scripts/make.py all             # art, audio, adventure, check, prove
+python3 adventures/blackmarsh/scripts/make.py art             # backgrounds, state sprites, Gus, people, props and icons
+python3 adventures/blackmarsh/scripts/make.py audio           # room beds, effects and music
+python3 adventures/blackmarsh/scripts/make.py adventure check  # after any change to build_adventure.py
+python3 adventures/blackmarsh/scripts/make.py check --strict  # before committing
+python3 adventures/blackmarsh/scripts/make.py prove           # the soft-lock milestones
+python3 adventures/blackmarsh/scripts/make.py play /tmp/blackmarsh   # the review harness (dev server running)
 ```
 
 `check` runs the validator and writes the puzzle graph (`puzzle-graph.md`). `check --strict` writes nothing. It
-rebuilds `scenario.json`, `puzzle-graph.md` and `walkthrough.md` in a temp folder, compares them with the committed
+rebuilds `adventure.json`, `puzzle-graph.md` and `walkthrough.md` in a temp folder, compares them with the committed
 files, and exits 1 with a short diff if they differ. Drift means someone edited a generated file by hand, or changed a
 script and didn't rebuild. Either way, fix the script and rebuild. A scaffolded `make.py` has the same
-`check --strict` for its `scenario.json`.
+`check --strict` for its `adventure.json`.
 
 ### The playthrough harness: route and tour
 
-The shared harness in `tools/playthrough/` ([README](tools/playthrough/README.md)) plays a scenario in a real browser
-the way a player would. It records everything a reviewer needs. Two files in the scenario's `scripts/playthrough/`
+The shared harness in `tools/playthrough/` ([README](tools/playthrough/README.md)) plays an adventure in a real browser
+the way a player would. It records everything a reviewer needs. Two files in the adventure's `scripts/playthrough/`
 drive it:
 
 - **`route.json`** is the winning route, in the order a person plays it. Its `note` steps become the walkthrough's
@@ -2201,7 +2203,7 @@ judges what a player sees, hears and reads.
 reached again, so one search goes a long way. For a whole game, raise the cap:
 
 ```bash
-node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000 --goal win
+node --max-old-space-size=12000 tools/softlock-search.mjs adventures/blackmarsh/adventure.json --max 400000000 --goal win
 ```
 
 A big game can still run to tens of millions of states and take a long time. Re-proving after every puzzle change
@@ -2225,7 +2227,7 @@ should take minutes. So prove the game in stages, each one exhaustive, each star
    `--exclude <view prefix>`:
 
    ```bash
-   N="node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000"
+   N="node --max-old-space-size=12000 tools/softlock-search.mjs adventures/blackmarsh/adventure.json --max 400000000"
    $N --exclude chow --goal flag:kite_read=true                  # the start to the kite read
    $N --from-dev-skip --dev-skip 2 --goal flag:order_sent=true   # "Skip: kite read" to the order sent
    $N --from-dev-skip --dev-skip 1 --goal flag:bribed=true       # "Skip: plan sent" to Dunleavy bribed
@@ -2237,7 +2239,7 @@ one command. `--then '<effects JSON>'` runs extra effects after the shortcut (Th
 
 **Keep the shortcuts honest.** If a change of flags breaks a shortcut, the search starts from a state no player can
 reach, and its proof means nothing. Fix the shortcut in the generator. The shortcuts are also testing buttons in the
-game, but **only under `?dev`**: players never see them. Keep them: `pack-scenario.mjs` leaves `dev_skip` out of the
+game, but **only under `?dev`**: players never see them. Keep them: `pack-adventure.mjs` leaves `dev_skip` out of the
 package, so a published adventure never carries them.
 
 **Give players a password at each milestone.** Like an old console game's codes, `setting.passwords` lets a player type
@@ -2256,12 +2258,12 @@ Unlike `dev_skip`, passwords ship in the package (a `from_dev_skip` is copied in
 ("Skipped to … (testing only)"), copy its effects without the messages instead of `from_dev_skip` (the validator warns).
 Prove a code's own state with `softlock-search.mjs --from-password <id> --goal win` (it builds the state exactly as the
 game does). In a short or young game, `"passwords_banner": false` keeps reached codes out of play: they go to the
-journal and ☰ → Codes without a banner. Full reference: SCENARIO_SCHEMA → Passwords.
+journal and ☰ → Codes without a banner. Full reference: ADVENTURE_SCHEMA → Passwords.
 
 ### See the puzzle chain: `tools/puzzle-graph.mjs`
 
 ```bash
-node tools/puzzle-graph.mjs scenarios/blackmarsh/scenario.json --out scenarios/blackmarsh/puzzle-graph.md
+node tools/puzzle-graph.mjs adventures/blackmarsh/adventure.json --out adventures/blackmarsh/puzzle-graph.md
 ```
 
 This draws the main chain as a Mermaid flowchart. It works back from the win: what each step needs (items, flags,
@@ -2272,15 +2274,15 @@ connects to the win is a dead branch, and a long single line is a chain with no 
 
 ### Package it with its sources
 
-`node tools/pack-scenario.mjs scenarios/<id>` zips what a player needs (see [Packaging and Sharing](#packaging-and-sharing)).
-For a scripted scenario, two options matter:
+`node tools/pack-adventure.mjs adventures/<id>` zips what a player needs (see [Packaging and Sharing](#packaging-and-sharing)).
+For a scripted adventure, two options matter:
 
 ```bash
-node tools/pack-scenario.mjs scenarios/blackmarsh --report         # asset files scenario.json uses and doesn't, raw/source art apart
-node tools/pack-scenario.mjs scenarios/blackmarsh --with-sources   # the whole folder: scripts, raw/ and source/ art, design notes
+node tools/pack-adventure.mjs adventures/blackmarsh --report         # asset files adventure.json uses and doesn't, raw/source art apart
+node tools/pack-adventure.mjs adventures/blackmarsh --with-sources   # the whole folder: scripts, raw/ and source/ art, design notes
 ```
 
-`--report` lists the files in the folder that `scenario.json` uses and those it doesn't, by folder. It counts the
+`--report` lists the files in the folder that `adventure.json` uses and those it doesn't, by folder. It counts the
 `raw/` and `source/` folders separately as source art. Use it to find leftovers and backups worth deleting. A player's
 package leaves the scripts and raw pictures out. `--with-sources` packs the whole folder (minus caches) for another
 builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 MB to play and 18.2 MB with its sources.
@@ -2288,31 +2290,31 @@ builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 M
 ### A second example: The Harvest
 
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
-[`scripts/make.py`](scenarios/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
-`scenario`, `check`, `idempotence`, `prove` and `play`. Its `scenario.json` is generated in two parts that each
+[`scripts/make.py`](adventures/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
+`adventure`, `check`, `idempotence`, `prove` and `play`. Its `adventure.json` is generated in two parts that each
 patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the 180-screen
 vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
-"voice pass", death sounds, footsteps); they were folded into the generators, and a scenario should never need one.
+"voice pass", death sounds, footsteps); they were folded into the generators, and an adventure should never need one.
 
 That makes two checks necessary that Blackmarsh doesn't need:
 
 ```bash
-python3 scenarios/the-harvest/scripts/make.py idempotence   # the scenario steps twice on a COPY: the 2nd run must change nothing
-python3 scenarios/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in three legs, from dev_skip shortcuts
+python3 adventures/the-harvest/scripts/make.py idempotence   # the adventure steps twice on a COPY: the 2nd run must change nothing
+python3 adventures/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in three legs, from dev_skip shortcuts
 ```
 
-`idempotence` copies the whole folder to a temp dir and runs the scenario steps twice. It fails if the second run
-changes anything. It also reports how far the committed `scenario.json` is from a fresh rebuild. A difference is a hand
+`idempotence` copies the whole folder to a temp dir and runs the adventure steps twice. It fails if the second run
+changes anything. It also reports how far the committed `adventure.json` is from a fresh rebuild. A difference is a hand
 edit that a script will undo, or a script that wasn't re-run. `prove` uses the maze's zones as milestones. The zones are
 joined by one-way doors, each zone's start is a checkpoint, and "Skip: Gut" and "Skip: Core" are its shortcuts.
 
-The Harvest also has **[`FEATURES.md`](scenarios/the-harvest/FEATURES.md)**, a learner's map of the first twenty
-minutes. Each row is something you see or hear, with the id to search for in `scenario.json`, the schema section that
-explains it, and the script that writes it, or **by hand**. For a big scenario that others will learn from, write one.
+The Harvest also has **[`FEATURES.md`](adventures/the-harvest/FEATURES.md)**, a learner's map of the first twenty
+minutes. Each row is something you see or hear, with the id to search for in `adventure.json`, the schema section that
+explains it, and the script that writes it, or **by hand**. For a big adventure that others will learn from, write one.
 It is the fastest way to answer "how did they do that?".
 
-The lesson: a scenario that is all generated (Blackmarsh) needs only `check --strict`. A half-generated one needs a fixed
+The lesson: an adventure that is all generated (Blackmarsh) needs only `check --strict`. A half-generated one needs a fixed
 script order, an idempotence check, and a list of what is hand-written. If you can, start generated.
 
 ### Worked example: change one puzzle
@@ -2320,7 +2322,7 @@ script order, an idempotence check, and a list of what is hand-written. If you c
 In Blackmarsh, the shower's loose mirror comes free with the bent spork or the hook line. Say the spork should no
 longer be enough: Gus must use the hook line.
 
-1. **Change the generator.** In `scenarios/blackmarsh/scripts/build_scenario.py`, find the `shower_mirror` object and
+1. **Change the generator.** In `adventures/blackmarsh/scripts/build_adventure.py`, find the `shower_mirror` object and
    take `bent_spork` out of the list of items that turn the screw. Give the spork a line of its own that points at the
    answer, so the click isn't silent:
 
@@ -2332,16 +2334,16 @@ longer be enough: Gus must use the hook line.
 2. **Rebuild and validate.**
 
    ```bash
-   python3 scenarios/blackmarsh/scripts/make.py scenario check
+   python3 adventures/blackmarsh/scripts/make.py adventure check
    ```
 
    The validator must say `0 error(s), 0 warning(s)`.
-   `git diff scenarios/blackmarsh/scenario.json` shows just the mirror's interactions and the hint.
+   `git diff adventures/blackmarsh/adventure.json` shows just the mirror's interactions and the hint.
 3. **Re-prove.** The mirror is in the stage that ends with the kite read, so re-run that stage. Re-run later stages
    too if the change affects what a later shortcut must hold:
 
    ```bash
-   node --max-old-space-size=12000 tools/softlock-search.mjs scenarios/blackmarsh/scenario.json --max 400000000 \
+   node --max-old-space-size=12000 tools/softlock-search.mjs adventures/blackmarsh/adventure.json --max 400000000 \
      --exclude chow --goal flag:kite_read=true
    ```
 
@@ -2351,21 +2353,21 @@ longer be enough: Gus must use the hook line.
    step in `scripts/playthrough/route.json` to the hook line, after the step that makes the line, then run:
 
    ```bash
-   python3 scenarios/blackmarsh/scripts/make.py play /tmp/blackmarsh
+   python3 adventures/blackmarsh/scripts/make.py play /tmp/blackmarsh
    ```
 
    It must end with the win and 0 route errors. It rewrites `walkthrough.md` with the new step and its line.
-5. **Check and commit.** `make.py check --strict` must report no drift. Commit `build_scenario.py`, `scenario.json`,
+5. **Check and commit.** `make.py check --strict` must report no drift. Commit `build_adventure.py`, `adventure.json`,
    `puzzle-graph.md`, `walkthrough.md` and `route.json` together.
 
-### Checklist for a scripted scenario
+### Checklist for a scripted adventure
 
-- [ ] `scripts/build_scenario.py` writes `scenario.json`; `metadata.generated_by` names it; nobody edits the JSON.
+- [ ] `scripts/build_adventure.py` writes `adventure.json`; `metadata.generated_by` names it; nobody edits the JSON.
 - [ ] Each object is declared once, in its room, with its lines, item uses, sprite, walk spot and warnings.
 - [ ] Shared moments are functions, and repeated interactions use loops or `same_as()`, not copies.
 - [ ] Every sound is an `sfx=` tag on its line or a row in the cue table; `cues.apply()` runs before `write_json()`.
 - [ ] Raw pictures and recordings are kept untouched; every game file is rebuilt from them by a script.
-- [ ] Art scripts print the frame sizes and positions, and `build_scenario.py` holds those numbers.
+- [ ] Art scripts print the frame sizes and positions, and `build_adventure.py` holds those numbers.
 - [ ] `scripts/README.md` lists every script with what it reads and writes; `requirements.txt` lists the packages.
 - [ ] `make.py all` rebuilds everything from scratch, in a fixed order.
 - [ ] `make.py check --strict` reports no drift, and the validator shows 0 errors and 0 warnings.
@@ -2373,7 +2375,7 @@ longer be enough: Gus must use the hook line.
 - [ ] Each milestone has a player password (`setting.passwords`, shown when he gets there), and each code's state is proved (`--from-password`, or the milestone proof it copies).
 - [ ] `route.json` wins with 0 route errors; `tour.json` covers every room in every state, every pose, death and the win.
 - [ ] `walkthrough.md` and `puzzle-graph.md` are regenerated and committed with the change.
-- [ ] `pack-scenario.mjs --report` shows no leftovers worth deleting.
+- [ ] `pack-adventure.mjs --report` shows no leftovers worth deleting.
 - [ ] Before release: the package is checked with `tools/check-package-in-browser.cjs` (packing leaves `setting.dev_skip` out).
 
 ---
@@ -2411,7 +2413,7 @@ The schema supports **30 proven design patterns** drawn from classic adventures,
 | **Accomplice** | NPC that helps if you earn their trust |
 | **Camouflage** | Hide evidence of your actions |
 
-For complete documentation of all 30 patterns with JSON examples, see [`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md).
+For complete documentation of all 30 patterns with JSON examples, see [`docs/ADVENTURE_SCHEMA.md`](docs/ADVENTURE_SCHEMA.md).
 
 ---
 
@@ -2449,11 +2451,11 @@ Seen straight on from a little above eye height, with the floor clear and open w
 - Be **extremely specific** about doors, passages, and exits in your prompts: the player needs to see where they can go
 - Describe **lighting direction** and **color temperature** for consistency
 - Name the **color palette** explicitly (e.g., "amber ceiling lights, teal organic walls, green floor glow")
-- A picture that comes back smooth or finely pixelled gets a new prompt, never a code fix; `python3 tools/check-pixel-art.py scenario.json` proves every picture is in whole game pixels
+- A picture that comes back smooth or finely pixelled gets a new prompt, never a code fix; `python3 tools/check-pixel-art.py adventure.json` proves every picture is in whole game pixels
 
 ### Creating Sprite Sheets
 
-> **Talking poses, small files:** a pose that talks (a hero sitting, riding) doesn't need the whole sheet again per mouth shape. Blend the mouths as a full talk sheet, then cut it to mouth patches with `advkit.sprites.talk_overlay()` and set `talk_overlay` on the sprite (rows are mouth shapes, one `anchor` per column). Tilly's sit went from 3.3 MB to 0.11 MB. See SCENARIO_SCHEMA → Talking overlays; check it with `tools/check-talk-overlay-in-browser.cjs`.
+> **Talking poses, small files:** a pose that talks (a hero sitting, riding) doesn't need the whole sheet again per mouth shape. Blend the mouths as a full talk sheet, then cut it to mouth patches with `advkit.sprites.talk_overlay()` and set `talk_overlay` on the sprite (rows are mouth shapes, one `anchor` per column). Tilly's sit went from 3.3 MB to 0.11 MB. See ADVENTURE_SCHEMA → Talking overlays; check it with `tools/check-talk-overlay-in-browser.cjs`.
 
 Character and object sprites use **sprite sheets** — a single PNG with animation frames laid out in a grid (columns = frames per direction, rows = directions).
 
@@ -2543,16 +2545,16 @@ node tools/splice-sprites.mjs frame1.png frame2.png frame3.png --cols 3 --output
                "text": "Left to right, just like reading! Grandpa's going to be so proud."}]}
    ```
 
-4. **Install them:** `python3 tools/advkit/voice.py scripts/voice_takes.json` (from the scenario folder) trims the silence, masters each take to -16 LUFS under a limiter, writes `audio/voice/<clip>.mp3` and merges `audio/voice/voices.json` (exact text → clip). Running it again changes nothing; `--force` re-installs.
-5. **Attach them by exact text** in your generator: `voice.attach(scenario, json.load(open("audio/voice/voices.json")), keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))`. A reworded line simply goes unvoiced instead of saying the old words; the validator errors if a line's clip was recorded for other words and warns about takes that aren't attached.
+4. **Install them:** `python3 tools/advkit/voice.py scripts/voice_takes.json` (from the adventure folder) trims the silence, masters each take to -16 LUFS under a limiter, writes `audio/voice/<clip>.mp3` and merges `audio/voice/voices.json` (exact text → clip). Running it again changes nothing; `--force` re-installs.
+5. **Attach them by exact text** in your generator: `voice.attach(adventure, json.load(open("audio/voice/voices.json")), keys=(("text", "voice"), ("nudge", "nudge_voice"), ("reason", "voice")))`. A reworded line simply goes unvoiced instead of saying the old words; the validator errors if a line's clip was recorded for other words and warns about takes that aren't attached.
 6. **Lines that follow lines** wait for each other: `voice.talk(line1, line2, ...)` builds one `sequence` effect whose beats wait for the clip before them, so a re-recorded take re-times itself. Never delay a line by the clip lengths before it.
-7. **Check:** `python3 tools/advkit/voice.py --report scenario.json` lists how many lines are voiced, which were reworded since recording and which clips nothing uses.
+7. **Check:** `python3 tools/advkit/voice.py --report adventure.json` lists how many lines are voiced, which were reworded since recording and which clips nothing uses.
 
 Full reference: [tools/advkit/README.md → Voices](tools/advkit/README.md#voices-advkitvoice).
 
 ### The older route: a batch tool with an API key
 
-The engine supports voiced narration via the ElevenLabs TTS API. A batch generation tool extracts all player-facing text from your scenario JSON and produces MP3 files.
+The engine supports voiced narration via the ElevenLabs TTS API. A batch generation tool extracts all player-facing text from your adventure JSON and produces MP3 files.
 
 ### Setup
 
@@ -2569,21 +2571,21 @@ export ELEVENLABS_VOICE_ID=your_voice_id
 
 ```bash
 # Preview what would be generated (no API calls)
-node tools/generate-voiceover.mjs my-scenario --dry-run
+node tools/generate-voiceover.mjs my-adventure --dry-run
 
 # Generate only intro narration (smallest quota usage)
-node tools/generate-voiceover.mjs my-scenario --filter intro
+node tools/generate-voiceover.mjs my-adventure --filter intro
 
 # Generate all voiceover
-node tools/generate-voiceover.mjs my-scenario
+node tools/generate-voiceover.mjs my-adventure
 
 # Re-generate existing files
-node tools/generate-voiceover.mjs my-scenario --force
+node tools/generate-voiceover.mjs my-adventure --force
 ```
 
 ### Text Categories
 
-The tool extracts text from these sources in your scenario JSON:
+The tool extracts text from these sources in your adventure JSON:
 
 | Category | Source | Typical Use |
 |----------|--------|-------------|
@@ -2597,7 +2599,7 @@ The tool extracts text from these sources in your scenario JSON:
 
 ### Output
 
-Generated files go to `scenarios/<id>/audio/voice/` with a `manifest.json` mapping each file to its source text and location in the JSON. Files are named by stable IDs (`intro_001.mp3`, `msg_042.mp3`, etc.).
+Generated files go to `adventures/<id>/audio/voice/` with a `manifest.json` mapping each file to its source text and location in the JSON. Files are named by stable IDs (`intro_001.mp3`, `msg_042.mp3`, etc.).
 
 ### Quota Tips
 
@@ -2612,7 +2614,7 @@ ElevenLabs free tier gives ~10,000 characters/month (resets monthly). Prioritize
 
 For the complete specification — all condition types, effect types, puzzle widget configurations, killer AI parameters, event triggers, hints, solution paths, validation rules, and all 30 design patterns with JSON examples — see:
 
-**[`docs/SCENARIO_SCHEMA.md`](docs/SCENARIO_SCHEMA.md)**: every field, with examples (about 2,600 lines).
+**[`docs/ADVENTURE_SCHEMA.md`](docs/ADVENTURE_SCHEMA.md)**: every field, with examples (about 2,600 lines).
 
 ---
 

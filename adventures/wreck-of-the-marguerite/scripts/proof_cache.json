@@ -1,0 +1,97 @@
+{
+  "about": "tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool's header)",
+  "segments": {
+    "a6f5d2a5310d3350": {
+      "label": "0: inside the ship → 1: the key from Pomme",
+      "goal": "skip:1",
+      "proved": "2026-12-19T14:22:48.913Z",
+      "parts": {
+        "logic": "a6eb747cc97fda2d",
+        "engine": "c4e4fa7394d7d9b7",
+        "tool": "2354b02ff0cadd8e",
+        "options": "fde311e25f2a6c5b",
+        "start": "b631bce67d31652c",
+        "goal": "skip:39c372ffaaa8cd89"
+      },
+      "result": {
+        "states": 51384,
+        "shortest": 25,
+        "seconds": 95.652,
+        "locked": 0,
+        "deaths": 2,
+        "transitions": 140928,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "904da46846f4b036": {
+      "label": "the start → 0: inside the ship",
+      "goal": "skip:0",
+      "proved": "2026-12-19T14:24:29.312Z",
+      "parts": {
+        "logic": "a6eb747cc97fda2d",
+        "engine": "c4e4fa7394d7d9b7",
+        "tool": "2354b02ff0cadd8e",
+        "options": "fde311e25f2a6c5b",
+        "start": "start",
+        "goal": "skip:b631bce67d31652c"
+      },
+      "result": {
+        "states": 77818,
+        "shortest": 14,
+        "seconds": 196.088,
+        "locked": 0,
+        "deaths": 3,
+        "transitions": 202347,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "95661bdcb56360e1": {
+      "label": "2: the cylinder sealed → win",
+      "goal": "win",
+      "proved": "2026-12-19T14:24:31.495Z",
+      "parts": {
+        "logic": "a6eb747cc97fda2d",
+        "engine": "c4e4fa7394d7d9b7",
+        "tool": "2354b02ff0cadd8e",
+        "options": "fde311e25f2a6c5b",
+        "start": "17479620cfd36af8",
+        "goal": "win"
+      },
+      "result": {
+        "states": 961,
+        "shortest": 20,
+        "seconds": 0.758,
+        "locked": 0,
+        "deaths": 2,
+        "transitions": 2574,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "864f4f19c66e562f": {
+      "label": "1: the key from Pomme → 2: the cylinder sealed",
+      "goal": "skip:2",
+      "proved": "2026-12-19T14:34:12.740Z",
+      "parts": {
+        "logic": "a6eb747cc97fda2d",
+        "engine": "c4e4fa7394d7d9b7",
+        "tool": "2354b02ff0cadd8e",
+        "options": "fde311e25f2a6c5b",
+        "start": "39c372ffaaa8cd89",
+        "goal": "skip:17479620cfd36af8"
+      },
+      "result": {
+        "states": 122784,
+        "shortest": 45,
+        "seconds": 682.318,
+        "locked": 0,
+        "deaths": 2,
+        "transitions": 349876,
+        "canWin": true,
+        "capped": false
+      }
+    }
+  }
+}

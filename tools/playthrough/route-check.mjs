@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Route check: replays a scenario's winning route (scripts/playthrough/route.json, the one play.cjs plays in a browser)
-// through the real ScenarioEngine in Node, in a second, with no dev server. A puzzle change that breaks the route
+// Route check: replays an adventure's winning route (scripts/playthrough/route.json, the one play.cjs plays in a browser)
+// through the real AdventureEngine in Node, in a second, with no dev server. A puzzle change that breaks the route
 // (a choice reworded, a talk that now leaves a dialogue open, an object hidden until a new flag) shows up here, in
 // make.py check and CI, instead of the next time someone runs play.cjs.
 //
-//   node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]
+//   node tools/playthrough/route-check.mjs <adventure-id | folder | adventure.json> [route.json] [--verbose]
 //
 // The engine runs as the soft-lock search runs it: delays and sequence beats at once, patrols off, cutscenes skipped
 // to their effects. Steps (tools/playthrough/README.md → route.json):
@@ -35,7 +35,7 @@
 // Exits 1 at the first step that can't be taken (printing the room, what is shown, the dialogue's choices) or when
 // the route ends anywhere but a win; 0 with a one-line summary otherwise.
 //
-//   --state [--reveal '<conditions JSON>']   a password's state from a route (advkit.scenario.password_from_route):
+//   --state [--reveal '<conditions JSON>']   a password's state from a route (advkit.adventure.password_from_route):
 //              the route may end anywhere; prints, as JSON, the effects that build the state it ends in from a fresh
 //              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
 //              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
@@ -55,34 +55,34 @@ const revealAt = args.indexOf('--reveal');
 const revealWhen = revealAt >= 0 ? JSON.parse(args[revealAt + 1]) : null;
 const pos = args.filter((a, i) => !a.startsWith('--') && !(revealAt >= 0 && i === revealAt + 1) && !(voiceJsonAt >= 0 && i === voiceJsonAt + 1));
 if (!pos.length) {
-  console.error('usage: node tools/playthrough/route-check.mjs <scenario-id | folder | scenario.json> [route.json] [--verbose]');
+  console.error('usage: node tools/playthrough/route-check.mjs <adventure-id | folder | adventure.json> [route.json] [--verbose]');
   process.exit(2);
 }
 
-/** scenario.json and route.json from an id, a folder or a scenario.json path. */
+/** adventure.json and route.json from an id, a folder or an adventure.json path. */
 function locate(arg) {
   let file = arg;
   if (!arg.endsWith('.json')) {
-    const dir = existsSync(arg) && statSync(arg).isDirectory() ? arg : join(root, 'scenarios', arg);
-    file = join(dir, 'scenario.json');
+    const dir = existsSync(arg) && statSync(arg).isDirectory() ? arg : join(root, 'adventures', arg);
+    file = join(dir, 'adventure.json');
   }
-  return { scenarioFile: resolve(file), routeFile: resolve(dirname(resolve(file)), 'scripts', 'playthrough', 'route.json') };
+  return { adventureFile: resolve(file), routeFile: resolve(dirname(resolve(file)), 'scripts', 'playthrough', 'route.json') };
 }
-const { scenarioFile, routeFile: defaultRoute } = locate(pos[0]);
+const { adventureFile, routeFile: defaultRoute } = locate(pos[0]);
 const routeFile = pos[1] ? resolve(pos[1]) : defaultRoute;
-for (const f of [scenarioFile, routeFile]) if (!existsSync(f)) { console.error(`route-check: no ${f}`); process.exit(2); }
+for (const f of [adventureFile, routeFile]) if (!existsSync(f)) { console.error(`route-check: no ${f}`); process.exit(2); }
 
 // the real engine, bundled as tools/softlock-search.mjs bundles it
 const require = createRequire(join(root, 'client', 'package.json'));
 const esbuild = require('esbuild');
 const out = join(mkdtempSync(join(tmpdir(), 'route-check-')), 'engine.cjs');
-esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/ScenarioEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
-const { ScenarioEngine } = createRequire(out)(out);
+esbuild.buildSync({ entryPoints: [join(root, 'client/src/engine/AdventureEngine.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+const { AdventureEngine } = createRequire(out)(out);
 const { pickChoice, routeStart } = createRequire(import.meta.url)('./play.cjs');
 
-const scenario = JSON.parse(readFileSync(scenarioFile, 'utf8'));
+const adventure = JSON.parse(readFileSync(adventureFile, 'utf8'));
 const route = JSON.parse(readFileSync(routeFile, 'utf8'));
-const e = new ScenarioEngine(scenario, { begin: false });
+const e = new AdventureEngine(adventure, { begin: false });
 e.immediateDelays = true; e.patrolsEnabled = false; e.autoCutscenes = true;
 // a route's first step may say where it starts (README → route.json): a password's state, a dev_skip milestone, or the
 // game's start with the opening skipped; otherwise a fresh game (a prologue's game begins when the route leaves it)
@@ -91,7 +91,7 @@ const start = startAt >= 0 ? route[startAt] : null;
 if (start && route.slice(0, startAt).some((s) => !['note', 'answers'].includes(s.do))) {
   console.log(`route-check: step ${startAt + 1}: a "start" step must come before every action`); process.exit(1);
 }
-const startPoint = start ? routeStart(scenario, start) : null;
+const startPoint = start ? routeStart(adventure, start) : null;
 if (startPoint?.error) { console.log(`route-check: step ${startAt + 1} (start): ${startPoint.error}`); process.exit(1); }
 // every line said along the route, with its voice or none (--voice-json; the showcase checklist's route row)
 const said = [];
@@ -109,7 +109,7 @@ let stepNow = 0;
   };
 }
 if (startPoint?.password) e.startFromPassword(startPoint.password);
-else if (start || !scenario.setting?.prologue) e.beginGame();
+else if (start || !adventure.setting?.prologue) e.beginGame();
 
 const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'keypad', 'rhythm']);
 const what = (s) => (s.do === 'interact' ? `${s.verb}${s.item ? ` ${s.item} on` : ''} ${s.obj}`
@@ -123,7 +123,7 @@ const over = () => e.getGameOverResult();
 /** Stop at step n: what went wrong, and what the game looked like then. */
 function fail(n, step, why) {
   const d = e.getDialogue();
-  (stateMode ? console.error : console.log)(`route-check: ${scenario.metadata?.id ?? scenarioFile}: step ${n} (${what(step)}) fails: ${why}`);
+  (stateMode ? console.error : console.log)(`route-check: ${adventure.metadata?.id ?? adventureFile}: step ${n} (${what(step)}) fails: ${why}`);
   console.log(`  room: ${view()}`);
   console.log(`  shown here: ${shown().join(', ') || '(nothing)'}`);
   console.log(`  holding: ${held().join(', ') || '(nothing)'}`);
@@ -135,7 +135,7 @@ function fail(n, step, why) {
 
 /** Does an interaction on the object answer this verb (and item) right now? (the engine's own first match) */
 function answers(objId, verb, item) {
-  const o = scenario.objects.find((x) => x.id === objId);
+  const o = adventure.objects.find((x) => x.id === objId);
   const v = verb === 'use' && item ? 'use_item' : verb;
   return !!(e.findMatchingInteraction(o.interactions || [], v, item) ?? (v === 'hand' ? e.findMatchingInteraction(o.interactions || [], 'take', item) : null));
 }
@@ -148,8 +148,8 @@ const counters = new Set();
 (function walk(x) {
   if (Array.isArray(x)) x.forEach(walk);
   else if (x && typeof x === 'object') { if (x.type === 'set_flag' && x.add != null && x.flag) counters.add(x.flag); Object.values(x).forEach(walk); }
-})(scenario);
-const pwList = [].concat(scenario.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
+})(adventure);
+const pwList = [].concat(adventure.setting?.passwords ?? []).filter((p) => Array.isArray(p.reveal_when) && p.reveal_when.length);
 const pwSeen = new Set(pwList.filter((p) => e.conditionsHold(p.reveal_when)).map((p) => p.id));
 const pwProblems = [];
 const pwNotes = [];
@@ -158,7 +158,7 @@ function checkPasswords(n) {
   for (const p of pwList) {
     if (pwSeen.has(p.id) || !e.conditionsHold(p.reveal_when)) continue;
     pwSeen.add(p.id);
-    const pe = new ScenarioEngine(scenario, { begin: false });
+    const pe = new AdventureEngine(adventure, { begin: false });
     pe.immediateDelays = true; pe.patrolsEnabled = false; pe.autoCutscenes = true;
     pe.startFromPassword(p);
     for (const f of counters) {
@@ -200,7 +200,7 @@ for (const step of route) {
     for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);
     for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
     if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
-    console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
+    console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: ${route.length} steps, reaches ${step.view ?? JSON.stringify(step.when)} (a part of the game), score ${e.getScore()}`);
     process.exit(0);
   }
   const g = over();
@@ -287,16 +287,16 @@ for (const step of route) {
 }
 /** --state: the effects that build the engine's state from a fresh game (setting.passwords[].effects). */
 function stateEffects() {
-  const fresh = new ScenarioEngine(scenario, { begin: false });
+  const fresh = new AdventureEngine(adventure, { begin: false });
   fresh.immediateDelays = true; fresh.patrolsEnabled = false; fresh.autoCutscenes = true;
-  if (!scenario.setting?.prologue) fresh.beginGame();
+  if (!adventure.setting?.prologue) fresh.beginGame();
   const a = fresh.snapshot(), b = e.snapshot();
   const points = new Map();
   (function walk(x) {
     if (Array.isArray(x)) x.forEach(walk);
     else if (x && typeof x === 'object') { if (x.type === 'add_score' && x.id) points.set(x.id, x); Object.values(x).forEach(walk); }
-  })({ objects: scenario.objects, items: scenario.items, combinations: scenario.combinations, events: scenario.events,
-    views: scenario.views, phases: scenario.phases, puzzle_widgets: scenario.puzzle_widgets });
+  })({ objects: adventure.objects, items: adventure.items, combinations: adventure.combinations, events: adventure.events,
+    views: adventure.views, phases: adventure.phases, puzzle_widgets: adventure.puzzle_widgets });
   const out = [];
   const keys = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].sort();
   for (const f of keys(a.flags, b.flags)) if (a.flags[f] !== b.flags[f] && b.flags[f] !== undefined) out.push({ type: 'set_flag', flag: f, value: b.flags[f] });
@@ -329,11 +329,11 @@ for (const m of new Set(pwWarnings)) console.log(`route-check: warning: ${m}`);
 if (pwProblems.length) { for (const m of pwProblems) console.log(`route-check: ${m}`); process.exit(1); }
 const end = over();
 if (!end) {
-  console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: the route ends without a win (in ${view()}, holding ${held().join(', ') || 'nothing'})`);
+  console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: the route ends without a win (in ${view()}, holding ${held().join(', ') || 'nothing'})`);
   process.exit(1);
 }
-console.log(`route-check: ${scenario.metadata?.id ?? scenarioFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
+console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
 // a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
 // them all (a warning, not a failure: the soft-lock search's --goal win says which)
-{ const max = scenario.setting?.max_score;
+{ const max = adventure.setting?.max_score;
   if (typeof max === 'number' && e.getScore() < max) console.log(`route-check: warning: the route wins with ${e.getScore()} of ${max} points: put the missing points on the route, or check that a player can still earn them all before winning`); }

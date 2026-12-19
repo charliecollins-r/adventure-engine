@@ -5,7 +5,7 @@
 // sequence may play elsewhere (sitting up in the chair), so only the first and last are held to the walk_to.
 // A pose that truly differs (kneeling, climbing onto a chair, a sheet anchored where the action is) is listed in
 // metadata.lint.pose_fit, pose id -> why it is right, and skipped.
-// Compare the two side by side with: node tools/preview-hotspots.mjs <scenario.json> <view> --pose <pose ids>
+// Compare the two side by side with: node tools/preview-hotspots.mjs <adventure.json> <view> --pose <pose ids>
 //
 // The legacy pose chain counts as a pose too: a start_hiding whose `object` is a sprite object (the hero hidden and
 // that sprite shown in his place: lying in the bunk; its `steps`, the way in, before it), or a start_hiding followed in the same effect list by the

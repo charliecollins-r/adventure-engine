@@ -10,14 +10,14 @@
  * Whoever retires a fact adds a row to RETIRED: the pattern, and what replaced it.
  *
  * It also keeps the three references in step (schemaDrift): tools/schema-keys.json (built from types.ts) is the truth.
- * Every effect type has a row in SCENARIO_SCHEMA's Effect Types table and in ADVENTURE_BUILDER's Effects Reference;
- * every field a SCENARIO_SCHEMA row names is named in the builder's guide row too (or that row says "see
- * SCENARIO_SCHEMA"); every effect field is named in some SCENARIO_SCHEMA row; and every view, object and sprite key
- * appears in SCENARIO_SCHEMA. So a new field can't land in types.ts and one guide and miss the other.
+ * Every effect type has a row in ADVENTURE_SCHEMA's Effect Types table and in ADVENTURE_BUILDER's Effects Reference;
+ * every field an ADVENTURE_SCHEMA row names is named in the builder's guide row too (or that row says "see
+ * ADVENTURE_SCHEMA"); every effect field is named in some ADVENTURE_SCHEMA row; and every view, object and sprite key
+ * appears in ADVENTURE_SCHEMA. So a new field can't land in types.ts and one guide and miss the other.
  *
  * And the Build page's numbers (buildNumbersDrift): the capability map's EFFECTS and CONDITIONS lists
  * (client/src/components/BuildMatrix.tsx) name every effect and condition type in tools/schema-keys.json (as
- * SCENARIO_SCHEMA's rows: equip/unequip_item and meter_below/above one each, the composites all_of/any_of left out),
+ * ADVENTURE_SCHEMA's rows: equip/unequip_item and meter_below/above one each, the composites all_of/any_of left out),
  * its PLANNED set names only listed types, the menu's BUILD_NUMBERS count from TOOLBOX (no number typed in), and
  * CLAUDE.md's "N rows ...; M work" lines match.
  *
@@ -78,16 +78,16 @@ export function effectRows(md, start, stop) {
     const cells = lines[j].split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
     const types = [...cells[0].matchAll(/`([a-z_]+)`/g)].map((m) => m[1]);
     if (cells.length < 2 || !types.length) continue;
-    const row = { line: j + 1, fields: named(cells[1]), names: named(cells.slice(1).join(' ')), see: /SCENARIO_SCHEMA/.test(cells.slice(1).join(' ')) };
+    const row = { line: j + 1, fields: named(cells[1]), names: named(cells.slice(1).join(' ')), see: /ADVENTURE_SCHEMA/.test(cells.slice(1).join(' ')) };
     for (const t of types) rows.set(t, row);
   }
   return rows;
 }
 
-/** Where SCENARIO_SCHEMA, ADVENTURE_BUILDER and tools/schema-keys.json disagree (empty: in step). */
+/** Where ADVENTURE_SCHEMA, ADVENTURE_BUILDER and tools/schema-keys.json disagree (empty: in step). */
 export function schemaDrift({ keys, schema, builder } = {}) {
   keys ??= JSON.parse(readFileSync(join(ROOT, 'tools/schema-keys.json'), 'utf8')).kinds;
-  schema ??= readFileSync(join(ROOT, 'docs/SCENARIO_SCHEMA.md'), 'utf8');
+  schema ??= readFileSync(join(ROOT, 'docs/ADVENTURE_SCHEMA.md'), 'utf8');
   builder ??= readFileSync(join(ROOT, 'ADVENTURE_BUILDER.md'), 'utf8');
   const out = [];
   const fieldKeys = new Set(keys.effect.keys.filter((k) => k !== 'type'));
@@ -95,23 +95,23 @@ export function schemaDrift({ keys, schema, builder } = {}) {
   const ab = effectRows(builder, /^## Effects Reference/, /^## /);
   for (const t of keys.effect.types) {
     const s = sch.get(t), a = ab.get(t);
-    if (!s) out.push(`docs/SCENARIO_SCHEMA.md (Effect Types): no row for the effect \`${t}\``);
+    if (!s) out.push(`docs/ADVENTURE_SCHEMA.md (Effect Types): no row for the effect \`${t}\``);
     if (!a) out.push(`ADVENTURE_BUILDER.md (Effects Reference): no row for the effect \`${t}\``);
     if (!s || !a || a.see) continue;
     const missing = [...s.fields].filter((k) => fieldKeys.has(k) && !a.names.has(k));
-    if (missing.length) out.push(`ADVENTURE_BUILDER.md:${a.line}: the \`${t}\` row doesn't name ${missing.map((k) => `\`${k}\``).join(', ')} (SCENARIO_SCHEMA.md:${s.line} does)`);
+    if (missing.length) out.push(`ADVENTURE_BUILDER.md:${a.line}: the \`${t}\` row doesn't name ${missing.map((k) => `\`${k}\``).join(', ')} (ADVENTURE_SCHEMA.md:${s.line} does)`);
   }
   const anywhere = new Set([...sch.values()].flatMap((r) => [...r.names]));
   const unnamed = [...fieldKeys].filter((k) => !anywhere.has(k));
-  if (unnamed.length) out.push(`docs/SCENARIO_SCHEMA.md (Effect Types): no row names the effect field(s) ${unnamed.map((k) => `\`${k}\``).join(', ')}`);
+  if (unnamed.length) out.push(`docs/ADVENTURE_SCHEMA.md (Effect Types): no row names the effect field(s) ${unnamed.map((k) => `\`${k}\``).join(', ')}`);
   for (const kind of ['view', 'object', 'sprite']) {
     const missing = (keys[kind]?.keys || []).filter((k) => !new RegExp(`[\`.]${k}\\b`).test(schema));
-    if (missing.length) out.push(`docs/SCENARIO_SCHEMA.md: the ${kind} key(s) ${missing.map((k) => `\`${k}\``).join(', ')} are not described anywhere`);
+    if (missing.length) out.push(`docs/ADVENTURE_SCHEMA.md: the ${kind} key(s) ${missing.map((k) => `\`${k}\``).join(', ')} are not described anywhere`);
   }
   return out;
 }
 
-/** Types the capability map shows as one row with another (as SCENARIO_SCHEMA's tables do), and the composites it
+/** Types the capability map shows as one row with another (as ADVENTURE_SCHEMA's tables do), and the composites it
  *  leaves out. */
 export const MAP_MERGED = { unequip_item: 'equip_item', meter_above: 'meter_below' };
 export const MAP_LEFT_OUT = ['all_of', 'any_of'];
@@ -128,7 +128,7 @@ export function mapList(src, name) {
 export function buildNumbersDrift({ keys, matrix, loader, claude } = {}) {
   keys ??= JSON.parse(readFileSync(join(ROOT, 'tools/schema-keys.json'), 'utf8')).kinds;
   matrix ??= readFileSync(join(ROOT, 'client/src/components/BuildMatrix.tsx'), 'utf8');
-  loader ??= readFileSync(join(ROOT, 'client/src/components/ScenarioLoader.tsx'), 'utf8');
+  loader ??= readFileSync(join(ROOT, 'client/src/components/AdventureLoader.tsx'), 'utf8');
   claude ??= readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
   const out = [];
   const planned = [...(matrix.match(/const PLANNED = new Set\(\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
@@ -147,7 +147,7 @@ export function buildNumbersDrift({ keys, matrix, loader, claude } = {}) {
   const listed = new Set([...(mapList(matrix, 'EFFECTS') ?? []), ...(mapList(matrix, 'CONDITIONS') ?? [])]);
   for (const t of planned) if (!listed.has(t)) out.push(`BuildMatrix.tsx PLANNED: \`${t}\` is not in EFFECTS or CONDITIONS`);
   const nums = loader.match(/BUILD_NUMBERS[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1] ?? '';
-  if (!/TOOLBOX\.effects\.working/.test(nums) || !/TOOLBOX\.conditions\.working/.test(nums)) out.push('ScenarioLoader.tsx BUILD_NUMBERS: count the effects and conditions from TOOLBOX (BuildMatrix.tsx), never typed in');
+  if (!/TOOLBOX\.effects\.working/.test(nums) || !/TOOLBOX\.conditions\.working/.test(nums)) out.push('AdventureLoader.tsx BUILD_NUMBERS: count the effects and conditions from TOOLBOX (BuildMatrix.tsx), never typed in');
   const eff = claude.match(/Effect Types has (\d+) rows[^;]*; (\d+) work/), cond = claude.match(/Conditions has (\d+) table rows[^;]*; (\d+) of them work/);
   if (counts.effect && eff && (+eff[1] !== counts.effect.rows || +eff[2] !== counts.effect.working)) out.push(`CLAUDE.md: "Effect Types has ${eff[1]} rows; ${eff[2]} work", the map lists ${counts.effect.rows}, ${counts.effect.working} working`);
   if (counts.condition && cond && (+cond[1] !== counts.condition.rows || +cond[2] !== counts.condition.working)) out.push(`CLAUDE.md: "Conditions has ${cond[1]} table rows; ${cond[2]} of them work", the map lists ${counts.condition.rows}, ${counts.condition.working} working`);
@@ -159,7 +159,7 @@ export function buildNumbersDrift({ keys, matrix, loader, claude } = {}) {
  *  is changed in package.json, and this says every place still on the old name. */
 export function repoDrift({ pkg, texts } = {}) {
   pkg ??= JSON.parse(readFileSync(join(ROOT, 'client/package.json'), 'utf8'));
-  texts ??= Object.fromEntries(['client/src/components/ScenarioLoader.tsx', 'README.md', 'CONTRIBUTING.md']
+  texts ??= Object.fromEntries(['client/src/components/AdventureLoader.tsx', 'README.md', 'CONTRIBUTING.md']
     .filter((f) => existsSync(join(ROOT, f))).map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
   const url = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
   const want = url?.match(/github\.com[/:]([\w-]+\/[\w.-]+?)(?:\.git)?$/)?.[1];
@@ -177,27 +177,27 @@ export function repoDrift({ pkg, texts } = {}) {
  *  a heading there (a renamed section would send every new agent looking for nothing). */
 export const PROMPT_SECTIONS = ['Ground Rules', 'Fast path', 'Build order for a showcase', 'The Showcase Recipe', 'Writing the Words', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
 export function promptSectionsDrift({ loader, skill } = {}) {
-  loader ??= readFileSync(join(ROOT, 'client/src/components/ScenarioLoader.tsx'), 'utf8');
-  skill ??= readFileSync(join(ROOT, '.claude/skills/scenario-builder/SKILL.md'), 'utf8');
+  loader ??= readFileSync(join(ROOT, 'client/src/components/AdventureLoader.tsx'), 'utf8');
+  skill ??= readFileSync(join(ROOT, '.claude/skills/adventure-builder/SKILL.md'), 'utf8');
   const prompt = loader.match(/const AGENT_PROMPT = `([\s\S]*?)`;/)?.[1];
-  if (!prompt) return ['client/src/components/ScenarioLoader.tsx: no AGENT_PROMPT found (check-docs reads its section names)'];
+  if (!prompt) return ['client/src/components/AdventureLoader.tsx: no AGENT_PROMPT found (check-docs reads its section names)'];
   const heads = [...skill.matchAll(/^#{1,4}\s+(.+)$/gm)].map((m) => m[1].trim().toLowerCase());
   return PROMPT_SECTIONS.filter((name) => prompt.includes(name) && !heads.some((h) => h.startsWith(name.toLowerCase()) || h.startsWith(`the ${name.toLowerCase()}`)))
-    .map((name) => `ScenarioLoader.tsx AGENT_PROMPT names the agent guide's "${name}", but SKILL.md has no heading by that name`);
+    .map((name) => `AdventureLoader.tsx AGENT_PROMPT names the agent guide's "${name}", but SKILL.md has no heading by that name`);
 }
 
-/** A scenario's FEATURES.md maps each thing a player sees to where it is in scenario.json and the module that builds
- *  it ("Built by", relative to scenarios/<id>/scripts/, the scenario, tools/advkit or the repository). Every view or
+/** An adventure's FEATURES.md maps each thing a player sees to where it is in adventure.json and the module that builds
+ *  it ("Built by", relative to adventures/<id>/scripts/, the adventure, tools/advkit or the repository). Every view or
  *  object id the second column names in backticks must appear in one of the .py files the fourth column names, or in
- *  the scenario's generator (`metadata.generated_by`), by its id or its picture's file name (round 12 of The Harvest
+ *  the adventure's generator (`metadata.generated_by`), by its id or its picture's file name (round 12 of The Harvest
  *  found nine rows pointing at the wrong module). Rows naming no .py file are skipped, and so are ids no script in
  *  scripts/ holds whole (built from parts by code: text can't check them). A named module that doesn't exist fails. */
 export function featuresDrift({ root = ROOT } = {}) {
   const out = [];
-  const dir = join(root, 'scenarios');
+  const dir = join(root, 'adventures');
   if (!existsSync(dir)) return out;
   for (const id of readdirSync(dir)) {
-    const f = join(dir, id, 'FEATURES.md'), sj = join(dir, id, 'scenario.json'), scripts = join(dir, id, 'scripts');
+    const f = join(dir, id, 'FEATURES.md'), sj = join(dir, id, 'adventure.json'), scripts = join(dir, id, 'scripts');
     if (!existsSync(f) || !existsSync(sj)) continue;
     let s;
     try { s = JSON.parse(readFileSync(sj, 'utf8')); } catch { continue; }
@@ -206,7 +206,7 @@ export function featuresDrift({ root = ROOT } = {}) {
     const stems = new Map([...(s.views || []).map((v) => [v.id, v.background_file]), ...(s.objects || []).map((o) => [o.id, o.sprite?.file])]
       .map(([k, file]) => [k, file ? file.split('/').pop().replace(/\.[a-z0-9]+$/i, '') : null]));
     const cache = new Map();
-    const read = (rel) => {   // relative to scripts/, the scenario folder, tools/advkit or the repository
+    const read = (rel) => {   // relative to scripts/, the adventure folder, tools/advkit or the repository
       if (!cache.has(rel)) {
         const p = [join(scripts, rel), join(dir, id, rel), join(root, 'tools/advkit', rel), join(root, rel)].find((q) => existsSync(q));
         cache.set(rel, p ? readFileSync(p, 'utf8') : null);
@@ -220,7 +220,7 @@ export function featuresDrift({ root = ROOT } = {}) {
       }
       return cache.get('*');
     };
-    // a generator that is a driver (Blackmarsh's build_scenario.py runs scripts/parts/): the folders it imports count as it
+    // a generator that is a driver (Blackmarsh's build_adventure.py runs scripts/parts/): the folders it imports count as it
     const genParts = (gen) => {
       const t = read(gen.replace(/^scripts\//, ''));
       if (t === null || !existsSync(scripts)) return [];
@@ -239,7 +239,7 @@ export function featuresDrift({ root = ROOT } = {}) {
       const mods = [...cols[3].matchAll(/`([\w./-]+\.py)`/g)].map((m) => m[1]);
       if (!mods.length) return;
       const missingMods = mods.filter((m) => read(m) === null);
-      for (const m of missingMods) out.push(`scenarios/${id}/FEATURES.md:${i + 1}: "Built by" names \`${m}\`, which is not in scripts/, the scenario, tools/advkit or the repository`);
+      for (const m of missingMods) out.push(`adventures/${id}/FEATURES.md:${i + 1}: "Built by" names \`${m}\`, which is not in scripts/, the adventure, tools/advkit or the repository`);
       // the generator (metadata.generated_by) defines every id; a row that names only the art module counts it too
       const gen = s.metadata?.generated_by;
       const texts = [...mods.map(read), ...(gen && !mods.some((m) => m === gen || m === gen.replace(/^scripts\//, '') || genParts(gen).some((d) => m.startsWith(`${d}/`))) ? [genText(gen.replace(/^scripts\//, ''))] : [])].filter((t) => t !== null && t !== undefined);
@@ -250,7 +250,7 @@ export function featuresDrift({ root = ROOT } = {}) {
         const stem = stems.get(w), reStem = stem && new RegExp(`(^|[^\\w])${stem.replace(/[-.]/g, '\\$&')}([^\\w]|$)`);
         if (texts.some((t) => re.test(t) || (reStem && reStem.test(t)))) continue;
         if (!re.test(all())) continue;   // built from parts: no module holds the id
-        out.push(`scenarios/${id}/FEATURES.md:${i + 1}: \`${w}\` is not in ${mods.map((m) => `\`${m}\``).join(', ')} (the "Built by" column); another script defines it`);
+        out.push(`adventures/${id}/FEATURES.md:${i + 1}: \`${w}\` is not in ${mods.map((m) => `\`${m}\``).join(', ')} (the "Built by" column); another script defines it`);
       }
     });
   }
@@ -258,7 +258,7 @@ export function featuresDrift({ root = ROOT } = {}) {
 }
 
 /** No studio, game series or console named in public copy (owner, Dec 2026: the README dropped "Sierra"): the README
- *  and every scenario's card words (`metadata`, which the Play grid and About show). Returns {errors, notes}: every
+ *  and every adventure's card words (`metadata`, which the Play grid and About show). Returns {errors, notes}: every
  *  hit is an error (card words were notes until the three showcases were clean, Dec 12 2026); notes stay empty. */
 export const NAMES = /\b(Sierra(?: On-Line)?|LucasArts|King'?s Quest|KQ ?[1-8]\b|SNES|Nintendo|Sega|Super NES|Commodore|Amiga)\b/i;
 export function publicNames({ root = ROOT } = {}) {
@@ -268,14 +268,14 @@ export function publicNames({ root = ROOT } = {}) {
     const m = line.match(NAMES);
     if (m) errors.push(`README.md:${i + 1}: names "${m[1]}" in public copy (say the style instead: "early-90s painted adventure", "a classic adventure death")`);
   });
-  const dir = join(root, 'scenarios');
+  const dir = join(root, 'adventures');
   if (existsSync(dir)) for (const id of readdirSync(dir)) {
-    const f = join(dir, id, 'scenario.json');
+    const f = join(dir, id, 'adventure.json');
     if (!existsSync(f)) continue;
     let md;
     try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
     const walk = (x, path) => {
-      if (typeof x === 'string') { const m = x.match(NAMES); if (m) errors.push(`scenarios/${id}: metadata.${path} names "${m[1]}" ("${x.slice(Math.max(0, m.index - 30), m.index + 40)}")`); }
+      if (typeof x === 'string') { const m = x.match(NAMES); if (m) errors.push(`adventures/${id}: metadata.${path} names "${m[1]}" ("${x.slice(Math.max(0, m.index - 30), m.index + 40)}")`); }
       else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint') walk(v, path ? `${path}.${k}` : k);
     };

@@ -2,7 +2,7 @@
  * The password screen (setting.passwords), like an old console game's: big letter tiles the player types into, and
  * Go. A code opens a fresh game in a later state; a wrong one says so kindly. Opened from an adventure's card on the
  * Play page and from the in-game ☰ menu, which also lists the codes this player has reached. Keyboard first (type,
- * Enter, Esc); a tap on the tiles brings up a phone's keyboard. See SCENARIO_SCHEMA → Passwords.
+ * Enter, Esc); a tap on the tiles brings up a phone's keyboard. See ADVENTURE_SCHEMA → Passwords.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CODE_MAX, normalizeCode } from '../engine/passwords';
@@ -125,7 +125,7 @@ export function wrongCodeLine(code: string, adventure: string): string {
  * The password reveal: a banner over the game ("Password PEPPER · write it down"), drawn like the win card (cream and
  * gold, serif), never in the subtitle band: `at` says which edge of the picture it sits at (the player puts it at the
  * top while the lines are at the bottom, and the other way round). `young` (metadata.audience "young") words it for
- * the grown-up beside the child. The player shows it only once the game is at rest (ScenarioEngine.isAtRest).
+ * the grown-up beside the child. The player shows it only once the game is at rest (AdventureEngine.isAtRest).
  */
 export function PasswordReveal({ title, code, onDone, at = 'top', young = false }: {
   title: string; code: string; onDone: () => void; at?: 'top' | 'bottom'; young?: boolean;

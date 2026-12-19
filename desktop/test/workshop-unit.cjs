@@ -1,7 +1,7 @@
 /**
  * workshop.cjs against a fake steamworks.js workshop namespace (steam-harness.cjs fakeWorkshop) and real folders in a
  * temp directory: subscribed items listed with their download state, a good adventure served as `ws-<item>` with its
- * checked scenario.json, and every way a stranger's folder could try to get out of it refused: links, scripts and
+ * checked adventure.json, and every way a stranger's folder could try to get out of it refused: links, scripts and
  * pages, huge or too many files, deep nesting, bad JSON, paths that climb out, a file swapped for a link after the
  * check. Then unsubscribe, the Workshop page, and the IPC handlers (who may call, what they answer).
  * Run: node test/workshop-unit.cjs   (plain Node; exit 1 on a failure)
@@ -15,12 +15,12 @@ const W = require('../workshop.cjs');
 const t = h.makeCheck('workshop-unit');
 const { check } = t;
 const repo = path.resolve(__dirname, '..', '..');
-const SAMPLE = path.join(repo, '.claude/skills/scenario-builder/examples/snowbound-observatory/scenario.json');
+const SAMPLE = path.join(repo, '.claude/skills/adventure-builder/examples/snowbound-observatory/adventure.json');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'workshop-unit-'));
 const content = path.join(tmp, 'steamapps', 'workshop', 'content', '480');
 fs.mkdirSync(content, { recursive: true });
 
-/** An adventure folder for item `id` (a copy of the reference scenario plus a few files), changed by `edit(dir)`. */
+/** An adventure folder for item `id` (a copy of the reference adventure plus a few files), changed by `edit(dir)`. */
 function item(id, edit) {
   const dir = path.join(content, id);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -32,7 +32,7 @@ function item(id, edit) {
   s.metadata.menu_audio = 'audio/x.mp3';
   s.metadata.cover = 'backgrounds/cover.png';
   s.setting = { ...(s.setting || {}), dev_skip: [{ label: 'skip', effects: [] }] };
-  fs.writeFileSync(path.join(dir, 'scenario.json'), JSON.stringify(s));
+  fs.writeFileSync(path.join(dir, 'adventure.json'), JSON.stringify(s));
   fs.writeFileSync(path.join(dir, 'backgrounds', 'cover.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
   fs.writeFileSync(path.join(dir, 'backgrounds', 'map.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
   fs.writeFileSync(path.join(dir, 'design.md'), '# notes');
@@ -70,11 +70,11 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     const { ws } = make({ 1001: spec('1001') });
     const r = ws.list();
     check(r.ok && r.items.length === 1 && r.items[0].state === 'installed' && r.items[0].id === 'ws-1001', `a good item is installed as ws-1001 (${JSON.stringify(r.items)})`);
-    check(r.items[0].title === JSON.parse(fs.readFileSync(SAMPLE, 'utf8')).metadata.title, 'its title comes from its scenario.json');
+    check(r.items[0].title === JSON.parse(fs.readFileSync(SAMPLE, 'utf8')).metadata.title, 'its title comes from its adventure.json');
     check(JSON.stringify(ws.ids()) === '["ws-1001"]', 'it goes in the manifest');
-    const sj = ws.file('ws-1001', 'scenario.json');
+    const sj = ws.file('ws-1001', 'adventure.json');
     const s = JSON.parse(sj.json);
-    check(s.metadata.id === 'ws-1001', 'its scenario.json is served with metadata.id ws-1001 (it can’t pose as a showcase)');
+    check(s.metadata.id === 'ws-1001', 'its adventure.json is served with metadata.id ws-1001 (it can’t pose as a showcase)');
     check(!('showcase' in s.metadata) && !('highlight' in s.metadata) && !('menu_audio' in s.metadata), 'showcase, highlight and menu_audio are removed');
     check(!('dev_skip' in s.setting), 'setting.dev_skip is removed');
     check(s.metadata.cover === 'backgrounds/cover.png', 'a plain cover path is kept');
@@ -83,25 +83,40 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     check(ws.file('ws-1001', 'backgrounds/map.svg').type === 'image/svg+xml', 'an SVG is served as an image');
     check(ws.file('ws-1001', 'design.md').type.startsWith('text/plain'), 'a .md is served as plain text');
     check(ws.file('ws-1001', 'source.psd') === null, 'a file of an unknown type is never served');
-    check(['Scenario.json', 'SCENARIO.JSON', './scenario.json', 'backgrounds/scenario.json'].every((r) => ws.file('ws-1001', r) === null), 'scenario.json under another spelling is never served raw');
-    for (const bad of ['../1002/scenario.json', '../../480/1001/design.md', '..\\1001\\design.md', '/etc/passwd', path.join(content, '1001', 'design.md'),
+    check(['Adventure.json', 'ADVENTURE.JSON', './adventure.json', 'backgrounds/adventure.json'].every((r) => ws.file('ws-1001', r) === null), 'adventure.json under another spelling is never served raw');
+    for (const bad of ['../1002/adventure.json', '../../480/1001/design.md', '..\\1001\\design.md', '/etc/passwd', path.join(content, '1001', 'design.md'),
       'backgrounds/../../1001/design.md', 'backgrounds/cover.png\0.png', 'nope.png', 'backgrounds']) {
       check(ws.file('ws-1001', bad) === null || (ws.file('ws-1001', bad).file || '').startsWith(fs.realpathSync(path.join(content, '1001')) + path.sep), `a path that climbs out is refused (${JSON.stringify(bad)})`);
     }
     check(ws.file('ws-1001', '../1001/design.md') === null && ws.file('ws-1001', 'backgrounds/../design.md') === null, 'no .. segment at all, even back into itself');
-    check(ws.file('ws-9999', 'scenario.json') === null && ws.file('1001', 'scenario.json') === null && ws.file('ws-1001x', 'scenario.json') === null, 'an id that isn’t a listed item is refused');
+    check(ws.file('ws-9999', 'adventure.json') === null && ws.file('1001', 'adventure.json') === null && ws.file('ws-1001x', 'adventure.json') === null, 'an id that isn’t a listed item is refused');
+  }
+
+  // ---- an item made before the rename: scenario.json instead of adventure.json ----
+  {
+    item('1101', (d) => fs.renameSync(path.join(d, 'adventure.json'), path.join(d, 'scenario.json')));
+    item('1102', (d) => fs.copyFileSync(path.join(d, 'adventure.json'), path.join(d, 'scenario.json')));
+    item('1103', (d) => { fs.renameSync(path.join(d, 'adventure.json'), path.join(d, 'scenario.json')); fs.writeFileSync(path.join(d, 'scenario.json'), '{ nope'); });
+    const { ws } = make({ 1101: spec('1101'), 1102: spec('1102'), 1103: spec('1103') });
+    const r = Object.fromEntries(ws.list().items.map((x) => [x.id, x]));
+    check(r['ws-1101'].state === 'installed', `an item with only scenario.json is installed (${JSON.stringify(r['ws-1101'])})`);
+    const s = JSON.parse(ws.file('ws-1101', 'adventure.json').json);
+    check(s.metadata.id === 'ws-1101' && !('showcase' in s.metadata) && !('dev_skip' in s.setting), 'its scenario.json is served as the checked adventure.json, cleaned like any other');
+    check(['scenario.json', 'Scenario.json', 'backgrounds/scenario.json'].every((x) => ws.file('ws-1101', x) === null), 'its scenario.json is never served raw');
+    check(r['ws-1102'].state === 'installed' && ws.file('ws-1102', 'scenario.json') === null, 'an item with both is installed, the raw scenario.json never served');
+    check(r['ws-1103'].state === 'invalid' && /scenario\.json is not valid JSON/.test(r['ws-1103'].reason), `a broken scenario.json is refused like a broken adventure.json (${r['ws-1103'].reason})`);
   }
 
   // ---- links ----
   if (canLink) {
     item('2001', (d) => fs.symlinkSync('/etc/passwd', path.join(d, 'backgrounds', 'secret.png')));
-    item('2002', (d) => fs.symlinkSync(path.join(repo, 'scenarios'), path.join(d, 'more'), 'dir'));
+    item('2002', (d) => fs.symlinkSync(path.join(repo, 'adventures'), path.join(d, 'more'), 'dir'));
     const real = item('2003');
     fs.symlinkSync(real, path.join(content, '2004'), 'dir'); // the item folder itself a link
     const { ws } = make({ 2001: spec('2001'), 2002: spec('2002'), 2004: spec('2004') });
     const r = ws.list().items;
     check(r.every((x) => x.state === 'invalid' && /link/.test(x.reason)), `a link to a file, to a folder, or as the folder itself refuses the item (${r.map((x) => x.reason).join('; ')})`);
-    check(ws.ids().length === 0 && ws.file('ws-2001', 'scenario.json') === null, 'a refused item is neither listed nor served');
+    check(ws.ids().length === 0 && ws.file('ws-2001', 'adventure.json') === null, 'a refused item is neither listed nor served');
 
     // swapped for a link after the check (time of check to time of use)
     item('2005');
@@ -112,7 +127,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     fs.symlinkSync(SAMPLE, cover);
     check(m.ws.file('ws-2005', 'backgrounds/cover.png') === null, 'a file swapped for a link pointing out after the check is not served');
     fs.rmSync(path.join(content, '2005', 'backgrounds'), { recursive: true });
-    fs.symlinkSync(path.join(repo, 'scenarios', 'tilly-and-the-attic-door', 'backgrounds'), path.join(content, '2005', 'backgrounds'), 'dir');
+    fs.symlinkSync(path.join(repo, 'adventures', 'tilly-and-the-attic-door', 'backgrounds'), path.join(content, '2005', 'backgrounds'), 'dir');
     check(m.ws.file('ws-2005', 'backgrounds/cover.png') === null, 'a folder swapped for a link after the check is not served through');
   } else console.log('skip links (this system can’t make symlinks)');
 
@@ -132,7 +147,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
   // ---- sizes, counts, depth ----
   {
-    const small = { ...W.LIMITS, fileBytes: 30_000, totalBytes: 80_000, files: 8, depth: 3, dirs: 6, scenarioBytes: 40_000, pathChars: 60 };
+    const small = { ...W.LIMITS, fileBytes: 30_000, totalBytes: 80_000, files: 8, depth: 3, dirs: 6, adventureBytes: 40_000, pathChars: 60 };
     item('4001', (d) => fs.writeFileSync(path.join(d, 'backgrounds', 'big.png'), Buffer.alloc(31_000)));
     item('4002', (d) => { for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(d, `f${i}.png`), 'x'); });
     item('4003', (d) => fs.mkdirSync(path.join(d, 'a', 'b', 'c', 'd', 'e'), { recursive: true }));
@@ -145,11 +160,11 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     check(/nested more than 3|more than 6 folders/.test(reasons[4003]), `folders nested too deep refuse the item (${reasons[4003]})`);
     check(/in all|more than 8 files/.test(reasons[4004]), `too much in all refuses the item (${reasons[4004]})`);
     check(/longer than 60/.test(reasons[4005]), `a path too long refuses the item (${reasons[4005]})`);
-    const ok = make({ 1001: spec('1001') }, {}, { limits: { ...small, files: 100, totalBytes: 10_000_000, fileBytes: 1_000_000, depth: 5, dirs: 50, pathChars: 200, scenarioBytes: 1000 } });
-    check(/scenario\.json is over/.test(ok.ws.list().items[0].reason), 'a scenario.json over its cap refuses the item');
+    const ok = make({ 1001: spec('1001') }, {}, { limits: { ...small, files: 100, totalBytes: 10_000_000, fileBytes: 1_000_000, depth: 5, dirs: 50, pathChars: 200, adventureBytes: 1000 } });
+    check(/adventure\.json is over/.test(ok.ws.list().items[0].reason), 'an adventure.json over its cap refuses the item');
   }
 
-  // ---- scenario.json that isn't an adventure ----
+  // ---- adventure.json that isn't an adventure ----
   {
     const bad = {
       5001: 'not json {',
@@ -161,26 +176,26 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
       5007: '[' .repeat(200000),
     };
     const items = {};
-    for (const [id, text] of Object.entries(bad)) { item(id, (d) => fs.writeFileSync(path.join(d, 'scenario.json'), text)); items[id] = spec(id); }
-    item('5008', (d) => fs.rmSync(path.join(d, 'scenario.json')));
-    item('5009', (d) => { fs.rmSync(path.join(d, 'scenario.json')); fs.mkdirSync(path.join(d, 'inner')); fs.copyFileSync(SAMPLE, path.join(d, 'inner', 'scenario.json')); });
+    for (const [id, text] of Object.entries(bad)) { item(id, (d) => fs.writeFileSync(path.join(d, 'adventure.json'), text)); items[id] = spec(id); }
+    item('5008', (d) => fs.rmSync(path.join(d, 'adventure.json')));
+    item('5009', (d) => { fs.rmSync(path.join(d, 'adventure.json')); fs.mkdirSync(path.join(d, 'inner')); fs.copyFileSync(SAMPLE, path.join(d, 'inner', 'adventure.json')); });
     items[5008] = spec('5008'); items[5009] = spec('5009');
     const { ws } = make(items);
     const r = ws.list().items;
-    check(r.length === 9 && r.every((x) => x.state === 'invalid' && x.reason), `bad JSON, no metadata, no views, no title, no scenario.json at the top: all refused (${r.map((x) => `${x.item}: ${x.reason}`).join(' | ')})`);
+    check(r.length === 9 && r.every((x) => x.state === 'invalid' && x.reason), `bad JSON, no metadata, no views, no title, no adventure.json at the top: all refused (${r.map((x) => `${x.item}: ${x.reason}`).join(' | ')})`);
     // a hostile cover path is dropped, the item still plays
     item('5010', (d) => {
-      const s = JSON.parse(fs.readFileSync(path.join(d, 'scenario.json'), 'utf8'));
+      const s = JSON.parse(fs.readFileSync(path.join(d, 'adventure.json'), 'utf8'));
       s.metadata.cover = 'x"); background: url(https://evil.example/a.png';
       s.metadata.cover_video = ['../../../etc/passwd', 'clips/ok.webm', 5];
       s.__proto__ = { polluted: true };
-      fs.writeFileSync(path.join(d, 'scenario.json'), JSON.stringify(s).replace('{', '{"__proto__":{"polluted":true},'));
+      fs.writeFileSync(path.join(d, 'adventure.json'), JSON.stringify(s).replace('{', '{"__proto__":{"polluted":true},'));
     });
     const m = make({ 5010: spec('5010') });
     check(m.ws.list().items[0].state === 'installed', 'item 5010 (odd cover paths) still plays');
-    const s = JSON.parse(m.ws.file('ws-5010', 'scenario.json').json);
+    const s = JSON.parse(m.ws.file('ws-5010', 'adventure.json').json);
     check(!('cover' in s.metadata) && JSON.stringify(s.metadata.cover_video) === '["clips/ok.webm"]', 'a cover path with quotes or ../ is dropped, a plain one kept');
-    check(({}).polluted === undefined, 'a "__proto__" key in scenario.json pollutes nothing');
+    check(({}).polluted === undefined, 'a "__proto__" key in adventure.json pollutes nothing');
   }
 
   // ---- download states ----
@@ -231,7 +246,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     check(await m.ws.unsubscribe('9999') === false && !m.f.calls.some((c) => c.startsWith('unsubscribe')), 'an item we aren’t subscribed to is never sent to Steam');
     for (const bad of [5, null, '-1', '1e3', ' 1001', '0']) check(await m.ws.unsubscribe(bad) === false, `unsubscribe(${JSON.stringify(bad)}) is refused`);
     check(await m.ws.unsubscribe('1001') === true && m.f.calls.includes('unsubscribe 1001'), 'unsubscribe(1001) reaches Steam');
-    check(m.ws.list().items.length === 0 && m.ws.file('ws-1001', 'scenario.json') === null, 'it leaves the list and stops being served at once (Steam removes it when the app quits)');
+    check(m.ws.list().items.length === 0 && m.ws.file('ws-1001', 'adventure.json') === null, 'it leaves the list and stops being served at once (Steam removes it when the app quits)');
     const rej = make({ 1001: spec('1001') }, { unsubscribeRejects: true });
     check(await rej.ws.unsubscribe('1001') === false && rej.ws.list().items.length === 1, 'a failed unsubscribe answers false and keeps the item');
     const hang = make({ 1001: spec('1001') }, { unsubscribeHangs: true });
@@ -323,7 +338,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     check(JSON.stringify(capped) === '[true,true,false]' && (await cap.ws.fetch('4003')).reason === 'too-many' && (await cap.ws.fetch('4001')).ok === true, 'at most lobbyFetches new subscriptions a run (one already made may be asked about again)');
     const bad = make({ 3003: spec('3003') }, {}, { lobbyNames: (id) => named.has(id) });
     const br = await bad.ws.fetch('3003');
-    check(br.ok === true && br.item.state === 'invalid' && /script/.test(br.item.reason) && bad.ws.file('ws-3003', 'scenario.json') === null, 'a fetched item is checked like any other: a script refuses it, nothing served');
+    check(br.ok === true && br.item.state === 'invalid' && /script/.test(br.item.reason) && bad.ws.file('ws-3003', 'adventure.json') === null, 'a fetched item is checked like any other: a script refuses it, nothing served');
     // after unsubscribing, a lobby may subscribe to it again
     const u = make({ 3002: spec('3002') }, {}, { win, lobbyNames: () => true });
     check(await u.ws.unsubscribe('3002') === true && u.ws.ids().length === 0, 'unsubscribed');
@@ -342,7 +357,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
   {
     const dir = path.join(tmp, 'fake2');
     fs.mkdirSync(path.join(dir, 'available', '77'), { recursive: true });
-    fs.copyFileSync(SAMPLE, path.join(dir, 'available', '77', 'scenario.json'));
+    fs.copyFileSync(SAMPLE, path.join(dir, 'available', '77', 'adventure.json'));
     const ws = W.createWorkshop({ getClient: () => null, getWindow: () => null, fakeDir: dir, lobbyNames: (id) => id === 'ws-77' });
     check(ws.ids().length === 0, 'an item on the stand-in Workshop is not subscribed at first');
     const r = await ws.fetch('77');
@@ -357,7 +372,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
   {
     const dir = path.join(tmp, 'fake');
     fs.mkdirSync(path.join(dir, '42'), { recursive: true });
-    fs.copyFileSync(SAMPLE, path.join(dir, '42', 'scenario.json'));
+    fs.copyFileSync(SAMPLE, path.join(dir, '42', 'adventure.json'));
     fs.mkdirSync(path.join(dir, 'notes'));
     const ws = W.createWorkshop({ getClient: () => null, getWindow: () => null, fakeDir: dir });
     check(JSON.stringify(ws.ids()) === '["ws-42"]', 'a folder stands in for the Workshop: digit-named sub-folders are installed items');

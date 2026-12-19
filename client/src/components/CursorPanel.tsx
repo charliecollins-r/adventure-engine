@@ -181,7 +181,7 @@ export function SupporterBanner({ onCursors }: { onCursors: () => void }) {
   );
 }
 
-/** The banner's layout, in the lobby's em (ScenarioLoader renders it with the menu's CSS). */
+/** The banner's layout, in the lobby's em (AdventureLoader renders it with the menu's CSS). */
 export const SUPPORTER_CSS = `
 .ae-supporter { display: flex; align-items: center; gap: 0.8em; padding: 0.3em 0.4em 0.3em 0.9em; border-radius: 999px; font-size: 0.86em; line-height: 1.3;
   width: 100%; max-width: 62em; min-width: 0;

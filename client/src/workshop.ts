@@ -2,9 +2,9 @@
  * Steam Workshop adventures in the menu (docs/STEAM.md → Part 2: The Workshop). Only the desktop app has them: its
  * preload (desktop/preload.cjs) adds three functions to window.adventureSteam, and its main process (workshop.cjs)
  * checks each subscribed item's folder and serves an installed one as the adventure `ws-<item id>`, listed in
- * /scenarios/manifest.json like any other. In a browser there is no bridge and none of this shows.
+ * /adventures/manifest.json like any other. In a browser there is no bridge and none of this shows.
  *
- * Everything that comes from an item (its title, its scenario.json) is a stranger's data: it is only ever shown as
+ * Everything that comes from an item (its title, its adventure.json) is a stranger's data: it is only ever shown as
  * text (React escapes it) and read by the engine, never run.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,7 +17,7 @@ export interface WorkshopItem {
   /** the adventure id the app serves it as: `ws-<item>` */
   id: string;
   state: WorkshopState;
-  /** from its scenario.json once installed, else from Steam's item query (may be missing) */
+  /** from its adventure.json once installed, else from Steam's item query (may be missing) */
   title?: string;
   /** why an item can't be played (state "invalid") */
   reason?: string;

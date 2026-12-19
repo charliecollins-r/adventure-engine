@@ -1,4 +1,4 @@
-"""advkit.refs: the hero pasted at his in-game size, read from a synthetic scenario."""
+"""advkit.refs: the hero pasted at his in-game size, read from a synthetic adventure."""
 import os
 import tempfile
 import unittest
@@ -11,7 +11,7 @@ except ImportError:
 from advkit import refs
 
 
-def scenario(d, depth=True):
+def adventure(d, depth=True):
     Image.new("RGB", (1920, 1080), (40, 40, 40)).save(os.path.join(d, "room.png"))
     sheet = Image.new("RGBA", (200, 100), (0, 0, 0, 0))
     sheet.paste((255, 0, 0, 255), (10, 0, 90, 100))            # frame 0: a red figure 100 px tall
@@ -37,7 +37,7 @@ class TrueSize(unittest.TestCase):
 
     def test_hero_at_in_game_size(self):
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             # at y = 550: 100 px x 1.5 x 0.75 = 112.5 viewport px = 225 painting px (1920 wide)
             self.assertAlmostEqual(refs.hero_height(s, "room", (480, 550)), 112.5)
             img = np.asarray(refs.true_size(s, "room", at=(480, 550), zoom=1, root=d))
@@ -51,7 +51,7 @@ class TrueSize(unittest.TestCase):
 
     def test_scale_at_keeps_the_floor_size_on_furniture(self):
         with tempfile.TemporaryDirectory() as d:
-            s = scenario(d)
+            s = adventure(d)
             # feet on a table top at y = 400 (depth 0.5) but sized by the floor at y = 550 (depth 0.75): 225 px tall
             img = np.asarray(refs.true_size(s, "room", at=(480, 400), scale_at=(480, 550), zoom=1, root=d))
             red = np.argwhere((img[..., 0] > 200) & (img[..., 1] < 50))

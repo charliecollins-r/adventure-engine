@@ -24,7 +24,7 @@ joins (an attached reference picture), or it gets a re-prompt, never a grid over
 game grid, and drawn bigger it no longer matches the rooms' pixels).
 
 `grid_of(rgb, step=)` takes a known cell size when the picture is too flat to measure (a plain wall); the phase is
-still fitted. Blackmarsh's scenarios/blackmarsh/scripts/pixgrid.py is the original; the functions here have the same
+still fitted. Blackmarsh's adventures/blackmarsh/scripts/pixgrid.py is the original; the functions here have the same
 names and signatures, so `from pixgrid import ...` becomes `from advkit.pixgrid import ...`.
 """
 import numpy as np

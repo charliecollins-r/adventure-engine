@@ -13,13 +13,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const STEAM_ID = /^\d{1,20}$/;
-const SCENARIO_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+const ADVENTURE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const HASH = /^[a-z0-9]{1,32}$/i;
 const MAX_MESSAGE_BYTES = 900_000;
 const encoder = new TextEncoder();
 
 /**
- * { scenario, hash } with both or neither (neither: no adventure chosen yet), or null where `nullable`.
+ * { adventure, hash } with both or neither (neither: no adventure chosen yet), or null where `nullable`.
  * Answers { value } (a fresh object holding only those two keys, or null) or null when it's bad.
  */
 function adventure(info, nullable) {
@@ -29,10 +29,10 @@ function adventure(info, nullable) {
 function adventureOf(info, nullable) {
   if (info === null) return nullable ? { value: null } : null;
   if (!info || typeof info !== 'object' || Array.isArray(info)) return null;
-  const { scenario, hash } = info;
-  if (scenario === undefined && hash === undefined) return { value: nullable ? null : {} };
-  if (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario) || typeof hash !== 'string' || !HASH.test(hash)) return null;
-  return { value: { scenario, hash } };
+  const { adventure, hash } = info;
+  if (adventure === undefined && hash === undefined) return { value: nullable ? null : {} };
+  if (typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure) || typeof hash !== 'string' || !HASH.test(hash)) return null;
+  return { value: { adventure, hash } };
 }
 
 const isId = (v) => typeof v === 'string' && STEAM_ID.test(v);
@@ -144,15 +144,15 @@ contextBridge.exposeInMainWorld('adventureSteam', {
     return a ? ask('steam:set-adventure', false, a.value).then((r) => r === true) : Promise.resolve(false);
   },
   // the host's pick before Begin, in lobby data: a guest's app gets a Workshop pick only on its host's word
-  setLobbyPick: (scenario) => {
-    if (scenario !== null && (typeof scenario !== 'string' || !SCENARIO_ID.test(scenario))) return Promise.resolve(false);
-    return ask('steam:set-pick', false, scenario).then((r) => r === true);
+  setLobbyPick: (adventure) => {
+    if (adventure !== null && (typeof adventure !== 'string' || !ADVENTURE_ID.test(adventure))) return Promise.resolve(false);
+    return ask('steam:set-pick', false, adventure).then((r) => r === true);
   },
   invite: () => ask('steam:invite', false).then((r) => r === true),
   joinLobby: (lobby) => {
     if (!isId(lobby)) return Promise.resolve({ ok: false, reason: 'bad lobby id' });
     return ask('steam:join', null, lobby).then((r) => {
-      const a = lobbyAnswer(r, ['host', 'scenario', 'hash'], NO_STEAM);
+      const a = lobbyAnswer(r, ['host', 'adventure', 'hash'], NO_STEAM);
       return a.ok && !isId(a.host) ? { ok: false, reason: 'the lobby has no host' } : a;
     });
   },

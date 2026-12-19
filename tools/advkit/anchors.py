@@ -1,4 +1,4 @@
-"""advkit.anchors: points on a character's body, per frame, for a sprite set's `anchors` (SCENARIO_SCHEMA → Character
+"""advkit.anchors: points on a character's body, per frame, for a sprite set's `anchors` (ADVENTURE_SCHEMA → Character
 Sprite → Wearables that follow the body). A wearable with `anchor: "head"` is drawn on the current frame's point, so one
 helmet picture follows the walk's bob and the idle's breath instead of being pasted into duplicate sheets.
 

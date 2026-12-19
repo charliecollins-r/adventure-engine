@@ -2,7 +2,7 @@
  * "Show me what I can click" (setting.hotspot_reveal): where to mark each thing the player can click in the current
  * room, in the 960x720 space. Pure: the UI draws the markers (GameView) while the player holds the key.
  */
-import type { ScenarioEngine } from './ScenarioEngine';
+import type { AdventureEngine } from './AdventureEngine';
 
 export interface RevealMarker {
   id: string;
@@ -19,8 +19,8 @@ const SCALE_Y = 540 / 720;
 
 /** Every visible object the player can click, except pass-through sprites (poses, patrols), backdrops that cover most
  *  of the picture (a close-up's "click to close" area) and objects marked `reveal: false`. */
-export function revealMarkers(engine: ScenarioEngine): RevealMarker[] {
-  if (engine.getScenario().setting.hotspot_reveal === false) return [];
+export function revealMarkers(engine: AdventureEngine): RevealMarker[] {
+  if (engine.getAdventure().setting.hotspot_reveal === false) return [];
   const out: RevealMarker[] = [];
   for (const o of engine.getVisibleObjects()) {
     if (o.reveal === false) continue;
