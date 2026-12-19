@@ -1,5 +1,5 @@
 {
- "phase": "The narrated 20 s opening in (Dec 19): Flores at dawn, the valley crash and the crash room, joined by dissolves, five narrator lines and the narrator's close on the win card. Next: panel round 8",
+ "phase": "Panel rounds 8-9 done (Dec 19): 8.56 -> 8.70 -> 8.85, loop stopped (agent items left under 0.1). The crocodile strikes where she stops, an optional crossing to The Old Steps, the machete on the tin, full meters, Tito's menu returns, Water solved once she drinks boiled water, food in 11 of 15 places, two look-alikes. Since: every line voiced (David the narrator), Pruitt named in the opening, a lane from the crash to the swath, tinder shown in the ring, a one-off animation before every death, Rough Camp until Tito says his name, Water 20 in five squares. Left: the far-leg walk frame, a milestone proof, a recorded score; round 10",
  "grid": "480x270: owner raised it from 320x180; a fresh crash room from text came back on a true 480 grid (2.865 px, 1376/2.865=480.3) and every room drawn with it followed",
  "steps": [
   {
@@ -10,7 +10,7 @@
   {
    "name": "Generator",
    "state": "done",
-   "note": "build_adventure.py, 14 screens"
+   "note": "build_adventure.py, 15 screens"
   },
   {
    "name": "Pictures",
@@ -45,7 +45,7 @@
   {
    "name": "Proof",
    "state": "done",
-   "note": "1,378,372 states, 0 soft-locked (nine deaths in)"
+   "note": "meters on: capped at 6 M states, 0 soft-locked counted, no win yet; next a dev_skip milestone at water_solved"
   },
   {
    "name": "Playthrough",
@@ -55,7 +55,7 @@
   {
    "name": "Tour",
    "state": "done",
-   "note": "33 stops, 0 errors; nine death cards and the collapse"
+   "note": "60 stops (food, look-alikes, the crossing, the machete, water solved); 0 errors alone"
   },
   {
    "name": "Shared docs & push",
@@ -65,7 +65,7 @@
   {
    "name": "Panel rounds",
    "state": "done",
-   "note": "R1 7.63 -> R2 8.02 -> R3 8.11 -> R4 8.32 -> R5 8.48 -> R6 8.64; loop stopped (agent items left under 0.1)"
+   "note": "R1 7.63 -> R2 8.02 -> R3 8.11 -> R4 8.32 -> R5 8.48 -> R6 8.64 -> R7 8.56 -> R8 8.70 -> R9 8.85; loop stopped (agent items left under 0.1)"
   },
   {
    "name": "Fair deaths (owner)",
@@ -76,34 +76,88 @@
    "name": "Five new views (owner)",
    "state": "done",
    "note": "pool, swath, chicle grove, ruin (stair death), reservoir (the crocodile at the water's edge, owner's note); 5 Gemini calls, $0.34"
+  },
+  {
+   "name": "Crocodile redone (owner)",
+   "state": "done",
+   "note": "a thought at the door, the bank a floor zone, her own croc_attack set where she stops, the card"
+  },
+  {
+   "name": "Optional crossing (owner)",
+   "state": "done",
+   "note": "a stone in the far reeds draws the croc off; the Maya wall to The Old Steps, two bonus lessons"
+  },
+  {
+   "name": "Friendlier opening (owner)",
+   "state": "done",
+   "note": "the machete a glinting sprite on the tin; Water and Energy start full"
+  },
+  {
+   "name": "Pruitt in the opening (owner)",
+   "state": "done",
+   "note": "a sixth narrator line over the crash: the jungle school in Panama, three rules; about 30 s"
+  },
+  {
+   "name": "Crash-swath lane (owner)",
+   "state": "done",
+   "note": "a trodden lane drawn at the foot of the crash room; into the swath at the top of its lane, back the same way"
+  },
+  {
+   "name": "Tinder in the ring (owner)",
+   "state": "done",
+   "note": "termite crumbs and spar splinters drawn in the ring once laid, between empty and lit"
+  },
+  {
+   "name": "Death animations (owner)",
+   "state": "done",
+   "note": "a one-off scene before each of the 13 cards, her own loop:false sets where she stands; 5 Gemini sheets, $0.335"
+  },
+  {
+   "name": "Rough Camp (owner)",
+   "state": "done",
+   "note": "Don Tito is the old man until he says his name; reveals lint on; 13 new lines await takes"
+  },
+  {
+   "name": "Water 20 in five squares (owner)",
+   "state": "done",
+   "note": "pip_value 4; warnings at 6 and 2; the vine gives 7"
+  },
+  {
+   "name": "Far-leg side walk (coordinator)",
+   "state": "done",
+   "note": "four Gemini tries drew the near leg in front again ($0.27); open: one drawn frame"
+  },
+  {
+   "name": "Water a milestone, food everywhere (owner)",
+   "state": "done",
+   "note": "first boiled drink solves Water (off the HUD); food in 11 of 15 places; jumbie beads and white mushrooms"
   }
  ],
  "checks": {
-  "Validator": "0 errors, 0 warnings (Dec 19, --showcase: 20 pass, 0 fail)",
-  "Soft-lock proof": "4,454,690 states exhaustive, 0 soft-locked, 15 min (Dec 19, after the round 7 fixes)",
-  "Winning route": "wins in 87 steps, 21 points (Dec 19)",
-  "Tour screenshots": "the side views' 11 stops (both warnings and deaths staged), 0 page errors, 0 step errors (Dec 19)",
+  "Validator": "0 errors, 0 warnings (Dec 19, --showcase too)",
+  "Soft-lock proof": "meters on: capped at 6 M states, 0 soft-locked counted, no win yet; next a dev_skip milestone at water_solved",
+  "Winning route": "wins in 83 steps, 21 points (Dec 19; Tito asked in one conversation)",
+  "Tour screenshots": "every death filmed frame by frame (contact sheet), the food and water stops (Dec 19)",
   "Footsteps on plant frames": "33 of 33 on a plant frame",
   "validator": "0 errors, 0 warnings",
   "check --strict": "all steps passed",
-  "route": "87 steps, wins, 21 of 21",
-  "play.cjs": "87 steps, 0 errors, win",
+  "route": "83 steps, wins, 21 of 21",
+  "play.cjs": "83 steps, 0 errors, win",
   "intro.cjs": "all passed: three scenes, about 21 s with overhead, dissolves, the narrator's five lines on screen in turn (Dec 19)"
  },
  "issues": [
-  "Her lines are silent but for the opening, Tito and the climax: voice the 27 payoff lines first (about 1,750 credits)",
   "Music is the code-made stand-in: a recorded jungle loop, finale and death sting",
-  "footsteps.cjs needs skipIntro to walk in a game with an intro (shared edit filed)",
-  "The five side views' lines are captions only (no voice batch spent)",
-  "The croc's and stair's new lines and Tito's two new warnings are captions (voice pending)",
-  "The narrator's five opening lines and his win-card close are captions until Older Joe's batch (docs/voice/narrator_batch.json)"
+  "The opening runs about 30-31 s with the sixth line (the bar is 20-30)",
+  "13 lines written since the voice batch wait for takes (RUNBOOK.md): Rough Camp's twins, Tito's introduction, one death card",
+  "The side walk's far-leg stride is still the near-leg frame recoloured: Gemini won't draw it",
+  "Round 10 hasn't judged the water milestone, the food, the lane or the full voice batch yet"
  ],
  "spend": {
-  "gemini_usd": 2.48,
+  "gemini_usd": 3.61,
   "gemini_cap_usd": 5.0,
-  "gemini_calls": 39,
-  "voice_credits": 1238,
-  "voice_cap_credits": 1313
+  "gemini_calls": 57,
+  "voice_credits": 19938,
+  "voice_cap_credits": 19938
  },
  "images": {
   "pool": "/_blob/cedd2ad4675731c1d2747c2f3062698f",
@@ -131,5 +185,8 @@
   }
  ],
  "credits_per_char": 0.6,
-  "to_nine": {"text": "Agent: stage the crocodile's kill on screen, fix the grove arrival and the ruin stair's death, three lines that contradict the pictures. Owner: payoff voices, a recorded jungle score. Then panel round 8.", "gemini_usd": 0.07}
+ "to_nine": {
+  "text": "Owner: a recorded jungle score. Agent: round 10 on the full voice batch, water and food; then (under 0.1 together): ripples where the lure stone lands, the crossing walked on screen.",
+  "gemini_usd": 0
+ }
 }

@@ -94,6 +94,28 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
   is the only state), plus a few look-alikes named by a Look and warned on the first try.
 - `meter_below`/`meter_above` read `threshold`, not `value`: a `value` reads as 0, so `meter_below` never fires and
   `meter_above` always does, and nothing warns (Follow the Water's too-tired gates and its thirst and hunger hints never fired until Dec 19 2026).
+- A way out must read as a direction in the picture (owner, Dec 19 2026, Follow the Water: "create a path at the bottom
+  of the plane crash view so that going to the swath makes sense"). A box over painted ferns is not an exit: draw a path
+  to it (a strip of trodden earth in the floor's own palette, `layer: "floor"`, the floor run down it), and make the two
+  sides agree: leave the crash by its bottom edge and she enters the next room at the far (top) end of its path, and the
+  way back is at that same end, arriving at the bottom of the first room walking in.
+- Who the hero learnt from is said in the opening, not left to the first line that quotes them (owner, Dec 19 2026:
+  "I don't know who Pruitt is"): a mentor, a rulebook or a school the hero cites gets one narrator line first.
+- A person is "the old man", "the guard", "the woman at the well" until they say their name (owner, Dec 19 2026,
+  Follow the Water: "How does she know that it's Don Tito?"). Name the room for what it looks like ("Rough Camp"), the
+  object and the speaker for what the hero sees (a speaker `variants` portrait with the name once a flag says they
+  met), give the first Talk the introduction, and turn on `metadata.lint.reveals` (`{"Tito": "met_tito"}`) from the
+  first build: it finds every line that names them too early. Lines with the name keep their takes behind the flag;
+  the twin without it is the new line.
+- Every death gets its own one-off animation before its card (owner, Dec 19 2026: "those little one-off animations are
+  what kind of give these games their charm"): a few death sheets of the hero (sickening, slipping and tumbling,
+  floundering) plus the creature that kills (a snake striking, a vulture), staged in code into one `loop: false` set per
+  death, played where the hero stands (`play_pose` `sprite_set` steps, a `traverse` for a fall), the card in its
+  `then`. One sheet serves several deaths; five pictures covered thirteen deaths.
+- A game whose actions read a meter (Follow the Water: too tired to climb the fig or cut the ocote) can't be proved
+  with `--ignore-meters`: the search gave the fig, the canopy and the torch no way in and called every state
+  soft-locked. Meters on, the state grows with each meter's range times the rooms (Water 12 x 15 views passed 12 M
+  states): plan `setting.dev_skip` milestones from the start for a game with meters, so the proof stays exact.
 - The opening's establishing shot must agree with the map. Never reuse a room's point-of-view painting (the view from the
   top of a tree, framed by its branches) as the opening's wide shot: the crash then lands wherever the plane sprite
   happens to dive, not where the rooms put it. Draw one plain establishing picture (no framing foreground) with the
