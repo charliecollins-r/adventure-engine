@@ -1,10 +1,10 @@
 # Walkable Areas & Click-to-Walk — Design (historical)
 
-> **Historical design note.** This is the design walking was built from, kept for its reasoning. It no longer describes the engine in every detail, and where it differs, [SCENARIO_SCHEMA.md → Walkable Areas](SCENARIO_SCHEMA.md#walkable-areas-click-to-walk) is the reference. What changed since it was written:
-> - **Floors are traced from floor masks**, not drawn by hand: `backgrounds/floor_masks/<view>.png` → `advkit.floors.walk_area_from_mask`, proved with `node tools/preview-hotspots.mjs <scenario> <view> --check --mask <mask>` ([ART_GUIDE → Floor Masks](ART_GUIDE.md#floor-masks-the-floor-he-may-stand-on)). The JSON still holds a polygon; the mask is where it comes from.
+> **Historical design note.** This is the design walking was built from, kept for its reasoning. It no longer describes the engine in every detail, and where it differs, [ADVENTURE_SCHEMA.md → Walkable Areas](ADVENTURE_SCHEMA.md#walkable-areas-click-to-walk) is the reference. What changed since it was written:
+> - **Floors are traced from floor masks**, not drawn by hand: `backgrounds/floor_masks/<view>.png` → `advkit.floors.walk_area_from_mask`, proved with `node tools/preview-hotspots.mjs <adventure> <view> --check --mask <mask>` ([ART_GUIDE → Floor Masks](ART_GUIDE.md#floor-masks-the-floor-he-may-stand-on)). The JSON still holds a polygon; the mask is where it comes from.
 > - **Look and Talk can walk him closer first**: `look_range` and `talk_range` (object, view or `setting`), so "Look/Talk never walk" below is no longer true. An `interaction.in_place` click while hiding runs where he lies.
 > - **More floor features**: `walk_area_variants`, `depth_scale` with `far_at`/`near_at`, `footsteps`, `motion`, `speed`, `shadows` (for sensing patrols), arrival spots (`set_view` `at`, `tools/arrival-spots.mjs`), `walk_in`, `traverse` (`along`, `from_here`).
-> - The visual editor's Floor tab saves a floor straight into the scenario on the dev server (generated scenarios refuse it: the floor belongs in the generator).
+> - The visual editor's Floor tab saves a floor straight into the adventure on the dev server (generated adventures refuse it: the floor belongs in the generator).
 
 ## The idea in one paragraph
 
@@ -136,7 +136,7 @@ Details that matter:
 - **Visual editor (`editor.html`)**: a *Floor* mode. Click the background to add points, drag points, right-click to delete, switch to *Blocked* to draw holes, drag two guide lines to set `depth_scale` while a preview character shows the size at each height, and drag the preview character anywhere to see where he can stand. *Export* gives the `walk_area` block. Objects show their stand point, draggable to set `walk_to`.
 - **Floors from a mask (`advkit.floors`)**: the way to make a floor without guessing. Every walking room gets a mask, the painting with its open floor pure magenta (#FF00FF) in `backgrounds/floor_masks/<view>.png`: the agent makes it with `floor_mask_from_painting(painting, seeds, grid=, exclude=, include=)` (a flood fill from seed points, on the pixel grid for pixel art; furniture and the floor behind it excluded by box), or the owner paints one. `walk_area_from_mask(mask, inset=14)` traces the floor at least 14 units inside the painted edge (an `(x, y)` pair for a hero with a wide stance), and any unpainted island in the middle as `blocked`, in 960×720 units. Rule 16's "edges about 14 screen px inside the painted floor" is then a number, not a judgement. Blackmarsh's `scripts/build_floors.py` does every room.
 - **`preview-hotspots.mjs`**: draws the floor (cyan), blocked areas (red), every object's stand point and the arrival spots. `--clean --ghosts` draws the player at sample spots across the floor (every figure must stand on open floor). **`--check --mask <png>` is the required proof for every walking room**: it exits 1 and lists every spot where the floor is not 10 units (`--inset`) inside the painted floor, and every start spot, `walk_to` or `at` off the floor (`--floors floors.json` checks a sidecar floor), and prints LOOK notes where the floor reaches under the base of a big object that isn't a way out.
-- **`validate-scenario.mjs`** errors: fewer than 3 points, self-crossing outline, points outside 960×720, blocked area not inside the floor, the room's start spot not on the floor, a `walk_to` or `set_view.at` not on the floor, a `walk` sprite set that doesn't exist. Warnings: an object or exit whose stand point can't be reached from the start spot (that would be an invisible soft-lock), a `depth_scale` with `far_y >= near_y`.
+- **`validate-adventure.mjs`** errors: fewer than 3 points, self-crossing outline, points outside 960×720, blocked area not inside the floor, the room's start spot not on the floor, a `walk_to` or `set_view.at` not on the floor, a `walk` sprite set that doesn't exist. Warnings: an object or exit whose stand point can't be reached from the start spot (that would be an invisible soft-lock), a `depth_scale` with `far_y >= near_y`.
 
 ## Testing plan
 
@@ -148,13 +148,13 @@ Details that matter:
 
 ## Rollout
 
-1. Schema first: this doc → `SCENARIO_SCHEMA.md` + `types.ts`.
+1. Schema first: this doc → `ADVENTURE_SCHEMA.md` + `types.ts`.
 2. `walkable.ts` + unit tests.
 3. Engine: position, `at`, pending action; tests.
 4. UI: click routing, walk animation, facing, depth scale, depth order, click pass-through.
 5. Tools: validator rules, preview overlay, editor Floor mode.
 6. The Harvest: floors for the 8 rooms and the vent screens (the duct floors are generated by `build_vent_maze_v6.py` from a few shared geometries), stand points where the automatic ones look wrong, arrival spots on doors, depth scale per room.
-7. Browser tests, harness update, docs (`ADVENTURE_BUILDER.md`, `SCENARIO_SCHEMA.md`, scenario-builder skill, `TECHNICAL_DEEP_DIVE.md`, `ART_GUIDE.md` on painting walkable floors, `CLAUDE.md`), then mark the old design superseded.
+7. Browser tests, harness update, docs (`ADVENTURE_BUILDER.md`, `ADVENTURE_SCHEMA.md`, adventure-builder skill, `TECHNICAL_DEEP_DIVE.md`, `ART_GUIDE.md` on painting walkable floors, `CLAUDE.md`), then mark the old design superseded.
 
 ## Decisions (confirmed)
 
@@ -167,4 +167,4 @@ Details that matter:
 - **Move on objects that aren't exits walks to the clicked spot.** Most Harvest objects have flavour text for Move ("the pipes are fused into the walls"); treating those as destinations made clicking the floor grating walk to the grating and print a line. An object counts as an exit when one of its Move interactions can `set_view` or `game_over`, even behind a condition (a locked vent still walks you over before saying it's locked).
 - **`tools/arrival-spots.mjs`** fills `set_view.at` for every door: the stand point of the exit in the target room that leads back, facing into the room.
 - **Validator** bundles the real engine, so its stand points and reachability match the game exactly.
-- **JSON formatting:** `[x, y]` pairs stay on one line in scenario.json (the maze build script and the arrival tool write that format).
+- **JSON formatting:** `[x, y]` pairs stay on one line in adventure.json (the maze build script and the arrival tool write that format).

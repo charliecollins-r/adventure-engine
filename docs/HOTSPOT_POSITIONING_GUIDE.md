@@ -22,7 +22,7 @@ There are three coordinate spaces. Mixing them up is the most common cause of a 
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  2. JSON COORDINATE SPACE (960×720)                             │
-│     This is what you write in scenario.json.                    │
+│     This is what you write in adventure.json.                    │
 │     Position = top-left corner of the hotspot rectangle.        │
 │     Bounds: x + width ≤ 960, y + height ≤ 720                  │
 └───────────────────────────────┬─────────────────────────────────┘
@@ -183,12 +183,12 @@ Objects with a `sprite` are drawn by the sprite renderer and are anchored differ
 
 ### Without Running the Game
 
-`node tools/preview-hotspots.mjs <scenario.json> <view_id> --out preview.png` renders a view at 960×540 with every hotspot (gold = object, blue = nav), each sprite's anchor and box, and the character footprint drawn on. Add `--image new.webp` to check a background you haven't installed yet. `node tools/validate-scenario.mjs <scenario.json>` warns about hotspots and sprite anchors that fall off the 960×720 canvas.
+`node tools/preview-hotspots.mjs <adventure.json> <view_id> --out preview.png` renders a view at 960×540 with every hotspot (gold = object, blue = nav), each sprite's anchor and box, and the character footprint drawn on. Add `--image new.webp` to check a background you haven't installed yet. `node tools/validate-adventure.mjs <adventure.json>` warns about hotspots and sprite anchors that fall off the 960×720 canvas.
 
 ### Debug Workflow
 
 1. Set approximate positions in the JSON
-2. Run `cd client && npm run dev` → load the scenario (add `?view=<view_id>` to jump straight to the view)
+2. Run `cd client && npm run dev` → load the adventure (add `?view=<view_id>` to jump straight to the view)
 3. Toggle Debug Mode on
 4. Compare outlines to the painted background
 5. Adjust the JSON values, save, and refresh the page

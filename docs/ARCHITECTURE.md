@@ -2,7 +2,7 @@
 
 > How the Adventure Engine turns a JSON file into a playable game: a one-page map for people changing the engine.
 
-This page is the overview. The deep reference (every method, condition, effect, component and pipeline) is [TECHNICAL_DEEP_DIVE.md](../TECHNICAL_DEEP_DIVE.md); the JSON format is [SCENARIO_SCHEMA.md](SCENARIO_SCHEMA.md); the project overview is the [README](../README.md). Builders making an adventure never need this page.
+This page is the overview. The deep reference (every method, condition, effect, component and pipeline) is [TECHNICAL_DEEP_DIVE.md](../TECHNICAL_DEEP_DIVE.md); the JSON format is [ADVENTURE_SCHEMA.md](ADVENTURE_SCHEMA.md); the project overview is the [README](../README.md). Builders making an adventure never need this page.
 
 ---
 
@@ -26,13 +26,13 @@ This page is the overview. The deep reference (every method, condition, effect, 
 The engine is a **thick client**: everything runs in the browser and no server is needed to play.
 
 ```
-scenario.json + pictures + audio  →  ScenarioEngine (TypeScript)  →  React components  →  playable game
+adventure.json + pictures + audio  →  AdventureEngine (TypeScript)  →  React components  →  playable game
 ```
 
 | Layer | Responsibility | Side effects |
 |-------|---------------|--------------|
-| **Scenario package** | The whole game: views, objects, items, puzzles, lines, sprites, sounds | Static data |
-| **ScenarioEngine** | Game state, conditions, effects, the game clock, patrols, meters, undo | Timers only (`delay_then`, `sequence` beats, timed lines); no DOM |
+| **Adventure package** | The whole game: views, objects, items, puzzles, lines, sprites, sounds | Static data |
+| **AdventureEngine** | Game state, conditions, effects, the game clock, patrols, meters, undo | Timers only (`delay_then`, `sequence` beats, timed lines); no DOM |
 | **React components** | Draw the engine's state and turn clicks into engine calls | DOM, canvas and audio |
 
 The rules that keep it that way:
@@ -40,7 +40,7 @@ The rules that keep it that way:
 - **The engine never calls React.** It tells the UI that something changed through one listener (`setChangeListener`), and the UI reads fresh state from getters.
 - **React never mutates engine state.** Every change goes through an engine method (`interact`, `combineItems`, `navigateBack`, `selectDialogueChoice`, `submitWidget`, …).
 - **The engine has no DOM access**, so it runs in Node: the Vitest suites, the validator and the soft-lock search all load it directly.
-- **Everything is schema-driven.** No scenario-specific behaviour lives in the engine; a new capability is a new schema field (see [Adding a Capability](#adding-a-capability)).
+- **Everything is schema-driven.** No adventure-specific behaviour lives in the engine; a new capability is a new schema field (see [Adding a Capability](#adding-a-capability)).
 
 ---
 
@@ -49,20 +49,20 @@ The rules that keep it that way:
 | Path | What it is |
 |------|------------|
 | `client/src/engine/types.ts` | The schema as TypeScript types. `tools/schema-keys.json` is generated from it (`node tools/lint/schema-keys.mjs`) |
-| `client/src/engine/ScenarioEngine.ts` | The state machine: one class, about 3,200 lines |
+| `client/src/engine/AdventureEngine.ts` | The state machine: one class, about 3,200 lines |
 | `client/src/engine/walkable.ts` | Click-to-walk geometry: exact shortest paths on a floor polygon with holes |
 | `client/src/engine/assetResolver.ts` | `resolveAsset()`, `setAssetBase()`, `registerPackage()`: every asset URL goes through it |
 | `client/src/engine/lines.ts`, `wearables.ts`, `particles.ts`, `passwords.ts`, `music.ts`, `introTimeline.ts`, `hotspotReveal.ts` | Pure helpers for object lines, worn items, particles, passwords, music, the intro's timing and hotspot reveals |
 | `client/src/engine/*.test.ts` | The engine's Vitest suites (`cd client && npm test`) |
-| `client/src/components/` | The React UI: `ScenarioLoader` (the menu), `ScenarioPlayer` (the game), `GameView` (the picture) and the overlays |
-| `client/src/packageLoader.ts` | Opens a `.zip` adventure package or a bare `scenario.json` |
+| `client/src/components/` | The React UI: `AdventureLoader` (the menu), `AdventurePlayer` (the game), `GameView` (the picture) and the overlays |
+| `client/src/packageLoader.ts` | Opens a `.zip` adventure package or a bare `adventure.json` |
 | `tools/` | Validator, soft-lock search, packer, previews and the Python build kit (index: [tools/README.md](../tools/README.md)) |
 
 ---
 
 ## The Engine
 
-`new ScenarioEngine(scenario)` indexes the objects and items, sets each object's `initial_state` and `initially_visible`, copies the flags, fills the meters and pursuers, finds the hero's poses, and runs the first phase's `on_enter` (with a `setting.prologue`, the UI calls `beginGame()` when the prologue ends).
+`new AdventureEngine(adventure)` indexes the objects and items, sets each object's `initial_state` and `initially_visible`, copies the flags, fills the meters and pursuers, finds the hero's poses, and runs the first phase's `on_enter` (with a `setting.prologue`, the UI calls `beginGame()` when the prologue ends).
 
 The state it keeps falls into a few groups:
 
@@ -87,18 +87,18 @@ The state it keeps falls into a few groups:
 
 ```
 Player clicks an object with the hand cursor
-  → ScenarioPlayer works out the action (verb, or the selected item), and whether he walks first
+  → AdventurePlayer works out the action (verb, or the selected item), and whether he walks first
       (walk_area floor: getApproach(), getLookApproach(), getTalkApproach(); in_place while hiding)
   → the walk controller animates him along findPath(), then commits his position (setCharacterPosition)
   → engine.interact(objectId, verb, itemId?)
       → first matching interaction (conditions evaluated)
       → its effects applied: flags, states, items, lines queued, sounds, view changes, timers
       → events run, win/lose checked
-  → the change listener fires; ScenarioPlayer re-renders from the getters
+  → the change listener fires; AdventurePlayer re-renders from the getters
       (lines → subtitles and voices, sounds → audioBus, game over → EndScreen)
 ```
 
-Lines are queued, not overwritten: a timed line waits for the one being said, and a click skips talk line by line (SCENARIO_SCHEMA → [Timed lines wait their turn](SCENARIO_SCHEMA.md#timed-lines-wait-their-turn), [Skipping talk](SCENARIO_SCHEMA.md#skipping-talk)).
+Lines are queued, not overwritten: a timed line waits for the one being said, and a click skips talk line by line (ADVENTURE_SCHEMA → [Timed lines wait their turn](ADVENTURE_SCHEMA.md#timed-lines-wait-their-turn), [Skipping talk](ADVENTURE_SCHEMA.md#skipping-talk)).
 
 ---
 
@@ -112,25 +112,25 @@ A view is one screen: a room, or a close-up with a `back_label`. `set_view` move
 
 ## The React Layer
 
-`App` shows `ScenarioLoader` (the splash, the two doors, the adventure grid and the Build page) until an adventure is chosen, then `ScenarioPlayer`. `ScenarioPlayer` owns the engine instance, the verb cursor (right-click cycles look → move → hand → talk; there are no verb buttons), the selected item, the walk controller, audio, subtitles and the HUD, and draws `GameView` (background, ambient light, particles, sprites, the hero, feeds) plus the overlays (close-up, dialogue, keypad, rhythm, journal, passwords, end screen). Players get the full-screen layout; `?dev` and `?framed` keep a framed one with the `DevPanel`. The full component tree: [TECHNICAL_DEEP_DIVE → The React Layer](../TECHNICAL_DEEP_DIVE.md#the-react-layer).
+`App` shows `AdventureLoader` (the splash, the two doors, the adventure grid and the Build page) until an adventure is chosen, then `AdventurePlayer`. `AdventurePlayer` owns the engine instance, the verb cursor (right-click cycles look → move → hand → talk; there are no verb buttons), the selected item, the walk controller, audio, subtitles and the HUD, and draws `GameView` (background, ambient light, particles, sprites, the hero, feeds) plus the overlays (close-up, dialogue, keypad, rhythm, journal, passwords, end screen). Players get the full-screen layout; `?dev` and `?framed` keep a framed one with the `DevPanel`. The full component tree: [TECHNICAL_DEEP_DIVE → The React Layer](../TECHNICAL_DEEP_DIVE.md#the-react-layer).
 
 ---
 
 ## Assets and Packages
 
-Every asset path in a scenario is relative to its folder and goes through `resolveAsset()`. On the dev server that is `/scenarios/<id>/…` (a Vite middleware serves the repo's `scenarios/` folder); an opened `.zip` package registers blob: URLs with `registerPackage()`; `setAssetBase()` points a scenario at any other base, such as a CDN. So the same scenario plays the same from all three. Packages are made by `tools/pack-scenario.mjs` (validator-gated) and opened with **Load an adventure file** on the Play an adventure page.
+Every asset path in an adventure is relative to its folder and goes through `resolveAsset()`. On the dev server that is `/adventures/<id>/…` (a Vite middleware serves the repo's `adventures/` folder); an opened `.zip` package registers blob: URLs with `registerPackage()`; `setAssetBase()` points an adventure at any other base, such as a CDN. So the same adventure plays the same from all three. Packages are made by `tools/pack-adventure.mjs` (validator-gated) and opened with **Load an adventure file** on the Play an adventure page.
 
 ---
 
 ## The Quality Tools Use the Real Engine
 
-The validator lints the JSON statically, but the soft-lock search (`tools/softlock-search.mjs`) imports `ScenarioEngine` itself and explores every reachable state through `snapshot()`/`restore()`, so what it proves is what the player gets. The browser harness (`tools/playthrough/`) drives the real UI with Playwright and waits on `engine.isBusy()` instead of sleeps.
+The validator lints the JSON statically, but the soft-lock search (`tools/softlock-search.mjs`) imports `AdventureEngine` itself and explores every reachable state through `snapshot()`/`restore()`, so what it proves is what the player gets. The browser harness (`tools/playthrough/`) drives the real UI with Playwright and waits on `engine.isBusy()` instead of sleeps.
 
 ---
 
 ## Adding a Capability
 
-1. Specify it in [SCENARIO_SCHEMA.md](SCENARIO_SCHEMA.md) and `types.ts`.
+1. Specify it in [ADVENTURE_SCHEMA.md](ADVENTURE_SCHEMA.md) and `types.ts`.
 2. Implement it in the engine (or the component that draws it), with a Vitest suite.
 3. Run `node tools/lint/schema-keys.mjs` so the validator knows the new keys.
 4. Add a new effect or condition type to `EFFECTS`/`CONDITIONS` in `client/src/components/BuildMatrix.tsx`, and document it in ADVENTURE_BUILDER's reference and TECHNICAL_DEEP_DIVE.
@@ -140,7 +140,7 @@ The validator lints the JSON statically, but the soft-lock search (`tools/softlo
 
 ## Not Built Yet
 
-- **Killer AI**: the `killer` block and the `killer_is` condition are specified (SCENARIO_SCHEMA → [Killer AI](SCENARIO_SCHEMA.md#killer-ai)); `killer_is` always returns `false`. Patrols, pursuers and sensing patrols cover the danger the live scenarios need.
+- **Killer AI**: the `killer` block and the `killer_is` condition are specified (ADVENTURE_SCHEMA → [Killer AI](ADVENTURE_SCHEMA.md#killer-ai)); `killer_is` always returns `false`. Patrols, pursuers and sensing patrols cover the danger the live adventures need.
 
   ![Killer AI state machine (designed, not implemented)](images/killer-state-machine.svg)
 
