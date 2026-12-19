@@ -266,5 +266,74 @@ finale = {
     ],
 }
 s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
-print(f"wrote audio/: effects, chimes, leaf steps, 5 beds, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
+# ── round 7 (Dec 19 2026): the side views' own beds and the ruin stair's stone. Kept at the end of the file with their
+# own random generator, so nothing above draws a different number and every earlier sound stays byte for byte.
+R7 = np.random.default_rng(19)
+
+
+def stone_tumble(secs=1.8):
+    """A carved block bouncing down a stone stair: low knocks, each a little softer and closer together, and grit."""
+    out = np.zeros(int(secs * SR))
+    t0, gap, amp = 0.0, 0.32, 1.0
+    while t0 < secs - 0.35 and amp > 0.15:
+        f = 95 + 50 * R7.random()
+        k = sfx.t(0.35)
+        knock = sfx.tone([f, f * 2.7, f * 5.1], 0.35, [0.09, 0.04, 0.02], [1, 0.45, 0.2])
+        grit = sfx.noise(0.35, 900, 6000) * np.exp(-k / 0.03) * 0.5
+        i = int(t0 * SR)
+        n = min(len(knock), len(out) - i)
+        out[i:i + n] += (knock + grit)[:n] * amp
+        t0 += gap * (0.8 + 0.4 * R7.random())
+        gap *= 0.82
+        amp *= 0.8
+    return sfx.norm(out)
+
+
+def frogs(secs, rate=1.6):
+    """Frogs on still water: short pulsed croaks, low and high, here and there."""
+    out = np.zeros(int(secs * SR))
+    for t0 in np.cumsum(R7.exponential(1 / rate, int(secs * rate * 2) + 2)):
+        if t0 > secs - 0.6:
+            break
+        d = 0.18 + 0.25 * R7.random()
+        f = (180 if R7.random() < 0.5 else 520) * (0.85 + 0.3 * R7.random())
+        k = sfx.t(d)
+        pulse = (np.sin(2 * np.pi * (18 + 14 * R7.random()) * k) > 0).astype(float)
+        c = sfx.band(np.sign(np.sin(2 * np.pi * f * k)) * pulse, 120, 2500) * np.sin(np.pi * k / d)
+        i = int(t0 * SR)
+        out[i:i + len(c)] += c[:len(out) - i] * (0.25 + 0.6 * R7.random())
+    return out
+
+
+def pot_fire(secs):
+    """A small fire under an iron pot: a soft flame rush, crackles, and now and then a thick bubble from the pot."""
+    flame = sfx.noise(secs, 120, 1400, 'brown') * (0.6 + 0.4 * np.sin(2 * np.pi * sfx.t(secs) / 5.3)) * 0.5
+    bub = np.zeros(int(secs * SR))
+    for t0 in np.cumsum(R7.exponential(0.9, int(secs * 2))):
+        if t0 > secs - 0.2:
+            break
+        f = 160 + 140 * R7.random()
+        k = np.arange(2400) / SR
+        i = int(t0 * SR)
+        b = np.sin(2 * np.pi * f * (1 + 2 * k) * k) * np.exp(-k / 0.025)
+        bub[i:i + len(b)] += b[:len(bub) - i] * 0.5
+    return flame + crackle(secs, 4.0, 9) * 0.9 + bub
+
+
+L7 = 40
+quiet = [insects(L7) * 0.2, birds(L7, 5, 0.2) * 0.3]
+# the swath: wind across the open lane, the canopy hissing, fewer birds
+sfx.save(sfx.bed(L7, [sfx.wind(L7, 250, 2200) * 0.9, birds(L7, 6, 0.15) * 0.25, insects(L7, 5200, 23) * 0.08]),
+         os.path.join(A, 'ambient_swath.mp3'), lufs=-30, loop=True)
+# the chicle grove: Tito's pot fire close by, the jungle behind it
+sfx.save(sfx.bed(L7, [pot_fire(L7) * 0.8, *quiet]), os.path.join(A, 'ambient_chicle.mp3'), lufs=-30, loop=True)
+# the old reservoir: frogs and insects on still water
+sfx.save(sfx.bed(L7, [frogs(L7) * 0.8, insects(L7, 3600, 27) * 0.3, birds(L7, 7, 0.12) * 0.2]),
+         os.path.join(A, 'ambient_aguada.mp3'), lufs=-30, loop=True)
+# the ruin: a hush among the stones, a slow wind, a bird or two, cicadas
+sfx.save(sfx.bed(L7, [sfx.wind(L7, 120, 700) * 0.5, birds(L7, 8, 0.18) * 0.35, insects(L7, 4800, 37) * 0.22]),
+         os.path.join(A, 'ambient_ruin.mp3'), lufs=-30, loop=True)
+sfx.save(stone_tumble(), os.path.join(A, 'stone_tumble.mp3'), lufs=-18)
+
+print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

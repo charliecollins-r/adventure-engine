@@ -42,8 +42,10 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                                 she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
-    sprites/croc.png                           the reservoir crocodile's eyes and snout above the water, drawn here
+    sprites/croc.png, croc_lunge.png, croc_splash.png   the reservoir crocodile at rest (eyes, snout, back, its body
+                                               under the water), lunging with a bow wave, and its splash, drawn here
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
+    sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
@@ -561,24 +563,107 @@ SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbk
             '.kkkk........kkkkkk........kkk...']]
 save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
 
-# ── the crocodile in the old reservoir (Dec 18 2026), drawn here pixel by pixel: only its eyes and the knobs of its snout
-# above the water among the lilies, with a ripple line; it blinks now and then (a Morelet's crocodile, real in these
-# lowlands; aguada view) ─────────────────────────────────────────────────────────────────────────────────────────────
-CROC_PIX = {'k': OUTLINE, 'g': (58, 74, 40), 'G': (88, 104, 56), 'y': (236, 214, 72), 'w': (176, 204, 176)}
-CROC = [['..kkk.....kkk.....................',
-         '.kyyGk...kGyyk...............kkk..',
-         'kgGGGgk.kgGGGgk....kk..kk...kgGGk.',
-         'kgggggkkkgggggkkkkkggkkggkkkgggggk',
-         '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
-         '...ww...........ww..........ww....'],
-        ['..kkk.....kkk.....................',
-         '.kGGGk...kGGGk...............kkk..',
-         'kgGGGgk.kgGGGgk....kk..kk...kgGGk.',
-         'kgggggkkkgggggkkkkkggkkggkkkgggggk',
-         '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
-         '...ww...........ww..........ww....']]
-CROC = [[r.ljust(34, '.')[:34] for r in f] for f in CROC]
-save([pix(CROC[0], CROC_PIX)] * 11 + [pix(CROC[1], CROC_PIX)], 'croc', frame_rate=3)
+# ── the crocodile in the old reservoir, drawn here pixel by pixel (a Morelet's crocodile, real in these lowlands; aguada
+# view). Round 7's panel (Dec 19 2026): the first one, eyes and snout alone, read as a stick. Now twice as tall: at rest
+# the eyes, the snout's knobs and the ridge of its back above the water with its dark body under the surface (blinking
+# now and then); lunging, its head and back up out of the water with a white bow wave in front and a wake (two frames,
+# the spray shifting). Drawn head to the LEFT (toward the path), so the generator runs it with facing "right" (as drawn)
+# when it comes for Nell and "left" (mirrored) when it turns away. A splash in three frames (spray, spray high, the
+# ring left on the water) for the warning and the death, played once (`loop: false`).
+CROC_PIX = {'k': OUTLINE, 'g': (52, 66, 34), 'G': (84, 100, 52), 'h': (118, 130, 70), 'L': (176, 168, 104),
+            'y': (236, 214, 72), 't': (230, 226, 200), 'w': (236, 244, 236), 'W': (186, 214, 196),
+            'r': (150, 184, 156), 's': (16, 36, 24)}
+CROC_REST = ['...........kkk..kkk..............................',
+             '..kk......khyGkkhyGk.............................',
+             '.kGGk....kgGGGgkgGGgk....k..k..k..k..k..k.........',
+             'kgGGGkkkkgggggggggggkkkkkhkkhkkhkkhkkhkkhkkk......',
+             'rkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkr...',
+             '.rrsssssssssssssssssssssssssssssssssssssssssrrrrr.',
+             '...sssssssssssssssssssssssssssssssssssssssssssss..',
+             '.....sss...sssssssssssssssssssssssssss...sssssssss',
+             '....sss.....sss..............sss..........ssssss..',
+             '...ss........ss...............ss...........ssss...',
+             '..............................................ss..']
+CROC_BLINK = [CROC_REST[0], CROC_REST[1].replace('y', 'g'), *CROC_REST[2:]]
+CROC_LUNGE = ['..........kkk..kkk................................',
+              '.....kkkkkhyGkkhyGk...............................',
+              '....khhGGGGGGGGGGGGk....k..k..k..k..k..k..........',
+              '.w.kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
+              'w..ktttktktLLLLkggggggggggggggggggggggggggkk......',
+              '.w.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
+              'ww.kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
+              'wWwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
+              '.wwwwwwWwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwww..',
+              'ww.wWwwrwWwwrrwwrrrrssssssssssssssssssrrrrrrrwwrr.',
+              'w....rr.w.rr..rr..........................rr...ww.']
+CROC_LUNGE2 = [*CROC_LUNGE[:3],
+               'w..kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
+               '.w.ktttktktLLLLkggggggggggggggggggggggggggkk......',
+               'ww.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
+               'w..kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
+               'Wwwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
+               'wwwWwwwwwWwwwwwWwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwww..',
+               '.wwWwwrrwWwwrrwwrrrrssssssssssssssssssrrrrrrrrwwr.',
+               '..w..rr..w.rr..rr........................rr..ww...']
+# twelve feet of crocodile beside a woman of five and a half: the back and tail drawn above are stretched by repeating
+# a run of the scutes (columns 22-39, six scutes) once, so it is about as long as she is tall in game pixels
+CROC_W = 68
+
+
+def croc_long(rows):
+    return [(r[:40] + r[22:40] + r[40:]).ljust(CROC_W, '.')[:CROC_W] for r in (x.ljust(50, '.') for x in rows)]
+
+
+save([pix(croc_long(f), CROC_PIX) for f in [CROC_REST] * 11 + [CROC_BLINK]], 'croc', frame_rate=3)
+save([pix(croc_long(f), CROC_PIX) for f in (CROC_LUNGE, CROC_LUNGE2)], 'croc_lunge', frame_rate=8)
+SPLASH = [['....................',
+           '....................',
+           '....................',
+           '.........w..........',
+           '......w..W..w.......',
+           '.....wW.wWw.Ww......',
+           '......WwwWwwW.......',
+           '...rrwwWWwWWwwrr....',
+           '..rr..wwwwwww..rr...',
+           '...rrr.......rrr....'],
+          ['........w..w........',
+           '......w.WwwW.w......',
+           '.....wW.wWWw.Ww.....',
+           '....w.WwwWWwwW.w....',
+           '.....wWwWwwWwWw.....',
+           '......wWWwwWWw......',
+           '...w..WwwWwwwW..w...',
+           '..rwwwwWWwWWwwwwr...',
+           '.rr..wwwwwwwwww..rr.',
+           '..rrrr........rrrr..'],
+          ['....................',
+           '....................',
+           '....................',
+           '....................',
+           '....................',
+           '.....rrrrrrrrrr.....',
+           '..rrr..........rrr..',
+           '.r....rrrrrrrr....r.',
+           '..rrr..........rrr..',
+           '.....rrrrrrrrrr.....']]
+save([pix(f, CROC_PIX) for f in SPLASH], 'croc_splash', frame_rate=6, loop=False)
+
+# ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
+# stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────
+BLOCK_PIX = {'k': OUTLINE, 'h': (168, 164, 124), 'G': (124, 122, 98), 'g': (84, 84, 68), 'm': (96, 122, 56)}
+BLOCK = ['..kkkkkkkk..',
+         '.kmmmhhhhhk.',
+         'kmmhhhhhhhGk',
+         'kmhGGGGGGGgk',
+         'khGGgGGGgGgk',
+         'khGGGGGGGGgk',
+         'khGgGGGgGGgk',
+         'khGGGGGGGGgk',
+         'khGGGgGGGggk',
+         'kGgggggggggk',
+         '.kgggggggggk',
+         '..kkkkkkkk..']
+save([np.rot90(pix(BLOCK, BLOCK_PIX), -i).copy() for i in range(4)], 'stone_block', frame_rate=10)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

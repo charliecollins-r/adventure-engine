@@ -83,8 +83,8 @@ the first minutes and is reached on screen (she walks off toward it and arrives 
 | `pool` The Spring Pool | the creek's side stream, behind the bamboo | where a stream rises out of limestone: jade water over white sand, dripping fern ledges, orchids | beauty; Pruitt's lesson on spring water (bonus); she can fill the bamboo here too |
 | `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus) |
 | `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
-| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair |
-| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile's eyes in the open water (drawn in code) | danger: the crocodile at the water's edge (owner, Dec 18 2026: get too close to the edge and it gets you): the clay path is the floor and safe; the grass bank is the edge, walked onto only on a Move, Hand or the bamboo on the bank or the pond; a Look at the bank reads the slide marks |
+| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs two steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
+| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile in the open water (drawn in code: eyes, snout and back above the water, its body dark below; round 7 drew it twice as tall, and a lunging sheet with a bow wave) | danger: the crocodile at the water's edge (owner, Dec 18 2026: get too close to the edge and it gets you): the clay path is the floor and safe; the grass bank is the edge, walked onto only on a Move, Hand or the bamboo on the bank or the pond; a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way) |
 
 No item moved: the main chain stays as short as it was. The fruit is a second way to Energy, not a gate.
 
@@ -175,17 +175,19 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
 | Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
-| Ancient History | ruin, Hand or Move on the stair | a block rocks under her boot and bounces down past her | the stair comes down with her |
-| Water Lily | old reservoir, walking onto the bank at the water's edge (Move, Hand or the bamboo on the bank or the pond) | the bank's slide marks (Look); the first time onto the edge the crocodile comes for the bank and she backs off up the path | the crocodile |
+| Ancient History | ruin, Hand or Move on the stair | she climbs two steps; a block rocks under her boot and bounces down past her (shown), she backs down | the same climb, the stair goes, she slides to its foot and collapses there |
+| Water Lily | old reservoir, walking onto the bank at the water's edge (Move, Hand or the bamboo on the bank or the pond) | Tito ("a lagarto as long as my canoe"), the croc in plain sight, the bank's Look; the first time onto the edge the crocodile lunges in beside her with a bow wave and a splash, and she backs off up the path | played on screen: it comes up the bank to her, a splash and a shake, she is pulled in, it turns away, then the card |
 | Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
 
-Don Tito warns about the snake, raw water and the river ("What should I watch out for?").
+Don Tito warns about the snake, raw water and the river ("What should I watch out for?"), and since round 7 the ruin's
+loose steps and the crocodile in the old pond, and points her to the fallen fruit in his grove (unvoiced, voice pending).
 
 ## Score
 
 21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
-white smoke 1, the flash 2) and eight bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
-the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit) as `bonus: true` points.
+white smoke 1, the flash 2) and ten bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
+the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit; since round 7, Dec 19
+2026, the stela and the reservoir's bank) as `bonus: true` points.
 
 ## The intro (about 12 s, `setting.intro_scenes`)
 

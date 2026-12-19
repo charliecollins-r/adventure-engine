@@ -113,7 +113,7 @@
       }
     },
     "max_score": 21,
-    "max_bonus": 8,
+    "max_bonus": 10,
     "bonus_format": "Pruitt's lessons remembered: {bonus} of {max_bonus}",
     "bonus_none": "Sergeant Pruitt had {max_bonus} more lessons for this valley, if you'd looked.",
     "verb_nudge": true,
@@ -2209,7 +2209,8 @@
             "alpha": 0.1
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_swath.mp3"
     },
     {
       "id": "chicle",
@@ -2228,30 +2229,29 @@
         "nell"
       ],
       "character": {
-        "x": 850,
-        "y": 590,
+        "x": 764,
+        "y": 593,
         "facing": "left",
         "sprite_set": "idle",
         "object_id": "nell"
       },
       "walk_area": {
         "floor": [
-          [852, 592],
-          [845, 582],
+          [775, 582],
           [745, 582],
           [727, 588],
           [602, 588],
-          [590, 586],
-          [583, 582],
+          [586, 584],
           [575, 571],
-          [554, 564],
+          [555, 564],
           [406, 576],
           [298, 568],
           [166, 587],
           [164, 600],
-          [226, 624],
-          [420, 629],
-          [768, 617]
+          [223, 623],
+          [383, 629],
+          [580, 625],
+          [775, 616]
         ]
       },
       "particles": [
@@ -2369,7 +2369,8 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_chicle.mp3"
     },
     {
       "id": "ruin",
@@ -2382,6 +2383,7 @@
         "stela",
         "fallen_blocks",
         "ruin_roots",
+        "stone_block",
         "ruin_to_fig",
         "ruin_to_aguada",
         "ruin_sulphur",
@@ -2503,7 +2505,8 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_ruin.mp3"
     },
     {
       "id": "aguada",
@@ -2514,9 +2517,12 @@
         "aguada_water",
         "bank",
         "croc",
+        "croc_lunge",
+        "croc_splash",
         "maya_wall",
         "lilies",
         "sky_gap",
+        "hill_steps",
         "aguada_to_ruin",
         "aguada_morpho",
         "aguada_frog",
@@ -2641,7 +2647,8 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/ambient_aguada.mp3"
     }
   ],
   "items": [
@@ -6737,6 +6744,16 @@
                       "type": "message",
                       "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
                       "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                      "speaker": "tito"
                     }
                   ]
                 },
@@ -6914,6 +6931,16 @@
                     {
                       "type": "message",
                       "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
                       "speaker": "tito"
                     }
                   ]
@@ -8015,8 +8042,8 @@
               "type": "set_view",
               "view": "chicle",
               "at": {
-                "x": 850,
-                "y": 590
+                "x": 764,
+                "y": 593
               }
             }
           ]
@@ -8029,8 +8056,8 @@
               "type": "set_view",
               "view": "chicle",
               "at": {
-                "x": 850,
-                "y": 590
+                "x": 764,
+                "y": 593
               }
             }
           ]
@@ -11996,8 +12023,8 @@
       "name": "Yellow butterfly",
       "description": "Yellow butterfly.",
       "position": {
-        "x": 742,
-        "y": 590
+        "x": 884,
+        "y": 240
       },
       "size": {
         "width": 10,
@@ -12377,8 +12404,8 @@
       "name": "Blue morpho",
       "description": "Blue morpho.",
       "position": {
-        "x": 742,
-        "y": 592
+        "x": 292,
+        "y": 188
       },
       "size": {
         "width": 10,
@@ -12509,8 +12536,8 @@
     },
     {
       "id": "pole_ladder",
-      "name": "Climbing pole",
-      "description": "A notched pole leaning on the first tree.",
+      "name": "Pole ladder",
+      "description": "A ladder of poles lashed with vine, leaning on the first tree.",
       "position": {
         "x": 230,
         "y": 230
@@ -12521,7 +12548,7 @@
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
-        "label": "Climbing pole"
+        "label": "Pole ladder"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -12532,7 +12559,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A climbing pole with notches cut for toes. Tito goes up that with a machete in his teeth, at his age."
+              "text": "A ladder of poles lashed with vine, leaning on the first tree. Tito goes up that with a machete in his teeth, at his age."
             }
           ]
         },
@@ -12786,8 +12813,8 @@
         }
       ],
       "walk_to": {
-        "x": 850,
-        "y": 590,
+        "x": 762,
+        "y": 594,
         "facing": "right"
       }
     },
@@ -12825,8 +12852,8 @@
       "name": "Yellow butterfly",
       "description": "Yellow butterfly.",
       "position": {
-        "x": 742,
-        "y": 592
+        "x": 490,
+        "y": 482
       },
       "size": {
         "width": 10,
@@ -12894,8 +12921,63 @@
               "value": "true"
             },
             {
-              "type": "message",
-              "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+              "type": "traverse",
+              "path": [
+                [480, 500],
+                [488, 474]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "stone_block"
+                },
+                {
+                  "type": "move_object",
+                  "object": "stone_block",
+                  "path": [
+                    [512, 498],
+                    [522, 490],
+                    [540, 532],
+                    [552, 526],
+                    [578, 566]
+                  ],
+                  "seconds": 1.2,
+                  "hide_at_end": true,
+                  "fade_out": 0.3
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/stone_tumble.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.3
+                },
+                {
+                  "type": "message",
+                  "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [470, 535]
+                      ],
+                      "seconds": 1.0,
+                      "sprite_set": "walk",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -12919,25 +13001,77 @@
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.2
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [480, 500],
+                        [488, 474]
                       ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "up",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Ancient History",
-                          "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
-                          "sound": "audio/death.mp3"
+                          "type": "show_object",
+                          "object": "stone_block"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stone_block",
+                          "path": [
+                            [512, 498],
+                            [522, 490],
+                            [540, 532],
+                            [552, 526],
+                            [578, 566]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "fade_out": 0.3
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/stone_tumble.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "shake",
+                          "seconds": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.5,
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [470, 535]
+                              ],
+                              "seconds": 0.35,
+                              "sprite_set": "walk",
+                              "facing": "up",
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "collapse",
+                                      "seconds": 5.2
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Ancient History",
+                                      "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                      "sound": "audio/death.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -12964,8 +13098,63 @@
               "value": "true"
             },
             {
-              "type": "message",
-              "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+              "type": "traverse",
+              "path": [
+                [480, 500],
+                [488, 474]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "up",
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "stone_block"
+                },
+                {
+                  "type": "move_object",
+                  "object": "stone_block",
+                  "path": [
+                    [512, 498],
+                    [522, 490],
+                    [540, 532],
+                    [552, 526],
+                    [578, 566]
+                  ],
+                  "seconds": 1.2,
+                  "hide_at_end": true,
+                  "fade_out": 0.3
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/stone_tumble.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "shake",
+                  "seconds": 0.3
+                },
+                {
+                  "type": "message",
+                  "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot."
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [470, 535]
+                      ],
+                      "seconds": 1.0,
+                      "sprite_set": "walk",
+                      "facing": "up"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -12989,25 +13178,77 @@
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 5.2
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [480, 500],
+                        [488, 474]
                       ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "up",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Ancient History",
-                          "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
-                          "sound": "audio/death.mp3"
+                          "type": "show_object",
+                          "object": "stone_block"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stone_block",
+                          "path": [
+                            [512, 498],
+                            [522, 490],
+                            [540, 532],
+                            [552, 526],
+                            [578, 566]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "fade_out": 0.3
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/stone_tumble.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "shake",
+                          "seconds": 1.2
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.5,
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [470, 535]
+                              ],
+                              "seconds": 0.35,
+                              "sprite_set": "walk",
+                              "facing": "up",
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "collapse",
+                                      "seconds": 5.2
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Ancient History",
+                                      "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                      "sound": "audio/death.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -13114,8 +13355,14 @@
           "when": [],
           "then": [
             {
+              "type": "add_score",
+              "id": "lesson_stela",
+              "points": 1,
+              "bonus": true
+            },
+            {
               "type": "message",
-              "text": "A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. People lived here once, a lot of them, and where people lived there was water."
+              "text": "A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. Pruitt's rule for lost country: where people lived, there was water close by. Find their stones and the water isn't far."
             }
           ]
         },
@@ -13220,6 +13467,35 @@
         }
       ],
       "look_range": false
+    },
+    {
+      "id": "stone_block",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 488,
+        "y": 474
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 12,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "ruin_to_fig",
@@ -13383,8 +13659,8 @@
       "name": "Blue morpho",
       "description": "Blue morpho.",
       "position": {
-        "x": 742,
-        "y": 590
+        "x": 194,
+        "y": 262
       },
       "size": {
         "width": 10,
@@ -13462,13 +13738,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -13494,12 +13802,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13529,18 +13847,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -13587,13 +13966,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -13619,12 +14030,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13654,18 +14075,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -13713,13 +14195,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -13745,12 +14259,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13775,18 +14299,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -13850,8 +14435,14 @@
           "when": [],
           "then": [
             {
+              "type": "add_score",
+              "id": "lesson_bank",
+              "points": 1,
+              "bonus": true
+            },
+            {
               "type": "message",
-              "text": "Two slide marks in the clay at the water's edge, each as wide as a wheelbarrow and worn smooth. Something heavy comes out here to lie in the sun, and goes back in. I'll keep to the path."
+              "text": "A rim of bare clay where the water meets the grass, and nothing growing on it. Pruitt's rule for still water in the lowlands: whatever lives in it comes out to lie on a bank like this, so stand two body lengths back from the edge. I'll keep to the path."
             }
           ]
         },
@@ -13881,13 +14472,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -13913,12 +14536,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13948,18 +14581,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -14006,13 +14700,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -14038,12 +14764,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14073,18 +14809,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -14132,13 +14929,45 @@
               "facing": "up",
               "then": [
                 {
+                  "type": "hide_object",
+                  "object": "croc"
+                },
+                {
+                  "type": "show_object",
+                  "object": "croc_lunge"
+                },
+                {
                   "type": "move_object",
-                  "object": "croc",
+                  "object": "croc_lunge",
                   "path": [
-                    [520, 462],
-                    [490, 508]
+                    [594, 514]
                   ],
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "move_object",
+                      "object": "croc_splash",
+                      "path": [
+                        [526, 518]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "croc_splash"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_splash"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "play_sound",
@@ -14164,12 +14993,22 @@
                   "then": [
                     {
                       "type": "move_object",
-                      "object": "croc",
+                      "object": "croc_lunge",
                       "path": [
-                        [490, 508],
-                        [520, 462]
+                        [620, 442]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.0,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14194,18 +15033,79 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 548],
-                        [500, 522]
+                        [480, 548]
                       ],
-                      "seconds": 1.4,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "red_pulse",
-                      "seconds": 1.2
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "croc"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "croc_lunge"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [540, 554]
+                          ],
+                          "seconds": 0.55,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/splash.mp3"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake",
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_splash",
+                              "path": [
+                                [492, 556]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "play_animation",
+                              "object": "croc_splash"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [505, 526]
+                              ],
+                              "seconds": 0.45,
+                              "sprite_set": "walk",
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "croc_lunge",
+                              "path": [
+                                [620, 442]
+                              ],
+                              "seconds": 2.4,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "fade_out": 1.0
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "red_pulse",
+                              "seconds": 1.2
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -14239,8 +15139,8 @@
       "name": "Crocodile",
       "description": "A crocodile's eyes and snout among the lilies.",
       "position": {
-        "x": 520,
-        "y": 462
+        "x": 620,
+        "y": 442
       },
       "size": {
         "width": 80,
@@ -14278,12 +15178,26 @@
           "when": [],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/splash.mp3"
+              "type": "move_object",
+              "object": "croc",
+              "path": [
+                [596, 452]
+              ],
+              "seconds": 2.2,
+              "then": [
+                {
+                  "type": "move_object",
+                  "object": "croc",
+                  "path": [
+                    [620, 442]
+                  ],
+                  "seconds": 2.8
+                }
+              ]
             },
             {
               "type": "message",
-              "text": "I slap the water at the very edge with a stick, to see what it does. It does nothing at all, which is worse."
+              "text": "Reach out and pat it? It's twelve feet of crocodile, and I'm staying on the path. It drifts a yard nearer anyway, to see if I'll change my mind."
             }
           ]
         },
@@ -14317,8 +15231,8 @@
       },
       "sprite": {
         "file": "sprites/croc.png",
-        "frame_width": 34,
-        "frame_height": 6,
+        "frame_width": 68,
+        "frame_height": 11,
         "columns": 12,
         "rows": 1,
         "frame_rate": 3,
@@ -14326,6 +15240,65 @@
         "pass_through": false
       },
       "look_range": false
+    },
+    {
+      "id": "croc_lunge",
+      "name": "Crocodile",
+      "description": "Crocodile.",
+      "position": {
+        "x": 620,
+        "y": 442
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/croc_lunge.png",
+        "frame_width": 68,
+        "frame_height": 11,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "croc_splash",
+      "name": "Splash",
+      "description": "Splash.",
+      "position": {
+        "x": 526,
+        "y": 518
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/croc_splash.png",
+        "frame_width": 20,
+        "frame_height": 10,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "maya_wall",
@@ -14426,7 +15399,59 @@
           "then": [
             {
               "type": "message",
-              "text": "Blue sky, straight up, the first I've seen since I hit the trees. Too small a gap for anyone to see me through it."
+              "text": "A round of blue straight up, framed in leaves like the top of a well. Too small for anyone flying over to see me through it."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "hill_steps",
+      "name": "Path up the hill",
+      "description": "Old steps climbing away from the water into the trees.",
+      "position": {
+        "x": 430,
+        "y": 212
+      },
+      "size": {
+        "width": 90,
+        "height": 95
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Path up the hill"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Old steps climbing away from the water, south and uphill. The river's north."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Old steps climbing away from the water, south and uphill. The river's north."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Worn stone steps, mossy at the edges. They go the wrong way for me."
             }
           ]
         }

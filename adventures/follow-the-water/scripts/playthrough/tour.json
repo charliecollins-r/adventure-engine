@@ -985,7 +985,7 @@
     ],
     "wait": 1500,
     "expect": {
-      "line": "slide marks"
+      "line": "two body lengths"
     }
   },
   {
@@ -1006,7 +1006,10 @@
     "clicks": true,
     "wait": 2200,
     "expect": {
-      "line": "comes for the bank"
+      "line": "comes for the bank",
+      "visible": [
+        "croc_lunge"
+      ]
     }
   },
   {
