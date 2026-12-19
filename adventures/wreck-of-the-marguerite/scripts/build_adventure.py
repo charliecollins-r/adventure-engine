@@ -1986,6 +1986,12 @@ EVENTS = [
     {'id': 'moray_strikes', 'trigger': {'type': 'all_of', 'conditions': [INV('stern'), F('moray_door'),
                                                                           F('moray_warned'), NF('moray_struck')]},
      'effects': MORAY_DEATH},
+    # the moray's flags hold nothing outside the stern, so they never double the search's states there: both start as
+    # "false" (as the floor zone writes it) and the warning is forgotten once she leaves (each visit warns afresh)
+    {'id': 'moray_asleep', 'trigger': {'type': 'any_of', 'conditions': [INV('launch'), NOT_IN('launch')]}, 'one_shot': True,
+     'effects': [SF('moray_door', 'false'), SF('moray_warned', 'false')]},
+    {'id': 'moray_forgets', 'trigger': {'type': 'all_of', 'conditions': [NOT_IN('stern'), F('moray_warned')]},
+     'effects': [SF('moray_warned', 'false')]},
     # the first time on the promenade, under the overhang: Teo makes the boots the obvious next thing
     {'id': 'promenade_first', 'trigger': INV('promenade'), 'one_shot': True,
      'effects': [SEQ(BEAT(SAY("The promenade deck, standing up like a wall, and a porthole open at the top of it.")),

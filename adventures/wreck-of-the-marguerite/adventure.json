@@ -22839,6 +22839,59 @@
       ]
     },
     {
+      "id": "moray_asleep",
+      "trigger": {
+        "type": "any_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "launch"
+          },
+          {
+            "type": "not_in_view",
+            "view": "launch"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "moray_door",
+          "value": "false"
+        },
+        {
+          "type": "set_flag",
+          "flag": "moray_warned",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "moray_forgets",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "not_in_view",
+            "view": "stern"
+          },
+          {
+            "type": "flag_is",
+            "flag": "moray_warned",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "moray_warned",
+          "value": "false"
+        }
+      ]
+    },
+    {
       "id": "promenade_first",
       "trigger": {
         "type": "view_is",
