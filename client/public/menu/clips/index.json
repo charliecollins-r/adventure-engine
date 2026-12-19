@@ -213,7 +213,7 @@
       "showcase": "The Wreck of the Marguerite",
       "room": "The Engine Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"default\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The spanner slips on rust and my arms nearly come off. They wan…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"default\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The spanner slips on rust and my arms nearly come off. They wan…\",\n      \"voice\": \"audio/voice/ida_8fd6f821.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · The Engine Room"
       },
@@ -370,7 +370,7 @@
       "showcase": "Follow the Water",
       "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Cave Mouth"
       },
@@ -490,7 +490,7 @@
       "showcase": "Follow the Water",
       "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [\n    { \"type\": \"has_item\", \"item\": \"torch\" },\n    { \"type\": \"flag_not\", \"flag\": \"crack_warned\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"crack_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I take three steps in. The flame stands up straight and shrinks…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [\n    { \"type\": \"has_item\", \"item\": \"torch\" },\n    { \"type\": \"flag_not\", \"flag\": \"crack_warned\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"crack_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I take three steps in. The flame stands up straight and shrinks…\",\n      \"voice\": \"audio/voice/nell_64c47602.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Cave Mouth"
       },
@@ -1378,7 +1378,7 @@
         "no": "Teo, there's a grouper in the forward doorway the size of a piano."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"item_count\", \"count\": 9 }, … 1 more],\n  \"then\": [\n    { \"type\": \"message\", \"text\": \"Teo, the bag's getting heavy.\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"item_count\", \"count\": 9 }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1406,7 +1406,7 @@
         "no": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"view_is\", \"view\": \"launch\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Canvas, rubber, brass and lead: a hundred and sixty pounds of d…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"view_is\", \"view\": \"launch\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Canvas, rubber, brass and lead: a hundred and sixty pounds of d…\",\n      \"voice\": \"audio/voice/ida_23a8a8f8.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1462,7 +1462,7 @@
         "no": "Teo, the bag's getting heavy."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    { \"type\": \"message\", \"text\": \"Teo, they've set it. What do I do?\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1518,7 +1518,7 @@
         "no": "Bartholomew's hoard is gone from the chandelier: he'll be keeping what's left closer to his chin."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"grouper_roost\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The great chandelier, crusted with coral and still sparkling. S…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"grouper_roost\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The great chandelier, crusted with coral and still sparkling. S…\",\n      \"voice\": \"audio/voice/ida_7a4e479a.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · The Ballroom"
       }
@@ -1546,7 +1546,7 @@
         "no": "The great chandelier, crusted with coral and still sparkling. A fish could live in it."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_hidden\", \"object\": \"grouper_roost\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Bartholomew's hoard is gone from the chandelier: he'll be keepi…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_hidden\", \"object\": \"grouper_roost\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Bartholomew's hoard is gone from the chandelier: he'll be keepi…\",\n      \"voice\": \"audio/voice/ida_86d712a7.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · The Ballroom"
       }
@@ -1765,14 +1765,14 @@
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "meter_below energy 2",
+        "cond": "meter_below energy",
         "verb": "move",
         "obj": "Strangler fig",
         "yes": "Not with my legs like this. I need to eat something first.",
         "no": "Up the inside of the lattice, root over root. My arms will remember this tomorrow."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"meter_below\", \"meter\": \"energy\", \"value\": 2 }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Not with my legs like this. I need to eat something first.\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"meter_below\", \"meter\": \"energy\", \"threshold\": 2 }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Not with my legs like this. I need to eat something first.\",\n      \"voice\": \"audio/voice/nell_eeabe31f.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Strangler Fig"
       }
@@ -1841,7 +1841,7 @@
         "no": "Teo, I've found it. A cylinder, in a tin, dry."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [… 1 before, { \"type\": \"checkpoint_is\", \"value\": \"deep\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Teo, I'm in the deep. The pump's labouring.\"\n    },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [… 1 before, { \"type\": \"checkpoint_is\", \"value\": \"deep\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -2509,7 +2509,7 @@
         "line": "That's for Odile, not me. Here."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"pomme\",\n  \"then\": [\n    … 8 before,\n    { \"type\": \"advance_phase\", \"phase\": \"afternoon\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"pomme\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, … 3 more],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -2963,10 +2963,10 @@
         "obj": "Nell",
         "item": "Boiled water",
         "args": "meter: \"water\", value: \"max\"",
-        "line": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another."
+        "line": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"then\": [\n    … 2 before,\n    { \"type\": \"meter_set\", \"meter\": \"water\", \"value\": \"max\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"water_solved\", \"value\": \"true\" }],\n  \"then\": [\n    … 3 before,\n    { \"type\": \"meter_set\", \"meter\": \"water\", \"value\": \"max\" },\n    … 1 more\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Crash"
       }
