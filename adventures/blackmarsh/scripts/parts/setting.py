@@ -21,8 +21,8 @@ def _count_files(rel, skip=lambda n: False):
     tracked = subprocess.run(['git', 'ls-files', '-z', '--', '.'], cwd=d, capture_output=True, check=True).stdout
     names = [n for n in tracked.decode().split('\0') if n and '/' not in n]
     return sum(1 for n in names if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n))
-# The pictures an agent made through the Gemini API (scripts/prompts/pictures.json, Dec 19 2026 on) are counted apart:
-# the person's count stays the person's.
+# The pictures an agent made through the Gemini API (scripts/prompts/pictures.json, Dec 19 2026 on) are counted apart,
+# so the card says how many of the pictures were the agent's (one line, so the About keeps its six numbers).
 with open(os.path.join(HERE, "prompts", "pictures.json")) as _f:
     _AGENT_MADE = {os.path.basename(_p["out"]) for _p in json.load(_f)["pictures"] if "(discarded)" not in _p["out"]}
 _AGENT_PICTURES = len(_AGENT_MADE)
@@ -137,8 +137,7 @@ adventure = {
         "made_stats_title": "By the numbers",
         "made_stats": [
             {"n": "4", "label": "rooms, and a night run"},
-            {"n": str(_PICTURES), "label": "pictures a person made in Gemini"},
-            {"n": str(_AGENT_PICTURES), "label": "pictures an agent redrew in Gemini"},
+            {"n": str(_PICTURES + _AGENT_PICTURES), "label": f"pictures made in Gemini ({_AGENT_PICTURES} by an agent)"},
             {"n": str(_CAST), "label": "voices a person cast"},
             {"n": "VOICED", "label": "VOICED_LABEL"},
             {"n": "DEATHS", "label": "ways to die"},
