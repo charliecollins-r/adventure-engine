@@ -287,7 +287,7 @@ CLIMAX = POSE('strike', 1.3, facing='left', then=[
 
 # the cat comes down: Amos steps back from the dish, then Commodore leaps from the box to it (move_object) and lands
 # with a thump on the voiced line
-CAT_AT, CAT_EATS = U2(317, 173), U2(172, 214)
+CAT_AT, CAT_EATS = U2(319, 180), U2(172, 214)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
 CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
             MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], 1.0, hide_at_end=True, fade_out=0.05,
                      then=[SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps')])]
