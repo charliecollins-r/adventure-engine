@@ -3524,8 +3524,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           </div>
         </div>
 
-        {/* The wake-up's black hold: clicks do nothing yet (a click there used to queue a room description ahead of the opening) */}
-        {wakeBlack && (
+        {/* The wake-up's black hold: clicks do nothing yet (a click there used to queue a room description ahead of the opening).
+            Not over the opening cinematic, which takes its own clicks (next line, its skip button) */}
+        {wakeBlack && !cinematic && (
           <div data-wake-hold aria-hidden style={{ ...styles.inputLock, cursor: 'default' }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
