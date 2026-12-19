@@ -225,6 +225,12 @@ BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
                     "Floating, I can reach anything. I just can't push anything.")])]
+def UNCLIP_THEN(effects):
+    """The boots off and the lift, then `effects` (a way that wants floating, taken in one click)."""
+    return [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), SF('floated_once'),
+            LIFT('lift', then=list(effects))]
+
+
 BOOTS_ON = [*[IF([INV(r)], [TRAVERSE([SINK_TO[r]], from_here=True, seconds=1.4,
                                      then=[LIFT('settle', [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'),
                                                            *SFX('boots_on')])])])
@@ -574,8 +580,12 @@ promenade_objs = [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
                       "diver came up to it. Somebody's ghost net is fouled across it."), [ST('ghost_net', 'default')]),
         I('look', SAY("The open porthole. My way inside.")),
-        I('hand', SAY(NEED_FLOAT), [BOOTED]),
-        I('move', SAY(NEED_FLOAT), [BOOTED]),
+        # one click, Move or Hand, once the net is cut (owner, Dec 19 2026: it used to want the boots off first,
+        # then a second click): booted, she unclips them, lifts, and floats in
+        I('hand', SAY(NEED_FLOAT), [BOOTED, ST('ghost_net', 'default')]),
+        I('move', SAY(NEED_FLOAT), [BOOTED, ST('ghost_net', 'default')]),
+        I('hand', UNCLIP_THEN(INTO_SHIP), [BOOTED]),
+        I('move', UNCLIP_THEN(INTO_SHIP), [BOOTED]),
         I('hand', NET_SNAG, [ST('ghost_net', 'default')]),
         I('move', NET_SNAG, [ST('ghost_net', 'default')]),
         I('hand', INTO_SHIP), I('move', INTO_SHIP),

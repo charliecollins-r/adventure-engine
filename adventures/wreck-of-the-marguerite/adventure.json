@@ -11803,6 +11803,11 @@
               "type": "flag_not",
               "flag": "afloat",
               "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "ghost_net",
+              "state": "default"
             }
           ],
           "then": [
@@ -11819,12 +11824,159 @@
               "type": "flag_not",
               "flag": "afloat",
               "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "ghost_net",
+              "state": "default"
             }
           ],
           "then": [
             {
               "type": "message",
               "text": "I'd have to float up to it. Boots off."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "float"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/boots_off.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "floated_once",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "facing": "down",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.83
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [482, 440],
+                    [482, 320]
+                  ],
+                  "seconds": 1.4,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 290,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [207, 281],
+                        [230, 420],
+                        [290, 600]
+                      ],
+                      "seconds": 2.8,
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "float"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/boots_off.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "floated_once",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "facing": "down",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.83
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [482, 440],
+                    [482, 320]
+                  ],
+                  "seconds": 1.4,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 290,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [207, 281],
+                        [230, 420],
+                        [290, 600]
+                      ],
+                      "seconds": 2.8,
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
