@@ -14,6 +14,7 @@ import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
 import { CharacterSprite } from './CharacterSprite';
 import { IntroCinematic } from './IntroCinematic';
+import { introSkipLands } from '../engine/introTimeline';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
@@ -2335,7 +2336,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setStandingUp(false);
   }, []);
   /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
-  const handleIntroComplete = useCallback(() => {
+  const handleIntroComplete = useCallback((skipped = false) => {
     setShowIntro(false);
     if (!prologueActive || !prologue) {
       engine.beginGame();   // the game proper starts as the cinematic ends (held back at mount, see introHolds)
@@ -2347,7 +2348,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
     // a cold open whose last shot cuts straight into play needs no fade; otherwise fade up from its black
-    if (!adventure.setting.intro_scenes?.length || adventure.setting.intro_scenes.slice(-1)[0]?.transition !== 'cut') setPrologueFade(true);
+    // (a skipped cinematic has faded to black whatever its last transition, so the prologue fades up too)
+    if (skipped || !adventure.setting.intro_scenes?.length || adventure.setting.intro_scenes.slice(-1)[0]?.transition !== 'cut') setPrologueFade(true);
     else { setSeamlessCut(true); window.setTimeout(() => setSeamlessCut(false), 400); }
     playPendingSounds();
     bump();
@@ -2396,6 +2398,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     startWake();
     bump();
   }, [engine, prologueActive, adventure, stopVoice, startWake, playPendingSounds, bump]);
+  /** "skip intro" (or Escape) on the opening cinematic: into a playable prologue as if the cinematic had ended (the
+   *  prologue keeps its own skip button), else straight to the start (introSkipLands). */
+  const skipIntro = useCallback(() => {
+    if (introSkipLands(!!(prologueActive && prologue)) === 'prologue') handleIntroComplete(true);
+    else skipPrologue();
+  }, [prologueActive, prologue, handleIntroComplete, skipPrologue]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -3046,8 +3054,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       scenes={adventure.setting.intro_scenes}
       adventureId={adventure.metadata.id}
       title={adventure.setting.intro_title === false ? undefined : adventure.metadata.title}
-      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : handleIntroComplete}
-      onSkip={coopOn ? undefined : skipPrologue}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : () => handleIntroComplete()}
+      onSkip={coopOn ? undefined : skipIntro}
       locked={coopOn}
       engine={engine}
       pixelArt={adventure.setting.pixel_art}
@@ -3079,7 +3087,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       <IntroSequence
         pages={adventure.setting.intro_text}
         title={adventure.metadata.title}
-        onComplete={handleIntroComplete}
+        onComplete={() => handleIntroComplete()}
         onAdvance={coopOn ? () => send({ k: 'intronext' }) : undefined}
         advanceSignal={coopOn ? introPage : undefined}
         backdrop={introBackdrop ? resolveAsset(adventure.metadata.id, introBackdrop) : undefined}
