@@ -9,10 +9,10 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 125,
-    "chars": 16672,
-    "credits_estimate": 10837,
-    "credits_cautious": 36678,
+    "lines": 126,
+    "chars": 16791,
+    "credits_estimate": 10914,
+    "credits_cautious": 36940,
     "draft_lines": 0,
     "draft_chars": 0,
     "draft_credits_estimate": 0
@@ -218,6 +218,19 @@
           "where": [
             "intro_scenes[2].lines[0]"
           ],
+          "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
+          "status": "new",
+          "clip": "intro_narr_06",
+          "install_as": "audio/voice/intro_narr_06.mp3",
+          "chars": 119,
+          "note": "who Pruitt is (owner, Dec 19 2026); recorded in David's voice the same day"
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[1]"
+          ],
           "text": "She walked away from it. Mostly. The rest is up to you.",
           "prompt": "[measured storyteller, unhurried, a little wry] She walked away from it. Mostly. The rest is up to you.",
           "status": "new",
@@ -238,8 +251,8 @@
           "chars": 104
         }
       ],
-      "to_record": 16,
-      "chars": 1732
+      "to_record": 17,
+      "chars": 1851
     },
     "wreck-of-the-marguerite": {
       "locale": "en-GB",

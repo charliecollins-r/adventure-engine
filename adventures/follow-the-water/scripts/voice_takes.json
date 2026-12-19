@@ -128,11 +128,6 @@
    "text": "Green bamboo burns with a bang when the air in the joints heats up. Not that."
   },
   {
-   "take": "audio/voice/source/v2/nell_11fa95d9.mp3",
-   "clip": "nell_11fa95d9",
-   "text": "Past the end of the lane the hill falls away into the treetops."
-  },
-  {
    "take": "audio/voice/source/v2/nell_123c83f4.mp3",
    "clip": "nell_123c83f4",
    "text": "Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own fire."
@@ -873,11 +868,6 @@
    "text": "Warm. I keep it fed with splinters off the spar."
   },
   {
-   "take": "audio/voice/source/v2/nell_7798057d.mp3",
-   "clip": "nell_7798057d",
-   "text": "Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge."
-  },
-  {
    "take": "audio/voice/source/v2/nell_78119c28.mp3",
    "clip": "nell_78119c28",
    "text": "Old steps climbing away from the water, south and uphill. The river's north."
@@ -1086,11 +1076,6 @@
    "take": "audio/voice/source/v2/nell_96bd915f.mp3",
    "clip": "nell_96bd915f",
    "text": "Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark."
-  },
-  {
-   "take": "audio/voice/source/v2/nell_976642e9.mp3",
-   "clip": "nell_976642e9",
-   "text": "Nothing down there but trees and more trees."
   },
   {
    "take": "audio/voice/source/v2/nell_986846c2.mp3",
@@ -2501,6 +2486,11 @@
    "take": "audio/voice/source/v2/nell_f75ceefd.mp3",
    "clip": "nell_f75ceefd",
    "text": "What should I watch out for?"
+  },
+  {
+   "take": "audio/voice/source/v2/intro_narr_06.mp3",
+   "clip": "intro_narr_06",
+   "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found."
   }
  ]
 }

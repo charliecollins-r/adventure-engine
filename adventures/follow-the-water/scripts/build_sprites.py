@@ -546,6 +546,52 @@ TINDER_PIX = {'s': (222, 200, 150), 'S': (168, 140, 98), 'c': (164, 126, 86), 'C
 TINDER = ['...s.S...', '..sS.sS..', '..sCcSs..', '.cCcCcCc.', 'kcCcCcCck']
 save([pix(TINDER, TINDER_PIX, 2)], 'pit_tinder')
 
+
+# the lane south (owner, Dec 19 2026: going to the swath must read as a direction): a strip of torn earth the Cub's
+# tail dragged through the ferns at the bottom of the crash room, its edges flattened fronds, a few pale spruce
+# splinters; one cell per game pixel, the floor's own browns, faded into the painted floor along its top rows
+def trodden_path(w=74, h=46, top=40, seed=7):
+    rng = np.random.default_rng(seed)
+    earth = [(54, 42, 28), (48, 37, 24), (62, 48, 32), (40, 30, 20)]
+    litter, splinter = (92, 84, 48), (196, 170, 120)
+    fern = [(34, 58, 24), (46, 74, 30), (66, 98, 38)]
+    a = np.zeros((h, w, 4), np.uint8)
+    for y in range(h):
+        half = (top + (w - top) * y / (h - 1)) / 2
+        wob = int(round(np.sin(y * 0.45) * 1.5))
+        cx = w / 2 + wob
+        for x in range(w):
+            d = abs(x + 0.5 - cx)
+            if d > half + 3:
+                continue
+            if d > half - 1:                              # a frond pressed flat along the edge
+                if rng.random() < 0.7:
+                    a[y, x] = (*fern[rng.integers(3)], 255)
+                continue
+            if y < 5 and rng.random() < (5 - y) / 6:      # dither into the painted floor
+                continue
+            c = earth[rng.integers(4)] if rng.random() < 0.35 else earth[0]
+            if rng.random() < 0.04:
+                c = litter
+            a[y, x] = (*c, 255)
+    for _ in range(9):                                      # splinters off the spar, lying along the drag
+        y, x = int(rng.integers(6, h - 3)), int(w / 2 + rng.integers(-14, 14))
+        for k in range(int(rng.integers(2, 5))):
+            if 0 <= y + k // 2 < h and a[y + k // 2, x + k, 3]:
+                a[y + k // 2, x + k] = (*splinter, 255)
+    for _ in range(14):                                     # broken frond tips lying across the edges
+        y = int(rng.integers(4, h)); side = rng.choice([-1, 1])
+        half = (top + (w - top) * y / (h - 1)) / 2
+        x0 = int(w / 2 + side * (half - 1))
+        for k in range(int(rng.integers(3, 7))):
+            x = x0 - side * k
+            if 0 <= x < w:
+                a[y, x] = (*fern[1 + (k % 2)], 255)
+    return a
+
+
+save([trodden_path()], 'crash_path')
+
 # ── the jungle's small life, drawn here pixel by pixel: two butterflies resting on flowers, a tree frog that blinks ──
 WINGS = [  # open, half raised, closed (the underside), half
     ['kk.......kk', 'kBBk...kBBk', 'kBBBk.kBBBk', 'kbBBBkBBBbk', '.kbBBkBBbk.', '..kbbkbbk..', '...kk.kk...'],

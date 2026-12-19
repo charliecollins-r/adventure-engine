@@ -356,7 +356,9 @@ crash_objs = [
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
     exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
-             (560, 648, 260, 72), (640, 612, 'down'), [VIEW('swath', at=(480, 640))]),
+             (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))]),
+    # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
+    prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
 ]
 
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
@@ -1022,14 +1024,10 @@ swath_objs = [
         I('hand', SAY("I don't put my hand under a log in this country. Tito would tell me that, if I asked.")),
         U('machete', SAY("Chopping a fallen trunk won't get me anywhere. It's wet right through.")),
     ], look_range=False),
-    obj('lane_end', 'End of the lane', 'Where the lane drops off down the hill.', 420, 390, 130, 70, [
-        I('look', SAY("Past the end of the lane the hill falls away into the treetops.")),
-        I('move', SAY("Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the "
-                      "ridge.")),
-        I('hand', SAY("Nothing down there but trees and more trees.")),
-    ], look_range=False),
-    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (300, 660, 360, 60),
-             (480, 640, 'down'), [VIEW('crash', at=(640, 612))]),
+    # the way back is the opening at the top of the lane (owner, Dec 19 2026: she came down into the swath from the
+    # top of its path, so the crash is back up it); the floor stops short of the far lane, so she walks to its top edge
+    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (420, 385, 140, 75),
+             (490, 548, 'up'), [VIEW('crash', at=(600, 676))]),
 ]
 
 # ── the chicle grove: Tito's tapped trees behind his shelter (beauty; fruit she can eat) ──────────────────────────────
@@ -1511,6 +1509,9 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_03', "Two hundred miles of trees. One engine."),
     ('intro_narr_04', "It picked a poor place to quit."),
     ('intro_narr_05', "She walked away from it. Mostly. The rest is up to you."),
+    # who Pruitt is (owner, Dec 19 2026: "I don't know who Pruitt is"): her first line, "Pruitt's rules, then", pays it off
+    ('intro_narr_06', "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. "
+                      "Water. Fire. Get found."),
 ]
 NL = [NARR(c, t) for c, t in INTRO_LINES]
 
@@ -1559,8 +1560,8 @@ def _plane_scene():
              'color': [156, 152, 144], 'size': 12, 'alpha': 0.85, 'speed': 28, 'delay': crash_at + 0.3},
         ],
         # the joke lands on the cough (2.7 s), the second line on the engine dying and the dive
-        'lines': [{**NL[2], 'pause': 0.4}, {**NL[3], 'pause': 0.8}],
-        'hold': 6.6, 'tail': 0.3,
+        'lines': [{**NL[2], 'pause': 0.2}, {**NL[3], 'pause': 0.5}],
+        'hold': 6.6, 'tail': 0.15,
         # the smoke column out of the trees becomes the smoke off the cowling, on the same spot of the frame
         'transition': 'dissolve', 'transition_seconds': 1.3,
     }
@@ -1593,8 +1594,8 @@ def _strip_scene():
                      'size': 10, 'alpha': 0.22, 'speed': 6},
                     {'type': 'particles', 'motion': 'rise', 'area': [520, 500, 420, 50], 'count': 14, 'color': [176, 104, 72],
                      'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
-        'lines': [{**NL[0], 'pause': 0.9}, {**NL[1], 'pause': 0.4}],
-        'hold': 7.6, 'tail': 0.4,
+        'lines': [{**NL[0], 'pause': 0.2}, {**NL[1], 'pause': 0.2}],
+        'hold': 7.6, 'tail': 0.15,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
@@ -1612,8 +1613,9 @@ INTRO = [
                   'frames': [0], 'scale': 1, 'at': [SIT_AT[0], SIT_AT[1] + 3]},
                  {**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)}],
-     'lines': [{**NL[4], 'pause': 0.5}],
-     'hold': 3.4, 'tail': 0.3, 'transition': 'cut'},
+     # Pruitt's rules first, over her sitting under the wing, then the hand-over to the player
+     'lines': [{**NL[5], 'pause': 0.2}, {**NL[4], 'pause': 0.2}],
+     'hold': 3.4, 'tail': 0.15, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────

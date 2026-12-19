@@ -275,16 +275,16 @@
           {
             "text": "Flores, in the Petén. March, 1953.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 0.9
+            "pause": 0.2
           },
           {
             "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
             "voice": "audio/voice/intro_narr_02.mp3",
-            "pause": 0.4
+            "pause": 0.2
           }
         ],
         "hold": 7.6,
-        "tail": 0.4,
+        "tail": 0.15,
         "transition": "dissolve",
         "transition_seconds": 1.4
       },
@@ -459,16 +459,16 @@
           {
             "text": "Two hundred miles of trees. One engine.",
             "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 0.4
+            "pause": 0.2
           },
           {
             "text": "It picked a poor place to quit.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.8
+            "pause": 0.5
           }
         ],
         "hold": 6.6,
-        "tail": 0.3,
+        "tail": 0.15,
         "transition": "dissolve",
         "transition_seconds": 1.3
       },
@@ -525,13 +525,18 @@
         ],
         "lines": [
           {
+            "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
+            "voice": "audio/voice/intro_narr_06.mp3",
+            "pause": 0.2
+          },
+          {
             "text": "She walked away from it. Mostly. The rest is up to you.",
             "voice": "audio/voice/intro_narr_05.mp3",
-            "pause": 0.5
+            "pause": 0.2
           }
         ],
         "hold": 3.4,
-        "tail": 0.3,
+        "tail": 0.15,
         "transition": "cut"
       }
     ],
@@ -590,6 +595,7 @@
         "to_fig",
         "to_trail",
         "crash_to_swath",
+        "crash_path",
         "crash_morpho",
         "crash_sulphur",
         "nell",
@@ -622,12 +628,21 @@
           [225, 584],
           [233, 574],
           [244, 569],
-          [427, 568],
-          [439, 570],
-          [452, 580],
+          [435, 569],
+          [446, 574],
+          [454, 584],
           [454, 616],
-          [564, 616],
-          [710, 600]
+          [544, 616],
+          [563, 622],
+          [571, 632],
+          [571, 641],
+          [560, 684],
+          [639, 684],
+          [627, 637],
+          [627, 627],
+          [635, 617],
+          [646, 612],
+          [708, 601]
         ]
       },
       "particles": [
@@ -2426,7 +2441,6 @@
         "snapped_trees",
         "broken_stumps",
         "fallen_log",
-        "lane_end",
         "swath_to_crash",
         "jumbie_beads",
         "swath_sulphur",
@@ -4847,12 +4861,12 @@
       "name": "The lane the Cub cut",
       "description": "The lane of broken trees the Cub tore coming in.",
       "position": {
-        "x": 560,
-        "y": 648
+        "x": 520,
+        "y": 688
       },
       "size": {
-        "width": 260,
-        "height": 72
+        "width": 160,
+        "height": 32
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -4880,8 +4894,8 @@
               "type": "set_view",
               "view": "swath",
               "at": {
-                "x": 480,
-                "y": 640
+                "x": 490,
+                "y": 548
               }
             }
           ]
@@ -4894,18 +4908,48 @@
               "type": "set_view",
               "view": "swath",
               "at": {
-                "x": 480,
-                "y": 640
+                "x": 490,
+                "y": 548
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 640,
-        "y": 596,
+        "x": 600,
+        "y": 676,
         "facing": "down"
       }
+    },
+    {
+      "id": "crash_path",
+      "name": "Lane",
+      "description": "Lane.",
+      "position": {
+        "x": 600,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/crash_path.png",
+        "frame_width": 74,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
     },
     {
       "id": "crash_morpho",
@@ -14261,71 +14305,16 @@
       "look_range": false
     },
     {
-      "id": "lane_end",
-      "name": "End of the lane",
-      "description": "Where the lane drops off down the hill.",
-      "position": {
-        "x": 420,
-        "y": 390
-      },
-      "size": {
-        "width": 130,
-        "height": 70
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "End of the lane"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Past the end of the lane the hill falls away into the treetops.",
-              "voice": "audio/voice/nell_11fa95d9.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "move",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge.",
-              "voice": "audio/voice/nell_7798057d.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing down there but trees and more trees.",
-              "voice": "audio/voice/nell_976642e9.mp3"
-            }
-          ]
-        }
-      ],
-      "look_range": false
-    },
-    {
       "id": "swath_to_crash",
       "name": "Back to the crash",
       "description": "The lane back up to the Cub.",
       "position": {
-        "x": 300,
-        "y": 660
+        "x": 420,
+        "y": 385
       },
       "size": {
-        "width": 360,
-        "height": 60
+        "width": 140,
+        "height": 75
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -14353,8 +14342,8 @@
               "type": "set_view",
               "view": "crash",
               "at": {
-                "x": 640,
-                "y": 596
+                "x": 600,
+                "y": 676
               }
             }
           ]
@@ -14367,17 +14356,17 @@
               "type": "set_view",
               "view": "crash",
               "at": {
-                "x": 640,
-                "y": 596
+                "x": 600,
+                "y": 676
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 480,
-        "y": 640,
-        "facing": "down"
+        "x": 490,
+        "y": 548,
+        "facing": "up"
       }
     },
     {
