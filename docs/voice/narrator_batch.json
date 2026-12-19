@@ -1,5 +1,5 @@
 {
-  "_note": "The narrator batch (owner, Dec 18 2026: one narrator for every adventure's opening narration and death cards). Every line Older Joe reads across the nine adventures: each game's death cards (game_over reason; the title is shown, not read), its opening captions (setting.intro_scenes narration lines; radio and spoken lines stay with their characters) and The Harvest's voiced tutorial tips (Silas takes). One take per line, each its own generation, never retried; `prompt` is the text with its acting cue in square brackets (direction, not spoken); `text` is the line exactly as the game shows it, for the takes file (tools/advkit/voice.py: take -> clip). status: new (no voice yet), re-record (voiced by another voice: Blackmarsh's cards by 'Robert - Measured Thriller Narrator', The Harvest's tips by Silas; the text is unchanged), recorded (already Older Joe, not counted). Install each take at `install_as` (and `also_install_as`); Blackmarsh attaches voices by exact text from audio/voice/voices.json, The Harvest's first floor by NARRATED(clip) and opening.py by tip id, the other generators by a voice field once the clip exists. Credits: 0.65 a character (Eleven v4 library voices, Dec 16 2026), 2.2 the cautious bound (Dec 5 2026). Written by a script from each adventure.json; nothing has been sent to ElevenLabs.",
+  "_note": "The narrator batch (owner, Dec 18 2026: one narrator for every adventure's opening narration and death cards). Every line Older Joe reads across the nine adventures: each game's death cards (game_over reason; the title is shown, not read), its opening captions (setting.intro_scenes narration lines; radio and spoken lines stay with their characters) and The Harvest's voiced tutorial tips (Silas takes). One take per line, each its own generation, never retried; `prompt` is the text with its acting cue in square brackets (direction, not spoken); `text` is the line exactly as the game shows it, for the takes file (tools/advkit/voice.py: take -> clip). status: new (no voice yet), re-record (voiced by another voice: Blackmarsh's cards by 'Robert - Measured Thriller Narrator', The Harvest's tips by Silas; the text is unchanged), recorded (already Older Joe, not counted). Install each take at `install_as` (and `also_install_as`); Blackmarsh attaches voices by exact text from audio/voice/voices.json, The Harvest's first floor by NARRATED(clip) and opening.py by tip id, the other generators by a voice field once the clip exists. Credits: 0.65 a character (Eleven v4 library voices, Dec 16 2026), 2.2 the cautious bound (Dec 5 2026). Written by a script from each adventure.json; nothing has been sent to ElevenLabs. Lines kind 'win' are the narrator's closing line on a win card (an epilogue part with narrator: true, after the hero's own words). status draft: written for a game whose generator doesn't use the line yet (the openings and closings of the Dec 19 2026 standard), listed under the game's `drafts` and counted apart (totals.draft_*), never recorded until the generator wires them.",
   "voice": {
     "name": "Older Joe",
     "library_voice_id": "qxePw1S1QmBgjlU3GIy5",
@@ -9,10 +9,13 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 88,
-    "chars": 13923,
-    "credits_estimate": 9050,
-    "credits_cautious": 30631
+    "lines": 91,
+    "chars": 14128,
+    "credits_estimate": 9183,
+    "credits_cautious": 31082,
+    "draft_lines": 29,
+    "draft_chars": 1867,
+    "draft_credits_estimate": 1214
   },
   "games": {
     "follow-the-water": {
@@ -167,40 +170,76 @@
           "where": [
             "intro_scenes[0].lines[0]"
           ],
-          "text": "Maya Mountains, British Honduras, 1953.",
-          "prompt": "[measured storyteller, unhurried] Maya Mountains, British Honduras, 1953.",
+          "text": "Flores, in the Petén. March, 1953.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Flores, in the Petén. March, 1953.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 39
+          "chars": 34
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "The engine coughed. Then it quit.",
-          "prompt": "[measured storyteller, unhurried] The engine coughed. Then it quit.",
+          "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
           "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 33
+          "chars": 64
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[1].lines[0]"
           ],
-          "text": "The pilot, Nell Ferris, walked away from it. Just.",
-          "prompt": "[measured storyteller, unhurried] The pilot, Nell Ferris, walked away from it. Just.",
+          "text": "Two hundred miles of trees. One engine.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Two hundred miles of trees. One engine.",
           "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 50
+          "chars": 39
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[1]"
+          ],
+          "text": "It picked a poor place to quit.",
+          "prompt": "[measured storyteller, unhurried, a little wry] It picked a poor place to quit.",
+          "status": "new",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 31
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[0]"
+          ],
+          "text": "She walked away from it. Mostly. The rest is up to you.",
+          "prompt": "[measured storyteller, unhurried, a little wry] She walked away from it. Mostly. The rest is up to you.",
+          "status": "new",
+          "clip": "intro_narr_05",
+          "install_as": "audio/voice/intro_narr_05.mp3",
+          "chars": 55
+        },
+        {
+          "kind": "win",
+          "where": [
+            "game_over (win) epilogue, narrator part"
+          ],
+          "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her.",
+          "prompt": "[warm, wry storyteller, a closing bow] And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her.",
+          "status": "new",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 104
         }
       ],
-      "to_record": 13,
-      "chars": 1527
+      "to_record": 16,
+      "chars": 1732
     },
     "wreck-of-the-marguerite": {
       "locale": "en-GB",
@@ -593,7 +632,71 @@
         }
       ],
       "to_record": 13,
-      "chars": 2322
+      "chars": 2322,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Gus Mulvaney fixed elevators for a living, and never once broke the law.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Gus Mulvaney fixed elevators for a living, and never once broke the law.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 72
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "His kid brother did. Gus took the twelve years, so Danny wouldn't have to.",
+          "prompt": "[measured storyteller, unhurried, a little wry] His kid brother did. Gus took the twelve years, so Danny wouldn't have to.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 74
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Tonight the bus brings him across the marsh for sixty days in the Hole.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Tonight the bus brings him across the marsh for sixty days in the Hole.",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 71
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Blackmarsh Supermax. Four in the morning.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Blackmarsh Supermax. Four in the morning.",
+          "status": "draft",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 41
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And so Gus Mulvaney left Blackmarsh by a door the asylum forgot it had. Somewhere on D-tier, a toilet is still flushing.",
+          "prompt": "[warm, wry storyteller, a closing bow] And so Gus Mulvaney left Blackmarsh by a door the asylum forgot it had. Somewhere on D-tier, a toilet is still flushing.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 120
+        }
+      ],
+      "draft_lines": 5,
+      "draft_chars": 378
     },
     "as-big-as-it-looks": {
       "locale": "en-GB",
@@ -716,7 +819,71 @@
         }
       ],
       "to_record": 9,
-      "chars": 1682
+      "chars": 1682,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "In the valley of Further, everybody is exactly as big as they look.",
+          "prompt": "[measured storyteller, unhurried, a little wry] In the valley of Further, everybody is exactly as big as they look.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 67
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Which makes delivering the post a peculiar job.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Which makes delivering the post a peculiar job.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 47
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Dot started on Monday. Today she has one letter, for a Mr. Little, at the top of the lane.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Dot started on Monday. Today she has one letter, for a Mr. Little, at the top of the lane.",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 90
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Nobody has told her how big Mr. Little is.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Nobody has told her how big Mr. Little is.",
+          "status": "draft",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 42
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And so the post got through in Further, as it always does, in the end. Mind how you go.",
+          "prompt": "[warm, wry storyteller, a closing bow] And so the post got through in Further, as it always does, in the end. Mind how you go.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 87
+        }
+      ],
+      "draft_lines": 5,
+      "draft_chars": 333
     },
     "halfmoon-ledge": {
       "locale": "en-US",
@@ -814,7 +981,71 @@
         }
       ],
       "to_record": 7,
-      "chars": 797
+      "chars": 797,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "The coast of Maine, November 1891.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The coast of Maine, November 1891.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 34
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+          "prompt": "[measured storyteller, unhurried, a little wry] For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 104
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Tonight he dozed off halfway through a complaint.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Tonight he dozed off halfway through a complaint.",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 49
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "The light is dark, and a schooner is steering for it.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The light is dark, and a schooner is steering for it.",
+          "status": "draft",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 53
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+          "prompt": "[warm, wry storyteller, a closing bow] And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 103
+        }
+      ],
+      "draft_lines": 5,
+      "draft_chars": 343
     },
     "tilly-and-the-attic-door": {
       "locale": "en-US",
@@ -845,7 +1076,71 @@
         }
       ],
       "to_record": 2,
-      "chars": 97
+      "chars": 97,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "A rainy evening at Grandpa's house.",
+          "prompt": "[warm, gentle storyteller, unhurried] A rainy evening at Grandpa's house.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 35
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "All week, Tilly has wondered what is behind the little round door in the attic.",
+          "prompt": "[warm, gentle storyteller, unhurried] All week, Tilly has wondered what is behind the little round door in the attic.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 79
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Click! Grandpa locks the round door and creaks off downstairs.",
+          "prompt": "[warm, gentle storyteller, unhurried] Click! Grandpa locks the round door and creaks off downstairs.",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 62
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "He says it only opens for a very good puzzle-solver.",
+          "prompt": "[warm, gentle storyteller, unhurried] He says it only opens for a very good puzzle-solver.",
+          "status": "draft",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 52
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+          "prompt": "[warm, gentle storyteller, a goodnight smile] And that is how Tilly opened the round door. The cocoa was still warm.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 70
+        }
+      ],
+      "draft_lines": 5,
+      "draft_chars": 298
     },
     "moon-in-the-millpond": {
       "locale": "en-GB",
@@ -957,7 +1252,71 @@
         }
       ],
       "to_record": 8,
-      "chars": 1305
+      "chars": 1305,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Midnight at Hob's watermill.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Midnight at Hob's watermill.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 28
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Tamsin, the miller's girl, should have been asleep hours ago.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Tamsin, the miller's girl, should have been asleep hours ago.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 61
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "The Moon leans down for a sip from the millpond...",
+          "prompt": "[measured storyteller, unhurried, a little wry] The Moon leans down for a sip from the millpond...",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 50
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "...and in she goes.",
+          "prompt": "[measured storyteller, unhurried, a little wry] ...and in she goes.",
+          "status": "draft",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 19
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And so the Moon went home with no hiccups at all, and Tamsin went back to bed, eventually. Sleep well.",
+          "prompt": "[warm, wry storyteller, a closing bow] And so the Moon went home with no hiccups at all, and Tamsin went back to bed, eventually. Sleep well.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 102
+        }
+      ],
+      "draft_lines": 5,
+      "draft_chars": 260
     },
     "the-harvest": {
       "locale": "en-GB",
@@ -1300,7 +1659,59 @@
         }
       ],
       "to_record": 22,
-      "chars": 3809
+      "chars": 3809,
+      "drafts": [
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Low Earth orbit, three hundred miles up.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Low Earth orbit, three hundred miles up.",
+          "status": "draft",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 40
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "The Outrider's pilot has one job today: fix a satellite called LUMEN-7.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The Outrider's pilot has one job today: fix a satellite called LUMEN-7.",
+          "status": "draft",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 71
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "Routine work. It will not stay routine.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Routine work. It will not stay routine.",
+          "status": "draft",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 39
+        },
+        {
+          "kind": "win",
+          "where": [
+            "draft: not in the game yet"
+          ],
+          "text": "And so the Outrider's pilot came home, the long way down. Up above, the stars are back where they belong.",
+          "prompt": "[warm, wry storyteller, a closing bow] And so the Outrider's pilot came home, the long way down. Up above, the stars are back where they belong.",
+          "status": "draft",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 105
+        }
+      ],
+      "draft_lines": 4,
+      "draft_chars": 255
     },
     "wren-and-the-frozen-flame": {
       "locale": "en-US",
