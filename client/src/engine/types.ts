@@ -387,6 +387,9 @@ export interface Meter {
   cost_per_move?: number;
   /** HUD look: "pips" (one dot per point, default) or "bar". */
   style?: 'pips' | 'bar';
+  /** With pips: how many points each pip holds (default 1). A pip fills partway as its points go, so a 20-point
+   *  meter with `pip_value: 4` is five squares a quarter at a time: a long range the eye still reads at a glance. */
+  pip_value?: number;
   color?: string;
   /** The hover popover on the HUD gauge: what the meter tracks and how to keep it up, in a sentence or two
    *  ("Every walk to another place costs a drop. Drink boiled water, or the vine at the fig."). Without it the

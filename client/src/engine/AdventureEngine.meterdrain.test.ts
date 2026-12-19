@@ -39,4 +39,11 @@ describe('a meter drained on a timer', () => {
     expect(e.getMeterValue('air')).toBe(7);
     expect(e.getMeters()[0].alert).toBeUndefined();
   });
+
+  it('passes pip_value on to the gauge, and leaves it off at 1', () => {
+    const a = adventure();
+    (a.meters as { pip_value?: number }[])[0].pip_value = 4;
+    expect(new AdventureEngine(a).getMeters()[0].pipValue).toBe(4);
+    expect(new AdventureEngine(adventure()).getMeters()[0].pipValue).toBeUndefined();
+  });
 });

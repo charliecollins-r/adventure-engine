@@ -40,6 +40,7 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
         const color = hot ? '#e65a3c' : (m.color ?? '#9ad0e0');
         const fresh = flash[m.id] && Date.now() - flash[m.id] < 1200;
         const pct = (100 * m.value) / Math.max(1, m.max);
+        const per = Math.max(1, Math.round(m.pipValue ?? 1));
         const say = m.tip ?? (m.perMove ? `Every trip to another place uses ${m.perMove === 1 ? 'one' : m.perMove}. Keep it topped up.` : '');
         return (
           <div key={m.id} data-meter={m.id} data-value={m.value} data-low={low || undefined} data-alert={m.alert || undefined} tabIndex={0}
@@ -56,11 +57,16 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
                 ? <span style={{ display: 'inline-block', width: pip * 9, height: Math.round(pip * 0.8), border: `1px solid ${color}`, borderRadius: 3, background: 'rgba(0,0,0,0.4)' }}>
                     <span style={{ display: 'block', height: '100%', width: `${pct}%`, background: color, borderRadius: 2, transition: 'width 0.4s ease' }} />
                   </span>
-                : Array.from({ length: m.max }, (_, i) => (
-                    <span key={i} style={{ display: 'inline-block', width: pip, height: pip, borderRadius: Math.round(pip * 0.3),
-                      background: i < m.value ? color : 'rgba(0,0,0,0.35)', border: `1px solid ${i < m.value ? 'rgba(255,255,255,0.35)' : color}`,
-                      transition: 'background 0.3s ease' }} />
-                  ))}
+                : Array.from({ length: Math.ceil(m.max / per) }, (_, i) => {
+                    // a pip holds `per` points (meter.pip_value) and fills from the bottom as they go
+                    const fill = Math.max(0, Math.min(1, (m.value - i * per) / Math.min(per, m.max - i * per)));
+                    return (
+                      <span key={i} data-pip-fill={Math.round(fill * 100)} style={{ display: 'inline-block', width: pip, height: pip, borderRadius: Math.round(pip * 0.3),
+                        border: `1px solid ${fill > 0 ? 'rgba(255,255,255,0.35)' : color}`, transition: 'background 0.3s ease',
+                        background: fill >= 1 ? color : fill <= 0 ? 'rgba(0,0,0,0.35)'
+                          : `linear-gradient(to top, ${color} ${fill * 100}%, rgba(0,0,0,0.35) ${fill * 100}%)` }} />
+                    );
+                  })}
             </span>
             <span style={{ fontFamily: 'Georgia, serif', fontSize: Math.round(u * 0.8), color: hot ? '#ff8a6a' : '#b8a888', fontVariantNumeric: 'tabular-nums' }}>{m.value}/{m.max}</span>
             {open === m.id && (

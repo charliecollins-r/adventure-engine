@@ -1781,6 +1781,7 @@ A **meter** is a counter on the HUD with a maximum: breath, a lung-sac, a countd
 | `active_when` | When it costs and can run out (default always) |
 | `visible_when` | When the HUD shows it (default: while active) |
 | `style`, `color` | `"pips"` (a dot per point, default) or `"bar"` |
+| `pip_value` | With pips, the points each pip holds (default 1): a pip fills from the bottom as its points go, so `max` 20 with `pip_value` 4 is five squares that empty a quarter at a time. A long meter (generous for a first-time player) still reads at a glance |
 | `tip` | The hover popover on the HUD gauge: what the meter tracks and how to keep it up, a sentence or two. Without it the popover gives the value and, for a meter with `cost_per_move`, that travel uses it up. In full screen the meters are a panel of their own at the top left that never fades with the HUD; a meter pulses as its value changes and glows red while low (at or under its highest warning, else a third of `max`) |
 | `alert_when` | Conditions: while they hold, the HUD gauge glows red and pulses as it does when low, so the player sees at once that something is draining it (a leaking hose, a spreading fire). It changes only the gauge; drain it with `meter_add` (on a timer: a repeatable event on a `cycle_is` phase, below) |
 | `warnings[]` | `{at, message?, sound?}`: given once each time the value drops to `at` or below |

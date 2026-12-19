@@ -79,7 +79,7 @@ export const JOURNAL_PINNED_MAX = 50;
 export interface Checkpoint { id: string; label: string; noUndo: boolean; snap: EngineSnapshot }
 
 /** A meter as the HUD draws it. */
-export interface MeterView { id: string; label: string; value: number; max: number; style: 'pips' | 'bar'; color?: string; tip?: string; perMove?: number; lowAt?: number; alert?: boolean }
+export interface MeterView { id: string; label: string; value: number; max: number; style: 'pips' | 'bar'; color?: string; tip?: string; perMove?: number; lowAt?: number; alert?: boolean; pipValue?: number }
 
 /** What the rhythm widget plays and expects. */
 export interface RhythmSetup { phrases: string[]; beatMs: number; longMs: number; maxErrors: number; hint: boolean; config: RhythmConfig }
@@ -1536,7 +1536,7 @@ export class AdventureEngine {
     return (this.adventure.meters ?? [])
       .filter((m) => this.evaluateConditions(m.visible_when ?? m.active_when))
       .map((m) => ({ id: m.id, label: m.label ?? m.id, value: this.meterValues[m.id] ?? 0, max: m.max, style: m.style ?? 'pips', color: m.color,
-        tip: m.tip, perMove: m.cost_per_move,
+        tip: m.tip, perMove: m.cost_per_move, ...(m.pip_value && m.pip_value > 1 ? { pipValue: m.pip_value } : {}),
         // "low" from the meter's own first warning, else a third of its range
         lowAt: m.warnings?.length ? Math.max(...m.warnings.map((w) => w.at)) : Math.ceil(m.max / 3),
         // meter.alert_when: drawn like a low meter while it holds (something is draining it)
