@@ -9,13 +9,13 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 100,
-    "chars": 14793,
-    "credits_estimate": 9615,
-    "credits_cautious": 32545,
-    "draft_lines": 19,
-    "draft_chars": 1156,
-    "draft_credits_estimate": 751
+    "lines": 112,
+    "chars": 15618,
+    "credits_estimate": 10152,
+    "credits_cautious": 34360,
+    "draft_lines": 9,
+    "draft_chars": 515,
+    "draft_credits_estimate": 335
   },
   "games": {
     "follow-the-water": {
@@ -947,7 +947,7 @@
             "intro_scenes[0].lines[0]"
           ],
           "text": "The coast of Maine, November 1891.",
-          "prompt": "[measured storyteller, unhurried] The coast of Maine, November 1891.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The coast of Maine, November 1891.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
@@ -958,37 +958,9 @@
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "Halfmoon Ledge Light, dark for the first time in nineteen years.",
-          "prompt": "[measured storyteller, unhurried] Halfmoon Ledge Light, dark for the first time in nineteen years.",
-          "status": "new",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 64
-        }
-      ],
-      "to_record": 7,
-      "chars": 797,
-      "drafts": [
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "The coast of Maine, November 1891.",
-          "prompt": "[measured storyteller, unhurried, a little wry] The coast of Maine, November 1891.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 34
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
           "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
           "prompt": "[measured storyteller, unhurried, a little wry] For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
-          "status": "draft",
+          "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
           "chars": 104
@@ -996,11 +968,11 @@
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[0]"
           ],
           "text": "Tonight he dozed off halfway through a complaint.",
           "prompt": "[measured storyteller, unhurried, a little wry] Tonight he dozed off halfway through a complaint.",
-          "status": "draft",
+          "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
           "chars": 49
@@ -1008,30 +980,33 @@
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[1]"
           ],
-          "text": "The light is dark, and a schooner is steering for it.",
-          "prompt": "[measured storyteller, unhurried, a little wry] The light is dark, and a schooner is steering for it.",
-          "status": "draft",
+          "text": "The lamp did not wait up for him.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The lamp did not wait up for him.",
+          "status": "new",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 53
+          "chars": 33
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
           "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
           "prompt": "[warm, wry storyteller, a closing bow] And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
-          "status": "draft",
+          "status": "new",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
           "chars": 103
         }
       ],
-      "draft_lines": 5,
-      "draft_chars": 343
+      "to_record": 10,
+      "chars": 1022,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "tilly-and-the-attic-door": {
       "locale": "en-US",
@@ -1042,7 +1017,7 @@
             "intro_scenes[0].lines[0]"
           ],
           "text": "A rainy evening at Grandpa's house.",
-          "prompt": "[warm, gentle storyteller, unhurried] A rainy evening at Grandpa's house.",
+          "prompt": "[measured storyteller, unhurried, a little wry] A rainy evening at Grandpa's house.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
@@ -1053,37 +1028,9 @@
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-          "prompt": "[warm, gentle storyteller, unhurried] Click! Grandpa locks the round door and creaks off downstairs.",
-          "status": "new",
-          "clip": "intro_narr_02",
-          "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 62
-        }
-      ],
-      "to_record": 2,
-      "chars": 97,
-      "drafts": [
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
-          "text": "A rainy evening at Grandpa's house.",
-          "prompt": "[warm, gentle storyteller, unhurried] A rainy evening at Grandpa's house.",
-          "status": "draft",
-          "clip": "intro_narr_01",
-          "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 35
-        },
-        {
-          "kind": "intro",
-          "where": [
-            "draft: not in the game yet"
-          ],
           "text": "All week, Tilly has wondered what is behind the little round door in the attic.",
-          "prompt": "[warm, gentle storyteller, unhurried] All week, Tilly has wondered what is behind the little round door in the attic.",
-          "status": "draft",
+          "prompt": "[measured storyteller, unhurried, a little wry] All week, Tilly has wondered what is behind the little round door in the attic.",
+          "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
           "chars": 79
@@ -1091,11 +1038,11 @@
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[1].lines[0]"
           ],
           "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-          "prompt": "[warm, gentle storyteller, unhurried] Click! Grandpa locks the round door and creaks off downstairs.",
-          "status": "draft",
+          "prompt": "[measured storyteller, unhurried, a little wry] Click! Grandpa locks the round door and creaks off downstairs.",
+          "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
           "chars": 62
@@ -1103,30 +1050,33 @@
         {
           "kind": "intro",
           "where": [
-            "draft: not in the game yet"
+            "intro_scenes[2].lines[0]"
           ],
-          "text": "He says it only opens for a very good puzzle-solver.",
-          "prompt": "[warm, gentle storyteller, unhurried] He says it only opens for a very good puzzle-solver.",
-          "status": "draft",
+          "text": "Now it's just Tilly, Biscuit, and the rain.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Now it's just Tilly, Biscuit, and the rain.",
+          "status": "new",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 52
+          "chars": 43
         },
         {
           "kind": "win",
           "where": [
-            "draft: not in the game yet"
+            "game_over (win) epilogue, narrator part"
           ],
           "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
-          "prompt": "[warm, gentle storyteller, a goodnight smile] And that is how Tilly opened the round door. The cocoa was still warm.",
-          "status": "draft",
+          "prompt": "[warm, wry storyteller, a closing bow] And that is how Tilly opened the round door. The cocoa was still warm.",
+          "status": "new",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
           "chars": 70
         }
       ],
-      "draft_lines": 5,
-      "draft_chars": 298
+      "to_record": 5,
+      "chars": 289,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     },
     "moon-in-the-millpond": {
       "locale": "en-GB",
@@ -1714,10 +1664,85 @@
           "clip": "death_well_thats_one_way_to_get_a_flame",
           "install_as": "audio/voice/death_well_thats_one_way_to_get_a_flame.mp3",
           "chars": 128
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "Master Oda's dragon farm. A cold night in spring.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Master Oda's dragon farm. A cold night in spring.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 49
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 91
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[0]"
+          ],
+          "text": "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
+          "prompt": "[measured storyteller, unhurried, a little wry] One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
+          "status": "new",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 68
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[1]"
+          ],
+          "text": "Sometime before dawn, the fire went out.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Sometime before dawn, the fire went out.",
+          "status": "new",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 40
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[0]"
+          ],
+          "text": "Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
+          "status": "new",
+          "clip": "intro_narr_05",
+          "install_as": "audio/voice/intro_narr_05.mp3",
+          "chars": 75
+        },
+        {
+          "kind": "win",
+          "where": [
+            "game_over (win) epilogue, narrator part"
+          ],
+          "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
+          "prompt": "[warm, wry storyteller, a closing bow] And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
+          "status": "new",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 85
         }
       ],
-      "to_record": 1,
-      "chars": 128
+      "to_record": 7,
+      "chars": 536,
+      "drafts": [],
+      "draft_lines": 0,
+      "draft_chars": 0
     }
   }
 }
