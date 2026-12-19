@@ -110,7 +110,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {
@@ -209,7 +209,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {
@@ -461,7 +461,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {

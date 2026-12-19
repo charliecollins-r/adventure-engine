@@ -1,12 +1,14 @@
 # The Wreck of the Marguerite — design
 
 **Audience:** grown-up adventure players, King's Quest V level (the owner, Dec 17 2026: tone, difficulty and danger,
-never adult themes or gore). **Danger:** seven ways to die, each fair: the hazard is seen or said first, and the first
-careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card in Ida's voice that ends on
-what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
+never adult themes or gore). **Danger:** nine ways to die, each fair: the hazard is seen or said first, and the first
+careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card the narrator reads to the
+player ("you") that ends on what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
 ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
 Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
-(A Second Sinking); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
+(A Second Sinking), the moray under the stern's rudder (The Landlord: walk up to its door and it lunges, short of
+her the first time, and she backs off; walk up again and it bites the hose), and the scorpionfish on a crate lid in
+the hold (Not a Rock: a Look shows a lump that blinks; the first reach only warns); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
 stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
@@ -52,7 +54,8 @@ says what happened and asks someone to tell his girl he stayed on purpose. Sully
 | **Boots on** (walking) | `idle`, `walk` (a heavy, deliberate diver's walk), `talk` | the room's `walk_area`: the sand, the deck, the wall that is now a floor | anything that needs purchase: prying, turning a spanner, hammering, standing in the deep |
 | **Boots off** (floating) | `float` (her `walk` is `swim`: a slow side-on breaststroke), no footsteps | `walk_area_variants` on the flag `afloat`: the same floor plus the high places (the porthole, the bunk, the roost, the shaft, the air pocket's ledge), `motion: "smooth"` | reaching high things, going up a shaft |
 
-Boots come off and on with two HUD buttons (`setting.actions`: **Boots off**, **Boots on**), which run
+Boots come off and on with one big button bottom left, key **B** (`setting.actions` with `prominent: true` and
+`key: "B"`: **Boots off**, **Boots on**; Dec 19 2026, it used to hide in the top corner), which run
 `unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
 Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
 promenade, under the overhang of the hull. Exits that need one mode say so in the other: "I'd bob straight back up:
@@ -104,13 +107,18 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 
 1. **Launch.** Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
    doll) and the one thing her mother remembered: "safe where the fire lives and the sea can't reach". Teo gives the
-   signal hammer (two taps all's well, three haul me up) and the knife, and says he'll send anything she needs down
+   signal hammer (two taps all's well, three haul me up) and the knife (both lie in plain sight on the bench by the
+   ladder: the first foothold, a sprite that reads as something to take; Dec 19 2026), and says he'll send anything she needs down
    the shot line in his basket. Down the ladder.
 2. **Bow: the leak.** A hiss: the hose coupling weeps bubbles and Air falls each move (`meters` Air, `active_when`
    the leak). Talk to the shot line: Teo sends a clamp down in the basket; take it, use it on herself. This teaches the
    meter, the basket and the speaking line.
 3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
-   float up, cut the net with the knife, float through.
+   float up, cut the net with the knife, float through. Teo has said where boots off is safe (his "What do I need to
+   know?", and on her first arrival here: "Under it you can unclip your boots and float up"). She comes into the stair
+   hall through the open brass porthole in its upper left wall (the same porthole seen from inside, open onto lit
+   water; a glazed one beside it), drifting down to the floor; going out, she floats up and through it. Her air hose
+   runs out of that porthole, as in every room it runs from the opening she came in by.
 4. **Staircase hub.** The deck plan (close-up) says where things are: cabins forward past the ballroom, the purser off
    the music salon, wireless and bridge up the shaft, the engine and boiler rooms below, reached from the galley's
    provisions hatch. "Where the fire lives" = the boiler room.

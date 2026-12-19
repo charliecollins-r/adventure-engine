@@ -452,6 +452,16 @@
             "fade": 0
           },
           {
+            "file": "sprites/prop_tools.png",
+            "frame_width": 26,
+            "frame_height": 14,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [712, 428],
+            "fade": 0
+          },
+          {
             "file": "sprites/ida_idle.png",
             "frame_width": 58,
             "frame_height": 95,
@@ -466,11 +476,13 @@
         ]
       }
     ],
-    "item_tip": "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it on myself. Talk to me to talk to Teo on the line.",
+    "item_tip": "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it on myself. Talk to me to talk to Teo on the line. The Boots button, bottom left (or B), takes my weighted boots off and on.",
     "actions": [
       {
         "id": "boots_off",
         "label": "Boots off",
+        "prominent": true,
+        "key": "B",
         "title": "Unclip the weighted boots and float",
         "when": [
           {
@@ -591,6 +603,8 @@
       {
         "id": "boots_off_open",
         "label": "Boots off",
+        "prominent": true,
+        "key": "B",
         "title": "Unclip the weighted boots and float",
         "when": [
           {
@@ -694,6 +708,8 @@
       {
         "id": "boots_on",
         "label": "Boots on",
+        "prominent": true,
+        "key": "B",
         "title": "Clip the weighted boots back on and stand",
         "when": [
           {
@@ -1923,6 +1939,7 @@
         "wheelhouse",
         "corbett_launch",
         "island",
+        "tools_bench",
         "ladder",
         "ida"
       ],
@@ -2081,8 +2098,9 @@
       "background_key": "descent",
       "background_file": "backgrounds/descent.webp",
       "objects": [
-        "descent_fish_2",
-        "descent_fish_1",
+        "descent_jelly_3",
+        "descent_barracuda_2",
+        "descent_jacks_1",
         "descent_turtle_0",
         "shot_line",
         "launch_hull",
@@ -2342,8 +2360,8 @@
       "background_key": "bow",
       "background_file": "backgrounds/bow.webp",
       "objects": [
-        "bow_fish_2",
-        "bow_fish_1",
+        "bow_parrotfish_2",
+        "bow_jacks_1",
         "bow_ray_0",
         "basket_line",
         "basket",
@@ -2361,7 +2379,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [60, 0],
+          "from": [778, 0],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -2631,8 +2649,8 @@
       "background_key": "promenade",
       "background_file": "backgrounds/promenade.webp",
       "objects": [
-        "promenade_fish_2",
-        "promenade_fish_1",
+        "promenade_jelly_2",
+        "promenade_angelfish_1",
         "promenade_fish_0",
         "porthole",
         "ghost_net",
@@ -2653,7 +2671,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 120],
+          "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -2778,7 +2796,7 @@
       ],
       "hints": [
         {
-          "text": "The open porthole is my way in. I'll have to take my boots off to float up to it, and cut the net with my knife.",
+          "text": "The open porthole is my way in. Boots off (the Boots button, or B) to float up to it, then cut the net with my knife.",
           "nudge": "Up there: a way in."
         },
         {
@@ -2962,8 +2980,8 @@
       "background_file": "backgrounds/funnel.webp",
       "objects": [
         "funnel_fish_2",
-        "funnel_fish_1",
-        "funnel_fish_0",
+        "funnel_parrotfish_1",
+        "funnel_jacks_0",
         "funnel_obj",
         "funnel_mouth",
         "grouper_out",
@@ -2980,7 +2998,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 140],
+          "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -3220,8 +3238,7 @@
       "background_key": "stern",
       "background_file": "backgrounds/stern.webp",
       "objects": [
-        "stern_fish_2",
-        "stern_fish_1",
+        "stern_barracuda_1",
         "stern_turtle_0",
         "stern_hull",
         "screws",
@@ -3230,6 +3247,8 @@
         "sully_charge",
         "sully_point",
         "stern_to_funnel",
+        "moray",
+        "moray_lunge",
         "ida",
         "stern_hull_hammer"
       ],
@@ -3240,7 +3259,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 140],
+          "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -3269,6 +3288,17 @@
           [311, 549],
           [301, 543],
           [296, 536]
+        ],
+        "zones": [
+          {
+            "flag": "moray_door",
+            "region": [
+              [735, 600],
+              [860, 600],
+              [860, 700],
+              [735, 700]
+            ]
+          }
         ]
       },
       "particles": [
@@ -3314,6 +3344,35 @@
             200,
             240,
             235
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 640,
+            "y": 380,
+            "width": 240,
+            "height": 300
+          },
+          "count": 50,
+          "angle": -88,
+          "spread": 18,
+          "speed": 110,
+          "sway": 8,
+          "period": [1, 2],
+          "size": [1, 3],
+          "opacity": 0.9,
+          "color": [
+            230,
+            250,
+            255
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "moray_bit",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -3471,10 +3530,11 @@
       "background_file": "backgrounds/staircase.webp",
       "objects": [
         "staircase_fish_1",
-        "staircase_fish_0",
+        "staircase_angelfish_0",
         "deck_plan",
         "shaft",
-        "skylight",
+        "hall_porthole",
+        "glazed_porthole",
         "balustrade",
         "to_ballroom",
         "to_dining",
@@ -3488,7 +3548,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 300],
+          "from": [207, 131],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -3797,8 +3857,8 @@
         "flicker": false,
         "lights": [
           {
-            "x": 0.25,
-            "y": 0.15,
+            "x": 0.22,
+            "y": 0.18,
             "radius": 0.3,
             "color": [
               210,
@@ -3820,7 +3880,7 @@
       "background_file": "backgrounds/ballroom.webp",
       "objects": [
         "ballroom_fish_1",
-        "ballroom_fish_0",
+        "ballroom_jacks_0",
         "grouper",
         "grouper_roost",
         "grouper_lunge",
@@ -3839,7 +3899,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 690],
+          "from": [40, 690],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -4200,7 +4260,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [80, 200],
+          "from": [95, 400],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -4485,7 +4545,7 @@
       "background_file": "backgrounds/dining.webp",
       "objects": [
         "dining_fish_1",
-        "dining_fish_0",
+        "dining_angelfish_0",
         "cutlery",
         "tables",
         "dining_portholes",
@@ -4500,7 +4560,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [40, 200],
+          "from": [55, 360],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -4787,8 +4847,9 @@
       "background_key": "galley",
       "background_file": "backgrounds/galley.webp",
       "objects": [
+        "galley_fish_2",
         "galley_fish_1",
-        "galley_fish_0",
+        "galley_lobster_0",
         "crock",
         "biscuit_tins",
         "pans",
@@ -4804,7 +4865,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [80, 200],
+          "from": [95, 330],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -5113,7 +5174,7 @@
       "background_file": "backgrounds/music.webp",
       "objects": [
         "music_fish_1",
-        "music_fish_0",
+        "music_angelfish_0",
         "dictating",
         "cylinder_rack",
         "piano",
@@ -5128,7 +5189,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 250],
+          "from": [60, 330],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -5420,8 +5481,9 @@
       "background_key": "purser",
       "background_file": "backgrounds/purser.webp",
       "objects": [
+        "purser_fish_2",
         "purser_fish_1",
-        "purser_fish_0",
+        "purser_octopus_0",
         "ledger",
         "pigeonholes",
         "safe",
@@ -5436,7 +5498,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 300],
+          "from": [35, 380],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -5720,7 +5782,7 @@
       "background_file": "backgrounds/wireless.webp",
       "objects": [
         "wireless_fish_1",
-        "wireless_fish_0",
+        "wireless_parrotfish_0",
         "morse_chart",
         "card_gone",
         "spike",
@@ -5736,7 +5798,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [190, 500],
+          "from": [215, 655],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -6028,7 +6090,7 @@
       "background_file": "backgrounds/bridge.webp",
       "objects": [
         "bridge_fish_1",
-        "bridge_fish_0",
+        "bridge_jacks_0",
         "telegraph",
         "log",
         "master_door",
@@ -6044,7 +6106,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 250],
+          "from": [35, 360],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -6324,10 +6386,12 @@
       "background_key": "hold",
       "background_file": "backgrounds/hold.webp",
       "objects": [
+        "hold_lobster_2",
         "hold_fish_1",
         "hold_fish_0",
         "motor_car",
         "hold_crates",
+        "scorpionfish",
         "hold_ladder",
         "hold_to_engine",
         "ida",
@@ -6340,7 +6404,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [190, 0],
+          "from": [112, 30],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -6650,7 +6714,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [100, 150],
+          "from": [105, 380],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -6956,7 +7020,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [100, 200],
+          "from": [110, 330],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -8989,6 +9053,11 @@
                       "type": "message",
                       "text": "And the basket. Anything you need, I send it down the basket line at the bow. Anything you want brought up, same way.",
                       "speaker": "teo"
+                    },
+                    {
+                      "type": "message",
+                      "text": "And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out in the open, never: a diver without her weights goes up like a cork.",
+                      "speaker": "teo"
                     }
                   ]
                 },
@@ -9666,6 +9735,94 @@
       "look_range": false
     },
     {
+      "id": "tools_bench",
+      "name": "Hammer and knife",
+      "description": "Teo's signal hammer and a knife, on the bench.",
+      "position": {
+        "x": 712,
+        "y": 428
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hammer and knife"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down without them."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "hammer"
+            },
+            {
+              "type": "add_item",
+              "item": "knife"
+            },
+            {
+              "type": "set_flag",
+              "flag": "tools",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Hammer on my belt, knife in its sheath."
+            },
+            {
+              "type": "message",
+              "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
+              "speaker": "teo"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 712,
+        "y": 620,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_tools.png",
+        "frame_width": 26,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "edge_ok": [
+          "bottom"
+        ]
+      },
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "tools",
+          "value": "true"
+        }
+      ],
+      "look_range": false
+    },
+    {
       "id": "ladder",
       "name": "Diving ladder",
       "description": "The ladder over the side.",
@@ -9706,7 +9863,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without my hammer and knife. Teo has them."
+              "text": "Not without my hammer and knife. They're on the bench."
             }
           ]
         },
@@ -9722,7 +9879,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without my hammer and knife. Teo has them."
+              "text": "Not without my hammer and knife. They're on the bench."
             }
           ]
         },
@@ -11737,7 +11894,7 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 270,
+                    "x": 290,
                     "y": 640
                   },
                   "walk_in": false
@@ -11745,10 +11902,11 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [232, 215],
-                    [270, 600]
+                    [207, 281],
+                    [230, 420],
+                    [290, 600]
                   ],
-                  "seconds": 2.6,
+                  "seconds": 2.8,
                   "facing": "down"
                 }
               ]
@@ -11771,7 +11929,7 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 270,
+                    "x": 290,
                     "y": 640
                   },
                   "walk_in": false
@@ -11779,10 +11937,11 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [232, 215],
-                    [270, 600]
+                    [207, 281],
+                    [230, 420],
+                    [290, 600]
                   ],
-                  "seconds": 2.6,
+                  "seconds": 2.8,
                   "facing": "down"
                 }
               ]
@@ -13639,6 +13798,149 @@
       "look_range": false
     },
     {
+      "id": "moray",
+      "name": "Moray eel",
+      "description": "A moray eel in a hole in the reef.",
+      "position": {
+        "x": 862,
+        "y": 505
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Moray eel"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "moray_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A moray, green as a bottle, in a hole in the reef by the rudder. It opens and shuts its mouth at me, over and over: that's just how they breathe, Teo says. It's also how they bite."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The moray, back in its hole, opening and shutting that mouth. I know what's in it now."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Good afternoon, sir. It gapes at me. I'll take that as a no."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_sound",
+              "sound": "audio/whoosh.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I lift a glove toward it, and it snaps at the water between us, quick as a trap. Put my hand in front of that mouth? I'll admire it from here."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fight a moray on its own doorstep with Teo's father's knife? No."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Knock on its door? It already knows I'm here."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 660,
+        "y": 640,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/moray.png",
+        "frame_width": 55,
+        "frame_height": 21,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "scale": 2.0,
+        "flip": true,
+        "edge_ok": [
+          "right"
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "moray_lunge",
+      "name": "Moray eel",
+      "description": "Moray eel.",
+      "position": {
+        "x": 862,
+        "y": 505
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/moray_lunge.png",
+        "frame_width": 55,
+        "frame_height": 21,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "flip": true,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "deck_plan",
       "name": "Deck plan",
       "description": "A framed deck plan of the ship.",
@@ -13825,20 +14127,20 @@
       "look_range": false
     },
     {
-      "id": "skylight",
-      "name": "Dome",
-      "description": "The glass dome over the stair hall.",
+      "id": "hall_porthole",
+      "name": "Open porthole",
+      "description": "The open porthole I came in by, high on the wall.",
       "position": {
-        "x": 70,
-        "y": 0
+        "x": 128,
+        "y": 40
       },
       "size": {
-        "width": 300,
-        "height": 200
+        "width": 160,
+        "height": 180
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
-        "label": "Dome"
+        "label": "Open porthole"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -13849,7 +14151,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to the promenade deck, for a diver who can float."
+              "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the promenade deck out there, and my hose going back through to Teo."
             }
           ]
         },
@@ -13865,7 +14167,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Up through the dome's missing pane is the way out, but I'd have to float up to it. Boots off."
+              "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off."
             }
           ]
         },
@@ -13881,7 +14183,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Up through the dome's missing pane is the way out, but I'd have to float up to it. Boots off."
+              "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off."
             }
           ]
         },
@@ -13892,10 +14194,10 @@
             {
               "type": "traverse",
               "path": [
-                [240, 300],
-                [232, 215]
+                [207, 331],
+                [207, 281]
               ],
-              "seconds": 1.6,
+              "seconds": 1.2,
               "then": [
                 {
                   "type": "set_view",
@@ -13926,10 +14228,10 @@
             {
               "type": "traverse",
               "path": [
-                [240, 300],
-                [232, 215]
+                [207, 331],
+                [207, 281]
               ],
-              "seconds": 1.6,
+              "seconds": 1.2,
               "then": [
                 {
                   "type": "set_view",
@@ -13955,10 +14257,52 @@
         }
       ],
       "walk_to": {
-        "x": 240,
-        "y": 300,
+        "x": 207,
+        "y": 331,
         "facing": "up"
       },
+      "look_range": false
+    },
+    {
+      "id": "glazed_porthole",
+      "name": "Glazed porthole",
+      "description": "A porthole with its glass still in.",
+      "position": {
+        "x": 298,
+        "y": 77
+      },
+      "size": {
+        "width": 90,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Glazed porthole"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Its neighbour still has its glass, thick and green as a bottle. From the deck it was the one on the left of my way in. From in here, it's on the right."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Screwed tight, and the glass is an inch thick. One way in is plenty."
+            }
+          ]
+        }
+      ],
       "look_range": false
     },
     {
@@ -16131,13 +16475,47 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "hold",
-              "at": {
-                "x": 260,
-                "y": 620
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [572, 628],
+                [742, 612]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [742, 612],
+                    [742, 830]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "rope",
+                  "hide_at_end": true,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "hold",
+                      "at": {
+                        "x": 196,
+                        "y": 616
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [92, 150],
+                        [196, 604]
+                      ],
+                      "seconds": 2.6,
+                      "sprite_set": "rope",
+                      "facing": "right"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -16146,13 +16524,47 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "hold",
-              "at": {
-                "x": 260,
-                "y": 620
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [572, 628],
+                [742, 612]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [742, 612],
+                    [742, 830]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "rope",
+                  "hide_at_end": true,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "hold",
+                      "at": {
+                        "x": 196,
+                        "y": 616
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [92, 150],
+                        [196, 604]
+                      ],
+                      "seconds": 2.6,
+                      "sprite_set": "rope",
+                      "facing": "right"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -16416,7 +16828,19 @@
               "at": {
                 "x": 476,
                 "y": 620
-              }
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [70, 700],
+                [330, 700],
+                [476, 640]
+              ],
+              "seconds": 2.4,
+              "sprite_set": "walk",
+              "facing": "right"
             }
           ]
         },
@@ -16430,7 +16854,19 @@
               "at": {
                 "x": 476,
                 "y": 620
-              }
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [70, 700],
+                [330, 700],
+                [476, 640]
+              ],
+              "seconds": 2.4,
+              "sprite_set": "walk",
+              "facing": "right"
             }
           ]
         }
@@ -17884,16 +18320,159 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "scorpion_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst. On the top one sits a lump of weedy rock that I'd swear just blinked."
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst."
+              "text": "Crates, stencilled SAINT ILSE, and on the top one a scorpionfish pretending to be a rock again. It's very good at it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "scorpion_warned",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "scorpion_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I reach for the top crate, and the weedy lump on its lid flares open like a fan: spines up, mouth open, a scorpionfish that was a rock a moment ago. I snatch my glove back with an inch to spare."
+                }
+              ],
+              "else": [
+                {
+                  "type": "visual_cue",
+                  "cue": "shake"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Not a Rock",
+                          "reason": "You reach for the crate again, and the weedy lump on its lid turns out to have opinions. A scorpionfish's spines go through canvas like a sail needle, the pain folds you in two, and nobody climbs a ladder like that. On a wreck, a rock with eyes is not a rock.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "sink",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Not a Rock",
+                          "reason": "You reach for the crate again, and the weedy lump on its lid turns out to have opinions. A scorpionfish's spines go through canvas like a sail needle, the pain folds you in two, and nobody climbs a ladder like that. On a wreck, a rock with eyes is not a rock.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "crowbar",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Prise open a crate of swollen peaches, under a scorpionfish? Not for all the peaches in Saint Ilse."
             }
           ]
         }
       ],
       "look_range": false
+    },
+    {
+      "id": "scorpionfish",
+      "name": "Scorpionfish",
+      "description": "Scorpionfish.",
+      "position": {
+        "x": 322,
+        "y": 466
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/scorpionfish.png",
+        "frame_width": 16,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
     },
     {
       "id": "hold_ladder",
@@ -17929,13 +18508,49 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "galley",
-              "at": {
-                "x": 572,
-                "y": 628
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [196, 604],
+                [92, 150],
+                [72, -30]
+              ],
+              "seconds": 2.6,
+              "sprite_set": "rope",
+              "facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 572,
+                    "y": 628
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [742, 830],
+                    [742, 612]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "rope",
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [742, 612],
+                        [572, 628]
+                      ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "facing": "left"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -17944,20 +18559,56 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "galley",
-              "at": {
-                "x": 572,
-                "y": 628
-              },
-              "walk_in": false
+              "type": "traverse",
+              "path": [
+                [196, 604],
+                [92, 150],
+                [72, -30]
+              ],
+              "seconds": 2.6,
+              "sprite_set": "rope",
+              "facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 572,
+                    "y": 628
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [742, 830],
+                    [742, 612]
+                  ],
+                  "seconds": 1.6,
+                  "sprite_set": "rope",
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [742, 612],
+                        [572, 628]
+                      ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "facing": "left"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 224,
-        "y": 608,
+        "x": 196,
+        "y": 616,
         "facing": "up"
       },
       "look_range": false
@@ -19376,11 +20027,69 @@
       "initially_visible": true
     },
     {
-      "id": "descent_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "descent_jacks_1",
+      "name": "Jacks",
+      "description": "Jacks.",
       "position": {
         "x": 300,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/jacks.png",
+        "frame_width": 145,
+        "frame_height": 18,
+        "columns": 82,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "descent_barracuda_2",
+      "name": "Barracuda",
+      "description": "Barracuda.",
+      "position": {
+        "x": 700,
+        "y": 360
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/barracuda.png",
+        "frame_width": 72,
+        "frame_height": 8,
+        "columns": 82,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "descent_jelly_3",
+      "name": "Jellyfish",
+      "description": "Jellyfish.",
+      "position": {
+        "x": 610,
         "y": 200
       },
       "size": {
@@ -19392,41 +20101,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/jelly.png",
+        "frame_width": 9,
+        "frame_height": 20,
+        "columns": 16,
         "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "descent_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 326,
-        "y": 214
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3,
         "scale": 2.0,
         "pass_through": true
       },
@@ -19463,12 +20143,12 @@
       "initially_visible": true
     },
     {
-      "id": "bow_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "bow_jacks_1",
+      "name": "Jacks",
+      "description": "Jacks.",
       "position": {
-        "x": 210,
-        "y": 250
+        "x": 560,
+        "y": 130
       },
       "size": {
         "width": 10,
@@ -19479,12 +20159,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/jacks.png",
+        "frame_width": 145,
+        "frame_height": 18,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "scale": 2.0,
         "pass_through": true,
         "flip": true
@@ -19493,12 +20173,12 @@
       "initially_visible": true
     },
     {
-      "id": "bow_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "bow_parrotfish_2",
+      "name": "Parrotfish",
+      "description": "Parrotfish.",
       "position": {
-        "x": 236,
-        "y": 240
+        "x": 200,
+        "y": 470
       },
       "size": {
         "width": 10,
@@ -19509,15 +20189,14 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/parrotfish.png",
+        "frame_width": 93,
+        "frame_height": 11,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -19552,9 +20231,9 @@
       "initially_visible": true
     },
     {
-      "id": "promenade_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "promenade_angelfish_1",
+      "name": "Angelfish",
+      "description": "Angelfish.",
       "position": {
         "x": 860,
         "y": 330
@@ -19568,12 +20247,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/angelfish.png",
+        "frame_width": 75,
+        "frame_height": 10,
+        "columns": 66,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true,
         "flip": true
@@ -19582,12 +20261,12 @@
       "initially_visible": true
     },
     {
-      "id": "promenade_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "promenade_jelly_2",
+      "name": "Jellyfish",
+      "description": "Jellyfish.",
       "position": {
-        "x": 884,
-        "y": 344
+        "x": 120,
+        "y": 120
       },
       "size": {
         "width": 10,
@@ -19598,26 +20277,25 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/jelly.png",
+        "frame_width": 9,
+        "frame_height": 20,
+        "columns": 16,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
     },
     {
-      "id": "funnel_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "funnel_jacks_0",
+      "name": "Jacks",
+      "description": "Jacks.",
       "position": {
-        "x": 700,
-        "y": 150
+        "x": 420,
+        "y": 120
       },
       "size": {
         "width": 10,
@@ -19628,26 +20306,25 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/jacks.png",
+        "frame_width": 145,
+        "frame_height": 18,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
     },
     {
-      "id": "funnel_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "funnel_parrotfish_1",
+      "name": "Parrotfish",
+      "description": "Parrotfish.",
       "position": {
-        "x": 724,
-        "y": 166
+        "x": 760,
+        "y": 520
       },
       "size": {
         "width": 10,
@@ -19658,12 +20335,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/parrotfish.png",
+        "frame_width": 93,
+        "frame_height": 11,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true,
         "flip": true
@@ -19731,12 +20408,12 @@
       "initially_visible": true
     },
     {
-      "id": "stern_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "stern_barracuda_1",
+      "name": "Barracuda",
+      "description": "Barracuda.",
       "position": {
-        "x": 160,
-        "y": 200
+        "x": 190,
+        "y": 270
       },
       "size": {
         "width": 10,
@@ -19747,12 +20424,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/barracuda.png",
+        "frame_width": 72,
+        "frame_height": 8,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3,
         "scale": 2.0,
         "pass_through": true
       },
@@ -19760,40 +20437,11 @@
       "initially_visible": true
     },
     {
-      "id": "stern_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "staircase_angelfish_0",
+      "name": "Angelfish",
+      "description": "Angelfish.",
       "position": {
-        "x": 184,
-        "y": 214
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "staircase_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 620,
+        "x": 640,
         "y": 250
       },
       "size": {
@@ -19805,12 +20453,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/angelfish.png",
+        "frame_width": 75,
+        "frame_height": 10,
+        "columns": 66,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true,
         "flip": true
@@ -19848,12 +20496,12 @@
       "initially_visible": true
     },
     {
-      "id": "ballroom_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "ballroom_jacks_0",
+      "name": "Jacks",
+      "description": "Jacks.",
       "position": {
-        "x": 560,
-        "y": 160
+        "x": 470,
+        "y": 150
       },
       "size": {
         "width": 10,
@@ -19864,15 +20512,14 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/jacks.png",
+        "frame_width": 145,
+        "frame_height": 18,
+        "columns": 82,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -19966,12 +20613,12 @@
       "initially_visible": true
     },
     {
-      "id": "dining_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "dining_angelfish_0",
+      "name": "Angelfish",
+      "description": "Angelfish.",
       "position": {
         "x": 450,
-        "y": 200
+        "y": 210
       },
       "size": {
         "width": 10,
@@ -19982,12 +20629,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/angelfish.png",
+        "frame_width": 75,
+        "frame_height": 10,
+        "columns": 66,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true
       },
@@ -20025,12 +20672,12 @@
       "initially_visible": true
     },
     {
-      "id": "galley_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "galley_lobster_0",
+      "name": "Lobster",
+      "description": "Lobster.",
       "position": {
-        "x": 500,
-        "y": 230
+        "x": 735,
+        "y": 436
       },
       "size": {
         "width": 10,
@@ -20041,15 +20688,14 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/lobster.png",
+        "frame_width": 20,
+        "frame_height": 14,
+        "columns": 1,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -20084,12 +20730,12 @@
       "initially_visible": true
     },
     {
-      "id": "music_fish_0",
+      "id": "galley_fish_2",
       "name": "Fish",
       "description": "Fish.",
       "position": {
-        "x": 380,
-        "y": 200
+        "x": 500,
+        "y": 230
       },
       "size": {
         "width": 10,
@@ -20106,6 +20752,36 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "music_angelfish_0",
+      "name": "Angelfish",
+      "description": "Angelfish.",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/angelfish.png",
+        "frame_width": 75,
+        "frame_height": 10,
+        "columns": 66,
+        "rows": 1,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true
       },
@@ -20143,12 +20819,12 @@
       "initially_visible": true
     },
     {
-      "id": "purser_fish_0",
-      "name": "Fish",
-      "description": "Fish.",
+      "id": "purser_octopus_0",
+      "name": "Octopus",
+      "description": "Octopus.",
       "position": {
-        "x": 500,
-        "y": 250
+        "x": 200,
+        "y": 226
       },
       "size": {
         "width": 10,
@@ -20159,15 +20835,14 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
+        "file": "sprites/octopus.png",
+        "frame_width": 13,
+        "frame_height": 9,
+        "columns": 1,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -20202,12 +20877,12 @@
       "initially_visible": true
     },
     {
-      "id": "wireless_fish_0",
+      "id": "purser_fish_2",
       "name": "Fish",
       "description": "Fish.",
       "position": {
-        "x": 560,
-        "y": 140
+        "x": 500,
+        "y": 250
       },
       "size": {
         "width": 10,
@@ -20224,6 +20899,36 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "wireless_parrotfish_0",
+      "name": "Parrotfish",
+      "description": "Parrotfish.",
+      "position": {
+        "x": 640,
+        "y": 140
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/parrotfish.png",
+        "frame_width": 93,
+        "frame_height": 11,
+        "columns": 82,
+        "rows": 1,
+        "frame_rate": 5,
         "scale": 2.0,
         "pass_through": true
       },
@@ -20261,7 +20966,37 @@
       "initially_visible": true
     },
     {
-      "id": "bridge_fish_0",
+      "id": "bridge_jacks_0",
+      "name": "Jacks",
+      "description": "Jacks.",
+      "position": {
+        "x": 470,
+        "y": 120
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/jacks.png",
+        "frame_width": 145,
+        "frame_height": 18,
+        "columns": 82,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "bridge_fish_1",
       "name": "Fish",
       "description": "Fish.",
       "position": {
@@ -20285,36 +21020,6 @@
         "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "bridge_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 640,
-        "y": 120
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -20374,6 +21079,36 @@
         "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hold_lobster_2",
+      "name": "Lobster",
+      "description": "Lobster.",
+      "position": {
+        "x": 875,
+        "y": 585
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lobster.png",
+        "frame_width": 20,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -20522,7 +21257,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 140],
+          "from": [0, 520],
           "sag": 60,
           "color": [
             30,
@@ -20562,7 +21297,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 140],
+          "from": [0, 520],
           "sag": 60,
           "color": [
             30,
@@ -20602,7 +21337,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [100, 150],
+          "from": [105, 380],
           "sag": 60,
           "color": [
             30,
@@ -20642,7 +21377,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [100, 150],
+          "from": [105, 380],
           "sag": 60,
           "color": [
             30,
@@ -20682,7 +21417,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [100, 150],
+          "from": [105, 380],
           "sag": 60,
           "color": [
             30,
@@ -20722,7 +21457,7 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [190, 0],
+          "from": [112, 30],
           "sag": 60,
           "color": [
             30,
@@ -20763,7 +21498,7 @@
         "pass_through": true,
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
-          "from": [100, 200],
+          "from": [110, 330],
           "sag": 60,
           "color": [
             30,
@@ -21912,6 +22647,226 @@
           "type": "set_checkpoint",
           "id": "deep",
           "text": "the hold"
+        }
+      ]
+    },
+    {
+      "id": "moray_warns",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "stern"
+          },
+          {
+            "type": "flag_is",
+            "flag": "moray_door",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "moray_warned",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "moray_warned",
+          "value": "true"
+        },
+        {
+          "type": "set_flag",
+          "flag": "moray_door",
+          "value": "false"
+        },
+        {
+          "type": "hide_object",
+          "object": "moray"
+        },
+        {
+          "type": "show_object",
+          "object": "moray_lunge"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/whoosh.mp3"
+        },
+        {
+          "type": "visual_cue",
+          "cue": "shake",
+          "seconds": 0.4
+        },
+        {
+          "type": "message",
+          "text": "Something green and as thick as my leg comes out of the reef at my faceplate, jaws wide, and stops a hand short. A moray. I back off with my heart in my helmet."
+        },
+        {
+          "type": "traverse",
+          "path": [
+            [660, 640]
+          ],
+          "seconds": 0.8,
+          "from_here": true,
+          "facing": "right",
+          "then": [
+            {
+              "type": "hide_object",
+              "object": "moray_lunge"
+            },
+            {
+              "type": "show_object",
+              "object": "moray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moray_strikes",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "stern"
+          },
+          {
+            "type": "flag_is",
+            "flag": "moray_door",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "moray_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "moray_struck",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "moray_struck",
+          "value": "true"
+        },
+        {
+          "type": "hide_object",
+          "object": "moray"
+        },
+        {
+          "type": "show_object",
+          "object": "moray_lunge"
+        },
+        {
+          "type": "set_flag",
+          "flag": "moray_bit",
+          "value": "true"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/whoosh.mp3"
+        },
+        {
+          "type": "visual_cue",
+          "cue": "shake",
+          "seconds": 0.8
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/clang.mp3"
+        },
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "collapse",
+                  "seconds": 1.4
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "The Landlord",
+                  "reason": "You walk back up to the moray's door. It has lived under that rudder since before you were born, and it says so: one lunge, and your air hose is in two pieces. A moray's hole is its house. Admire it from two body lengths off, and let it keep it.",
+                  "sound": "audio/death.mp3"
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sink",
+                  "seconds": 1.4
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "The Landlord",
+                  "reason": "You walk back up to the moray's door. It has lived under that rudder since before you were born, and it says so: one lunge, and your air hose is in two pieces. A moray's hole is its house. Admire it from two body lengths off, and let it keep it.",
+                  "sound": "audio/death.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promenade_first",
+      "trigger": {
+        "type": "view_is",
+        "view": "promenade"
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The promenade deck, standing up like a wall, and a porthole open at the top of it."
+                }
+              ]
+            },
+            {
+              "wait": 0.4,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "That overhang's her deck above you. Under it you can unclip your boots and float up. Boots off, and only there.",
+                  "speaker": "teo",
+                  "style": "radio"
+                }
+              ]
+            }
+          ],
+          "in_view": true
         }
       ]
     },

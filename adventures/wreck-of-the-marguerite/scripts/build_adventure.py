@@ -245,11 +245,11 @@ BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
                  staging=lambda card: [*SFX('boots_off'), SET_CHAR(sprite_set='float'),
                                        TRAVERSE([(480, -120)], 1.6, 'float', hide_at_end=True, then=[card])])
 ACTIONS = [
-    {'id': 'boots_off', 'label': 'Boots off', 'title': 'Unclip the weighted boots and float',
+    {'id': 'boots_off', 'label': 'Boots off', 'prominent': True, 'key': 'B', 'title': 'Unclip the weighted boots and float',
      'when': [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')], 'effects': BOOTS_OFF},
-    {'id': 'boots_off_open', 'label': 'Boots off', 'title': 'Unclip the weighted boots and float',
+    {'id': 'boots_off_open', 'label': 'Boots off', 'prominent': True, 'key': 'B', 'title': 'Unclip the weighted boots and float',
      'when': [BOOTED, IN_ANY(OPEN_WATER), NF('climax')], 'effects': BLOW_UP},
-    {'id': 'boots_on', 'label': 'Boots on', 'title': 'Clip the weighted boots back on and stand',
+    {'id': 'boots_on', 'label': 'Boots on', 'prominent': True, 'key': 'B', 'title': 'Clip the weighted boots back on and stand',
      'when': [AFLOAT], 'effects': BOOTS_ON},
 ]
 NEED_FLOAT = "I'd have to float up to it. Boots off."
@@ -327,7 +327,9 @@ TEO_TALK = DLG("Teo leans on the pump.", [
         TEO_HERE("Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or "
                  "not. Talk on the line any time: it's wired into your hose."),
         TEO_HERE("And the basket. Anything you need, I send it down the basket line at the bow. Anything you want "
-                 "brought up, same way.")]),
+                 "brought up, same way."),
+        TEO_HERE("And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out "
+                 "in the open, never: a diver without her weights goes up like a cork.")]),
     CH("Tell me about the Corbetts.", [
         TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
                  "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
@@ -423,10 +425,20 @@ launch_objs = [
     obj('island', 'Saint Ilse', 'The island, green over white sand.', 30, 140, 250, 90, [
         I('look', SAY("Saint Ilse. Home, if a salvage launch has a home.")),
     ], look_range=False),
+    # the first thing she needs, lying ready on the bench where she can see it (owner, Dec 19 2026: a first foothold
+    # that reads as something to pick up); Teo's "Give me the tools." gives the same two
+    obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 712, 428, 1, 1, [
+        I('look', SAY("My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down "
+                      "without them.")),
+        I('hand', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
+                   SAY("Hammer on my belt, knife in its sheath."),
+                   TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's.")]),
+    ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(712, 600, 'up'), visible_when=[NF('tools')],
+        look_range=False),
     exit_obj('ladder', 'Diving ladder', 'The ladder over the side.', (820, 360, 100, 270), (790, 640, 'right'),
              DOWN_THE_LINE,
              "The diving ladder, and below it fifteen fathoms of blue.",
-             blocked=[([NF('tools')], "Not without my hammer and knife. Teo has them."),
+             blocked=[([NF('tools')], "Not without my hammer and knife. They're on the bench."),
                       ([NF('riddle')], "Odile wants a word before I go. I owe her that.")]),
 ]
 
@@ -531,15 +543,21 @@ NET_SNAG = HAZARD('net_warned',
                   "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight "
                   "the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, "
                   "never swim through one.", burst='net_fouled')
-# In through the porthole: she rises until her helmet is in the opening and is gone, then comes down into the stair
-# hall under the dome: a cut as the helmet reaches the opening (the porthole and the dome's missing pane are one way between the deck and the hall: the dome
-# brings her back out at the porthole). Afloat her helmet sits about 150 units above her feet point (ida_float's hose
-# point, Dec 18 2026 redraw: the float figure is drawn at her standing size), so a feet point 150 below the opening's
-# middle puts the helmet in it. Scored on arrival (inside_first).
-PORTHOLE_IN, DOME_IN = (482, 320), (232, 215)
+# In through the porthole: she rises until her helmet is in the opening and is gone, then comes out of the stair hall's
+# own open porthole, high on its left wall, into the hall (owner, Dec 19 2026: "entering from the top left ... put a
+# porthole, so that it's aligned with what you're entering from on the outside"). The hall was repainted with the two
+# portholes she saw from the deck, mirrored as seen from inside: the open one on the left, the glazed one beside it, and
+# the lit sea through the open one (build_rooms.py, edit_staircase_porthole). One way both ways: the same porthole
+# brings her back out onto the deck. Afloat her helmet sits about 150 units above her feet point (ida_float's hose
+# point, Dec 18 2026 redraw), so a feet point 150 below an opening's middle puts the helmet in it. Scored on arrival
+# (inside_first).
+PORTHOLE_IN = (482, 320)                    # the deck's open porthole: middle (482, 167)
+HALL_PORTHOLE = (207, 131)                  # the hall's open porthole, its middle (staircase.webp, 960x720)
+HALL_IN = (HALL_PORTHOLE[0], HALL_PORTHOLE[1] + 150)
+HALL_LAND = (290, 600)                      # where she settles, on the hall's floor below the porthole
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
-                      then=[VIEW('staircase', at=(270, 600), walk_in=False),
-                            TRAVERSE([DOME_IN, (270, 600)], 2.6, facing='down')])]
+                      then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
+                            TRAVERSE([HALL_IN, (230, 420), HALL_LAND], 2.8, facing='down')])]
 promenade_objs = [
     obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 436, 118, 92, 100, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
@@ -693,6 +711,42 @@ stern_objs = [
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
              (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
 ]
+# The moray (owner, Dec 19 2026: "a little more danger here and there, similar to the crocodile thing"): a green
+# moray lives in a crevice in the reef beside her rudder (build_sea_life.py draws the hole and the eel), breathing in
+# and out where anyone can see it. The sand under it is its doorstep, a floor zone (`moray_door`): the first time she
+# comes to rest there it lunges and snaps short of her helmet, and she steps back (the warning); the second time it
+# takes her air hose. Nothing she needs is in the corner; Look says what it is first.
+MORAY_AT = (862, 505)                       # its sheet's bottom-centre: the hole in the reef rock right of the rudder
+MORAY_DOOR = [[735, 600], [860, 600], [860, 700], [735, 700]]
+MORAY_BACK = (660, 640)
+MORAY_WARN = [SF('moray_warned'), SF('moray_door', 'false'), HIDE('moray'), SHOW('moray_lunge'), *SFX('whoosh'),
+              CUE('shake', seconds=0.4),
+              SAY("Something green and as thick as my leg comes out of the reef at my faceplate, jaws wide, and stops "
+                  "a hand short. A moray. I back off with my heart in my helmet."),
+              TRAVERSE([MORAY_BACK], 0.8, from_here=True, facing='right',
+                       then=[HIDE('moray_lunge'), SHOW('moray')])]
+MORAY_DEATH = [SF('moray_struck'), HIDE('moray'), SHOW('moray_lunge'), SF('moray_bit'), *SFX('whoosh'),
+               CUE('shake', seconds=0.8), *SFX('clang'),
+               GO_DOWN(DEATH('The Landlord',
+                             "You walk back up to the moray's door. It has lived under that rudder since before you "
+                             "were born, and it says so: one lunge, and your air hose is in two pieces. A moray's "
+                             "hole is its house. Admire it from two body lengths off, and let it keep it."))]
+stern_objs += [
+    obj('moray', 'Moray eel', 'A moray eel in a hole in the reef.', MORAY_AT[0], MORAY_AT[1], 1, 1, [
+        I('look', SAY("A moray, green as a bottle, in a hole in the reef by the rudder. It opens and shuts its mouth "
+                      "at me, over and over: that's just how they breathe, Teo says. It's also how they bite."),
+          [NF('moray_warned')]),
+        I('look', SAY("The moray, back in its hole, opening and shutting that mouth. I know what's in it now.")),
+        I('talk', SAY("Good afternoon, sir. It gapes at me. I'll take that as a no.")),
+        I('hand', [*SFX('whoosh'), SAY("I lift a glove toward it, and it snaps at the water between us, quick as a "
+                                         "trap. Put my hand in front of that mouth? I'll admire it from here.")]),
+        U('knife', SAY("Fight a moray on its own doorstep with Teo's father's knife? No.")),
+        U('hammer', SAY("Knock on its door? It already knows I'm here.")),
+    ], sprite=S('moray', flip=True, edge_ok=['right']), walk_to=(MORAY_BACK[0], MORAY_BACK[1], 'right'),
+        look_range=False, talk_range=False),
+    prop('moray_lunge', 'Moray eel', MORAY_AT[0], MORAY_AT[1], S('moray_lunge', flip=True, pass_through=True),
+         visible=False),
+]
 for o in stern_objs:
     if o['id'] == 'sully_charge':
         o['interactions'] = []
@@ -721,14 +775,20 @@ staircase_objs = [
     exit_obj('shaft', 'Shaft', 'A ventilation shaft in the ceiling.', (390, 0, 190, 130), (485, 300, 'up'),
              UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
              blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
-    exit_obj('skylight', 'Dome', 'The glass dome over the stair hall.', (70, 0, 300, 200), (240, 300, 'up'),
-             [TRAVERSE([(240, 300), DOME_IN], 1.6,
+    exit_obj('hall_porthole', 'Open porthole', 'The open porthole I came in by, high on the wall.',
+             (128, 40, 160, 180), (HALL_IN[0], HALL_IN[1] + 50, 'up'),
+             [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
                        then=[VIEW('promenade', at=(470, 440), walk_in=False),
                              TRAVERSE([PORTHOLE_IN, (470, 440)], 1.6, facing='down')])],
-             "A dome of glass panes, cracked and green. One pane at the rim has gone: the quick way back out to "
-             "the promenade deck, for a diver who can float.",
-             blocked=[([BOOTED], "Up through the dome's missing pane is the way out, but I'd have to float up "
-                                 "to it. Boots off.")]),
+             "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the "
+             "promenade deck out there, and my hose going back through to Teo.",
+             blocked=[([BOOTED], "The porthole's my way out, but it's up the wall. I'd have to float up to it. "
+                                 "Boots off.")]),
+    obj('glazed_porthole', 'Glazed porthole', 'A porthole with its glass still in.', 298, 77, 90, 160, [
+        I('look', SAY("Its neighbour still has its glass, thick and green as a bottle. From the deck it was the one "
+                      "on the left of my way in. From in here, it's on the right.")),
+        I('hand', SAY("Screwed tight, and the glass is an inch thick. One way in is plenty.")),
+    ], look_range=False),
     obj('balustrade', 'Broken rail', 'A gilt stair rail, snapped and hanging.', 520, 270, 250, 140, [
         I('look', SAY("The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still "
                       "hangs from the gallery like a dropped necklace, by one bracket, and it groans when the "
@@ -871,7 +931,17 @@ dining_objs = [
 ]
 
 # ── the galley: the lard, the biscuit tins, the hatch down ──────────────────────────────────────────────────────
-HATCH_DOWN = [VIEW('hold', at=(260, 620), walk_in=False)]   # each arrival in the hold sets the checkpoint (event deep_checkpoint)
+# Down the provisions hatch and up again, played both ways (each arrival in the hold sets the checkpoint, event
+# deep_checkpoint): she steps to the hatch's ladder and climbs down into it hand under hand (the rope set, its hands on
+# the rail), then comes down the hold's ladder from the hatch at its head to its foot; going up, the same backwards,
+# rising out of the galley's hatch and stepping off onto the boards.
+GALLEY_RAIL = (742, 612)                     # the hatch ladder's head in galley.webp, her feet on its top rung
+HOLD_TOP, HOLD_FOOT = (92, 150), (196, 604)  # the hold's ladder: her feet just under the hatch, then at its foot
+GALLEY_STAND = (572, 628)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
+HATCH_DOWN = [TRAVERSE([GALLEY_STAND, GALLEY_RAIL], 0.9, 'walk', facing='right',
+                       then=[TRAVERSE([GALLEY_RAIL, (GALLEY_RAIL[0], 830)], 1.6, 'rope', hide_at_end=True,
+                                      then=[VIEW('hold', at=HOLD_FOOT, walk_in=False),
+                                            TRAVERSE([HOLD_TOP, HOLD_FOOT], 2.6, 'rope', facing='right')])])]
 galley_objs = [
     obj('crock', 'Crock', 'A big stoneware crock.', 270, 250, 125, 155, [
         I('look', SAY("A stoneware crock, its lid still on. Inside, lard, kept cold and "
@@ -907,11 +977,15 @@ galley_objs = [
         I('hand', [SF('need_lamp'), SAY("I can't go down there blind. Teo has the electric lamp: he'll send it "
                                         "down the basket at the bow.")], [NHAS('lamp')]),
         I('move', HATCH_DOWN), I('hand', HATCH_DOWN),
-    ], walk_to=(600, 600, 'right'), color=NAV_COLOR, look_range=False),
+    ], walk_to=(GALLEY_STAND[0], GALLEY_STAND[1], 'right'), color=NAV_COLOR, look_range=False),
     exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (20, 100, 140, 330),
              (210, 520, 'left'), [VIEW('dining', at=(640, 560))], "Back to the dining saloon."),
 ]
 
+# Into the purser's office from its left-hand arch: his desk fills the floor by the door, so she comes in through the
+# arch and along the front of the desk (a played walk, below its base) to the open floor, never popping up mid-room.
+PURSER_IN = [VIEW('purser', at=(476, 620), walk_in=False),
+             TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')]
 # ── the music salon: the dictating machine ──────────────────────────────────────────────────────────────────────
 music_objs = [
     obj('dictating', 'Dictating machine', "The purser's dictating machine.", 380, 230, 110, 140, [
@@ -929,7 +1003,7 @@ music_objs = [
         I('hand', [*SFX('piano'), SAY("One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry.")]),
     ], walk_to=(480, 560, 'left'), look_range=False),
     exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (605, 120, 115, 330),
-             (660, 520, 'right'), [VIEW('purser', at=(240, 620))], "The purser's office, through there."),
+             (660, 520, 'right'), PURSER_IN, "The purser's office, through there."),
     exit_obj('music_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 100, 150, 300),
              (300, 660, 'left'), [VIEW('staircase', at=(720, 650))], "Back to the stair hall."),
 ]
@@ -1043,11 +1117,31 @@ hold_objs = [
           [NF('crowbar_taken')]),
         I('hand', SAY("Nothing else in the roll but rust.")),
     ], walk_to=(560, 560, 'up')),
+    # a scorpionfish on the top crate, as weedy as the crate (build_sea_life.py): Look tells, the first reach warns,
+    # the second kills. Nothing is in the crates.
     obj('hold_crates', 'Crates', 'Cargo crates.', 260, 440, 120, 100, [
-        I('look', SAY("Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst.")),
+        I('look', SAY("Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst. On the top one sits a "
+                      "lump of weedy rock that I'd swear just blinked."), [NF('scorpion_warned')]),
+        I('look', SAY("Crates, stencilled SAINT ILSE, and on the top one a scorpionfish pretending to be a rock again. "
+                      "It's very good at it.")),
+        I('hand', HAZARD('scorpion_warned',
+                         [SAY("I reach for the top crate, and the weedy lump on its lid flares open like a fan: "
+                              "spines up, mouth open, a scorpionfish that was a rock a moment ago. I snatch my glove "
+                              "back with an inch to spare.")],
+                         'Not a Rock',
+                         "You reach for the crate again, and the weedy lump on its lid turns out to have opinions. "
+                         "A scorpionfish's spines go through canvas like a sail needle, the pain folds you in two, "
+                         "and nobody climbs a ladder like that. On a wreck, a rock with eyes is not a rock.")),
+        U('crowbar', SAY("Prise open a crate of swollen peaches, under a scorpionfish? Not for all the peaches in "
+                         "Saint Ilse.")),
     ], look_range=False),
-    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (130, 20, 120, 460), (220, 560, 'up'),
-             [VIEW('galley', at=(600, 600), walk_in=False)], "The ladder, up to the galley."),
+    prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish', pass_through=True)),
+    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (130, 20, 120, 460), (HOLD_FOOT[0], HOLD_FOOT[1], 'up'),
+             [TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
+                       then=[VIEW('galley', at=GALLEY_STAND, walk_in=False),
+                             TRAVERSE([(GALLEY_RAIL[0], 830), GALLEY_RAIL], 1.6, 'rope', facing='right',
+                                      then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, 'walk', facing='left')])])],
+             "The ladder, up to the galley."),
     exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (780, 560, 'right'),
              [VIEW('engine', at=(220, 600))], "Aft, the engine room."),
 ]
@@ -1252,6 +1346,31 @@ def _edge_dist(poly, x, y):
 
 
 HOSE = (30, 32, 34)
+# Where the air hose comes into each room (owner, Dec 19 2026: "the air pipe always needs to be coming essentially from
+# that porthole that we entered the ship in from, unless there's a different entrance"). The rooms make a tree from the
+# shot line (outside) and from the stair hall's porthole (inside): each room has one way back toward where she came
+# in, so her hose always trails through that opening, whichever door she last used: down the shot line at the reef
+# and the bow, from forward along the hull outside, from the porthole in the stair hall, and through the doorway, hatch
+# or shaft back toward the hall everywhere else. (960x720: the middle of the opening, about chest height.)
+HOSE_FROM = {
+    'descent': (490, 0),        # down beside the shot line
+    'bow': (778, 0),            # the shot line comes down here too, onto its sinker
+    'promenade': (0, 520),      # from the bow, forward along the hull
+    'funnel': (0, 520),         # from the promenade
+    'stern': (0, 520),          # from the funnel
+    'staircase': HALL_PORTHOLE, # the porthole she came in by
+    'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
+    'cabin14': (95, 400),       # the cabin door, from the ballroom
+    'dining': (55, 360),        # the doorway from the stair hall
+    'galley': (95, 330),        # the arch from the dining saloon
+    'music': (60, 330),         # the doorway from the stair hall
+    'purser': (35, 380),        # the arch from the music salon
+    'wireless': (215, 655),     # up out of the shaft's hole in the floor
+    'bridge': (35, 360),        # the door from the wireless room
+    'hold': (112, 30),          # down through the hatch at the ladder's head
+    'engine': (105, 380),       # the doorway from the hold
+    'boiler': (110, 330),       # the round hatch from the engine room
+}
 
 
 def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_from=None, float_area=True):
@@ -1353,8 +1472,8 @@ HINTS = {
         H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
     ],
     'promenade': [
-        H("The open porthole is my way in. I'll have to take my boots off to float up to it, and cut the net with "
-          "my knife.", nudge="Up there: a way in."),
+        H("The open porthole is my way in. Boots off (the Boots button, or B) to float up to it, then cut the "
+          "net with my knife.", nudge="Up there: a way in."),
         H("I should cut the ghost net with my knife, floating.", [AFLOAT, ST('ghost_net', 'default')],
           nudge="Tarred cord. A blade."),
         H("I should float through the porthole now.", [AFLOAT, ST('ghost_net', 'cut')], nudge="The way's open."),
@@ -1402,96 +1521,109 @@ views = [
                     light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}])),
     view('descent', 'The Reef', descent_objs, (*REEF_SPOT, 'right'),
          [bubbles({'x': 470, 'y': 60, 'width': 50, 'height': 600}, 8), SURFACE,
-          BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=(490, 0)),
+          BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=HOSE_FROM["descent"]),
     view('bow', 'The Bow', bow_objs, (450, 660, 'right'),
          [bubbles({'x': 100, 'y': 100, 'width': 700, 'height': 500}, 6),
-          motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], OUT_LIGHT, hose_from=(60, 0)),
+          motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], OUT_LIGHT, hose_from=HOSE_FROM["bow"]),
     view('promenade', 'The Promenade Deck', promenade_objs, (230, 620, 'right'),
          [bubbles({'x': 160, 'y': 150, 'width': 640, 'height': 450}, 6),
           motes([[300, 60], [600, 60], [560, 480], [320, 480]], 8),
-          BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=(0, 120)),
+          BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=HOSE_FROM["promenade"]),
     view('funnel', 'The Funnel', funnel_objs, (200, 640, 'right'),
          [bubbles({'x': 460, 'y': 250, 'width': 150, 'height': 200}, 6),
-          motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10)], OUT_LIGHT, hose_from=(0, 140)),
+          motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10)], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
     view('stern', 'The Stern', stern_objs, (220, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
-          motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10)], OUT_LIGHT, hose_from=(0, 140)),
+          motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
+          BURST('moray_bit', {'x': 640, 'y': 380, 'width': 240, 'height': 300})], OUT_LIGHT, hose_from=HOSE_FROM["stern"]),
     view('staircase', 'The Stair Hall', staircase_objs, (480, 650, 'down'),
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
           BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
-         lights(BEAM(0.25, 0.15, 0.3, 0.14)), hose_from=(0, 300)),
+         lights(BEAM(0.22, 0.18, 0.3, 0.14)), hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
                                                                                  'height': 200}, 6),
           motes([[200, 0], [500, 0], [700, 500], [420, 500]], 12, (255, 240, 200), 0.3),
           BURST('grouper_bit', {'x': 380, 'y': 200, 'width': 340, 'height': 440})],
-         lights(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1)), hose_from=(0, 690)),
+         lights(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1)), hose_from=HOSE_FROM["ballroom"]),
     view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
          [motes([[150, 20], [300, 20], [420, 460], [220, 460]], 10, (160, 255, 220), 0.35)],
-         lights(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16)), hose_from=(80, 200)),
+         lights(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16)), hose_from=HOSE_FROM["cabin14"]),
     view('dining', 'The Dining Saloon', dining_objs, (240, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], lights(BEAM(0.4, 0.2, 0.3)),
-         hose_from=(40, 200)),
+         hose_from=HOSE_FROM["dining"]),
     view('galley', 'The Galley', galley_objs, (330, 650, 'right'),
          [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**lights(BEAM(0.35, 0.1, 0.25)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
-         hose_from=(80, 200)),
+         hose_from=HOSE_FROM["galley"]),
     view('music', 'The Music Salon', music_objs, (520, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 12, (220, 250, 255), 0.35)],
-         lights(BEAM(0.45, 0.1, 0.3, 0.12)), hose_from=(0, 250)),
+         lights(BEAM(0.45, 0.1, 0.3, 0.12)), hose_from=HOSE_FROM["music"]),
     view('purser', "The Purser's Office", purser_objs, (240, 620, 'right'),
          [motes([[220, 40], [420, 40], [620, 500], [380, 500]], 10, (230, 255, 200), 0.35)],
-         lights(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14)), hose_from=(0, 300)),
+         lights(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14)), hose_from=HOSE_FROM["purser"]),
     view('wireless', 'The Wireless Room', wireless_objs, (380, 640, 'right'),
          [motes([[330, 0], [520, 0], [560, 420], [300, 420]], 10, (255, 240, 200), 0.35)],
-         lights(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14)), hose_from=(190, 500)),
+         lights(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14)), hose_from=HOSE_FROM["wireless"]),
     view('bridge', 'The Bridge', bridge_objs, (200, 620, 'right'),
          [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], lights(BEAM(0.45, 0.15, 0.3, 0.12)),
-         hose_from=(0, 250)),
+         hose_from=HOSE_FROM["bridge"]),
     view('hold', 'The Hold', hold_objs, (260, 620, 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
          {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
-         hose_from=(190, 0)),
+         hose_from=HOSE_FROM["hold"]),
     view('engine', 'The Engine Room', engine_objs, (220, 600, 'right'),
          [bubbles({'x': 200, 'y': 40, 'width': 500, 'height': 380}, 5)],
          {**lights(light(0.17, 0.04, 0.16, [255, 220, 140], 0.4, 0.15, 0.16)), 'sprite_filter': 'brightness(0.55) saturate(0.85)'},
-         hose_from=(100, 150)),
+         hose_from=HOSE_FROM["engine"]),
     view('boiler', 'The Boiler Room', boiler_objs, (300, 640, 'right'),
          [twinkle({'x': 200, 'y': 340, 'width': 760, 'height': 30}, 16, (240, 255, 255), 150),
           bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8)],
          {**lights(light(0.22, 0.25, 0.14, [255, 200, 120], 0.6, 0.2, 0.15),
                    light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)'},
-         hose_from=(100, 200)),
+         hose_from=HOSE_FROM["boiler"]),
     view('sunset', 'Sunset', sunset_objs, None, [], {'sprite_filter': 'sepia(0.25) saturate(1.1) brightness(0.92)'}, walking=False),
 ]
 # the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
+# (owner, Dec 19 2026: "some more NPC kind of fish things"): build_sea_life.py's swimmers patrol a beat in place
+# (their sheets carry the swim and the turn, so nothing moves in the game's state), the old gulls, turtles, ray and
+# little yellow fish stay. (sprite, x, y, flip), x, y its bottom-centre.
 LIFE = {
     'launch': [('gull', 170, 120, False), ('gull', 700, 90, True)],
-    'descent': [('turtle', 770, 250, True), ('fish', 300, 200, False), ('fish', 326, 214, False)],
-    'bow': [('ray', 690, 170, False), ('fish', 210, 250, True), ('fish', 236, 240, True)],
-    'promenade': [('fish', 110, 210, False), ('fish', 860, 330, True), ('fish', 884, 344, True)],
-    'funnel': [('fish', 700, 150, True), ('fish', 724, 166, True), ('fish', 300, 170, False)],
-    'stern': [('turtle', 880, 150, True), ('fish', 160, 200, False), ('fish', 184, 214, False)],
-    'staircase': [('fish', 620, 250, True), ('fish', 300, 420, False)],
-    'ballroom': [('fish', 560, 160, True), ('fish', 340, 330, False)],
+    'descent': [('turtle', 770, 250, True), ('jacks', 300, 250, False), ('barracuda', 700, 360, False),
+                ('jelly', 610, 200, False)],
+    'bow': [('ray', 690, 170, False), ('jacks', 560, 130, True), ('parrotfish', 200, 470, False)],
+    'promenade': [('fish', 110, 210, False), ('angelfish', 860, 330, True), ('jelly', 120, 120, False)],
+    'funnel': [('jacks', 420, 120, False), ('parrotfish', 760, 520, True), ('fish', 300, 170, False)],
+    'stern': [('turtle', 880, 150, True), ('barracuda', 190, 270, False)],
+    'staircase': [('angelfish', 640, 250, True), ('fish', 300, 420, False)],
+    'ballroom': [('jacks', 470, 150, False), ('fish', 340, 330, False)],
     'cabin14': [('fish', 600, 260, True), ('fish', 480, 420, False)],
-    'dining': [('fish', 450, 200, False), ('fish', 700, 400, True)],
-    'galley': [('fish', 500, 230, True), ('fish', 260, 160, False)],
-    'music': [('fish', 380, 200, False), ('fish', 820, 160, True)],
-    'purser': [('fish', 500, 250, True), ('fish', 820, 140, False)],
-    'wireless': [('fish', 560, 140, False), ('fish', 740, 230, True)],
-    'bridge': [('fish', 300, 330, False), ('fish', 640, 120, True)],
-    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False)],
+    'dining': [('angelfish', 450, 210, False), ('fish', 700, 400, True)],
+    'galley': [('lobster', 735, 436, False), ('fish', 260, 160, False), ('fish', 500, 230, True)],
+    'music': [('angelfish', 400, 200, False), ('fish', 820, 160, True)],
+    'purser': [('octopus', 200, 226, False), ('fish', 820, 140, False), ('fish', 500, 250, True)],
+    'wireless': [('parrotfish', 640, 140, False), ('fish', 740, 230, True)],
+    'bridge': [('jacks', 470, 120, True), ('fish', 300, 330, False)],
+    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False), ('lobster', 875, 585, True)],
     'engine': [('fish', 360, 120, False), ('fish', 620, 160, True)],
     'boiler': [('fish', 420, 560, True), ('fish', 700, 600, False)],
 }
+LIFE_NAMES = {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull', 'jacks': 'Jacks',
+              'angelfish': 'Angelfish', 'parrotfish': 'Parrotfish', 'barracuda': 'Barracuda', 'jelly': 'Jellyfish',
+              'lobster': 'Lobster', 'octopus': 'Octopus'}
 LIFE_OBJS = []
 for v in views:
     for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
-        o = prop(f'{v["id"]}_{spr}_{n}', {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull'}[spr], x, y,
+        if not have(f'sprites/{spr}.png'):
+            continue
+        o = prop(f'{v["id"]}_{spr}_{n}', LIFE_NAMES[spr], x, y,
                  S(spr, pass_through=True, **({'flip': True} if flip else {})))
         LIFE_OBJS.append(o)
         v['objects'].insert(0, o['id'])
+for v in views:
+    if v['id'] == 'stern':
+        v['walk_area']['zones'] = [{'flag': 'moray_door', 'region': MORAY_DOOR}]
 for v in views:
     if v['id'] == 'sunset':
         v['background_file'] = 'backgrounds/win.webp' if have('backgrounds/win.webp') else 'backgrounds/launch.webp'
@@ -1845,6 +1977,18 @@ EVENTS = [
                      "Down here every room costs me air.")]},
     # every arrival in the hold: a death below (out of air) restarts here, not at the first visit
     {'id': 'deep_checkpoint', 'trigger': INV('hold'), 'effects': [CHECKPOINT('deep', text='the hold')]},
+    # the moray's doorstep (a floor zone at the stern): the first time she stops on it, a warning; the second, the end
+    {'id': 'moray_warns', 'trigger': {'type': 'all_of', 'conditions': [INV('stern'), F('moray_door'),
+                                                                        NF('moray_warned')]},
+     'effects': MORAY_WARN},
+    {'id': 'moray_strikes', 'trigger': {'type': 'all_of', 'conditions': [INV('stern'), F('moray_door'),
+                                                                          F('moray_warned'), NF('moray_struck')]},
+     'effects': MORAY_DEATH},
+    # the first time on the promenade, under the overhang: Teo makes the boots the obvious next thing
+    {'id': 'promenade_first', 'trigger': INV('promenade'), 'one_shot': True,
+     'effects': [SEQ(BEAT(SAY("The promenade deck, standing up like a wall, and a porthole open at the top of it.")),
+                     BEAT(TEO("That overhang's her deck above you. Under it you can unclip your boots and float "
+                              "up. Boots off, and only there."), after_voice=True, wait=0.4))]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'),
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},
@@ -1936,7 +2080,8 @@ adventure = {
         'intro_title': False,
         'intro_scenes': INTRO,
         'item_tip': "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it "
-                    "on myself. Talk to me to talk to Teo on the line.",
+                    "on myself. Talk to me to talk to Teo on the line. The Boots button, bottom left (or B), takes "
+                    "my weighted boots off and on.",
         'actions': ACTIONS,
         'clock': {'show': False, 'hold_for_voice': True, 'hold_in_closeups': True},
         'dev_skip': DEV_SKIP,
@@ -2004,7 +2149,7 @@ def _snap(poly, x, y, margin=10):
     return (best[1], best[2]) if best else (x, y)
 
 
-FLOAT_SPOTS = {'morse_chart', 'skylight', 'porthole', 'ghost_net', 'bunk', 'shaft', 'air_pocket', 'grating', TIN, 'grouper_roost'}
+FLOAT_SPOTS = {'morse_chart', 'hall_porthole', 'porthole', 'ghost_net', 'bunk', 'shaft', 'air_pocket', 'grating', TIN, 'grouper_roost'}
 
 
 def snap_to_floors(adventure):
