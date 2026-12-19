@@ -92,7 +92,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   /** 0 = no voice, 1 = a voice is speaking; eased every frame and mapped to MUSIC_DUCK / LOOP_DUCK. */
   const duck = useRef(0);
   const cues = useRef<CueTimes>({ lines: [], end: null });
-  const playedSounds = useRef(new Set<number>());
+  // keyed by scene and sound: a draw frame still on the last scene after begin() must not replay its sounds
+  const playedSounds = useRef(new Set<string>());
   const audioCtx = useRef<AudioContext | null>(null);
   const timers = useRef<number[]>([]);
   const lineDone = useRef(false);
@@ -263,7 +264,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       const scene = scenes[si];
       sceneStart.current = performance.now();
       cues.current = { lines: [], end: null };
-      playedSounds.current = new Set();
+      // forget only this scene's sounds: the last scene's stay played, so a draw frame still on it can't replay them
+      playedSounds.current.forEach((k) => { if (k.startsWith(`${si}:`)) playedSounds.current.delete(k); });
       setSceneIndex(si);
       setLineIndex(-1);
       setLineVisible(false);
@@ -361,9 +363,10 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
         sceneTracks.current.forEach((tr) => mix(tr, LOOP_DUCK));
         // cue-placed sounds
         if (scene && phase === 'scene') (scene.sounds ?? []).forEach((snd, i) => {
-          if (playedSounds.current.has(i)) return;
+          const key = `${sceneIndex}:${i}`;
+          if (playedSounds.current.has(key)) return;
           const at = cueSeconds(snd.cue, cues.current);
-          if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(i); playTrack(snd); }
+          if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(key); playTrack(snd); }
         });
         if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current, grid);
         const gh = ghost.current;
@@ -739,9 +742,10 @@ const styles: Record<string, CSSProperties> = {
     border: '1px solid rgba(159,227,214,0.6)', borderRadius: '3px', marginBottom: '4px', opacity: 0.8,
   },
   skip: {
-    position: 'fixed', right: '16px', bottom: '14px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
-    color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
-    borderRadius: '4px', cursor: 'pointer', zIndex: 2001,
+    // the menu's gold on dark glass: readable over any painting
+    position: 'fixed', right: '16px', bottom: '14px', background: 'rgba(12,10,8,0.62)', border: '1px solid rgba(232,200,120,0.55)',
+    color: '#f0d58a', fontFamily: 'monospace', fontSize: '13px', letterSpacing: '1px', padding: '7px 14px',
+    borderRadius: '6px', cursor: 'pointer', zIndex: 2001, backdropFilter: 'blur(6px)', textShadow: '0 1px 2px #000',
   },
 };
 
