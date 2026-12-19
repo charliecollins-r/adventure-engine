@@ -13004,13 +13004,25 @@
                   "seconds": 0.9,
                   "effects": [
                     {
-                      "type": "traverse",
-                      "path": [
-                        [470, 535]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "stair_fell",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 1.0,
-                      "sprite_set": "walk",
-                      "facing": "up"
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [470, 535]
+                          ],
+                          "seconds": 1.0,
+                          "sprite_set": "walk",
+                          "facing": "up"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13033,6 +13045,11 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "stair_fell",
+                      "value": "true"
+                    },
                     {
                       "type": "message",
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
@@ -13181,13 +13198,25 @@
                   "seconds": 0.9,
                   "effects": [
                     {
-                      "type": "traverse",
-                      "path": [
-                        [470, 535]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "stair_fell",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 1.0,
-                      "sprite_set": "walk",
-                      "facing": "up"
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [470, 535]
+                          ],
+                          "seconds": 1.0,
+                          "sprite_set": "walk",
+                          "facing": "up"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -13210,6 +13239,11 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "stair_fell",
+                      "value": "true"
+                    },
                     {
                       "type": "message",
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me."
@@ -13808,8 +13842,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -13838,21 +13884,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -13878,6 +13948,11 @@
                 {
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."
                     },
@@ -14036,8 +14111,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14066,21 +14153,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14106,6 +14217,11 @@
                 {
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."
                     },
@@ -14265,8 +14381,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14295,21 +14423,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14329,6 +14481,11 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
                     {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."
@@ -14542,8 +14699,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14572,21 +14741,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14612,6 +14805,11 @@
                 {
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."
                     },
@@ -14770,8 +14968,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14800,21 +15010,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14840,6 +15074,11 @@
                 {
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."
                     },
@@ -14999,8 +15238,20 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_splash"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "croc_struck",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "croc_splash"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -15029,21 +15280,45 @@
                   "facing": "up",
                   "then": [
                     {
-                      "type": "move_object",
-                      "object": "croc_lunge",
-                      "path": [
-                        [620, 442]
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "croc_struck",
+                          "value": "true"
+                        }
                       ],
-                      "seconds": 3.0,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "hide_object",
-                          "object": "croc_lunge"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "croc"
+                          "type": "move_object",
+                          "object": "croc_lunge",
+                          "path": [
+                            [620, 442]
+                          ],
+                          "seconds": 3.0,
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "croc_struck",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "croc_lunge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "croc"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -15063,6 +15338,11 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "croc_struck",
+                      "value": "true"
+                    },
                     {
                       "type": "message",
                       "text": "Back down to the edge, quick, while it's away. It never went away."

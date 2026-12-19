@@ -1016,8 +1016,8 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=
     *TUMBLE(), CUE('shake', seconds=0.3),
     SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
         "way a cat comes down a tree. The whole stair is sitting on roots and rot."),
-    DELAY(0.9, [TRAVERSE([STAIR_FOOT], 1.0, 'walk', facing='up')])])]
-STAIR_DEATH = SEQ(BEAT(SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
+    DELAY(0.9, [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.0, 'walk', facing='up')])])])]
+STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),
                            DELAY(0.5, [TRAVERSE([STAIR_FOOT], 0.35, 'walk', facing='up', then=[
@@ -1079,10 +1079,12 @@ def SPLASH(at=SPLASH_AT, linger=None):
     """The splash where the croc hits the bank: shown (its three frames, once) and put away after `linger` seconds."""
     return [{'type': 'move_object', 'object': 'croc_splash', 'path': [list(at)], 'seconds': 0},
             {'type': 'play_animation', 'object': 'croc_splash'},
-            *([DELAY(linger, [HIDE('croc_splash')])] if linger else [])]
+            *([DELAY(linger, [IF([NF('croc_struck')], [HIDE('croc_splash')])])] if linger else [])]
 
 
-CROC_DEATH = SEQ(BEAT(SAY("Back down to the edge, quick, while it's away. It never went away."),
+# croc_struck: the warning's own timed moves (the croc drifting back, its splash put away) still to come when a quick
+# second try kills her keep their hands off the death's croc
+CROC_DEATH = SEQ(BEAT(SF('croc_struck'), SAY("Back down to the edge, quick, while it's away. It never went away."),
                       TRAVERSE([EDGE], 0.9, 'walk', from_here=True, facing='up', then=[
                           HIDE('croc'), SHOW('croc_lunge'),
                           MOVE_OBJ('croc_lunge', [CROC_STRIKE], 0.55, facing='right', then=[
@@ -1101,8 +1103,8 @@ CROC_WARN = [SF('croc_warned'),
                  SAY("Out in the lilies the log with eyes comes for the bank, fast, with the water bulging in front "
                      "of it. I'm three yards back up the path before I've decided to be. It stops, and drifts back."),
                  TRAVERSE([(480, 604)], 0.7, 'walk', facing='up', then=[
-                     MOVE_OBJ('croc_lunge', [CROC_REST], 3.0, facing='left', then=[
-                         HIDE('croc_lunge'), SHOW('croc')])])])]
+                     IF([NF('croc_struck')], [MOVE_OBJ('croc_lunge', [CROC_REST], 3.0, facing='left', then=[
+                         IF([NF('croc_struck')], [HIDE('croc_lunge'), SHOW('croc')])])])])])]
 EDGE_WALK = [*WARNED('croc_warned', CROC_WARN[1:], CROC_DEATH, verbs=('hand', 'move')),
              U('bamboo_tube', CROC_WARN, [NF('croc_warned')]),
              U('bamboo_tube', CROC_DEATH)]
