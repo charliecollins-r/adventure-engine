@@ -40,7 +40,7 @@ rounding the bend, the mirror's flash aimed through her fingers, the horn, the l
                                    |
   [falls] -- [creek] -- [CRASH] -- [fig]
                            |
-                        [trail]  Tito's camp; the gully cuts across it (rope)
+                        [trail]  Tito's camp ("Rough Camp": he is the old man until he says his name); the gully (rope)
                            |      (far bank)
                         [ridge]  burnt pines, the ocote stump, the red berries
                            |

@@ -243,7 +243,7 @@ EXIT_LOOKS = {
     'trail_to_chicle': "A path behind his shelter, and trees slashed in zigzags along it.",
     'pool_to_creek': "The path back down beside the stream, to the creek.",
     'swath_to_crash': "Back up the lane to the Cub.",
-    'chicle_to_trail': "Back to Tito's camp.",
+    'chicle_to_trail': "Back to the old man's camp.",
     'ruin_to_fig': "Back west to the fig.",
     'ruin_to_aguada': "The path goes on east, downhill, toward a smell of still water.",
     'aguada_to_ruin': "Back to the temple mound.",
@@ -651,13 +651,16 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
              "only early.")]),
     ASK('"Thank you, Don Tito."', [TITO("Go with God, and with water.")], leave=True),
 ], speaker='tito', return_=True)   # a conversation: the questions come back after each answer (owner, Dec 19 2026)
+TITO_INTRO = "Tito. Don Tito, they call me here, because I am old."
 trail_objs = [
-    obj('tito', 'Don Tito', 'An old man in a straw hat, sitting on the edge of his shelter.', 145, 340, 115, 125, [
+    obj('tito', 'Old man', 'An old man in a straw hat, sitting on the edge of his shelter.', 145, 340, 115, 125, [
         I('look', SAY("An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they "
                       "tap the sapodilla trees for chewing gum, months at a time out here.")),
-        I('talk', [SF('met_tito'), SAY("Hello! I came down in a plane, the yellow one in the trees. Nell Ferris."),
-                   TITO_TALK], [NF('met_tito')]),
-        I('talk', TITO_TALK),
+        # he says his name before anything calls him by it (met_tito: the reveals lint's flag for "Tito")
+        I('talk', [SF('met_tito'), SEQ(BEAT(SAY("Hello! I came down in a plane, the yellow one in the trees. Nell Ferris.")),
+                                       BEAT(TITO(TITO_INTRO), after_voice=True, wait=0.3),
+                                       BEAT(TITO_TALK, after_voice=True))], [NF('met_tito')]),
+        I('talk', TITO_TALK, [F('met_tito')]),
         I('hand', SAY("I shake his hand. It's like shaking a tree root.")),
         U('bananas', TITO("Thank you, no. I have more than the monkeys.")),
         U('mirror', TITO("Ah, you got it back. Good. Keep it in your pocket, not in the sun.")),
@@ -669,7 +672,7 @@ trail_objs = [
         U('tube_creek', TITO("Not on my smudge, señora. It smokes, it does not boil. Make your own fire.")),
     ], walk_to=(255, 525, 'left'), talk_range=90,
         fallbacks={'use_item': ["He looks at the {item} politely and shakes his head."]}),
-    prop('tito_sprite', 'Don Tito', 200, 465, S('tito', pass_through=True, filter='brightness(0.5) saturate(0.9)')),
+    prop('tito_sprite', 'Old man', 200, 465, S('tito', pass_through=True, filter='brightness(0.5) saturate(0.9)')),
     obj('champa', 'Shelter', 'A palm-thatch shelter on stilts.', 80, 110, 320, 200, [
         I('look', LESSON("His shelter stands on poles, a yard off the ground: snakes, ants and floods go under "
                          "it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the "
@@ -775,7 +778,8 @@ ridge_objs = [
              [ENERGY(-1), VIEW('trail', at=(436, 474), walk_in=False),
               TRAVERSE([(720, 415), (680, 480), (620, 545), (560, 520), (480, 455), (436, 474)], 3.4, 'rope',
                        facing='left'),
-              SAY("Back down my line, across the stream, and up to Tito's side.")]),
+              IF([F('met_tito')], [SAY("Back down my line, across the stream, and up to Tito's side.")],
+                 [SAY("Back down my line, across the stream, and up to the old man's side.")])]),
 ]
 
 # ── the cave: light, water, and the draft ────────────────────────────────────────────────────────────────────────
@@ -800,10 +804,11 @@ cave_objs = [
         I('look', SAY("The stream runs into a low black opening. Black as the inside of a boot.")),
         I('move', SAY("Not without a light. I'd be crawling blind beside running water."), [NHAS('torch')]),
         I('hand', SAY("Not without a light. I'd be crawling blind beside running water."), [NHAS('torch')]),
-        I('move', SAY("Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the "
-                      "bamboo first."), [NHAS('tube_boiled'), NF('cave_known')]),
-        I('hand', SAY("Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the "
-                      "bamboo first."), [NHAS('tube_boiled'), NF('cave_known')]),
+        *[I(v, SAY("Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the "
+                   "bamboo first."), [NHAS('tube_boiled'), NF('cave_known'), F('met_tito'), F('asked_river')])
+          for v in ('move', 'hand')],
+        *[I(v, SAY("Not without water I trust. A dark that long, and no telling how far. Boiled water in the "
+                   "bamboo first."), [NHAS('tube_boiled'), NF('cave_known')]) for v in ('move', 'hand')],
         I('move', INTO_CAVE_AGAIN, [F('cave_known')]), I('hand', INTO_CAVE_AGAIN, [F('cave_known')]),
         I('move', INTO_CAVE), I('hand', INTO_CAVE),
         U('torch', SAY("I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: "
@@ -1069,7 +1074,10 @@ swath_objs = [
     ], look_range=False),
     obj('fallen_log', 'Fallen trunk', 'A tree trunk lying along the edge of the lane.', 580, 400, 260, 120, [
         I('look', SAY("A trunk the Cub knocked flat, roots and all, with the bark split down its length.")),
-        I('hand', SAY("I don't put my hand under a log in this country. Tito would tell me that, if I asked.")),
+        I('hand', SAY("I don't put my hand under a log in this country. Tito would tell me that, if I asked."),
+          [F('met_tito')]),
+        I('hand', SAY("I don't put my hand under a log in this country. Anybody who lives out here would tell me "
+                      "that.")),
         U('machete', SAY("Chopping a fallen trunk won't get me anywhere. It's wet right through.")),
     ], look_range=False),
     # the way back is the opening at the top of the lane (owner, Dec 19 2026: she came down into the swath from the
@@ -1085,17 +1093,23 @@ chicle_objs = [
         I('look', SAY("Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. "
                       "The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's "
                       "the gum in every pack of chewing gum in America.")),
-        I('hand', SAY("Sticky as a promise. It's Tito's living, not mine.")),
-        U('machete', SAY("Cut Tito's trees? He'd feed me to the monkey, and he'd be right.")),
+        I('hand', SAY("Sticky as a promise. It's Tito's living, not mine."), [F('met_tito')]),
+        I('hand', SAY("Sticky as a promise. It's the chiclero's living, not mine.")),
+        U('machete', SAY("Cut Tito's trees? He'd feed me to the monkey, and he'd be right."), [F('met_tito')]),
+        U('machete', SAY("Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right.")),
         U('bamboo_tube', SAY("Sap in my water pot? I'd be chewing it till Christmas.")),
     ], look_range=False),
     obj('sap_bags', 'Sap bags', 'Canvas bags tied at the foot of each tree.', 200, 450, 600, 110, [
         I('look', SAY("Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself "
-                      "so they don't leak.")),
+                      "so they don't leak."), [F('met_tito')]),
+        I('look', SAY("Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap "
+                      "itself so they don't leak.")),
         I('hand', SAY("Heavy and warm and none of my business.")),
     ], look_range=False),
     obj('pole_ladder', 'Pole ladder', 'A ladder of poles lashed with vine, leaning on the first tree.', 230, 230, 80, 320, [
         I('look', SAY("A ladder of poles lashed with vine, leaning on the first tree. Tito goes up that with a "
+                      "machete in his teeth, at his age."), [F('met_tito')]),
+        I('look', SAY("A ladder of poles lashed with vine, leaning on the first tree. The old man goes up that with a "
                       "machete in his teeth, at his age.")),
         I('hand', SAY("I've done my climbing for today. That's his ladder and his tree.")),
     ], look_range=False),
@@ -1113,11 +1127,14 @@ chicle_objs = [
                       "inside. Chicozapote. Fruit I can name.")),
         I('hand', [*LESSON("I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what "
                            "you can name, and the people who live there eat. Tito's trees, Tito's fruit.",
-                           'lesson_zapote'), *EAT_ZAPOTE], [NF('ate_zapote')]),
+                           'lesson_zapote'), *EAT_ZAPOTE], [NF('ate_zapote'), F('met_tito')]),
+        I('hand', [*LESSON("I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what "
+                           "you can name, and the people who live there eat. The old man's trees, the old man's "
+                           "fruit.", 'lesson_zapote'), *EAT_ZAPOTE], [NF('ate_zapote')]),
         I('hand', [*EAT_ZAPOTE, SAY("Another one, brown-sugar sweet. My legs come back to me.")]),
         U('machete', SAY("They open fine with thumbs.")),
     ], walk_to=(492, 592, 'left')),
-    exit_obj('chicle_to_trail', "Back to Tito's camp", 'The path back to the shelter.', (890, 420, 70, 200),
+    exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (890, 420, 70, 200),
              (790, 582, 'right'), [VIEW('trail', at=(232, 560))]),
 ]
 
@@ -1353,11 +1370,23 @@ def FOOD(id, name, desc, at, look, eat, sprite=None, walk_to=None, box=(70, 36),
         *extra,
     ], walk_to=walk_to, look_range=False, **spr)
 
-JUMBIE_DEATH = DEATH("I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what "
+_JUMBIE_MET = DEATH("I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what "
                      "it was.", "Pretty as Beads",
                      "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the "
                      "class and Tito named them. The forest had figs and fruit in nearly every clearing.", cue='shake',
                      sets=[('poisoned', None)])
+_JUMBIE_NEW = DEATH("I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what "
+                     "it was.", "Pretty as Beads",
+                     "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the "
+                     "class. The forest had figs and fruit in nearly every clearing.", cue='shake',
+                     sets=[('poisoned', None)])
+def _unvoiced(e):
+    """The same effects with no narrator take on the card (a card reworded for a case its take doesn't fit)."""
+    if isinstance(e, dict):
+        return {k: _unvoiced(v) for k, v in e.items() if not (k == 'voice' and e.get('type') == 'game_over')}
+    return [_unvoiced(v) for v in e] if isinstance(e, list) else e
+# the card names Tito only for a player who has met him (the reveals lint); the other words wait for David's take
+JUMBIE_DEATH = IF([F('met_tito')], [_JUMBIE_MET], [_unvoiced(_JUMBIE_NEW)])
 MUSHROOM_DEATH = DEATH("I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.",
                        "Mycology 101",
                        "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white "
@@ -1762,7 +1791,7 @@ hints = {
     'canopy': [H("The creek goes into the hill under the burnt ridge, and the river is beyond it. Smoke uphill "
                  "means somebody's camp.", nudge="From up here I can see the way.")],
     'trail': [
-        H("I should talk to Don Tito. He knows this valley.", nudge="Somebody lives here."),
+        H("I should talk to the old man. He knows this valley.", nudge="Somebody lives here."),
         H("I should tie a liana round the ceiba for a hand line.", [NF('line_tied')],
           nudge="The gully needs a line, tied to something rooted."),
         H("I need a liana: I can cut one at the fig with the machete.", [NF('line_tied'), NHAS('liana')],
@@ -1801,8 +1830,10 @@ hints = {
                nudge="A good place to get my breath back."), H_DRINK, H_EAT],
     'swath': [H("This is the way I came in. The way out is the other way: water, fire, get found.",
                 nudge="Where the Cub came down."), H_DRINK, H_EAT],
-    'chicle': [H("Tito's fallen fruit is safe to eat when I'm worn out. Back at his camp, he knows the valley.",
-                 nudge="Fruit I can name."), H_DRINK, H_EAT],
+    'chicle': [H("The fallen fruit here is safe to eat when I'm worn out. Back at the camp, the old man knows the "
+                 "valley.", nudge="Fruit I can name."),
+               H("Tito's fallen fruit is safe to eat when I'm worn out. Back at his camp, he knows the valley.",
+                 [F('met_tito')], nudge="Fruit I can name."), H_DRINK, H_EAT],
     'ruin': [H("That stair is coming apart under its own weight, and there's nothing up there I need.",
                nudge="Not everything old is worth climbing."), H_DRINK, H_EAT],
     'aguada': [H("Something lives in that pond. I'll keep well back from the edge and drink boiled water.",
@@ -1861,7 +1892,7 @@ views = [
                                                               color=(255, 255, 255), opacity=0.25)],
          {'back_label': 'Climb down', 'camera_drift': {'zoom': 1.04, 'seconds': 18, 'pan': [-10, 4]}},
          walking=False),
-    view('trail', "Don Tito's Camp", trail_objs, (300, 590, 'up'),
+    view('trail', 'Rough Camp', trail_objs, (300, 590, 'up'),
          [{'kind': 'drift', 'region': {'x': 310, 'y': 300, 'width': 70, 'height': 180}, 'count': 10, 'angle': -90,
            'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
            'color': [200, 210, 220]}],
@@ -1955,7 +1986,7 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'locale': 'en-US', 'no_portrait': ['boatman'],
+        'lint': {'locale': 'en-US', 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
                  # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
                  # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
                  'picture_facts': {
@@ -2002,7 +2033,10 @@ adventure = {
         'pixel_art': {'width': 480, 'height': 270},
         'subtitle_style': 'box',
         'exit_hints': True,
-        'speakers': {'tito': {'name': 'Don Tito', 'portrait': {'image': 'portraits/tito.png', 'name': 'Don Tito'}},
+        # he is the old man until he says his name (owner, Dec 19 2026: how would she know it?)
+        'speakers': {'tito': {'name': 'The old man', 'portrait': {'image': 'portraits/tito.png', 'name': 'The old man'},
+                              'variants': [{'when': [F('met_tito')],
+                                            'portrait': {'image': 'portraits/tito.png', 'name': 'Don Tito'}}]},
                      'boatman': {'name': 'The boatman'}},
         'fallbacks': {
             'look': ["Green, and more green, and something calling in it.", "Leaves. A whole world of leaves."],
