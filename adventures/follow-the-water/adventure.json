@@ -793,7 +793,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -1020,7 +1020,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -1289,7 +1289,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -1554,7 +1554,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -1730,7 +1730,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -1879,7 +1879,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -2182,7 +2182,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -2401,7 +2401,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -2535,7 +2535,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -2706,7 +2706,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -2870,7 +2870,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -3049,7 +3049,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -3180,7 +3180,7 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "threshold": 4
+              "threshold": 7
             },
             {
               "type": "flag_not",
@@ -6663,7 +6663,7 @@
                     {
                       "type": "meter_add",
                       "meter": "water",
-                      "amount": 4
+                      "amount": 7
                     },
                     {
                       "type": "set_flag",
@@ -6733,7 +6733,7 @@
                     {
                       "type": "meter_add",
                       "meter": "water",
-                      "amount": 4
+                      "amount": 7
                     }
                   ]
                 }
@@ -18853,8 +18853,9 @@
     {
       "id": "water",
       "label": "Water",
-      "max": 12,
-      "initial": 12,
+      "max": 20,
+      "initial": 20,
+      "pip_value": 4,
       "cost_per_move": 1,
       "color": "#5ab4e6",
       "active_when": [
@@ -18871,14 +18872,14 @@
           "value": "true"
         }
       ],
-      "tip": "Every walk to another place costs a drop. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
+      "tip": "Every walk to another place costs a drop, and each square holds four. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
       "warnings": [
         {
-          "at": 3,
+          "at": 6,
           "message": "My mouth is dry as paper. Water soon: boiled, or the vine at the fig."
         },
         {
-          "at": 1,
+          "at": 2,
           "message": "My head's pounding. I need to drink, now."
         }
       ],
@@ -18982,7 +18983,7 @@
                 {
                   "type": "meter_set",
                   "meter": "water",
-                  "amount": 4
+                  "amount": 7
                 },
                 {
                   "type": "delay_then",

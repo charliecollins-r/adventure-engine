@@ -518,12 +518,12 @@ fig_objs = [
         I('look', SAY("A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong "
                       "and it all drains back up.")),
         I('hand', SAY("Not by hand. With the machete: high first, then low.")),
-        U('machete', [SCORE('lesson_vine', 1, bonus=True), WATER(4), SF('vine_drunk'),
+        U('machete', [SCORE('lesson_vine', 1, bonus=True), WATER(7), SF('vine_drunk'),
                       SEQ(BEAT(SAY("Cut high first, then low, or the water runs back up the vine. It runs clear and "
                                    "tastes of nothing: that's good. Milky sap would be poison.")),
                           BEAT(SAY("I hold the cut end over my mouth and drink."), after_voice=True, wait=0.4))],
           [NF('vine_drunk')]),
-        U('machete', [WATER(4), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
+        U('machete', [WATER(7), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
         U('bamboo_tube', SAY("It drips slow. I'll drink it straight from the cut and save the tube for the creek.")),
     ], walk_to=(200, 580, 'left')),
     obj('branch', 'Low branch', 'A low branch of the fig, in the sun.', 260, 250, 200, 50, [
@@ -1714,13 +1714,14 @@ opening = SEQ(
 # ── meters: water (a collapse, then a death on the second) and energy (a collapse) ─────────────────────────────────────────────────────────────────────
 meters = [
     # both start full (owner, Dec 19 2026: let them explore a little before the meters matter)
-    {'id': 'water', 'label': 'Water', 'max': 12, 'initial': 12, 'cost_per_move': 1, 'color': '#5ab4e6',
+    # 20 drops in five squares of four (owner, Dec 19 2026: 12 was too few to work the puzzle out the first time)
+    {'id': 'water', 'label': 'Water', 'max': 20, 'initial': 20, 'pip_value': 4, 'cost_per_move': 1, 'color': '#5ab4e6',
      # solved once she has drunk water she boiled herself (DRINK_FIRST): no more drain, off the HUD
      'active_when': [NF('water_solved')], 'visible_when': [NF('water_solved')],
-     'tip': "Every walk to another place costs a drop. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
-     'warnings': [{'at': 3, 'message': "My mouth is dry as paper. Water soon: boiled, or the vine at the fig.",
+     'tip': "Every walk to another place costs a drop, and each square holds four. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
+     'warnings': [{'at': 6, 'message': "My mouth is dry as paper. Water soon: boiled, or the vine at the fig.",
                    **({'sound': 'audio/thirst.mp3'} if have('audio/thirst.mp3') else {})},
-                  {'at': 1, 'message': "My head's pounding. I need to drink, now."}],
+                  {'at': 2, 'message': "My head's pounding. I need to drink, now."}],
      # Running dry never moves her: with boiled water on her she drinks it where she stands; without, she comes to
      # where she fell (it used to carry her back to the crash, from the river too, which read as a bug).
      'on_empty': [IF([HAS('tube_boiled')],
@@ -1734,7 +1735,7 @@ meters = [
                                 "you walk: boiled water in the bamboo, or the vine at the fig.", cue='dim',
                                 sets=[('dry_out', None)])])],
                          # she drops where she is, the screen goes black on her lying there, and she is up again
-                         [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 4},
+                         [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 7},
                           DELAY(2.4, [FALL(3.6, at_frame=6,
                                            effects=[CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)],
                                            then=[SAY("I came to where I fell, mouth like sand. I'd walked till I "
@@ -1754,7 +1755,7 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
 H_MACHETE = H("My machete is lying across the survival tin by the Cub.", [NHAS('machete')],
               nudge="A bush pilot never goes anywhere without a blade.")
 H_DRINK = H("I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
-            [{'type': 'meter_below', 'meter': 'water', 'threshold': 4}, NF('water_solved')], nudge="I'm thirsty. I should drink before I walk.")
+            [{'type': 'meter_below', 'meter': 'water', 'threshold': 7}, NF('water_solved')], nudge="I'm thirsty. I should drink before I walk.")
 H_EAT = H("I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}], nudge="I'm worn out. I need to eat something.")
 GLOBAL_HINTS = [H_MACHETE]
