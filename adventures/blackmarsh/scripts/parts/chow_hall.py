@@ -97,7 +97,7 @@ def tank_talk():
             [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")])]),
     ])
 
-add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 113, [
+add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 156, [
     I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
     I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
     I("use_item", M("Tank looks at it, looks at me, goes back to his cornbread.", sfx="tray_clank"), item="fixed_radio"),   # his spoon comes down on the tray: a warning
@@ -106,11 +106,11 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
-# Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
+], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
+# Tank on his feet after the near miss (build_props.py tank(): the same sheet as the seated Tank), in his seat's place:
 # the same table edge under him, the same answers while he stands; he sits again by the next meal
-add(obj("tank_stand", "Tank", "A very large man, standing.", 130, 510.7, 150, 216, copy.deepcopy(the("tank")["interactions"]),
-        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")], walk_to=AT_TANK))
+add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
+        color=PERSON, sprite=sp("chow_tank_stand", 67, 77), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -144,11 +144,13 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
 ], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
-# Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
-# table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
-for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
-    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
-            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
+# Their shins and sandals under the tables, so they read as sitting, not as busts on the table top (owner, Dec 5 2026);
+# shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
+# (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are
+# Gus's shins (build_props.py seated_legs)
+for _who, _x, _y, _w, _h in (("tank", 129, 669.3, 57, 36), ("tank_stand", 129, 669.3, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
+    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, _w * 2, round(_h * 2 / 0.75),
+            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True),
             visible_with=_who, walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
@@ -175,7 +177,7 @@ FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
     BEAT_(tank_talk(), wait=max(SEAT_READ, 2.6)))])]   # at least his walk to the table (about 2.2 s)
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),

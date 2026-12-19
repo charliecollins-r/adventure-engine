@@ -68,7 +68,7 @@ EDGE_OK = {
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
     "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
-    "chow_tank_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
+    "chow_tank_legs": ["top", "left", "right"], "chow_tank_stand_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
     "marsh_drone": ["top"],                        # its rotor blades are its top row
 }
 for _o in objects:

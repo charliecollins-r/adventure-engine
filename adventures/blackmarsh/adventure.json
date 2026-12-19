@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 815 different lines voiced (1,561 of 1,838 counting repeats)"
+        "label": "of 815 different lines voiced (1,575 of 1,863 counting repeats)"
       },
       {
         "n": "11",
@@ -73,13 +73,9 @@
         "gus_kneel_bail": "kneeling at the bowl: shorter by design"
       },
       "accept": {
-        "portraits": {
-          "count": 1,
-          "why": "owner ask: Tank's portrait"
-        },
         "item-coverage": {
-          "count": 11,
-          "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
+          "count": 12,
+          "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20), and standing Tank's legs as Tank (Dec 19 2026: they answer as he does); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
         },
         "choice-voice": {
           "count": 2,
@@ -8688,6 +8684,12 @@
           "image": "portraits/ruiz.png",
           "name": "Ruiz"
         }
+      },
+      "Tank": {
+        "portrait": {
+          "image": "portraits/tank.png",
+          "name": "Tank"
+        }
       }
     },
     "intro_title": false,
@@ -8977,7 +8979,7 @@
             "columns": 1,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [542, 296.7],
+            "at": [541, 306.6666666666667],
             "fade": 0,
             "frames": [
               0
@@ -8990,7 +8992,7 @@
             "columns": 1,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [572, 296.7],
+            "at": [562, 306.6666666666667],
             "fade": 0,
             "frames": [
               0
@@ -11461,6 +11463,7 @@
         "tank_stand",
         "ruiz",
         "tank_legs",
+        "tank_stand_legs",
         "ruiz_legs",
         "chow_clock",
         "metal_detector"
@@ -38984,12 +38987,12 @@
       "name": "Request Form",
       "description": "A pad of inmate request forms.",
       "position": {
-        "x": 527,
-        "y": 263
+        "x": 526,
+        "y": 270
       },
       "size": {
-        "width": 30,
-        "height": 36
+        "width": 28,
+        "height": 37
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -40786,8 +40789,8 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 542,
-        "y": 296.7
+        "x": 541,
+        "y": 306.6666666666667
       },
       "size": {
         "width": 18,
@@ -40894,12 +40897,12 @@
       "name": "Toilet Paper",
       "description": "A roll of gray toilet paper.",
       "position": {
-        "x": 557,
-        "y": 263
+        "x": 554,
+        "y": 270
       },
       "size": {
-        "width": 30,
-        "height": 36
+        "width": 24,
+        "height": 37
       },
       "visual": {
         "color": "rgba(240,220,120,0.50)",
@@ -40961,8 +40964,8 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 572,
-        "y": 296.7
+        "x": 562,
+        "y": 306.6666666666667
       },
       "size": {
         "width": 16,
@@ -53560,12 +53563,12 @@
       "name": "Tank",
       "description": "A very large man at the left table.",
       "position": {
-        "x": 130,
-        "y": 510.7
+        "x": 128,
+        "y": 509.3
       },
       "size": {
-        "width": 162,
-        "height": 113
+        "width": 124,
+        "height": 156
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -53904,8 +53907,8 @@
       },
       "sprite": {
         "file": "sprites/chow_tank.png",
-        "frame_width": 81,
-        "frame_height": 42,
+        "frame_width": 60,
+        "frame_height": 58,
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
@@ -53934,12 +53937,12 @@
       "name": "Tank",
       "description": "A very large man, standing.",
       "position": {
-        "x": 130,
-        "y": 510.7
+        "x": 127,
+        "y": 509.3
       },
       "size": {
-        "width": 150,
-        "height": 216
+        "width": 138,
+        "height": 206
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -54278,8 +54281,8 @@
       },
       "sprite": {
         "file": "sprites/chow_tank_stand.png",
-        "frame_width": 75,
-        "frame_height": 81,
+        "frame_width": 67,
+        "frame_height": 77,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -54822,12 +54825,12 @@
       "name": "Tank",
       "description": "Tank's feet under the table.",
       "position": {
-        "x": 131,
-        "y": 640
+        "x": 129,
+        "y": 669.3
       },
       "size": {
-        "width": 74,
-        "height": 67
+        "width": 114,
+        "height": 96
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -55166,8 +55169,8 @@
       },
       "sprite": {
         "file": "sprites/chow_tank_legs.png",
-        "frame_width": 37,
-        "frame_height": 25,
+        "frame_width": 57,
+        "frame_height": 36,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -55186,6 +55189,370 @@
           "Tank chews, swallows, and lets it go by without comment."
         ]
       }
+    },
+    {
+      "id": "tank_stand_legs",
+      "name": "Tank",
+      "description": "Tank's feet under the table.",
+      "position": {
+        "x": 129,
+        "y": 669.3
+      },
+      "size": {
+        "width": 114,
+        "height": 96
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Tank"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.",
+              "voice": "audio/voice/h3_140.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I am not touching Tank. Nobody touches Tank.",
+              "voice": "audio/voice/h3_141.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank looks at it, looks at me, goes back to his cornbread.",
+              "voice": "audio/voice/b4_tank_look.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "tray_clank"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"That your cornbread?\"",
+              "choices": [
+                {
+                  "label": "\"It's your cornbread, Tank.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"It's your cornbread, Tank.\"",
+                              "voice": "audio/voice/ch_tank_yours.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                              "voice": "audio/voice/h3_143.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                              "speaker": "Tank",
+                              "voice": "audio/voice/b4_tank_old.mp3"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "chow_left",
+                                  "value": "2"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                  "speaker": "Tank"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "tank_warned",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Get your own.\"",
+                              "voice": "audio/voice/ch_tank_own.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "tank_standing",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"...Kidding. Obviously.\"",
+                              "voice": "audio/voice/h3_144.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Next time, new man.\"",
+                              "speaker": "Tank",
+                              "voice": "audio/voice/b4_tank_next.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Get your own.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Get your own.\"",
+                      "voice": "audio/voice/ch_tank_own.mp3"
+                    },
+                    {
+                      "type": "game_over",
+                      "result": "lose",
+                      "title": "Food Fight",
+                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                      "voice": "audio/voice/b4_death_11.mp3"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "tank_warned",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Look! A guard!\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Look! A guard!\"",
+                              "voice": "audio/voice/ch_tank_guard.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+                              "voice": "audio/voice/h3_145.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Who's the man in the corner?\"",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "chow_left",
+                          "value": "2"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Manners first.\"",
+                          "speaker": "Tank"
+                        },
+                        {
+                          "type": "message",
+                          "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                          "speaker": "Tank"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "voice": "audio/voice/b4_tank_corn.mp3",
+              "speaker": "Tank"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 380,
+        "y": 556,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/chow_tank_stand_legs.png",
+        "frame_width": 57,
+        "frame_height": 36,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "edge_ok": [
+          "top",
+          "left",
+          "right"
+        ]
+      },
+      "visible_with": "tank_stand"
     },
     {
       "id": "ruiz_legs",

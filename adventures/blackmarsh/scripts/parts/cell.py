@@ -450,6 +450,9 @@ add(obj("chess_set", "Bread Chess Set", "A chess set molded out of bread.", 464,
 
 # The shelf's little things: a hotspot big enough to click (at least 30x36) and the drawn prop as a separate,
 # click-through sprite (shelf_art() below), hidden with it when it's taken.
+# The small shelf's top is game rows 113-114 (its back edge's outline is row 112, the front lip row 115): a thing on it
+# has its bottom row on 114, so it stands on the shelf (the owner, Dec 19 2026: the roll floated two rows above it).
+SHELF_TOP = 115 * 720 / 270
 def shelf_art(oid, sprite_name, w, h, x, y, visible=True):
     return add(obj(f"{oid}_art", "", "", x, y, int(w * 2.0), int(h * 2.0 / 0.75), [], visible=visible,
                    sprite=sp(sprite_name, w, h, pass_through=True)))
@@ -498,14 +501,14 @@ def form_menu(done=frozenset()):
     return DLG("I lick the pencil and pull a form off the pad. What do I write?",
                choices + [CH("Nothing. Not yet.", [M("I put the pencil down. Blank paper is a promise. I'll keep it for now.")])])
 
-add(obj("request_form", "Request Form", "A pad of inmate request forms.", 527, 263, 30, 36, [
+add(obj("request_form", "Request Form", "A pad of inmate request forms.", 526, 270, 28, 37, [
     I("look", M("A pad of INMATE REQUEST forms: medical, dental, legal, other. They come back DENIED in the same handwriting every time. But the backs are blank, and blank paper in here is gold.")),
     I("hand", M("Paper, yes. I'll want the pencil on it."), [HAS("pencil_stub")]),
     I("hand", M("I'd need something to write with.")),
     I("talk", M("\"Dear Warden. Please.\" That's as far as anyone gets.")),
     I("use_item", form_menu(), item="pencil_stub"),
 ], color=ITEMC))
-shelf_art("request_form", "shelf_form", 9, 11, 542, 296.7)
+shelf_art("request_form", "shelf_form", 9, 11, 541, SHELF_TOP)
 
 add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk.", 42, 242, 315, 77, [
     bend_spork("I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw."),
@@ -514,12 +517,12 @@ add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk
     I("talk", M("\"Nice to have the place to myself.\" Nobody argues.")),
 ]))
 
-add(obj("toilet_paper_roll", "Toilet Paper", "A roll of gray toilet paper.", 557, 263, 30, 36, [
+add(obj("toilet_paper_roll", "Toilet Paper", "A roll of gray toilet paper.", 554, 270, 24, 37, [
     I("look", M("One roll of state-issue toilet paper. Single ply, if they're being generous.")),
     I("hand", [M("I take the roll. Toilet paper's the one thing in here they hand out without counting."), ADD("toilet_paper"), HIDE("toilet_paper_roll"), HIDE("toilet_paper_roll_art")]),
     I("talk", M("I'm not that lonely.")),
 ], color=ITEMC))
-shelf_art("toilet_paper_roll", "shelf_toilet_paper", 8, 9, 572, 296.7)
+shelf_art("toilet_paper_roll", "shelf_toilet_paper", 8, 9, 562, SHELF_TOP)
 
 add(obj("toothpaste_tube", "Toothpaste", "A squeezed tube of toothpaste.", 605, 294, 30, 36, [
     I("look", M("A flattened tube of prison toothpaste. Gritty. Used for teeth, sticking posters up and, in an emergency, everything else.")),

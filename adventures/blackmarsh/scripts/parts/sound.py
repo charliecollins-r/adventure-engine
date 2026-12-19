@@ -91,6 +91,7 @@ adventure["setting"]["speakers"] = {
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
+    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
 }
 # his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
 adventure["character"]["talk_facing"] = "camera"
@@ -213,8 +214,7 @@ adventure["metadata"]["lint"]["pose_fit"] = {
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "portraits": {"count": 1, "why": "owner ask: Tank's portrait"},
-    "item-coverage": {"count": 11, "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"},
+    "item-coverage": {"count": 12, "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20), and standing Tank's legs as Tank (Dec 19 2026: they answer as he does); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"},
     "choice-voice": {"count": 2, "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
 }
