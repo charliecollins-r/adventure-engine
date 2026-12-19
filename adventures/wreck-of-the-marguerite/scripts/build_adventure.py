@@ -182,13 +182,15 @@ character = {
         # both bobs run on the document's clock, in step, and only their height differs
         'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
-        'rope': S('ida_rope', directions=['right']),   # feet-anchored: a path point is her boots
+        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
         'sink': S('ida_sink'),
         # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
         'lift': S('ida_lift'),
+        # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
+        'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
         'settle': S('ida_settle'),
     },
     'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
@@ -284,7 +286,9 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
                TEO("Sully. Listen for a valve hissing that isn't yours. Keep out of his way: hide, or go inside.")],
       [PHASE('afternoon')]),
     I('talk', [SAY("Teo? Are you there?"), TEO("Always. Mind your hose round corners.")]),
-    U('clamp', [REM('clamp'), SF('leak', 'false'), SCORE('leak_fixed', 2), *SFX('clamp'),
+    # both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands), then the line
+    U('clamp', [{'type': 'play_pose', 'steps': [{'sprite_set': 'reach', 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
+                                                  'effects': [REM('clamp'), SF('leak', 'false'), SCORE('leak_fixed', 2)]}]},
                 SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
                     "Air comes clean and cool again.")], [F('leak')]),
     I('hand', BOOTS_OFF, [BOOTED, IN_ANY(INSIDE + ['promenade']), NF('climax')]),
@@ -490,7 +494,7 @@ bow_objs = [
                              after_voice=True, wait=1.2), in_view=False)]),
         U('sealed_cylinder', SAY("Not in a wire basket. This goes up in my own hands.")),
         U('photograph', SAY("Teo has seen it. It stays with me.")),
-    ], walk_to=(730, 640, 'right'), color=NAV_COLOR, look_range=False),
+    ], walk_to=(688, 646, 'right'), color=NAV_COLOR, look_range=False),   # beside the sinker, never in front of it
     prop('basket', 'Basket', 772, 0, S('prop_basket', pass_through=True), visible=False),
     # the hull first, so the plate and the anchor listed after it take their clicks
     obj('bow_hull', 'The bow', 'The Marguerite\'s bow, sitting on the sand.', 40, 20, 470, 420, [

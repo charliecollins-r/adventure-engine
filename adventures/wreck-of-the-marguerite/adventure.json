@@ -8050,22 +8050,30 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "clamp"
-            },
-            {
-              "type": "set_flag",
-              "flag": "leak",
-              "value": "false"
-            },
-            {
-              "type": "add_score",
-              "id": "leak_fixed",
-              "points": 2
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/clamp.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.6,
+                  "sound": "audio/clamp.mp3",
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "clamp"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "leak",
+                      "value": "false"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "leak_fixed",
+                      "points": 2
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -11032,8 +11040,8 @@
         }
       ],
       "walk_to": {
-        "x": 730,
-        "y": 640,
+        "x": 688,
+        "y": 646,
         "facing": "right"
       },
       "look_range": false
@@ -21012,7 +21020,11 @@
         },
         "directions": [
           "right"
-        ]
+        ],
+        "bob": {
+          "amount": 2,
+          "period": 0.9
+        }
       },
       "collapse": {
         "file": "sprites/ida_collapse.png",
@@ -21118,6 +21130,25 @@
             ]
           ]
         }
+      },
+      "reach": {
+        "file": "sprites/ida_reach.png",
+        "frame_width": 56,
+        "frame_height": 96,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "anchors": {
+          "hose": [
+            [
+              [38, 30]
+            ]
+          ]
+        },
+        "directions": [
+          "down"
+        ]
       },
       "settle": {
         "file": "sprites/ida_settle.png",
