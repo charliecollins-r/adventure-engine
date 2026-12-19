@@ -1410,6 +1410,20 @@ test('when not a list: a condition list written as one object', async () => {
   assert.deepEqual(check(s), []);
 });
 
+test('meter condition without threshold: written with value or amount', async () => {
+  const { find, check } = await import('../lint/meter-threshold.mjs');
+  const s = { metadata: { lint: { x: { type: 'meter_below', meter: 'air', value: 3 } } },
+    views: [{ id: 'deck', hints: [{ when: [{ type: 'meter_below', meter: 'air', value: 3 }], text: 'Air!' },
+                                  { when: [{ type: 'any_of', conditions: [{ type: 'meter_above', meter: 'water', amount: 5 }] }], text: 'Full.' },
+                                  { when: [{ type: 'meter_above', meter: 'water' }], text: 'Some.' },
+                                  { when: [{ type: 'meter_below', meter: 'air', threshold: 3 }], text: 'Fine.' }] }] };
+  assert.deepEqual(find(s).map((x) => [x.path, x.wrote]), [
+    ['views[0].hints[0].when[0]', 'value'], ['views[0].hints[1].when[0].conditions[0]', 'amount'], ['views[0].hints[2].when[0]', null]]);
+  assert.match(check(s)[0], /written with "value" or "amount"/);
+  for (const h of s.views[0].hints) for (const c of [h.when[0], ...(h.when[0].conditions ?? [])]) if (c.type.startsWith('meter_')) { delete c.value; delete c.amount; c.threshold = 3; }
+  assert.deepEqual(check(s), []);
+});
+
 test('action key: a reserved or malformed key on a setting.actions button', async () => {
   const { find } = await import('../lint/action-keys.mjs');
   const s = { setting: { actions: [{ id: 'off', key: 'B' }, { id: 'on', key: 'b' }, { id: 'lamp', key: 'J' }, { id: 'x', key: 'Bo' }, { id: 'y' }] } };

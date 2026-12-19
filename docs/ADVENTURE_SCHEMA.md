@@ -1110,7 +1110,7 @@ A `when` (and every `*_when` key, and a composite's `conditions`) is always a **
 | `not_in_view` | `view` | Player is NOT on this view |
 | `object_visible` | `object` | That object is shown now: not hidden by `hide_object` (or `initially_visible: false`), and its `visible_with` leader and `visible_when` hold (the object fields `visible_with` and `visible_when`). Use it for words about who or what is there: a Look at a window that names the face in it |
 | `object_hidden` | `object` | That object is NOT shown now (the opposite of `object_visible`) |
-| `meter_below` / `meter_above` | `meter`, `threshold` | That meter's value is below / above threshold (see [Meters](#meters)) |
+| `meter_below` / `meter_above` | `meter`, `threshold` | That meter's value is below / above threshold (see [Meters](#meters)). The key is `threshold`, not `value` or `amount`: the engine reads a missing threshold as 0, and the validator warns (`meter condition without threshold`) |
 | `cycle_is` | `cycle`, `phase` | That cycle is in that phase now (see [Cycles](#cycles)) |
 | `patrol_active` | `patrol` | That patrol is mid-sweep anywhere (not just in the player's room): a surge is under way |
 | `pursuer_near` | `pursuer`, `threshold` | The player is in that pursuer's zone and it is `threshold` moves or fewer from reaching him (see [Pursuers](#pursuers-behind-walls)) |
