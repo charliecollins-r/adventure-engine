@@ -36,7 +36,7 @@
       },
       {
         "n": "177",
-        "label": "lines voiced (of 182)"
+        "label": "lines voiced (of 184)"
       },
       {
         "n": "2",
@@ -2400,16 +2400,209 @@
         "fade_in": 1.5,
         "camera": {
           "from": {
+            "zoom": 2.2,
+            "x": 250,
+            "y": -190
+          },
+          "to": {
             "zoom": 2.0,
-            "x": 240,
-            "y": -180
+            "x": 230,
+            "y": 160
+          },
+          "seconds": 9.5
+        },
+        "ambient_lighting": {
+          "flicker": true,
+          "lights": [
+            {
+              "x": 0.43,
+              "y": 0.16,
+              "radius": 0.3,
+              "color": [
+                255,
+                190,
+                90
+              ],
+              "pulse_speed": 1.6,
+              "pulse_amount": 0.18,
+              "alpha": 0.32,
+              "phase": 0
+            },
+            {
+              "x": 0.5,
+              "y": 0.21,
+              "radius": 0.12,
+              "color": [
+                255,
+                210,
+                120
+              ],
+              "pulse_speed": 0.7,
+              "pulse_amount": 0.1,
+              "alpha": 0.22,
+              "phase": 1.1
+            },
+            {
+              "x": 0.87,
+              "y": 0.22,
+              "radius": 0.2,
+              "color": [
+                120,
+                160,
+                255
+              ],
+              "pulse_speed": 0.35,
+              "pulse_amount": 0.25,
+              "alpha": 0.22,
+              "phase": 2.0
+            },
+            {
+              "x": 0.4,
+              "y": 0.9,
+              "radius": 0.05,
+              "color": [
+                255,
+                220,
+                110
+              ],
+              "pulse_speed": 1.2,
+              "pulse_amount": 0.6,
+              "alpha": 0.35,
+              "phase": 0.4
+            }
+          ]
+        },
+        "sprites": [
+          {
+            "file": "sprites/window_rain.png",
+            "frame_width": 140,
+            "frame_height": 140,
+            "columns": 8,
+            "frame_rate": 8,
+            "scale": 1,
+            "at": [834, 253]
+          },
+          {
+            "file": "sprites/yoyo_on_horse.png",
+            "frame_width": 52,
+            "frame_height": 126,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 0.6977,
+            "at": [561.6, 447.2]
+          },
+          {
+            "file": "sprites/magnet_on_shelf.png",
+            "frame_width": 66,
+            "frame_height": 62,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 0.6977,
+            "at": [215.6, 274.7]
+          },
+          {
+            "file": "sprites/key_glint.png",
+            "frame_width": 34,
+            "frame_height": 47,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 0.6977,
+            "at": [388.6, 668.4]
+          },
+          {
+            "file": "sprites/biscuit_loaf.png",
+            "frame_width": 318,
+            "frame_height": 320,
+            "columns": 20,
+            "frame_rate": 2,
+            "scale": 0.19,
+            "at": [850, 660],
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              16,
+              17,
+              18,
+              19
+            ],
+            "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+          }
+        ],
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "fall",
+            "area": [
+              792,
+              92,
+              84,
+              120
+            ],
+            "count": 26,
+            "color": [
+              200,
+              215,
+              245
+            ],
+            "size": 1.4,
+            "alpha": 0.55,
+            "speed": 140
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/attic_rain.mp3",
+            "loop": true,
+            "volume": 0.3
+          },
+          {
+            "file": "audio/sfx/cat_snore.mp3",
+            "cue": "line:2",
+            "delay": 1.6,
+            "volume": 0.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "A rainy evening at Grandpa's house.",
+            "pause": 1.4
+          },
+          {
+            "text": "All week, Tilly has wondered what is behind the little round door in the attic.",
+            "pause": 0.6
+          }
+        ],
+        "hold": 10.5,
+        "tail": 0.8,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/attic.webp",
+        "camera": {
+          "from": {
+            "zoom": 1.9,
+            "x": -64,
+            "y": 10
           },
           "to": {
             "zoom": 1.8,
             "x": -64,
             "y": 10
           },
-          "seconds": 4.5
+          "seconds": 7
         },
         "ambient_lighting": {
           "flicker": true,
@@ -2563,7 +2756,7 @@
           {
             "type": "shake",
             "amount": 2,
-            "cue": "line:2",
+            "cue": "line:1",
             "delay": 0.05,
             "until": 0.3
           },
@@ -2584,7 +2777,7 @@
             ],
             "size": 2.2,
             "alpha": 0.8,
-            "cue": "line:2",
+            "cue": "line:1",
             "delay": 0.25
           }
         ],
@@ -2596,34 +2789,36 @@
           },
           {
             "file": "audio/sfx/lock_click.mp3",
-            "cue": "line:2",
+            "cue": "line:1",
             "volume": 0.4
           },
           {
             "file": "audio/sfx/sparkle.mp3",
-            "cue": "line:2",
+            "cue": "line:1",
             "delay": 0.35,
             "volume": 0.7
           },
           {
             "file": "audio/sfx/stair_creak.mp3",
-            "cue": "line:2",
+            "cue": "line:1",
             "delay": 1.5,
             "volume": 0.6
+          },
+          {
+            "file": "audio/sfx/stair_creak.mp3",
+            "cue": "line:1",
+            "delay": 3.4,
+            "volume": 0.35
           }
         ],
         "lines": [
           {
-            "text": "A rainy evening at Grandpa's house.",
-            "pause": 1.0
-          },
-          {
             "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-            "pause": 0.6
+            "pause": 1.0
           }
         ],
-        "hold": 8,
-        "tail": 0.4,
+        "hold": 7.0,
+        "tail": 1.2,
         "transition": "cut"
       },
       {
@@ -2827,8 +3022,14 @@
             "volume": 0.8
           }
         ],
-        "hold": 3.8,
-        "tail": 0,
+        "lines": [
+          {
+            "text": "Now it's just Tilly, Biscuit, and the rain.",
+            "pause": 0.9
+          }
+        ],
+        "hold": 4.4,
+        "tail": 0.5,
         "transition": "cut"
       }
     ],
@@ -3990,6 +4191,10 @@
                       ],
                       "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
                       "voice": "audio/voice/win_note.mp3"
+                    },
+                    {
+                      "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "narrator": true
                     }
                   ]
                 }
@@ -4104,6 +4309,10 @@
                       ],
                       "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
                       "voice": "audio/voice/win_note.mp3"
+                    },
+                    {
+                      "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "narrator": true
                     }
                   ]
                 }
