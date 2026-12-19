@@ -188,6 +188,7 @@
       {
         "background": "backgrounds/strip.webp",
         "fade_in": 2.0,
+        "music": "audio/music/jungle_intro.mp3",
         "camera": {
           "from": {
             "zoom": 1.0
@@ -591,6 +592,33 @@
           }
         ],
         "music": "audio/music_cave.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "crash"
+          }
+        ],
+        "music": "audio/music/jungle_crash.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "creek"
+          }
+        ],
+        "music": "audio/music/jungle_creek.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "fig"
+          }
+        ],
+        "music": "audio/music/jungle_fig.mp3"
       }
     ]
   },
