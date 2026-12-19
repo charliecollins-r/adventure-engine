@@ -41,7 +41,7 @@ export interface Metadata {
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
-  /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
+  /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
    *  the agent brief with this idea filled in. */
   made_prompt?: string;
   /** How hard it is, 1 (a child can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */

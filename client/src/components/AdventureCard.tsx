@@ -480,7 +480,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           {a.madeNote && <p data-made-note style={s.note}>{a.madeNote}</p>}
           {a.madePrompt && (
             <div data-made-prompt style={s.prompt}>
-              <div style={s.label}>The prompt</div>
+              <div style={s.label}>The prompt it started from</div>
               <div style={s.promptText}>“{a.madePrompt}”</div>
               {onTry && (
                 <button data-try-prompt className="ae-ghost" style={{ fontSize: '12px' }} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
