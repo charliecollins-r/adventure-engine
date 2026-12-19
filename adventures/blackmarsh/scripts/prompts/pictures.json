@@ -1,6 +1,6 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, sprites/raw/ before Dec 19 2026) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 0.201,
+  "total_usd_est": 0.307,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
@@ -18,13 +18,13 @@
       "out": "backgrounds/raw/ending_marsh_raw.webp",
       "prompt": "scripts/prompts/ending_marsh.txt",
       "refs": [
-        "backgrounds/raw/yard_raw.webp",
+        "backgrounds/raw/yard_original.webp",
         "backgrounds/raw/refs/river-1f8218329f.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the marsh at first light, redrawn at the rooms' 480x270 pixel size in the house style (the owner's first one was on a coarser 384x216 grid, failing check-pixel-art): the opening's first scene, the marsh ending and the win card; the yard for the game's look, Follow the Water's river for the detail"
+      "use": "the marsh at first light, redrawn at the rooms' 480x270 pixel size in the house style (the owner's first one was on a coarser 384x216 grid, failing check-pixel-art): the opening's first scene, the marsh ending and the win card; the yard for the game's look, Follow the Water's river for the detail (the yard attached was the one before its Dec 19 2026 redraw, kept as yard_original.webp)"
     },
     {
       "out": "backgrounds/raw/chow_hall_raw.webp",
@@ -37,6 +37,30 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the chow hall redrawn in Follow the Water's detail on exactly the owner's layout (every object within half a raw pixel: phase correlation per region), the table bare (the spoon is a sprite); owner, Dec 19 2026: 'a little more in the style of Follow the Water in terms of detail'"
+    },
+    {
+      "out": "backgrounds/raw/yard_raw.webp (discarded)",
+      "prompt": "scripts/prompts/yard.txt",
+      "refs": [
+        "backgrounds/raw/yard_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-2.5-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "a wasted call: made without --model, so imagegen.py's default model drew it 1344x768 with the layout moved (the drain, the wall); remade below with the model the rooms are drawn with. Always pass --model gemini-3.1-flash-image"
+    },
+    {
+      "out": "backgrounds/raw/yard_raw.webp",
+      "prompt": "scripts/prompts/yard.txt",
+      "refs": [
+        "backgrounds/raw/yard_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the yard redrawn in the house style on exactly its old layout (aligned within 0.1 raw px except the far right fence, 0.5): cracked concrete, worn court lines, stains, a damp patch round the drain, weeds and moss along the wall, rust on the posts, mist over the marsh; the old painting stays as the floor's layout (build_floors.py layout)"
     }
   ]
 }

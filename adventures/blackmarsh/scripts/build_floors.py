@@ -60,6 +60,9 @@ ROOMS = {
     "cell_night": dict(painting="cell_night.webp", same_as="cell"),
     "yard": dict(
         painting="yard.webp",
+        # read from the painting before the Dec 19 2026 redraw (same layout to half a raw pixel): the redraw's court
+        # lines, stains and damp patch round the drain break the concrete's flood
+        layout="raw/yard_original.webp",
         seeds=[(480, 650), (300, 600), (650, 600), (480, 705)],
         # the cage's concrete is the floor's grey: cut along the base of the back wall and of both side fences
         exclude=[[0, 0, 960, 546], [[0, 0], [205, 0], [205, 546], [30, 720], [0, 720]],
