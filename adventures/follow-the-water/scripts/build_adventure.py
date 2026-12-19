@@ -1595,7 +1595,8 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_02', "Twice a week, Nell Ferris flew the mail over the Maya Mountains."),
     ('intro_narr_03', "Two hundred miles of trees. One engine."),
     ('intro_narr_04', "It picked a poor place to quit."),
-    ('intro_narr_05', "She walked away from it. Mostly. The rest is up to you."),
+    # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); the last line alone
+    ('intro_narr_05b', "The rest is up to you."),
     # who Pruitt is (owner, Dec 19 2026: "I don't know who Pruitt is"): her first line, "Pruitt's rules, then", pays it off
     ('intro_narr_06', "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. "
                       "Water. Fire. Get found."),
@@ -1666,7 +1667,7 @@ def _strip_scene():
     return {
         'background': 'backgrounds/strip.webp',
         'fade_in': 2.0,
-        **({'music': 'audio/music/jungle_intro.mp3'} if RECORDED_MUSIC else {}),
+        **({'music': 'audio/music/jungle_intro.mp3', 'music_loop': False, 'music_volume': 0.375} if RECORDED_MUSIC else {}),   # one 40 s piece, no restart; 25% under the default 0.5
         'camera': {'from': {'zoom': 1.0}, 'to': {'zoom': 1.05, 'x': 18, 'y': 6}, 'seconds': 9},
         'sprites': [
             # the Cub on the strip at one and a half times the valley's size (it is near, the valley shot far), beside the shed and the cart of mail sacks
@@ -2072,7 +2073,7 @@ adventure = {
             "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
-        **({'music': 'audio/music_jungle.mp3', 'music_volume': 0.28} if have('audio/music_jungle.mp3') else {}),
+        **({'music': 'audio/music_jungle.mp3', 'music_volume': 0.21} if have('audio/music_jungle.mp3') else {}),
         'music_variants': [*([{'when': [F('smoke')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
                            *([{'when': [INV('cave')], 'music': 'audio/music_cave.mp3'}] if have('audio/music_cave.mp3') else []),
                            *([{'when': [INV(v)], 'music': f} for v, f in MUSIC_ROOMS.items()] if RECORDED_MUSIC else [])],

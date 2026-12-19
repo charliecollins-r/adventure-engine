@@ -189,6 +189,8 @@
         "background": "backgrounds/strip.webp",
         "fade_in": 2.0,
         "music": "audio/music/jungle_intro.mp3",
+        "music_loop": false,
+        "music_volume": 0.375,
         "camera": {
           "from": {
             "zoom": 1.0
@@ -549,8 +551,8 @@
             "pause": 0.2
           },
           {
-            "text": "She walked away from it. Mostly. The rest is up to you.",
-            "voice": "audio/voice/intro_narr_05.mp3",
+            "text": "The rest is up to you.",
+            "voice": "audio/voice/intro_narr_05b.mp3",
             "pause": 0.2
           }
         ],
@@ -572,7 +574,7 @@
     },
     "ambient_audio": "audio/ambient_jungle.mp3",
     "music": "audio/music_jungle.mp3",
-    "music_volume": 0.28,
+    "music_volume": 0.21,
     "music_variants": [
       {
         "when": [
