@@ -1,4 +1,4 @@
-"""The opening cinematic (setting.intro_scenes, about 11 s): how Gus got here, before the wake-up in the cell.
+"""The opening cinematic (setting.intro_scenes, about 25 s): how Gus got here, before the wake-up in the cell.
 
 Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit here, never adventure.json.
 
@@ -10,11 +10,16 @@ Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit her
   2. The cell door's window from inside, at night: the door slams (a shake), a guard walks away down the tier.
   3. The cell as the game starts, Gus lying on the bunk where the opening finds him, then a cut into play.
 
+The platform narrator (owner, Dec 19 2026: 20-30 s, a few lines of back story so nobody goes in cold) reads five dry
+lines over it: the place, who is on the bus, why he's there, and Danny's letters. Each is a caption wired to its clip
+(audio/voice/intro_narr_0N.mp3, or a take by exact text in voices.json) until the narrator records them. The marsh
+cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell.
+
 The sprites are drawn by scripts/build_intro.py on the game's grid (scale 2.0: one sprite pixel per game pixel); the
 sounds by scripts/make_audio.py `intro` (tools/sfx.py stand-ins: rain, the bus's diesel and air brakes, the far gate,
 the guard walking away) plus the game's own door_slam. No Gemini picture, no voice.
 """
-from ._kit import have
+from ._kit import have, VOICES
 
 SX, SY = 1920 / 960, 1080 / 720      # the intro's canvas pixels per authoring unit
 
@@ -33,12 +38,29 @@ def _sheet(name, w, h, cols, **kw):
 ROAD_Y = 530 * 720 / 1080
 WALL_X = 1310 / 2
 LAMP = (1620 / 2, 395 * 720 / 1080)
-BUS_SECS, BUS_LEAD = 6.0, 1.2        # the bus's eased run, started BUS_LEAD s in so it enters already rolling
+BUS_SECS, BUS_LEAD = 10.5, 1.2       # the bus's eased run, started BUS_LEAD s in so it enters already rolling
 BUS_TO = WALL_X - 15                 # its centre when it stops: the headlight's beam on the wall's corner
 _k0 = _ease(BUS_LEAD / BUS_SECS)
 BUS_FROM = round((400 - _k0 * BUS_TO) / (1 - _k0), 1)   # so it shows first at x 400, clear of the reeds
 BUS_STOP = BUS_SECS - BUS_LEAD       # seconds into the scene when it stops
+SWEEP = 25.0                         # degrees the searchlight turns before the bus stops (up to along the causeway)
 LIGHT_H = 27 * 2 * 2 / SY            # the searchlight sheet's height in units (27 px at scale 2: 4 canvas px a pixel)
+
+
+def NARR(clip, text, **kw):
+    """An intro line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
+    v = VOICES.get(text) or (f"audio/voice/{clip}.mp3" if have(f"audio/voice/{clip}.mp3") else None)
+    return {"text": text, **({"voice": v} if v else {}), **kw}
+
+
+INTRO_LINES = [   # (clip, text): the narrator batch and the intro read the same words
+    ("intro_narr_01", "Blackmarsh Supermax. Four in the morning."),
+    ("intro_narr_02", "An asylum in 1911, a prison since, with miles of marsh on every side."),
+    ("intro_narr_03", "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery."),
+    ("intro_narr_04", "His kid brother Danny pulled it. Gus was the one with no record to lose."),
+    ("intro_narr_05", "Danny writes every month to say sorry. Gus never writes back."),
+]
+NL = [NARR(c, t) for c, t in INTRO_LINES]
 
 
 def scenes(landing_sprites=(), landing_lights=()):
@@ -67,31 +89,40 @@ def scenes(landing_sprites=(), landing_lights=()):
         "sprites": [
             # the searchlight: from down across the water (150°) up to along the causeway, catching the bus as it stops
             {**_sheet("intro_searchlight", 240, 27, 1), "frame_rate": 0, "opacity": 0.85,
-             "at": [LAMP[0], round(LAMP[1] + LIGHT_H / 2, 1)], "rotate": 136, "spin": 5.2, "fade": 0.6},
+             "at": [LAMP[0], round(LAMP[1] + LIGHT_H / 2, 1)], "rotate": 136, "spin": round(SWEEP / BUS_STOP, 2), "fade": 0.6},
             {**_sheet("intro_bus", 38, 10, 2), "frame_rate": 6, "at": [BUS_FROM, round(ROAD_Y, 1)],
              "move": {"to": [BUS_TO, round(ROAD_Y, 1)], "seconds": BUS_SECS, "delay": -BUS_LEAD}, "fade": 0.5},
         ],
-        "lines": [{"text": "Blackmarsh Supermax. Four in the morning.", "pause": 0.8}],
-        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.3, "transition": "cut",
+        # the place as the bus comes on, then who is on it as it reaches the wall
+        "lines": [{**NL[0], "pause": 1.2}, {**NL[1], "pause": 0.5}, {**NL[2], "pause": 0.6}],
+        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.6, "transition": "cut",   # a hard cut on the slam
     }
     door = {
         "background": "backgrounds/door_window_night.webp",
         "loop": "audio/intro_rain.mp3",
         # the game's own door slam, a little under its in-game level (the loudness table's effect range)
         "sounds": [{"file": "audio/door_slam.mp3", "volume": 0.55}, {"file": "audio/intro_walkaway.mp3", "delay": 0.7}],
-        "effects": [{"type": "shake", "amount": 7, "until": 0.45}],
+        # the slam, then dust shaken loose drifting down through the tier lamp's light in the wired glass
+        "effects": [{"type": "shake", "amount": 7, "until": 0.45},
+                    {"type": "particles", "motion": "fall", "area": [420, 60, 140, 380], "count": 14,
+                     "color": [255, 222, 160], "size": 2, "alpha": 0.6, "speed": 16, "delay": 0.3, "fade_in": 0.8}],
         # the tier's lamp outside the window
         "ambient_lighting": {"lights": [
             {"x": 0.507, "y": 0.155, "radius": 0.07, "color": [255, 214, 140], "alpha": 0.35, "pulse_speed": 0.9,
              "pulse_amount": 0.3},
         ]},
-        "fade_in": 0.05, "hold": 2.8, "tail": 0,
+        # why he's here, as the guard's steps go off down the tier
+        "lines": [{**NL[3], "pause": 0.9}],
+        "fade_in": 0.05, "hold": 2.8, "tail": 0.5,
+        # the door's wired window dissolves into the cell it opens off
+        "transition": "dissolve", "transition_seconds": 1.4,
     }
     cell = {
         "background": "backgrounds/cell_day.webp",
         "sprites": list(landing_sprites),
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
-        "fade_in": 1.0, "hold": 1.8, "tail": 0, "transition": "cut",
+        "lines": [{**NL[4], "pause": 0.6}],
+        "fade_in": 1.0, "hold": 1.8, "tail": 0.6, "transition": "cut",
     }
     return [marsh, door, cell]
 

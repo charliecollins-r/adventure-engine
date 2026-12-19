@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 814 different lines voiced (1,561 of 1,830 counting repeats)"
+        "label": "of 815 different lines voiced (1,561 of 1,838 counting repeats)"
       },
       {
         "n": "11",
@@ -8700,7 +8700,7 @@
         "sounds": [
           {
             "file": "audio/intro_gate.mp3",
-            "delay": 5.1
+            "delay": 9.6
           }
         ],
         "effects": [
@@ -8781,7 +8781,7 @@
             "opacity": 0.85,
             "at": [810.0, 299.3],
             "rotate": 136,
-            "spin": 5.2,
+            "spin": 2.69,
             "fade": 0.6
           },
           {
@@ -8791,10 +8791,10 @@
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 6,
-            "at": [372.1, 353.3],
+            "at": [391.0, 353.3],
             "move": {
               "to": [640.0, 353.3],
-              "seconds": 6.0,
+              "seconds": 10.5,
               "delay": -1.2
             },
             "fade": 0.5
@@ -8803,11 +8803,19 @@
         "lines": [
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
-            "pause": 0.8
+            "pause": 1.2
+          },
+          {
+            "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
+            "pause": 0.5
+          },
+          {
+            "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+            "pause": 0.6
           }
         ],
-        "hold": 6.2,
-        "tail": 0.3,
+        "hold": 10.7,
+        "tail": 0.6,
         "transition": "cut"
       },
       {
@@ -8828,6 +8836,27 @@
             "type": "shake",
             "amount": 7,
             "until": 0.45
+          },
+          {
+            "type": "particles",
+            "motion": "fall",
+            "area": [
+              420,
+              60,
+              140,
+              380
+            ],
+            "count": 14,
+            "color": [
+              255,
+              222,
+              160
+            ],
+            "size": 2,
+            "alpha": 0.6,
+            "speed": 16,
+            "delay": 0.3,
+            "fade_in": 0.8
           }
         ],
         "ambient_lighting": {
@@ -8847,9 +8876,17 @@
             }
           ]
         },
+        "lines": [
+          {
+            "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+            "pause": 0.9
+          }
+        ],
         "fade_in": 0.05,
         "hold": 2.8,
-        "tail": 0
+        "tail": 0.5,
+        "transition": "dissolve",
+        "transition_seconds": 1.4
       },
       {
         "background": "backgrounds/cell_day.webp",
@@ -9018,9 +9055,15 @@
             }
           ]
         },
+        "lines": [
+          {
+            "text": "Danny writes every month to say sorry. Gus never writes back.",
+            "pause": 0.6
+          }
+        ],
         "fade_in": 1.0,
         "hold": 1.8,
-        "tail": 0,
+        "tail": 0.6,
         "transition": "cut"
       }
     ]
@@ -50272,6 +50315,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50402,6 +50449,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50524,6 +50575,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50634,6 +50689,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -50873,6 +50932,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51003,6 +51066,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51125,6 +51192,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
@@ -51235,6 +51306,10 @@
                                                       ],
                                                       "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
                                                       "voice": "audio/voice/r_win_shoes.mp3"
+                                                    },
+                                                    {
+                                                      "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short.",
+                                                      "narrator": true
                                                     }
                                                   ],
                                                   "voice_parts": true,
