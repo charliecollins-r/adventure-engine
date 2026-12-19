@@ -1,0 +1,1302 @@
+{
+  "_note": "The narrator batch (owner, Dec 18 2026: one narrator for every adventure's opening narration and death cards). Every line Older Joe reads across the nine adventures: each game's death cards (game_over reason; the title is shown, not read), its opening captions (setting.intro_scenes narration lines; radio and spoken lines stay with their characters) and The Harvest's voiced tutorial tips (Silas takes). One take per line, each its own generation, never retried; `prompt` is the text with its acting cue in square brackets (direction, not spoken); `text` is the line exactly as the game shows it, for the takes file (tools/advkit/voice.py: take -> clip). status: new (no voice yet), re-record (voiced by another voice: Blackmarsh's cards by 'Robert - Measured Thriller Narrator', The Harvest's tips by Silas; the text is unchanged), recorded (already Older Joe, not counted). Install each take at `install_as` (and `also_install_as`); Blackmarsh attaches voices by exact text from audio/voice/voices.json, The Harvest's first floor by NARRATED(clip) and opening.py by tip id, the other generators by a voice field once the clip exists. Credits: 0.65 a character (Eleven v4 library voices, Dec 16 2026), 2.2 the cautious bound (Dec 5 2026). Written by a script from each adventure.json; nothing has been sent to ElevenLabs.",
+  "voice": {
+    "name": "Older Joe",
+    "library_voice_id": "qxePw1S1QmBgjlU3GIy5",
+    "model": "Eleven v4",
+    "direction": "The classic adventure-game death narrator: dry, wry, a little theatrical, unhurried; speaks to the player ('you') or about the hero, never as the hero. A beat before the lesson at the end of a card. Openings: a storyteller setting the scene, place and year plain."
+  },
+  "credits_per_char": 0.65,
+  "credits_per_char_cautious": 2.2,
+  "totals": {
+    "lines": 86,
+    "chars": 13653,
+    "credits_estimate": 8874,
+    "credits_cautious": 30037
+  },
+  "games": {
+    "follow-the-water": {
+      "locale": "en-US",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Clear as Gin",
+          "where": [
+            "nell",
+            "creek_water"
+          ],
+          "text": "Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+          "prompt": "[dry, wry, measured, a touch theatrical] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.",
+          "status": "new",
+          "clip": "death_clear_as_gin",
+          "install_as": "audio/voice/death_clear_as_gin.mp3",
+          "chars": 169
+        },
+        {
+          "kind": "death",
+          "title": "Follow the Water",
+          "where": [
+            "waterfall"
+          ],
+          "text": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
+          "prompt": "[dry, wry, measured, a touch theatrical] You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
+          "status": "new",
+          "clip": "death_follow_the_water",
+          "install_as": "audio/voice/death_follow_the_water.mp3",
+          "chars": 115
+        },
+        {
+          "kind": "death",
+          "title": "Mud Season",
+          "where": [
+            "gully",
+            "gully"
+          ],
+          "text": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+          "prompt": "[dry, wry, measured, a touch theatrical] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+          "status": "new",
+          "clip": "death_mud_season",
+          "install_as": "audio/voice/death_mud_season.mp3",
+          "chars": 148
+        },
+        {
+          "kind": "death",
+          "title": "Pretty Berries",
+          "where": [
+            "berries"
+          ],
+          "text": "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name.",
+          "prompt": "[dry, wry, measured, a touch theatrical] You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name.",
+          "status": "new",
+          "clip": "death_pretty_berries",
+          "install_as": "audio/voice/death_pretty_berries.mp3",
+          "chars": 132
+        },
+        {
+          "kind": "death",
+          "title": "Dead Air",
+          "where": [
+            "crack"
+          ],
+          "text": "The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
+          "prompt": "[dry, wry, measured, a touch theatrical] The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.",
+          "status": "new",
+          "clip": "death_dead_air",
+          "install_as": "audio/voice/death_dead_air.mp3",
+          "chars": 139
+        },
+        {
+          "kind": "death",
+          "title": "Yellow Chin",
+          "where": [
+            "snake",
+            "driftwood",
+            "driftwood",
+            "driftwood",
+            "driftwood",
+            "driftwood"
+          ],
+          "text": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+          "prompt": "[dry, wry, measured, a touch theatrical] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+          "status": "new",
+          "clip": "death_yellow_chin",
+          "install_as": "audio/voice/death_yellow_chin.mp3",
+          "chars": 152
+        },
+        {
+          "kind": "death",
+          "title": "Brown Water",
+          "where": [
+            "river_water",
+            "river_water"
+          ],
+          "text": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+          "prompt": "[dry, wry, measured, a touch theatrical] The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+          "status": "new",
+          "clip": "death_brown_water",
+          "install_as": "audio/voice/death_brown_water.mp3",
+          "chars": 126
+        },
+        {
+          "kind": "death",
+          "title": "Ancient History",
+          "where": [
+            "stair",
+            "stair"
+          ],
+          "text": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+          "prompt": "[dry, wry, measured, a touch theatrical] The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+          "status": "new",
+          "clip": "death_ancient_history",
+          "install_as": "audio/voice/death_ancient_history.mp3",
+          "chars": 134
+        },
+        {
+          "kind": "death",
+          "title": "Water Lily",
+          "where": [
+            "aguada_water",
+            "aguada_water",
+            "aguada_water",
+            "bank",
+            "bank",
+            "bank"
+          ],
+          "text": "Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+          "prompt": "[dry, wry, measured, a touch theatrical] Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.",
+          "status": "new",
+          "clip": "death_water_lily",
+          "install_as": "audio/voice/death_water_lily.mp3",
+          "chars": 144
+        },
+        {
+          "kind": "death",
+          "title": "Dry Season",
+          "where": [
+            "water"
+          ],
+          "text": "You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+          "prompt": "[dry, wry, measured, a touch theatrical] You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.",
+          "status": "new",
+          "clip": "death_dry_season",
+          "install_as": "audio/voice/death_dry_season.mp3",
+          "chars": 146
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "Maya Mountains, British Honduras, 1953.",
+          "prompt": "[measured storyteller, unhurried] Maya Mountains, British Honduras, 1953.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 39
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "The engine coughed. Then it quit.",
+          "prompt": "[measured storyteller, unhurried] The engine coughed. Then it quit.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 33
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[0]"
+          ],
+          "text": "The pilot, Nell Ferris, walked away from it. Just.",
+          "prompt": "[measured storyteller, unhurried] The pilot, Nell Ferris, walked away from it. Just.",
+          "status": "new",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 50
+        }
+      ],
+      "to_record": 13,
+      "chars": 1527
+    },
+    "wreck-of-the-marguerite": {
+      "locale": "en-GB",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Up Like a Cork",
+          "where": [
+            "boots_off_open",
+            "ida"
+          ],
+          "text": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
+          "prompt": "[dry, wry, measured, a little grave] Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
+          "status": "new",
+          "clip": "death_up_like_a_cork",
+          "install_as": "audio/voice/death_up_like_a_cork.mp3",
+          "chars": 220
+        },
+        {
+          "kind": "death",
+          "title": "Cut Line",
+          "where": [
+            "old_wreck",
+            "old_wreck"
+          ],
+          "text": "You reach in among the torn plates again. This time it isn't the glove: an edge you can't see opens your air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
+          "prompt": "[dry, wry, measured, a little grave] You reach in among the torn plates again. This time it isn't the glove: an edge you can't see opens your air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
+          "status": "new",
+          "clip": "death_cut_line",
+          "install_as": "audio/voice/death_cut_line.mp3",
+          "chars": 254
+        },
+        {
+          "kind": "death",
+          "title": "Fouled",
+          "where": [
+            "porthole",
+            "porthole",
+            "porthole",
+            "porthole"
+          ],
+          "text": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+          "prompt": "[dry, wry, measured, a little grave] You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+          "status": "new",
+          "clip": "death_fouled",
+          "install_as": "audio/voice/death_fouled.mp3",
+          "chars": 224
+        },
+        {
+          "kind": "death",
+          "title": "A Second Sinking",
+          "where": [
+            "charge",
+            "charge",
+            "charge",
+            "charge"
+          ],
+          "text": "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+          "prompt": "[dry, wry, measured, a little grave] You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+          "status": "new",
+          "clip": "death_a_second_sinking",
+          "install_as": "audio/voice/death_a_second_sinking.mp3",
+          "chars": 259
+        },
+        {
+          "kind": "death",
+          "title": "Gilt Edge",
+          "where": [
+            "balustrade",
+            "balustrade"
+          ],
+          "text": "You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
+          "prompt": "[dry, wry, measured, a little grave] You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
+          "status": "new",
+          "clip": "death_gilt_edge",
+          "install_as": "audio/voice/death_gilt_edge.mp3",
+          "chars": 241
+        },
+        {
+          "kind": "death",
+          "title": "Bartholomew Keeps It",
+          "where": [
+            "grouper",
+            "grouper",
+            "grouper",
+            "grouper",
+            "grouper_roost",
+            "grouper_roost"
+          ],
+          "text": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+          "prompt": "[dry, wry, measured, a little grave] He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+          "status": "new",
+          "clip": "death_bartholomew_keeps_it",
+          "install_as": "audio/voice/death_bartholomew_keeps_it.mp3",
+          "chars": 266
+        },
+        {
+          "kind": "death",
+          "title": "Out of Air",
+          "where": [
+            "air",
+            "air"
+          ],
+          "text": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and you've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
+          "prompt": "[dry, wry, measured, a little grave] Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and you've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
+          "status": "new",
+          "clip": "death_out_of_air",
+          "install_as": "audio/voice/death_out_of_air.mp3",
+          "chars": 210
+        },
+        {
+          "kind": "death",
+          "title": "Hauled Up",
+          "where": [
+            "sully"
+          ],
+          "text": "Sully Corbett knots your hose to his own line and signals Teo three times. By the time you're down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed.",
+          "prompt": "[dry, wry, measured, a little grave] Sully Corbett knots your hose to his own line and signals Teo three times. By the time you're down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed.",
+          "status": "new",
+          "clip": "death_hauled_up",
+          "install_as": "audio/voice/death_hauled_up.mp3",
+          "chars": 205
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "The Lantern Reef, 1901.",
+          "prompt": "[measured storyteller, unhurried] The Lantern Reef, 1901.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 23
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "Thirty-one lives. One man blamed.",
+          "prompt": "[measured storyteller, unhurried] Thirty-one lives. One man blamed.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 33
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[1].lines[0]"
+          ],
+          "text": "Saint Ilse, 1922. Someone finally goes down to ask.",
+          "prompt": "[measured storyteller, unhurried] Saint Ilse, 1922. Someone finally goes down to ask.",
+          "status": "new",
+          "clip": "intro_narr_03",
+          "install_as": "audio/voice/intro_narr_03.mp3",
+          "chars": 51
+        }
+      ],
+      "to_record": 11,
+      "chars": 1986
+    },
+    "blackmarsh": {
+      "locale": "en-US",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Food Fight",
+          "where": [
+            "chow_hall",
+            "tank",
+            "tank_stand",
+            "tank_legs"
+          ],
+          "text": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+          "prompt": "[dry, deadpan, measured] You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_11.mp3",
+          "clip": "death_food_fight",
+          "install_as": "audio/voice/death_food_fight.mp3",
+          "chars": 201
+        },
+        {
+          "kind": "death",
+          "title": "Extended Stay",
+          "where": [
+            "cell_door"
+          ],
+          "text": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
+          "prompt": "[dry, deadpan, measured] You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_1.mp3",
+          "clip": "death_extended_stay",
+          "install_as": "audio/voice/death_extended_stay.mp3",
+          "chars": 204
+        },
+        {
+          "kind": "death",
+          "title": "Shakedown",
+          "where": [
+            "bunk",
+            "bunk",
+            "bunk",
+            "bunk",
+            "bunk",
+            "blanket",
+            "blanket",
+            "blanket",
+            "blanket",
+            "blanket"
+          ],
+          "text": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+          "prompt": "[dry, deadpan, measured] Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_2.mp3",
+          "clip": "death_shakedown",
+          "install_as": "audio/voice/death_shakedown.mp3",
+          "chars": 234
+        },
+        {
+          "kind": "death",
+          "title": "Count Off",
+          "where": [
+            "vent_grille",
+            "vent_grille",
+            "grille_hole",
+            "grille_hole"
+          ],
+          "text": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+          "prompt": "[dry, deadpan, measured] You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_3.mp3",
+          "clip": "death_count_off",
+          "install_as": "audio/voice/death_count_off.mp3",
+          "chars": 221
+        },
+        {
+          "kind": "death",
+          "title": "Ring of Steel",
+          "where": [
+            "vent_grille"
+          ],
+          "text": "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance.",
+          "prompt": "[dry, deadpan, measured] One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_4.mp3",
+          "clip": "death_ring_of_steel",
+          "install_as": "audio/voice/death_ring_of_steel.mp3",
+          "chars": 224
+        },
+        {
+          "kind": "death",
+          "title": "Lights Out, Permanently",
+          "where": [
+            "ceiling_light"
+          ],
+          "text": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+          "prompt": "[dry, deadpan, measured] You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_5.mp3",
+          "clip": "death_lights_out_permanently_ceiling_light",
+          "install_as": "audio/voice/death_lights_out_permanently_ceiling_light.mp3",
+          "chars": 130
+        },
+        {
+          "kind": "death",
+          "title": "Lights Out, Permanently",
+          "where": [
+            "ceiling_light"
+          ],
+          "text": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+          "prompt": "[dry, deadpan, measured] You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_6.mp3",
+          "clip": "death_lights_out_permanently_2",
+          "install_as": "audio/voice/death_lights_out_permanently_2.mp3",
+          "chars": 125
+        },
+        {
+          "kind": "death",
+          "title": "Lights, Camera, Lockdown",
+          "where": [
+            "treeline"
+          ],
+          "text": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away.",
+          "prompt": "[dry, deadpan, measured] You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_7.mp3",
+          "clip": "death_lights_camera_lockdown",
+          "install_as": "audio/voice/death_lights_camera_lockdown.mp3",
+          "chars": 217
+        },
+        {
+          "kind": "death",
+          "title": "Echo Chamber",
+          "where": [
+            "left_gate"
+          ],
+          "text": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
+          "prompt": "[dry, deadpan, measured] A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_8.mp3",
+          "clip": "death_echo_chamber",
+          "install_as": "audio/voice/death_echo_chamber.mp3",
+          "chars": 165
+        },
+        {
+          "kind": "death",
+          "title": "Steam Bath",
+          "where": [
+            "right_passage"
+          ],
+          "text": "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.",
+          "prompt": "[dry, deadpan, measured] You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_9.mp3",
+          "clip": "death_steam_bath",
+          "install_as": "audio/voice/death_steam_bath.mp3",
+          "chars": 193
+        },
+        {
+          "kind": "death",
+          "title": "Beep Beep",
+          "where": [
+            "metal_detector",
+            "metal_detector",
+            "metal_detector",
+            "chow_guard",
+            "chow_guard",
+            "chow_guard"
+          ],
+          "text": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+          "prompt": "[dry, deadpan, measured] The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_10.mp3",
+          "clip": "death_beep_beep",
+          "install_as": "audio/voice/death_beep_beep.mp3",
+          "chars": 137
+        },
+        {
+          "kind": "death",
+          "title": "Bed Check",
+          "where": [
+            "kroll_round"
+          ],
+          "text": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
+          "prompt": "[dry, deadpan, measured] Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
+          "status": "re-record",
+          "current_voice": "audio/voice/b4_death_12.mp3",
+          "clip": "death_bed_check",
+          "install_as": "audio/voice/death_bed_check.mp3",
+          "chars": 230
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "Blackmarsh Supermax. Four in the morning.",
+          "prompt": "[measured storyteller, unhurried] Blackmarsh Supermax. Four in the morning.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 41
+        }
+      ],
+      "to_record": 13,
+      "chars": 2322
+    },
+    "as-big-as-it-looks": {
+      "locale": "en-GB",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Further Down",
+          "where": [
+            "elm"
+          ],
+          "text": "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes.",
+          "prompt": "[dry, wry, storybook] Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes.",
+          "status": "new",
+          "clip": "death_further_down",
+          "install_as": "audio/voice/death_further_down.mp3",
+          "chars": 265
+        },
+        {
+          "kind": "death",
+          "title": "Swept Away",
+          "where": [
+            "brook"
+          ],
+          "text": "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing.",
+          "prompt": "[dry, wry, storybook] Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing.",
+          "status": "new",
+          "clip": "death_swept_away",
+          "install_as": "audio/voice/death_swept_away.mp3",
+          "chars": 212
+        },
+        {
+          "kind": "death",
+          "title": "Pinned",
+          "where": [
+            "laundry"
+          ],
+          "text": "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys.",
+          "prompt": "[dry, wry, storybook] The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys.",
+          "status": "new",
+          "clip": "death_pinned",
+          "install_as": "audio/voice/death_pinned.mp3",
+          "chars": 251
+        },
+        {
+          "kind": "death",
+          "title": "Trodden On",
+          "where": [
+            "sheep"
+          ],
+          "text": "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving.",
+          "prompt": "[dry, wry, storybook] At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving.",
+          "status": "new",
+          "clip": "death_trodden_on",
+          "install_as": "audio/voice/death_trodden_on.mp3",
+          "chars": 175
+        },
+        {
+          "kind": "death",
+          "title": "Butted",
+          "where": [
+            "sheep",
+            "sheep"
+          ],
+          "text": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
+          "prompt": "[dry, wry, storybook] The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
+          "status": "new",
+          "clip": "death_butted",
+          "install_as": "audio/voice/death_butted.mp3",
+          "chars": 225
+        },
+        {
+          "kind": "death",
+          "title": "As Deep as It Looks",
+          "where": [
+            "view"
+          ],
+          "text": "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill.",
+          "prompt": "[dry, wry, storybook] From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill.",
+          "status": "new",
+          "clip": "death_as_deep_as_it_looks",
+          "install_as": "audio/voice/death_as_deep_as_it_looks.mp3",
+          "chars": 258
+        },
+        {
+          "kind": "death",
+          "title": "Stung",
+          "where": [
+            "geraniums"
+          ],
+          "text": "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance.",
+          "prompt": "[dry, wry, storybook] At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance.",
+          "status": "new",
+          "clip": "death_stung",
+          "install_as": "audio/voice/death_stung.mp3",
+          "chars": 206
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "In the valley of Further, everybody is exactly as big as they look.",
+          "prompt": "[measured storyteller, unhurried] In the valley of Further, everybody is exactly as big as they look.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 67
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "Even the new postwoman.",
+          "prompt": "[measured storyteller, unhurried] Even the new postwoman.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 23
+        }
+      ],
+      "to_record": 9,
+      "chars": 1682
+    },
+    "halfmoon-ledge": {
+      "locale": "en-US",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Nor'easter",
+          "where": [
+            "window"
+          ],
+          "text": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
+          "prompt": "[dry, wry, measured, weathered] Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
+          "status": "new",
+          "clip": "death_noreaster",
+          "install_as": "audio/voice/death_noreaster.mp3",
+          "chars": 168
+        },
+        {
+          "kind": "death",
+          "title": "Flash Point",
+          "where": [
+            "stove"
+          ],
+          "text": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
+          "prompt": "[dry, wry, measured, weathered] You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
+          "status": "new",
+          "clip": "death_flash_point",
+          "install_as": "audio/voice/death_flash_point.mp3",
+          "chars": 130
+        },
+        {
+          "kind": "death",
+          "title": "Topped Up",
+          "where": [
+            "reading_lamp"
+          ],
+          "text": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
+          "prompt": "[dry, wry, measured, weathered] Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
+          "status": "new",
+          "clip": "death_topped_up",
+          "install_as": "audio/voice/death_topped_up.mp3",
+          "chars": 145
+        },
+        {
+          "kind": "death",
+          "title": "Regulation Fifteen",
+          "where": [
+            "barrel",
+            "oil_tap"
+          ],
+          "text": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+          "prompt": "[dry, wry, measured, weathered] You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+          "status": "new",
+          "clip": "death_regulation_fifteen",
+          "install_as": "audio/voice/death_regulation_fifteen.mp3",
+          "chars": 128
+        },
+        {
+          "kind": "death",
+          "title": "Over the Rail",
+          "where": [
+            "rail",
+            "rail"
+          ],
+          "text": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+          "prompt": "[dry, wry, measured, weathered] A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+          "status": "new",
+          "clip": "death_over_the_rail",
+          "install_as": "audio/voice/death_over_the_rail.mp3",
+          "chars": 128
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "The coast of Maine, November 1891.",
+          "prompt": "[measured storyteller, unhurried] The coast of Maine, November 1891.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 34
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "Halfmoon Ledge Light, dark for the first time in nineteen years.",
+          "prompt": "[measured storyteller, unhurried] Halfmoon Ledge Light, dark for the first time in nineteen years.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 64
+        }
+      ],
+      "to_record": 7,
+      "chars": 797
+    },
+    "tilly-and-the-attic-door": {
+      "locale": "en-US",
+      "lines": [
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "A rainy evening at Grandpa's house.",
+          "prompt": "[warm, gentle storyteller, unhurried] A rainy evening at Grandpa's house.",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 35
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "Click! Grandpa locks the round door and creaks off downstairs.",
+          "prompt": "[warm, gentle storyteller, unhurried] Click! Grandpa locks the round door and creaks off downstairs.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 62
+        }
+      ],
+      "to_record": 2,
+      "chars": 97
+    },
+    "moon-in-the-millpond": {
+      "locale": "en-GB",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Deeper Than It Looks",
+          "where": [
+            "shallows"
+          ],
+          "text": "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you.",
+          "prompt": "[dry, wry, storybook, gently] You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you.",
+          "status": "new",
+          "clip": "death_deeper_than_it_looks",
+          "install_as": "audio/voice/death_deeper_than_it_looks.mp3",
+          "chars": 123
+        },
+        {
+          "kind": "death",
+          "title": "Contempt of Court",
+          "where": [
+            "heron",
+            "heron"
+          ],
+          "text": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork.",
+          "prompt": "[dry, wry, storybook, gently] You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork.",
+          "status": "new",
+          "clip": "death_contempt_of_court",
+          "install_as": "audio/voice/death_contempt_of_court.mp3",
+          "chars": 182
+        },
+        {
+          "kind": "death",
+          "title": "Safe as Houses",
+          "where": [
+            "jetty"
+          ],
+          "text": "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.",
+          "prompt": "[dry, wry, storybook, gently] You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.",
+          "status": "new",
+          "clip": "death_safe_as_houses",
+          "install_as": "audio/voice/death_safe_as_houses.mp3",
+          "chars": 187
+        },
+        {
+          "kind": "death",
+          "title": "Round and Round",
+          "where": [
+            "wheel"
+          ],
+          "text": "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied.",
+          "prompt": "[dry, wry, storybook, gently] You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied.",
+          "status": "new",
+          "clip": "death_round_and_round",
+          "install_as": "audio/voice/death_round_and_round.mp3",
+          "chars": 174
+        },
+        {
+          "kind": "death",
+          "title": "Woken at Midnight",
+          "where": [
+            "miller",
+            "miller",
+            "miller_bare"
+          ],
+          "text": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.",
+          "prompt": "[dry, wry, storybook, gently] You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.",
+          "status": "new",
+          "clip": "death_woken_at_midnight",
+          "install_as": "audio/voice/death_woken_at_midnight.mp3",
+          "chars": 274
+        },
+        {
+          "kind": "death",
+          "title": "Put Through the Mill",
+          "where": [
+            "footbridge"
+          ],
+          "text": "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company.",
+          "prompt": "[dry, wry, storybook, gently] You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company.",
+          "status": "new",
+          "clip": "death_put_through_the_mill",
+          "install_as": "audio/voice/death_put_through_the_mill.mp3",
+          "chars": 267
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[0]"
+          ],
+          "text": "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
+          "prompt": "[measured storyteller, unhurried] Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
+          "status": "new",
+          "clip": "intro_narr_01",
+          "install_as": "audio/voice/intro_narr_01.mp3",
+          "chars": 79
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[0].lines[1]"
+          ],
+          "text": "...and in she goes.",
+          "prompt": "[measured storyteller, unhurried] ...and in she goes.",
+          "status": "new",
+          "clip": "intro_narr_02",
+          "install_as": "audio/voice/intro_narr_02.mp3",
+          "chars": 19
+        }
+      ],
+      "to_record": 8,
+      "chars": 1305
+    },
+    "the-harvest": {
+      "locale": "en-GB",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "lab_startup_display"
+          ],
+          "text": "You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.",
+          "prompt": "[dry, wry, measured] You reached past a hunter drone to touch its terminal. It pins your hand to the keys and hums until its owner comes to look. Next time, leave the lab and let it lose interest.",
+          "status": "new",
+          "clip": "death_caught_lab_startup_display",
+          "install_as": "audio/voice/death_caught_lab_startup_display.mp3",
+          "chars": 175
+        },
+        {
+          "kind": "death",
+          "title": "Look Before You Leap",
+          "where": [
+            "platform_gap"
+          ],
+          "text": "The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
+          "prompt": "[dry, wry, measured] The Choir thank you for returning yourself to the recycling system. Next time, bring something to hold on to.",
+          "status": "recorded",
+          "current_voice": "audio/voice/death_look_before_you_leap.mp3",
+          "clip": "death_look_before_you_leap",
+          "chars": 109
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "lab_hunter_drone"
+          ],
+          "text": "You reached for a hunter drone. It was faster, and it had been waiting all day for someone to try. Next time, get out of its room and let it fold back into the ceiling.",
+          "prompt": "[dry, wry, measured] You reached for a hunter drone. It was faster, and it had been waiting all day for someone to try. Next time, get out of its room and let it fold back into the ceiling.",
+          "status": "new",
+          "clip": "death_caught_lab_hunter_drone",
+          "install_as": "audio/voice/death_caught_lab_hunter_drone.mp3",
+          "chars": 168
+        },
+        {
+          "kind": "death",
+          "title": "Scalded",
+          "where": [
+            "od_scald_west",
+            "od_scald_west",
+            "od_scald_east",
+            "od_scald_east"
+          ],
+          "text": "The ship breathes fire down its border ducts on a rhythm, and you crawled into its exhale. Wait for the roar to die, then cross while it's cool: when the scout runs, you run.",
+          "prompt": "[dry, wry, measured] The ship breathes fire down its border ducts on a rhythm, and you crawled into its exhale. Wait for the roar to die, then cross while it's cool: when the scout runs, you run.",
+          "status": "new",
+          "clip": "death_scalded",
+          "install_as": "audio/voice/death_scalded.mp3",
+          "chars": 174
+        },
+        {
+          "kind": "death",
+          "title": "Toxic Death",
+          "where": [
+            "od_gas_seal",
+            "od_gas_seal"
+          ],
+          "text": "You ran into the surge. A held breath lasts about nine seconds; the surge lasts longer. Wait until the pipe sucks back and the haze thins, then run.",
+          "prompt": "[dry, wry, measured] You ran into the surge. A held breath lasts about nine seconds; the surge lasts longer. Wait until the pipe sucks back and the haze thins, then run.",
+          "status": "new",
+          "clip": "death_toxic_death",
+          "install_as": "audio/voice/death_toxic_death.mp3",
+          "chars": 148
+        },
+        {
+          "kind": "death",
+          "title": "Through the Blades",
+          "where": [
+            "core_heart_fan"
+          ],
+          "text": "You tried to crawl between the Purge Heart's blades while they turned. Jam the drive on the right wall first, with something long and strong, where muscle meets axle.",
+          "prompt": "[dry, wry, measured] You tried to crawl between the Purge Heart's blades while they turned. Jam the drive on the right wall first, with something long and strong, where muscle meets axle.",
+          "status": "new",
+          "clip": "death_through_the_blades",
+          "install_as": "audio/voice/death_through_the_blades.mp3",
+          "chars": 166
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_stasis_hold"
+          ],
+          "text": "A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] A hunter drone was waiting by your old pod, and it is delighted to see you. You are filed as 'recovered' before the door has finished opening. [pause] [calm, helpful] After the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "status": "recorded",
+          "current_voice": "audio/voice/death_caught_stasis.mp3",
+          "clip": "death_caught_stasis",
+          "chars": 334
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_processing_lab"
+          ],
+          "text": "Two hunters were waiting over the tables, and the tables have plenty of straps left.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] Two hunters were waiting over the tables, and the tables have plenty of straps left. [pause] [calm, helpful] After the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "status": "new",
+          "clip": "death_caught_alarm_processing_lab",
+          "install_as": "audio/voice/death_caught_alarm_processing_lab.mp3",
+          "chars": 276
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_security_hub"
+          ],
+          "text": "You went back for one last look, and so did the hunter drone. It was already sitting on the big red button, as if it knew whose hand had pressed it.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] You went back for one last look, and so did the hunter drone. It was already sitting on the big red button, as if it knew whose hand had pressed it. [pause] [calm, helpful] After the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "status": "new",
+          "clip": "death_caught_alarm_security_hub",
+          "install_as": "audio/voice/death_caught_alarm_security_hub.mp3",
+          "chars": 340
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_morgue"
+          ],
+          "text": "A hunter drone was sorting the morgue drawers. It sorted you.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] A hunter drone was sorting the morgue drawers. It sorted you. [pause] [calm, helpful] After the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "status": "new",
+          "clip": "death_caught_alarm_morgue",
+          "install_as": "audio/voice/death_caught_alarm_morgue.mp3",
+          "chars": 253
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_specimen_archive"
+          ],
+          "text": "In the hologram's light, a hunter drone saw you first. Your crystal goes on the shelf with all the others.\n\nAfter the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] In the hologram's light, a hunter drone saw you first. Your crystal goes on the shelf with all the others. [pause] [calm, helpful] After the alarm the hunters were waiting behind the side doors, and you could hear them there. Only the cages down the far end were quiet. The way on was the open vent in the corridor floor.",
+          "status": "new",
+          "clip": "death_caught_alarm_specimen_archive",
+          "install_as": "audio/voice/death_caught_alarm_specimen_archive.mp3",
+          "chars": 298
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "hunter_patrol"
+          ],
+          "text": "The drone's eye goes from amber to red. It hums the same three notes it hums for every runaway, and it is very proud of itself.\n\nYou can hear it coming. When the ticking starts, leave the room or hide (your old pod, the archive benches). The Security Hub's feeds show its rounds.",
+          "prompt": "[dry, wry, measured] The drone's eye goes from amber to red. It hums the same three notes it hums for every runaway, and it is very proud of itself. [pause] [calm, helpful] You can hear it coming. When the ticking starts, leave the room or hide (your old pod, the archive benches). The Security Hub's feeds show its rounds.",
+          "status": "new",
+          "clip": "death_caught_hunter_patrol",
+          "install_as": "audio/voice/death_caught_hunter_patrol.mp3",
+          "chars": 279
+        },
+        {
+          "kind": "death",
+          "title": "Caught",
+          "where": [
+            "alarm_corridor_drone"
+          ],
+          "text": "The drone hums happily. Something tall files you under 'returned, slightly damp'.\n\nAfter the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.",
+          "prompt": "[dry, wry, measured] The drone hums happily. Something tall files you under 'returned, slightly damp'. [pause] [calm, helpful] After the alarm a drone comes down the corridor every thirty seconds, and you hear it coming. The way out is the open vent in the corridor floor.",
+          "status": "new",
+          "clip": "death_caught_alarm_corridor_drone",
+          "install_as": "audio/voice/death_caught_alarm_corridor_drone.mp3",
+          "chars": 228
+        },
+        {
+          "kind": "death",
+          "title": "Smelled",
+          "where": [
+            "gut_warden"
+          ],
+          "text": "The Warden found the Choir's smell on your wrist and took you for something the ship had lost.\n\nA Warden crosses the sinew bridge every forty seconds, and you hear it clicking before it comes. Hide in a fold behind a pillar, or be off the bridge. The Queen can take that smell off you for good.",
+          "prompt": "[dry, wry, measured] The Warden found the Choir's smell on your wrist and took you for something the ship had lost. [pause] [calm, helpful] A Warden crosses the sinew bridge every forty seconds, and you hear it clicking before it comes. Hide in a fold behind a pillar, or be off the bridge. The Queen can take that smell off you for good.",
+          "status": "new",
+          "clip": "death_smelled",
+          "install_as": "audio/voice/death_smelled.mp3",
+          "chars": 294
+        },
+        {
+          "kind": "death",
+          "title": "Collected",
+          "where": [
+            "core_curator"
+          ],
+          "text": "The Curator lifted you through the grate like a specimen off a shelf. When the hum starts under the office grate, crawl out at once, or knock the call-stone on the bars to send it after the colony.",
+          "prompt": "[dry, wry, measured] The Curator lifted you through the grate like a specimen off a shelf. When the hum starts under the office grate, crawl out at once, or knock the call-stone on the bars to send it after the colony.",
+          "status": "new",
+          "clip": "death_collected",
+          "install_as": "audio/voice/death_collected.mp3",
+          "chars": 197
+        },
+        {
+          "kind": "tip",
+          "clip": "t01",
+          "install_as": "intro/audio/v2/voice/t01.mp3",
+          "also_install_as": [
+            "intro/audio/v2/voice/t05.mp3"
+          ],
+          "where": [
+            "tutorial.steps[0]"
+          ],
+          "text": "Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.",
+          "prompt": "[calm, helpful, measured] Your cursor is your eyes and hands. Right-click to change what it does: Look (the eye), Move (the feet), Hand and Talk.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t01.mp3",
+          "note": "was the Silas voice",
+          "chars": 119
+        },
+        {
+          "kind": "tip",
+          "clip": "t02",
+          "install_as": "intro/audio/v2/voice/t02.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[1]"
+          ],
+          "text": "With Move (the feet), click open space to drift there. LUMEN-7's service panel is on the gold body.",
+          "prompt": "[calm, helpful, measured] With Move (the feet), click open space to drift there. LUMEN-7's service panel is on the gold body.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t02.mp3",
+          "note": "was the Silas voice",
+          "chars": 99
+        },
+        {
+          "kind": "tip",
+          "clip": "t03",
+          "install_as": "intro/audio/v2/voice/t03.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[2]"
+          ],
+          "text": "Hand works things. Use it on the gold body to open the service panel.",
+          "prompt": "[calm, helpful, measured] Hand works things. Use it on the gold body to open the service panel.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t03.mp3",
+          "note": "was the Silas voice",
+          "chars": 69
+        },
+        {
+          "kind": "tip",
+          "clip": "t04",
+          "install_as": "intro/audio/v2/voice/t04.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[3]"
+          ],
+          "text": "Look (the eye) is always safe. Look inside the panel.",
+          "prompt": "[calm, helpful, measured] Look (the eye) is always safe. Look inside the panel.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t04.mp3",
+          "note": "was the Silas voice",
+          "chars": 53
+        },
+        {
+          "kind": "tip",
+          "clip": "t06",
+          "install_as": "intro/audio/v2/voice/t06.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[5]"
+          ],
+          "text": "With the Move cursor (the feet), click the floor to walk there.",
+          "prompt": "[calm, helpful, measured] With the Move cursor (the feet), click the floor to walk there.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t06.mp3",
+          "note": "was the Silas voice",
+          "chars": 63
+        },
+        {
+          "kind": "tip",
+          "clip": "t07",
+          "install_as": "intro/audio/v2/voice/t07.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[6]"
+          ],
+          "text": "Switch to Look (the eye) and click something to examine it. Looking is always safe.",
+          "prompt": "[calm, helpful, measured] Switch to Look (the eye) and click something to examine it. Looking is always safe.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t07.mp3",
+          "note": "was the Silas voice",
+          "chars": 83
+        },
+        {
+          "kind": "tip",
+          "clip": "t08",
+          "install_as": "intro/audio/v2/voice/t08.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[7]"
+          ],
+          "text": "Hand picks things up and works them. Try the specimen tag hanging from your pod.",
+          "prompt": "[calm, helpful, measured] Hand picks things up and works them. Try the specimen tag hanging from your pod.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t08.mp3",
+          "note": "was the Silas voice",
+          "chars": 80
+        },
+        {
+          "kind": "tip",
+          "clip": "t09",
+          "install_as": "intro/audio/v2/voice/t09.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[8]"
+          ],
+          "text": "What you carry is in Items, under the picture. Click an item, then click something in the room to use it there. Click one item and then another to combine them.",
+          "prompt": "[calm, helpful, measured] What you carry is in Items, under the picture. Click an item, then click something in the room to use it there. Click one item and then another to combine them.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t09.mp3",
+          "note": "was the Silas voice",
+          "chars": 160
+        },
+        {
+          "kind": "tip",
+          "clip": "t10",
+          "install_as": "intro/audio/v2/voice/t10.mp3",
+          "also_install_as": [],
+          "where": [
+            "tutorial.steps[9]"
+          ],
+          "text": "Stuck? The ? button at the bottom right gives a hint for the room you're in. Good luck.",
+          "prompt": "[calm, helpful, measured] Stuck? The ? button at the bottom right gives a hint for the room you're in. Good luck.",
+          "status": "re-record",
+          "current_voice": "intro/audio/v2/voice/t10.mp3",
+          "note": "was the Silas voice",
+          "chars": 87
+        }
+      ],
+      "to_record": 22,
+      "chars": 3809
+    },
+    "wren-and-the-frozen-flame": {
+      "locale": "en-US",
+      "lines": [
+        {
+          "kind": "death",
+          "title": "Well, That's One Way to Get a Flame",
+          "where": [
+            "pepper_plant"
+          ],
+          "text": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
+          "prompt": "[dry, wry, warm] One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
+          "status": "new",
+          "clip": "death_well_thats_one_way_to_get_a_flame",
+          "install_as": "audio/voice/death_well_thats_one_way_to_get_a_flame.mp3",
+          "chars": 128
+        }
+      ],
+      "to_record": 1,
+      "chars": 128
+    }
+  }
+}
