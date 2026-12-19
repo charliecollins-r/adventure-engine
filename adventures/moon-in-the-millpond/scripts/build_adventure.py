@@ -233,8 +233,8 @@ WADE_WARNING = [SF('wade_warned'),
                 SAY("One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the "
                     "bottom of the world in the middle. I'm not finding out tonight.")]
 WADE_DEATH = DIE("Deeper Than It Looks",
-                 "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
-                 "keep my clogs for me.")
+                 "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll "
+                 "keep your clogs for you.")
 
 
 def HOB_ROARS(bare=False):
@@ -269,26 +269,26 @@ JETTY_WARNING = [SF('jetty_warned'), *SFX('creak'),
                  SAY("One clog on the first plank and the whole jetty groans like Mister Hob getting out of a chair. "
                      "It's rotten soft right through. I step back.")]
 JETTY_DEATH = DIE("Safe as Houses",
-                  "I walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither was I. "
+                  "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. "
                   "Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.")
 # The mill wheel: balanced to turn on a breath; climbing it turns it
 WHEEL_WARNING = [SF('wheel_warned'), *SFX('creak'),
                  SAY("I put a clog on the lowest paddle and the whole wheel shifts an inch under me, groaning. "
                      "It's only stopped. It isn't tied.")]
 WHEEL_DEATH = DIE("Round and Round",
-                  "I climbed the mill wheel to see over the pond. The wheel saw over it first, carried me once round "
-                  "the top and dropped me in the millrace. Stopped is not the same as tied.")
+                  "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round "
+                  "the top and dropped you in the millrace. Stopped is not the same as tied.")
 # Sir Gideon: a magistrate with a beak like a hatpin; one warning from the bench, then judgement
 HERON_DEATH = DIE("Contempt of Court",
-                  "I crossed Sir Gideon twice. He ruled me salvage, flipped me off the bank with one wing and filed "
-                  "me under flotsam. The pond is very deep and very cold, and he has the paperwork.")
+                  "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed "
+                  "you under flotsam. The pond is very deep and very cold, and he has the paperwork.")
 HERON_WARNING = [SF('heron_warned'), *SFX('clack'),
                  HERON("Madam. That is one. Anything that annoys the bench a second time goes into the pond as "
                        "salvage. I keep excellent records.")]
 # Mister Hob: woken at midnight he's a bear with a sore head, and the Moon stays down
 HOB_WOKEN = DIE("Woken at Midnight",
-                "I woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was my "
-                "doing, and locked me in the flour loft till morning. By morning the Moon had gone down through "
+                "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your "
+                "doing, and locked you in the flour loft till morning. By morning the Moon had gone down through "
                 "the mud to the other side of the world. The nights have been black ever since.")
 
 # ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
@@ -795,9 +795,9 @@ BRIDGE_WARNING = [SF('bridge_warned'), *SFX('creak'),
                   SAY("One clog on the plank and it skids out from under me like soap on a washboard. The race under "
                       "it is going faster than Mister Hob's cart. I step back, very carefully.")]
 BRIDGE_DEATH = DIE("Put Through the Mill",
-                   "I tried the footbridge again. It was exactly as slippery as before. The race took me down to the "
-                   "sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found my clogs "
-                   "in the morning. I was in the millpond, keeping the Moon company.")
+                   "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the "
+                   "sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs "
+                   "in the morning. You were in the millpond, keeping the Moon company.")
 race_objects = [
     obj('sieve', 'Flour Sieve', 'A flour sieve hung on a nail by the back door.', *SIEVE_NAIL, 44, 40, [
         I('look', SAY("Mister Hob's flour sieve, hung by its rim on the nail to dry. He washes it in the race, and the "
