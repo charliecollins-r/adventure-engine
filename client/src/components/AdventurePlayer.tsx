@@ -1611,7 +1611,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     engine.setCharacterPosition(walkEndFacing(job));
     setPose(null);
     if (job.pending) runRef.current(job.pending.objectId, job.pending.verb, job.pending.itemId);
-    else bump();
+    // an arrival can run events (a floor zone's flag changed: the crocodile's bank), so draw what they started
+    else onEngineChangeRef.current();
   };
 
   const tick = useCallback((now: number) => {

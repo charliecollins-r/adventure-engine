@@ -606,32 +606,37 @@ export class AdventureEngine {
     return area;
   }
 
-  /** Record where the character now stands in the current view (called when a walk ends). */
+  /** Record where the character now stands in the current view (called when a walk ends). A walk that changes a
+   *  zone flag (walk_area.zones) is a move like a click: the events run, so one triggered by where he stands (the
+   *  crocodile's bank) happens as he arrives, not on his next click. */
   setCharacterPosition(pos: StandPoint | null): void {
     this._characterPos = pos ? { x: pos.x, y: pos.y, ...(pos.facing ? { facing: pos.facing } : {}) } : null;
-    this.syncZones();
+    if (this.syncZones() && !this._gameOver) this.runEvents();
   }
 
   /**
    * walk_area.zones (ADVENTURE_SCHEMA → Size and perspective): each flag the current floor's zones name becomes the
    * value of the first of its zones holding his feet, else "false". Run wherever he comes to rest: a walk's end, a
    * room's arrival spot, a traverse, set_character, and the stand spot a Hand or a use walks him to first.
+   * Returns whether a zone flag changed.
    */
-  private syncZones(): void {
+  private syncZones(): boolean {
     const view = this.adventure.views?.find((v) => v.id === this._currentViewId);
-    if (!view?.walk_area?.zones?.length && !view?.walk_area_variants?.some((w) => w.walk_area?.zones?.length)) return;
+    if (!view?.walk_area?.zones?.length && !view?.walk_area_variants?.some((w) => w.walk_area?.zones?.length)) return false;
     const zones = this.getWalkArea()?.zones;
-    if (!zones?.length) return;
+    if (!zones?.length) return false;
     const at = this._characterPos ?? this.getCharacterPlacement();
-    if (!at) return;
+    if (!at) return false;
+    let changed = false;
     const done = new Set<string>();
     for (const z of zones) {
       if (!z?.flag || done.has(z.flag)) continue;
       done.add(z.flag);
       const hit = zones.find((q) => q?.flag === z.flag && Array.isArray(q.region) && q.region.length >= 3 && inRegion(q.region, at.x, at.y));
       const v = hit ? (hit.value ?? 'true') : 'false';
-      if (this.flags[z.flag] !== v) this.flags[z.flag] = v;
+      if (this.flags[z.flag] !== v) { this.flags[z.flag] = v; changed = true; }
     }
+    return changed;
   }
 
   /**
