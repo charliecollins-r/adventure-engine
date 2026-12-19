@@ -9,10 +9,10 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 86,
-    "chars": 13653,
-    "credits_estimate": 8874,
-    "credits_cautious": 30037
+    "lines": 88,
+    "chars": 13923,
+    "credits_estimate": 9050,
+    "credits_cautious": 30631
   },
   "games": {
     "follow-the-water": {
@@ -329,40 +329,64 @@
           "where": [
             "intro_scenes[0].lines[0]"
           ],
-          "text": "The Lantern Reef, 1901.",
-          "prompt": "[measured storyteller, unhurried] The Lantern Reef, 1901.",
+          "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
           "status": "new",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 23
+          "chars": 71
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[0].lines[1]"
           ],
-          "text": "Thirty-one lives. One man blamed.",
-          "prompt": "[measured storyteller, unhurried] Thirty-one lives. One man blamed.",
+          "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
           "status": "new",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 33
+          "chars": 76
         },
         {
           "kind": "intro",
           "where": [
             "intro_scenes[1].lines[0]"
           ],
-          "text": "Saint Ilse, 1922. Someone finally goes down to ask.",
-          "prompt": "[measured storyteller, unhurried] Saint Ilse, 1922. Someone finally goes down to ask.",
+          "text": "Twenty-one years on, she still keeps her secrets from the fish.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Twenty-one years on, she still keeps her secrets from the fish.",
           "status": "new",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 51
+          "chars": 63
+        },
+        {
+          "kind": "intro",
+          "where": [
+            "intro_scenes[2].lines[0]"
+          ],
+          "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Saint Ilse, 1922. Somebody is finally going down to ask her.",
+          "status": "new",
+          "clip": "intro_narr_04",
+          "install_as": "audio/voice/intro_narr_04.mp3",
+          "chars": 60
+        },
+        {
+          "kind": "win",
+          "where": [
+            "game_over (win) epilogue, narrator part"
+          ],
+          "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
+          "prompt": "[warm, wry storyteller, a closing bow] And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
+          "status": "new",
+          "clip": "win_narr",
+          "install_as": "audio/voice/win_narr.mp3",
+          "chars": 107
         }
       ],
-      "to_record": 11,
-      "chars": 1986
+      "to_record": 13,
+      "chars": 2256
     },
     "blackmarsh": {
       "locale": "en-US",
