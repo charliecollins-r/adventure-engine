@@ -5,13 +5,31 @@ progress status (tools/advkit/progress.py: panel scores from reviews/<id>/latest
 open issues; the cost to finish: voice credits from the silent lines, Gemini dollars and the summary of what it takes
 to reach 9.0 from `to_nine` in scripts/progress.json), and writes one JSON file of rows for the owner's "All adventures progress" dashboard.
 
-    python3 tools/all-progress.py <out-dir>      # writes <out-dir>/all_adventures.json (and per-adventure status files)
+    python3 tools/all-progress.py <out-dir> [--thumbs] [--blobs blobs.json]
+        # writes <out-dir>/all_adventures.json (and per-adventure status files); --thumbs also writes each room's
+        # 192x108 thumbnail to <out-dir>/thumbs/<adventure>__<view>.webp; --blobs maps those names to their uploaded urls
 
 Then upload the file to the dashboard and point its `adv` dataset at the new /_blob/ url (CLAUDE.md → Links).
 """
 import os, subprocess
 import json, sys, re, collections
 S = sys.argv[1]
+BLOBS = {}
+if '--blobs' in sys.argv:
+    BLOBS = json.load(open(sys.argv[sys.argv.index('--blobs') + 1]))
+THUMBS = '--thumbs' in sys.argv
+
+def thumb(a, view):
+    """A 192x108 WebP of the room's painting under <out-dir>/thumbs/<adventure>__<view>.webp; its uploaded url if known."""
+    key = f'{a}__{view["id"]}'
+    if THUMBS and view.get('background_file'):
+        from PIL import Image
+        src = f'adventures/{a}/{view["background_file"]}'
+        if os.path.exists(src):
+            os.makedirs(f'{S}/thumbs', exist_ok=True)
+            im = Image.open(src).convert('RGB'); im.thumbnail((192, 108), Image.NEAREST if im.width <= 960 else Image.LANCZOS)
+            im.save(f'{S}/thumbs/{key}.webp', quality=80)
+    return BLOBS.get(key)
 os.makedirs(f'{S}/allprog', exist_ok=True)
 for _a in json.load(open('adventures/manifest.json')):
     subprocess.run([sys.executable, 'tools/advkit/progress.py', f'adventures/{_a}', '--out', f'{S}/allprog/{_a}.json'],
@@ -47,7 +65,7 @@ def count_type(node, t):
     return n
 
 DIRS = {'W':(-1,0),'E':(1,0),'N':(0,-1),'S':(0,1)}
-def build_map(adv):
+def build_map(adv, adv_id=''):
     views = {v['id']: v for v in adv['views']}
     objs = {o['id']: o for o in adv.get('objects', [])}
     rooms = [v for v in adv['views'] if not v.get('back_label') and v.get('walk_area') is not None]
@@ -94,7 +112,7 @@ def build_map(adv):
         if not rest: break
         mx = max(x for x, y in taken) + 2; place(rest[0], mx, 0); q.append(rest[0])
     xs = [p[0] for p in pos.values()]; ys = [p[1] for p in pos.values()]
-    nodes = [{'id': k, 'name': views[k].get('name', k), 'x': x-min(xs), 'y': y-min(ys), 'start': k == start} for k, (x, y) in pos.items()]
+    nodes = [{'id': k, 'name': views[k].get('name', k), 'x': x-min(xs), 'y': y-min(ys), 'start': k == start, 'thumb': thumb(adv_id, views[k])} for k, (x, y) in pos.items()]
     links = sorted({tuple(sorted(e)) for e in edges})
     return {'nodes': nodes, 'links': [list(l) for l in links], 'w': max(xs)-min(xs)+1, 'h': max(ys)-min(ys)+1}
 
@@ -113,7 +131,8 @@ for i, a in enumerate(ids):
     issues = [re.sub(r'\s+', ' ', x['issue']) for x in st.get('issues', []) if not x['issue'].startswith('Spend on record')][:3]
     deaths = len(death_titles(adv, set()))
     hist = [p['average'] for p in st.get('panel', [])]
-    m = build_map(adv)
+    m = build_map(adv, a)
+    rv = json.load(open(f'reviews/{a}/latest.json')) if os.path.exists(f'reviews/{a}/latest.json') else {}
     rows.append({
         'order': i+1, 'id': a, 'title': SHORT.get(a, st['title']),
         'phase': re.sub(r'\s+', ' ', st['now']['phase']),
@@ -131,7 +150,17 @@ for i, a in enumerate(ids):
         'gemini_usd': (notes.get('to_nine') or {}).get('gemini_usd', 0),
         'owner_music': any('Music' in (o.get('item') or o.get('what') or '') for o in st.get('other_cost', [])),
         'to_nine': (notes.get('to_nine') or {}).get('text', ''),
-        'issues': json.dumps(issues), 'scores': json.dumps([[p['persona'], p['score'], bool(p.get('ready'))] for p in pl]), 'history': json.dumps(hist), 'map': json.dumps(m),
+        'issues': json.dumps(issues),
+        'detail': json.dumps({
+            'why': rv.get('why', ''), 'next': [str(n) for n in (rv.get('next') or [])][:6],
+            'personas': [{'persona': p.get('persona'), 'score': p.get('score'), 'potential': p.get('potential'), 'ready': bool(p.get('ready')),
+                          'verdict': p.get('verdict', ''), 'top': [i.get('title') for i in sorted(p.get('improvements') or [], key=lambda i: -(i.get('gain') or 0))][:2]}
+                         for p in rv.get('personas', [])],
+            'steps': [[s['step'], s['state']] for s in steps],
+            'checks': [[c['check'], c['result']] for c in st.get('checks', [])],
+            'finish': [[f['part'], f.get('lines'), f.get('credits')] for f in st.get('finish', [])],
+            'issues': [re.sub(r'\s+', ' ', x['issue']) for x in st.get('issues', [])],
+        }), 'scores': json.dumps([[p['persona'], p['score'], bool(p.get('ready'))] for p in pl]), 'history': json.dumps(hist), 'map': json.dumps(m),
     })
 json.dump({'rows': rows, 'meta': [{'label': 'Built from', 'value': 'adventures/<id>/adventure.json, tools/advkit/progress.py per adventure (scripts/progress.json + reviews/<id>/latest.json)'}]}, open(f'{S}/all_adventures.json', 'w'), indent=1)
 for r in rows: print(r['title'], r['rooms'], r['deaths'], r['panel_avg'], r['voice_pct'], r['completion_pct'], json.loads(r['map'])['w'], json.loads(r['map'])['h'], len(json.loads(r['map'])['links']))
