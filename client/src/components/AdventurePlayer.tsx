@@ -2281,6 +2281,26 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
+  // an action's key (setting.actions[].key): runs it only while its button is on screen, so the same rules decide
+  // (its `when`, no cinematic, no end card); onActionUI goes through co-op like a click
+  const actionUIRef = useRef<(id: string) => void>(() => {});
+  useEffect(() => {
+    const keyed = (adventure.setting.actions ?? []).filter((a) => typeof a.key === 'string' && a.key.length === 1);
+    if (!keyed.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+      for (const a of keyed) {
+        if (a.key!.toLowerCase() !== e.key.toLowerCase()) continue;
+        if (!document.querySelector(`[data-action="${CSS.escape(a.id)}"]`)) continue;
+        e.preventDefault();
+        actionUIRef.current(a.id);
+        return;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [adventure]);
   /** Death screen: back to the start of the zone (set_checkpoint). */
   const handleCheckpoint = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -2926,6 +2946,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const onWidgetCloseUI = coopOn ? () => send({ k: 'wclose' }) : handleWidgetClose;
   const onRhythmFinishUI = coopOn ? (solved: boolean) => send({ k: 'rhythm', solved }) : handleRhythmFinish;
   const onActionUI = coopOn ? (id: string) => send({ k: 'action', id }) : handleAction;
+  actionUIRef.current = onActionUI;
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
@@ -3642,7 +3663,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* in a close-up the back button sits top left: the time and meters go just below it, not over it */}
             <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
-              {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
+              {!engine.isGameOver() && !cinematicUp && engine.getActions().filter((a) => !a.prominent).map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => onActionUI(a.id)}>{a.label}</button>
               ))}
               <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
@@ -3652,6 +3673,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && engine.getMeters().length > 0 && (
             <div style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
               <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
+            </div>
+          )}
+          {/* the game's main action (setting.actions prominent): a big button bottom left that never fades with the HUD
+              (owner, Dec 19 2026: the Marguerite's boots were tucked up in the top corner) */}
+          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !engine.isGameOver() && engine.getActions().some((a) => a.prominent) && (
+            <div data-prominent-actions style={{ position: 'absolute', left: 12, bottom: 14, zIndex: 71, display: 'flex', gap: 10 }}>
+              {engine.getActions().filter((a) => a.prominent).map((a) => (
+                <button key={a.id} data-action={a.id} title={a.title ?? a.label}
+                  style={{ ...styles.fsButton, fontSize: Math.round(hudPx * 1.3), padding: `${Math.round(hudPx * 0.55)}px ${Math.round(hudPx * 1.1)}px`,
+                    color: '#d8f0f8', background: 'rgba(14,40,52,0.88)', border: '2px solid rgba(120,190,215,0.85)', borderRadius: 8,
+                    boxShadow: '0 4px 16px rgba(0,0,0,0.55)', opacity: 1, display: 'flex', alignItems: 'center', gap: Math.round(hudPx * 0.5) }}
+                  onClick={(e) => { e.stopPropagation(); onActionUI(a.id); }} onMouseDown={(e) => e.stopPropagation()}>
+                  <span>{a.label}</span>
+                  {a.key && <kbd aria-hidden style={{ fontSize: Math.round(hudPx * 0.85), padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(160,210,230,0.6)', color: '#9ad0e0', fontFamily: 'inherit' }}>{a.key.toUpperCase()}</kbd>}
+                </button>
+              ))}
             </div>
           )}
           {hudMenuOpen && (

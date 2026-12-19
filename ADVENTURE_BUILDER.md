@@ -1449,7 +1449,7 @@ These general features built The Harvest's vent maze. Full fields: [ADVENTURE_SC
 - **Checkpoints** (`set_checkpoint`, `clear_checkpoint`): save a zone's start; the death screen offers **Restart from …**. With `no_undo` it hides Undo, so a death always goes back to a winnable state.
 - **Pursuers** (`pursuers`): hunt the player from behind walls, one step per move, and strike only at `strike_views` after a hum and `strike_seconds`. Leaving, or setting `silent_flag` (holding your breath), loses it; `pursuer_divert` sends it away.
 - **Sensing patrols**: a patrol stop with `sense: {radius, only_while_moving, masked_when}` notices only a player who moves close to it, not while a cycle masks him, and not in the floor's `shadows`. With `walk_area.scale` (a tiny figure) and `speed`, that's a King's Quest city crossing.
-- **Player actions** (`setting.actions`): HUD buttons that run effects (Listen, Squeeze the lung-sac). The **`sense`** effect names what is within N screens, with compass directions from each view's `map_xy`.
+- **Player actions** (`setting.actions`): HUD buttons that run effects (Listen, Squeeze the lung-sac). A game's main action gets `"prominent": true` (a big button bottom left that never fades) and a `"key"` (the Marguerite's boots: B). The **`sense`** effect names what is within N screens, with compass directions from each view's `map_xy`.
 - **Rhythm widget** (`widget_type: "rhythm"`): call and response in long and short presses, with retries, a slower tempo after failures and an optional hint.
 - **Map layers**: `show_closeup` with `layers: [{image, when}]` draws images over a map while their conditions hold (a torn half filled in, routes scratched on).
 

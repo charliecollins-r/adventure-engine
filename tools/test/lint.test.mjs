@@ -1398,6 +1398,12 @@ test('when not a list: a condition list written as one object', async () => {
   assert.deepEqual(check(s), []);
 });
 
+test('action key: a reserved or malformed key on a setting.actions button', async () => {
+  const { find } = await import('../lint/action-keys.mjs');
+  const s = { setting: { actions: [{ id: 'off', key: 'B' }, { id: 'on', key: 'b' }, { id: 'lamp', key: 'J' }, { id: 'x', key: 'Bo' }, { id: 'y' }] } };
+  assert.deepEqual(find(s), ['lamp: J is the player\'s own key', 'x: "Bo" is not one letter or digit']);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });

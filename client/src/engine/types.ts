@@ -339,6 +339,12 @@ export interface PlayerAction {
   /** Shown only while these hold. */
   when?: Condition[];
   effects: Effect[];
+  /** The game's main action (a diver's boots, a lantern): a large button in the bottom-left corner of the picture
+   *  that never fades with the HUD, instead of a small one in the top row. */
+  prominent?: boolean;
+  /** A key that runs it (one letter or digit, e.g. "B"), shown on the button. Not J, I, F or T (the journal, items,
+   *  full screen and chat). */
+  key?: string;
 }
 
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See ADVENTURE_SCHEMA → Meters. */
