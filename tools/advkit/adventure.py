@@ -1,10 +1,10 @@
-"""Small builders for Adventure Engine scenario JSON, for a scenario's scripts/build_scenario.py.
+"""Small builders for Adventure Engine adventure JSON, for an adventure's scripts/build_adventure.py.
 
-Write the scenario as Python with these helpers, then `write_json(scenario, path)`. The script is the source of truth;
-never edit the generated JSON by hand. Every helper returns a plain dict in the shape docs/SCENARIO_SCHEMA.md
+Write the adventure as Python with these helpers, then `write_json(adventure, path)`. The script is the source of truth;
+never edit the generated JSON by hand. Every helper returns a plain dict in the shape docs/ADVENTURE_SCHEMA.md
 describes, so you can always add a field the helper doesn't know with `**kw` or by setting it afterwards.
 
-    from advkit.scenario import *
+    from advkit.adventure import *
     door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
         I("look", M("Half an inch of riveted steel.")),
         *same_as(I("hand", DLG("\"Yard or not?\"", [CH("Yard.", [VIEW("yard")]), CH("Not today.", [])]), [F("morning")]), "talk"),
@@ -36,7 +36,7 @@ __all__ = [
     "EFFECT_TYPES", "CONDITION_TYPES",
 ]
 
-# Every effect and condition type the engine implements (client/src/engine/ScenarioEngine.ts).
+# Every effect and condition type the engine implements (client/src/engine/AdventureEngine.ts).
 EFFECT_TYPES = frozenset("""
 message random_message set_flag set_state add_item remove_item set_view open_widget add_noise set_noise show_object
 hide_object set_animation show_closeup show_dialogue game_over advance_phase start_hiding stop_hiding play_pose transform_item
@@ -410,7 +410,7 @@ def _pose_steps(steps):
     return out
 
 def lie_down(pose_id=None, steps=(), then=(), at=None):
-    """start_hiding with its way in (SCENARIO_SCHEMA → Getting into and out of a hiding pose): he hides at once (and
+    """start_hiding with its way in (ADVENTURE_SCHEMA → Getting into and out of a hiding pose): he hides at once (and
     stands at `at` when he gets up: (x, y), (x, y, facing) or a dict), each of `steps` ((obj, seconds[, sound]) or
     dicts, the same shape as play_pose steps) shows in his place in turn, then the hiding pose `pose_id` (None: out of
     sight), then `then`, only if he is still hiding in it. Instead of a nest of start_hiding + delay_then +
@@ -592,7 +592,7 @@ def obj(id, name, desc, x, y, w, h, interactions=(), state="default", visible=Tr
 
     A sprite object's `position` is instead its BOTTOM-CENTRE anchor (pass sprite= and give x, y as that anchor).
     walk_to=(x, y, facing) or a dict is where the player stands to use it. color/label draw the box when the room has
-    no painting yet, so a scenario is playable before the art. animation="glimmer" makes the hotspot sparkle until an
+    no painting yet, so an adventure is playable before the art. animation="glimmer" makes the hotspot sparkle until an
     ANIM(id) stops it. fallbacks={"use_item": [...], "hand": "..."} are the object's own catch-all lines for a verb
     or item it has no interaction for (a guard answering any item in his own voice; `{item}` and `{object}` are filled
     in), winning over the view's and setting.fallbacks; see fallback_pools(). Anything else (layer=, hiding_spot=,
@@ -688,7 +688,7 @@ def H(text, when=None, nudge=None, voice=None, nudge_voice=None):
     return d
 
 def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, scale=1.0, **kw):
-    """An object sprite block. file is relative to the scenario folder ("sprites/tray.png"). kw: loop=False,
+    """An object sprite block. file is relative to the adventure folder ("sprites/tray.png"). kw: loop=False,
     pass_through=True, sync_cycle=..., talk=..., fade_in=..., shadow={...}."""
     d = {"file": file, "frame_width": frame_width, "frame_height": frame_height, "columns": columns, "rows": rows,
          "frame_rate": frame_rate, "scale": scale}
@@ -698,12 +698,12 @@ def sprite(file, frame_width, frame_height, columns=1, rows=1, frame_rate=0, sca
 def sprite_file(path, columns=1, rows=1, frame_rate=0, scale=1.0, root=None, **kw):
     """sprite() with the frame size read from the picture: frame_width = image width // columns, frame_height = image
     height // rows (floor, as the engine cuts a sheet whose width isn't a whole multiple). path is relative to the
-    scenario folder ("sprites/hunter_drone.png"); root is that folder (default: the current directory). So a sheet that
+    adventure folder ("sprites/hunter_drone.png"); root is that folder (default: the current directory). So a sheet that
     is re-keyed or re-cut never leaves stale, hand-copied sizes in the generator. Same output shape as sprite()."""
     from PIL import Image
     full = path if os.path.isabs(path) else os.path.join(root or os.getcwd(), path)
     if not os.path.exists(full):
-        raise FileNotFoundError(f"sprite_file: {full} not found (pass root= the scenario folder)")
+        raise FileNotFoundError(f"sprite_file: {full} not found (pass root= the adventure folder)")
     if columns < 1 or rows < 1:
         raise ValueError(f"sprite_file: columns and rows must be >= 1 ({path}: {columns}x{rows})")
     with Image.open(full) as im:
@@ -716,7 +716,7 @@ def sheet(path, root=None, at=False, **overrides):
     """sprite() from the sheet's sidecar (advkit.sprites.save_sheet or run_sheet wrote it beside the picture):
     sheet("sprites/tilly_tug.png") reads sprites/tilly_tug.json, so the frame size, columns, rows, frame rate and
     scale are the art script's own numbers, never copied off its printout. overrides win (loop=False, scale=0.4).
-    root is the scenario folder (default: the current directory). at=True returns (block, position) with the
+    root is the adventure folder (default: the current directory). at=True returns (block, position) with the
     sidecar's anchor as {"x", "y"} (an object's position: a sprite stands on its bottom-centre)."""
     base = root or os.getcwd()
     full = path if os.path.isabs(path) else os.path.join(base, path)
@@ -745,8 +745,8 @@ def sheet(path, root=None, at=False, **overrides):
 def depth_at(area, y, x=0.0):
     """The engine's depthScaleAt(): how big the hero is drawn (x his sprite scale) with his feet at (x, y) on a view's
     `walk_area`, both depth_scale forms ({far_y, far, near_y, near} or {far_at, far, near_at, near}) and walk_area
-    `scale`. `area` is a walk_area dict, a view dict, or (scenario, view_id). Art scripts size things that stand on the
-    floor (a pet's trot, a kneeling pose) with it, read from the scenario, instead of copying the numbers."""
+    `scale`. `area` is a walk_area dict, a view dict, or (adventure, view_id). Art scripts size things that stand on the
+    floor (a pet's trot, a kneeling pose) with it, read from the adventure, instead of copying the numbers."""
     if isinstance(area, tuple):
         scn, view_id = area
         area = next(v for v in scn["views"] if v["id"] == view_id)
@@ -783,7 +783,7 @@ def light(x, y, radius, color, speed=0.3, amount=0.2, alpha=0.2, phase=None, **k
 _CONDITION_KEYS = {"when", "conditions", "done_when", "safe_when", "requires"}
 
 def walk_effects(node, fn, _key=None):
-    """Call fn(effect_list) on every list of effects anywhere in the scenario (interactions, dialogue choices,
+    """Call fn(effect_list) on every list of effects anywhere in the adventure (interactions, dialogue choices,
     conditional branches, delays, on_enter, on_solve, events, combinations...) and replace it with the result.
     A list counts as effects when any element is a dict whose `type` is an engine effect type; condition lists
     (under when/conditions/...) are never touched."""
@@ -819,7 +819,7 @@ class Cues:
         cues = Cues()
         cues.add(says("door bangs shut"), "door_slam")
         cues.add(shows("tray"), "slot_clank")
-        report = cues.apply(scenario, voice_dir="audio/voice")   # raises if a cue matched nothing
+        report = cues.apply(adventure, voice_dir="audio/voice")   # raises if a cue matched nothing
 
     apply() also turns M(..., sfx=) tags into play_sound effects and M(..., voice="key") tags into voice paths.
     A cue that matches nothing usually means a line was reworded and silently lost its sound, so apply() raises
@@ -834,7 +834,7 @@ class Cues:
         self.rules.append({"test": test, "sound": sound, "name": name or sound, "hits": 0})
         return self
 
-    def apply(self, scenario, voice_dir=None, strict=True):
+    def apply(self, adventure, voice_dir=None, strict=True):
         for r in self.rules:
             r["hits"] = 0
         counts = {"sfx_tags": 0, "voice_tags": 0, "cued": 0}
@@ -862,7 +862,7 @@ class Cues:
                         counts["cued"] += 1
             return out
 
-        walk_effects(scenario, pass_list)
+        walk_effects(adventure, pass_list)
         unmatched = [r["name"] for r in self.rules if not r["hits"]]
         report = {"unmatched": unmatched, "hits": {r["name"]: r["hits"] for r in self.rules}, **counts}
         if strict and unmatched:
@@ -907,7 +907,7 @@ def pocket(id, name, desc, icon, look, folder="items"):
     """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
     return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
 
-def _scoped_nodes(scenario, prefix="", exclude=None):
+def _scoped_nodes(adventure, prefix="", exclude=None):
     """Every dict in the game, or with `prefix` only the views starting with it (minus `exclude` prefixes), their
     objects, and the game-wide parts (events, phases, items, combinations, patrols, cutscenes)."""
     out = []
@@ -920,11 +920,11 @@ def _scoped_nodes(scenario, prefix="", exclude=None):
             for x in n:
                 deep(x)
     if not prefix and not exclude:
-        deep(scenario)
+        deep(adventure)
         return out
     skip = tuple(exclude or ())
-    objs = {o["id"]: o for o in scenario.get("objects") or []}
-    for v in scenario.get("views") or []:
+    objs = {o["id"]: o for o in adventure.get("objects") or []}
+    for v in adventure.get("views") or []:
         if not v["id"].startswith(prefix) or (skip and v["id"].startswith(skip)):
             continue
         deep(v)
@@ -932,48 +932,48 @@ def _scoped_nodes(scenario, prefix="", exclude=None):
             if oid in objs:
                 deep(objs[oid])
     for key in ("events", "phases", "items", "combinations", "patrols"):
-        deep(scenario.get(key) or [])
-    deep((scenario.get("setting") or {}).get("cutscenes") or {})
+        deep(adventure.get(key) or [])
+    deep((adventure.get("setting") or {}).get("cutscenes") or {})
     return out
 
 
-def deaths(scenario, prefix="", exclude=None):
+def deaths(adventure, prefix="", exclude=None):
     """The ways to die, for the card: the distinct death cards (a lose game_over's title, else its reason)."""
-    return {n.get("title") or n.get("reason") for n in _scoped_nodes(scenario, prefix, exclude)
+    return {n.get("title") or n.get("reason") for n in _scoped_nodes(adventure, prefix, exclude)
             if n.get("type") == "game_over" and str(n.get("result", "")).lower() != "win"}
 
 
-def card_counts(scenario, prefix="", exclude=None):
+def card_counts(adventure, prefix="", exclude=None):
     """The card's numbers, counted from the built game (never typed): {"VOICED", "LINES" (each different line once,
     as `voice.py --report`'s headline), "VOICED_ALL", "LINES_ALL" (every place a line is said, the whole file, as the
     report's first line counts them), "DEATHS", "MAX_SCORE", "PAINTINGS"} as ints; the rest scoped like
     coverage_total (`prefix`, `exclude` view prefixes)."""
     from . import voice as _voice
-    v, t = _voice.coverage_total(scenario, prefix, list(exclude) if exclude else None)
-    lines = [(n.get(tk), n.get(vk)) for tk, vk, n in _voice._lines(scenario, [])]
-    views = [w for w in scenario.get("views") or [] if w["id"].startswith(prefix)
+    v, t = _voice.coverage_total(adventure, prefix, list(exclude) if exclude else None)
+    lines = [(n.get(tk), n.get(vk)) for tk, vk, n in _voice._lines(adventure, [])]
+    views = [w for w in adventure.get("views") or [] if w["id"].startswith(prefix)
              and not (exclude and w["id"].startswith(tuple(exclude)))]
     return {"VOICED": v, "LINES": t, "VOICED_ALL": sum(1 for _, c in lines if c), "LINES_ALL": len(lines),
-            "DEATHS": len(deaths(scenario, prefix, exclude)), "MAX_SCORE": (scenario.get("setting") or {}).get("max_score", 0),
+            "DEATHS": len(deaths(adventure, prefix, exclude)), "MAX_SCORE": (adventure.get("setting") or {}).get("max_score", 0),
             "PAINTINGS": len({w.get("background_file") for w in views if w.get("background_file")})}
 
 
-def fill_made_stats(scenario, words=None, prefix="", exclude=None):
+def fill_made_stats(adventure, words=None, prefix="", exclude=None):
     """Replace the placeholders in metadata.made_stats (each stat's "n" and "label") with card_counts(), so the About
     panel's numbers can't go stale: {"n": "DEATHS", "label": "ways to die"} -> {"n": "11", ...}. `words` adds or
     overrides placeholders with your own strings, e.g. {"VOICED_LABEL": "of 781 lines voiced"}; numbers are written
     with thousands commas. Returns the counts."""
-    c = card_counts(scenario, prefix, exclude)
+    c = card_counts(adventure, prefix, exclude)
     table = {k: f"{x:,}" for k, x in c.items()}
     table.update(words or {})
-    for st in (scenario.get("metadata") or {}).get("made_stats") or []:
+    for st in (adventure.get("metadata") or {}).get("made_stats") or []:
         for k in ("n", "label"):
             if isinstance(st.get(k), str) and st[k] in table:
                 st[k] = table[st[k]]
     return c
 
 
-def score_total(scenario, bonus=False):
+def score_total(adventure, bonus=False):
     """The points on offer: every add_score id once (a score given in two places counts once, like the engine).
     bonus=True: the bonus points instead (add_score with `bonus: true`, never part of max_score)."""
     found = {}
@@ -986,35 +986,35 @@ def score_total(scenario, bonus=False):
         elif isinstance(node, list):
             for v in node:
                 walk(v)
-    walk(scenario)
+    walk(adventure)
     return sum(found.values())
 
-def check_score(scenario):
+def check_score(adventure):
     """Raise unless setting.max_score is exactly the points on offer (the win card's "n of N" must be reachable), and
     setting.max_bonus, when set or when there are bonus points, exactly the bonus points on offer."""
-    total, said = score_total(scenario), scenario.get("setting", {}).get("max_score")
+    total, said = score_total(adventure), adventure.get("setting", {}).get("max_score")
     if said != total:
         raise AssertionError(f"max_score {said} != the points on offer, {total}")
-    extra, said_extra = score_total(scenario, bonus=True), scenario.get("setting", {}).get("max_bonus")
+    extra, said_extra = score_total(adventure, bonus=True), adventure.get("setting", {}).get("max_bonus")
     if (extra or said_extra is not None) and said_extra != extra:
         raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
 
-def password_from_route(scenario, route, id, title, code, reveal_when=None, repo=None):
+def password_from_route(adventure, route, id, title, code, reveal_when=None, repo=None):
     """A setting.passwords entry whose state is the one a player reaches by playing `route` (route.json steps:
     tools/playthrough/README.md) from the start, replayed through the real engine (route-check.mjs --state): flags,
     object states, shown and hidden things, animations, the points by id (so none is earned twice), items, and a
     set_view last. Never a hand-typed list: a puzzle change (a new flag, a renamed state) changes the code's state with
     it, and a route a player can no longer take fails the build. With `reveal_when`, the build also fails unless it
-    holds where the route ends (the code is shown where it starts). `scenario` is the dict being built (its own
+    holds where the route ends (the code is shown where it starts). `adventure` is the dict being built (its own
     passwords are not read)."""
     import subprocess
     import tempfile
     repo = repo or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     with tempfile.TemporaryDirectory() as tmp:
-        sp, rp = os.path.join(tmp, "scenario.json"), os.path.join(tmp, "route.json")
+        sp, rp = os.path.join(tmp, "adventure.json"), os.path.join(tmp, "route.json")
         with open(sp, "w", encoding="utf-8") as f:
-            json.dump(scenario, f)
+            json.dump(adventure, f)
         with open(rp, "w", encoding="utf-8") as f:
             json.dump(list(route), f)
         cmd = ["node", os.path.join(repo, "tools", "playthrough", "route-check.mjs"), sp, rp, "--state"]
@@ -1028,11 +1028,11 @@ def password_from_route(scenario, route, id, title, code, reveal_when=None, repo
         p["reveal_when"] = list(reveal_when)
     return p
 
-def check_views(scenario):
+def check_views(adventure):
     """Raise unless every object is listed by exactly one view and every view lists only objects that exist (an
     object left out of every view is silently never drawn)."""
-    ids = [o["id"] for o in scenario.get("objects", [])]
-    listed = [oid for v in scenario.get("views", []) for oid in v.get("objects", [])]
+    ids = [o["id"] for o in adventure.get("objects", [])]
+    listed = [oid for v in adventure.get("views", []) for oid in v.get("objects", [])]
     missing = sorted(set(ids) - set(listed))
     unknown = sorted(set(listed) - set(ids))
     twice = sorted({x for x in listed if listed.count(x) > 1})
@@ -1082,17 +1082,17 @@ def _thing_words(x):
     x = re.sub(r"[^a-z0-9' ]+", " ", x)
     return " ".join(w for w in x.split() if w not in ("the", "a", "an"))
 
-def check_painted_hotspots(painted, scenario, view):
+def check_painted_hotspots(painted, adventure, view):
     """Raise unless every painted thing has an object in the view (review panels found painted things the player
     could click but nothing answered: Tilly round 6). `painted` lists what the painting shows (from its prompt in
     design.md): each entry is a name ("toy boat"), or a tuple/list of names for one thing ("toy chest", "chest").
     A thing matches an object listed in `view` when its words equal the object's id or name, or appear as whole words
     in either ("lantern" matches "Old Lantern" and "lantern_hook"); case, underscores and "the" don't matter.
     Returns {thing: object id}."""
-    v = next((x for x in scenario.get("views", []) if x.get("id") == view), None)
+    v = next((x for x in adventure.get("views", []) if x.get("id") == view), None)
     if v is None:
-        raise AssertionError(f"no view {view!r} in the scenario")
-    objs = {o["id"]: o for o in scenario.get("objects", [])}
+        raise AssertionError(f"no view {view!r} in the adventure")
+    objs = {o["id"]: o for o in adventure.get("objects", [])}
     shown = [objs[i] for i in v.get("objects", []) if i in objs]
     found, missing = {}, []
     for thing in painted:
@@ -1139,11 +1139,11 @@ class DayLoop:
                       on_enter={"morning": [SS("tray", "full"), SHOW("tray")], "night": [VIEW("cell_night")]},
                       labels={"morning": "Morning", "evening": "Evening", "night": "Night"},
                       day_labels={"yard": "Yard day", "showers": "Shower day"})
-        scenario["setting"]["flags"] = {**day.flags(), ...}              # the first day: morning, yard
+        adventure["setting"]["flags"] = {**day.flags(), ...}              # the first day: morning, yard
         # counter="day": a day number for the chip (day.counter_text() -> "Day {flag:day}"), +1 at every wake
         I("hand", day.to("evening", SF("went_out")), day.when("morning", "yard"))   # the door, on yard days
         I("hand", day.sleep(M("Lights out.")), day.when("night"))                   # the bunk: on to tomorrow
-        scenario["setting"]["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knock to go out")])
+        adventure["setting"]["status_line"] = day.status_line(extra=[([F("went_out", "false")], "knock to go out")])
 
     Effects are plain lists (splice them: [*day.to("evening"), ...]); conditions are lists for `when`.
     """
@@ -1372,20 +1372,20 @@ def patch(things, test, fn, min_hits=1, what="patch"):
 # ── output ───────────────────────────────────────────────────────────────────────────────────────────────────────
 _PAIR = re.compile(r"\[\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?),\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*\]")
 
-def dumps(scenario):
-    """The canonical scenario.json text: indent 2, real UTF-8 (ensure_ascii False), every [x, y] number pair on one
+def dumps(adventure):
+    """The canonical adventure.json text: indent 2, real UTF-8 (ensure_ascii False), every [x, y] number pair on one
     line (floors and paths stay readable and diffs stay small), and a final newline.
 
     Raises if a cue tag (_sfx, _voice) was left untranslated: run Cues().apply() before writing."""
-    txt = json.dumps(scenario, indent=2, ensure_ascii=False)
+    txt = json.dumps(adventure, indent=2, ensure_ascii=False)
     if '"_sfx"' in txt or '"_voice"' in txt:
-        raise ValueError("an sfx= or voice= tag was left untranslated: run Cues().apply(scenario) before writing")
+        raise ValueError("an sfx= or voice= tag was left untranslated: run Cues().apply(adventure) before writing")
     return _PAIR.sub(r"[\1, \2]", txt) + "\n"
 
-def write_json(scenario, path):
-    """Write scenario.json in the canonical format (see dumps). Returns the path."""
+def write_json(adventure, path):
+    """Write adventure.json in the canonical format (see dumps). Returns the path."""
     d = os.path.dirname(os.path.abspath(path))
     os.makedirs(d, exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write(dumps(scenario))
+        fh.write(dumps(adventure))
     return path

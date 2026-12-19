@@ -1,5 +1,5 @@
 // Stand spots: where the hero ends up in a walking view, and whether that spot reads right. Three kinds of spot:
-//   - Hand/use: the engine's own (ScenarioEngine.getApproach): the object's walk_to pulled onto the floor, or, with
+//   - Hand/use: the engine's own (AdventureEngine.getApproach): the object's walk_to pulled onto the floor, or, with
 //     none, the floor point nearest its anchor (a sprite's bottom-centre, a hotspot's bottom middle); he faces
 //     walk_to.facing, or turns toward the thing's middle (facingFromDelta), drawn as his idle set can draw it
 //     (resolveFacing). Move on an exit is a way out, and walk_to: false runs from where he is: no stand spot.
@@ -7,7 +7,7 @@
 //     delay_then, an event, a view's on_enter: anywhere): its "at", where he is put or walked in to (a walk-out's far
 //     end), or with no "at" the view's own character spot.
 //   - range approach: a Look or Talk with a look_range/talk_range he is out of walks him until he is in range
-//     (ScenarioEngine.getLookApproach: lookStop on findPath toward the Hand/use spot); checked from the view's start
+//     (AdventureEngine.getLookApproach: lookStop on findPath toward the Hand/use spot); checked from the view's start
 //     spot and every arrival spot into it. Without a range Look and Talk never walk him (he turns where he is).
 // Warns, summarised per view:
 //   (a) on top of something: his figure covers more than a quarter of any visible sprite object in the view (the
@@ -23,7 +23,7 @@
 // A spot that is right as it is goes in metadata.lint.stand_spot, with why: an object id (every spot for it), or
 // "look:<id>" / "talk:<id>" (its range approach only), "hide:<id>" (check (d) only), or "arrive:<view>:<x>,<y>" (one arrival spot). See the Hand/use
 // spots drawn with:
-//   node tools/preview-hotspots.mjs <scenario.json> <view> --stands
+//   node tools/preview-hotspots.mjs <adventure.json> <view> --stands
 // The Hand/use geometry is ported line for line from client/src/engine/walkable.ts (nearestFloorPoint,
 // facingFromDelta, resolveFacing); tools/test/lint.test.mjs holds it to the engine's. The range approaches use the
 // engine's own findPath and lookStop (walkable.ts bundled with esbuild; skipped when it can't be).
@@ -257,7 +257,7 @@ export function hidesSprites(sprites, p, fig) {
     && overlap(fig, objectBox(o)) > COVER * area(objectBox(o))).map((o) => o.id);
 }
 
-/** Every set_view anywhere in the scenario, with where it puts him: [{ view, at, where, placement }] (objects'
+/** Every set_view anywhere in the adventure, with where it puts him: [{ view, at, where, placement }] (objects'
  *  interactions with dialogue choices, delays, sequences and poses' then inside them; events; views' on_enter; items'
  *  examine; combinations). A set_view with no "at" puts him on the view's own character spot (`placement: true`). */
 export function arrivals(s) {

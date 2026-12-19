@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Scenario validator: catches the mistakes that parse fine but silently break play.
+ * Adventure validator: catches the mistakes that parse fine but silently break play.
  *
  * Usage:
- *   node tools/validate-scenario.mjs scenarios/<id>/scenario.json [--views <prefix>]
+ *   node tools/validate-adventure.mjs adventures/<id>/adventure.json [--views <prefix>]
  *
  * Errors (exit code 1):
  *   - duplicate keys in any JSON object (the LAST one silently wins in browsers)
@@ -17,11 +17,11 @@
  *   - items that are used/required but never granted by anything
  *   - flags read by conditions but never set and not initialised
  *   - unconditional hints placed after conditional ones (getHint returns the LAST match)
- *   - files in the scenario folder that nothing references (one summarised warning, plus one listing unused
+ *   - files in the adventure folder that nothing references (one summarised warning, plus one listing unused
  *     audio/voice/ clips; a clip whose recorded words are 75% like an unvoiced line is reported as that line
  *     "reworded", pair by pair: tools/lint/reworded.mjs); working files are not counted: raw/, source/, scripts/, art_refs/, refs/, edit_masks/,
- *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/scenario-files.mjs → isWorkingFile).
- *     `node tools/pack-scenario.mjs <folder> --report --list` lists them all.
+ *     edit_raw/, edits/, design/, walkthrough/ and backup folders (tools/adventure-files.mjs → isWorkingFile).
+ *     `node tools/pack-adventure.mjs <folder> --report --list` lists them all.
  *
  * Also (the first-try mistakes the AI Agent reviews found; SKILL → Validate and Prove Solvable):
  *   - voices: a line whose `voice` is a clip recorded for other words (audio/voice/voices.json; error), a recorded
@@ -32,7 +32,7 @@
  *     built from types.ts), exits that answer different verbs, a fair hunt (patrols: a hiding spot that answers it or a
  *     way out of every room it sweeps, 6 s of warning, a danger hint, a first-catch grace), names used before the
  *     hero can know them (opt-in: metadata.lint.reveals), play_pose sprites off the hero's size or spot, and (once a
- *     scenario uses look_range) small details with no look range, big things that inherit one, ignored ranges, and
+ *     adventure uses look_range) small details with no look range, big things that inherit one, ignored ranges, and
  *     shadowed lines (tools/lint/shadowed.mjs): an interaction an earlier one always beats (first match wins) or a
  *     hint a later one always beats (last match wins)
  *   - metadata.audience "young": deaths (errors), simple_verbs off, hints with no nudge, unvoiced lines on the winning
@@ -60,7 +60,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import { spawnSync } from 'child_process';
-import { unusedAssets } from './scenario-files.mjs';
+import { unusedAssets } from './adventure-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
 import * as reworded from './lint/reworded.mjs';
@@ -71,7 +71,7 @@ import { loadSchemaKeys } from './lint/schema-keys.mjs';
 
 const args = process.argv.slice(2);
 const file = args[0];
-if (!file) { console.log('Usage: node tools/validate-scenario.mjs <scenario.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]] [--strict] [--accept \'{"class": {"count": N, "why": "..."}}\']'); process.exit(1); }
+if (!file) { console.log('Usage: node tools/validate-adventure.mjs <adventure.json> [--views prefix] [--exclude prefix[,prefix]] [--showcase [--no-media]] [--strict] [--accept \'{"class": {"count": N, "why": "..."}}\']'); process.exit(1); }
 const vi = args.indexOf('--views');
 const prefix = vi >= 0 ? args[vi + 1] : '';
 const xi = args.indexOf('--exclude');
@@ -127,7 +127,7 @@ const cycleIds = new Set((s.cycles || []).map(c => c.id));
 const pursuerIds = new Set((s.pursuers || []).map(p => p.id));
 const patrolIds = new Set((s.patrols || []).map(p => p.id));
 const scopeViews = s.views.filter(v => v.id.startsWith(prefix) && !excluded(v.id));
-// the scenario as the scoped checks see it (--exclude): the excluded views are left out, everything else stays
+// the adventure as the scoped checks see it (--exclude): the excluded views are left out, everything else stays
 // and so are the objects that show only in them
 const sScoped = (() => {
   if (!excludes.length) return s;
@@ -240,7 +240,7 @@ function effs(es, ctx) {
         if (!Array.isArray(b.effects)) errors.push(`${ctx}: sequence beat #${i + 1} has no "effects" list`);
         if (b.wait != null && !(typeof b.wait === 'number' && b.wait >= 0)) errors.push(`${ctx}: sequence beat #${i + 1} "wait" must be a number of seconds`);
         // (a line said inside a conditional_effect branch counts, as in the engine; so does a line with no clip:
-        // after_voice waits its reading time, SCENARIO_SCHEMA → sequence)
+        // after_voice waits its reading time, ADVENTURE_SCHEMA → sequence)
         const voiced = (es) => (es || []).some((d) => (d.type === 'message' && (d.text || d.voice)) || (d.type === 'conditional_effect' && (voiced(d.then) || voiced(d.else))));
         // an at_voice beat (a sound on a word mid-line) carries the line before it through (keep_voice): look past it
         let k = i - 1;
@@ -283,7 +283,7 @@ function checkSheet(sp, ctx, fallback = {}) {
   }
   checkSidecar(sp, ctx);
 }
-// sizes (SCENARIO_SCHEMA → Size and perspective): each drawn size of a sheet. A size with its own file is a sheet
+// sizes (ADVENTURE_SCHEMA → Size and perspective): each drawn size of a sheet. A size with its own file is a sheet
 // like any other (same columns and rows); one without a file draws the base sheet at scale x size, which in a
 // pixel-art game only stays crisp at a whole size (2, 3, …).
 function checkSizes(sp, ctx, fallback = {}) {
@@ -310,7 +310,7 @@ function checkSidecar(sp, ctx) {
   try { m = JSON.parse(readFileSync(join(dir, side), 'utf8')); } catch { return; }
   if (!m || typeof m !== 'object' || Array.isArray(m) || (m.file && m.file !== sp.file)) return;
   const off = ['frame_width', 'frame_height', 'columns', 'rows'].filter((k) => typeof m[k] === 'number' && (sp[k] ?? (k === 'columns' || k === 'rows' ? 1 : undefined)) !== m[k]);
-  if (off.length) warnings.push(`${ctx}: ${off.map((k) => `${k} ${sp[k] ?? 'unset'}`).join(', ')}, but its sidecar ${side} says ${off.map((k) => `${k} ${m[k]}`).join(', ')}: build the block from the sidecar (advkit.scenario.sheet), never from numbers copied off a script's output`);
+  if (off.length) warnings.push(`${ctx}: ${off.map((k) => `${k} ${sp[k] ?? 'unset'}`).join(', ')}, but its sidecar ${side} says ${off.map((k) => `${k} ${m[k]}`).join(', ')}: build the block from the sidecar (advkit.adventure.sheet), never from numbers copied off a script's output`);
 }
 function checkTalkOverlay(t, base, ctx) {
   if (!t) return;
@@ -334,7 +334,7 @@ function checkTalkOverlay(t, base, ctx) {
     errors.push(`${ctx}: ${t.file} is ${size[0]}x${size[1]}, smaller than ${oc} x ${t.shapes} patches of ${t.frame_width}x${t.frame_height}`);
 }
 
-// Meters, cycles, pursuers, player actions (SCENARIO_SCHEMA: Meters ... Rhythm widget)
+// Meters, cycles, pursuers, player actions (ADVENTURE_SCHEMA: Meters ... Rhythm widget)
 for (const m of s.meters || []) {
   const ctx = `meter ${m.id}`;
   if (typeof m.max !== 'number' || m.max <= 0) errors.push(`${ctx}: "max" must be a positive number`);
@@ -426,7 +426,7 @@ if (s.setting?.prologue) {
 (s.setting?.tutorial?.steps || []).forEach((st, i) => {
   conds(st.when, `tutorial tip #${i + 1}`);
   if (st.prologue && !['only', 'if_skipped'].includes(st.prologue)) errors.push(`tutorial tip #${i + 1}: prologue must be "only" or "if_skipped"`);
-  if (st.prologue && !s.setting?.prologue) warnings.push(`tutorial tip #${i + 1}: marked prologue "${st.prologue}" but the scenario has no setting.prologue`);
+  if (st.prologue && !s.setting?.prologue) warnings.push(`tutorial tip #${i + 1}: marked prologue "${st.prologue}" but the adventure has no setting.prologue`);
 });
 // object.visible_with / visible_when: derived visibility follows a real object, and show/hide on it does nothing
 for (const o of s.objects) {
@@ -552,7 +552,7 @@ for (const v of s.views || []) {
   }
 }
 
-// Grants and sets are read from the WHOLE scenario, whatever the scope: an item granted or a flag set only in a view
+// Grants and sets are read from the WHOLE adventure, whatever the scope: an item granted or a flag set only in a view
 // --views/--exclude leaves out still exists for the views in scope (only the reports are scoped).
 {
   const walkAll = (x) => {
@@ -593,7 +593,7 @@ for (const e of passwordLint.errors(s)) errors.push(e);
   if (pa?.integer_scale && !['auto', 'always', 'never'].includes(pa.integer_scale)) errors.push(`setting.pixel_art.integer_scale "${pa.integer_scale}" must be "auto", "always" or "never"`); }
 { const ml = s.setting?.subtitle_max_lines;   // full-screen subtitle cap
   if (ml !== undefined && !(Number.isInteger(ml) && ml >= 1)) errors.push(`setting.subtitle_max_lines must be a whole number of 1 or more (got ${JSON.stringify(ml)})`); }
-// setting.dev_skip (testing shortcuts) is fine to keep: only ?dev shows it, and pack-scenario.mjs leaves it out of the package
+// setting.dev_skip (testing shortcuts) is fine to keep: only ?dev shows it, and pack-adventure.mjs leaves it out of the package
 // patrols: rooms exist, legs make sense, sounds and sprites exist, and you're warned before each leg
 for (const p of s.patrols || []) {
   const ctx = `patrol ${p.id}`;
@@ -814,7 +814,7 @@ const imgSize = (p) => {   // [w, h] of a PNG or WebP, read from its header
     const heroSized = Object.values(s.character?.sprite_sets || {}).some((ss) => Array.isArray(ss.sizes) && ss.sizes.length);
     if (!heroSized) for (const v of s.views) {
       const wa = v.walk_area;
-      if (wa?.depth_scale || (wa?.scale != null && wa.scale !== 1)) warnings.push(`view ${v.id}: walk_area ${wa.depth_scale ? 'depth_scale' : 'scale'} in a pixel-art game, but the hero's sprite sets have no "sizes": he stays at one size here (give the sets drawn sizes, SCENARIO_SCHEMA → Size and perspective)`);
+      if (wa?.depth_scale || (wa?.scale != null && wa.scale !== 1)) warnings.push(`view ${v.id}: walk_area ${wa.depth_scale ? 'depth_scale' : 'scale'} in a pixel-art game, but the hero's sprite sets have no "sizes": he stays at one size here (give the sets drawn sizes, ADVENTURE_SCHEMA → Size and perspective)`);
     }
     if (s.character) {
       sc(s.character.scale, 'character');
@@ -940,7 +940,7 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   const esbuild = req('esbuild');
   const outFile = pj(mkdtempSync(pj(tmpdir(), 'validate-')), 'walk.cjs');
   esbuild.buildSync({
-    stdin: { contents: "export * from './walkable'; export { ScenarioEngine } from './ScenarioEngine';", resolveDir: pj(root, 'client/src/engine'), loader: 'ts' },
+    stdin: { contents: "export * from './walkable'; export { AdventureEngine } from './AdventureEngine';", resolveDir: pj(root, 'client/src/engine'), loader: 'ts' },
     bundle: true, platform: 'node', format: 'cjs', outfile: outFile, logLevel: 'error',
   });
   const W = createRequire(outFile)(outFile);
@@ -972,10 +972,10 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
     else if (ds && (ds.far_at || ds.near_at) && !(pair(ds.far_at) && pair(ds.near_at) && (ds.far_at[0] !== ds.near_at[0] || ds.far_at[1] !== ds.near_at[1]))) warnings.push(`${ctx}.depth_scale: far_at and near_at must be two different [x, y] points`);
     else if (ds && !ds.far_at && !(ds.far_y < ds.near_y)) warnings.push(`${ctx}.depth_scale: expects far_y < near_y (or far_at/near_at points)`);
     if (!v.character) { warnings.push(`${ctx}: view has no character placement, so nobody walks here`); continue; }
-    if (!s.character) { warnings.push(`${ctx}: scenario has no character config`); continue; }
+    if (!s.character) { warnings.push(`${ctx}: adventure has no character config`); continue; }
     const start = { x: v.character.x, y: v.character.y };
     if (!W.isOnFloor(wa, start)) errors.push(`${ctx}: the character's start spot (${start.x}, ${start.y}) is not on the floor`);
-    const eng = new W.ScenarioEngine(s);
+    const eng = new W.AdventureEngine(s);
     eng.navigateToView(v.id);
     for (const id of v.objects) {
       const o = s.objects.find((x) => x.id === id); if (!o) continue;
@@ -997,7 +997,7 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
   for (const o of s.objects) if (scopeObjs.has(o.id)) for (const it of o.interactions || []) walkEffects(it.then, where(o.id, it));
 }
 
-// Every file the scenario uses must reach the repository: a file that exists here but is git-ignored plays for you
+// Every file the adventure uses must reach the repository: a file that exists here but is git-ignored plays for you
 // and is silently missing for everyone who pulls (82 voice clips were lost this way once).
 {
   const used = new Set();
@@ -1016,14 +1016,14 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
 }
 
 // Files nothing references: they bloat the repository and confuse the next builder. Summarised, so a big
-// scenario isn't flooded; working files (raw art, sources, scripts, masks, backups) are not counted.
+// adventure isn't flooded; working files (raw art, sources, scripts, masks, backups) are not counted.
 {
   const unused = unusedAssets(s, dir);
   const voice = unused.filter((r) => /^audio\/voice\//.test(r));
   const other = unused.filter((r) => !voice.includes(r));
   const first = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? `, … ${l.length - n} more` : '');
-  if (other.length) warnings.push(`${other.length} file(s) in the folder that scenario.json never references (unused or retired art and sound; ` +
-    `move keepers into a raw/, source/ or *_backup/ folder, delete the rest): ${first(other, 5)}. All of them: node tools/pack-scenario.mjs ${dir}${prefix ? ` --views ${prefix}` : ""} --report --list`);
+  if (other.length) warnings.push(`${other.length} file(s) in the folder that adventure.json never references (unused or retired art and sound; ` +
+    `move keepers into a raw/, source/ or *_backup/ folder, delete the rest): ${first(other, 5)}. All of them: node tools/pack-adventure.mjs ${dir}${prefix ? ` --views ${prefix}` : ""} --report --list`);
   // a clip whose recorded words are close to a line that now has no voice: that line was reworded (say so, pair by pair)
   let vmap = {};
   try { vmap = JSON.parse(readFileSync(join(dir, 'audio', 'voice', 'voices.json'), 'utf8')); } catch { /* no map: nothing to pair */ }

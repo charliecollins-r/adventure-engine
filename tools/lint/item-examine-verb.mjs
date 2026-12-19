@@ -1,5 +1,5 @@
 // An item's examine answers only Look: the player examines an item in the satchel with Look and nothing else
-// (ScenarioPlayer calls examineItem(id, 'look')), so a Hand, Talk or Move examine is a line no player can hear, and a
+// (AdventurePlayer calls examineItem(id, 'look')), so a Hand, Talk or Move examine is a line no player can hear, and a
 // deed in one (As Big as It Looks' acorn cap, twisted off on a Hand) is a soft-lock the search can't see. Put the
 // deed on the Look, or on a use_item or a combination. (`--strict` fails on it.)
 

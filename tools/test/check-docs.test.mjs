@@ -28,7 +28,7 @@ test('a field one guide names and the other leaves out is caught', () => {
   const out = schemaDrift({ keys, schema, builder });
   assert.ok(out.some((l) => /`traverse` row doesn't name `along`/.test(l)), out.join('\n'));
   assert.ok(out.some((l) => /no row for the effect `add_item`/.test(l)), out.join('\n'));
-  const seeAlso = builder.replace('| Carry him |', '| Carry him (see SCENARIO_SCHEMA) |').replace('## Next', '| `add_item` | `item` | Add |\n\n## Next');
+  const seeAlso = builder.replace('| Carry him |', '| Carry him (see ADVENTURE_SCHEMA) |').replace('## Next', '| `add_item` | `item` | Add |\n\n## Next');
   assert.deepEqual(schemaDrift({ keys, schema, builder: seeAlso }), []);
 });
 
@@ -52,10 +52,10 @@ test('the clone URL on the Build page and in the README is the repository packag
   assert.deepEqual(repoDrift(), []);
   const pkg = { repository: { type: 'git', url: 'https://github.com/owner/adventure-engine.git' } };
   const texts = {
-    'ScenarioLoader.tsx': "const REPO = 'https://github.com/owner/adventure-engine';\n1. Clone https://github.com/owner/old-name (branch main).",
+    'AdventureLoader.tsx': "const REPO = 'https://github.com/owner/adventure-engine';\n1. Clone https://github.com/owner/old-name (branch main).",
     'README.md': '[![CI](https://github.com/owner/adventure-engine/actions/workflows/ci.yml/badge.svg)]\ngit clone https://github.com/owner/adventure-engine.git',
   };
-  assert.deepEqual(repoDrift({ pkg, texts }), ["ScenarioLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
+  assert.deepEqual(repoDrift({ pkg, texts }), ["AdventureLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
   assert.match(repoDrift({ pkg: {}, texts })[0], /no "repository"/);
 });
 
@@ -68,9 +68,9 @@ test('a guide section the Build page prompt names must be a heading in the agent
 
 test('FEATURES.md: a row whose "Built by" module never names its id is drift', () => {
   const root = mkdtempSync(join(tmpdir(), 'features-'));
-  const d = join(root, 'scenarios', 'g');
+  const d = join(root, 'adventures', 'g');
   mkdirSync(join(d, 'scripts', 'rooms'), { recursive: true });
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify({ metadata: {}, views: [{ id: 'hall' }, { id: 'lab' }],
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify({ metadata: {}, views: [{ id: 'hall' }, { id: 'lab' }],
     objects: [{ id: 'lamp', sprite: { file: 'sprites/hall_lamp.png' } }, { id: 'v6_cell_3' }] }));
   writeFileSync(join(d, 'scripts', 'rooms', 'hall.py'), "view('hall')\n");
   writeFileSync(join(d, 'scripts', 'rooms', 'lab.py'), "view('lab')\nsave('hall_lamp')\n");
@@ -91,11 +91,11 @@ test('FEATURES.md: a row whose "Built by" module never names its id is drift', (
 
 test('FEATURES.md: a generator that only runs a parts folder counts as its parts', () => {
   const root = mkdtempSync(join(tmpdir(), 'features-'));
-  const d = join(root, 'scenarios', 'g');
+  const d = join(root, 'adventures', 'g');
   mkdirSync(join(d, 'scripts', 'parts'), { recursive: true });
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify({ metadata: { generated_by: 'scripts/build_scenario.py' },
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify({ metadata: { generated_by: 'scripts/build_adventure.py' },
     views: [{ id: 'cell' }], objects: [{ id: 'drone' }, { id: 'legs', sprite: { file: 'sprites/legs.png' } }] }));
-  writeFileSync(join(d, 'scripts', 'build_scenario.py'), 'from parts.sound import scenario\n');
+  writeFileSync(join(d, 'scripts', 'build_adventure.py'), 'from parts.sound import adventure\n');
   writeFileSync(join(d, 'scripts', 'parts', 'cell.py'), "view('cell')\nobj('legs')\n");
   writeFileSync(join(d, 'scripts', 'parts', 'yard.py'), "obj('drone')\n");
   writeFileSync(join(d, 'scripts', 'build_props.py'), "save('seated')\n");
@@ -111,9 +111,9 @@ test('FEATURES.md: a generator that only runs a parts folder counts as its parts
 
 test('public copy: no studio or console names in the README or the card words', () => {
   const root = mkdtempSync(join(tmpdir(), 'names-'));
-  mkdirSync(join(root, 'scenarios', 'g'), { recursive: true });
+  mkdirSync(join(root, 'adventures', 'g'), { recursive: true });
   writeFileSync(join(root, 'README.md'), '# Engine\n\nPlay it like King\'s Quest.\nAn early-90s painted adventure.\n');
-  writeFileSync(join(root, 'scenarios', 'g', 'scenario.json'), JSON.stringify({ metadata: { made_note: 'In the Sierra mould.', tagline: 'Fine.' } }));
+  writeFileSync(join(root, 'adventures', 'g', 'adventure.json'), JSON.stringify({ metadata: { made_note: 'In the Sierra mould.', tagline: 'Fine.' } }));
   const { errors, notes } = publicNames({ root });
   assert.equal(errors.length, 2);
   assert.match(errors[0], /README\.md:3: names "King's Quest"/);

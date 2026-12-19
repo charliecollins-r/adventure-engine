@@ -6,7 +6,7 @@
  * after refitting.
  *
  * Usage:
- *   node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image path] [--out file.png]
+ *   node tools/preview-hotspots.mjs <adventure.json> <view_id> [--image path] [--out file.png]
  *
  *   --image   Render this image instead of the view's background_file (e.g. a fresh
  *             Gemini output you haven't installed yet).
@@ -28,7 +28,7 @@
  *   (on a sprite, reaching from afar, his back to us as he speaks), and a STAND line per spot.
  *
  * --floors <floors.json>: draw (and --check) the walk_area this sidecar holds for the view ({"<view>": {"floor": [...],
- *   "blocked": [...]}}, what advkit.floors writes) instead of the one in scenario.json: a new floor before it is wired in.
+ *   "blocked": [...]}}, what advkit.floors writes) instead of the one in adventure.json: a new floor before it is wired in.
  * --mask <png>: tint the painted floor of a floor mask (magenta on the painting, or white-on-black) on the picture.
  *
  * --check: prove the floor by numbers (exit 1 on a problem, before you look at the --ghosts picture). Every failing
@@ -48,7 +48,7 @@ import { createCanvas, loadImage } from 'canvas';
 
 const args = process.argv.slice(2);
 const [file, viewId] = args;
-if (!file || !viewId) { console.log('Usage: node tools/preview-hotspots.mjs <scenario.json> <view_id> [--image path] [--out file.png]'); process.exit(1); }
+if (!file || !viewId) { console.log('Usage: node tools/preview-hotspots.mjs <adventure.json> <view_id> [--image path] [--out file.png]'); process.exit(1); }
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const s = JSON.parse(readFileSync(file, 'utf8'));
 const view = s.views.find((v) => v.id === viewId);

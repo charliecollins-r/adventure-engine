@@ -1,6 +1,6 @@
 """advkit.voice: install recorded voice takes and attach them to the lines they speak.
 
-One shared step for every scenario (it replaces each showcase's own installer):
+One shared step for every adventure (it replaces each showcase's own installer):
 
     takes (raw files, one take per line, kept untouched in audio/voice/source/)
       -> trim the silence at both ends, master to -16 LUFS under a limiter,      install()
@@ -18,7 +18,7 @@ A takes file (JSON) lists what to install:
 under audio/voice/ without .mp3; optional `start` (seconds) cuts the head of a take (a tag the voice read
 out), optional `end` (seconds into the take) keeps only what comes before it (the first sentences of a longer take,
 cut in a pause), optional `fx` adds ffmpeg filters (a muffled voice through a door). An installed clip is left alone unless `force=True`, so running it again is a
-no-op (a scenario's `make.py audio` can call it every time).
+no-op (an adventure's `make.py audio` can call it every time).
 
 Who speaks (`stamp_speakers`): `message.speaker` from the voice cues' parts (the voice each clip is spoken in), so
 the engine frames the line with that speaker's `setting.speakers` portrait; no guessing from quotation marks.
@@ -27,21 +27,21 @@ Lines that follow each other (`talk`, `queue_lines`): one clip plays at a time, 
 lines, the later ones must wait for the clip before them. Never hand-time that from clip lengths: `talk()` builds one
 `sequence` effect whose beats wait for the previous voice (`after_voice`), so a re-recorded take re-times itself and an
 unvoiced line waits its reading time; ordinary talk stays skippable (lock=False; lock=True for a staged moment).
-`queue_lines(scenario)` does it for every effect list with two or more voiced
-lines; `chain_all(scenario)` is the same pass with Blackmarsh's conversation rules (see chain()). State changes run when the talk starts; only words,
+`queue_lines(adventure)` does it for every effect list with two or more voiced
+lines; `chain_all(adventure)` is the same pass with Blackmarsh's conversation rules (see chain()). State changes run when the talk starts; only words,
 sounds and staging wait, so leaving the room mid-talk drops words, never a flag or an item.
 
 Checks (`report`): which lines are voiced, which are not, which `voice` now points at a clip recorded for other words
 (a reworded line), and which clips no line uses; an unused clip whose recorded words are 75% like a line that now
-has no voice is reported as that line reworded (`rewordings`), so the two halves of one edit read as one. A scenario's
+has no voice is reported as that line reworded (`rewordings`), so the two halves of one edit read as one. An adventure's
 `make.py check` prints it.
 
-CLI (from a scenario folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
-                               python3 <path to tools>/advkit/voice.py --report scenario.json [--views p] [--exclude p[,p]]
+CLI (from an adventure folder):  python3 <path to tools>/advkit/voice.py scripts/voice_takes.json [--force]
+                               python3 <path to tools>/advkit/voice.py --report adventure.json [--views p] [--exclude p[,p]]
                                    [--payoff]   (also list the unvoiced lines said as the player scores, dies, wins
                                    or opens a phase: the batch to hand the owner first)
-                               python3 <path to tools>/advkit/voice.py --write-map scenario.json   (voices.json from
-                               the lines' own voice fields, for a scenario that never kept one)
+                               python3 <path to tools>/advkit/voice.py --write-map adventure.json   (voices.json from
+                               the lines' own voice fields, for an adventure that never kept one)
 Needs ffmpeg (install, master, seconds).
 """
 import difflib
@@ -130,7 +130,7 @@ def install(takes, voice_dir="audio/voice", target=-16.0, force=False, map_file=
 
 
 def attach(node, voices, keys=(("text", "voice"),), only_missing=True):
-    """Walk a scenario (or any part of it) and set `voice` on every message whose text is a key of `voices`
+    """Walk an adventure (or any part of it) and set `voice` on every message whose text is a key of `voices`
     (exact match). `keys` lists (text field, voice field) pairs to look at on any dict: add ("nudge",
     "nudge_voice") for hints, ("reason", "voice") for end screens. A show_dialogue's `prompt` gets its `voice`, and a
     random_message's `messages` their `voices` (same order, null for a line with no take). Returns how many were attached."""
@@ -168,8 +168,8 @@ _SECONDS = {}
 
 
 def seconds(path, root="."):
-    """A clip's length in seconds (ffprobe), cached. `path` is as the scenario writes it (audio/voice/x.mp3), read
-    under `root` (the scenario folder). For staging that must last as long as a line (a pose held while she speaks);
+    """A clip's length in seconds (ffprobe), cached. `path` is as the adventure writes it (audio/voice/x.mp3), read
+    under `root` (the adventure folder). For staging that must last as long as a line (a pose held while she speaks);
     lines that follow lines use talk() instead."""
     full = os.path.join(root, path)
     if full not in _SECONDS:
@@ -409,7 +409,7 @@ def talk(*effects, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False)
 
 
 def queue_lines(node, gap=0.4, in_view=True, lock=False, hold_pose_until_end=False):
-    """Run talk() on every effect list in a scenario (or part of one) that says two or more voiced lines at once,
+    """Run talk() on every effect list in an adventure (or part of one) that says two or more voiced lines at once,
     in place. Lists already inside a sequence are left alone. Returns how many lists it turned into a talk."""
     n = 0
     if isinstance(node, dict):
@@ -507,7 +507,7 @@ def _writes_basic(n, out):
     return out
 
 
-def _bt(effects, wait=None, after_voice=False):   # a sequence beat, keys in advkit.scenario.BEAT's order
+def _bt(effects, wait=None, after_voice=False):   # a sequence beat, keys in advkit.adventure.BEAT's order
     d = {}
     if wait:
         d["wait"] = wait
@@ -517,7 +517,7 @@ def _bt(effects, wait=None, after_voice=False):   # a sequence beat, keys in adv
     return d
 
 
-def _seq(*beats, in_view=True):                    # advkit.scenario.SEQ
+def _seq(*beats, in_view=True):                    # advkit.adventure.SEQ
     return {"type": "sequence", "beats": list(beats), "in_view": in_view}
 
 
@@ -580,7 +580,7 @@ def chain(effects, gap=0.5, words=CHAIN_WORDS):
 
 
 def chain_all(node, gap=0.5, words=CHAIN_WORDS):
-    """chain() on every effect list in a scenario (or part of one), in place, outside in: a list's own result is
+    """chain() on every effect list in an adventure (or part of one), in place, outside in: a list's own result is
     walked too, so a branch inside a talk is chained in its turn. Lists with fewer than two voiced lines and no
     beat() come back unchanged (a condition list too)."""
     if isinstance(node, dict):
@@ -621,7 +621,7 @@ def speakers_by_clip(cues, voice_dir="audio/voice"):
     return out
 
 
-def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
+def stamp_speakers(adventure, cues, names, voice_dir="audio/voice"):
     """Set `speaker` on every voiced message (and dialogue prompt, and random_message) from who speaks its clip in the voice cues (no guessing from the text):
     `names` maps a cue voice to the speaker's name (setting.speakers key), or None for the hero narrating (left
     unnamed). A clip spoken in one voice gets that voice's name; a clip with several voices gets no speaker and
@@ -630,7 +630,7 @@ def stamp_speakers(scenario, cues, names, voice_dir="audio/voice"):
     by_clip = speakers_by_clip(cues, voice_dir)
     hero = {v for v, n in names.items() if n is None}
     n = 0
-    for m in _messages(scenario, [], ("message", "show_dialogue", "random_message")):
+    for m in _messages(adventure, [], ("message", "show_dialogue", "random_message")):
         if m.get("type") == "random_message":   # every voiced line of it, one speaker between them
             vs = set().union(*[by_clip.get(c) or set() for c in m.get("voices") or [] if c]) if any(m.get("voices") or []) else None
         else:
@@ -720,12 +720,12 @@ def _head_of(text, recorded):
     return isinstance(text, str) and any(text.startswith(r.rstrip()) and len(r.strip()) >= 12 for r in recorded)
 
 
-def stale(scenario, voices):
+def stale(adventure, voices):
     """The texts of lines whose `voice` is a clip recorded for other words (report()'s "reworded"): they need a new take."""
-    return [r["text"] for r in report(scenario, voices)["reworded"]]
+    return [r["text"] for r in report(adventure, voices)["reworded"]]
 
 
-def report(scenario, voices):
+def report(adventure, voices):
     """What is voiced. `voices` is the text -> clip map (audio/voice/voices.json). Returns a dict:
     voiced / unvoiced (line counts), reworded (lines whose `voice` is a clip recorded for other words: they say the
     old words; a clip that says the line's first words exactly is a voiced head, not reworded), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
@@ -735,7 +735,7 @@ def report(scenario, voices):
         by_clip.setdefault(clip, []).append(text)
     voiced = unvoiced = 0
     reworded, could, used = [], [], set()
-    for tk, vk, n in _lines(scenario, []):
+    for tk, vk, n in _lines(adventure, []):
         text, clip = n.get(tk), n.get(vk)
         if clip:
             voiced += 1
@@ -751,7 +751,7 @@ def report(scenario, voices):
                 could.append({"text": text, "voice": voices[text]})
     unused = sorted(c for c in by_clip if c not in used)
     return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused,
-            "rewordings": rewordings(scenario, voices, unused)}
+            "rewordings": rewordings(adventure, voices, unused)}
 
 
 REWORDED_RATIO = 0.75
@@ -762,7 +762,7 @@ def _norm(t):
                   .replace("\u2018", "'").replace("\u2019", "'")).strip()
 
 
-def rewordings(scenario, voices, unused, min_ratio=REWORDED_RATIO):
+def rewordings(adventure, voices, unused, min_ratio=REWORDED_RATIO):
     """For each unused clip, the unvoiced line it was most likely recorded for: a line reworded after recording loses
     its clip (voices attach by exact text), so its clip goes unused and the line goes silent. Pairs a clip's recorded
     words (voices.json) with the closest unvoiced line by difflib ratio (at least `min_ratio`). Returns
@@ -771,7 +771,7 @@ def rewordings(scenario, voices, unused, min_ratio=REWORDED_RATIO):
     for text, clip in voices.items():
         by_clip.setdefault(clip, []).append(text)
     lines, seen = [], set()
-    for tk, vk, n in _lines(scenario, []):
+    for tk, vk, n in _lines(adventure, []):
         t = n.get(tk)
         if isinstance(t, str) and not n.get(vk) and t not in seen:
             seen.add(t)
@@ -812,12 +812,12 @@ def say_reworded(p):
             f"revert the words, split the new words into their own line, or re-record")
 
 
-def map_from_scenario(scenario):
-    """The text -> clip map a scenario's own `voice` fields make (for a scenario that never kept a voices.json):
+def map_from_adventure(adventure):
+    """The text -> clip map an adventure's own `voice` fields make (for an adventure that never kept a voices.json):
     every voiced line's exact text and its clip. Used by --report when audio/voice/voices.json is missing, and by
     --write-map to start one."""
     out = {}
-    for tk, vk, n in _lines(scenario, []):
+    for tk, vk, n in _lines(adventure, []):
         if n.get(vk) and isinstance(n.get(tk), str):
             out.setdefault(n[tk], n[vk])
     return out
@@ -834,49 +834,49 @@ def _in_scope(vid, prefix="", exclude=None):
     return vid.startswith(prefix) and not any(vid.startswith(e) for e in _excludes(exclude))
 
 
-def _objects_by_view(scenario, prefix="", exclude=None):
-    objs = {o.get("id"): o for o in scenario.get("objects", [])}
-    for v in scenario.get("views", []):
+def _objects_by_view(adventure, prefix="", exclude=None):
+    objs = {o.get("id"): o for o in adventure.get("objects", [])}
+    for v in adventure.get("views", []):
         if not _in_scope(v.get("id", ""), prefix, exclude):
             continue
         yield v, [objs[i] for i in v.get("objects", []) if i in objs]
 
 
-def _view_events(scenario, vid):
+def _view_events(adventure, vid):
     """Events whose trigger names this view (view_is, however deep): their lines are said in it."""
     def names(c):
         if isinstance(c, dict):
             return (c.get("type") == "view_is" and c.get("view") == vid) or any(names(x) for x in c.get("conditions", []))
         return isinstance(c, list) and any(names(x) for x in c)
-    return [e for e in scenario.get("events", []) if names(e.get("trigger"))]
+    return [e for e in adventure.get("events", []) if names(e.get("trigger"))]
 
 
-def scoped(scenario, prefix="", exclude=None):
-    """The scenario as a scoped report sees it: the views in scope, the objects they list, the events said in them.
-    Unscoped (no prefix, no exclude) it is the scenario itself."""
+def scoped(adventure, prefix="", exclude=None):
+    """The adventure as a scoped report sees it: the views in scope, the objects they list, the events said in them.
+    Unscoped (no prefix, no exclude) it is the adventure itself."""
     if not prefix and not _excludes(exclude):
-        return scenario
+        return adventure
     views, objs, evs = [], {}, {}
-    for v, os_ in _objects_by_view(scenario, prefix, exclude):
+    for v, os_ in _objects_by_view(adventure, prefix, exclude):
         views.append(v)
         objs.update({o["id"]: o for o in os_})
-        evs.update({id(e): e for e in _view_events(scenario, v["id"])})
+        evs.update({id(e): e for e in _view_events(adventure, v["id"])})
     return {"views": views, "objects": list(objs.values()), "events": list(evs.values())}
 
 
-def coverage(scenario, prefix="", exclude=None):
+def coverage(adventure, prefix="", exclude=None):
     """Voice coverage by room: for each view (id starting with `prefix`, not with any `exclude` prefix), the unique
     spoken texts in its objects' interactions, its hints, its on_enter and the events that fire in it, and how many
     are voiced. Works from the lines' own `voice` fields (no voices.json needed). Returns [(view id, voiced, total)]."""
-    return [(vid, sum(seen.values()), len(seen)) for vid, seen in _coverage_seen(scenario, prefix, exclude)]
+    return [(vid, sum(seen.values()), len(seen)) for vid, seen in _coverage_seen(adventure, prefix, exclude)]
 
 
-def _coverage_seen(scenario, prefix="", exclude=None):
+def _coverage_seen(adventure, prefix="", exclude=None):
     """[(view id, {text: voiced})] for coverage() and coverage_total()."""
     out = []
-    for v, objs in _objects_by_view(scenario, prefix, exclude):
+    for v, objs in _objects_by_view(adventure, prefix, exclude):
         seen = {}
-        for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", []), _view_events(scenario, v["id"])], []):
+        for tk, vk, n in _lines([objs, v.get("hints", []), v.get("on_enter", []), _view_events(adventure, v["id"])], []):
             t = n.get(tk)
             if isinstance(t, str) and t.strip():
                 seen[t] = seen.get(t) or bool(n.get(vk))
@@ -885,11 +885,11 @@ def _coverage_seen(scenario, prefix="", exclude=None):
     return out
 
 
-def coverage_total(scenario, prefix="", exclude=None):
+def coverage_total(adventure, prefix="", exclude=None):
     """The rooms' lines counted once across the game (a line two rooms share, like cell and cell_night's objects,
     counts once): (voiced, total). coverage()'s per-room rows summed count such a line in each room."""
     allseen = {}
-    for _, seen in _coverage_seen(scenario, prefix, exclude):
+    for _, seen in _coverage_seen(adventure, prefix, exclude):
         for t, ok in seen.items():
             allseen[t] = allseen.get(t) or ok
     return sum(allseen.values()), len(allseen)
@@ -915,7 +915,7 @@ def _types_deep(node, out):
     return out
 
 
-def payoff(scenario):
+def payoff(adventure):
     """The unvoiced lines the player hears at a payoff, the batch to record first: every line said in an action that
     scores (add_score), opens a phase (advance_phase), kills or wins (game_over), and the death and win cards' own
     words. An action is an effect list as a whole (an interaction's then, an event's effects, a choice's then), so a
@@ -947,7 +947,7 @@ def payoff(scenario):
         elif isinstance(node, list):
             for v in node:
                 visit(v, why)
-    visit(scenario, [])
+    visit(adventure, [])
     return out
 
 
@@ -971,7 +971,7 @@ def main(argv):
     if argv[1] in ("--report", "--write-map"):
         rest = [a for a in argv[2:] if not a.startswith("--")]
         opt = lambda name: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None
-        path = next((a for a in rest if a.endswith(".json")), "scenario.json")
+        path = next((a for a in rest if a.endswith(".json")), "adventure.json")
         with open(path, encoding="utf-8") as f:
             scn = json.load(f)
         vmap = os.path.join(os.path.dirname(os.path.abspath(path)), "audio", "voice", "voices.json")
@@ -981,7 +981,7 @@ def main(argv):
             if os.path.exists(vmap):
                 with open(vmap, encoding="utf-8") as f:
                     old = json.load(f)
-            new = {**map_from_scenario(scn), **old}
+            new = {**map_from_adventure(scn), **old}
             with open(vmap, "w", encoding="utf-8") as f:
                 json.dump(dict(sorted(new.items())), f, indent=2, ensure_ascii=False)
                 f.write("\n")
@@ -991,8 +991,8 @@ def main(argv):
             with open(vmap, encoding="utf-8") as f:
                 voices = json.load(f)
         else:
-            voices = map_from_scenario(scn)
-            print(f"note: no {os.path.relpath(vmap)}; using the scenario's own voice fields (start one with --write-map)")
+            voices = map_from_adventure(scn)
+            print(f"note: no {os.path.relpath(vmap)}; using the adventure's own voice fields (start one with --write-map)")
         prefix, exclude = opt("--views") or "", opt("--exclude")
         r = report(scoped(scn, prefix, exclude), voices)
         if prefix or exclude:

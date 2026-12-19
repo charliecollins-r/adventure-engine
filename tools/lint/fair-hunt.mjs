@@ -1,4 +1,4 @@
-// A fair hunt (SCENARIO_SCHEMA → Patrols; agent guide → Ground Rules): a hunter is heard 6 s or more ahead, every
+// A fair hunt (ADVENTURE_SCHEMA → Patrols; agent guide → Ground Rules): a hunter is heard 6 s or more ahead, every
 // room it sweeps has a hiding spot that answers it or a way out to a room it isn't in, the room's hint names the
 // danger while it is near, and the first catch lets you go. Each rule was learnt from a panel complaint.
 import { deep, condsDeep, list } from './util.mjs';

@@ -86,7 +86,7 @@ async function gallery(page) {
   const by = Object.fromEntries(sections.map((x) => [x.id, x.n]));
   check(by.patterns === head('pattern') && by.conditions === head('condition') && by.effects === head('effect'), 'a tile for every pattern, condition and effect the header counts', `patterns ${by.patterns}/${head('pattern')}, conditions ${by.conditions}/${head('condition')}, effects ${by.effects}/${head('effect')}`);
   check(index.tiles.every((t) => t.snippet && t.snippet.text.length > 4 && t.what && (t.doc === null || /^[a-z0-9-]+$/.test(t.doc))), 'every tile has its one line, its JSON and a schema heading');
-  check(new Set(index.tiles.filter((t) => !t.example).map((t) => t.scenario)).size >= 5, 'the real uses come from five or more of our games', [...new Set(index.tiles.map((t) => t.showcase))].join(', '));
+  check(new Set(index.tiles.filter((t) => !t.example).map((t) => t.adventure)).size >= 5, 'the real uses come from five or more of our games', [...new Set(index.tiles.map((t) => t.showcase))].join(', '));
   check(await page.$$eval('[data-clip-tile] video', (vs) => vs.filter((v) => !v.paused).length) === 0, 'no clip plays until it is hovered or focused');
   const vtile = await page.$('[data-clip-tile][data-tile-kind="clip"]');
   await vtile.hover();
@@ -280,8 +280,8 @@ async function desktop(browser) {
   check(/^Made by an AI agent, plus some human love$/.test(await page.$eval('[data-lobby-made]', (e) => e.textContent).catch(() => '')), 'the Play page says once, under its title, who made the adventures');
   const blurbs = await page.$$eval('[data-adventure-card][data-showcase-card] [data-card-maker]', (els) => els.map((e) => ({ t: e.textContent, blurb: e.hasAttribute('data-card-blurb'), made: /^Made by/.test(e.textContent) })));
   check(blurbs.length > 0 && blurbs.every((b) => b.blurb && !b.made), 'the shipped cards show a tagline, no maker line', JSON.stringify(blurbs.map((b) => b.t)));
-  // the Play page follows scenarios/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own
-  const manifest = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../scenarios/manifest.json'), 'utf8'));
+  // the Play page follows adventures/manifest.json, the owner's curated order (Dec 16 2026), not a sort of its own
+  const manifest = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../adventures/manifest.json'), 'utf8'));
   const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.getAttribute('data-adventure-card')));
   const known = order.filter((id) => manifest.includes(id));
   check(known.every((id, k) => k === 0 || manifest.indexOf(id) > manifest.indexOf(known[k - 1])), 'the adventures are in the manifest order', JSON.stringify(order));
@@ -389,7 +389,7 @@ async function desktop(browser) {
   await page.waitForTimeout(500);
   const [reader] = await Promise.all([ctx.waitForEvent('page'), page.click('[data-read-here="agent"]')]);
   await reader.waitForSelector('[data-docs] h1', { timeout: 10000 });
-  check(/Scenario Builder/i.test(await reader.$eval('[data-docs] h1', (e) => e.textContent)), "the agent guide's Read it here opens it in the reader");
+  check(/Adventure Builder/i.test(await reader.$eval('[data-docs] h1', (e) => e.textContent)), "the agent guide's Read it here opens it in the reader");
   await reader.close();
   check(!errors.length, 'no console errors (desktop)', errors.slice(0, 3).join(' | '));
   await ctx.close();
@@ -712,7 +712,7 @@ async function reader(browser) {
     await ctx.close();
   }
   const raw = await fetch(`${base}/guide/AGENT_GUIDE.md`).then((r) => r.text()).catch(() => '');
-  check(/Scenario Builder/.test(raw), 'an agent can fetch the agent guide raw (/guide/AGENT_GUIDE.md)');
+  check(/Adventure Builder/.test(raw), 'an agent can fetch the agent guide raw (/guide/AGENT_GUIDE.md)');
 }
 
 (async () => {

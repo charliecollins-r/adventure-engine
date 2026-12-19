@@ -1,4 +1,4 @@
-// Passwords (setting.passwords; SCENARIO_SCHEMA → Passwords): codes a player types to start a fresh game in a later
+// Passwords (setting.passwords; ADVENTURE_SCHEMA → Passwords): codes a player types to start a fresh game in a later
 // state. errors(s) are the validator's errors (a code that can't be typed or matched, two codes the same, a
 // from_dev_skip that names no shortcut, a password with no state); check(s) the warnings (a game with milestone
 // shortcuts but no passwords in a game longer than a sitting, a password never shown, a shortcut's tester lines said
@@ -63,7 +63,7 @@ function makesTrue(e, c) {
   return false;
 }
 // a staged moment: a pose, a traverse or a sequence of beats. A single line beside the setter is fine: the player
-// holds the banner until the line has been said (ScenarioEngine.isAtRest)
+// holds the banner until the line has been said (AdventureEngine.isAtRest)
 const STAGING = (e) => e && (e.type === 'play_pose' || e.type === 'traverse' || e.type === 'sequence');
 const stagingName = (e) => `a ${e.type}`;
 

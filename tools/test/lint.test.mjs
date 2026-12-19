@@ -1,4 +1,4 @@
-// The validator's lint checks (tools/lint/*.mjs), each on a small fixture scenario, plus the key map's freshness.
+// The validator's lint checks (tools/lint/*.mjs), each on a small fixture adventure, plus the key map's freshness.
 //   node --test tools/test/lint.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const has = (ws, re) => ws.some((w) => re.test(w));
 
-// A small two-room scenario every test starts from and bends.
+// A small two-room adventure every test starts from and bends.
 const go = (view) => [{ type: 'set_view', view }];
 const obj = (id, interactions, extra = {}) => ({ id, name: id, description: '', position: { x: 100, y: 100 }, size: { width: 50, height: 50 },
   visual: { color: '#fff', label: id }, initial_state: 'default', initially_visible: true, interactions, ...extra });
@@ -46,7 +46,7 @@ const BASE = {
   ],
 };
 
-test('schema-keys.json is current with types.ts and ScenarioEngine.ts (run node tools/lint/schema-keys.mjs)', () => {
+test('schema-keys.json is current with types.ts and AdventureEngine.ts (run node tools/lint/schema-keys.mjs)', () => {
   const saved = readFileSync(KEYS_FILE, 'utf8');
   assert.equal(saved, JSON.stringify(buildSchemaKeys(), null, 2) + '\n');
 });
@@ -110,7 +110,7 @@ test('exit verbs: a door that answers only Hand, and a Move that answers only so
   assert.deepEqual(exitVerbs.check(u), []);
 });
 
-const huntScenario = () => {
+const huntAdventure = () => {
   const s = clone(BASE);
   s.patrols = [{ id: 'guard', period: 60, warn_seconds: 4, warn_message: 'Footsteps.', stops: [{ views: ['hall'], enter: 0, leave: 10 }, { views: ['yard', 'cellar'], enter: 10, leave: 20 }],
     on_caught: [{ type: 'game_over', result: 'lose', reason: 'Caught.' }] }];
@@ -118,14 +118,14 @@ const huntScenario = () => {
 };
 
 test('fair hunt: short warning, no grace, no hint, nowhere to go', () => {
-  let w = fairHunt.check(huntScenario());
+  let w = fairHunt.check(huntAdventure());
   assert.ok(has(w, /warn less than 6 s.*guard \(4\)/), w.join('\n'));
   assert.ok(has(w, /end the game on the first catch.*guard/));
   assert.ok(has(w, /3 room\(s\) a patrol sweeps have no hint.*guard in hall, yard, cellar/), w.join("\n"));
   // the hall's doors lead to rooms it isn't in when it comes: fine; the yard's gate leads to the hall it just left and
   // the cellar has no way out at all: both are traps
   assert.ok(has(w, /guard sweeps 2 room\(s\) with no hiding spot.*yard, cellar/), w.join('\n'));
-  const s = huntScenario();
+  const s = huntAdventure();
   s.patrols[0].warn_seconds = 7;
   s.patrols[0].on_caught = [{ type: 'conditional_effect', when: [{ type: 'flag_not', flag: 'grace' }], then: [{ type: 'set_flag', flag: 'grace' }], else: [{ type: 'game_over', result: 'lose', reason: 'Caught.' }] }];
   const near = [{ type: 'patrol_near', patrol: 'guard' }];
@@ -138,7 +138,7 @@ test('fair hunt: short warning, no grace, no hint, nowhere to go', () => {
 });
 
 test('fair hunt: a hiding spot that answers another patrol does not count', () => {
-  const s = huntScenario();
+  const s = huntAdventure();
   s.views[2].objects.push('crate');
   s.objects.push(obj('crate', [{ verb: 'hand', when: [{ type: 'patrol_near', patrol: 'someone_else' }], then: [{ type: 'start_hiding' }] }]));
   assert.ok(has(fairHunt.check(s), /sweeps 2 room\(s\).*yard, cellar/));
@@ -247,7 +247,7 @@ test('lint() runs every check and never throws', () => {
 
 test('the validator runs the lint checks and still passes a clean fixture', () => {
   const dir = join(ROOT, 'tools', 'test', 'fixtures', 'lint');
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'validate-scenario.mjs'), join(dir, 'scenario.json')], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'validate-adventure.mjs'), join(dir, 'adventure.json')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /unknown key "walkarea" on view.*did you mean "walk_area"/);
   assert.match(r.stdout, /exit\(s\) take you through on hand only/);
@@ -270,12 +270,12 @@ im.save('${join(d, name)}')
   const sc = clone(BASE);
   sc.setting.pixel_art = { width: 16, height: 12 };
   sc.views[0].background_file = 'soft.png'; sc.views[1].background_file = 'hard.png';
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase'], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--showcase'], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+showcase: pixel art not crisp: soft\.png/);
   assert.doesNotMatch(r.stdout, /not crisp: hard\.png/);
   assert.equal(r.status, 1);
-  const quick = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--showcase', '--no-media'], { encoding: 'utf8' });
+  const quick = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--showcase', '--no-media'], { encoding: 'utf8' });
   assert.doesNotMatch(quick.stdout, /not crisp/);
 });
 
@@ -329,7 +329,7 @@ test('sprite-light: a bright sprite in a dark room warns until the room lights i
   writeFileSync(join(dir, 'sprites', 'guard.png'), png(60, 120, (g) => { g.fillStyle = '#e8d0b0'; g.fillRect(5, 5, 50, 110); }));
   const s = { views: [{ id: 'cell', background_file: 'backgrounds/cell.png', objects: ['guard'] }],
     objects: [{ id: 'guard', position: { x: 480, y: 500 }, sprite: { file: 'sprites/guard.png', frame_width: 60, frame_height: 120, columns: 1, rows: 1, scale: 1 } }] };
-  const file = join(dir, 'scenario.json');
+  const file = join(dir, 'adventure.json');
   writeFileSync(file, JSON.stringify(s));
   const w = check(s, { file });
   assert.equal(w.length, 1, w.join('\n'));
@@ -354,7 +354,7 @@ test('sprite-light: a sprite cut as an opaque box of the painting warns; a drop-
   writeFileSync(join(dir, 'sprites', 'dummy.png'), png(100, 60, (g) => { g.fillStyle = '#506070'; g.fillRect(0, 0, 100, 60); g.fillStyle = '#806040'; g.fillRect(30, 20, 40, 20); }));
   const s = { views: [{ id: 'cell', background_file: 'backgrounds/cell.png', objects: ['dummy'], sprite_filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.5)) brightness(0.8)' }],
     objects: [{ id: 'dummy', position: { x: 300, y: 400 }, sprite: { file: 'sprites/dummy.png', frame_width: 100, frame_height: 60, columns: 1, rows: 1, scale: 1 } }] };
-  const file = join(dir, 'scenario.json');
+  const file = join(dir, 'adventure.json');
   writeFileSync(file, JSON.stringify(s));
   const w = check(s, { file });
   assert.equal(w.length, 1, w.join('\n'));
@@ -369,8 +369,8 @@ test('a cutscene feed must show a room that exists', () => {
   const sc = clone(BASE);
   sc.setting.cutscenes = { glimpse: [{ feed: { view: sc.views[0].id, label: 'CAM 1' }, hold: 2, lines: [{ text: 'Something moves.' }] }],
     bad: [{ feed: { view: 'no_such_room' }, hold: 2, lines: [{ text: 'Static.' }] }] };
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+cutscene bad scene #1: feed shows unknown view "no_such_room"/);
   assert.doesNotMatch(r.stdout, /cutscene glimpse scene #1: feed/);
 });
@@ -383,18 +383,18 @@ test('sequence: an after_voice beat after an at_voice beat waits for the line be
   const thanks = { type: 'message', text: 'Thank you.', speaker: 'Keth' };
   sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'talk', when: [], then: [{ type: 'sequence', beats: [
     { effects: [say] }, { at_voice: 2, effects: [gulp] }, { after_voice: true, effects: [thanks] }] }] }];
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  let r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  let r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.doesNotMatch(r.stdout, /waits for a line/);
   // a line with no clip still counts (after_voice waits its reading time)
   sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [{ ...say, voice: undefined }];
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.doesNotMatch(r.stdout, /waits for a line/);
   // a beat that says nothing (a sound alone): the after_voice beat runs at once
   sc.objects.find((o) => o.id === 'lamp').interactions[0].then[0].beats[0].effects = [gulp];
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.match(r.stdout, /beat #3 waits for a line \(after_voice\), but beat #1 says none/);
 });
 
@@ -408,8 +408,8 @@ test('exit_steps: an unknown pose is an error; one with no sprite or outside the
     pose('plain'), pose('away', { sprite: { file: 'x.png', frame_width: 4, frame_height: 4 } }));
   room.objects.push('lying', 'plain');
   writeFileSync(join(d, 'x.png'), '');
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+object lying exit_steps #1: unknown object "ghost"/);
   assert.match(r.stdout, /object lying exit_steps #2: "plain" has no sprite/);
   assert.match(r.stdout, /object lying exit_steps #3: "away" is not in /);
@@ -550,7 +550,7 @@ test('stand spot: the port of walkable.ts finds the engine\'s floor points and f
     bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
   const W = createRequire(out)(out);
   const ss = await import('../lint/stand-spot.mjs');
-  const blackmarsh = JSON.parse(readFileSync(join(ROOT, 'scenarios/blackmarsh/scenario.json'), 'utf8'));
+  const blackmarsh = JSON.parse(readFileSync(join(ROOT, 'adventures/blackmarsh/adventure.json'), 'utf8'));
   let n = 0, seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (const v of blackmarsh.views) {
@@ -904,8 +904,8 @@ test('validator: start_hiding steps name pose objects with seconds', () => {
   sc.views[0].objects.push('sit');
   sc.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'start_hiding',
     steps: [{ object: 'nobody', seconds: 1 }, { object: 'sit', seconds: 0 }, { object: 'sit', seconds: 0.5, sound: 'nope.mp3' }] }] }];
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   const out = r.stdout + r.stderr;
   assert.match(out, /start_hiding step on unknown object "nobody"/);
   assert.match(out, /start_hiding step "sit" needs "seconds" above 0/);
@@ -941,8 +941,8 @@ test('validator: a sprite sheet that does not match its declared frames is an er
   const spr = (id, file, fw, cols) => ({ ...obj(id, []), sprite: { file, frame_width: fw, frame_height: fw === 300 ? 561 : 100, columns: cols, rows: 1, frame_rate: 3, scale: 0.2 } });
   sc.objects.push(spr('tug', 'tug.png', 300, 20), spr('fine', 'ok.png', 200, 3), spr('extra', 'wide.png', 200, 3));
   sc.views[0].objects.push('tug', 'fine', 'extra');
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json')], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json')], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
   assert.match(r.stdout, /ERROR\s+object extra sprite: wide\.png is 900x100/);
   assert.doesNotMatch(r.stdout, /object fine sprite/);
@@ -1016,9 +1016,9 @@ test('passwords: the validator checks their references and fails on a bad code',
       reveal_when: [{ type: 'view_is', view: 'nowhere' }] },
     { id: 'bad', title: 'Bad', code: 'B0B', effects: go('yard'), reveal_when: [{ type: 'view_is', view: 'yard' }] },
   ];
-  const f = join(dir, 'scenario.json');
+  const f = join(dir, 'adventure.json');
   writeFileSync(f, JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), f, '--no-media'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), f, '--no-media'], { encoding: 'utf8' });
   const out = r.stdout + r.stderr;
   assert.match(out, /setting.passwords\[0\]: unknown item "no_such_item"/);
   assert.match(out, /setting.passwords\[0\]: set_view to unknown view "nowhere"/);
@@ -1049,8 +1049,8 @@ test('sprite sheets: size against frames (objects, cutscenes, talk sheets) and d
     obj('side', [], { sprite: spr('side.png', 150, 100, 2) }));
   sc.views[0].objects.push('tug', 'ok', 'mouth', 'side');
   sc.setting.cutscenes = { c: [{ hold: 1, lines: [{ text: 'Hm.' }], sprites: [{ file: 'cut.png', frame_width: 100, frame_height: 100, columns: 3, frame_rate: 4, scale: 1, at: [480, 600] }] }] };
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--no-media'], { encoding: 'utf8' });
   assert.match(r.stdout, /ERROR\s+object tug sprite: tug\.png is 6120x561, but 20 column\(s\) x 1 row\(s\) of 300x561 frames is 6000x561/);
   assert.doesNotMatch(r.stdout, /object ok sprite/);
   assert.match(r.stdout, /ERROR\s+object mouth sprite\.talk: bad_talk\.png is 600x600/);
@@ -1071,8 +1071,8 @@ test('frame_sounds and pose step sounds: a frame the sheet has, a sound that exi
   { sprite: { ...spr, frame_sounds: { 2: 'mrrp', 3: 'creak.mp3', 7: 'mrrp', 1: 'missing.mp3' } } }),
   obj('peek', [], { initially_visible: false, sprite: spr }));
   sc.views[0].objects.push('cat', 'peek');
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--no-media'], { encoding: 'utf8' });
   assert.match(r.stdout, /object cat sprite frame_sounds: frame "7" is not one of its 4 frames/);
   assert.match(r.stdout, /frame_sounds\["1"\].*missing file missing\.mp3/);
   assert.doesNotMatch(r.stdout, /frame "2"|frame "3"|frame_sounds\["[23]"\]/);
@@ -1143,8 +1143,8 @@ test('reworded: an unused clip is paired with the unvoiced line it was recorded 
   const p = reworded.pairs(sc, { [old]: 'audio/voice/hole.mp3' }, ['audio/voice/hole.mp3']);
   assert.equal(p.length, 1);
   assert.equal(p[0].now, now);
-  writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc));
-  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' });
+  writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc));
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--no-media'], { encoding: 'utf8' });
   assert.match(r.stdout, /reworded: "…tunnel\. Sweating pipes\. To the left, an old iron gate\." \(clip audio\/voice\/hole\.mp3\) is now "…tunnel\. Sweating pipes, and up on the left a valve wheel\." \(\d+% alike\): revert the words, split the new words into their own line, or re-record/);
   assert.match(r.stdout, /1 voice clip\(s\) in audio\/voice\/ that no line uses .*retired\.mp3/);
   assert.doesNotMatch(r.stdout, /no line uses[^\n]*hole\.mp3/);
@@ -1160,13 +1160,13 @@ test('voice: a win card voiced through its epilogue parts is not a reason waitin
   spawnSync('mkdir', ['-p', vdir]);
   writeFileSync(join(vdir, 'a.mp3'), ''); writeFileSync(join(vdir, 'b.mp3'), '');
   writeFileSync(join(vdir, 'voices.json'), JSON.stringify({ [`${reason} Grandpa waves.`]: 'audio/voice/a.mp3', [reason]: 'audio/voice/b.mp3' }));
-  const run = () => { writeFileSync(join(d, 'scenario.json'), JSON.stringify(sc)); return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(d, 'scenario.json'), '--no-media'], { encoding: 'utf8' }).stdout; };
+  const run = () => { writeFileSync(join(d, 'adventure.json'), JSON.stringify(sc)); return spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(d, 'adventure.json'), '--no-media'], { encoding: 'utf8' }).stdout; };
   assert.doesNotMatch(run(), /have a recorded take/);
   delete card.epilogue[0].voice;   // no part voiced: the reason's take is waiting to be attached
   assert.match(run(), /1 line\(s\) have a recorded take/);
 });
 
-// ── accepted warnings, by class and count (validate-scenario.mjs --strict) ─────────────────────
+// ── accepted warnings, by class and count (validate-adventure.mjs --strict) ─────────────────────
 test('accept: a warning\'s class and count, and the judgement --strict makes', async () => {
   const A = await import('../lint/accept.mjs');
   assert.deepEqual(A.classify('choice voice: 16 dialogue choice(s) in a voiced game …'), { cls: 'choice-voice', count: 16 });
@@ -1190,13 +1190,13 @@ test('accept: a warning\'s class and count, and the judgement --strict makes', a
   assert.ok(has(A.acceptedList({ metadata: { lint: { accept: { x: { count: 2 } } } } }).bad, /needs a "why"/));
 });
 
-test('accept: validate-scenario.mjs --strict fails on an unaccepted warning, passes once it is accepted (file or --accept)', () => {
+test('accept: validate-adventure.mjs --strict fails on an unaccepted warning, passes once it is accepted (file or --accept)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'accept-'));
   const sc = clone(BASE);
   sc.objects.find((o) => o.id === 'lamp').interactions.unshift({ verb: 'look', when: [{ type: 'flag_is', flag: 'never_set' }], then: [{ type: 'message', text: 'Hm.' }] });
   const run = (scn, ...extra) => {
-    writeFileSync(join(dir, 'scenario.json'), JSON.stringify(scn, null, 2));
-    return spawnSync(process.execPath, [join(ROOT, 'tools/validate-scenario.mjs'), join(dir, 'scenario.json'), '--strict', ...extra], { encoding: 'utf8' });
+    writeFileSync(join(dir, 'adventure.json'), JSON.stringify(scn, null, 2));
+    return spawnSync(process.execPath, [join(ROOT, 'tools/validate-adventure.mjs'), join(dir, 'adventure.json'), '--strict', ...extra], { encoding: 'utf8' });
   };
   let r = run(sc);
   assert.equal(r.status, 1, r.stdout);

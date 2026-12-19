@@ -1,12 +1,12 @@
-"""advkit.progress: the status file behind a scenario's one-page progress dashboard.
+"""advkit.progress: the status file behind an adventure's one-page progress dashboard.
 
-While an agent builds a scenario, the owner follows it on one page that fits a screen with no scrolling: the rooms,
+While an agent builds an adventure, the owner follows it on one page that fits a screen with no scrolling: the rooms,
 the runbook's steps and where it is now, the spend against its caps, the game's counts, the latest check results,
 the open issues and what it would cost to finish (the voices still to record). The page is a template
-(`.claude/skills/scenario-builder/progress/index.html`, the agent guide's "Progress Dashboard"); this module writes
+(`.claude/skills/adventure-builder/progress/index.html`, the agent guide's "Progress Dashboard"); this module writes
 the one JSON file it reads.
 
-Half of it is counted from the scenario itself, so it can't drift: rooms, items, points, voiced and unvoiced lines
+Half of it is counted from the adventure itself, so it can't drift: rooms, items, points, voiced and unvoiced lines
 (`advkit.voice`), and the cost to finish, split into the payoff lines to record first, the hints and nudges, and
 every other line. The other half is the agent's own notes, a small JSON file it keeps as it works
 (`scripts/progress.json`):
@@ -27,7 +27,7 @@ every other line. The other half is the agent's own notes, a small JSON file it 
      "images": {"crash": "/_blob/<id>", ...},             # each room's picture, uploaded to the dashboard
      "panel": [{"round": 1, "average": 7.4}, ...]}        # else read from reviews/<id>/round-*.json
 
-    python3 tools/advkit/progress.py scenarios/<id> [--notes scripts/progress.json] [--out status.json]
+    python3 tools/advkit/progress.py adventures/<id> [--notes scripts/progress.json] [--out status.json]
                                      [--reviews reviews/<id>] [--route-voice route_voice.json]
 
 The latest panel (`panel_now`, `panel_latest`) is read from `reviews/<id>/latest.json`, and the averages by round
@@ -81,11 +81,11 @@ def _hint_texts(node, out):
     return out
 
 
-def lines(scenario):
+def lines(adventure):
     """Every spoken line once: {text: voiced?}. A line voiced anywhere counts as voiced; templated lines
     ({item}, {object}) are left out, since they can't be recorded."""
     out = {}
-    for tk, vk, n in _lines(scenario, []):
+    for tk, vk, n in _lines(adventure, []):
         t = n.get(tk)
         if not isinstance(t, str) or not t.strip() or "{" in t:
             continue
@@ -93,14 +93,14 @@ def lines(scenario):
     return out
 
 
-def finish(scenario, credits_per_char=CREDITS_PER_CHAR, cautious=None, extra=None):
+def finish(adventure, credits_per_char=CREDITS_PER_CHAR, cautious=None, extra=None):
     """The voices still to record, cheapest-to-matter first: [{part, lines, chars, credits}] for the payoff lines,
     the hints and nudges, and every other line (each unvoiced line in exactly one part), then the `extra` rows
     (re-records and the like: their `credits` from `chars` unless given). With a `cautious` rate each row also
     gets `credits_high`."""
-    todo = [t for t, v in lines(scenario).items() if not v]
-    pay = {p["text"] for p in payoff(scenario)}
-    hints = _hint_texts(scenario, set())
+    todo = [t for t, v in lines(adventure).items() if not v]
+    pay = {p["text"] for p in payoff(adventure)}
+    hints = _hint_texts(adventure, set())
     parts = [("Payoff lines (scores, deaths, the win)", [t for t in todo if t in pay]),
              ("Hints and nudges", [t for t in todo if t not in pay and t in hints]),
              ("Every other line", [t for t in todo if t not in pay and t not in hints])]
@@ -174,25 +174,25 @@ def panel_rounds(rounds, latest=None, keep=8):
     return sorted(out, key=lambda r: r["round"])[-keep:]
 
 
-def rooms(scenario, images=None):
+def rooms(adventure, images=None):
     """The rooms a player walks through (close-ups with a back_label left out), in file order:
     [{id, name, image, start}]; image is the uploaded picture from `images` (view id -> url), else None."""
-    start = (scenario.get("setting") or {}).get("initial_view") or scenario.get("initial_view")
-    views = [v for v in scenario.get("views", []) if not v.get("back_label")]
+    start = (adventure.get("setting") or {}).get("initial_view") or adventure.get("initial_view")
+    views = [v for v in adventure.get("views", []) if not v.get("back_label")]
     start = start or (views[0]["id"] if views else None)
     return [{"id": v["id"], "name": v.get("name") or v["id"], "image": (images or {}).get(v["id"]),
              "start": v["id"] == start} for v in views]
 
 
-def status(scenario, notes=None, now=None, latest=None, rounds=None, route_lines=None):
+def status(adventure, notes=None, now=None, latest=None, rounds=None, route_lines=None):
     """The dashboard's status file: {title, now, steps, metrics, checks, issues, finish, finish_note, other_cost,
     rooms, panel, panel_now, panel_latest}. `latest` is reviews/<id>/latest.json, `rounds` the round files
     ({n: data}), `route_lines` route-check's --voice-json lines; each optional."""
     notes = notes or {}
     r = rate(notes)
-    meta = scenario.get("metadata") or {}
+    meta = adventure.get("metadata") or {}
     spend = notes.get("spend") or {}
-    ls = lines(scenario)
+    ls = lines(adventure)
     steps = [{"n": i + 1, "step": s.get("name", ""), "state": s.get("state", "todo"), "note": s.get("note") or ""}
              for i, s in enumerate(notes.get("steps") or [])]
     metric = lambda name, value, cap=None, unit="": {"metric": name, "value": value, "cap": cap, "unit": unit}
@@ -201,11 +201,11 @@ def status(scenario, notes=None, now=None, latest=None, rounds=None, route_lines
         metric("Pictures made", spend.get("gemini_calls"), None, "calls"),
         metric("Voice credits", spend.get("voice_credits"), spend.get("voice_cap_credits"), "credits"),
         metric("Voiced lines", sum(ls.values()), len(ls), "lines"),
-        metric("Rooms", len(rooms(scenario))),
-        metric("Items", len(scenario.get("items") or [])),
-        metric("Points", (scenario.get("setting") or {}).get("max_score")),
+        metric("Rooms", len(rooms(adventure))),
+        metric("Items", len(adventure.get("items") or [])),
+        metric("Points", (adventure.get("setting") or {}).get("max_score")),
     ]
-    fin = finish(scenario, r["likely"], r["cautious"], notes.get("finish_extra"))
+    fin = finish(adventure, r["likely"], r["cautious"], notes.get("finish_extra"))
     route = route_batch(route_lines, r["likely"], r["cautious"]) if route_lines is not None else None
     pnow, pscores = panel_now(latest)
     issues = [{"issue": i} for i in notes.get("issues") or []]
@@ -216,7 +216,7 @@ def status(scenario, notes=None, now=None, latest=None, rounds=None, route_lines
         x.pop("what", None)
     stamp = now or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     return {
-        "title": meta.get("title") or scenario.get("title") or "",
+        "title": meta.get("title") or adventure.get("title") or "",
         "now": {"phase": notes.get("phase") or "", "updated": stamp, "grid": notes.get("grid") or "",
                 "done": sum(s["state"] == "done" for s in steps), "total": len(steps)},
         "steps": steps,
@@ -227,7 +227,7 @@ def status(scenario, notes=None, now=None, latest=None, rounds=None, route_lines
         "finish": fin,
         "finish_note": finish_note(fin, r, route),
         "other_cost": other,
-        "rooms": rooms(scenario, notes.get("images")),
+        "rooms": rooms(adventure, notes.get("images")),
         "panel": notes.get("panel") or panel_rounds(rounds or {}, latest),
         "panel_now": pnow,
         "panel_latest": pscores,
@@ -240,8 +240,8 @@ def main(argv):
         return 0 if len(argv) >= 2 else 2
     folder = argv[1]
     opt = lambda name, d=None: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else d
-    with open(os.path.join(folder, "scenario.json"), encoding="utf-8") as f:
-        scenario = json.load(f)
+    with open(os.path.join(folder, "adventure.json"), encoding="utf-8") as f:
+        adventure = json.load(f)
     notes_path = opt("--notes", os.path.join(folder, "scripts", "progress.json"))
     notes = {}
     if os.path.exists(notes_path):
@@ -265,7 +265,7 @@ def main(argv):
         with open(opt("--route-voice"), encoding="utf-8") as f:
             rv = json.load(f)
         route_lines = rv.get("lines") if isinstance(rv, dict) else rv
-    s = status(scenario, notes, latest=latest, rounds=rounds, route_lines=route_lines)
+    s = status(adventure, notes, latest=latest, rounds=rounds, route_lines=route_lines)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(s, f, indent=1, ensure_ascii=False)
     left = sum(p["credits"] for p in s["finish"])

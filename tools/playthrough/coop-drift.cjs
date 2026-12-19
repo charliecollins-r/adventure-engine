@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Co-op drift hunt: plays a scenario's route as a two-player game the way people do (the guest drives, the host
+// Co-op drift hunt: plays an adventure's route as a two-player game the way people do (the guest drives, the host
 // watches), fast, and compares what each screen shows, not only the state fingerprint: the room, where the hero
 // stands, what is visible, the lines on screen, a dialogue or close-up, the end, the clock. A difference that stays
 // once both games are at rest on the same command is a drift; one that lasts longer than --grace seconds while the
 // same command is shown is a lag. Exits 1 on any drift, any page error, or a route that doesn't end alike.
 //
-//   node tools/playthrough/coop-drift.cjs <scenario-id> [route.json] [--fast 1] [--patrols 1] [--skip N] [--from N]
+//   node tools/playthrough/coop-drift.cjs <adventure-id> [route.json] [--fast 1] [--patrols 1] [--skip N] [--from N]
 //        [--steps N] [--lag ms] [--grace s] [--hostaway s] [--base http://localhost:5173]
 //
 // --fast 1: the next step goes as soon as the driver's own screen can take it (a choice once its dialogue shows,
@@ -16,12 +16,12 @@
 // seconds after each step (its clock stops, as when a player looks away), to show the guest's clock running on.
 const path = require('path');
 const { chromium } = require('playwright');
-const { parseArgs, scenarioInfo, defaultFile } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/coop-drift.cjs <scenario-id> [route.json] [--fast 1] [--patrols 1] [--skip N] [--from N] [--steps N] [--lag ms] [--grace s] [--hostaway s] [--base url]';
+const USAGE = 'usage: node tools/playthrough/coop-drift.cjs <adventure-id> [route.json] [--fast 1] [--patrols 1] [--skip N] [--from N] [--steps N] [--lag ms] [--grace s] [--hostaway s] [--base url]';
 const { pos, opts, base } = parseArgs(process.argv.slice(2), USAGE, { fast: 0, patrols: 0, skip: -1, from: 0, steps: 100000, lag: 0, grace: 4, hostaway: 0, seed: 1, every: 10 });
 const id = pos[0];
-scenarioInfo(id);
+adventureInfo(id);
 const routeFile = pos[1] || defaultFile(id, 'route.json');
 const route = require(path.resolve(routeFile));
 const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose']);

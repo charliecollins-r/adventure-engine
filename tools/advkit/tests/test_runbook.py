@@ -8,11 +8,11 @@ except ImportError:
     import _path  # noqa: F401
 from advkit import runbook as R
 from advkit import voice
-from advkit.scenario import M, I, obj, H
+from advkit.adventure import M, I, obj, H
 
 
 def scene(root):
-    """A tiny scenario folder: a 192x144 painting, a hero sheet, a scenario.json with voiced and silent lines."""
+    """A tiny adventure folder: a 192x144 painting, a hero sheet, an adventure.json with voiced and silent lines."""
     os.makedirs(os.path.join(root, "backgrounds"))
     os.makedirs(os.path.join(root, "sprites"))
     os.makedirs(os.path.join(root, "audio", "voice"))
@@ -27,7 +27,7 @@ def scene(root):
            "objects": [obj("door", "Door", "A door.", 10, 10, 50, 100, [
                I("look", M("An old door.", voice="audio/voice/door.mp3")),
                I("hand", M("Locked tight.")), I("talk", M("Locked tight.")), I("move", M("Not without a key."))])]}
-    json.dump(scn, open(os.path.join(root, "scenario.json"), "w"))
+    json.dump(scn, open(os.path.join(root, "adventure.json"), "w"))
     json.dump({"Not without a key.": "audio/voice/nokey.mp3"}, open(os.path.join(root, "audio/voice/voices.json"), "w"))
     return scn
 
@@ -101,9 +101,9 @@ class Runbook(unittest.TestCase):
         self.assertTrue(any(l.startswith("+One picture now.") for l in diff))
         self.assertTrue(any(l.startswith("-Two pictures") for l in diff))
 
-    def test_check_with_no_path_reads_the_scenario_runbook(self):
+    def test_check_with_no_path_reads_the_adventure_runbook(self):
         # `runbook.py scripts/runbook.json --check` with no path used to crash (IndexError); it reads RUNBOOK.md in
-        # the scenario folder (the declaration's root), not one beside the declaration in scripts/
+        # the adventure folder (the declaration's root), not one beside the declaration in scripts/
         import contextlib, io
         md = os.path.join(self.root, "RUNBOOK.md")
         self.assertEqual(os.path.normpath(R.default_md(self.decl)), os.path.normpath(md))
@@ -153,7 +153,7 @@ class Runbook(unittest.TestCase):
         spec = R.load(self.decl)
         self.assertIsNone(R.pixel_grid(spec))                                        # a painted game: no grid line
         self.assertNotIn("game pixels", R.step_prompt(spec, spec["steps"][0]))
-        scn_path = os.path.join(self.root, "scenario.json")
+        scn_path = os.path.join(self.root, "adventure.json")
         scn = json.load(open(scn_path)); scn["setting"]["pixel_art"] = {"width": 480, "height": 270}
         json.dump(scn, open(scn_path, "w"))
         spec = R.load(self.decl)
@@ -213,8 +213,8 @@ class Coverage(unittest.TestCase):
         self.assertEqual(R.format_coverage([])[:17], "runbook coverage:")
 
     def test_unvoiced_speaker_filter_and_empty_steps_drop_out(self):
-        json.dump(self.scn, open(os.path.join(self.root, "scenario.json"), "w"))
-        texts = lambda sp: [l["text"] for l in R.unvoiced_lines(os.path.join(self.root, "scenario.json"), speaker=sp)]
+        json.dump(self.scn, open(os.path.join(self.root, "adventure.json"), "w"))
+        texts = lambda sp: [l["text"] for l in R.unvoiced_lines(os.path.join(self.root, "adventure.json"), speaker=sp)]
         self.assertEqual(texts("Gull"), ["Gull!"])
         self.assertNotIn("Gull!", texts("hero"))
         self.assertIn("Locked tight.", texts("hero"))
@@ -223,7 +223,7 @@ class Coverage(unittest.TestCase):
         self.assertEqual([s["id"] for s in R.open_steps(spec)], ["g"])                # no line left: not an ask
 
     def test_unvoiced_leaves_out_a_line_another_step_lists(self):
-        json.dump(self.scn, open(os.path.join(self.root, "scenario.json"), "w"))
+        json.dump(self.scn, open(os.path.join(self.root, "adventure.json"), "w"))
         spec = {"root": self.root, "steps": [{"id": "own", "kind": "voice", "voice": "v", "lines": [{"clip": "c", "text": "Locked tight."}]},
                                              {"id": "rest", "kind": "unvoiced", "voice": "v"}]}
         texts = [l["text"] for l in R.voice_lines(spec, spec["steps"][1])]

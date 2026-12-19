@@ -24,7 +24,7 @@ The pipeline, in the order a build script uses it:
    12. runs       run_sheet(): a generated run or gallop sheet → keyed, cut, sized to the still sprite of the same
                   creature (by head size or height), aligned on the nose (or feet), feet on one row, saved + sidecar
    13. stand-in   standin_hero(): a plain hero drawn by code (idle, walk on the standard cycle, talk with four
-                  mouths) so a new scenario walks and talks before its art exists; replaced by the real sheets
+                  mouths) so a new adventure walks and talks before its art exists; replaced by the real sheets
 
 Images are NumPy arrays: RGB as (h, w, 3) and RGBA as (h, w, 4) uint8. A frame's alpha is 0 or 255 unless you used
 soft_key. Every function is pure (returns a new array) unless its docstring says otherwise.
@@ -374,7 +374,7 @@ def place_at(frame_list, anchors, targets, scale, screen_h_ratio=0.75):
     """Draw each frame where it happens in the room inside one shared box, so the sprite object never moves
     (a climb: feet on the floor, then knees on the seat, then sitting). targets[i] is where anchors[i] must land in
     the game's 960x540 picture; the sprite is drawn at `scale`. Returns (sheet, W, H, position) with position the
-    sprite's bottom-centre in the 960x720 scenario space (y / screen_h_ratio)."""
+    sprite's bottom-centre in the 960x720 adventure space (y / screen_h_ratio)."""
     tl = [(tx / scale - ax, ty / scale - ay) for (ax, ay), (tx, ty) in zip(anchors, targets)]
     x0 = min(x for x, _ in tl)
     y0 = min(y for _, y in tl)
@@ -418,10 +418,10 @@ def save_sheet(cells, out, frame_rate=0, scale=None, anchor=None, file=None, **e
     out      the sheet's path ("sprites/tilly_tug.png"); the sidecar is the same path with .json.
     frame_rate, scale, anchor (where the sprite stands in game units: [x, y], its bottom-centre) and extra keys
              (loop=False, order=[...]) are written as given; None is left out.
-    file     the sheet's path inside the scenario (default "sprites/<out's name>").
+    file     the sheet's path inside the adventure (default "sprites/<out's name>").
 
     The sidecar is {file, frame_width, frame_height, columns, rows, frame_rate, scale?, anchor?, ...}; read it back
-    with advkit.scenario.sheet(). The validator warns when a sprite block disagrees with its sidecar. Returns it."""
+    with advkit.adventure.sheet(). The validator warns when a sprite block disagrees with its sidecar. Returns it."""
     import json, os
     rows = [list(r) for r in cells] if len(cells) and isinstance(cells[0], (list, tuple)) else [list(cells)]
     if not rows[0]:
@@ -1077,7 +1077,7 @@ def idle_loop(kind, *args, **kw):
 
 
 def idle_sheet(frames, out, box, image_size, frame_rate=6, file=None, **kw):
-    """Save idle-life frames as one row at `out` and return (sprite, (x, y)): the object `sprite` block (advkit.scenario
+    """Save idle-life frames as one row at `out` and return (sprite, (x, y)): the object `sprite` block (advkit.adventure
     .sprite fields: file, frame size, columns, frame_rate, scale = 960 / painting width, so one sheet pixel is one
     painting pixel) and the object position, the box's bottom-centre in the 960x720 space. `box` is where frame 0
     goes in the painting (x0, y0 [, x1, y1]); `image_size` the painting's (w, h) in the same pixels. kw goes into
@@ -1153,7 +1153,7 @@ def run_sheet(raw, like, measure="head", order=None, anchor="nose", out=None, si
     trim     drop the columns no frame uses (align() sizes the cell for the farthest reach either side of the anchor),
              so the sprite's bottom-centre is the middle of the runner.
     out, sidecar  where to write the sheet (one row, a column per frame) and its JSON: {file, frame_width,
-             frame_height, columns, frame_rate, order}; file= is the sheet's path in the scenario ("sprites/x.png",
+             frame_height, columns, frame_rate, order}; file= is the sheet's path in the adventure ("sprites/x.png",
              default "sprites/<out's name>"). A generator reads the sidecar instead of copying the size by hand.
 
     Returns {"cells": [...], "frame_width", "frame_height", "columns", "frame_rate", "order", "scale", "sheet"}."""
@@ -1208,8 +1208,8 @@ STANDIN_COLOURS = {"skin": (226, 182, 142), "hair": (92, 62, 40), "tunic": (156,
 
 def standin_hero(height=240, out_dir=None, columns=6, head_frac=0.2, stride_frac=0.25, lift_frac=0.05,
                  colours=None, prefix="hero"):
-    """A plain hero drawn by code, so a new scenario walks, idles and talks before any art exists (the scaffold's
-    tools/new-scenario.mjs --template showcase uses it). Three sheets on a transparent background, every frame
+    """A plain hero drawn by code, so a new adventure walks, idles and talks before any art exists (the scaffold's
+    tools/new-adventure.mjs --template showcase uses it). Three sheets on a transparent background, every frame
     `height` px tall with the soles on the bottom row and the body centred (the engine's bottom-centre anchor):
 
       idle  4 frames, facing the player: a slow breath, a blink on the last frame (frame_rate about 2)

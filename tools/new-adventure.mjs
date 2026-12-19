@@ -1,24 +1,24 @@
 #!/usr/bin/env node
-// Start a new scenario package: a one-room adventure that already validates and can be won, a design doc to fill in,
+// Start a new adventure package: a one-room adventure that already validates and can be won, a design doc to fill in,
 // and the manifest entry, so the main menu lists it at once.
 //
-//   node tools/new-scenario.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
+//   node tools/new-adventure.mjs <id> [--title "The Haunted Lighthouse"] [--template plain|showcase] [--out-dir <dir>] [--force]
 //                                    [--audience young|all] [--prompt "the builder's one-line ask"] [--hero "who the hero is"]
 //                                    [--pronouns he|she|they] [--voice "how the hero sounds"] [--speaker "Name=how they sound"]...
 //                                    [--author "Your Name"] [--locale en-US|en-GB]
 //
-//   <id>          the folder name: lower case, digits and hyphens (scenarios/<id>/)
+//   <id>          the folder name: lower case, digits and hyphens (adventures/<id>/)
 //   --title       the title on the menu (default: the id in title case)
 //   --template showcase   (or --generated, the same) a showcase generator, not just a JSON (where Tilly ended, not from scratch): also writes
-//                 scripts/build_scenario.py (on tools/advkit, with Tilly's conventions: LINE, THEN, pocket, a score
-//                 that check_score() proves, check_views()), scripts/make.py (art, audio, scenario, check,
+//                 scripts/build_adventure.py (on tools/advkit, with Tilly's conventions: LINE, THEN, pocket, a score
+//                 that check_score() proves, check_views()), scripts/make.py (art, audio, adventure, check,
 //                 check --strict, prove, runbook, play, pack, all; Tilly's steps), scripts/make_audio.py
 //                 (tools/sfx.py and tools/chiptune.py), scripts/runbook.json (the owner's asks, starting with the
 //                 room's painting: tools/advkit/runbook.py), scripts/voice_takes.json (tools/advkit/voice.py),
 //                 pack.json, scripts/README.md (check --strict fails if a script is missing from it),
 //                 requirements.txt and scripts/playthrough/route.json + tour.json (with expects) for the shared
 //                 harness in tools/playthrough/. It also passes every machine-checked row of the Showcase Recipe
-//                 (validate-scenario.mjs --showcase) but the cover video, on stand-ins made by code until the real
+//                 (validate-adventure.mjs --showcase) but the cover video, on stand-ins made by code until the real
 //                 art and voices arrive: a hero (advkit.sprites.standin_hero: idle, a six-frame walk on the standard
 //                 cycle, four talking mouths; scripts/build_standins.py), a flat room in the painting's layout, a floor
 //                 from its mask (advkit.floors; scripts/build_floors.py), setting.wake and a spoken opening (a sequence
@@ -27,7 +27,7 @@
 //                 ranges, the card (credits, made_by, made_prompt, audience) and its cover (scripts/build_cover.py).
 //                 runbook.json asks the owner for each real piece: the room, the hero's idle, walk (with the
 //                 advkit.refs.walk_guide stick-leg guide), talk and a pose (true-size references), the key's icon and
-//                 the voices. scenario.json is built by running the scripts (Python 3 with NumPy, SciPy, Pillow and
+//                 the voices. adventure.json is built by running the scripts (Python 3 with NumPy, SciPy, Pillow and
 //                 OpenCV, and ffmpeg); it validates, the soft-lock search wins it, and play.cjs wins it.
 //   --audience    young, or all (the default; "general" is the same): metadata.audience (young: the validator holds
 //                 it to the kids' rules, and the scaffold turns on simple_verbs and bigger subtitles)
@@ -44,19 +44,19 @@
 //   --locale      en-US (the default) or en-GB: metadata.lint.locale, the spelling the validator holds every line to
 //   --template plain      (the default) the JSON, design doc and manifest entry only, with a placeholder painting
 //                 (backgrounds/room.png, "Replace me", made with ImageMagick) as the room and the card's cover
-//   --out-dir     where the scenario folder goes (default: scenarios/). The manifest is updated only if <dir> has a
-//                 manifest.json (scenarios/ does); use a scratch dir to try the tool without touching the repo.
+//   --out-dir     where the adventure folder goes (default: adventures/). The manifest is updated only if <dir> has a
+//                 manifest.json (adventures/ does); use a scratch dir to try the tool without touching the repo.
 //   --force       write into an existing folder (files are overwritten)
 //
-// Next: node tools/validate-scenario.mjs scenarios/<id>/scenario.json, then the scenario-builder guide
-// (.claude/skills/scenario-builder/SKILL.md) or ADVENTURE_BUILDER.md.
+// Next: node tools/validate-adventure.mjs adventures/<id>/adventure.json, then the adventure-builder guide
+// (.claude/skills/adventure-builder/SKILL.md) or ADVENTURE_BUILDER.md.
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const USAGE = 'usage: node tools/new-scenario.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they] [--voice "..."] [--speaker "Name=voice"]... [--author "..."] [--locale en-US|en-GB]';
+const USAGE = 'usage: node tools/new-adventure.mjs <id> [--title "..."] [--template plain|showcase] [--generated] [--out-dir <dir>] [--force] [--audience young|all] [--prompt "..."] [--hero "..."] [--pronouns he|she|they] [--voice "..."] [--speaker "Name=voice"]... [--author "..."] [--locale en-US|en-GB]';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
@@ -100,7 +100,7 @@ const speakers = args.flatMap((a, i) => (a === '--speaker' && args[i + 1] ? [arg
   return { name: x.slice(0, k).trim(), voice: x.slice(k + 1).trim() };
 });
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-const outRoot = path.resolve(opt('--out-dir') || path.join(ROOT, 'scenarios'));
+const outRoot = path.resolve(opt('--out-dir') || path.join(ROOT, 'adventures'));
 const dir = path.join(outRoot, id);
 if (fs.existsSync(dir) && fs.readdirSync(dir).length && !flag('--force')) {
   console.error(`${path.relative(process.cwd(), dir) || dir} already exists (use --force to write into it)`); process.exit(1);
@@ -115,7 +115,7 @@ const write = (rel, text) => {
 const rel = (from, to) => path.relative(from, to).split(path.sep).join('/');
 
 // ── the starter adventure: one room, a drawer with a key, a locked door, a win ──
-const scenario = {
+const adventure = {
   schema_version: '1.0',
   metadata: {
     id, title,
@@ -132,14 +132,14 @@ const scenario = {
     status: 'under_construction',
     status_note: 'Just started: one room, stand-in art.',
     lint: { locale },
-    ...(generated ? { generated_by: 'scripts/build_scenario.py' } : {}),
+    ...(generated ? { generated_by: 'scripts/build_adventure.py' } : {}),
   },
   setting: {
     initial_view: 'room',
     ambient_text: 'A small, quiet room. The door is shut.',
     room_style: { background_color: '#1c1a24', wall_color: '#2c2838', floor_color: '#3a2e22' },
     // no {object} or {item} in them: a templated line can never be recorded, and these are the clicks a player
-    // makes most (SCENARIO_SCHEMA → fallbacks)
+    // makes most (ADVENTURE_SCHEMA → fallbacks)
     fallbacks: {
       look: ['Nothing new there.', 'I look again. Still nothing.'],
       hand: ['I give it a try. Nothing happens.', "It won't do anything for me."],
@@ -200,18 +200,18 @@ const scenario = {
     },
   ],
 };
-const scenarioText = JSON.stringify(scenario, null, 2) + '\n';
+const adventureText = JSON.stringify(adventure, null, 2) + '\n';
 // the showcase card: who made it and from what ask, who it is for, the credits (the stand-ins are made here)
 const showMeta = {
-  ...scenario.metadata, audience, made_by: 'an AI agent', made_prompt: madePrompt, rooms: 1,
+  ...adventure.metadata, audience, made_by: 'an AI agent', made_prompt: madePrompt, rooms: 1,
   credits: 'Stand-in art, sounds, music and voices made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py), replaced as the real ones arrive.',
 };
 
 // ── design.md ──
 write('design.md', `# ${title}: design
 
-Scaffolded by \`tools/new-scenario.mjs\`. Replace each section; the agent guide
-(\`.claude/skills/scenario-builder/SKILL.md\`) says what goes in each.
+Scaffolded by \`tools/new-adventure.mjs\`. Replace each section; the agent guide
+(\`.claude/skills/adventure-builder/SKILL.md\`) says what goes in each.
 
 ## Pitch
 
@@ -259,8 +259,8 @@ ${generated ? 'Stand-in sounds and music come from `scripts/make_audio.py` (`too
 
 ## Proof
 
-\`node tools/validate-scenario.mjs scenarios/${id}/scenario.json\`: 0 errors.
-\`node tools/softlock-search.mjs scenarios/${id}/scenario.json --goal win\`: 0 soft-locked.
+\`node tools/validate-adventure.mjs adventures/${id}/adventure.json\`: 0 errors.
+\`node tools/softlock-search.mjs adventures/${id}/adventure.json --goal win\`: 0 soft-locked.
 `);
 
 // ── the generated package ──
@@ -272,7 +272,7 @@ if (generated) {
 SCN = os.path.dirname(HERE)
 def _engine_root():
     """The Adventure Engine checkout: ADVENTURE_ENGINE, else the nearest folder up from here with tools/advkit,
-    else where it was when this scenario was scaffolded."""
+    else where it was when this adventure was scaffolded."""
     if os.environ.get('ADVENTURE_ENGINE'):
         return os.environ['ADVENTURE_ENGINE']
     d = HERE
@@ -297,9 +297,9 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))`;
   // the win card remembers how the player did it: one part shown by condition, each said in turn (voice_parts)
   const EPILOGUE = [['win_rattled', 'tried_door', 'Next time I check the drawer before I rattle the door.'],
     ['win_straight', null, 'Straight to the drawer, like I had done it a hundred times.']];
-  write('scripts/lines.py', `"""${title}: the hero's voiced lines, by clip. build_scenario.py says them, make_audio.py makes a stand-in
+  write('scripts/lines.py', `"""${title}: the hero's voiced lines, by clip. build_adventure.py says them, make_audio.py makes a stand-in
 murmur for each (audio/voice/standin/<clip>.mp3, so the opening and the win are paced and heard before the real
-takes exist), and build_scenario.py checks that scripts/runbook.json's hero_voice step asks for exactly these words.
+takes exist), and build_adventure.py checks that scripts/runbook.json's hero_voice step asks for exactly these words.
 Reword a line here AND in that step; its recording (audio/voice/<clip>.mp3, by exact text) then goes silent until the
 new take is installed.
 """
@@ -326,16 +326,16 @@ STANDIN = dict(OPENING + [('drawer_key', DRAWER_KEY), ('door_opens', DOOR_OPENS)
                + [(c, t) for c, _, t in EPILOGUE])
 
 # Everyone who speaks, by the \`speaker\` their lines carry ("hero": the hero's lines, which carry none), and how they
-# sound. runbook.json needs a voice step for each (its "speaker"; build_scenario.py refuses one without), and
+# sound. runbook.json needs a voice step for each (its "speaker"; build_adventure.py refuses one without), and
 # make.py check lists any speaker with silent lines and no step (tools/advkit/runbook.py --coverage). Add a character
 # here and a step there together.
 SPEAKERS = ${pyDict(Object.fromEntries([['hero', heroVoice], ...speakers.map((s) => [s.name, s.voice])]), 0)}
 `);
 
-  write('scripts/build_scenario.py', `#!/usr/bin/env python3
-"""${title}: scenario.json is made by this script. Edit this, never the JSON, then rebuild:
+  write('scripts/build_adventure.py', `#!/usr/bin/env python3
+"""${title}: adventure.json is made by this script. Edit this, never the JSON, then rebuild:
 
-    python3 scripts/make.py scenario check      (from scenarios/${id}/)
+    python3 scripts/make.py adventure check      (from adventures/${id}/)
 
 It uses tools/advkit (see tools/advkit/README.md): effects and conditions are UPPER CASE helpers, I() is one
 interaction, obj()/item() build objects and items, write_json() writes the canonical format.
@@ -349,11 +349,11 @@ music (make_audio.py), a walk-out through the door before the win, look ranges, 
 import os, sys
 ${ENGINE}
 import json
-from advkit.scenario import *
+from advkit.adventure import *
 from advkit import voice as voicekit, floors, walk
 from lines import OPENING, DRAWER_KEY, DOOR_OPENS, WIN_LINE, EPILOGUE, STANDIN, STANDIN_DIR, SPEAKERS
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'scenario.json')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 
 # Recorded lines are attached by exact text (audio/voice/voices.json, written by \`make.py audio\` from
 # scripts/voice_takes.json): a reworded line simply goes silent until it is re-recorded.
@@ -512,14 +512,14 @@ opening = SEQ(
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win') if have(f'audio/{k}.mp3')}
 
-scenario = {
+adventure = {
     'schema_version': '1.0',
     'metadata': {**${pyDict(showMeta, 4)},
                  **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {})},
-    'setting': {**${pyDict(scenario.setting, 4)}, 'max_score': 10,
+    'setting': {**${pyDict(adventure.setting, 4)}, 'max_score': 10,
                 'wake': {'hold_seconds': 0.3, 'fade_seconds': 2.5},
                 'sprite_grain': 0.3,   # paper grain on the flat sprites, so they sit in a painted room (0 in pixel art)
-                'look_range': 220,     # small details make ${PR.him} walk closer to look (SCENARIO_SCHEMA → Look range)${young ? `
+                'look_range': 220,     # small details make ${PR.him} walk closer to look (ADVENTURE_SCHEMA → Look range)${young ? `
                 'subtitle_scale': 1.2,   # a little bigger for young readers
                 'simple_verbs': True,    # one smart click: Hand if it answers, else Look` : ''}
                 **({'sounds': SOUNDS} if SOUNDS else {}),
@@ -551,11 +551,11 @@ scenario = {
 
 if __name__ == '__main__':
     check_runbook_lines()      # the voice step asks for the words the game says
-    check_score(scenario)      # max_score is exactly the points on offer
-    check_views(scenario)      # every object is in exactly one view
-    voicekit.attach(scenario, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
-    write_json(scenario, OUT)
-    print(f"wrote {os.path.relpath(OUT)}: {len(scenario['views'])} views, {len(objects)} objects, {len(items)} items; "
+    check_score(adventure)      # max_score is exactly the points on offer
+    check_views(adventure)      # every object is in exactly one view
+    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    write_json(adventure, OUT)
+    print(f"wrote {os.path.relpath(OUT)}: {len(adventure['views'])} views, {len(objects)} objects, {len(items)} items; "
           f"walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps ({PACE['seconds_across']} s across)")
 `);
 
@@ -563,7 +563,7 @@ if __name__ == '__main__':
 """${title}: the stand-ins that let the game walk, talk and be judged before its art exists, all drawn by code.
 Run from anywhere (make.py art runs it first):
 
-    python3 scenarios/${id}/scripts/build_standins.py
+    python3 adventures/${id}/scripts/build_standins.py
 
 Writes (never over the real art, which lives under other names):
   sprites/standin/hero_{idle,walk,talk}.png + hero.json   advkit.sprites.standin_hero: idle (4), walk on the
@@ -646,14 +646,14 @@ print('wrote the stand-ins: sprites/standin/, backgrounds/standin/room.png, spri
 
 advkit.floors.floor_mask_from_painting() flood-fills the open floor from SEEDS; EXCLUDE cuts the floor under and
 behind furniture (${PR.he} ${vb('is', 'are')} always drawn over the painting, so ${PR.he} must never stand where the desk should hide ${PR.him}). The
-mask is the painting with its floor pure magenta, backgrounds/floor_masks/room.png; build_scenario.py traces the
+mask is the painting with its floor pure magenta, backgrounds/floor_masks/room.png; build_adventure.py traces the
 walk_area from it (advkit.floors.walk_area_from_mask) and this script proves that floor against it.
 
-    python3 scenarios/${id}/scripts/build_floors.py
+    python3 adventures/${id}/scripts/build_floors.py
 
 When the real painting lands (backgrounds/room.webp), refit SEEDS (a point on every differently lit patch of floor)
 and EXCLUDE (furniture from its top down to its base) to it, run this, and LOOK at the mask once. Then:
-    node tools/preview-hotspots.mjs scenarios/${id}/scenario.json room --check --mask scenarios/${id}/backgrounds/floor_masks/room.png --clean --ghosts
+    node tools/preview-hotspots.mjs adventures/${id}/adventure.json room --check --mask adventures/${id}/backgrounds/floor_masks/room.png --clean --ghosts
 """
 import os, sys
 ${ENGINE}
@@ -679,12 +679,12 @@ print(f'wrote backgrounds/floor_masks/room.png: {int(mask.sum())} square units o
 """${title}: things that move in the room, drawn by code (Ground Rule 13: never a still room). Run from anywhere
 (make.py art runs it after the stand-ins):
 
-    python3 scenarios/${id}/scripts/build_idle_life.py
+    python3 adventures/${id}/scripts/build_idle_life.py
 
   the brass lock's glint   advkit.sprites.pulse: the painted lock's bright pixels breathing, cut from the painting
   dust in the window light advkit.sprites.motes: a few specks turning slowly below the window
 
-Writes sprites/idle/*.png and scripts/idle_life.json ({id: {name, sprite, position}}), which build_scenario.py lays
+Writes sprites/idle/*.png and scripts/idle_life.json ({id: {name, sprite, position}}), which build_adventure.py lays
 over the room as pass-through props. When the real painting lands, refit LOCK_BOX and DUST_BOX to it.
 """
 import json, os, sys
@@ -718,8 +718,8 @@ print(f'wrote sprites/idle/: {", ".join(out)}')
   write('scripts/build_cover.py', `#!/usr/bin/env python3
 """${title}: the card's cover, the room as the game starts with the hero on ${PR.his} spot and every sprite that shows
 (advkit.cover.room_as_played), so it never gives away which things are pickups. Writes covers/cover.webp
-(metadata.cover; make.py scenario runs it). \`--spec\` prints the panel for tools/cover-video.mjs, which films it live
-for the hover loop (covers/cover_live.mp4/.webm; then add metadata.cover_video in build_scenario.py).
+(metadata.cover; make.py adventure runs it). \`--spec\` prints the panel for tools/cover-video.mjs, which films it live
+for the hover loop (covers/cover_live.mp4/.webm; then add metadata.cover_video in build_adventure.py).
 """
 import os, sys
 ${ENGINE}
@@ -738,19 +738,19 @@ if __name__ == '__main__':
   write('scripts/make.py', `#!/usr/bin/env python3
 """${title}: rebuild, check, prove and play it in one command (Tilly's make.py, as a starting point).
 
-    python3 scenarios/${id}/scripts/make.py art              # every picture the ART scripts make, in order
-    python3 scenarios/${id}/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
-    python3 scenarios/${id}/scripts/make.py scenario         # scenario.json from scripts/build_scenario.py, and the cover
-    python3 scenarios/${id}/scripts/make.py check            # the validator (0 errors expected)
-    python3 scenarios/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, the
-                                                             # committed scenario.json matches the script, and
+    python3 adventures/${id}/scripts/make.py art              # every picture the ART scripts make, in order
+    python3 adventures/${id}/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
+    python3 adventures/${id}/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
+    python3 adventures/${id}/scripts/make.py check            # the validator (0 errors expected)
+    python3 adventures/${id}/scripts/make.py check --strict   # also: scripts/README.md names every script, the
+                                                             # committed adventure.json matches the script, and
                                                              # RUNBOOK.md matches scripts/runbook.json
-    python3 scenarios/${id}/scripts/make.py showcase         # the validator's showcase bar and checklist
-    python3 scenarios/${id}/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
-    python3 scenarios/${id}/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
-    python3 scenarios/${id}/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
-    python3 scenarios/${id}/scripts/make.py pack             # packages/${id}.zip (options in pack.json)
-    python3 scenarios/${id}/scripts/make.py all              # art, audio, scenario, check, prove, runbook
+    python3 adventures/${id}/scripts/make.py showcase         # the validator's showcase bar and checklist
+    python3 adventures/${id}/scripts/make.py prove            # the soft-lock search to the win (seconds for one room)
+    python3 adventures/${id}/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
+    python3 adventures/${id}/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
+    python3 adventures/${id}/scripts/make.py pack             # packages/${id}.zip (options in pack.json)
+    python3 adventures/${id}/scripts/make.py all              # art, audio, adventure, check, prove, runbook
 
 Steps run in this order whatever order you name them in. Run from anywhere.
 """
@@ -759,7 +759,7 @@ import difflib, json, os, subprocess, sys, tempfile
 ${ENGINE}
 SCRIPTS = HERE
 ROOT = _engine_root()   # the Adventure Engine checkout
-JSON = os.path.join(SCN, 'scenario.json')
+JSON = os.path.join(SCN, 'adventure.json')
 ID = ${JSON.stringify(id)}
 
 def run(cmd, cwd=ROOT):
@@ -774,11 +774,11 @@ def art():
     for f in ART:
         run([sys.executable, os.path.join(SCRIPTS, f)], SCN)
 
-def scenario():
-    run([sys.executable, os.path.join(SCRIPTS, 'build_scenario.py'), JSON])
+def adventure():
+    run([sys.executable, os.path.join(SCRIPTS, 'build_adventure.py'), JSON])
     run([sys.executable, os.path.join(SCRIPTS, 'build_cover.py')], SCN)        # the cover draws the built room
     if 'cover' not in json.load(open(JSON, encoding='utf-8'))['metadata']:   # a first cover: put it on the card
-        run([sys.executable, os.path.join(SCRIPTS, 'build_scenario.py'), JSON])
+        run([sys.executable, os.path.join(SCRIPTS, 'build_adventure.py'), JSON])
 
 def audio():
     # recorded takes first (tools/advkit/voice.py: trim, -16 LUFS, audio/voice/voices.json; an installed clip is
@@ -800,20 +800,20 @@ def readme_lists_every_script():
 def check(strict=False):
     if strict:
         readme_lists_every_script()
-    run(['node', 'tools/validate-scenario.mjs', JSON])
+    run(['node', 'tools/validate-adventure.mjs', JSON])
     # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])
     if strict:
         with tempfile.TemporaryDirectory() as tmp:
-            t = os.path.join(tmp, 'scenario.json')
-            run([sys.executable, os.path.join(SCRIPTS, 'build_scenario.py'), t])
+            t = os.path.join(tmp, 'adventure.json')
+            run([sys.executable, os.path.join(SCRIPTS, 'build_adventure.py'), t])
             a, b = open(JSON, encoding='utf-8').read(), open(t, encoding='utf-8').read()
             if a != b:
-                print('\\nDRIFT: scenario.json is not what build_scenario.py makes (edit the script, then \`make.py scenario\`):')
+                print('\\nDRIFT: adventure.json is not what build_adventure.py makes (edit the script, then \`make.py adventure\`):')
                 for line in list(difflib.unified_diff(a.splitlines(), b.splitlines(), 'committed', 'rebuilt', n=0, lineterm=''))[:20]:
                     print('  ' + line[:150])
                 sys.exit(1)
-            print('\\nNo drift: scenario.json matches build_scenario.py.')
+            print('\\nNo drift: adventure.json matches build_adventure.py.')
         # RUNBOOK.md against scripts/runbook.json: a declaration edited without \`make.py runbook\` leaves the owner a
         # stale doc asking for words the game no longer says (Halfmoon round 2): exit 1 on drift
         run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
@@ -821,17 +821,17 @@ def check(strict=False):
 
 def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
-    # last, with the dev server running (node tools/cover-video.mjs scenarios/<id>). With --strict a warning (a
+    # last, with the dev server running (node tools/cover-video.mjs adventures/<id>). With --strict a warning (a
     # checklist FAIL among them) fails the step.
-    print('The cover video row fails until you film it: node tools/cover-video.mjs scenarios/${id} with the dev server running.\\n', flush=True)
-    run(['node', 'tools/validate-scenario.mjs', JSON, '--showcase', *(['--strict'] if strict else [])])
+    print('The cover video row fails until you film it: node tools/cover-video.mjs adventures/${id} with the dev server running.\\n', flush=True)
+    run(['node', 'tools/validate-adventure.mjs', JSON, '--showcase', *(['--strict'] if strict else [])])
 
 def prove():
     # a win that types a keypad code proves nothing about its clue: the search prints a note; prove the clue's flag too
     run(['node', 'tools/softlock-search.mjs', JSON, '--goal', 'win'])
 
 def play(out=None):
-    # the shared harness (tools/playthrough/README.md); the game must be in scenarios/ for the dev server to serve it
+    # the shared harness (tools/playthrough/README.md); the game must be in adventures/ for the dev server to serve it
     out = out or os.path.join(ROOT, 'playthrough-out', ID)
     pt = os.path.join(SCRIPTS, 'playthrough')
     run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json')])
@@ -852,10 +852,10 @@ def runbook():
 
 def pack():
     # the package players download (packages/<id>.zip); its options live in pack.json, read on every pack
-    run(['node', 'tools/pack-scenario.mjs', SCN])
+    run(['node', 'tools/pack-adventure.mjs', SCN])
 
-ORDER = ['art', 'audio', 'scenario', 'check', 'showcase', 'prove', 'runbook', 'play', 'pack']
-ALL = ['art', 'audio', 'scenario', 'check', 'prove', 'runbook']
+ORDER = ['art', 'audio', 'adventure', 'check', 'showcase', 'prove', 'runbook', 'play', 'pack']
+ALL = ['art', 'audio', 'adventure', 'check', 'prove', 'runbook']
 
 if __name__ == '__main__':
     args = sys.argv[1:]
@@ -882,11 +882,11 @@ if __name__ == '__main__':
 """${title}: stand-in sounds, music and voices from code (tools/sfx.py recipes, tools/chiptune.py songs). Run from
 anywhere:
 
-    python3 scenarios/${id}/scripts/make_audio.py
+    python3 adventures/${id}/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects and chimes -18 LUFS,
 footsteps -24, the room bed -30, music -22, and a wordless murmur for each of lines.py's lines at -16 (voices) in
-audio/voice/standin/, so the opening and the win are paced and heard before the real takes exist. build_scenario.py
+audio/voice/standin/, so the opening and the win are paced and heard before the real takes exist. build_adventure.py
 wires each file in as soon as it exists; real recordings replace them (the voices by exact text, voices.json).
 Needs NumPy and ffmpeg.
 """
@@ -953,8 +953,8 @@ print(f'wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({sec
 
   write('scripts/README.md', `# ${title}: build scripts
 
-\`scenario.json\` is generated: **edit \`build_scenario.py\`, never the JSON.** It is written with tools/advkit
-(\`tools/advkit/README.md\`). Blackmarsh's \`scenarios/blackmarsh/scripts/README.md\` is the full-size example.
+\`adventure.json\` is generated: **edit \`build_adventure.py\`, never the JSON.** It is written with tools/advkit
+(\`tools/advkit/README.md\`). Blackmarsh's \`adventures/blackmarsh/scripts/README.md\` is the full-size example.
 
 Everything the showcase recipe asks for is in from the start on stand-ins drawn and synthesised by code (a plain
 hero, a flat room, chimes, footsteps, music, murmured lines), so the game walks, talks and can be judged at once;
@@ -964,35 +964,35 @@ hero, a flat room, chimes, footsteps, music, murmured lines), so the game walks,
 | --- | --- |
 | \`python3 scripts/make.py art\` | runs the \`ART\` scripts in \`make.py\`, in order: the stand-ins, then the floor mask (add each art script there and here) |
 | \`python3 scripts/make.py audio\` | installs recorded takes (\`voice_takes.json\`, \`tools/advkit/voice.py\`), then stand-in sounds, music and murmurs from \`make_audio.py\` |
-| \`python3 scripts/make.py scenario\` | rebuilds \`scenario.json\` from \`build_scenario.py\`, then the cover |
+| \`python3 scripts/make.py adventure\` | rebuilds \`adventure.json\` from \`build_adventure.py\`, then the cover |
 | \`python3 scripts/make.py check\` | the validator (0 errors expected) |
-| \`python3 scripts/make.py check --strict\` | also: this README names every script, and \`scenario.json\` rebuilt in a temp dir matches the committed one |
+| \`python3 scripts/make.py check --strict\` | also: this README names every script, and \`adventure.json\` rebuilt in a temp dir matches the committed one |
 | \`python3 scripts/make.py showcase\` | the validator's showcase bar and the Showcase Recipe checklist (only the cover video fails until it is filmed) |
 | \`python3 scripts/make.py prove\` | the soft-lock search to the win (a win that types a keypad code gets a note: prove the clue's flag too) |
 | \`python3 scripts/make.py runbook\` | the owner's runbook from \`runbook.json\` (\`tools/advkit/runbook.py\`): makes its masks and references, writes \`RUNBOOK.md\` and an HTML page with every picture inline |
 | \`python3 scripts/make.py play [dir]\` | with the dev server running: plays \`playthrough/route.json\`, takes \`playthrough/tour.json\`, checks the footsteps land on the planted frames, lists the audio and every line, writes the walkthrough (the shared harness, \`tools/playthrough/README.md\`) |
-| \`python3 scripts/make.py pack\` | \`packages/${id}.zip\` (\`tools/pack-scenario.mjs\`, options in \`pack.json\`) |
-| \`python3 scripts/make.py all\` | art, audio, scenario, check, prove, runbook |
+| \`python3 scripts/make.py pack\` | \`packages/${id}.zip\` (\`tools/pack-adventure.mjs\`, options in \`pack.json\`) |
+| \`python3 scripts/make.py all\` | art, audio, adventure, check, prove, runbook |
 
 Every script, what it reads and what it writes (add a row for each art or sound script you write):
 
 | Script | Reads | Writes |
 | --- | --- | --- |
 | \`build_standins.py\` | \`sprites/raw/hero_idle_raw.webp\` once the owner sends it | \`sprites/standin/\` (the hero's idle, walk and talk sheets + \`hero.json\`, the open door), \`backgrounds/standin/room.png\`, \`sprites/raw/walk_guide.png\` and \`sprites/raw/hero_model.png\` (attached by the runbook's hero steps) |
-| \`build_idle_life.py\` | the room painting | \`sprites/idle/\` (the lock's glint, dust in the window light) and \`idle_life.json\`, which \`build_scenario.py\` lays over the room |
+| \`build_idle_life.py\` | the room painting | \`sprites/idle/\` (the lock's glint, dust in the window light) and \`idle_life.json\`, which \`build_adventure.py\` lays over the room |
 | \`build_floors.py\` | the room painting (\`backgrounds/room.webp\`, else the stand-in) | \`backgrounds/floor_masks/room.png\` (the floor in magenta), proved against the traced floor |
-| \`lines.py\` | | the hero's voiced lines by clip (the opening, the win), read by \`build_scenario.py\` and \`make_audio.py\` |
-| \`build_scenario.py\` | \`lines.py\`, \`sprites/standin/hero.json\` (and \`sprites/hero.json\` for real sheets), the floor mask, \`audio/voice/voices.json\` | \`scenario.json\` (built on \`tools/advkit\`) |
-| \`build_cover.py\` | \`scenario.json\` and its pictures | \`covers/cover.webp\` (\`advkit.cover.room_as_played\`); \`--spec\` for \`tools/cover-video.mjs\` |
+| \`lines.py\` | | the hero's voiced lines by clip (the opening, the win), read by \`build_adventure.py\` and \`make_audio.py\` |
+| \`build_adventure.py\` | \`lines.py\`, \`sprites/standin/hero.json\` (and \`sprites/hero.json\` for real sheets), the floor mask, \`audio/voice/voices.json\` | \`adventure.json\` (built on \`tools/advkit\`) |
+| \`build_cover.py\` | \`adventure.json\` and its pictures | \`covers/cover.webp\` (\`advkit.cover.room_as_played\`); \`--spec\` for \`tools/cover-video.mjs\` |
 | \`make_audio.py\` | \`lines.py\` | \`audio/*.mp3\`: effects, chimes, footsteps (\`audio/steps/\`), room bed, music, and stand-in murmurs (\`audio/voice/standin/\`) |
-| \`voice_takes.json\` (read by \`tools/advkit/voice.py\`) | raw takes in \`audio/voice/source/\` | \`audio/voice/<clip>.mp3\` (trimmed, -16 LUFS) and \`audio/voice/voices.json\` (exact text -> clip), which \`build_scenario.py\` attaches by text |
-| \`runbook.json\` (read by \`tools/advkit/runbook.py\`) | the pictures and the scenario it names | true-size references, \`RUNBOOK.md\`; a step drops out once its \`done_when\` file exists |
+| \`voice_takes.json\` (read by \`tools/advkit/voice.py\`) | raw takes in \`audio/voice/source/\` | \`audio/voice/<clip>.mp3\` (trimmed, -16 LUFS) and \`audio/voice/voices.json\` (exact text -> clip), which \`build_adventure.py\` attaches by text |
+| \`runbook.json\` (read by \`tools/advkit/runbook.py\`) | the pictures and the adventure it names | true-size references, \`RUNBOOK.md\`; a step drops out once its \`done_when\` file exists |
 | \`make.py\` | | runs the steps above |
 | \`playthrough/\` | \`route.json\`, \`tour.json\` | thin wrappers over the shared \`tools/playthrough/\` harness (see its README) |
 
 Install: \`pip install -r requirements.txt\`, plus ffmpeg, Node 20+ and (for \`play\`) Playwright with Chromium.
 `);
-  write('requirements.txt', `# Python packages for this scenario's scripts (tools/advkit, tools/sfx.py, tools/chiptune.py). Also needed:
+  write('requirements.txt', `# Python packages for this adventure's scripts (tools/advkit, tools/sfx.py, tools/chiptune.py). Also needed:
 #   ffmpeg (audio), Node 20+ (validator, soft-lock search, playthrough), Playwright with Chromium (make.py play)
 numpy>=1.26
 scipy>=1.11
@@ -1005,7 +1005,7 @@ opencv-python-headless>=4.8
     takes: [],
   }, null, 2) + '\n');
   write('pack.json', JSON.stringify({
-    _note: 'Read by tools/pack-scenario.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason.',
+    _note: 'Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason.',
     args: ['--compact-audio', '--budget', '10'],
   }, null, 2) + '\n');
 
@@ -1014,7 +1014,7 @@ opencv-python-headless>=4.8
   const BLUE = 'Pure solid #0000FF blue background, no blue anywhere on the character, no cast shadow, no floor line. No text, no numbers or labels.';
   const ROOM_REF = { label: `The hero at ${PR.his} true size in the room (the plain stand-in figure shows how tall to draw ${PR.him})`, path: 'sprites/raw/ref_hero_room.png', ref: { view: 'room', at: [480, 640], crop: [200, 120, 760, 712], zoom: 2 } };
   const MODEL = { label: "The hero's model (the stand-in figure until the idle sheet arrives, then the owner's sheet)", path: 'sprites/raw/hero_model.png' };
-  const keyed = (raw, what) => `Save it as ${raw} and drop it into this chat. The agent keys it (advkit.sprites: keyed, frames, scale_to, cells), saves ${what}, writes the set into sprites/hero.json (build_scenario.py then uses it instead of the stand-in) and looks at it in the running game beside the room.`;
+  const keyed = (raw, what) => `Save it as ${raw} and drop it into this chat. The agent keys it (advkit.sprites: keyed, frames, scale_to, cells), saves ${what}, writes the set into sprites/hero.json (build_adventure.py then uses it instead of the stand-in) and looks at it in the running game beside the room.`;
   write('scripts/runbook.json', JSON.stringify({
     title: `${title}: what's left for the owner`,
     intro: 'Every ask of the owner, complete the first time: the pictures to attach in order, one prompt to copy, what to do with the result. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py). Until each arrives, the game runs on a stand-in drawn or synthesised by code; a step drops out once its done_when file exists.',
@@ -1023,7 +1023,7 @@ opencv-python-headless>=4.8
       why: 'The room is a flat stand-in drawn by code until it has a painting.',
       attach: [],
       prompt: `A 2D gouache painting of a small, quiet room for a point-and-click adventure game, in the style of 1990s Sierra King's Quest V and VI: visible brushstrokes, soft ink outlines, saturated colour even in the shadows (shadows lean blue and purple), not photorealistic. Seen straight on from a little above eye height. The back wall meets the wooden floor about 75% of the way down; the floor fills the rest, clear and open where a person would stand. A heavy wooden door with a round brass lock stands in the back wall on the right, from about 24% to 75% down and from about 67% to 85% across. A small wooden desk with one drawer, open a crack, stands against the wall on the left, about waist-high to a grown-up, its top about 63% down and its legs reaching the floor about 82% down, from about 16% to 45% across; the drawer just under its top, from about 66% to 73% down. A small window high on the left wall. Warm lamplight from the upper left. No people, no living creatures. No text, no numbers or labels. 16:9, 1920x1080.`,
-      result: 'Save it as backgrounds/room.webp. The agent runs make.py art scenario: build_floors.py re-makes the floor mask from the painting (refit its SEEDS and EXCLUDE, look at the mask once), the hotspots are fitted to the painting (node tools/preview-hotspots.mjs scenario.json room --image backgrounds/room.webp), the open door is cut from an edit of it, and design.md\'s prompt is rewritten to describe what was painted.',
+      result: 'Save it as backgrounds/room.webp. The agent runs make.py art adventure: build_floors.py re-makes the floor mask from the painting (refit its SEEDS and EXCLUDE, look at the mask once), the hotspots are fitted to the painting (node tools/preview-hotspots.mjs adventure.json room --image backgrounds/room.webp), the open door is cut from an edit of it, and design.md\'s prompt is rewritten to describe what was painted.',
       done_when: 'backgrounds/room.webp',
     }, {
       id: 'hero_idle', title: 'The hero standing (the model sheet)', tool: 'Gemini',
@@ -1051,14 +1051,14 @@ opencv-python-headless>=4.8
       why: `Every physical action should show something; today ${PR.he} only ${vb('says', 'say')} ${PR.he} ${vb('opens', 'open')} the drawer.`,
       attach: [{ label: `The hero at ${PR.his} true size at the desk, where ${PR.he} will stand to open the drawer`, path: 'sprites/raw/ref_pose_drawer.png', ref: { view: 'room', at: [300, 618], crop: [100, 300, 520, 712], zoom: 2 } }, MODEL],
       prompt: `Draw the character from the second attached picture in two frames side by side, seen from behind and a little to ${PR.his} left, standing at a desk and opening its drawer: ${hero}. Frame 1: ${PR.he} ${vb('leans', 'lean')} forward a little, ${PR.his} right hand on the drawer's knob. Frame 2: ${PR.he} ${vb('has', 'have')} pulled the drawer toward ${PR.himself}, ${PR.his} hand still on the knob, the other hand lifting a small brass key out of it. Draw ONLY ${PR.him}: no desk, no drawer, no key on its own, no room; ${PR.his} hands end where the knob would be. Make ${PR.him} exactly as tall as the figure in the first attached picture, ${PR.his} boots on the same flat line in both frames. ${STYLE} ${BLUE}`,
-      result: `Save it as sprites/raw/hero_drawer_raw.webp and drop it into this chat. The agent keys it, places it as a pose sprite at the drawer (bottom-centre on ${PR.his} feet at 300, 618), plays it on Hand with play_pose, and checks ${PR.his} hand ${vb('meets', 'meet')} the knob with node tools/preview-hotspots.mjs scenario.json room --pose.`,
+      result: `Save it as sprites/raw/hero_drawer_raw.webp and drop it into this chat. The agent keys it, places it as a pose sprite at the drawer (bottom-centre on ${PR.his} feet at 300, 618), plays it on Hand with play_pose, and checks ${PR.his} hand ${vb('meets', 'meet')} the knob with node tools/preview-hotspots.mjs adventure.json room --pose.`,
       done_when: 'sprites/raw/hero_drawer_raw.webp',
     }, {
       id: 'icon_brass_key', title: 'The brass key\'s item icon', tool: 'Gemini',
       why: 'The key shows the engine\'s built-in key icon until it has its own.',
       attach: [],
       prompt: `A single small brass key as an inventory icon for a point-and-click adventure game: an old-fashioned key with a round bow, a short shaft and a simple bit, warm brass with one bright highlight, lying diagonally from lower left to upper right, filling most of a square frame. ${STYLE} Pure solid #0000FF blue background, no blue in the key, no cast shadow. No text, no numbers or labels.`,
-      result: 'Save it as items/raw/brass_key_raw.webp and drop it into this chat. The agent keys and trims it to items/brass_key.png; build_scenario.py then gives the key its own icon (pocket()).',
+      result: 'Save it as items/raw/brass_key_raw.webp and drop it into this chat. The agent keys and trims it to items/brass_key.png; build_adventure.py then gives the key its own icon (pocket()).',
       done_when: 'items/raw/brass_key_raw.webp',
     }, {
       id: 'hero_voice', kind: 'voice', title: 'The hero\'s voice: the opening, the payoffs and the win',
@@ -1069,18 +1069,18 @@ opencv-python-headless>=4.8
         { clip: 'door_opens', cue: 'satisfied, a little relieved', text: PAYOFF[1][1] },
         { clip: 'win', cue: 'relieved and happy, a breath of fresh air', text: WIN_LINE },
         ...EPILOGUE.map(([clip, , text], i) => ({ clip, cue: ['rueful, laughing at ' + PR.himself, 'quietly pleased with ' + PR.himself][i], text }))],
-      result: 'Drop the takes into this chat (or name the ElevenLabs flow). The agent saves each at its take path, adds the takes block to scripts/voice_takes.json and runs make.py audio scenario: the recordings replace the stand-in murmurs by exact text.',
+      result: 'Drop the takes into this chat (or name the ElevenLabs flow). The agent saves each at its take path, adds the takes block to scripts/voice_takes.json and runs make.py audio adventure: the recordings replace the stand-in murmurs by exact text.',
       done_when: 'audio/voice/win.mp3',
     }, {
       id: 'other_lines', kind: 'unvoiced', title: 'The hero\'s other lines',
       why: 'Every line on the winning route should be heard in a voiced game.',
-      speaker: 'hero', voice: heroVoice, model: 'Eleven v4', scenario: 'scenario.json', default_cue: 'curious, matter-of-fact', batch: 'hero_v2',
-      result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario).',
+      speaker: 'hero', voice: heroVoice, model: 'Eleven v4', adventure: 'adventure.json', default_cue: 'curious, matter-of-fact', batch: 'hero_v2',
+      result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio adventure).',
     }, ...speakers.map((s) => ({
       id: `voice_${slug(s.name)}`, kind: 'unvoiced', speaker: s.name, title: `${s.name}'s voice`,
       why: `${s.name} speaks; every line of theirs should be heard (lines with speaker "${s.name}"). The step drops out while they have no silent line.`,
-      voice: `${s.name}: ${s.voice}`, model: 'Eleven v4', scenario: 'scenario.json', default_cue: 'in character', batch: `${slug(s.name)}_v1`,
-      result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio scenario).',
+      voice: `${s.name}: ${s.voice}`, model: 'Eleven v4', adventure: 'adventure.json', default_cue: 'in character', batch: `${slug(s.name)}_v1`,
+      result: 'Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio adventure).',
     }))],
   }, null, 2) + '\n');
 
@@ -1107,21 +1107,21 @@ opencv-python-headless>=4.8
   const runPy = (f, what) => {
     try { execFileSync(py, [path.join(scripts, f)], { stdio: 'inherit', cwd: dir }); return true; } catch { console.error(`${f} failed (${what})`); return false; }
   };
-  // the stand-ins and the floor first, then the sounds, so the first scenario.json walks and is not silent
+  // the stand-ins and the floor first, then the sounds, so the first adventure.json walks and is not silent
   runPy('build_standins.py', 'Python 3 with NumPy, SciPy and Pillow needed for tools/advkit');
   runPy('build_floors.py', 'OpenCV needed for advkit.floors');
   runPy('build_idle_life.py', 'the lock glint and the dust');
-  runPy('make_audio.py', 'ffmpeg and NumPy needed: the scenario starts silent; run make.py audio scenario later');
-  if (runPy('build_scenario.py', 'the stand-ins and the floor mask are needed') && runPy('build_cover.py', 'the cover') && runPy('build_scenario.py', 'with the cover')) {
-    written.push('scenario.json (from scripts/build_scenario.py), stand-in art, audio and the cover');
+  runPy('make_audio.py', 'ffmpeg and NumPy needed: the adventure starts silent; run make.py audio adventure later');
+  if (runPy('build_adventure.py', 'the stand-ins and the floor mask are needed') && runPy('build_cover.py', 'the cover') && runPy('build_adventure.py', 'with the cover')) {
+    written.push('adventure.json (from scripts/build_adventure.py), stand-in art, audio and the cover');
     // RUNBOOK.md from day one, so \`make.py check --strict\` (which fails when it drifts from runbook.json) passes
     try {
       execFileSync(py, [path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--md', 'RUNBOOK.md'], { stdio: 'pipe', cwd: dir });
       written.push('RUNBOOK.md (from scripts/runbook.json: make.py runbook rebuilds it)');
     } catch { console.error('RUNBOOK.md not written (tools/advkit/runbook.py failed): run scripts/make.py runbook'); }
-  } else if (!fs.existsSync(path.join(dir, 'scenario.json'))) {
-    console.error('wrote the plain template scenario.json instead; fix the step above, then run scripts/make.py all');
-    write('scenario.json', scenarioText);
+  } else if (!fs.existsSync(path.join(dir, 'adventure.json'))) {
+    console.error('wrote the plain template adventure.json instead; fix the step above, then run scripts/make.py all');
+    write('adventure.json', adventureText);
   }
 } else {
   // a placeholder painting, so the game, the editor and the card show a room to replace instead of a blank or a
@@ -1129,7 +1129,7 @@ opencv-python-headless>=4.8
   const placeholder = 'backgrounds/room.png';
   try {
     fs.mkdirSync(path.join(dir, 'backgrounds'), { recursive: true });
-    const { wall_color: wall, floor_color: floor } = scenario.setting.room_style;
+    const { wall_color: wall, floor_color: floor } = adventure.setting.room_style;
     const grid = ['-size', '1920x1080', `gradient:${wall}-${floor}`,
       '-stroke', 'rgba(255,255,255,0.07)', '-strokewidth', '2', '-draw',
       [...Array.from({ length: 13 }, (_, i) => `line ${i * 160},0 ${i * 160},1080`), ...Array.from({ length: 8 }, (_, i) => `line 0,${i * 160} 1920,${i * 160}`)].join(' ')];
@@ -1139,11 +1139,11 @@ opencv-python-headless>=4.8
     // gradient and grid alone then
     try { execFileSync('convert', [...grid, ...label, target], { stdio: 'pipe' }); }
     catch { execFileSync('convert', [...grid, target], { stdio: 'pipe' }); }
-    scenario.views[0].background_file = placeholder;
-    scenario.metadata.cover = placeholder;
+    adventure.views[0].background_file = placeholder;
+    adventure.metadata.cover = placeholder;
     written.push(`${placeholder} (a placeholder painting: replace it)`);
   } catch (e) { console.error(`(ImageMagick failed: no placeholder painting; the room is drawn in its room_style colours until ${placeholder} exists)\n${e.stderr || e.message}`); }
-  write('scenario.json', JSON.stringify(scenario, null, 2) + '\n');
+  write('adventure.json', JSON.stringify(adventure, null, 2) + '\n');
 }
 
 // ── the manifest ──
@@ -1159,12 +1159,12 @@ if (fs.existsSync(manifest)) {
 
 const shown = rel(process.cwd(), dir) || '.';
 console.log(`\nScaffolded ${title} in ${shown}/:\n  ${written.join('\n  ')}`);
-console.log(`\nNext:\n  node ${rel(process.cwd(), path.join(ROOT, 'tools/validate-scenario.mjs'))} ${shown}/scenario.json`);
+console.log(`\nNext:\n  node ${rel(process.cwd(), path.join(ROOT, 'tools/validate-adventure.mjs'))} ${shown}/adventure.json`);
 // repo-relative when the scaffold is inside the repository (the Build page's prompt says the same command)
 const fromRoot = rel(ROOT, dir);
 const mk = fromRoot.startsWith('..') || path.isAbsolute(fromRoot) ? dir : fromRoot;
-if (generated) console.log(`  python3 ${mk}/scripts/make.py check showcase prove   # edit scripts/build_scenario.py, then: make.py scenario check`);
-console.log('  Then read .claude/skills/scenario-builder/SKILL.md (agents) or ADVENTURE_BUILDER.md (people).');
+if (generated) console.log(`  python3 ${mk}/scripts/make.py check showcase prove   # edit scripts/build_adventure.py, then: make.py adventure check`);
+console.log('  Then read .claude/skills/adventure-builder/SKILL.md (agents) or ADVENTURE_BUILDER.md (people).');
 
 // a Python dict literal from JSON-able data (for the generator's metadata and setting)
 function pyDict(v, indent) {

@@ -4,7 +4,7 @@ try:
     from . import _path  # noqa: F401
 except ImportError:
     import _path  # noqa: F401
-from advkit.scenario import obj, I, M, check_painted_hotspots
+from advkit.adventure import obj, I, M, check_painted_hotspots
 
 
 def attic():

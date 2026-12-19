@@ -1,12 +1,12 @@
 /**
- * Which files in a scenario folder the scenario uses. Shared by tools/pack-scenario.mjs (what goes into a package,
- * --report) and tools/validate-scenario.mjs (the "files nothing references" warning), so both agree.
+ * Which files in an adventure folder the adventure uses. Shared by tools/pack-adventure.mjs (what goes into a package,
+ * --report) and tools/validate-adventure.mjs (the "files nothing references" warning), so both agree.
  *
- *   referencedAssets(scenario, dir) → { referenced: Set<relpath>, missing: Set<string as written> }
+ *   referencedAssets(adventure, dir) → { referenced: Set<relpath>, missing: Set<string as written> }
  *   allAssets(dir)                  → [relpath]  every asset file in the folder (images, sound, video, fonts)
  *   isWorkingFile(relpath)          → true for files that are kept on purpose but never shipped: source and raw art,
  *                                     scripts, edit masks and edits, reference pictures, backups, walkthrough images
- * Paths are relative to the scenario folder with forward slashes.
+ * Paths are relative to the adventure folder with forward slashes.
  */
 import { readdirSync, statSync } from 'fs';
 import { join, relative, resolve, sep } from 'path';
@@ -35,8 +35,8 @@ export function allAssets(dir) {
   return out.sort();
 }
 
-/** every asset file scenario.json names: any string that ends like an asset and resolves inside the folder */
-export function referencedAssets(scenario, dir) {
+/** every asset file adventure.json names: any string that ends like an asset and resolves inside the folder */
+export function referencedAssets(adventure, dir) {
   const referenced = new Set(), missing = new Set();
   const inside = (p) => { const r = relative(dir, p); return r && !r.startsWith('..') && !r.startsWith(sep); };
   const walk = (x) => {
@@ -47,12 +47,12 @@ export function referencedAssets(scenario, dir) {
     if (!inside(p)) return;
     if (isFile(p)) referenced.add(toRel(dir, p)); else missing.add(x);
   };
-  walk(scenario);
+  walk(adventure);
   return { referenced, missing };
 }
 
 /** asset files in the folder that nothing references, minus working files (see isWorkingFile) */
-export function unusedAssets(scenario, dir) {
-  const { referenced } = referencedAssets(scenario, dir);
+export function unusedAssets(adventure, dir) {
+  const { referenced } = referencedAssets(adventure, dir);
   return allAssets(dir).filter((r) => !referenced.has(r) && !isWorkingFile(r));
 }

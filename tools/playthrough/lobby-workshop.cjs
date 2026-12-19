@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A Workshop adventure in a co-op lobby (docs/STEAM.md milestone 8), in two browser tabs (?lobby=host|join&room=…).
 // Each tab gets a stand-in for the desktop app's Workshop bridge (window.adventureSteam's workshop functions): the
-// host has two items installed; the guest has neither. Item 4242 is a good adventure (a copy of <scenario-id> served
+// host has two items installed; the guest has neither. Item 4242 is a good adventure (a copy of <adventure-id> served
 // as ws-4242, as the app serves a Workshop folder); item 5151's copy, on the guest's side, is refused by the app's
 // folder check. The steps:
 //   1. the guest takes a seat; the host's grid shows its Workshop adventures with friends in;
@@ -12,7 +12,7 @@
 //      host's seat and dock say the guest can't play it, and Begin stays off (an honest message, never a hang).
 // LOBBY_SHOTS=<dir> saves screenshots of each state.
 //
-//   node tools/playthrough/lobby-workshop.cjs [scenario-id] [--base http://localhost:5173]
+//   node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base http://localhost:5173]
 //
 // Needs the dev server (cd client && npm run dev). Exits 1 on the first step that doesn't happen.
 const fs = require('node:fs');
@@ -20,7 +20,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { parseArgs } = require('./common.cjs');
 
-const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby-workshop.cjs [scenario-id] [--base url]', {});
+const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base url]', {});
 const source = pos[0] || 'halfmoon-ledge';
 const shots = process.env.LOBBY_SHOTS || null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -76,12 +76,12 @@ function fakeBridge({ installed, catalog }) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `w${Date.now().toString(36)}`;
   // the Workshop copies, served as the app serves a checked folder: metadata.id pinned to ws-<item>
-  const original = await (await fetch(`${base}/scenarios/${source}/scenario.json`)).json();
+  const original = await (await fetch(`${base}/adventures/${source}/adventure.json`)).json();
   const copy = (id, title) => JSON.stringify({ ...original, metadata: { ...original.metadata, id, title, showcase: undefined, highlight: undefined } });
-  await ctx.route(/\/scenarios\/ws-(4242|5151)\/(.*)$/, async (route) => {
-    const m = /\/scenarios\/ws-(4242|5151)\/([^?#]*)/.exec(route.request().url());
-    if (m[2] === 'scenario.json') return route.fulfill({ contentType: 'application/json', body: copy(`ws-${m[1]}`, m[1] === '4242' ? 'The Workshop Lighthouse' : 'A Broken Upload') });
-    return route.continue({ url: `${base}/scenarios/${source}/${m[2]}` });
+  await ctx.route(/\/adventures\/ws-(4242|5151)\/(.*)$/, async (route) => {
+    const m = /\/adventures\/ws-(4242|5151)\/([^?#]*)/.exec(route.request().url());
+    if (m[2] === 'adventure.json') return route.fulfill({ contentType: 'application/json', body: copy(`ws-${m[1]}`, m[1] === '4242' ? 'The Workshop Lighthouse' : 'A Broken Upload') });
+    return route.continue({ url: `${base}/adventures/${source}/${m[2]}` });
   });
   const errors = [];
   const open = async (q, bridge) => {
@@ -132,7 +132,7 @@ function fakeBridge({ installed, catalog }) {
         const [a, b] = [await coop(host), await coop(guest)];
         return a && b && a.joined && b.joined && a.players === 2 && b.players === 2;
       }, 30000);
-      const ids = await Promise.all([host, guest].map((p) => p.evaluate(() => window.__lobby.state?.game?.scenario)));
+      const ids = await Promise.all([host, guest].map((p) => p.evaluate(() => window.__lobby.state?.game?.adventure)));
       if (ids.some((x) => x !== 'ws-4242')) throw new Error(`games ${ids}`);
       await host.waitForTimeout(2500);
       await shot(guest, 'workshop-guest-in-game.png');

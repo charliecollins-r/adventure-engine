@@ -5,7 +5,7 @@
 // in its place (a swap: the cat that sits becomes the cat that runs), and no cut away (set_view, game_over, a fade to
 // black). Pickups (the clicked thing hidden with an add_item: it goes in his pocket), poses (shown by play_pose) and
 // pass_through props are skipped. Run it off with move_object
-// (SCENARIO_SCHEMA → move_object), or list it in metadata.lint.vanish: object id -> why.
+// (ADVENTURE_SCHEMA → move_object), or list it in metadata.lint.vanish: object id -> why.
 import { deep, list } from './util.mjs';
 
 export function check(s, ctx = {}) {

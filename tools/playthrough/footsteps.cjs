@@ -4,7 +4,7 @@
 // guide's "Walking: the standard method"). Also reports the footfall distance (game units between steps) against the
 // hero's drawn height, and saves a picture of the hero on each plant frame.
 //
-//   node tools/playthrough/footsteps.cjs <scenario-id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N]
+//   node tools/playthrough/footsteps.cjs <adventure-id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N]
 //        [--settle ms] [--viewport WxH] [--base http://localhost:5173]
 //
 // view: the room to walk in (default: the start view). --from/--to: the two ends of the walk in game units (960x720);
@@ -15,9 +15,9 @@
 // the new frame is drawn on the same animation tick). Exit 1 on a step off a plant frame, no steps at all, or a page error.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, scenarioInfo, load, idle } = require('./common.cjs');
+const { ROOT, adventureInfo, load, idle } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/footsteps.cjs <scenario-id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--settle ms] [--viewport WxH] [--base url]';
+const USAGE = 'usage: node tools/playthrough/footsteps.cjs <adventure-id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--settle ms] [--viewport WxH] [--base url]';
 
 function args(argv) {
   const o = { pos: [], crossings: 3, settle: 2500, viewport: { width: 1920, height: 1080 },
@@ -67,16 +67,16 @@ function floorRows(area) {
 (async () => {
   const o = args(process.argv.slice(2));
   const id = o.pos[0];
-  const { dir, title } = scenarioInfo(id);
-  const scenario = JSON.parse(fs.readFileSync(path.join(dir, 'scenario.json'), 'utf8'));
+  const { dir, title } = adventureInfo(id);
+  const adventure = JSON.parse(fs.readFileSync(path.join(dir, 'adventure.json'), 'utf8'));
   // [view] [out-dir]: a second argument that names no view is the out-dir
-  if (o.pos[1] && !o.pos[2] && !scenario.views.some((v) => v.id === o.pos[1])) o.pos.splice(1, 0, undefined);
-  const viewId = o.pos[1] || scenario.setting?.initial_view || scenario.views[0].id;
+  if (o.pos[1] && !o.pos[2] && !adventure.views.some((v) => v.id === o.pos[1])) o.pos.splice(1, 0, undefined);
+  const viewId = o.pos[1] || adventure.setting?.initial_view || adventure.views[0].id;
   const out = path.resolve(o.pos[2] || path.join(ROOT, 'playthrough-out', id, 'footsteps'));
   fs.mkdirSync(out, { recursive: true });
-  const view = scenario.views.find((v) => v.id === viewId);
+  const view = adventure.views.find((v) => v.id === viewId);
   if (!view || !view.walk_area) { console.error(`no walking view "${viewId}" in ${id}`); process.exit(1); }
-  const ch = scenario.character || {};
+  const ch = adventure.character || {};
   const steps = view.walk_area.footsteps === false ? null : (view.walk_area.footsteps || ch.footsteps);
   if (!steps || !steps.sounds?.length) { console.error(`no footsteps in ${viewId} (character.footsteps or walk_area.footsteps)`); process.exit(1); }
   const stepFiles = steps.sounds.map((s) => path.basename(s));
@@ -164,7 +164,7 @@ function floorRows(area) {
   if (!from || !to) { console.error('no clear stretch of floor to walk; give --from x,y --to x,y'); await browser.close(); process.exit(1); }
 
   // walking needs the Move verb: the default without setting.simple_verbs is Look (a right-click goes Look -> Move)
-  if (!scenario.setting?.simple_verbs) {
+  if (!adventure.setting?.simple_verbs) {
     const c = toPage({ x: 480, y: 360 });
     await page.mouse.click(c.x, c.y, { button: 'right' });
   }

@@ -3,16 +3,16 @@
  * Voice the intro cinematic's lines (setting.intro_scenes) with ElevenLabs text-to-speech.
  *
  * Finds every intro line that has no "voice" yet (optionally only one style), generates an MP3 for it,
- * saves it in the scenario's intro/audio/ folder as <style>_NN.mp3, and writes the "voice" path back
- * into scenario.json. Lines that already have a voice are left alone (pass --force to redo them).
+ * saves it in the adventure's intro/audio/ folder as <style>_NN.mp3, and writes the "voice" path back
+ * into adventure.json. Lines that already have a voice are left alone (pass --force to redo them).
  * Only text-to-speech is used, so a free account with TTS access is enough.
  *
  * Run it on your own machine; the key is read from the environment and never written anywhere:
  *
  *   export ELEVENLABS_API_KEY=...            # Windows PowerShell: $env:ELEVENLABS_API_KEY="..."
- *   node tools/generate-intro-speech.mjs scenarios/the-harvest --list-voices
- *   node tools/generate-intro-speech.mjs scenarios/the-harvest --style radio --voice <voice_id> --dry-run
- *   node tools/generate-intro-speech.mjs scenarios/the-harvest --style radio --voice <voice_id>
+ *   node tools/generate-intro-speech.mjs adventures/the-harvest --list-voices
+ *   node tools/generate-intro-speech.mjs adventures/the-harvest --style radio --voice <voice_id> --dry-run
+ *   node tools/generate-intro-speech.mjs adventures/the-harvest --style radio --voice <voice_id>
  *
  * Options:
  *   --style <s>        narration | radio | card (default: every unvoiced line)
@@ -35,7 +35,7 @@ const flag = (name) => args.includes(`--${name}`);
 const KEY = process.env.ELEVENLABS_API_KEY;
 const API = 'https://api.elevenlabs.io/v1';
 
-if (!folder) { console.error('Usage: node tools/generate-intro-speech.mjs <scenario-folder> [--style radio] --voice <id> [--dry-run]'); process.exit(1); }
+if (!folder) { console.error('Usage: node tools/generate-intro-speech.mjs <adventure-folder> [--style radio] --voice <id> [--dry-run]'); process.exit(1); }
 
 if (flag('list-voices')) {
   if (!KEY) { console.error('Set ELEVENLABS_API_KEY first.'); process.exit(1); }
@@ -45,9 +45,9 @@ if (flag('list-voices')) {
   process.exit(0);
 }
 
-const file = path.join(folder, 'scenario.json');
-const scenario = JSON.parse(fs.readFileSync(file, 'utf8'));
-const scenes = scenario.setting?.intro_scenes || [];
+const file = path.join(folder, 'adventure.json');
+const adventure = JSON.parse(fs.readFileSync(file, 'utf8'));
+const scenes = adventure.setting?.intro_scenes || [];
 const style = opt('style');
 const jobs = [];
 const counters = {};
@@ -92,10 +92,10 @@ for (const j of jobs) {
   console.log(`saved ${j.rel}`);
 }
 save();
-console.log('\nDone. scenario.json now points each line at its clip.');
+console.log('\nDone. adventure.json now points each line at its clip.');
 
 function save() {
   // canonical format: 2-space indent with [x, y] pairs on one line (matches the repo's other tools)
-  const text = JSON.stringify(scenario, null, 2).replace(/\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]/g, '[$1, $2]');
+  const text = JSON.stringify(adventure, null, 2).replace(/\[\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\s*\]/g, '[$1, $2]');
   fs.writeFileSync(file, text + '\n');
 }

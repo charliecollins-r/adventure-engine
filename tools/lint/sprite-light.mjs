@@ -31,7 +31,7 @@ export function check(s, ctx = {}) {
     }
     const what = fs[0].kind === 'bright' ? 'is brighter than the painting behind it' : 'has the opposite colour cast to the room';
     out.push(`sprite not lit like its room: ${list(who, 3)} (${fs[0].file}) ${what} in ${fs.length} view(s): ${list(fs.map((f) => f.view), 5)} ` +
-      `(${fs[0].view}: ${fs[0].detail}). Give the view a sprite_filter (SCENARIO_SCHEMA → Views), or the sprite a filter ("none" if it gives off its own light)`);
+      `(${fs[0].view}: ${fs[0].detail}). Give the view a sprite_filter (ADVENTURE_SCHEMA → Views), or the sprite a filter ("none" if it gives off its own light)`);
   }
   return out;
 }

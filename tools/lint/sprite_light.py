@@ -3,7 +3,7 @@
 opposite colour cast (a warm figure in a blue moonlit cell). The image half of the validator's sprite-light lint
 (tools/lint/sprite-light.mjs runs it; the validator prints its lines as warnings).
 
-    python3 tools/lint/sprite_light.py scenarios/<id>/scenario.json [--views PREFIX] [--exclude PREFIX[,PREFIX]] [--json]
+    python3 tools/lint/sprite_light.py adventures/<id>/adventure.json [--views PREFIX] [--exclude PREFIX[,PREFIX]] [--json]
 
 For every view, every object sprite in it (frame 0, through its `sprite.filter`, else the view's `sprite_filter`) is
 compared with the painting around its box (the box and half its size again on each side), and the hero (frame 0 of
@@ -11,7 +11,7 @@ his idle set, through the view's `sprite_filter`) with the painting over the flo
 when its mean brightness is more than 50% (and 25 levels of 255) above the painting's, or when the painting has a
 clear colour cast and the sprite the opposite one. Sprites with `filter: "none"` or a `glow` give off their own light
 and are skipped, as are sprites too small to judge (a glint, a face in a door slot: under about 40 x 40 solid). The fix is the room's
-`sprite_filter` (SCENARIO_SCHEMA → Views): "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)" for a
+`sprite_filter` (ADVENTURE_SCHEMA → Views): "brightness(0.62) saturate(0.7) sepia(0.2) hue-rotate(185deg)" for a
 moonlit cell. CSS filters are applied as the browser does (Filter Effects matrices on sRGB values). Needs Pillow
 and NumPy. Exit 0 always (warnings only).
 """

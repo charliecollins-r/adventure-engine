@@ -6,15 +6,15 @@ secret on the environment, header x-goog-api-key). Run outside such a session, s
 
     python3 tools/advkit/imagegen.py models                                   # free: the image models this key can use
     python3 tools/advkit/imagegen.py make "prompt" out.png [--ref a.png ...] [--aspect 16:9] [--model m] [--budget 2] [--dry-run]
-    python3 tools/advkit/imagegen.py spent scenarios/<id>                     # what the scenario's pictures cost so far
+    python3 tools/advkit/imagegen.py spent adventures/<id>                     # what the adventure's pictures cost so far
 
     from advkit import imagegen
     imagegen.generate("Repaint ONLY the magenta area ...", "backgrounds/edit_raw/door.png",
                       refs=["backgrounds/attic.webp", "backgrounds/edit_masks/door.png"], aspect="16:9")
 
-Every call is logged (model, prompt, refs, output, its cost) to imagegen-log.jsonl beside the output, so a scenario's art
-spend can be counted (`imagegen.py spent scenarios/<id>`), and `--budget` (or ADVKIT_IMAGE_BUDGET_USD) refuses a call
-that would take the scenario over it. Each picture costs money: the agent guide's "Making the pictures yourself" says
+Every call is logged (model, prompt, refs, output, its cost) to imagegen-log.jsonl beside the output, so an adventure's art
+spend can be counted (`imagegen.py spent adventures/<id>`), and `--budget` (or ADVKIT_IMAGE_BUDGET_USD) refuses a call
+that would take the adventure over it. Each picture costs money: the agent guide's "Making the pictures yourself" says
 how to spend little (many things on one sheet, the cheap model for icons and props, no test pictures). A reply that holds no picture (a refusal, text only) raises ImageGenError with
 the model's own words; nothing is retried here, since every call is billed.
 """
@@ -34,10 +34,10 @@ def price(model):
 
 
 def budget_root(out):
-    """The folder a budget counts: the nearest folder above `out` holding a scenario.json, else out's own folder."""
+    """The folder a budget counts: the nearest folder above `out` holding an adventure.json, else out's own folder."""
     d = os.path.dirname(os.path.abspath(out))
     while True:
-        if os.path.exists(os.path.join(d, "scenario.json")):
+        if os.path.exists(os.path.join(d, "adventure.json")):
             return d
         up = os.path.dirname(d)
         if up == d:
@@ -129,7 +129,7 @@ def picture_from(reply):
 
 def generate(prompt, out, refs=(), aspect=None, model=None, dry_run=False, log=True, post=_post, budget=None):
     """Make one picture and save it at out (PNG, WebP or JPEG by extension). Returns the saved path.
-    budget: US$ the scenario may spend in all (default ADVKIT_IMAGE_BUDGET_USD); a call that would go over it is
+    budget: US$ the adventure may spend in all (default ADVKIT_IMAGE_BUDGET_USD); a call that would go over it is
     refused before anything is sent (spent() over budget_root(out))."""
     model = model or DEFAULT_MODEL
     body = request_body(prompt, refs, aspect)
@@ -165,7 +165,7 @@ def _rel(path, root):
 
 
 def keep_ref(ref, out):
-    """A reference picture the scenario can find again: one already inside the scenario (budget_root(out)) as it is;
+    """A reference picture the adventure can find again: one already inside the adventure (budget_root(out)) as it is;
     one from anywhere else copied to refs/ beside out (named by its content, so a copy is made once), so every picture
     can be made again from the repository alone. Returns the path to log."""
     root = budget_root(out)
@@ -199,7 +199,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("models", help="list the image models this key can use (free)")
-    sp = sub.add_parser("spent", help="US$ and pictures logged under a folder (a scenario)")
+    sp = sub.add_parser("spent", help="US$ and pictures logged under a folder (an adventure)")
     sp.add_argument("root")
     mk = sub.add_parser("make", help="make one picture")
     mk.add_argument("prompt", help="the prompt, or @file to read it from a file")
@@ -208,7 +208,7 @@ def main(argv=None):
     mk.add_argument("--aspect")
     mk.add_argument("--model")
     mk.add_argument("--dry-run", action="store_true")
-    mk.add_argument("--budget", type=float, help="US$ the scenario may spend in all (or ADVKIT_IMAGE_BUDGET_USD)")
+    mk.add_argument("--budget", type=float, help="US$ the adventure may spend in all (or ADVKIT_IMAGE_BUDGET_USD)")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "models":

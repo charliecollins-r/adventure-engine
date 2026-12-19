@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Tests for tools/softlock-search.mjs: tiny scenarios with known answers, each searched with the layered search (the
+ * Tests for tools/softlock-search.mjs: tiny adventures with known answers, each searched with the layered search (the
  * default) and the plain one (--no-layers). Both must agree exactly: the same states, transitions, soft-locks and
  * shortest win.
  *
@@ -18,7 +18,7 @@ const TOOL = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'softlock-se
 const dir = mkdtempSync(join(tmpdir(), 'softlock-test-'));
 let n = 0;
 
-// ---- building tiny scenarios ------------------------------------------------
+// ---- building tiny adventures ------------------------------------------------
 const msg = (text) => ({ type: 'message', text });
 const flagIs = (flag, value = 'true') => ({ type: 'flag_is', flag, value });
 const flagNot = (flag, value = 'true') => ({ type: 'flag_not', flag, value });
@@ -34,7 +34,7 @@ const die = (reason) => ({ type: 'game_over', result: 'lose', reason });
 const obj = (id, interactions) => ({ id, name: id, description: id, position: { x: 10, y: 10 }, size: { width: 50, height: 50 }, initial_state: 'default', initially_visible: true, interactions });
 const door = (id, to, when = []) => obj(id, [{ verb: 'move', when, then: [go(to)] }]);
 const pickup = (id, item) => obj(id, [{ verb: 'hand', then: [addItem(item), hide(id)] }]);
-function scenario({ views, objects, items = [], combinations = [], widgets = [], start = views[0].id }) {
+function adventure({ views, objects, items = [], combinations = [], widgets = [], start = views[0].id }) {
   return {
     schema_version: '1.0', metadata: { id: 'fixture', title: 'Fixture' },
     setting: { initial_view: start, ambient_text: '' },
@@ -65,7 +65,7 @@ function both(sc, ...args) {
 
 // ---- fixtures -----------------------------------------------------------------
 // Two rooms; a key in the hall opens the study door, and the desk in the study wins.
-const keyAndDoor = (throwable) => scenario({
+const keyAndDoor = (throwable) => adventure({
   views: [{ id: 'hall', objects: ['key', 'study_door', ...(throwable ? ['well'] : [])] }, { id: 'study', objects: ['desk', 'hall_door'] }],
   items: ['brass_key'],
   objects: [
@@ -93,7 +93,7 @@ test('throwing away the only key is found as a soft-lock', () => {
 // Six pickups in one room, all needed, in any order: 2^6 subsets, every order commutes.
 test('independent pickups: every subset is a state, and layering keeps them all', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'room', objects: [...ids.map((i) => 'p_' + i), 'exit'] }],
     items: ids,
     objects: [...ids.map((i) => pickup('p_' + i, i)), obj('exit', [{ verb: 'hand', when: ids.map(has), then: [win] }])],
@@ -108,7 +108,7 @@ test('independent pickups: every subset is a state, and layering keeps them all'
 // explores layer 0 completely first, so this checks its distances are still true shortest paths.
 test('the shortest win is exact across layers', () => {
   const rooms = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'];
-  const sc = scenario({
+  const sc = adventure({
     views: rooms.map((id, i) => ({ id, objects: [...(i ? ['back_' + id] : ['lever', 'shortcut']), ...(i < rooms.length - 1 ? ['next_' + id] : ['goal'])] })),
     objects: [
       obj('lever', [{ verb: 'hand', then: [setFlag('lever')] }]),
@@ -124,7 +124,7 @@ test('the shortest win is exact across layers', () => {
 });
 
 test('a keypad widget, a dialogue and a death', () => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'cell', objects: ['guard', 'lock', 'gate', 'bars'] }],
     widgets: [{ id: 'pad', widget_type: 'keypad', presentation: 'overlay', config: { keys: ['1', '2', '3'], solution: ['3', '1'] }, on_solve: [setFlag('unlocked')], on_fail: [msg('No.')] }],
     objects: [
@@ -149,7 +149,7 @@ test('a capped search says so and counts only states whose whole future it saw',
 
 test('a variable the scan wrongly thinks is one-way is dropped, and the answer is unchanged', () => {
   // the lamp toggles; force it in as one-way: the search must notice the first move that turns it back off
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'room', objects: ['lamp', 'door'] }],
     objects: [
       obj('lamp', [{ verb: 'hand', when: [flagNot('lit')], then: [setFlag('lit')] }, { verb: 'hand', when: [flagIs('lit')], then: [setFlag('lit', 'false')] }]),
@@ -174,7 +174,7 @@ test('the other goal kinds', () => {
 
 // move_object: the run and its `then` apply at once; hide_at_end hides the object in the state
 test('move_object: its then applies at once, and a run with hide_at_end can take away what is needed', () => {
-  const sc = (scared) => scenario({
+  const sc = (scared) => adventure({
     views: [{ id: 'hall', objects: ['cat', 'gate'] }],
     items: ['collar_key'],
     objects: [
@@ -196,7 +196,7 @@ test('move_object: its then applies at once, and a run with hide_at_end can take
 
 test('--all-deaths: a warned death off the goal\'s way is searched too, the answers unchanged', () => {
   // the pond's first careless try warns, the second drowns; nothing about the pond helps the win
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'yard', objects: ['key_spot', 'pond', 'gate'] }],
     objects: [
       pickup('key_spot', 'key'),

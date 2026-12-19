@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, writeFileSync, readdirSync } from 'fs';
 import { spawn } from 'child_process';
 import { dirname, basename } from 'path';
-import { scenario, run, TOOL, obj, door, pickup, has, flagIs, setFlag, addItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
+import { adventure, run, TOOL, obj, door, pickup, has, flagIs, setFlag, addItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
 
 // hall: a key opens the study; study: a lever opens the vault; vault: the chest wins (with a dev_skip after the key)
 const vaultGame = ({ words = '', leverHint = 'Clunk.', keyAt = 10, extraLever = false } = {}) => {
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'hall', objects: ['key', 'study_door'] }, { id: 'study', objects: ['lever', 'vault_door', 'hall_door'] }, { id: 'vault', objects: ['chest', 'study_back'] }],
     items: ['brass_key'],
     objects: [
@@ -157,7 +157,7 @@ test('--time-budget: a clean partial report, stats in --summary-json, exit 3 und
 });
 
 // a dial with n settings (any order), and a door that opens on the last one: the dial multiplies every state by n
-const dialGame = (n) => scenario({
+const dialGame = (n) => adventure({
   views: [{ id: 'room', objects: ['dial', 'coin', 'exit'] }],
   items: ['coin'],
   objects: [
@@ -190,7 +190,7 @@ test('--profile and --compare under --milestones, segment by segment', () => {
 });
 
 // the study opens with the key or a coin: at the lever, which one the player holds depends on the route
-const twoWays = () => scenario({
+const twoWays = () => adventure({
   views: [{ id: 'hall', objects: ['key', 'coin', 'study_door'] }, { id: 'study', objects: ['lever', 'hall_door'] }],
   items: ['brass_key', 'coin'],
   objects: [
@@ -230,7 +230,7 @@ test('--emit-skip writes a shortcut the milestones can use', () => {
 
 test('--emit-route writes the shortest route as play.cjs steps', () => {
   const f = tmpFile('route.json');
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'room', objects: ['drawer', 'safe', 'door'] }],
     items: ['note', 'gold'],
     combinations: [],

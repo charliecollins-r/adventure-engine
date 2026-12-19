@@ -1,12 +1,12 @@
 """advkit.wiring: sounds wired to the moments that play them, declared by the generator instead of patched in after it.
 
-Two jobs every scenario with deaths and more than one kind of floor has:
+Two jobs every adventure with deaths and more than one kind of floor has:
 
     each death its own sound     death_sound(title, sounds)   -> "audio/deaths/<clip>" when that clip exists, else None
                                  with_death_sound(effect, sounds)  sets (or drops) `sound` on one game_over
                                  wire_deaths(node, sounds)    the same over every losing game_over in a tree
     footsteps by floor           step_set("audio/steps/soft_step_{}.mp3", 6, volume=0.5)  one walk_area.footsteps value
-                                 set_footsteps(scenario, view_ids, steps)  on those views' floors (and off any other
+                                 set_footsteps(adventure, view_ids, steps)  on those views' floors (and off any other
                                  view that still carries the same set, so a rebuild that moves a zone stays exact)
 
 A death whose clip is not recorded yet keeps the game's generic sting (`setting.sounds.death`): the generator declares
@@ -34,7 +34,7 @@ def _rules(sounds):
 
 
 def death_sound(title, sounds, clip_dir="audio/deaths", root=".", ctx=None):
-    """The clip a death with this title plays ("<clip_dir>/<file>", as the scenario refers to it), or None when no rule
+    """The clip a death with this title plays ("<clip_dir>/<file>", as the adventure refers to it), or None when no rule
     matches or the file does not exist under `root` yet."""
     for t, test, f in _rules(sounds):
         if t == title and (test is None or test(ctx)):
@@ -57,8 +57,8 @@ def with_death_sound(effect, sounds, clip_dir="audio/deaths", root=".", ctx=None
 
 
 def wire_deaths(node, sounds, clip_dir="audio/deaths", root=".", ctx=None):
-    """with_death_sound() on every losing game_over in `node` (a scenario, or any part of one), in place.
-    Rule tests get `ctx`; for a whole scenario, each top-level entry's "<kind>:<id>" (e.g. "event:noise_caught").
+    """with_death_sound() on every losing game_over in `node` (an adventure, or any part of one), in place.
+    Rule tests get `ctx`; for a whole adventure, each top-level entry's "<kind>:<id>" (e.g. "event:noise_caught").
     Returns (wired: {title: count}, generic: set of titles left on the sting)."""
     wired, generic = {}, set()
 
@@ -78,7 +78,7 @@ def wire_deaths(node, sounds, clip_dir="audio/deaths", root=".", ctx=None):
 
     kinds = {"objects": "object", "events": "event", "patrols": "patrol", "pursuers": "pursuer", "meters": "meter",
              "views": "view", "puzzle_widgets": "widget"}
-    if isinstance(node, dict) and "views" in node:          # a whole scenario: each entry's ctx is "<kind>:<id>"
+    if isinstance(node, dict) and "views" in node:          # a whole adventure: each entry's ctx is "<kind>:<id>"
         for key, kind in kinds.items():
             for entry in node.get(key, []):
                 walk(entry, f"{kind}:{entry.get('id', '')}")
@@ -93,12 +93,12 @@ def step_set(pattern, count, volume=0.5, start=1):
     return {"sounds": [pattern.format(i) for i in range(start, start + count)], "volume": volume}
 
 
-def set_footsteps(scenario, view_ids, steps):
+def set_footsteps(adventure, view_ids, steps):
     """Give the floors of `view_ids` these footsteps (views without a walk_area are skipped), and take the same set off
     any other view that carries it (a view that left the zone on a rebuild). Other views keep their own footsteps and
     the rest walk on character.footsteps. Returns how many views got the set."""
     ids, n = set(view_ids), 0
-    for v in scenario.get("views", []):
+    for v in adventure.get("views", []):
         wa = v.get("walk_area")
         if not wa:
             continue

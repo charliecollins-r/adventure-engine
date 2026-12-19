@@ -1,6 +1,6 @@
 /**
- * Tiny scenarios and a runner for the soft-lock search tests (softlock-search-milestones.test.mjs,
- * softlock-search-hint-trail.test.mjs). Each test writes its scenario to a temp file and runs the real tool on it.
+ * Tiny adventures and a runner for the soft-lock search tests (softlock-search-milestones.test.mjs,
+ * softlock-search-hint-trail.test.mjs). Each test writes its adventure to a temp file and runs the real tool on it.
  */
 import { spawnSync } from 'child_process';
 import { mkdtempSync, writeFileSync } from 'fs';
@@ -25,7 +25,7 @@ export const obj = (id, interactions, name = id) => ({ id, name, description: id
 export const door = (id, to, when = [], name = id) => obj(id, [{ verb: 'move', when, then: [go(to)] }], name);
 export const pickup = (id, item, when = [], name = id) => obj(id, [{ verb: 'hand', when, then: [addItem(item), hide(id)] }], name);
 
-export function scenario({ views, objects, items = [], combinations = [], widgets = [], devSkip, start = views[0].id }) {
+export function adventure({ views, objects, items = [], combinations = [], widgets = [], devSkip, start = views[0].id }) {
   return {
     schema_version: '1.0', metadata: { id: 'fixture', title: 'Fixture' },
     setting: { initial_view: start, ambient_text: '', ...(devSkip ? { dev_skip: devSkip } : {}) },
@@ -34,7 +34,7 @@ export function scenario({ views, objects, items = [], combinations = [], widget
   };
 }
 
-/** Run the tool on a scenario; returns { out, err, code }. */
+/** Run the tool on an adventure; returns { out, err, code }. */
 export function run(sc, ...args) {
   const p = join(dir, `s${n++}.json`);
   writeFileSync(p, JSON.stringify(sc));

@@ -7,7 +7,7 @@ import { deep } from './util.mjs';
 
 const loud = (e) => e.type === 'show_dialogue' || (e.type === 'message' && (e.voice || e.lock_input));
 
-/** Every `sequence` effect anywhere in the scenario, with where it sits. */
+/** Every `sequence` effect anywhere in the adventure, with where it sits. */
 function sequences(s) {
   const out = [];
   (function walk(x, where) {

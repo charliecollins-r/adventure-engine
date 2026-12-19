@@ -12,7 +12,7 @@ file, the room painting with its open floor pure magenta (#FF00FF), kept in back
       stand pure magenta (#FF00FF). Change nothing else: same size, same framing, no other edits."
   2. walk_area_from_mask() turns it into walk_area {floor, blocked} in 960x720 units, at least `inset` units in from
      the painted edge (rule 16: 14 front and back; sideways about half the hero's stance), a few dozen points.
-  3. `node tools/preview-hotspots.mjs <scenario> <view> --check --mask <png> --clean --ghosts` (or check_floor())
+  3. `node tools/preview-hotspots.mjs <adventure> <view> --check --mask <png> --clean --ghosts` (or check_floor())
      proves it: exit 1 and the failing spots listed when the floor leaves the mask or loses a stand point; then
      look once at the ghosts picture.
 

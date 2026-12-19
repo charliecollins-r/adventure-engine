@@ -1,5 +1,5 @@
-// Look range (SCENARIO_SCHEMA → Look range): once a walking scenario uses `look_range` anywhere, the standard should
-// hold across the board. Quiet in a scenario that never mentions it. Warns, one line per kind:
+// Look range (ADVENTURE_SCHEMA → Look range): once a walking adventure uses `look_range` anywhere, the standard should
+// hold across the board. Quiet in an adventure that never mentions it. Warns, one line per kind:
 //   - a small detail (a hotspot or sprite at most SMALL units on both sides) that answers Look in a walking view and
 //     can be looked at from across the room: no range of its own and no default reaches it (give it one, or write
 //     `look_range: false` to say it's meant to be seen from anywhere);
@@ -60,7 +60,7 @@ export function check(s, ctx = {}) {
     if (why) ignored.push(`${o.id} (${why})`);
   }
   const out = [];
-  if (small.length) out.push(`look range: ${small.length} small detail(s) in walking views can be looked at from across the room (the scenario uses look_range elsewhere): ${list(small, 6)}. Give each a look_range (about 100-160), or "look_range": false if it should be seen from anywhere`);
+  if (small.length) out.push(`look range: ${small.length} small detail(s) in walking views can be looked at from across the room (the adventure uses look_range elsewhere): ${list(small, 6)}. Give each a look_range (about 100-160), or "look_range": false if it should be seen from anywhere`);
   if (big.length) out.push(`look range: ${big.length} big thing(s) inherit a look range, so he walks up to them just to look: ${list(big, 6)}. Give each "look_range": false`);
   if (ignored.length) out.push(`look range: the engine ignores look_range on ${list(ignored, 6)}`);
   return out;

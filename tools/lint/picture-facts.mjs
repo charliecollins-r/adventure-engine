@@ -7,9 +7,9 @@
 //     "item:grandpas_drawing": ["the round door"],                                               // an item: its icon
 //     "closeups/grandpas_drawing.webp": ["the round door"] } } }                                 // a picture file, whole
 //
-// facts(scenario, dir) -> [{ key, facts, file, box?, error? }]; writeSheet(list, outDir) writes one crop per entry
-// and index.md (the crop, then its facts), with ImageMagick's `convert`. validate-scenario.mjs --showcase writes them to
-// playthrough-out/picture-facts/<scenario id>/ and the Showcase checklist lists the sheet as a row to check by eye.
+// facts(adventure, dir) -> [{ key, facts, file, box?, error? }]; writeSheet(list, outDir) writes one crop per entry
+// and index.md (the crop, then its facts), with ImageMagick's `convert`. validate-adventure.mjs --showcase writes them to
+// playthrough-out/picture-facts/<adventure id>/ and the Showcase checklist lists the sheet as a row to check by eye.
 // Tests: node --test tools/test/lint.test.mjs
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';

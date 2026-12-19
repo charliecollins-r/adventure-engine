@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // The Build page's "See it in action" gallery: one tile per capability a builder can use, each shown with what fits it
-// best, all taken from the adventures in scenarios/manifest.json. A tile is one of three kinds:
+// best, all taken from the adventures in adventures/manifest.json. A tile is one of three kinds:
 //   clip   a short muted loop filmed live in a game (<key>.webm, <key>.mp4 and a <key>.webp poster)
 //   still  one frame of a game, for a feature whose picture says it all (<key>.webp)
 //   demo   a small animated diagram drawn by the menu itself (BuildGallery's demos), for things footage can't show
 //          (a meter draining, a cycle's phases, first match against last match)
 // Every tile also carries a one-line meaning, the game and room it comes from, the few JSON lines that make it (read
-// from that scenario.json now, so they never drift), and the docs/SCENARIO_SCHEMA.md heading it is explained under.
+// from that adventure.json now, so they never drift), and the docs/ADVENTURE_SCHEMA.md heading it is explained under.
 // It writes client/public/menu/clips/ and its index.json, which BuildClips.tsx (the gallery) and BuildMatrix.tsx (the
 // capability map's clip previews) read.
 //
@@ -33,9 +33,9 @@ const OUT = path.join(ROOT, 'client/public/menu/clips');
 const BUDGET_MB = 12;
 const USAGE = 'usage: node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>] | --index | --check';
 
-// ---- reading the scenarios ------------------------------------------------------------------------------------------
+// ---- reading the adventures ------------------------------------------------------------------------------------------
 const cache = {};
-const scenario = (id) => (cache[id] ??= JSON.parse(fs.readFileSync(path.join(ROOT, 'scenarios', id, 'scenario.json'), 'utf8')));
+const adventure = (id) => (cache[id] ??= JSON.parse(fs.readFileSync(path.join(ROOT, 'adventures', id, 'adventure.json'), 'utf8')));
 const view = (s, id) => s.views.find((v) => v.id === id);
 const obj = (s, id) => s.objects.find((o) => o.id === id);
 const item = (s, id) => s.items.find((o) => o.id === id);
@@ -103,10 +103,10 @@ const GROUPS = {
 const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', WR = 'wren-and-the-frozen-flame', HM = 'halfmoon-ledge';
 
 /** One tile per capability. `keys` are the effect, condition and JSON names it shows (the capability map lights the
- *  first clip that lists a chip's or block's key). `snip` is [scenario, view (the room it is from, or null for the
- *  whole game), key (the name the value sits under, or null), (s) => the value]. `doc` is a SCENARIO_SCHEMA heading
+ *  first clip that lists a chip's or block's key). `snip` is [adventure, view (the room it is from, or null for the
+ *  whole game), key (the name the value sits under, or null), (s) => the value]. `doc` is an ADVENTURE_SCHEMA heading
  *  (an h2 or h3: the reader anchors only those). `film` is a moment to film (below); `still: true` keeps only its
- *  poster; `demo` names a diagram the menu draws, with `icons` [scenario, item ids] for the ones that show items.
+ *  poster; `demo` names a diagram the menu draws, with `icons` [adventure, item ids] for the ones that show items.
  *
  *  A filmed moment: `view` to open; `lead` how long the room plays before the click, `seconds` the clip's length,
  *  `poster` the second the still is taken at; `at` puts the hero near the moment first ({x, y, facing}); `crop`
@@ -122,11 +122,11 @@ const FEATURES = [
   { key: 'walk', family: 'world', keys: ['walk_area', 'depth_scale'], title: 'Click, and she walks there',
     what: 'A walk_area is the open floor: click a thing or the floor and the hero finds the way there; depth_scale shrinks her as she walks into the room.',
     doc: 'walkable-areas-click-to-walk', snip: [TL, 'attic', 'walk_area', (s) => view(s, 'attic').walk_area],
-    film: { scenario: TL, view: 'attic', at: { x: 800, y: 700, facing: 'left' }, click: ['toy_chest', 'hand'], lead: 0.3, seconds: 6, poster: 3.4 } },
+    film: { adventure: TL, view: 'attic', at: { x: 800, y: 700, facing: 'left' }, click: ['toy_chest', 'hand'], lead: 0.3, seconds: 6, poster: 3.4 } },
   { key: 'exits', family: 'world', keys: ['set_view', 'walk_in', 'view_is', 'not_in_view'], title: 'Through a door to the next room',
     what: 'An exit is a Move that runs set_view; he walks to the door, the room changes, and walk_in walks him in from the edge.',
     doc: 'views', snip: [WR, 'workshop', null, (s) => inter(s, 'nav_warmhouse', 'move')],
-    film: { scenario: WR, view: 'workshop', at: { x: 620, y: 650, facing: 'right' }, click: ['nav_warmhouse', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
+    film: { adventure: WR, view: 'workshop', at: { x: 620, y: 650, facing: 'right' }, click: ['nav_warmhouse', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
   { key: 'rope', family: 'world', keys: ['traverse', 'line', 'along'], title: 'Hand over hand',
     what: 'traverse carries the hero along a path; with along he climbs an object.line, the grappling line over the pit.',
     doc: 'notable-effects', snip: [HV, 'act1_stasis_hold', null, (s) => effect(inter(s, 'gap_grappling_line', 'hand'), 'traverse')],
@@ -141,11 +141,11 @@ const FEATURES = [
   { key: 'chain', family: 'world', keys: ['then', 'play_pose', 'traverse', 'move_object'], title: 'One click, a little scene',
     what: 'Effects chain with then: he kneels to fill the dish (play_pose), steps back (traverse), and the cat leaps down to it (move_object).',
     doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', 1, 'kipper'), 'play_pose')],
-    film: { scenario: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }, { type: 'set_flag', flag: 'kipper_warm', value: 'true' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
+    film: { adventure: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }, { type: 'set_flag', flag: 'kipper_warm', value: 'true' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
   { key: 'stages', family: 'world', keys: ['visible_when', 'object_visible', 'object_hidden', 'events', 'time_after'], title: 'A threat you watch come closer',
     what: 'Timed events set a flag per stage; each schooner sprite has visible_when on its stage, so the ship draws nearer in the window.',
     doc: 'objects', snip: [HM, 'room', null, (s) => ({ events: [{ ...s.events[0], effects: s.events[0].effects.slice(0, 1) }], schooner_light_1: { visible_when: obj(s, 'schooner_light_1').visible_when } })],
-    film: { scenario: HM, view: 'room', pixel: true, crop: [190, 158, 220], at: { x: 640, y: 660, facing: 'left' },
+    film: { adventure: HM, view: 'room', pixel: true, crop: [190, 158, 220], at: { x: 640, y: 660, facing: 'left' },
       steps: [{ at: 1.2, effects: [{ type: 'set_flag', flag: 'schooner_1', value: 'true' }] }, { at: 2.6, effects: [{ type: 'set_flag', flag: 'schooner_2', value: 'true' }] }, { at: 4, effects: [{ type: 'set_flag', flag: 'schooner_3', value: 'true' }] }],
       lead: 0.2, seconds: 5.4, poster: 4.6 } },
   { key: 'camera_zoom', family: 'world', keys: ['camera_zoom', 'visual_cue'], title: 'The camera leans in',
@@ -156,7 +156,7 @@ const FEATURES = [
   { key: 'drift', family: 'world', keys: ['camera_drift', 'enter_fade', 'enter_camera'], title: 'A room that breathes',
     what: 'camera_drift zooms the whole picture slowly in and back; enter_fade brings the room up out of black the first time.',
     doc: 'views', snip: [BM, 'marsh', null, (s) => ({ camera_drift: view(s, 'marsh').camera_drift, enter_fade: view(s, 'marsh').enter_fade })],
-    film: { scenario: BM, view: 'marsh', pixel: true, settle: 0.4, lead: 0, seconds: 6, poster: 4.5, speed: 3 } },
+    film: { adventure: BM, view: 'marsh', pixel: true, settle: 0.4, lead: 0, seconds: 6, poster: 4.5, speed: 3 } },
   { key: 'closeup_view', family: 'world', keys: ['back_label', 'show_closeup'], title: 'Lean in for a closer look',
     what: 'A close-up is a view of its own with a back_label: the lab terminal fills the screen, and the label takes you back to the room.',
     doc: 'views', snip: [HV, 'act1_lab_terminal_closeup', null, (s) => ({ id: 'act1_lab_terminal_closeup', back_label: view(s, 'act1_lab_terminal_closeup').back_label, background_file: view(s, 'act1_lab_terminal_closeup').background_file })],
@@ -166,7 +166,7 @@ const FEATURES = [
   { key: 'pet', family: 'people', keys: ['play_pose'], title: 'A pose for one moment',
     what: 'play_pose stands a pose in for the hero: she kneels by the cushion and scratches Biscuit\'s ear, then stands up again.',
     doc: 'notable-effects', snip: [TL, 'attic', null, (s) => effect(obj(s, 'biscuit_cat'), 'play_pose')],
-    film: { scenario: TL, view: 'attic', at: { x: 700, y: 640, facing: 'right' }, crop: [460, 220, 500], click: ['biscuit_cat', 'hand'], lead: 0.4, seconds: 8, poster: 4 } },
+    film: { adventure: TL, view: 'attic', at: { x: 700, y: 640, facing: 'right' }, crop: [460, 220, 500], click: ['biscuit_cat', 'hand'], lead: 0.4, seconds: 8, poster: 4 } },
   { key: 'play_pose', family: 'people', keys: ['foreground', 'play_pose'], title: 'A climb, drawn in front',
     what: 'play_pose plays his climb up the drawer wall step by step; view.foreground keeps the rail in front of him.',
     doc: 'views', snip: [HV, 'act1_morgue', 'foreground', (s) => view(s, 'act1_morgue').foreground],
@@ -174,11 +174,11 @@ const FEATURES = [
   { key: 'start_hiding', family: 'people', keys: ['start_hiding', 'stop_hiding', 'is_hiding', 'not_hiding'], title: 'Lying low',
     what: 'start_hiding plays him getting into the bunk; the game answers differently while he is hidden.',
     doc: 'getting-into-and-out-of-a-hiding-pose', snip: [BM, 'cell', null, (s) => effect(obj(s, 'bunk'), 'start_hiding')],
-    film: { scenario: BM, view: 'cell', pixel: true, settle: 9, crop: [0, 180, 640], click: ['bunk', 'hand'], steps: [{ at: 2.6, choose: 0 }], lead: 0.4, seconds: 8, poster: 5 } },
+    film: { adventure: BM, view: 'cell', pixel: true, settle: 9, crop: [0, 180, 640], click: ['bunk', 'hand'], steps: [{ at: 2.6, choose: 0 }], lead: 0.4, seconds: 8, poster: 5 } },
   { key: 'message', family: 'people', keys: ['message', 'voice', 'spoken', 'lip_sync', 'talk'], title: 'Voiced, with moving lips',
     what: 'message plays the line\'s recording; while it plays her idle set swaps to its talk frames, so her mouth moves with the words.',
     doc: 'character-sprite', snip: [TL, null, 'character', (s) => ({ lip_sync: s.character.lip_sync, sprite_sets: { idle: s.character.sprite_sets.idle, talk: s.character.sprite_sets.talk } })],
-    film: { scenario: TL, view: 'attic', crop: [305, 282, 360], click: ['round_door', 'look'], lead: 0.4, seconds: 6, poster: 4 } },
+    film: { adventure: TL, view: 'attic', crop: [305, 282, 360], click: ['round_door', 'look'], lead: 0.4, seconds: 6, poster: 4 } },
   { key: 'wearable', family: 'people', keys: ['equip_item', 'unequip_item', 'wearable'], title: 'Something he wears',
     what: 'An item with a wearable is drawn on the hero once equipped: the helmet rides his head on every frame of his walk.',
     doc: 'character-sprite', snip: [HV, null, 'wearable', (s) => item(s, 'emergency_suit_helmet').wearable],
@@ -188,7 +188,7 @@ const FEATURES = [
   { key: 'portraits', family: 'people', keys: ['speakers', 'portrait', 'speaker'], title: 'Who is speaking',
     what: 'setting.speakers gives each speaker a portrait once; every line with that speaker shows it beside the words.',
     doc: 'portraits', snip: [BM, null, 'speakers', (s) => ({ Dunleavy: s.setting.speakers.Dunleavy, Kroll: s.setting.speakers.Kroll })],
-    film: { scenario: BM, view: 'cell', pixel: true, settle: 9, still: true, click: ['shoes_face', 'talk'], lead: 0.2, seconds: 5.6, poster: 5.2 } },
+    film: { adventure: BM, view: 'cell', pixel: true, settle: 9, still: true, click: ['shoes_face', 'talk'], lead: 0.2, seconds: 5.6, poster: 5.2 } },
   { key: 'look_range', family: 'people', keys: ['look_range', 'talk_range', 'walk_to'], demo: 'range', data: (s) => { const o = s.objects.find((x) => x.talk_range && x.look_range); return { name: o.name, look: o.look_range, talk: o.talk_range }; }, title: 'Walk up before you look',
     what: 'look_range and talk_range: a small detail clicked from across the room walks him into range first, so he never reads a label from the far wall.',
     doc: 'walkable-areas-click-to-walk', snip: [BM, 'chow_hall', null, (s) => { const o = s.objects.find((x) => x.talk_range && x.look_range) ?? s.objects.find((x) => x.talk_range); return { id: o.id, look_range: o.look_range, talk_range: o.talk_range }; }] },
@@ -197,7 +197,7 @@ const FEATURES = [
   { key: 'show_dialogue', family: 'story', keys: ['show_dialogue', 'portrait', 'speakers'], title: 'A conversation with choices',
     what: 'show_dialogue opens the choices; each answer can set flags, and a choice can show only when its condition holds.',
     doc: 'effect-types', snip: [BM, 'cell', null, (s) => effect(obj(s, 'shoes_face'), 'show_dialogue')],
-    film: { scenario: BM, view: 'cell', pixel: true, settle: 9, click: ['shoes_face', 'talk'], lead: 0.4, seconds: 6, poster: 5 } },
+    film: { adventure: BM, view: 'cell', pixel: true, settle: 9, click: ['shoes_face', 'talk'], lead: 0.4, seconds: 6, poster: 5 } },
   { key: 'sequence', family: 'story', keys: ['sequence', 'after_voice', 'delay_then'], demo: 'sequence', data: (s) => ({ beats: effect(item(s, 'grandpas_drawing'), 'sequence').beats.map((b) => ({ wait: b.wait ?? 0, after_voice: !!b.after_voice, line: effect(b, 'message')?.text, closeup: !!effect(b, 'show_closeup') })) }), title: 'A moment, beat by beat',
     what: 'sequence stages a moment in beats: each waits for the last line\'s voice (after_voice) or a set time, so re-recording a line re-times nothing.',
     doc: 'notable-effects', snip: [TL, 'attic', null, (s) => effect(s.items.find((i) => i.id === 'grandpas_drawing'), 'sequence')] },
@@ -225,7 +225,7 @@ const FEATURES = [
   { key: 'game_over', family: 'story', keys: ['game_over', 'add_score', 'win_conditions', 'epilogue'], title: 'Walking out to the win',
     what: 'traverse walks her out through the door, then game_over shows the win card with its epilogue.',
     doc: 'win--lose-conditions', snip: [TL, 'attic', null, (s) => effect(s, 'game_over', (o) => o.result === 'win')],
-    film: { scenario: TL, view: 'attic', setup: [{ type: 'set_state', object: 'round_door', state: 'unlocked' }, { type: 'show_object', object: 'door_open' }],
+    film: { adventure: TL, view: 'attic', setup: [{ type: 'set_state', object: 'round_door', state: 'unlocked' }, { type: 'show_object', object: 'door_open' }],
       click: ['round_door', 'hand'], lead: 0.4, seconds: 9, poster: 8 } },
   { key: 'branches', family: 'story', keys: ['conditional_effect', 'flag_is', 'flag_not', 'set_flag', 'all_of', 'any_of'], demo: 'branch', data: (s) => { const c = view(s, 'yard').on_enter[0]; return { flags: c.when.map((w) => `${w.type === 'flag_not' ? 'not ' : ''}${w.flag}`), yes: effect(c.then, 'message').text, no: effect(c.else, 'message').text }; }, title: 'The game remembers',
     what: 'set_flag remembers a fact; conditions read it, and conditional_effect does one thing or the other: the same door answers differently tonight.',
@@ -235,7 +235,7 @@ const FEATURES = [
   { key: 'open_widget', family: 'puzzles', keys: ['open_widget', 'widget_solved', 'puzzle_widgets'], title: 'A colour lock',
     what: 'open_widget opens a keypad over the room: Grandpa\'s round door wants four colours in order.',
     doc: 'overlay-widgets-implemented-keypad', snip: [TL, null, 'puzzle_widgets', (s) => s.puzzle_widgets[0]],
-    film: { scenario: TL, view: 'attic', full: true, click: ['round_door', 'hand'], lead: 0.4, seconds: 5, poster: 4.2 } },
+    film: { adventure: TL, view: 'attic', full: true, click: ['round_door', 'hand'], lead: 0.4, seconds: 5, poster: 4.2 } },
   { key: 'rhythm', family: 'puzzles', keys: ['rhythm'], title: 'Answer in time',
     what: 'A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.',
     doc: 'rhythm-widget', snip: [HV, null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
@@ -249,7 +249,7 @@ const FEATURES = [
   { key: 'show_closeup', family: 'puzzles', keys: ['show_closeup', 'examine'], title: 'A clue in close-up',
     what: 'show_closeup frames a detail picture over the room: examine Grandpa\'s drawing and the balloons hold the lock\'s colours.',
     doc: 'effect-types', snip: [TL, null, null, (s) => item(s, 'grandpas_drawing').examine[0]],
-    film: { scenario: TL, view: 'attic', full: true, still: true, setup: [{ type: 'add_item', item: 'grandpas_drawing' }], steps: [{ at: 0.1, examine: 'grandpas_drawing' }], lead: 0, seconds: 1.6, poster: 1.4 } },
+    film: { adventure: TL, view: 'attic', full: true, still: true, setup: [{ type: 'add_item', item: 'grandpas_drawing' }], steps: [{ at: 0.1, examine: 'grandpas_drawing' }], lead: 0, seconds: 1.6, poster: 1.4 } },
   { key: 'score', family: 'puzzles', keys: ['add_score', 'max_score', 'bonus', 'max_bonus'], demo: 'score', data: (s) => ({ max: s.setting.max_score, bonus: s.setting.max_bonus, score_format: s.setting.score_format, bonus_format: s.setting.bonus_format }), title: 'Points and secret bonuses',
     what: 'add_score awards points once each; bonus points sit outside max_score, and the end card counts them on a line of their own.',
     doc: 'setting--views', snip: [TL, null, null, (s) => ({ max_score: s.setting.max_score, score_format: s.setting.score_format, max_bonus: s.setting.max_bonus, bonus_format: s.setting.bonus_format })] },
@@ -289,11 +289,11 @@ const FEATURES = [
   { key: 'particles', family: 'look', keys: ['particles', 'ambient_lighting'], title: 'Dust in the lamplight',
     what: 'view.particles drifts motes and twinkles over the painting, and ambient_lighting breathes the lamps.',
     doc: 'particles', snip: [TL, 'attic', 'particles', (s) => view(s, 'attic').particles],
-    film: { scenario: TL, view: 'attic', lead: 0.2, seconds: 5, poster: 2 } },
+    film: { adventure: TL, view: 'attic', lead: 0.2, seconds: 5, poster: 2 } },
   { key: 'lighting', family: 'look', keys: ['lighting_variants', 'flash'], title: 'The light comes on',
     what: 'He strikes a match at the lamp; lighting_variants swap the lamp room\'s lights when lamp_lit is set, a flash cue fires, and the schooner turns away.',
     doc: 'views', snip: [HM, 'lamp_room', 'lighting_variants', (s) => view(s, 'lamp_room').lighting_variants],
-    film: { scenario: HM, view: 'lamp_room', pixel: true, quiet: true,
+    film: { adventure: HM, view: 'lamp_room', pixel: true, quiet: true,
       setup: [...['wick_trimmed', 'wick_fitted', 'lamp_filled', 'schooner_1'].map((flag) => ({ type: 'set_flag', flag, value: 'true' })), { type: 'add_item', item: 'dry_matches' }],
       click: ['lamp', 'use_item', 'dry_matches'], lead: 0.4, seconds: 5, poster: 3.4 } },
   { key: 'glow', family: 'look', keys: ['glow', 'set_animation'], title: 'A glow that breathes',
@@ -303,7 +303,7 @@ const FEATURES = [
   { key: 'idle', family: 'look', keys: ['sprite', 'sequence', 'frame_sounds', 'loop'], title: 'A room that is alive',
     what: 'Object sprites loop their own frames: steam off the hot spring, a bee at the hive, all placed in the room\'s JSON.',
     doc: 'object-sprites', snip: [WR, 'warmhouse', 'sprite', (s) => obj(s, 'spring_steam').sprite],
-    film: { scenario: WR, view: 'warmhouse', crop: [80, 150, 640], lead: 0.2, seconds: 5, poster: 2.5 } },
+    film: { adventure: WR, view: 'warmhouse', crop: [80, 150, 640], lead: 0.2, seconds: 5, poster: 2.5 } },
   { key: 'cctv', family: 'look', keys: ['cctv', 'screen_feed', 'patrol_near'], title: 'Live camera feeds',
     what: 'view.cctv shows other rooms live, one camera at a time (object.screen_feed puts one inside a painted monitor): flick through the feeds and learn the ship.',
     doc: 'security-feeds-viewcctv', snip: [HV, 'act1_security_cctv', 'cctv', (s) => view(s, 'act1_security_cctv').cctv],
@@ -311,11 +311,11 @@ const FEATURES = [
   { key: 'pixel_art', family: 'look', keys: ['pixel_art'], title: 'Real pixel art',
     what: 'setting.pixel_art draws the game on its own pixel grid (480x270 here), scaled by whole pixels, never blurred.',
     doc: 'pixel-art', snip: [BM, null, 'pixel_art', (s) => s.setting.pixel_art],
-    film: { scenario: BM, view: 'chow_hall', pixel: true, settle: 9, still: true, crop: [20, 300, 300], lead: 0, seconds: 1, poster: 0.5, nearest: true } },
+    film: { adventure: BM, view: 'chow_hall', pixel: true, settle: 9, still: true, crop: [20, 300, 300], lead: 0, seconds: 1, poster: 0.5, nearest: true } },
   { key: 'grain', family: 'look', keys: ['sprite_grain', 'sprite_filter', 'filter'], title: 'Sprites lit like the room',
     what: 'sprite_filter tints every sprite to the room\'s light, and sprite_grain lays the painting\'s paper grain over flat sprite art.',
     doc: 'setting--views', snip: [TL, null, null, (s) => ({ sprite_grain: s.setting.sprite_grain, filter: obj(s, s.objects.find((o) => o.sprite?.filter).id).sprite.filter })],
-    film: { scenario: TL, view: 'attic', still: true, crop: [500, 330, 340], lead: 0, seconds: 1, poster: 0.5 } },
+    film: { adventure: TL, view: 'attic', still: true, crop: [500, 330, 340], lead: 0, seconds: 1, poster: 0.5 } },
   { key: 'music', family: 'look', keys: ['music', 'music_variants', 'ambient_audio', 'sounds', 'play_sound'], demo: 'music', data: (s) => ({ flag: s.setting.music_variants[0].when[0].flag, music: s.setting.music_variants[0].music.split('/').pop(), base: view(s, 'act1_stasis_hold').music?.split('/').pop() ?? s.setting.music?.split('/').pop() }), title: 'Music that follows the story',
     what: 'Each room has its music and ambient bed; music_variants switch to another piece while a condition holds, the alarm theme while the hunters are out.',
     doc: 'setting--views', snip: [HV, null, 'music_variants', (s) => s.setting.music_variants] },
@@ -335,11 +335,11 @@ const FEATURES = [
   { key: 'passwords', family: 'help', keys: ['passwords', 'reveal_when'], title: 'Codes for a milestone',
     what: 'setting.passwords: reach a milestone and the game shows a code; type it on the card next time to start right there.',
     doc: 'passwords-settingpasswords', snip: [BM, null, null, (s) => s.setting.passwords[0]],
-    film: { scenario: BM, view: 'cell', pixel: true, full: true, hud: true, settle: 9, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, pressText: 'Enter a code' }], lead: 0, seconds: 1.2, poster: 1 } },
+    film: { adventure: BM, view: 'cell', pixel: true, full: true, hud: true, settle: 9, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, pressText: 'Enter a code' }], lead: 0, seconds: 1.2, poster: 1 } },
   { key: 'saves', family: 'help', keys: ['saves'], title: 'Save and restore',
     what: 'setting.saves (on by default): five slots and an autosave on every room change, Restore on a death card, Continue on the adventure\'s card.',
     doc: 'saved-games-settingsaves', snip: [WR, null, null, null, '"setting": {\n  "saves": true\n}\n\nOn by default: every adventure saves,\nwith nothing to write. false turns it off.'],
-    film: { scenario: WR, view: 'den', full: true, hud: true, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, press: '[data-save-open]' }], lead: 0, seconds: 1.2, poster: 1 } },
+    film: { adventure: WR, view: 'den', full: true, hud: true, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, press: '[data-save-open]' }], lead: 0, seconds: 1.2, poster: 1 } },
   { key: 'coop', family: 'help', keys: ['coop'], demo: 'coop', poster: 'exits', title: 'Play together',
     what: 'Up to four players share one game: the host\'s engine decides, every screen follows, and each player\'s cursor shows its verb and what a click would do.',
     doc: null, snip: [WR, null, null, null, 'Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.'] },
@@ -349,8 +349,8 @@ const FEATURES = [
 // The lists are BuildMatrix.tsx's own (EFFECTS, CONDITIONS, PLANNED, PATTERNS: the ones the header counts and
 // tools/check-docs.mjs keeps in step with the schema), so --check fails the moment one has no tile. A tile either
 // takes over a feature above (`from`: its clip, still or diagram, its JSON and its words; the feature then leaves
-// More), or shows a real use found in the games (`at`: [scenario, object, verb, item] or found by itself, read from
-// that scenario.json now) drawn as a diagram, or, for the few no game uses yet, a short `example` marked as one.
+// More), or shows a real use found in the games (`at`: [adventure, object, verb, item] or found by itself, read from
+// that adventure.json now) drawn as a diagram, or, for the few no game uses yet, a short `example` marked as one.
 const MATRIX = fs.readFileSync(path.join(ROOT, 'client/src/components/BuildMatrix.tsx'), 'utf8');
 const unq = (q, s) => s.replace(new RegExp(`\\\\${q}`, 'g'), q);
 /** One of BuildMatrix's [name, meaning] lists (the same lines check-docs.mjs reads). */
@@ -368,7 +368,7 @@ const M_PATTERNS = (() => {
   return [...body.matchAll(/\[\s*(\d+)\s*,\s*'((?:\\.|[^'])*)'\s*,\s*(['"])((?:\\.|(?!\3).)*)\3\s*\]/g)].map((m) => [Number(m[1]), unq("'", m[2]), unq(m[3], m[4])]);
 })();
 
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'scenarios/manifest.json'), 'utf8'));
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'adventures/manifest.json'), 'utf8'));
 const FW = 'follow-the-water', MG = 'wreck-of-the-marguerite', AB = 'as-big-as-it-looks', MP = 'moon-in-the-millpond';
 // where a use is looked for first: the small games read best in a tile
 const SEARCH = [TL, HM, WR, MP, AB, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x));
@@ -426,7 +426,7 @@ function findUse(type, kind, at) {
   const order = at ? [at[0]] : SEARCH;
   // first an interaction a player clicks, in any game; then anywhere (an event, a view's entry, an item, a hint)
   for (const sid of order) {
-    const s = scenario(sid);
+    const s = adventure(sid);
     for (const o of s.objects) {
       if (at && at[1] && o.id !== at[1]) continue;
       for (const i of o.interactions ?? []) {
@@ -439,7 +439,7 @@ function findUse(type, kind, at) {
   }
   if (at && at[1]) return null;
   for (const sid of order) {
-    const s = scenario(sid);
+    const s = adventure(sid);
     const hit = findIn(s, (x) => x.type === type);
     if (hit) return { sid, s, hit };
   }
@@ -548,7 +548,7 @@ const PATTERN_GLYPHS = {
   21: 'moon', 22: 'gear', 23: 'bolt', 24: 'perspective', 25: 'scales', 26: 'pair', 27: 'oneway', 28: 'mask', 29: 'ripples', 30: 'hourglass',
 };
 
-/** The SCENARIO_SCHEMA heading of a pattern (Pattern N: The …). */
+/** The ADVENTURE_SCHEMA heading of a pattern (Pattern N: The …). */
 const patternDoc = (n, anchors) => [...anchors].find((a) => a.startsWith(`pattern-${n}-`)) ?? 'design-patterns';
 
 // ---- arguments ------------------------------------------------------------------------------------------------------
@@ -569,23 +569,23 @@ const todo = FEATURES.filter((f) => f.film && (!only || only.has(f.key)));
 if (only && [...only].some((k) => !keys.has(k) || !FEATURES.find((f) => f.key === k).film)) { console.error(`unknown or unfilmed key in --only: ${opt.only}`); process.exit(1); }
 
 // ---- the index ------------------------------------------------------------------------------------------------------
-const scenarioOf = (f) => f.film?.scenario ?? f.snip[0];
-const roomName = (id, v) => (v ? view(scenario(id), v)?.name || v : 'the whole game');
+const adventureOf = (f) => f.film?.adventure ?? f.snip[0];
+const roomName = (id, v) => (v ? view(adventure(id), v)?.name || v : 'the whole game');
 const files = (f) => (!f.film ? [] : f.film.still ? [`${f.key}.webp`] : ['webm', 'mp4', 'webp'].map((x) => `${f.key}.${x}`));
 
 /** A feature's tile, as it shows in More (or as the media and words a toolbox tile takes over). */
 function featureTile(f) {
-  // [scenario, view, key, get] reads the snippet from the scenario; a fifth entry is words instead, for a feature
+  // [adventure, view, key, get] reads the snippet from the adventure; a fifth entry is words instead, for a feature
   // that needs no JSON (saves are on by default, co-op is the lobby's)
   const [sid, sview, skey, get, literal] = f.snip;
-  const value = literal ?? get(scenario(sid));
-  if (value === undefined || value === null) throw new Error(`${f.key}: its snippet is gone from ${sid}/scenario.json`);
-  const filmedIn = f.film ? scenarioOf(f) : sid;
+  const value = literal ?? get(adventure(sid));
+  if (value === undefined || value === null) throw new Error(`${f.key}: its snippet is gone from ${sid}/adventure.json`);
+  const filmedIn = f.film ? adventureOf(f) : sid;
   const kind = f.film ? (f.film.still ? 'still' : 'clip') : 'demo';
   const t = {
     key: f.key, family: 'more', group: GROUPS[f.family], kind, keys: f.keys, title: f.title, what: f.what,
-    scenario: filmedIn, showcase: scenario(filmedIn).metadata?.title || filmedIn, room: roomName(filmedIn, f.film ? f.film.view : sview),
-    doc: f.doc, snippet: { text: literal ?? snippetText(skey, value), note: !!literal, from: `${scenario(sid).metadata?.title || sid}${sview ? ` · ${roomName(sid, sview)}` : ''}` },
+    adventure: filmedIn, showcase: adventure(filmedIn).metadata?.title || filmedIn, room: roomName(filmedIn, f.film ? f.film.view : sview),
+    doc: f.doc, snippet: { text: literal ?? snippetText(skey, value), note: !!literal, from: `${adventure(sid).metadata?.title || sid}${sview ? ` · ${roomName(sid, sview)}` : ''}` },
   };
   Object.assign(t, mediaOf(f));
   return t;
@@ -596,27 +596,27 @@ function mediaOf(f) {
   if (f.film && !f.film.still) return { kind: 'clip', webm: `/menu/clips/${f.key}.webm`, mp4: `/menu/clips/${f.key}.mp4`, poster: `/menu/clips/${f.key}.webp` };
   if (f.film) return { kind: 'still', poster: `/menu/clips/${f.key}.webp` };
   const m = { kind: 'demo', demo: f.demo };
-  if (f.data) m.data = f.data(scenario(sid));
+  if (f.data) m.data = f.data(adventure(sid));
   if (f.poster) m.poster = `/menu/clips/${f.poster}.webp`;
   if (f.icons) {
     const [iid, ids] = f.icons;
-    m.icons = ids.map((id) => ({ id, name: item(scenario(iid), id).name, src: `/scenarios/${iid}/${item(scenario(iid), id).icon_file}` }));
+    m.icons = ids.map((id) => ({ id, name: item(adventure(iid), id).name, src: `/adventures/${iid}/${item(adventure(iid), id).icon_file}` }));
   }
   return m;
 }
 const feature = (key) => { const f = FEATURES.find((x) => x.key === key); if (!f) throw new Error(`no feature ${key}`); return f; };
-const titleOf = (sid) => scenario(sid).metadata?.title || sid;
+const titleOf = (sid) => adventure(sid).metadata?.title || sid;
 
-/** An interaction picked by [scenario, object, verb, item, n] (n: the n-th that matches). */
+/** An interaction picked by [adventure, object, verb, item, n] (n: the n-th that matches). */
 function pickInteraction([sid, oid, verb, it, n = 0]) {
-  const s = scenario(sid), o = obj(s, oid);
+  const s = adventure(sid), o = obj(s, oid);
   const i = (o?.interactions ?? []).filter((x) => (!verb || x.verb === verb) && (!it || x.item === it))[n];
   if (!i) throw new Error(`${sid}: no ${verb ?? ''} interaction${it ? ` with ${it}` : ''} on ${oid}`);
   return { sid, s, o, i, view: roomOfObject(s, oid) };
 }
-/** Where a real use sits, as a tile's scenario, room and "from" line. */
-const placeOf = (sid, vid) => ({ scenario: sid, showcase: titleOf(sid), room: vid ? roomName(sid, vid) : 'the whole game', from: `${titleOf(sid)}${vid ? ` · ${roomName(sid, vid)}` : ''}` });
-const EXAMPLE_PLACE = { scenario: null, showcase: EX, room: 'a short example', from: 'An example (no game uses it yet)' };
+/** Where a real use sits, as a tile's adventure, room and "from" line. */
+const placeOf = (sid, vid) => ({ adventure: sid, showcase: titleOf(sid), room: vid ? roomName(sid, vid) : 'the whole game', from: `${titleOf(sid)}${vid ? ` · ${roomName(sid, vid)}` : ''}` });
+const EXAMPLE_PLACE = { adventure: null, showcase: EX, room: 'a short example', from: 'An example (no game uses it yet)' };
 
 /** One tile for a working effect or condition. */
 function typeTile(kind, type, meaning) {
@@ -654,7 +654,7 @@ function typeTile(kind, type, meaning) {
     const yes = firstLine(u.i?.then ?? holder?.then ?? holder?.effects ?? holder) ?? holder?.text ?? null;
     data = { cond: condLabel(u.hit.node), verb: u.i?.verb ?? null, obj: u.o?.name ?? null, yes, no: no ?? firstLine(holder?.else) ?? null };
   }
-  return { ...base, sub: meaning, what: meaning, scenario: pl.scenario, showcase: pl.showcase, room: pl.room, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
+  return { ...base, sub: meaning, what: meaning, adventure: pl.adventure, showcase: pl.showcase, room: pl.room, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
     snippet: { text: snippetText(sn.key, sn.value), note: false, from: pl.from } };
 }
 
@@ -666,7 +666,7 @@ function patternTile([n, name, meaning], anchors) {
     kind: 'demo', demo: 'pattern', data: { n, glyph: PATTERN_GLYPHS[n], ...spec.shape } };
   let pl, value, note = false;
   if (spec.example) { pl = EXAMPLE_PLACE; value = spec.example; note = true; }
-  else if (spec.snip) { const [sid, vid, , get] = spec.snip; pl = placeOf(sid, vid); value = get(scenario(sid)); }
+  else if (spec.snip) { const [sid, vid, , get] = spec.snip; pl = placeOf(sid, vid); value = get(adventure(sid)); }
   else if (spec.type) {
     const u = findUse(spec.type, 'effect', spec.at);
     if (!u) throw new Error(`pattern ${n}: no ${spec.type} in ${spec.at?.[0]}`);
@@ -678,7 +678,7 @@ function patternTile([n, name, meaning], anchors) {
     value = { verb, ...(it ? { item: it } : {}), ...(when?.length ? { when } : {}), then: then.length > 3 ? [...then.slice(0, 3), { __raw: `… ${then.length - 3} more` }] : then };
   }
   if (value === undefined || value === null) throw new Error(`pattern ${n}: its snippet is gone`);
-  const t = { ...base, scenario: pl.scenario, showcase: pl.showcase, room: pl.room, snippet: { text: snippetText(null, value), note, from: pl.from } };
+  const t = { ...base, adventure: pl.adventure, showcase: pl.showcase, room: pl.room, snippet: { text: snippetText(null, value), note, from: pl.from } };
   if (note) t.example = true;
   if (spec.look) Object.assign(t, mediaOf(feature(spec.look)), { look: spec.look });
   return t;
@@ -720,7 +720,7 @@ function writeIndex() {
 
 /** The doc anchors the reader makes (DocsViewer's slug: GitHub's, for h1-h3). */
 function docAnchors() {
-  const md = fs.readFileSync(path.join(ROOT, 'docs/SCENARIO_SCHEMA.md'), 'utf8').replace(/```[\s\S]*?```/g, '');
+  const md = fs.readFileSync(path.join(ROOT, 'docs/ADVENTURE_SCHEMA.md'), 'utf8').replace(/```[\s\S]*?```/g, '');
   const seen = new Map(), out = new Set();
   for (const m of md.matchAll(/^(#{1,3}) (.+)$/gm)) {
     const text = m[2].replace(/`/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '');
@@ -737,9 +737,9 @@ function check() {
   try { index = buildIndex(); } catch (e) { bad.push(String(e.message)); }
   if (index.length) bad.push(...coverage(index));
   const anchors = docAnchors();
-  for (const t of index) if (t.doc && !anchors.has(t.doc)) bad.push(`${t.key}: no heading #${t.doc} in docs/SCENARIO_SCHEMA.md`);
+  for (const t of index) if (t.doc && !anchors.has(t.doc)) bad.push(`${t.key}: no heading #${t.doc} in docs/ADVENTURE_SCHEMA.md`);
   for (const f of FEATURES) {
-    if (f.doc && !anchors.has(f.doc)) bad.push(`${f.key}: no heading #${f.doc} in docs/SCENARIO_SCHEMA.md`);
+    if (f.doc && !anchors.has(f.doc)) bad.push(`${f.key}: no heading #${f.doc} in docs/ADVENTURE_SCHEMA.md`);
     for (const x of files(f)) if (!fs.existsSync(path.join(OUT, x))) bad.push(`${f.key}: ${x} is missing (film it: --only ${f.key})`);
     if (f.poster && !fs.existsSync(path.join(OUT, `${f.poster}.webp`))) bad.push(`${f.key}: its backdrop ${f.poster}.webp is missing`);
   }
@@ -770,7 +770,7 @@ const work = opt.keep ? path.resolve(opt.keep) : fs.mkdtempSync(path.join(os.tmp
 fs.mkdirSync(OUT, { recursive: true });
 
 async function film(browser, f) {
-  const m = f.film, sc = scenarioOf(f);
+  const m = f.film, sc = adventureOf(f);
   const frames = path.join(work, f.key);
   fs.rmSync(frames, { recursive: true, force: true });
   fs.mkdirSync(frames, { recursive: true });
@@ -782,7 +782,7 @@ async function film(browser, f) {
   await page.goto(`${opt.base}/?play=${encodeURIComponent(sc)}&view=${encodeURIComponent(m.view)}&skipIntro${m.patrols ? '' : '&noPatrols'}${m.full ? '' : '&framed'}`);
   await page.waitForFunction(() => window.__engine && window.__playerClick, null, { timeout: 30000 });
   await page.waitForTimeout((m.settle ?? 3) * 1000);      // the room settles (walk-in, a wake-up, opening lines)
-  const setup = typeof m.setup === 'function' ? m.setup(scenario(sc)) : m.setup;
+  const setup = typeof m.setup === 'function' ? m.setup(adventure(sc)) : m.setup;
   await page.evaluate(({ setup, at, quiet }) => {
     const e = window.__engine;
     e.dismissMessages?.(); e.cancelDelays?.();
@@ -823,7 +823,7 @@ async function film(browser, f) {
       if (st.examine) { await page.evaluate((it) => { window.__playerExamine(it); window.__bump?.(); }, st.examine); continue; }
       if (st.effects) {
         // `{__from: key}`: the effect the tile's own snippet shows (a line that really is in the game)
-        const effs = st.effects.map((x) => (x.__from ? FEATURES.find((y) => y.key === x.__from).snip[3](scenario(sc)) : x));
+        const effs = st.effects.map((x) => (x.__from ? FEATURES.find((y) => y.key === x.__from).snip[3](adventure(sc)) : x));
         await page.evaluate((e) => { window.__engine.runEffects(e); window.__bump?.(); }, effs);
         continue;
       }
@@ -862,7 +862,7 @@ try {
     const frames = await film(browser, f);
     encode(f, frames);
     const kb = files(f).map((x) => `${x.split('.').pop()} ${(fs.statSync(path.join(OUT, x)).size / 1024).toFixed(0)} KB`).join(', ');
-    console.log(`  ${f.key}: ${scenarioOf(f)} / ${f.film.view}: ${kb}`);
+    console.log(`  ${f.key}: ${adventureOf(f)} / ${f.film.view}: ${kb}`);
   }
 } finally {
   await browser.close();

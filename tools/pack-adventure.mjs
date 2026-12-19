@@ -1,32 +1,32 @@
 #!/usr/bin/env node
 /**
- * Pack a scenario folder into an adventure package: one .zip the player opens with "Load an adventure file" on the
+ * Pack an adventure folder into an adventure package: one .zip the player opens with "Load an adventure file" on the
  * Community page (or drops onto it). The format Steam Workshop items will use.
  *
  * Usage:
- *   node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
+ *   node tools/pack-adventure.mjs adventures/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report]
  *                                [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--voice-kbps <N>]
  *                                [--budget <MB>] [--fail-over-budget]
  *
- * What goes in (inside one top folder named after the scenario id):
- *   - scenario.json
- *   - every file scenario.json references (any string naming an existing image, sound, video or font in the folder)
+ * What goes in (inside one top folder named after the adventure id):
+ *   - adventure.json
+ *   - every file adventure.json references (any string naming an existing image, sound, video or font in the folder)
  *   - design.md, README*, LICENSE*, and every CREDITS* file (they carry the attributions the licences ask for)
  * With --with-sources, the whole folder instead (scripts, raw/ and source/ art, design notes), minus caches.
  *
- * The validator (tools/validate-scenario.mjs, passed --views if given) runs first; if it finds errors, nothing is
- * written. --list prints every packed file. --report lists the asset files in the folder that scenario.json
+ * The validator (tools/validate-adventure.mjs, passed --views if given) runs first; if it finds errors, nothing is
+ * written. --list prints every packed file. --report lists the asset files in the folder that adventure.json
  * references and those it doesn't (left out of the package unless --with-sources), grouped by folder, with the
- * raw/ and source/ folders counted apart as source art. setting.dev_skip (testing shortcuts) is left out of the packed scenario.json;
+ * raw/ and source/ folders counted apart as source art. setting.dev_skip (testing shortcuts) is left out of the packed adventure.json;
  * setting.passwords ship, with any from_dev_skip copied into the password's effects.
  * Default output: packages/<id>.zip at the repository root.
  *
- * PNGs are shrunk in the PACKED COPIES only (the scenario's own files are never touched): tools/optimize-png.py
+ * PNGs are shrunk in the PACKED COPIES only (the adventure's own files are never touched): tools/optimize-png.py
  * re-encodes each one losslessly (oxipng or optipng if installed, else Pillow at zlib level 9 in the smallest exact
  * pixel format) and keeps it only if it is smaller AND decodes to exactly the same pixels. Results are cached by
  * content in packages/.png-cache/, so packing again is quick. --lossy also quantizes to 256 colours (pngquant if
  * installed, else Pillow): much smaller, but check the sprites in the game. --lossy-match <regex> quantizes only the PNGs
- * whose path in the scenario matches (e.g. '^sprites/(tilly|biscuit)_': the character sheets, drawn small, while the
+ * whose path in the adventure matches (e.g. '^sprites/(tilly|biscuit)_': the character sheets, drawn small, while the
  * state sprites laid over the painting stay pixel-identical so no seam shows); the rest stay lossless. --no-optimize packs the files as they are.
  * --compact-audio re-encodes the packed copies of sounds (ffmpeg, cached the same way): spoken lines (any file under a
  * voice/ folder) to mono MP3 at 48 kbps (--voice-kbps <N> sets the rate; given alone it turns --compact-audio on),
@@ -34,7 +34,7 @@
  * under 128 kbps are left alone. A copy is kept only if it is smaller. Like --lossy, listen to it in the game.
  * The package size is checked against a budget (default 10 MB, --budget <MB>); over it you get a warning listing the
  * biggest files, and with --fail-over-budget the command exits 1 (a showcase's make.py check uses it as a gate).
- * A scenario can keep its options in <scenario>/pack.json ({"args": [...]}), added after the command line's (which win);
+ * An adventure can keep its options in <adventure>/pack.json ({"args": [...]}), added after the command line's (which win);
  * --no-pack-json ignores the file. pack.json itself is never packed.
  */
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'fs';
@@ -44,7 +44,7 @@ import { deflateRawSync } from 'zlib';
 import * as zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { createHash } from 'crypto';
-import { ASSET, SOURCE_ART, walkFiles, referencedAssets } from './scenario-files.mjs';
+import { ASSET, SOURCE_ART, walkFiles, referencedAssets } from './adventure-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -52,13 +52,13 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const flag = (name) => args.includes(name);
 const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--views', '--budget', '--lossy-match', '--voice-kbps'].includes(args[i - 1]));
 if (!target) {
-  console.log('Usage: node tools/pack-scenario.mjs scenarios/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--voice-kbps <N>] [--budget <MB>] [--fail-over-budget] [--no-pack-json]');
+  console.log('Usage: node tools/pack-adventure.mjs adventures/<id> [--out file.zip] [--with-sources] [--views <prefix>] [--list] [--report] [--no-optimize] [--lossy] [--lossy-match <regex>] [--compact-audio] [--voice-kbps <N>] [--budget <MB>] [--fail-over-budget] [--no-pack-json]');
   process.exit(1);
 }
 const dir = resolve(target.endsWith('.json') ? dirname(target) : target);
-const jsonPath = join(dir, 'scenario.json');
-if (!existsSync(jsonPath)) { console.error(`No scenario.json in ${dir}`); process.exit(1); }
-// A scenario's own packing options: <scenario>/pack.json {"args": ["--compact-audio", ...]} is added after the command
+const jsonPath = join(dir, 'adventure.json');
+if (!existsSync(jsonPath)) { console.error(`No adventure.json in ${dir}`); process.exit(1); }
+// An adventure's own packing options: <adventure>/pack.json {"args": ["--compact-audio", ...]} is added after the command
 // line's (a flag given on the command line wins, since options are read from the first occurrence), so every route to
 // a package (make.py pack, this tool by hand, a CI job) packs it the same way. --no-pack-json ignores it.
 const packJson = join(dir, 'pack.json');
@@ -69,7 +69,7 @@ if (existsSync(packJson) && !flag('--no-pack-json')) {
 }
 
 // ---- 1. the validator is the gate ---------------------------------------------------------------------------
-const vArgs = [join(ROOT, 'tools/validate-scenario.mjs'), jsonPath];
+const vArgs = [join(ROOT, 'tools/validate-adventure.mjs'), jsonPath];
 if (opt('--views')) vArgs.push('--views', opt('--views'));
 const v = spawnSync(process.execPath, vArgs, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const summary = (v.stdout || '').trim().split('\n').pop();
@@ -81,18 +81,18 @@ if (v.status !== 0) {
 console.log(`validator: ${summary}`);
 
 // ---- 2. which files ----------------------------------------------------------------------------------------
-const scenario = JSON.parse(readFileSync(jsonPath, 'utf8'));
-const id = scenario.metadata?.id || basename(dir);
+const adventure = JSON.parse(readFileSync(jsonPath, 'utf8'));
+const id = adventure.metadata?.id || basename(dir);
 const DOCS = /^(design\.md|readme(\.\w+)?|license(\.\w+)?|credits(\.\w+)?)$/i;
 
-const files = new Set(['scenario.json']);
+const files = new Set(['adventure.json']);
 const walkAll = (d, cb) => walkFiles(d, cb);
-const devSkips = scenario.setting?.dev_skip ? [].concat(scenario.setting.dev_skip).length : 0;
+const devSkips = adventure.setting?.dev_skip ? [].concat(adventure.setting.dev_skip).length : 0;
 if (devSkips) {
-  console.log(`setting.dev_skip: ${devSkips} testing shortcut(s) left out of the packed scenario.json (the repo's copy keeps them for ?dev and softlock-search --from-dev-skip).`);
+  console.log(`setting.dev_skip: ${devSkips} testing shortcut(s) left out of the packed adventure.json (the repo's copy keeps them for ?dev and softlock-search --from-dev-skip).`);
 }
-// every asset file scenario.json names (always worked out: --report needs it even with --with-sources)
-const { referenced, missing } = referencedAssets(scenario, dir);
+// every asset file adventure.json names (always worked out: --report needs it even with --with-sources)
+const { referenced, missing } = referencedAssets(adventure, dir);
 if (flag('--report')) {
   const all = [];
   walkAll(dir, (p, name) => { if (ASSET.test(name)) all.push(relative(dir, p).split(sep).join('/')); });
@@ -107,7 +107,7 @@ if (flag('--report')) {
   };
   const srcArt = unref.filter((r) => SRC.test(r)), other = unref.filter((r) => !SRC.test(r));
   console.log(`\nreport: ${all.length} asset files in the folder`);
-  console.log(`  referenced by scenario.json: ${referenced.size} (${mbs(size([...referenced]))})`);
+  console.log(`  referenced by adventure.json: ${referenced.size} (${mbs(size([...referenced]))})`);
   for (const [k, l] of group([...referenced])) console.log(`    ${k.padEnd(40)} ${String(l.length).padStart(4)}  ${mbs(size(l))}`);
   console.log(`  unreferenced source art (raw/, source/, edit_raw/, edit_masks/): ${srcArt.length} (${mbs(size(srcArt))})`);
   for (const [k, l] of group(srcArt)) console.log(`    ${k.padEnd(40)} ${String(l.length).padStart(4)}  ${mbs(size(l))}`);
@@ -144,7 +144,7 @@ const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 // ---- 3a. shrink the packed copies of PNGs (lossless unless --lossy; cached by content) ----------------------
 const sortedPre = [...files];
 const packed = new Map();   // rel -> Buffer to pack instead of the file on disk
-// the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed scenario.json goes without them
+// the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed adventure.json goes without them
 if (devSkips) {
   const shipped = JSON.parse(readFileSync(jsonPath, 'utf8'));
   // passwords (setting.passwords) do ship: one built on a shortcut (from_dev_skip) gets the shortcut's effects copied in
@@ -152,7 +152,7 @@ if (devSkips) {
   if (Array.isArray(shipped.setting.passwords)) shipped.setting.passwords = shipped.setting.passwords.map(({ from_dev_skip, ...p }) =>
     (from_dev_skip == null ? p : { ...p, effects: [...(skips[from_dev_skip]?.effects ?? []), ...(p.effects ?? [])] }));
   delete shipped.setting.dev_skip;
-  packed.set('scenario.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
+  packed.set('adventure.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
 }
 if (!flag('--no-optimize')) {
   const lossyRe = opt('--lossy-match') ? new RegExp(opt('--lossy-match')) : null;
@@ -211,7 +211,7 @@ if (flag('--compact-audio') || opt('--voice-kbps') !== undefined) {
     let args;
     if (voice) args = ['-ac', '1', '-b:a', `${voiceKbps}k`];
     else { const { ch, br } = probe(src); if (br <= 132000) continue; args = ['-ac', String(ch), '-b:a', '128k']; }
-    // a voice clip keeps its path (scenario.json names it), so it stays an .mp3 only if it was one
+    // a voice clip keeps its path (adventure.json names it), so it stays an .mp3 only if it was one
     if (voice && !/\.mp3$/i.test(rel)) continue;
     const key = createHash('sha1').update(data).digest('hex') + '-' + args.join('');
     const c = join(cacheDir, key + '.mp3');
@@ -227,7 +227,7 @@ if (flag('--compact-audio') || opt('--voice-kbps') !== undefined) {
   if (before) console.log(`sounds: ${(before / 1048576).toFixed(2)} MB → ${(after / 1048576).toFixed(2)} MB (${n} re-encoded: voices mono ${voiceKbps} kbps, music 128 kbps; listen to them in the game)`);
 }
 
-const sorted = [...files].sort((a, b) => (a === 'scenario.json' ? -1 : b === 'scenario.json' ? 1 : a.localeCompare(b)));
+const sorted = [...files].sort((a, b) => (a === 'adventure.json' ? -1 : b === 'adventure.json' ? 1 : a.localeCompare(b)));
 const locals = [], centrals = [];
 let offset = 0, rawTotal = 0;
 for (const rel of sorted) {

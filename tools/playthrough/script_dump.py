@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Every player-facing line in a scenario, with where it lives and when it shows: what the review panel and the script
+"""Every player-facing line in an adventure, with where it lives and when it shows: what the review panel and the script
 audits read. A Facts section groups, per item, every sentence that names it with a side, a colour or a number (for
 the script audit: contradictions such as a tag's marks on its back in one line and its front in another). It ends with
 the item x object matrix (tools/lint/item-coverage.mjs): per room, which held item each
 thing answers with a line of its own (Y) and which get only the generic fallback (.).
 
-    python3 tools/playthrough/script_dump.py <scenario-id> <out.md>
+    python3 tools/playthrough/script_dump.py <adventure-id> <out.md>
 """
 import collections, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -126,7 +126,7 @@ def main(argv):
         for name, sents in fx:
             out.append(f'### {name}')
             out += [f'- {t} ({w})' for w, t in sents] + ['']
-    cv = item_matrix(os.path.join(_scn.ROOT, 'scenarios', argv[0], 'scenario.json'))
+    cv = item_matrix(os.path.join(_scn.ROOT, 'adventures', argv[0], 'adventure.json'))
     if cv:
         out += ['', '## Items × objects', '',
                 f"{cv['covered']} of {cv['pairs']} pairs answer use_item ({round(100 * cv['covered'] / max(1, cv['pairs']))}%). "

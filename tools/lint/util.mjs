@@ -1,4 +1,4 @@
-// Shared helpers for the lint modules (tools/lint/*.mjs). Each module exports check(scenario, ctx) -> warnings[];
+// Shared helpers for the lint modules (tools/lint/*.mjs). Each module exports check(adventure, ctx) -> warnings[];
 // ctx = { prefix, objOf, viewOf } (index.mjs builds it).
 
 /** Effect lists nested in an effect: branches, delays, beats, dialogue choices, a pose's `then` and its steps' `effects`. */

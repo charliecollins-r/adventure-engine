@@ -8,10 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'fs';
-import { scenario, run, obj, door, pickup, has, flagIs, setFlag, addItem, removeItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
+import { adventure, run, obj, door, pickup, has, flagIs, setFlag, addItem, removeItem, hide, go, msg, win, tmpFile } from './softlock-search-fixtures.mjs';
 
 // hall: a key opens the study; study: a lever opens the vault; vault: the chest wins. Shortcuts listed latest first.
-const vaultGame = ({ well = false, cheat = false } = {}) => scenario({
+const vaultGame = ({ well = false, cheat = false } = {}) => adventure({
   views: [{ id: 'hall', objects: ['key', 'study_door', ...(well ? ['well'] : [])] }, { id: 'study', objects: ['lever', 'vault_door', 'hall_door'] }, { id: 'vault', objects: ['chest', 'study_back'] }],
   items: ['brass_key'],
   objects: [
@@ -98,7 +98,7 @@ test('--summary-json and the memory line', () => {
   assert.match(r.out, /peak memory [\d.]+ GB/);
 });
 
-test('a scenario without shortcuts says so', () => {
+test('an adventure without shortcuts says so', () => {
   const sc = vaultGame(); delete sc.setting.dev_skip;
   const r = run(sc, '--milestones');
   assert.equal(r.code, 1);
@@ -109,7 +109,7 @@ test('--goal skip:N: an item fact holds while the player has what the item turns
   // hall: a rope and a hook make a grapple (a combination); the grapple is swapped for a pass at the guard, which the
   // gate takes (setting "through"). The shortcut holds the rope: making the grapple first, or trading it, or using
   // the pass, is the same progress, not a missed milestone.
-  const sc = scenario({
+  const sc = adventure({
     views: [{ id: 'hall', objects: ['rope', 'hook', 'guard', 'gate'] }, { id: 'yard', objects: ['exit'] }],
     items: ['rope_coil', 'iron_hook', 'grapple', 'pass'],
     combinations: [{ items: ['rope_coil', 'iron_hook'], result: 'grapple', consumes: true }],

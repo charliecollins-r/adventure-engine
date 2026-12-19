@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Write a scenario's walkthrough.md from its playthrough route (route.json), in the order a person plays it.
+"""Write an adventure's walkthrough.md from its playthrough route (route.json), in the order a person plays it.
 
-    python3 tools/playthrough/walkthrough.py <scenario-id> [log.md] [options]
+    python3 tools/playthrough/walkthrough.py <adventure-id> [log.md] [options]
 
-      --route FILE        the route (default scenarios/<id>/scripts/playthrough/route.json)
-      --out FILE          where to write (default scenarios/<id>/walkthrough.md; - for stdout)
+      --route FILE        the route (default adventures/<id>/scripts/playthrough/route.json)
+      --out FILE          where to write (default adventures/<id>/walkthrough.md; - for stdout)
       --intro TEXT        the paragraph under the title (default: a generic spoiler note)
       --people-like ID    objects drawn in the same visual.color as this one are people: "Talk to Ruiz", not "the Ruiz"
       --wait-text TEXT    how a waitcycle step reads (default "Wait until the <cycle> is <phase>.")
@@ -20,8 +20,8 @@ import _scn
 VERB = {'look': 'Look at', 'hand': 'Use your hand on', 'talk': 'Talk to', 'move': 'Walk to'}
 
 
-def build(scenario_id, log=None, route_file=None, intro=None, people_like=None, wait_text=None):
-    S, s, title = _scn.load(scenario_id)
+def build(adventure_id, log=None, route_file=None, intro=None, people_like=None, wait_text=None):
+    S, s, title = _scn.load(adventure_id)
     route = json.load(open(route_file or os.path.join(S, 'scripts', 'playthrough', 'route.json'), encoding='utf-8'))
     obj = {o['id']: o.get('name', o['id']) for o in s.get('objects', [])}
     item = {i['id']: i.get('name', i['id']) for i in s.get('items', [])}
@@ -86,11 +86,11 @@ def build(scenario_id, log=None, route_file=None, intro=None, people_like=None, 
 
 def main(argv):
     p = argparse.ArgumentParser(description='Write walkthrough.md from a playthrough route.')
-    p.add_argument('scenario'); p.add_argument('log', nargs='?')
+    p.add_argument('adventure'); p.add_argument('log', nargs='?')
     p.add_argument('--route'); p.add_argument('--out'); p.add_argument('--intro')
     p.add_argument('--people-like'); p.add_argument('--wait-text')
     a = p.parse_args(argv)
-    text, steps, S = build(a.scenario, a.log, a.route, a.intro, a.people_like, a.wait_text)
+    text, steps, S = build(a.adventure, a.log, a.route, a.intro, a.people_like, a.wait_text)
     if a.out == '-':
         sys.stdout.write(text); return
     dest = a.out or os.path.join(S, 'walkthrough.md')

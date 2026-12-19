@@ -28,7 +28,7 @@
 // metadata.lint.item_affinity ({"magnet": ["lantern", "tin_soldiers"]}: an item → objects a player will surely try it
 // on) that has no answer. Everything else is information: coverage() and format() (the validator prints it under
 // --showcase), and the CLI:
-//   node tools/lint/item-coverage.mjs <scenario.json> [--views prefix] [--exclude prefix] [--json] [--all] [--all-rooms]
+//   node tools/lint/item-coverage.mjs <adventure.json> [--views prefix] [--exclude prefix] [--json] [--all] [--all-rooms]
 // (--all-rooms keeps the pairs in rooms that open only after the item is spent.)
 import { deep, list } from './util.mjs';
 
@@ -253,7 +253,7 @@ export function format(cv, { all = false, n = 6 } = {}) {
     const miss = r.pairs.filter((p) => !p.covered && !p.half).map((p) => p.object);
     out.push(`  ${r.item}: ${r.c}/${r.pairs.length}${miss.length ? `; fallback only on ${all ? miss.join(', ') : list(miss, 6)}` : ''}`);
   }
-  if (!all && rows.length > n) out.push(`  … ${rows.length - n} more item(s) (all: node tools/lint/item-coverage.mjs <scenario.json> --all)`);
+  if (!all && rows.length > n) out.push(`  … ${rows.length - n} more item(s) (all: node tools/lint/item-coverage.mjs <adventure.json> --all)`);
   return out.join('\n');
 }
 
@@ -265,7 +265,7 @@ export function check(s, ctx = {}) {
     out.push(`item coverage: ${pct(cv.ratio)} of item × thing pairs answer use_item in a one-room game (under ${pct(COVERAGE_MIN)}; the player tries everything on everything): most fallbacks on ${list(worst.map((r) => `${r.item} (${r.miss})`), 5)}. Give the likely tries a line of their own (U(item, M("...")))`);
   }
   const low = (cv.persons || []).filter((r) => r.pairs && r.ratio < PERSON_MIN).sort((a, b) => a.ratio - b.ratio);
-  if (low.length) out.push(`item coverage: ${low.length} person(s) answer under ${pct(PERSON_MIN)} of the items tried on them with anything but the generic fallback: ${list(low.map((r) => `${r.object} (${pct(r.ratio)} of ${r.pairs})`), 6)}. Give each one fallbacks.use_item in his own voice ("{item}? Put that away.") or lines for the likely items (SCENARIO_SCHEMA → object fallbacks)`);
+  if (low.length) out.push(`item coverage: ${low.length} person(s) answer under ${pct(PERSON_MIN)} of the items tried on them with anything but the generic fallback: ${list(low.map((r) => `${r.object} (${pct(r.ratio)} of ${r.pairs})`), 6)}. Give each one fallbacks.use_item in his own voice ("{item}? Put that away.") or lines for the likely items (ADVENTURE_SCHEMA → object fallbacks)`);
   const aff = s.metadata?.lint?.item_affinity || {};
   const objIds = new Set((s.objects || []).map((o) => o.id));
   const missing = [];
@@ -282,7 +282,7 @@ export function check(s, ctx = {}) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { readFileSync } = await import('fs');
   const a = process.argv.slice(2);
-  if (!a[0]) { console.log('Usage: node tools/lint/item-coverage.mjs <scenario.json> [--views prefix] [--exclude prefix] [--json] [--all]'); process.exit(1); }
+  if (!a[0]) { console.log('Usage: node tools/lint/item-coverage.mjs <adventure.json> [--views prefix] [--exclude prefix] [--json] [--all]'); process.exit(1); }
   const opt = (k) => (a.indexOf(k) >= 0 ? a[a.indexOf(k) + 1] : '');
   const s = JSON.parse(readFileSync(a[0], 'utf8'));
   const ctx = { prefix: opt('--views'), exclude: opt('--exclude'), allRooms: a.includes('--all-rooms') };

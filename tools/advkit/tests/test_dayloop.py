@@ -1,11 +1,11 @@
-"""advkit.scenario.DayLoop and the showcase conventions (LINE, THEN, pocket, the score and view checks)."""
+"""advkit.adventure.DayLoop and the showcase conventions (LINE, THEN, pocket, the score and view checks)."""
 import unittest
 try:
     from . import _path  # noqa: F401
 except ImportError:
     import _path  # noqa: F401
-from advkit.scenario import *  # noqa: F401,F403
-from advkit.scenario import DayLoop, day_loop
+from advkit.adventure import *  # noqa: F401,F403
+from advkit.adventure import DayLoop, day_loop
 
 
 def holds(cond, flags):
@@ -214,9 +214,9 @@ class PaintedFacts(unittest.TestCase):
 
 
 class StatusLineGoals(unittest.TestCase):
-    """advkit.scenario.status_line: times x goals, a prefix, entries put first, a goal with its own times."""
+    """advkit.adventure.status_line: times x goals, a prefix, entries put first, a goal with its own times."""
     def test_goals_prefix_first(self):
-        from advkit.scenario import status_line
+        from advkit.adventure import status_line
         times = [{"when": [F("time", "night")], "text": "Night · Tomorrow: yard"}, {"when": [F("time", "night")], "text": "Night"}]
         plain = [t for t in times if "Tomorrow:" not in t["text"]]
         out = status_line(times, goals=[([F("sock")], "Out tonight", plain), ([F("bribed")], "Signal")],
@@ -230,7 +230,7 @@ class StatusLineGoals(unittest.TestCase):
         self.assertEqual(times[0]["text"], "Night · Tomorrow: yard")   # the input is left as it was
 
     def test_no_goals(self):
-        from advkit.scenario import status_line
+        from advkit.adventure import status_line
         self.assertEqual(status_line([{"when": [], "text": "Morning"}]), [{"when": [], "text": "Morning"}])
 
 

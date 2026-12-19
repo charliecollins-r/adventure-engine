@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Open an adventure package (.zip from tools/pack-scenario.mjs) in the running app, the way a player does
+ * Open an adventure package (.zip from tools/pack-adventure.mjs) in the running app, the way a player does
  * (Community page → Load an adventure file), and check that it plays from the package:
  *   - the first room's background, the sprites and the room sound come from blob: URLs and actually load/play;
- *   - nothing is fetched from /scenarios/<id>/ or /__package-missing/ after the package is opened;
+ *   - nothing is fetched from /adventures/<id>/ or /__package-missing/ after the package is opened;
  *   - no failed requests, no HTTP errors, no page errors.
  * Writes a screenshot. Needs the dev server (cd client && npm run dev) and Playwright.
  *
@@ -107,18 +107,18 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   for (const x of blobBgs.filter((x) => x.w === 0)) fail(`sprite did not decode: ${x.src}`);
   // name the package's sounds by matching sizes against the zip's files
   const entries = unzipSync(new Uint8Array(fs.readFileSync(zip)));
-  // the package's root is where scenario.json sits: the top of the zip, or inside one top folder (packageLoader.ts)
-  const [scenarioPath, scenarioBytes] = Object.entries(entries).find(([n]) => /^([^/]+\/)?scenario\.json$/.test(n));
-  const root = scenarioPath.slice(0, -'scenario.json'.length);
+  // the package's root is where adventure.json sits: the top of the zip, or inside one top folder (packageLoader.ts)
+  const [adventurePath, adventureBytes] = Object.entries(entries).find(([n]) => /^([^/]+\/)?adventure\.json$/.test(n));
+  const root = adventurePath.slice(0, -'adventure.json'.length);
   const bySize = {};
   for (const [n, d] of Object.entries(entries)) if (n.startsWith(root)) (bySize[d.length] ||= []).push(n.slice(root.length));
-  const scenario = JSON.parse(Buffer.from(scenarioBytes).toString('utf8'));
+  const adventure = JSON.parse(Buffer.from(adventureBytes).toString('utf8'));
   const sounds = seen.played.filter((s) => s.src);
   for (const s of sounds) if (s.size !== undefined) s.name = (bySize[s.size] || ['?']).join(' | ');
   // a playable prologue (setting.prologue) starts in its own view and holds the start view's sound back until it ends
-  const firstId = scenario.setting?.prologue?.view ?? scenario.setting?.initial_view ?? scenario.views[0].id;
-  const startView = scenario.views.find((v) => v.id === firstId) || scenario.views[0];
-  const roomSound = [startView.ambient_audio ?? (scenario.setting?.prologue ? [] : scenario.setting?.ambient_audio)].flat().filter(Boolean);
+  const firstId = adventure.setting?.prologue?.view ?? adventure.setting?.initial_view ?? adventure.views[0].id;
+  const startView = adventure.views.find((v) => v.id === firstId) || adventure.views[0];
+  const roomSound = [startView.ambient_audio ?? (adventure.setting?.prologue ? [] : adventure.setting?.ambient_audio)].flat().filter(Boolean);
   const loadedUrls = new Set([...seen.played.filter((x) => x.ok === true).map((x) => x.src), ...blobBgs.filter((x) => x.w > 0).map((x) => x.src), ...after]);
   for (const u of aborted) if (!loadedUrls.has(u)) fail(`request failed and never loaded: ${u} (net::ERR_ABORTED)`);
   if (aborted.size) console.log(`     ${aborted.size} blob: request(s) aborted mid-load (a media element paused or swapped); ${[...aborted].filter((u) => loadedUrls.has(u)).length} of them loaded too`);
@@ -131,8 +131,8 @@ const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zi
   if (blobSounds.length) ok(`${blobSounds.length} sounds played from blob: URLs (room sound, music, voices)`); else fail(`no sound played from the package (${JSON.stringify(sounds)})`);
   for (const s of sounds.filter((s) => !s.src.startsWith('blob:'))) fail(`a sound not from the package: ${s.src}`);
   for (const s of sounds.filter((s) => s.ok !== true && s.ok !== null && s.ok !== 'AbortError')) fail(`a sound failed to play: ${s.src} (${s.ok})`);
-  const fromServer = after.filter((u) => /\/scenarios\/|\/__package-missing\//.test(u));
-  if (fromServer.length) fail(`fetched from the server instead of the package: ${fromServer.slice(0, 8).join(', ')}`); else ok('nothing fetched from /scenarios/ after opening the package');
+  const fromServer = after.filter((u) => /\/adventures\/|\/__package-missing\//.test(u));
+  if (fromServer.length) fail(`fetched from the server instead of the package: ${fromServer.slice(0, 8).join(', ')}`); else ok('nothing fetched from /adventures/ after opening the package');
 
   await p.screenshot({ path: shot });
   console.log(`screenshot: ${shot}`);

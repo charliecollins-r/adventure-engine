@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Sprite sheet splicer — splits a sprite sheet PNG into individual frame files
- * or generates the character config JSON for a scenario.
+ * or generates the character config JSON for an adventure.
  *
  * Usage:
  *   node tools/splice-sprites.mjs <spritesheet.png> --cols N --rows N --fw W --fh H [--out dir] [--config]
@@ -12,7 +12,7 @@
  *   --fw       Frame width in pixels
  *   --fh       Frame height in pixels
  *   --out      Output directory (default: ./frames)
- *   --config   Print a scenario JSON character config block instead of splitting
+ *   --config   Print an adventure JSON character config block instead of splitting
  *   --name     Sprite set name for config output (default: derived from filename)
  *   --rate     Frame rate for config output (default: 6)
  *

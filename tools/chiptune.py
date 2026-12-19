@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Music from a text file: render a song written as JSON to a looping, mastered MP3 with AdLib-style FM voices.
 
-A builder's agent can compose a scenario's whole score this way: write one small song file per cue, render it,
+A builder's agent can compose an adventure's whole score this way: write one small song file per cue, render it,
 listen, change a note, render again. Nothing to install but Python 3 with NumPy, and ffmpeg.
 
-    python3 tools/chiptune.py scenarios/blackmarsh/audio/songs/music_cell.json scenarios/blackmarsh/audio/music_cell.mp3
+    python3 tools/chiptune.py adventures/blackmarsh/audio/songs/music_cell.json adventures/blackmarsh/audio/music_cell.mp3
     python3 tools/chiptune.py --voices          # list the instruments
 
 A song file:

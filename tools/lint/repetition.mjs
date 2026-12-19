@@ -14,13 +14,13 @@
 //   sentences a whole sentence of `sentence_words` or more words (default 5) said in `sentence_lines` or more
 //             different lines of one speaker (default 2): "No way! I need it for the door." answering two clicks word
 //             for word (Tilly's round 14), which the phrase check (3 lines) never sees. Its own warning class
-//             ("repeated sentence: …"), so a scenario's accepted repetition count doesn't move.
+//             ("repeated sentence: …"), so an adventure's accepted repetition count doesn't move.
 //
 // Settings, all optional: "metadata": { "lint": { "repetition": { "words": 6, "min_lines": 3, "opener_share": 0.02,
 // "opener_min": 10, "sentence_words": 5, "sentence_lines": 2, "allow": ["thirty-one years", "Nobody"] } } } (`allow`: phrases or openers kept on purpose, matched
 // without case or punctuation). The warning is one class ("repetition: N phrase(s) …"), so a known count can also be
 // accepted in metadata.lint.accept. Hints are left out (their nudge-then-answer ladders repeat by design), and so are
-// dialogue choices (a short label). Used by tools/validate-scenario.mjs through index.mjs.
+// dialogue choices (a short label). Used by tools/validate-adventure.mjs through index.mjs.
 
 const STOP_OPENERS = new Set(('i a an the it its it\'s and but or so then if when what who where why how that this these those ' +
   'there here he she they we you my your his her their our me him them us not no yes one two three all just now ' +

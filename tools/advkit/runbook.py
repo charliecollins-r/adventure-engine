@@ -6,14 +6,14 @@ references made by hand after the fact are why asks used to come in rounds. Here
 runbook MAKES every mask and reference it needs, drops the steps that are done, gathers every unvoiced line into one
 batch of takes, and writes the runbook:
 
-    runbook.json (a scenario's scripts/)                 python3 tools/advkit/runbook.py scripts/runbook.json
+    runbook.json (an adventure's scripts/)                 python3 tools/advkit/runbook.py scripts/runbook.json
       -> masks (magenta boxes on a painting)             [--html out.html] [--md RUNBOOK.md] [--cards cards.json]
       -> true-size references (advkit.refs)
       -> RUNBOOK.md (pictures by relative path, for the repo), a self-contained HTML page (pictures embedded, a Copy
          button on every prompt: publish it or send it), and dashboard improvement cards (the review JSON's shape)
 
-The declaration (paths are relative to the scenario folder, the folder the declaration's "root" names, default the
-declaration's parent's parent: scripts/runbook.json -> the scenario):
+The declaration (paths are relative to the adventure folder, the folder the declaration's "root" names, default the
+declaration's parent's parent: scripts/runbook.json -> the adventure):
 
     {"title": "Tilly: what's left for the owner",
      "intro": "One paragraph: what these are for.",
@@ -35,25 +35,25 @@ declaration's parent's parent: scripts/runbook.json -> the scenario):
                                          "text": "Every good puzzle has a treasure chest, Tilly!"}],
         "result": "..."},
        {"id": "silent", "kind": "unvoiced", "title": "Her remaining silent lines", "voice": "Tilly (Aspyn) ...",
-        "scenario": "scenario.json", "default_cue": "cheerful", "cues": {"exact text": "cue"},
+        "adventure": "adventure.json", "default_cue": "cheerful", "cues": {"exact text": "cue"},
         "skip": ["text to leave silent"], "batch": "r12", "result": "..."}]}
 
 Step kinds: "picture" (attach + prompt), "voice" (a list of lines, rendered as one prompt with a cue per line and a
-takes block to paste into scripts/voice_takes.json), "unvoiced" (the same, with the lines found in the scenario:
+takes block to paste into scripts/voice_takes.json), "unvoiced" (the same, with the lines found in the adventure:
 every unique spoken text with no recording, plus the lines advkit.voice --report calls reworded, whose clip says
 old words; "reworded": false leaves those out). A step whose `done_when` file exists (or "done":
 true) is left out: the runbook is always what's LEFT. An attachment with `mask` or `ref` is (re)made at `path`
 before rendering; one with neither must already exist (render() raises, naming it, so a runbook never ships a
 missing picture). `role: "now"` marks a picture shown for context (the game as it is), not attached.
 
-Pixel-art games (`setting.pixel_art` in the scenario, or "pixel_art": {"width", "height"} in the declaration): every
+Pixel-art games (`setting.pixel_art` in the adventure, or "pixel_art": {"width", "height"} in the declaration): every
 picture step's prompt ends by stating the grid, "<W> x <H> game pixels, each a clean square block; match the attached
 room's pixel size exactly" (a picture painted on another pixel size is refused at install: advkit.pixgrid.same_grid).
 A step can opt out with "pixel_grid": false.
 
 Python: build(spec_path) -> (spec, steps); render_md / render_html / cards(steps). Needs Pillow (masks, refs).
 
-Coverage: coverage(scenario, runbook) lists what the generator declares that is still a stand-in (or missing) and that
+Coverage: coverage(adventure, runbook) lists what the generator declares that is still a stand-in (or missing) and that
 no step asks the owner for: an item with no icon picture of its own, a play_pose sprite, a speaker with lines but no
 voice step, a room still on a stand-in painting. A thing is real when its file exists and is not a stand-in (a path
 with "standin" or "placeholder" in it). A step owns a thing when its "covers" names it ("item:<id>", "pose:<object>",
@@ -63,9 +63,9 @@ lines unless it has a "speaker" (then that speaker's), and also any speaker whos
 title or voice gives. Done steps count (the asset arrived; wiring it in is the agent's). A "voice" step can name its
 `speaker`; an "unvoiced" step with a `speaker` gathers only that speaker's lines (the hero: no `speaker`).
 
-    python3 tools/advkit/runbook.py --coverage scripts/runbook.json [scenario.json] [--strict]   # exit 1 under --strict
+    python3 tools/advkit/runbook.py --coverage scripts/runbook.json [adventure.json] [--strict]   # exit 1 under --strict
     python3 tools/advkit/runbook.py scripts/runbook.json --check RUNBOOK.md   # exit 1 if RUNBOOK.md has drifted
-    python3 tools/advkit/runbook.py scripts/runbook.json --check              # the same: RUNBOOK.md in the scenario folder
+    python3 tools/advkit/runbook.py scripts/runbook.json --check              # the same: RUNBOOK.md in the adventure folder
 """
 import base64
 import html
@@ -83,7 +83,7 @@ MAGENTA = (255, 0, 255)
 
 # ── declaration ───────────────────────────────────────────────────────────────────────────────────────────────────
 def load(path):
-    """The declaration, with `root` resolved (the scenario folder: default the declaration's folder's parent)."""
+    """The declaration, with `root` resolved (the adventure folder: default the declaration's folder's parent)."""
     with open(path, encoding="utf-8") as f:
         spec = json.load(f)
     here = os.path.dirname(os.path.abspath(path))
@@ -128,7 +128,7 @@ def make_assets(spec, steps=None, log=print):
                         r[k] = tuple(r[k])
                 if "extras" in r:
                     r["extras"] = [(oid, tuple(pos)) for oid, pos in r["extras"]]
-                scn = _p(spec, r.pop("scenario", spec.get("scenario", "scenario.json")))
+                scn = _p(spec, r.pop("adventure", spec.get("adventure", "adventure.json")))
                 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
                 refs.true_size(scn, view, **r).save(out)
             else:
@@ -145,7 +145,7 @@ def open_steps(spec):
     for st in spec.get("steps", []):
         if st.get("done") or (st.get("done_when") and os.path.exists(_p(spec, st["done_when"]))):
             continue
-        if st.get("kind") == "unvoiced" and os.path.exists(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json")))) \
+        if st.get("kind") == "unvoiced" and os.path.exists(_p(spec, st.get("adventure", spec.get("adventure", "adventure.json")))) \
                 and not voice_lines(spec, st):
             continue
         out.append(st)
@@ -157,11 +157,11 @@ GRID_LINE = "{w} x {h} game pixels, each a clean square block; match the attache
 
 
 def pixel_grid(spec):
-    """(width, height) of a pixel-art game's grid: the declaration's "pixel_art", else the scenario's
-    setting.pixel_art (the declaration's "scenario", default scenario.json in the root); None for a painted game."""
+    """(width, height) of a pixel-art game's grid: the declaration's "pixel_art", else the adventure's
+    setting.pixel_art (the declaration's "adventure", default adventure.json in the root); None for a painted game."""
     pa = spec.get("pixel_art")
     if pa is None:
-        path = _p(spec, spec.get("scenario", "scenario.json"))
+        path = _p(spec, spec.get("adventure", "adventure.json"))
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 pa = (json.load(f).get("setting") or {}).get("pixel_art")
@@ -189,31 +189,31 @@ def _slug(text, words=4):
     return "_".join(w) or "line"
 
 
-def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, reworded=True, speaker=None):
-    """Every unique spoken text in `scenario` (a dict or a path) with no recording: no `voice` of its own and not in
-    `voices` (voices.json: text -> clip; read beside the scenario when None). With `reworded` (the default), also
+def unvoiced_lines(adventure, voices=None, skip=(), cues=None, default_cue=None, reworded=True, speaker=None):
+    """Every unique spoken text in `adventure` (a dict or a path) with no recording: no `voice` of its own and not in
+    `voices` (voices.json: text -> clip; read beside the adventure when None). With `reworded` (the default), also
     every line whose `voice` was recorded for other words (advkit.voice.report's "reworded": it says the old words,
-    so it needs a new take too). In the order the scenario has them. `speaker`: only that speaker's lines (a message's
+    so it needs a new take too). In the order the adventure has them. `speaker`: only that speaker's lines (a message's
     `speaker`; "hero" for the lines with none, or with the hero's own `character.name`); None: every line.
     Returns [{"clip", "cue", "text"}] with a clip name made from the first words (made unique)."""
     from advkit.voice import _lines, stale
     root = None
-    if isinstance(scenario, str):
-        root = os.path.dirname(os.path.abspath(scenario))
-        with open(scenario, encoding="utf-8") as f:
-            scenario = json.load(f)
+    if isinstance(adventure, str):
+        root = os.path.dirname(os.path.abspath(adventure))
+        with open(adventure, encoding="utf-8") as f:
+            adventure = json.load(f)
     if voices is None:
         vmap = os.path.join(root or ".", "audio", "voice", "voices.json")
         voices = json.load(open(vmap, encoding="utf-8")) if os.path.exists(vmap) else {}
     cues, skip = cues or {}, set(skip)
     voiced, seen, out, clips = set(), set(), [], set()
-    found = _lines(scenario, [])
-    redo = set(stale(scenario, voices)) if reworded else set()
+    found = _lines(adventure, [])
+    redo = set(stale(adventure, voices)) if reworded else set()
     for tk, vk, n in found:
         if n.get(vk) and isinstance(n.get(tk), str) and n[tk] not in redo:
             voiced.add(n[tk])
     if speaker is not None:
-        found = [(tk, vk, n) for tk, vk, n in found if _speaker_of(n, scenario) == speaker]
+        found = [(tk, vk, n) for tk, vk, n in found if _speaker_of(n, adventure) == speaker]
     for tk, vk, n in found:
         t = n.get(tk)
         if (not isinstance(t, str) or not t.strip() or t in seen or t in skip or t in voiced
@@ -229,20 +229,20 @@ def unvoiced_lines(scenario, voices=None, skip=(), cues=None, default_cue=None, 
     return out
 
 
-def _speaker_of(node, scenario):
+def _speaker_of(node, adventure):
     """Who says a line: its `speaker`, or "hero" (no speaker, or the hero's own character.name)."""
     sp = node.get("speaker")
-    return "hero" if not sp or sp == ((scenario or {}).get("character") or {}).get("name") else sp
+    return "hero" if not sp or sp == ((adventure or {}).get("character") or {}).get("name") else sp
 
 
 def voice_lines(spec, st):
-    """A voice step's lines: its own `lines`, or (kind "unvoiced") the scenario's unvoiced lines (only its `speaker`'s,
+    """A voice step's lines: its own `lines`, or (kind "unvoiced") the adventure's unvoiced lines (only its `speaker`'s,
     "hero" for the hero's, when it names one) less those another voice step lists."""
     if st.get("kind") == "unvoiced":
         # a line another step already asks for (a voice step's own `lines`) is not asked twice
         listed = {l.get("text") for o in spec.get("steps", []) if o is not st and o.get("kind") == "voice"
                   for l in o.get("lines") or []}
-        return unvoiced_lines(_p(spec, st.get("scenario", spec.get("scenario", "scenario.json"))),
+        return unvoiced_lines(_p(spec, st.get("adventure", spec.get("adventure", "adventure.json"))),
                               skip=set(st.get("skip", ())) | listed, cues=st.get("cues"), default_cue=st.get("default_cue"),
                               reworded=st.get("reworded", True), speaker=st.get("speaker"))
     return st.get("lines", [])
@@ -277,7 +277,7 @@ def _attach_lists(st):
 
 
 def render_md(spec, steps, out_dir=None):
-    """Markdown: pictures by path relative to `out_dir` (default the scenario folder), so the file reads with its
+    """Markdown: pictures by path relative to `out_dir` (default the adventure folder), so the file reads with its
     pictures in the repo. One section per open step, numbered in order."""
     _check_files(spec, steps)
     out_dir = out_dir or spec["root"]
@@ -414,7 +414,7 @@ def _real(root, rel):
         and os.path.exists(os.path.join(root, rel))
 
 
-def _pose_objects(scenario):
+def _pose_objects(adventure):
     out, seen = [], set()
 
     def walk(x):
@@ -429,22 +429,22 @@ def _pose_objects(scenario):
         elif isinstance(x, list):
             for v in x:
                 walk(v)
-    walk([scenario.get("objects"), scenario.get("views"), scenario.get("items"), scenario.get("combinations"),
-          scenario.get("events"), scenario.get("setting")])
+    walk([adventure.get("objects"), adventure.get("views"), adventure.get("items"), adventure.get("combinations"),
+          adventure.get("events"), adventure.get("setting")])
     return out
 
 
-def coverage(scenario, runbook):
+def coverage(adventure, runbook):
     """What the generator declares that is still a stand-in (or missing) and no runbook step owns (see the module
-    docstring). `scenario`: a dict or a path; `runbook`: a declaration dict (load()) or its path. Returns
+    docstring). `adventure`: a dict or a path; `runbook`: a declaration dict (load()) or its path. Returns
     [{"kind": "icon"|"pose"|"voice"|"painting", "id", "what", "covers"}] in that order; "covers" is the key a step can
     name to own it."""
     from advkit.voice import _lines
     spec = load(runbook) if isinstance(runbook, str) else runbook
     root = spec["root"]
-    if isinstance(scenario, str):
-        with open(scenario, encoding="utf-8") as f:
-            scenario = json.load(f)
+    if isinstance(adventure, str):
+        with open(adventure, encoding="utf-8") as f:
+            adventure = json.load(f)
     steps = spec.get("steps", [])
     text = [json.dumps({k: v for k, v in st.items() if k != "covers"}, ensure_ascii=False).lower() for st in steps]
     covers = [set(st.get("covers") or []) for st in steps]
@@ -454,14 +454,14 @@ def coverage(scenario, runbook):
         return any(key in c for c in covers) or any(any(n in tx for n in names) for tx in text)
 
     gaps = []
-    for it in scenario.get("items") or []:
+    for it in adventure.get("items") or []:
         icon = it.get("icon_file")
         if _real(root, icon) or owned(f"item:{it['id']}", it["id"], icon):
             continue
         gaps.append({"kind": "icon", "id": it["id"], "covers": f"item:{it['id']}",
                      "what": f"item {it['id']} ({it.get('name', '')}): " + (f"icon {icon} is a stand-in or missing" if icon else "no icon picture (a built-in icon)")})
-    objs = {o["id"]: o for o in scenario.get("objects") or []}
-    for oid in _pose_objects(scenario):
+    objs = {o["id"]: o for o in adventure.get("objects") or []}
+    for oid in _pose_objects(adventure):
         f = ((objs.get(oid) or {}).get("sprite") or {}).get("file")
         if _real(root, f) or owned(f"pose:{oid}", oid, f):
             continue
@@ -469,9 +469,9 @@ def coverage(scenario, runbook):
                      "what": f"pose {oid}: " + (f"sprite {f} is a stand-in or missing" if f else "no sprite")})
     # speakers: every line, by who says it; a speaker with an unrecorded line needs a voice step
     lines = {}
-    for tk, vk, n in _lines(scenario, []):
+    for tk, vk, n in _lines(adventure, []):
         if isinstance(n.get(tk), str) and n[tk].strip():
-            sp = _speaker_of(n, scenario)
+            sp = _speaker_of(n, adventure)
             lines.setdefault(sp, []).append((n[tk], n.get(vk)))
     for sp, ls in lines.items():
         silent = [t for t, v in ls if not _real(root, v)]
@@ -491,7 +491,7 @@ def coverage(scenario, runbook):
         if not hit:
             gaps.append({"kind": "voice", "id": sp, "covers": f"voice:{sp}",
                          "what": f"{'the hero' if sp == 'hero' else sp}: {len(silent)} of {len(ls)} line(s) unrecorded and no voice step"})
-    for v in scenario.get("views") or []:
+    for v in adventure.get("views") or []:
         bg = v.get("background_file") or v.get("background")
         if not bg or _real(root, bg) or owned(f"painting:{v['id']}", f"backgrounds/{v['id']}.", bg):
             continue
@@ -510,7 +510,7 @@ def format_coverage(gaps):
 
 
 def default_md(spec_path):
-    """Where the runbook lives when no path is given: RUNBOOK.md in the scenario folder (the declaration's root)."""
+    """Where the runbook lives when no path is given: RUNBOOK.md in the adventure folder (the declaration's root)."""
     return os.path.join(load(spec_path)["root"], "RUNBOOK.md")
 
 
@@ -518,7 +518,7 @@ def check_md(spec_path, md=None):
     """Is the committed RUNBOOK.md what the declaration makes now? Returns the unified diff lines ([] when it is):
     a declaration edited without `make.py runbook`, or a step whose result arrived, leaves the doc stale.
     Writes nothing (no masks or references are made: the ones the doc shows must already exist).
-    `md` defaults to RUNBOOK.md in the scenario folder (default_md)."""
+    `md` defaults to RUNBOOK.md in the adventure folder (default_md)."""
     import difflib
     md = md or default_md(spec_path)
     spec = load(spec_path)
@@ -562,14 +562,14 @@ def main(argv):
     if argv[1] == "--coverage":
         spec = load(argv[2])
         rest = [a for a in argv[3:] if not a.startswith("--")]
-        scn = rest[0] if rest else _p(spec, spec.get("scenario", "scenario.json"))
+        scn = rest[0] if rest else _p(spec, spec.get("adventure", "adventure.json"))
         gaps = coverage(scn, spec)
         print(format_coverage(gaps))
         return 1 if gaps and "--strict" in argv else 0
     if "--check" in argv:
         i = argv.index("--check")
         nxt = argv[i + 1] if i + 1 < len(argv) else None
-        md = nxt if nxt and not nxt.startswith("--") else default_md(argv[1])   # no path: RUNBOOK.md in the scenario
+        md = nxt if nxt and not nxt.startswith("--") else default_md(argv[1])   # no path: RUNBOOK.md in the adventure
         diff = check_md(argv[1], md)
         if diff:
             print(f"{md}: DRIFT, {sum(1 for l in diff[2:] if l[:1] in '+-')} lines differ from {argv[1]} "

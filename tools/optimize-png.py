@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Shrink PNGs for an adventure package. Used by tools/pack-scenario.mjs on the packed COPIES only; never run it on a
-scenario's own files.
+"""Shrink PNGs for an adventure package. Used by tools/pack-adventure.mjs on the packed COPIES only; never run it on a
+adventure's own files.
 
 Reads a JSON list of jobs on stdin, [{"in": path, "out": path}, ...], writes each smaller PNG to "out" and prints one
 JSON line per job: {"in", "out", "before", "after", "how"}. When nothing beats the original, "out" is not written and

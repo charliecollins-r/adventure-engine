@@ -1,11 +1,11 @@
-"""advkit.scenario.CH: a spoken choice is a SEQ, the hero's line first (with the state), the answer after his voice."""
+"""advkit.adventure.CH: a spoken choice is a SEQ, the hero's line first (with the state), the answer after his voice."""
 import unittest
 
 try:
     from . import _path  # noqa: F401
 except ImportError:
     import _path  # noqa: F401
-from advkit.scenario import CH, M, SF, SCORE, SOUND, REM
+from advkit.adventure import CH, M, SF, SCORE, SOUND, REM
 
 
 class SpokenChoice(unittest.TestCase):

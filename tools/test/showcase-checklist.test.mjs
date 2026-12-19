@@ -54,7 +54,7 @@ test('the hero talks with no mouths when the owner decided so (metadata.lint.her
   assert.equal(status(s, /walks, idles and talks/).status, 'fail');
 });
 
-test('small details make him walk closer: checked even before the scenario uses look_range', () => {
+test('small details make him walk closer: checked even before the adventure uses look_range', () => {
   const s = room();
   const r = status(s, /walk closer to look/);
   assert.equal(r.status, 'fail');

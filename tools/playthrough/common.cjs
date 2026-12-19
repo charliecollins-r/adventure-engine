@@ -1,4 +1,4 @@
-// Shared by play.cjs and tour.cjs: arguments, the scenario's title, loading the game in a browser.
+// Shared by play.cjs and tour.cjs: arguments, the adventure's title, loading the game in a browser.
 const fs = require('fs');
 const path = require('path');
 
@@ -19,15 +19,15 @@ function parseArgs(argv, usage, numeric = {}) {
   return { pos, opts, base: base.replace(/\/$/, '') };
 }
 
-function scenarioInfo(id) {
-  const file = path.join(ROOT, 'scenarios', id, 'scenario.json');
-  if (!fs.existsSync(file)) { console.error(`no scenario at ${path.relative(ROOT, file)}`); process.exit(1); }
+function adventureInfo(id) {
+  const file = path.join(ROOT, 'adventures', id, 'adventure.json');
+  if (!fs.existsSync(file)) { console.error(`no adventure at ${path.relative(ROOT, file)}`); process.exit(1); }
   const s = JSON.parse(fs.readFileSync(file, 'utf8'));
   return { dir: path.dirname(file), title: (s.metadata && s.metadata.title) || id };
 }
 
-// the scenario's own route.json / tour.json, if none was named
-const defaultFile = (id, name) => path.join(ROOT, 'scenarios', id, 'scripts', 'playthrough', name);
+// the adventure's own route.json / tour.json, if none was named
+const defaultFile = (id, name) => path.join(ROOT, 'adventures', id, 'scripts', 'playthrough', name);
 
 async function load(page, base, id, patrols, settle, query = '') {
   await page.goto(`${base}/?play=${encodeURIComponent(id)}${patrols ? '' : '&noPatrols'}${query ? `&${query}` : ''}`);
@@ -120,4 +120,4 @@ function overlaps(page) {
   });
 }
 
-module.exports = { ROOT, parseArgs, scenarioInfo, defaultFile, load, idle, busyReasons, overlaps };
+module.exports = { ROOT, parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps };

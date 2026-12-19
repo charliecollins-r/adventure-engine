@@ -3,7 +3,7 @@ try:
     from . import _path  # noqa: F401
 except ImportError:
     import _path  # noqa: F401
-from advkit.scenario import *
+from advkit.adventure import *
 
 
 def tiny():
@@ -163,7 +163,7 @@ class JsonFormat(unittest.TestCase):
 
     def test_write_json(self):
         with tempfile.TemporaryDirectory() as d:
-            p = write_json({"a": [[1, 2]], "b": "é"}, os.path.join(d, "sub", "scenario.json"))
+            p = write_json({"a": [[1, 2]], "b": "é"}, os.path.join(d, "sub", "adventure.json"))
             self.assertEqual(open(p, encoding="utf-8").read(), '{\n  "a": [\n    [1, 2]\n  ],\n  "b": "é"\n}\n')
 
 
@@ -308,7 +308,7 @@ class Sheet(unittest.TestCase):
 
 class OneHero(unittest.TestCase):
     def test_pose_names_its_sprite_and_bare_poses_finds_the_rest(self):
-        from advkit.scenario import pose, hero_pose, bare_poses
+        from advkit.adventure import pose, hero_pose, bare_poses
         self.assertEqual(pose("gus_kneel", 3, one_hero=True)[0], {"type": "start_hiding", "object": "gus_kneel"})
         self.assertEqual(pose("gus_kneel", 3)[0], {"type": "start_hiding"})        # the default is unchanged
         self.assertEqual(hero_pose("gus_talk"), [{"type": "start_hiding", "object": "gus_talk"},
@@ -348,7 +348,7 @@ class AnswersLike(unittest.TestCase):
 
 def test_after_line_waits_for_the_voice_or_the_reading_time():
     """after_line: a middle beat of a SEQ waits for the beat before's line, its take when voiced, else its reading time."""
-    from advkit.scenario import after_line, M, SF
+    from advkit.adventure import after_line, M, SF
     from advkit.voice import reading_seconds
     said = M("Getting warmer!", voice="audio/voice/warm.mp3")
     assert after_line(said, SF("x")) == {"after_voice": True, "wait": 0.4, "effects": [SF("x")]}
@@ -361,7 +361,7 @@ def test_after_line_waits_for_the_voice_or_the_reading_time():
 def test_card_counts_and_fill_made_stats():
     """The About panel's numbers counted from the game: deaths by distinct card, points, voiced lines; placeholders
     in made_stats replaced, the builder's own words kept."""
-    from advkit.scenario import card_counts, fill_made_stats, deaths
+    from advkit.adventure import card_counts, fill_made_stats, deaths
     die = lambda t: {"type": "game_over", "result": "lose", "title": t, "reason": "Oops."}
     s = {"setting": {"max_score": 12},
          "views": [{"id": "a_room", "objects": ["x"], "background_file": "backgrounds/a.png"},

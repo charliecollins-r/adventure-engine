@@ -32,7 +32,7 @@ test('walk slide: odd walk columns warn; sets named by `walk` count; sidecars gi
   const dir = mkdtempSync(join(tmpdir(), 'walk-slide-'));
   mkdirSync(join(dir, 'sprites', 'standin'), { recursive: true });
   writeFileSync(join(dir, 'sprites', 'hero.json'), JSON.stringify({ sets: { walk: { file: 'sprites/walk.png', stride_px: 132 } } }));
-  const file = join(dir, 'scenario.json');
+  const file = join(dir, 'adventure.json');
   assert.deepEqual(check(hero({ frame_rate: 7.5 }), { file }), []);
   assert.match(check(hero({ frame_rate: 12 }), { file })[0], /sprites\/hero\.json stride_px 132 × scale 0\.39/);
   writeFileSync(join(dir, 'sprites', 'standin', 'hero.json'), JSON.stringify({ files: { walk: 'hero_walk.png' }, stride_px: 60 }));
