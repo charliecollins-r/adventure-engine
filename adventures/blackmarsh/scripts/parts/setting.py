@@ -8,8 +8,8 @@ from .art import _GENERAL_USE  # noqa: F401
 # ═════════════════════════════════════════════════════════════════════════
 # 5. THE ADVENTURE
 # ═════════════════════════════════════════════════════════════════════════
-# "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw (less
-# chow_hall_raw, which build_backgrounds.py merges) + backgrounds/edits + sprites/raw (less the agents' ref_* sheets);
+# "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw + backgrounds/edits
+# + sprites/raw (less the agents' ref_* sheets and the pictures an agent made, counted on their own line);
 # voiced lines = counted from the built adventure just before it is written (below).
 # Only files git tracks count, so a local scratch file (a mask, an edit in progress) never changes the card and the
 # build is the same on every checkout (CI's drift check).
@@ -21,8 +21,13 @@ def _count_files(rel, skip=lambda n: False):
     tracked = subprocess.run(['git', 'ls-files', '-z', '--', '.'], cwd=d, capture_output=True, check=True).stdout
     names = [n for n in tracked.decode().split('\0') if n and '/' not in n]
     return sum(1 for n in names if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n))
-_PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_raw')) + _count_files('backgrounds/edits')
-             + _count_files('sprites/raw', lambda n: n.startswith('ref_')))
+# The pictures an agent made through the Gemini API (scripts/prompts/pictures.json, Dec 19 2026 on) are counted apart:
+# the person's count stays the person's.
+with open(os.path.join(HERE, "prompts", "pictures.json")) as _f:
+    _AGENT_MADE = {os.path.basename(_p["out"]) for _p in json.load(_f)["pictures"] if "(discarded)" not in _p["out"]}
+_AGENT_PICTURES = len(_AGENT_MADE)
+_PICTURES = (_count_files('backgrounds/raw', lambda n: n in _AGENT_MADE) + _count_files('backgrounds/edits')
+             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE))
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
 with open(os.path.join(HERE, "voice_cues.json")) as _f:
     _CAST = len({_v["voice_id"] for _v in json.load(_f)["voices"].values()})
@@ -133,12 +138,13 @@ adventure = {
         "made_stats": [
             {"n": "4", "label": "rooms, and a night run"},
             {"n": str(_PICTURES), "label": "pictures a person made in Gemini"},
+            {"n": str(_AGENT_PICTURES), "label": "pictures an agent redrew in Gemini"},
             {"n": str(_CAST), "label": "voices a person cast"},
             {"n": "VOICED", "label": "VOICED_LABEL"},
             {"n": "DEATHS", "label": "ways to die"},
             {"n": "MAX_SCORE", "label": "points to earn"},
         ],
-        "made_note": f"A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made every picture in Gemini from the agents' prompts and picked the keepers, cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
+        "made_note": f"A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew three rooms and one sheet the same way, from the person's notes), cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     },
     "setting": {
         "initial_view": "cell",

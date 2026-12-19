@@ -38,8 +38,12 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "64",
+        "n": "62",
         "label": "pictures a person made in Gemini"
+      },
+      {
+        "n": "4",
+        "label": "pictures an agent redrew in Gemini"
       },
       {
         "n": "9",
@@ -58,7 +62,7 @@
         "label": "points to earn"
       }
     ],
-    "made_note": "A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made every picture in Gemini from the agents' prompts and picked the keepers, cast the nine voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
+    "made_note": "A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew three rooms and one sheet the same way, from the person's notes), cast the nine voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     "lint": {
       "no_portrait": [
         "Gus",
