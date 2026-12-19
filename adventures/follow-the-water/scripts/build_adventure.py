@@ -1410,13 +1410,8 @@ _JUMBIE_NEW = DEATH("I crack one between my back teeth to see. Bitter. By the ti
                      "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the "
                      "class. The forest had figs and fruit in nearly every clearing.", cue='shake',
                      sets=[('poisoned', None)])
-def _unvoiced(e):
-    """The same effects with no narrator take on the card (a card reworded for a case its take doesn't fit)."""
-    if isinstance(e, dict):
-        return {k: _unvoiced(v) for k, v in e.items() if not (k == 'voice' and e.get('type') == 'game_over')}
-    return [_unvoiced(v) for v in e] if isinstance(e, list) else e
-# the card names Tito only for a player who has met him (the reveals lint); the other words wait for David's take
-JUMBIE_DEATH = IF([F('met_tito')], [_JUMBIE_MET], [_unvoiced(_JUMBIE_NEW)])
+# the card names Tito only for a player who has met him (the reveals lint); each card has David's take for its words
+JUMBIE_DEATH = IF([F('met_tito')], [_JUMBIE_MET], [_JUMBIE_NEW])
 MUSHROOM_DEATH = DEATH("I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.",
                        "Mycology 101",
                        "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white "

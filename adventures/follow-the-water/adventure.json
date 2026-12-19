@@ -1801,6 +1801,7 @@
         {
           "text": "I should talk to the old man. He knows this valley.",
           "nudge": "Somebody lives here.",
+          "voice": "audio/voice/i_should_talk_to.mp3",
           "nudge_voice": "audio/voice/nell_ec3354cc.mp3"
         },
         {
@@ -3001,6 +3002,7 @@
         {
           "text": "The fallen fruit here is safe to eat when I'm worn out. Back at the camp, the old man knows the valley.",
           "nudge": "Fruit I can name.",
+          "voice": "audio/voice/the_fallen_fruit_here.mp3",
           "nudge_voice": "audio/voice/nell_09d603db.mp3"
         },
         {
@@ -3842,7 +3844,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end."
+              "text": "Canvas, padlocked, damp. Flores to the coast, and somebody's waiting at the other end.",
+              "voice": "audio/voice/canvas_padlocked_damp_flores.mp3"
             }
           ]
         }
@@ -5282,7 +5285,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through."
+              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through.",
+              "voice": "audio/voice/the_tops_the_cub.mp3"
             }
           ]
         },
@@ -5298,7 +5302,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through."
+              "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through.",
+              "voice": "audio/voice/the_tops_the_cub.mp3"
             }
           ]
         },
@@ -5392,7 +5397,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it."
+              "text": "The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it.",
+              "voice": "audio/voice/the_tops_the_cub_2.mp3"
             }
           ]
         },
@@ -5402,7 +5408,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
+              "voice": "audio/voice/wait_a_bit_vine.mp3"
             }
           ]
         },
@@ -5412,7 +5419,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+              "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
+              "voice": "audio/voice/wait_a_bit_vine.mp3"
             }
           ]
         },
@@ -5453,7 +5461,8 @@
             },
             {
               "type": "message",
-              "text": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight."
+              "text": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight.",
+              "voice": "audio/voice/low_strokes_away_from.mp3"
             }
           ]
         },
@@ -5464,7 +5473,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Green leaves and wet vine. It would smoke at me and sulk."
+              "text": "Green leaves and wet vine. It would smoke at me and sulk.",
+              "voice": "audio/voice/green_leaves_and_wet.mp3"
             }
           ]
         }
@@ -8291,7 +8301,8 @@
                     {
                       "type": "message",
                       "text": "Tito. Don Tito, they call me here, because I am old.",
-                      "speaker": "tito"
+                      "speaker": "tito",
+                      "voice": "audio/voice/tito_don_tito_they.mp3"
                     }
                   ]
                 },
@@ -10953,7 +10964,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Back down my line, across the stream, and up to the old man's side."
+                  "text": "Back down my line, across the stream, and up to the old man's side.",
+                  "voice": "audio/voice/back_down_my_line.mp3"
                 }
               ]
             }
@@ -11010,7 +11022,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Back down my line, across the stream, and up to the old man's side."
+                  "text": "Back down my line, across the stream, and up to the old man's side.",
+                  "voice": "audio/voice/back_down_my_line.mp3"
                 }
               ]
             }
@@ -11296,7 +11309,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first."
+              "text": "Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first.",
+              "voice": "audio/voice/not_without_water_i.mp3"
             }
           ]
         },
@@ -11316,7 +11330,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first."
+              "text": "Not without water I trust. A dark that long, and no telling how far. Boiled water in the bamboo first.",
+              "voice": "audio/voice/not_without_water_i.mp3"
             }
           ]
         },
@@ -13985,7 +14000,8 @@
                               "item": "mail_sack"
                             }
                           ],
-                          "text": "The mail went out on Friday, all but one sack. It's still up that lane somewhere."
+                          "text": "The mail went out on Friday, all but one sack. It's still up that lane somewhere.",
+                          "voice": "audio/voice/the_mail_went_out.mp3"
                         },
                         {
                           "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her.",
@@ -15162,7 +15178,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I don't put my hand under a log in this country. Anybody who lives out here would tell me that."
+              "text": "I don't put my hand under a log in this country. Anybody who lives out here would tell me that.",
+              "voice": "audio/voice/i_don_t_put.mp3"
             }
           ]
         },
@@ -15271,7 +15288,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit the first trees. Somebody's letters."
+              "text": "A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit the first trees. Somebody's letters.",
+              "voice": "audio/voice/a_canvas_mail_sack.mp3"
             }
           ]
         },
@@ -15290,7 +15308,8 @@
             },
             {
               "type": "message",
-              "text": "One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. Now I'm walking them there."
+              "text": "One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. Now I'm walking them there.",
+              "voice": "audio/voice/one_of_my_sacks.mp3"
             }
           ]
         },
@@ -15300,7 +15319,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't worry. You're still going."
+              "text": "Don't worry. You're still going.",
+              "voice": "audio/voice/don_t_worry_you.mp3"
             }
           ]
         }
@@ -15470,6 +15490,7 @@
                               "result": "lose",
                               "title": "Pretty as Beads",
                               "reason": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class. The forest had figs and fruit in nearly every clearing.",
+                              "voice": "audio/voice/death_pretty_as_beads_unmet.mp3",
                               "sound": "audio/death.mp3"
                             }
                           ]
@@ -15624,7 +15645,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Sticky as a promise. It's the chiclero's living, not mine."
+              "text": "Sticky as a promise. It's the chiclero's living, not mine.",
+              "voice": "audio/voice/sticky_as_a_promise.mp3"
             }
           ]
         },
@@ -15653,7 +15675,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right."
+              "text": "Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right.",
+              "voice": "audio/voice/cut_the_chiclero_s.mp3"
             }
           ]
         },
@@ -15714,7 +15737,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap itself so they don't leak."
+              "text": "Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap itself so they don't leak.",
+              "voice": "audio/voice/little_canvas_bags_under.mp3"
             }
           ]
         },
@@ -15774,7 +15798,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A ladder of poles lashed with vine, leaning on the first tree. The old man goes up that with a machete in his teeth, at his age."
+              "text": "A ladder of poles lashed with vine, leaning on the first tree. The old man goes up that with a machete in his teeth, at his age.",
+              "voice": "audio/voice/a_ladder_of_poles.mp3"
             }
           ]
         },
@@ -15962,7 +15987,8 @@
             },
             {
               "type": "message",
-              "text": "I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. The old man's trees, the old man's fruit."
+              "text": "I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. The old man's trees, the old man's fruit.",
+              "voice": "audio/voice/i_split_one_with.mp3"
             },
             {
               "type": "meter_set",
@@ -16041,7 +16067,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back to the old man's camp."
+              "text": "Back to the old man's camp.",
+              "voice": "audio/voice/back_to_the_old.mp3"
             }
           ]
         },
