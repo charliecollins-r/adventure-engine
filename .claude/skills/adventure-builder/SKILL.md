@@ -87,6 +87,13 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
   anchor room attached and copied its red heliconia low left and orange flowers low right (panel round 8, "every room
   wears the same frame"). Ask each room for its own near foreground in its prompt, or repaint the corners afterwards
   with one masked edit per room (`<room>_corners_edit` in Follow the Water's `build_rooms.py`).
+- A survival meter teaches once, then gets out of the way (owner, Dec 19 2026, Follow the Water: "once they figure out
+  how to do it ... it doesn't become like a chore"). When the player has shown they know the method (the first drink of
+  water she boiled herself), set a flag, say it once, and retire the meter with `active_when` and `visible_when`. A
+  meter that stays (Energy) needs food on most screens, eaten where it lies and repeatable (no item, no flag: the meter
+  is the only state), plus a few look-alikes named by a Look and warned on the first try.
+- `meter_below`/`meter_above` read `threshold`, not `value`: a `value` reads as 0, so `meter_below` never fires and
+  `meter_above` always does, and nothing warns (Follow the Water's too-tired gates and its thirst and hunger hints never fired until Dec 19 2026).
 - The opening's establishing shot must agree with the map. Never reuse a room's point-of-view painting (the view from the
   top of a tree, framed by its branches) as the opening's wide shot: the crash then lands wherever the plane sprite
   happens to dive, not where the rooms put it. Draw one plain establishing picture (no framing foreground) with the
