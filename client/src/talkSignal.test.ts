@@ -57,9 +57,11 @@ describe('the showcases: nobody else moves the hero\'s mouth', () => {
     const others = r.out.filter((l) => (l.speaker && l.speaker !== 'Gus') || l.portrait);
     expect(others.length).toBeGreaterThan(50);
     for (const l of others) expect(heroMouthMoves(l, r.scn.character), l.text).toBe(false);
-    const his = r.out.filter((l) => l.speaker === 'Gus');
-    expect(his.length).toBeGreaterThan(0);
-    for (const l of his) expect(heroMouthMoves(l, r.scn.character), l.text).toBe(true);
+    // his own lines carry no name tag (a line with no speaker is the hero's); a spoken one moves his mouth
+    for (const l of r.out.filter((x) => x.speaker === 'Gus')) expect(heroMouthMoves(l, r.scn.character), l.text).toBe(true);
+    const his = r.out.filter((l) => !l.speaker && !l.portrait && l.style !== 'radio' && l.style !== 'telepathic' && l.lip_sync === undefined);
+    expect(his.length).toBeGreaterThan(50);
+    expect(his.filter((l) => heroMouthMoves(l, r.scn.character)).length).toBeGreaterThan(0);
   });
   it('The Harvest: telepathic and radio lines never move the pilot\'s mouth', () => {
     const r = lines('the-harvest'); if (!r) return;
