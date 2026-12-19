@@ -1914,7 +1914,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         return;
       }
       // Move on anything that isn't an exit (a rug, a floor grating, the ceiling pipes): walk to the spot.
-      if (verb === 'move' && !engine.isExit(objectId)) {
+      if (verb === 'move' && !engine.isExit(objectId) && !engine.movesAlong(objectId)) {
         if (clickPointRef.current) startWalk(clickPointRef.current, null);
         bump();
         return;
@@ -2492,13 +2492,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // gave the item, unvoiced in a voiced game; its 9 s start then
   useEffect(() => {
     if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
+    // shown after 2 s at rest; or, if the game never comes to rest (a patrol, a cycle), after 30 s of nobody talking:
+    // that clock pauses while a line is said, so an opening monologue (Follow the Water's) never gets the tip in the middle
     let calm = 0;
-    const since = Date.now();
+    let quiet = 0;
     const t = window.setInterval(() => {
       const e = engineRef.current;
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
-      calm = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
-      if (calm >= 4 || Date.now() - since > 30000) setItemTip('shown');
+      const talking = talkingNow() || e.isTalking();
+      calm = e.isAtRest() && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      if (!talking) quiet += 250;
+      if (calm >= 8 || quiet > 30000) setItemTip('shown');
     }, 250);
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);

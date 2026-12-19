@@ -19410,8 +19410,8 @@
                         },
                         {
                           "type": "message",
-                          "text": "First things first: the machete behind my seat.",
-                          "voice": "audio/voice/nell_d6534a55.mp3"
+                          "text": "First things first: the machete in the survival tin.",
+                          "voice": "audio/voice/nell_machete_tin.mp3"
                         }
                       ]
                     }

@@ -1718,7 +1718,7 @@ opening = SEQ(
           'then': [{'type': 'set_character', 'sprite_set': 'idle'},
                    TRAVERSE([CENTRE_AT], from_here=True, facing='down',
                             then=[{'type': 'set_character', 'facing': 'down'},
-                                  SAY("First things first: the machete behind my seat.")])]},
+                                  SAY("First things first: the machete in the survival tin.")])]},
          after_voice=True, wait=0.5))
 
 # ── meters: water (a collapse, then a death on the second) and energy (a collapse) ─────────────────────────────────────────────────────────────────────
