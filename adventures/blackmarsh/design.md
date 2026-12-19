@@ -214,8 +214,8 @@ in his voice and the decoded kites stay as they are.
 
 ## Status
 
-All the art is in. On Dec 19 2026 the agent redrew the marsh ending at the rooms' pixel size and the chow hall and
-the yard in the house style (Follow the Water's detail, on their old layouts), gave Tank his own sheet (legs that match
+All the art is in. On Dec 19 2026 the agent redrew the marsh ending at the rooms' pixel size and the chow hall,
+the yard, the cell (day and night) and the showers in the house style (Follow the Water's detail, on their old layouts), gave Tank his own sheet (legs that match
 his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and put the first pickups on screen (the
 cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
