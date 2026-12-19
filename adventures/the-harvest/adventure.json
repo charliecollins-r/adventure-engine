@@ -44,8 +44,6 @@
       "covers/cover_live.webm",
       "covers/cover_live.mp4"
     ],
-    "menu_audio": "audio/menu/menu_stargazer.mp3",
-    "menu_audio_volume": 0.35,
     "showcase": true,
     "made_by": "an AI agent, plus some human love",
     "difficulty_rating": 8,

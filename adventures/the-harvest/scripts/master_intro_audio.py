@@ -36,24 +36,10 @@ TARGETS = {
 }
 os.makedirs('intro/audio/source', exist_ok=True)
 
-# The intro's ambient bed: "Stargazer" (audio/source/ambient_vastness.wav, credits in the README), made seamlessly loopable
-# (the last 6 s crossfaded into the start) and mastered quiet, well under the voices.
-BED_SRC, BED = 'audio/source/ambient_vastness.wav', 'intro/audio/source/bed_stargazer.mp3'
 import numpy as np, wave
-raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', BED_SRC, '-f', 's16le', '-ac', '2', '-ar', '44100', '-'], capture_output=True, check=True).stdout
-x = np.frombuffer(raw, np.int16).reshape(-1, 2).astype(np.float32)
-n = 6 * 44100                                   # crossfade the last 6 s into the first 6 s
-ramp = np.linspace(0, 1, n)[:, None]
-loop = x[:-n].copy(); loop[:n] = x[:n] * ramp + x[-n:] * (1 - ramp)
-tmp = 'intro/audio/source/_bed.wav'
-w = wave.open(tmp, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.clip(loop, -32768, 32767).astype(np.int16).tobytes()); w.close()
-out = subprocess.run(['ffmpeg', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
-g = -27 - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1])
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', f'volume={g:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', BED], check=True)
-os.remove(tmp); print(f'{BED}: looped, -27 LUFS')
 # written and levelled by other scripts (left alone here, or this would undo them): the helmet radio's song, its outro and
 # squelch (make_radio_rock.py, -28.5 by the owner's ear) and the spacewalk bed (match() below)
-OWNED_ELSEWHERE = {'bed_stargazer.mp3', 'radio_rock.mp3', 'radio_rock_out.mp3', 'radio_squelch.mp3', 'bed_space_ambience.mp3'}
+OWNED_ELSEWHERE = {'radio_rock.mp3', 'radio_rock_out.mp3', 'radio_squelch.mp3', 'bed_space_ambience.mp3'}
 for f in sorted(x for x in glob.glob('intro/audio/*.mp3') if os.path.basename(x) not in OWNED_ELSEWHERE):
     name = os.path.basename(f)
     src = f'intro/audio/source/{name}'
@@ -72,7 +58,7 @@ for f in sorted(glob.glob('audio/voice/*.mp3')):
     print(f'voice/{name}: {measured:6.1f} -> -16 LUFS ({-16 - measured:+.1f} dB)')
 
 # The new intro's voice lines (intro/audio/v2/, script in the "First Impression" doc): originals in intro/audio/v2/source/,
-# named by line id (sound effects by name). Relay Control (c*) sits 9.5 dB under the pilot (owner: two thirds as loud, twice) (p*, n*: the Silas voice, -16 like the room narration).
+# named by line id (sound effects by name). Relay Control (c*) sits 9.5 dB under the pilot (owner: two thirds as loud, twice) (p*: the pilot, Brian, -16 like the room lines).
 # the new intro's sound effects, under the voices (same scale as TARGETS above)
 V2_SFX = {'breath_loop': -30.5, 'panel': -26, 'stars_out': -22, 'harvest': -20, 'scan': -25, 'pod': -27, 'heartbeat': -24, 'glass': -21, 'crash': -19}
 # clips cut short (seconds kept, with a fade over the last 0.8 s): the crash download holds the same crash twice, the
@@ -141,12 +127,12 @@ for src in sorted(glob.glob('audio/menu/source/*.mp3')):
     os.remove(tmp)
     print(f'menu/{name}: {measured:6.1f} -> -21 LUFS ({gain:+.1f} dB), looped')
 
-# The swap (owner's call): the title screen plays the Stargazer bed and the spacewalk plays menu clip 2, each matched to
-# the loudness of the track it replaced (the menu bed at -21.4 LUFS, the spacewalk's at -27.5, played at music volume 0.28).
+# The spacewalk plays the owner's menu clip 2, matched to the loudness of the bed it replaced (-27.5 LUFS, played at music
+# volume 0.28). The Stargazer bed that used to play on the title screen was CC BY-NC and is gone (Dec 19 2026): the menu
+# plays the owner's own title theme.
 def match(src, dst, target):
     out = subprocess.run(['ffmpeg', '-nostats', '-i', src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     measured = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1]); gain = target - measured
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-b:a', '160k', dst], check=True)
     print(f'{dst}: {measured:6.1f} -> {target} LUFS ({gain:+.1f} dB)')
-match('intro/audio/source/bed_stargazer.mp3', 'audio/menu/menu_stargazer.mp3', -21.4)
 match('audio/menu/source/menu_ambience_2_mastered.mp3', 'intro/audio/bed_space_ambience.mp3', -27.5)

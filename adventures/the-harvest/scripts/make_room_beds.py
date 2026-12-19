@@ -4,16 +4,17 @@
 Run from adventures/the-harvest:  python3 scripts/make_room_beds.py
 Idempotent: originals are kept in audio/source/ (copied there the first time) and every output is rebuilt from them.
 
-  audio/door_open_close.mp3   the room-change door, mastered to -22.5 LUFS (the loudness table's effect floor) with its tail cut to 1.1 s (it was -12.9 LUFS,
-                              as loud as a voice line on every room change). Source: audio/source/door_open_close.wav.
+  audio/door_open_close.mp3   the room-change door: a living ship's iris unsealing with a breath of air, sliding open with a wet
+                              rasp over a servo's moan and seating with a soft thud, 1.1 s, made here (ship_door()), mastered
+                              to -22.5 LUFS (the loudness table's effect floor). It replaces a CC BY-NC recording (Dec 19 2026).
   audio/alarm.mp3             the ship alarm, mastered to -20 LUFS (was -13.6). Source: audio/source/alarm.mp3.
   audio/ambient_ship_drone.mp3  the ship's default bed (replaces haunted.wav, which had no licence): a low organic
                               drone that breathes slowly, with far-off hull groans and ticks. -20 LUFS, a 60 s loop.
   audio/ambient_feeding.mp3   the Feeding Station's own bed: the energy barrier's hum and crackle, wet drips into the
                               troughs and an occasional gurgle. -20 LUFS, a 40 s loop.
-  audio/ambient_lab.mp3       the lab's bed, cut to a seamless 90 s stereo loop from the first part of the original 10-minute
-                              recording and mastered to -20 LUFS (it was -14.6, about 5 dB over every other bed, and 9.6 MB).
-                              Source: audio/source/ambient_lab.mp3.
+  audio/ambient_lab.mp3       the lab's bed, made here (lab_bed()): equipment hum, vent air, bubbling specimen tanks, alien
+                              instruments chirping and a scanner sweep, a seamless 90 s stereo loop at -20 LUFS. It replaces a
+                              recording whose licence couldn't be shown (Dec 19 2026).
   audio/ambient_industrial.mp3  the corridor's and the shaft's machinery bed, a seamless 24 s stereo loop at -20 LUFS (it was
                               a 7.8 MB WAV at -18). Source: audio/source/ambient_industrial.wav.
   audio/ambient_stasis_hold.mp3  the Stasis Hold's own bed (and its cataloguer close-up's): a pod hum, slow drips of
@@ -91,7 +92,55 @@ def seamless(x, secs, xf=2.0):
 
 
 # ── levels ──
-ff_master(keep('door_open_close.wav'), 'audio/door_open_close.mp3', -22.5, 'atrim=0:1.1,afade=t=out:st=0.7:d=0.4')
+
+
+def save_wav(x, path):
+    """A mono float array as a 16-bit WAV (a temp file for ff_master)."""
+    raw = path + '.f32'
+    sfx.norm(np.asarray(x, dtype=np.float64), 0.9).astype('<f4').tofile(raw)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, path], check=True)
+    os.remove(raw)
+
+
+def ship_door(secs=1.1):
+    """The room-change door on a living ship: an iris of hide and chitin that unseals with a breath of air, slides open
+    with a wet, rasping hiss over a servo's moan, and settles with a soft, heavy thud and a low hull resonance. Its own
+    seeded noise, so the beds below keep theirs (sfx.noise draws from one shared generator)."""
+    g = np.random.default_rng(156)
+    n = int(secs * SR); tt = sfx.t(secs); out = np.zeros(n)
+    wn = lambda s: g.standard_normal(int(s * SR))
+    # 1. the seal giving: a short sucking pop and a burst of pressurised air
+    pop = sfx.band(wn(0.05), 200, 1800) * sfx.decay(0.05, 0.012)
+    out[:len(pop)] += 0.9 * pop
+    burst = sfx.band(wn(0.35), 1800, 9000) * sfx.decay(0.35, 0.09)
+    out[int(0.02 * SR):int(0.02 * SR) + len(burst)] += 0.45 * burst
+    # 2. the iris sliding open: band noise whose centre falls (a rasp of plates over wet membrane), with a slow flutter
+    s0, sl = int(0.06 * SR), 0.62
+    k = int(sl * SR); ts = sfx.t(sl)
+    env = np.sin(np.pi * np.clip(ts / sl, 0, 1)) ** 1.5
+    rasp = np.zeros(k)
+    for lo, hi, a in ((300, 900, 0.5), (900, 2600, 0.35), (2600, 6000, 0.15)):
+        rasp += a * sfx.band(wn(sl), lo, hi)
+    rasp *= env * (0.75 + 0.25 * np.sin(2 * np.pi * 23 * ts)) * np.linspace(1.0, 0.6, k)
+    out[s0:s0 + k] += 0.8 * rasp
+    # a servo's moan under it, falling as the iris opens (organic: a little vibrato, no square buzz)
+    f = 180 - 70 * ts / sl + 4 * np.sin(2 * np.pi * 6 * ts)
+    moan = (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * env
+    out[s0:s0 + k] += 0.35 * moan
+    # 3. the iris seating: a soft, heavy thud (no metal ring) and the hull answering low
+    s1 = int(0.66 * SR); m = n - s1; tm = sfx.t(m / SR)
+    thud = np.sin(2 * np.pi * np.cumsum(48 + 70 * np.exp(-tm / 0.02)) / SR) * np.exp(-tm / 0.09)
+    knock = sfx.band(wn(m / SR), 120, 900) * np.exp(-tm / 0.015)
+    hull = (np.sin(2 * np.pi * 63 * tm) + 0.4 * np.sin(2 * np.pi * 97 * tm)) * np.exp(-tm / 0.22)
+    out[s1:] += 0.9 * thud + 0.35 * knock + 0.25 * hull
+    fade = np.clip((secs - tt) / 0.12, 0, 1)                     # never a click at the end
+    return sfx.band(out * fade, 35, 12000)
+
+
+# ── the room-change door (made here since Dec 19 2026: it replaces a CC BY-NC recording that a commercial release can't ship) ──
+save_wav(ship_door(), 'audio/_door.wav')
+ff_master('audio/_door.wav', 'audio/door_open_close.mp3', -22.5)
+os.remove('audio/_door.wav')
 ff_master(keep('alarm.mp3'), 'audio/alarm.mp3', -20)
 
 
@@ -182,7 +231,58 @@ def save_stereo_loop(x, out, lufs, secs, xf=3.0):
 
 
 # ── the lab: a 90 s loop, at the other beds' level ──
-save_stereo_loop(load_stereo(keep('ambient_lab.mp3'), 5, 94), 'audio/ambient_lab.mp3', -20, 90)
+def lab_bed(secs):
+    """The Processing Lab (made here since Dec 19 2026; the recording it replaces had no licence that could be shown): a
+    stereo bed of the lab's machines. Equipment hum with a faint high whine, air through the vents, specimen tanks
+    bubbling slowly (left and right), alien instruments chirping now and then, and a scanner sweeping every half
+    minute. Its own seeded noise, so the other beds keep theirs."""
+    g = np.random.default_rng(212)
+    tt = sfx.t(secs); n = len(tt)
+    wn = lambda s: g.standard_normal(int(s * SR))
+    def brown(s, lo, hi):
+        x = np.cumsum(wn(s)); x -= np.convolve(x, np.ones(2000) / 2000, 'same')
+        return sfx.norm(sfx.band(x, lo, hi))
+    hum = (np.sin(2 * np.pi * 58 * tt) * 0.5 + np.sin(2 * np.pi * 116 * tt + 0.7) * 0.22
+           + np.sin(2 * np.pi * 174 * tt + 1.9) * 0.08) * (0.85 + 0.15 * np.sin(2 * np.pi * tt / 11))
+    whine = np.sin(2 * np.pi * np.cumsum(4180 + 6 * np.sin(2 * np.pi * tt / 7)) / SR) * 0.003
+    air = brown(secs, 60, 900) * 0.22 + sfx.norm(sfx.band(wn(secs), 1200, 5000)) * 0.018
+    mono = hum + whine + air
+    L, R = mono.copy(), mono.copy()
+    # the tanks: soft bubbles rising, a cluster every couple of seconds, one tank nearer each side
+    def bubble(p):
+        s = 0.09; ts = sfx.t(s)
+        f = (260 + 900 * (ts / s) ** 0.6) * p
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * ts / s) ** 2
+    for side, base in ((L, 0.0), (R, 0.9)):
+        tnow = base
+        while tnow < secs - 1:
+            for j in range(g.integers(2, 6)):
+                b = bubble(g.uniform(0.7, 1.4)) * g.uniform(0.04, 0.1)
+                i = int((tnow + j * g.uniform(0.05, 0.16)) * SR)
+                side[i:i + len(b)] += b[:max(0, n - i)]
+                other = R if side is L else L                  # a little of each tank in the other ear
+                other[i:i + len(b)] += 0.3 * b[:max(0, n - i)]
+            tnow += g.uniform(1.4, 3.2)
+    # the instruments: short FM chirps, quiet, never a melody
+    for at_s in np.sort(g.uniform(1, secs - 2, 14)):
+        s = g.uniform(0.08, 0.22); ts = sfx.t(s); f0 = g.choice([1310, 1750, 2090, 2630])
+        f = f0 * (1 + g.choice([-0.2, 0.15, 0.3]) * ts / s)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        c = np.sin(ph + 1.5 * np.sin(1.5 * ph)) * np.clip(ts / 0.01, 0, 1) * np.exp(-ts / (s / 2.5)) * 0.035
+        i = int(at_s * SR); pan = g.uniform(0.2, 0.8)
+        L[i:i + len(c)] += (1 - pan) * c; R[i:i + len(c)] += pan * c
+    # the scanner: a slow filtered sweep, left to right, every 30 s
+    for at_s in (8.0, 38.0, 68.0):
+        s = 3.0; ts = sfx.t(s); k = len(ts)
+        sweep = sfx.band(wn(s), 500, 2500) * np.sin(np.pi * ts / s) ** 2 * 0.05
+        sweep += np.sin(2 * np.pi * np.cumsum(330 + 120 * ts / s) / SR) * np.sin(np.pi * ts / s) ** 2 * 0.03
+        i = int(at_s * SR); pan = ts / s
+        L[i:i + k] += (1 - pan) * sweep
+        R[i:i + k] += pan * sweep
+    return np.stack([L, R], axis=1)
+
+
+save_stereo_loop(lab_bed(93), 'audio/ambient_lab.mp3', -20, 90)
 
 # ── the corridor (and the ventilation shaft): the machinery recording as a seamless 24 s stereo MP3 loop at the other
 # beds' level (it was a 7.8 MB WAV at -18 LUFS, the loudest bed on the floor). Source: audio/source/ambient_industrial.wav.
