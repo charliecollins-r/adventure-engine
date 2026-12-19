@@ -166,7 +166,7 @@
             "x": 30,
             "y": -40
           },
-          "seconds": 8
+          "seconds": 10
         },
         "effects": [
           {
@@ -287,30 +287,183 @@
         ],
         "lines": [
           {
-            "text": "The Lantern Reef, 1901.",
-            "pause": 1.6
+            "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
+            "pause": 1.0
           },
           {
-            "text": "Thirty-one lives. One man blamed.",
-            "pause": 1.8
+            "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
+            "pause": 0.4
           }
         ],
-        "hold": 6.6,
-        "tail": 0.3
+        "hold": 10.2,
+        "tail": 0.2,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/bow.webp",
+        "loop": "audio/ambient_reef.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.2,
+            "x": -70,
+            "y": 10
+          },
+          "to": {
+            "zoom": 1.2,
+            "x": 55,
+            "y": 10
+          },
+          "seconds": 6.4
+        },
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              80,
+              120,
+              800,
+              520
+            ],
+            "count": 14,
+            "color": [
+              220,
+              245,
+              255
+            ],
+            "size": 2,
+            "alpha": 0.55,
+            "speed": 22
+          },
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              200,
+              0,
+              560,
+              520
+            ],
+            "count": 16,
+            "color": [
+              220,
+              255,
+              245
+            ],
+            "size": 2,
+            "alpha": 0.3,
+            "speed": 6
+          }
+        ],
+        "sprites": [
+          {
+            "file": "sprites/turtle.png",
+            "frame_width": 32,
+            "frame_height": 34,
+            "columns": 2,
+            "frame_rate": 2,
+            "scale": 2.0,
+            "at": [140, 300],
+            "move": {
+              "to": [760, 210],
+              "seconds": 7.0
+            },
+            "fade": 0.6
+          }
+        ],
+        "lines": [
+          {
+            "text": "Twenty-one years on, she still keeps her secrets from the fish.",
+            "pause": 0.6
+          }
+        ],
+        "hold": 4.8,
+        "tail": 0.3,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
       },
       {
         "background": "backgrounds/launch.webp",
         "sound": "audio/intro_splash.mp3",
         "loop": "audio/ambient_launch.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.2,
+            "x": 0,
+            "y": -60
+          },
+          "to": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "seconds": 4.0
+        },
         "lines": [
           {
-            "text": "Saint Ilse, 1922. Someone finally goes down to ask.",
-            "pause": 0.4
+            "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
+            "pause": 0.6
           }
         ],
-        "hold": 2.6,
-        "tail": 0.2,
-        "transition": "cut"
+        "hold": 4.6,
+        "tail": 0.3,
+        "transition": "cut",
+        "sprites": [
+          {
+            "file": "sprites/gull.png",
+            "frame_width": 12,
+            "frame_height": 7,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 2.2,
+            "at": [700, 90],
+            "fade": 0,
+            "flip": true
+          },
+          {
+            "file": "sprites/gull.png",
+            "frame_width": 12,
+            "frame_height": 7,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 2.2,
+            "at": [170, 120],
+            "fade": 0
+          },
+          {
+            "file": "sprites/teo.png",
+            "frame_width": 40,
+            "frame_height": 77,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 1.4,
+            "at": [300, 560],
+            "fade": 0
+          },
+          {
+            "file": "sprites/odile.png",
+            "frame_width": 34,
+            "frame_height": 59,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [600, 500],
+            "fade": 0
+          },
+          {
+            "file": "sprites/ida_idle.png",
+            "frame_width": 58,
+            "frame_height": 95,
+            "columns": 2,
+            "rows": 3,
+            "frame_rate": 1.5,
+            "scale": 2.0,
+            "row": 0,
+            "at": [470, 640],
+            "fade": 0
+          }
+        ]
       }
     ],
     "item_tip": "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it on myself. Talk to me to talk to Teo on the line.",
@@ -1938,7 +2091,7 @@
         "ida"
       ],
       "character": {
-        "x": 492,
+        "x": 548,
         "y": 660,
         "facing": "right",
         "sprite_set": "idle",
@@ -8996,7 +9149,7 @@
     {
       "id": "odile",
       "name": "Odile Marchand",
-      "description": "Odile Marchand, sitting on her suitcase.",
+      "description": "Odile Marchand, sitting on the deck by the phonograph.",
       "position": {
         "x": 568,
         "y": 388
@@ -9032,7 +9185,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "Odile turns her hat round in her hands.",
+              "prompt": "Odile looks up at me from under her hat brim.",
               "choices": [
                 {
                   "label": "Why did you come?",
@@ -9602,22 +9755,49 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "descent",
-              "at": {
-                "x": 492,
-                "y": 660
-              },
-              "walk_in": false
+              "type": "play_sound",
+              "sound": "audio/intro_splash.mp3"
             },
             {
-              "type": "traverse",
-              "path": [
-                [490, 250],
-                [492, 668]
-              ],
-              "seconds": 3.4,
-              "sprite_set": "rope"
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.5,
+              "hold": 0.5,
+              "fade_back": 1.0
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "descent",
+                  "at": {
+                    "x": 486,
+                    "y": 660
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [486, -12],
+                    [486, 664]
+                  ],
+                  "seconds": 4.6,
+                  "sprite_set": "rope",
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [486, 664],
+                        [548, 664]
+                      ],
+                      "facing": "right"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -9626,22 +9806,49 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "descent",
-              "at": {
-                "x": 492,
-                "y": 660
-              },
-              "walk_in": false
+              "type": "play_sound",
+              "sound": "audio/intro_splash.mp3"
             },
             {
-              "type": "traverse",
-              "path": [
-                [490, 250],
-                [492, 668]
-              ],
-              "seconds": 3.4,
-              "sprite_set": "rope"
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.5,
+              "hold": 0.5,
+              "fade_back": 1.0
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.6,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "descent",
+                  "at": {
+                    "x": 486,
+                    "y": 660
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [486, -12],
+                    [486, 664]
+                  ],
+                  "seconds": 4.6,
+                  "sprite_set": "rope",
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [486, 664],
+                        [548, 664]
+                      ],
+                      "facing": "right"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -9704,10 +9911,10 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250],
-                [492, -40]
+                [486, 664],
+                [486, -12]
               ],
-              "seconds": 3.6,
+              "seconds": 4.0,
               "sprite_set": "rope",
               "hide_at_end": true,
               "then": [
@@ -9883,6 +10090,10 @@
                                 }
                               ],
                               "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                            },
+                            {
+                              "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
+                              "narrator": true
                             }
                           ]
                         }
@@ -9917,10 +10128,10 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250],
-                [492, -40]
+                [486, 664],
+                [486, -12]
               ],
-              "seconds": 3.6,
+              "seconds": 4.0,
               "sprite_set": "rope",
               "hide_at_end": true,
               "then": [
@@ -10096,6 +10307,10 @@
                                 }
                               ],
                               "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                            },
+                            {
+                              "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
+                              "narrator": true
                             }
                           ]
                         }
@@ -10145,24 +10360,42 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250]
+                [486, 664],
+                [486, -12]
               ],
-              "seconds": 3.0,
+              "seconds": 4.0,
               "sprite_set": "rope",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "launch",
-                  "at": {
-                    "x": 760,
-                    "y": 640
-                  },
-                  "walk_in": false
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.4,
+                  "hold": 0.4,
+                  "fade_back": 0.8
                 },
                 {
-                  "type": "meter_set",
-                  "meter": "air",
-                  "value": 10
+                  "type": "delay_then",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "launch",
+                      "at": {
+                        "x": 760,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "set_character",
+                      "facing": "left"
+                    },
+                    {
+                      "type": "meter_set",
+                      "meter": "air",
+                      "value": 10
+                    }
+                  ]
                 }
               ]
             }
@@ -10175,24 +10408,42 @@
             {
               "type": "traverse",
               "path": [
-                [492, 250]
+                [486, 664],
+                [486, -12]
               ],
-              "seconds": 3.0,
+              "seconds": 4.0,
               "sprite_set": "rope",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "launch",
-                  "at": {
-                    "x": 760,
-                    "y": 640
-                  },
-                  "walk_in": false
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.4,
+                  "hold": 0.4,
+                  "fade_back": 0.8
                 },
                 {
-                  "type": "meter_set",
-                  "meter": "air",
-                  "value": 10
+                  "type": "delay_then",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "launch",
+                      "at": {
+                        "x": 760,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "set_character",
+                      "facing": "left"
+                    },
+                    {
+                      "type": "meter_set",
+                      "meter": "air",
+                      "value": 10
+                    }
+                  ]
                 }
               ]
             }
@@ -10200,7 +10451,7 @@
         }
       ],
       "walk_to": {
-        "x": 500,
+        "x": 486,
         "y": 660,
         "facing": "up"
       },
@@ -20761,8 +21012,7 @@
         },
         "directions": [
           "right"
-        ],
-        "anchor": "top"
+        ]
       },
       "collapse": {
         "file": "sprites/ida_collapse.png",

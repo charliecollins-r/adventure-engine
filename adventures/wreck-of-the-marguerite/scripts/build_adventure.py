@@ -182,7 +182,7 @@ character = {
         # both bobs run on the document's clock, in step, and only their height differs
         'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
-        'rope': S('ida_rope', directions=['right'], anchor='top'),
+        'rope': S('ida_rope', directions=['right']),   # feet-anchored: a path point is her boots
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
@@ -333,7 +333,7 @@ TEO_TALK = DLG("Teo leans on the pump.", [
        when=[NF('tools')]),
     CH("I'm going down.", [TEO_HERE("Mind your hose on the coral. I'll be pumping.")]),
 ])
-ODILE_TALK = DLG("Odile turns her hat round in her hands.", [
+ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
     CH("Why did you come?", [
         ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
               "engines too late. Papa went down with her, so nobody asked him."),
@@ -347,6 +347,26 @@ ODILE_TALK = DLG("Odile turns her hat round in her hands.", [
        when=[NHAS('photograph'), NF('has_photo')]),
     CH("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")]),
 ])
+# ── the shot line: down over the side, down the line, onto the sand ─────────────────────────────────────────────
+# (owner, Dec 19 2026: she used to climb down past the sand and pop back up.) The rope frame is anchored at its feet
+# like every other set, so a path point is where her boots are: she goes over the side (a dip to black with the
+# splash), comes down the line from above the top of the picture, hands on the painted line (its frame holds the
+# line 8 units right of her feet point), stops with her boots on the sand, and takes a pace off the line toward the reef.
+# Going up is the same in reverse: up the line and out of the top, the dip, and she is on deck beside the ladder.
+LINE_X = 494                                  # the painted shot line in descent.webp, 960 units
+LINE_FOOT = (LINE_X - 8, 664)                 # her boots at the line's foot, on the floor
+REEF_SPOT = (548, 664)                        # a pace off the line toward the reef, so she never stands on it
+DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
+                      TRAVERSE([(LINE_FOOT[0], -12), LINE_FOOT], 4.6, 'rope',
+                               then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right')])],
+                     seconds=0.5, hold=0.5, back=1.0)
+DOWN_THE_LINE = [*SFX('intro_splash'), *DOWN_THE_LINE]
+UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
+                         then=FADE([VIEW('launch', at=(760, 640), walk_in=False), SET_CHAR(facing='left'),
+                                    MSET('air', 10)], seconds=0.4, hold=0.4, back=0.8))]
+ENDING_UP = [SF('climax'), TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope', hide_at_end=True,
+                                    then=[VIEW('sunset')])]
+
 launch_objs = [
     obj('teo', 'Teo', 'Uncle Teo, at the air pump.', 0, 0, 1, 1, [
         I('look', SAY("Uncle Teo, forty years a diver, now the man on the pump. He says the pump is the harder "
@@ -360,7 +380,7 @@ launch_objs = [
         U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
         U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
     ], walk_to=(400, 600, 'left'), sprite=S('teo'), look_range=False),
-    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on her suitcase.', 568, 388, 64, 112, [
+    obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 568, 388, 64, 112, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
         I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
@@ -400,16 +420,13 @@ launch_objs = [
         I('look', SAY("Saint Ilse. Home, if a salvage launch has a home.")),
     ], look_range=False),
     exit_obj('ladder', 'Diving ladder', 'The ladder over the side.', (820, 360, 100, 270), (790, 640, 'right'),
-             [VIEW('descent', at=(492, 668), walk_in=False),
-              TRAVERSE([(490, 250), (492, 668)], 3.4, 'rope')],
+             DOWN_THE_LINE,
              "The diving ladder, and below it fifteen fathoms of blue.",
              blocked=[([NF('tools')], "Not without my hammer and knife. Teo has them."),
                       ([NF('riddle')], "Odile wants a word before I go. I owe her that.")]),
 ]
 
 # ── the descent: the shot line comes down on the reef beside the wreck ──────────────────────────────────────────
-UP_TO_LAUNCH = [TRAVERSE([(492, 250)], 3.0, 'rope', then=[VIEW('launch', at=(760, 640), walk_in=False), MSET('air', 10)])]
-ENDING_UP = [SF('climax'), TRAVERSE([(492, 250), (492, -40)], 3.6, 'rope', hide_at_end=True, then=[VIEW('sunset')])]
 descent_objs = [
     obj('shot_line', 'Shot line', 'The shot line, up to the launch.', 470, 40, 45, 620, [
         I('look', SAY("Teo's shot line, straight up to the launch. My way down, and my way home.")),
@@ -420,7 +437,7 @@ descent_objs = [
         I('move', SAY("Not yet. The Corbetts' charge is set on her stern, and I'm the only one down here."),
           [PHASE('dusk')]),
         I('hand', UP_TO_LAUNCH), I('move', UP_TO_LAUNCH),
-    ], walk_to=(500, 668, 'up'), color=NAV_COLOR, look_range=False),
+    ], walk_to=(LINE_FOOT[0], LINE_FOOT[1], 'up'), color=NAV_COLOR, look_range=False),
     obj('launch_hull', "Teo's launch", 'The launch\'s keel, far above.', 355, 0, 275, 110, [
         I('look', SAY("The launch, from underneath: a dark leaf on a ceiling of light.")),
     ], look_range=False),
@@ -1137,6 +1154,8 @@ boiler_objs = [
 ]
 
 # ── the ending: the launch at sunset ────────────────────────────────────────────────────────────────────────────
+WIN_NARR_TEXT = ("And so the sea gave back the one thing worth salvaging: a good man's name. "
+                 "Not a bad day's work, Ida Varga.")
 EPILOGUE = [
     {'when': [HAS('pocket_watch')], 'text': "Odile wears her father's watch on a ribbon. She never winds it: it "
                                             "says eleven fifty-two, and that is the time she means."},
@@ -1144,6 +1163,10 @@ EPILOGUE = [
                                       "after twenty-one years in the purser's safe."},
     {'when': [HAS('log_page')], 'text': "The loose page from the bridge log, in its different ink, is read into "
                                         "the record of the new inquiry."},
+    # the platform narrator's closing line (Older Joe, who read the opening): its own line under her words, said last;
+    # captioned until audio/voice/win_narr.mp3 is recorded (docs/voice/narrator_batch.json)
+    {'text': WIN_NARR_TEXT, 'narrator': True,
+     **({'voice': 'audio/voice/win_narr.mp3'} if have('audio/voice/win_narr.mp3') else {})},
 ]
 WIN_CARD = WIN('The Wreck of the Marguerite',
                "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was "
@@ -1373,7 +1396,7 @@ views = [
                 variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
                     light(0.55, 0.5, 1.6, [34, 18, 66], 0.05, 0.02, 0.62),
                     light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}])),
-    view('descent', 'The Reef', descent_objs, (492, 668, 'right'),
+    view('descent', 'The Reef', descent_objs, (*REEF_SPOT, 'right'),
          [bubbles({'x': 470, 'y': 60, 'width': 50, 'height': 600}, 8), SURFACE,
           BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=(490, 0)),
     view('bow', 'The Bow', bow_objs, (450, 660, 'right'),
@@ -1623,13 +1646,33 @@ meters = [
                                                   "and know where the air is."), seconds=2.0)])])]},
 ]
 
-# ── the intro (setting.intro_scenes, about 13 s): 1901, the liner on the reef; 1922, the launch ─────────────────
+# ── the intro (setting.intro_scenes, about 18 s): 1901, the liner on the reef; the wreck now; 1922, the launch ──────
+# Three shots that dissolve into each other like a film (owner, Dec 19 2026: "a couple scenes in the intro that blend
+# together like a movie", 15-20 s, a few lines of back story so the player doesn't go in cold): the night sea where
+# she steams in and sinks; a dissolve down through the water to her bow on the bottom as she lies now, the camera
+# drifting along it; a dissolve up to the launch, the camera craning down from the sky to the deck as the game starts
+# it (every sprite in place, so the cut to play adds only the HUD). The lines are the platform narrator's (Older Joe,
+# the voice of every death card): captions now, each with its clip name in docs/voice/narrator_batch.json; a take
+# installed at audio/voice/<clip>.mp3 is attached by NARR (and by its exact text, through voices.json).
+NARRATOR_CLIPS = {}
+
+
+def NARR(text, clip, **kw):
+    """One of the narrator's opening lines: its caption, and its voice once audio/voice/<clip>.mp3 exists."""
+    NARRATOR_CLIPS[text] = clip
+    rel = f'audio/voice/{clip}.mp3'
+    return {'text': text, **kw, **({'voice': rel} if have(rel) else {})}
+
+
 LINER_L, LINER_D = S('liner_lit'), S('liner_dark')
+TURTLE = S('turtle')
 WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
+SEA_CAM_END = {'zoom': 1.2, 'x': 30, 'y': -40}
+BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
 INTRO = [
     {'background': 'backgrounds/intro_sea.webp', 'fade_in': 1.5,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
-     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': {'zoom': 1.2, 'x': 30, 'y': -40}, 'seconds': 8},
+     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'seconds': 10},
      'effects': [{'type': 'shade', 'color': [4, 10, 40], 'from': 0.72, 'to': 0.72, 'seconds': 1, 'direction': 'none'},
                  {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
@@ -1647,15 +1690,57 @@ INTRO = [
           'delay': 4.7, 'fade': 0.05},
      ],
      'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
-     'lines': [{'text': "The Lantern Reef, 1901.", 'pause': 1.6},
-               {'text': "Thirty-one lives. One man blamed.", 'pause': 1.8}],
-     'hold': 6.6, 'tail': 0.3},
+     'lines': [NARR("The Lantern Reef, 1901. The Marguerite took it at full speed, at night.", 'intro_narr_01',
+                    pause=1.0),
+               NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
+                    pause=0.4)],
+     'hold': 10.2, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
+    # down through the water: the liner as she lies now, the camera drifting along her bow, a turtle going by
+    {'background': 'backgrounds/bow.webp',
+     **({'loop': 'audio/ambient_reef.mp3'} if have('audio/ambient_reef.mp3') else {}),
+     'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 6.4},
+     'effects': [{'type': 'particles', 'motion': 'rise', 'area': [80, 120, 800, 520], 'count': 14,
+                  'color': [220, 245, 255], 'size': 2, 'alpha': 0.55, 'speed': 22},
+                 {'type': 'particles', 'motion': 'drift', 'area': [200, 0, 560, 520], 'count': 16,
+                  'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
+     'sprites': [{**{k: TURTLE[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')},
+                  'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 7.0}, 'fade': 0.6}],
+     'lines': [NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=0.6)],
+     'hold': 4.8, 'tail': 0.3, 'transition': 'dissolve', 'transition_seconds': 1.6},
+    # up into the noon: the launch, the camera craning down from the sky to the deck, everyone where play starts
+    # (LAUNCH_SPRITES fills the sprites once the objects exist)
     {'background': 'backgrounds/launch.webp',
      **({'sound': 'audio/intro_splash.mp3'} if have('audio/intro_splash.mp3') else {}),
      **({'loop': 'audio/ambient_launch.mp3'} if have('audio/ambient_launch.mp3') else {}),
-     'lines': [{'text': "Saint Ilse, 1922. Someone finally goes down to ask.", 'pause': 0.4}],
-     'hold': 2.6, 'tail': 0.2, 'transition': 'cut'},
+     'camera': {'from': {'zoom': 1.2, 'x': 0, 'y': -60}, 'to': {'zoom': 1.0, 'x': 0, 'y': 0}, 'seconds': 4.0},
+     'lines': [NARR("Saint Ilse, 1922. Somebody is finally going down to ask her.", 'intro_narr_04', pause=0.6)],
+     'hold': 4.6, 'tail': 0.3, 'transition': 'cut'},
 ]
+
+
+def landing_sprites(adventure, view_id='launch'):
+    """The intro's last shot drawn as play starts: every sprite object in the room shown at the start (no
+    visible_when, or one false only once Pomme is home), at its place and rate, and Ida at the room's start spot on
+    her idle sheet, so the cut to play adds only the HUD."""
+    objs = {o['id']: o for o in adventure['objects']}
+    view = next(v for v in adventure['views'] if v['id'] == view_id)
+    out = []
+    for oid in view['objects']:
+        o = objs.get(oid)
+        if not o or not o.get('sprite') or o.get('initially_visible') is False or oid == 'ida':
+            continue
+        if any(c.get('type') != 'flag_not' for c in o.get('visible_when', [])):
+            continue                                        # shown only after something happens (Odile with Pomme)
+        sp = o['sprite']
+        out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'scale')},
+                    'frame_rate': sp.get('frame_rate', 0), 'at': [o['position']['x'], o['position']['y']],
+                    'fade': 0, **({'flip': True} if sp.get('flip') else {})})
+    ch, idle = view['character'], adventure['character']['sprite_sets']['idle']
+    out.append({**{k: idle[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'rows', 'frame_rate', 'scale')},
+                'row': idle['directions'].index('down'),        # the wake stands her facing us (as the game does)
+                'at': [ch['x'], ch['y']], 'fade': 0})
+    return out
+
 
 opening = SEQ(
     BEAT(TEO_HERE("Tide's with us till dusk, Ida. The Corbetts blast at slack water.", lock=True), wait=1.2),
@@ -2021,6 +2106,7 @@ if __name__ == '__main__':
                 seen[oid] = v['id']
     missing = {o['id'] for o in adventure['objects']} - set(seen) - {'ida'}
     assert not missing, f'objects in no view: {missing}'
+    adventure['setting']['intro_scenes'][-1]['sprites'] = landing_sprites(adventure)
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(adventure['objects'])} objects, "
