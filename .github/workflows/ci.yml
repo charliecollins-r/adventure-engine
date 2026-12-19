@@ -85,28 +85,28 @@ jobs:
         run: node tools/make-build-clips.mjs --check
 
       - name: Validate Blackmarsh
-        run: node tools/validate-scenario.mjs scenarios/blackmarsh/scenario.json
+        run: node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json
 
       - name: Validate Tilly and the Attic Door
-        run: node tools/validate-scenario.mjs scenarios/tilly-and-the-attic-door/scenario.json
+        run: node tools/validate-adventure.mjs adventures/tilly-and-the-attic-door/adventure.json
 
       - name: Validate The Light at Halfmoon Ledge
-        run: node tools/validate-scenario.mjs scenarios/halfmoon-ledge/scenario.json
+        run: node tools/validate-adventure.mjs adventures/halfmoon-ledge/adventure.json
 
       - name: Validate The Moon Fell in the Millpond
-        run: node tools/validate-scenario.mjs scenarios/moon-in-the-millpond/scenario.json
+        run: node tools/validate-adventure.mjs adventures/moon-in-the-millpond/adventure.json
 
       - name: Validate Follow the Water
-        run: node tools/validate-scenario.mjs scenarios/follow-the-water/scenario.json
+        run: node tools/validate-adventure.mjs adventures/follow-the-water/adventure.json
 
       - name: Validate The Wreck of the Marguerite
-        run: node tools/validate-scenario.mjs scenarios/wreck-of-the-marguerite/scenario.json
+        run: node tools/validate-adventure.mjs adventures/wreck-of-the-marguerite/adventure.json
 
       - name: Validate As Big as It Looks
-        run: node tools/validate-scenario.mjs scenarios/as-big-as-it-looks/scenario.json
+        run: node tools/validate-adventure.mjs adventures/as-big-as-it-looks/adventure.json
 
       - name: Validate The Harvest (Act 1)
-        run: node tools/validate-scenario.mjs scenarios/the-harvest/scenario.json --views act1
+        run: node tools/validate-adventure.mjs adventures/the-harvest/adventure.json --views act1
 
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
@@ -123,55 +123,55 @@ jobs:
           node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
 
       # The generated showcases: the validator and the showcase bar, then
-      # scenario.json (and Blackmarsh's puzzle graph and the walkthrough's
+      # adventure.json (and Blackmarsh's puzzle graph and the walkthrough's
       # steps) rebuilt in a temp dir and compared with the committed files.
       # No dev server: the walkthrough is checked without a play log.
       - name: Blackmarsh check --strict (showcase bar, no drift)
-        run: python scenarios/blackmarsh/scripts/make.py check --strict
+        run: python adventures/blackmarsh/scripts/make.py check --strict
 
       - name: Tilly and the Attic Door check --strict (loudness, floor, no drift)
-        run: python scenarios/tilly-and-the-attic-door/scripts/make.py check --strict
+        run: python adventures/tilly-and-the-attic-door/scripts/make.py check --strict
 
       # The first adventure whose pictures the agent made itself: tiny, so its
       # whole soft-lock proof (about a hundred states) runs here too.
       - name: Halfmoon Ledge check --strict and proof
         run: |
-          python scenarios/halfmoon-ledge/scripts/make.py check --strict
-          python scenarios/halfmoon-ledge/scripts/make.py prove
+          python adventures/halfmoon-ledge/scripts/make.py check --strict
+          python adventures/halfmoon-ledge/scripts/make.py prove
 
       # Built one-shot and timed, pictures and voices by the agent: two rooms,
       # a whole proof of about six hundred states, so it runs here too.
       - name: The Moon Fell in the Millpond check --strict and proof
         run: |
-          python scenarios/moon-in-the-millpond/scripts/make.py check --strict
-          python scenarios/moon-in-the-millpond/scripts/make.py prove
+          python adventures/moon-in-the-millpond/scripts/make.py check --strict
+          python adventures/moon-in-the-millpond/scripts/make.py prove
 
       # Fourteen screens, pictures and voices by the agent; its whole
       # soft-lock proof (meters on, 4.45 M states) takes about 16 minutes.
       - name: Follow the Water check --strict and proof
         run: |
-          python scenarios/follow-the-water/scripts/make.py check --strict
-          python scenarios/follow-the-water/scripts/make.py prove
+          python adventures/follow-the-water/scripts/make.py check --strict
+          python adventures/follow-the-water/scripts/make.py prove
 
       # Eighteen rooms, pictures by the agent: the showcase bar under
       # --strict, the route, every floor against its mask, pixel art, no
       # drift, and the proof's cached status (the proof itself is too long
       # for CI: make.py prove, before a release).
       - name: The Wreck of the Marguerite check --strict (showcase bar, floors, no drift)
-        run: python scenarios/wreck-of-the-marguerite/scripts/make.py check --strict
+        run: python adventures/wreck-of-the-marguerite/scripts/make.py check --strict
 
       # Four screens of size play, pictures by the agent, no voices yet; its
       # whole proof (under a hundred states) runs in a second.
       - name: As Big as It Looks check --strict and proof
         run: |
-          python scenarios/as-big-as-it-looks/scripts/make.py check --strict
-          python scenarios/as-big-as-it-looks/scripts/make.py prove
+          python adventures/as-big-as-it-looks/scripts/make.py check --strict
+          python adventures/as-big-as-it-looks/scripts/make.py prove
 
       # The Harvest's first floor and opening: no hand edits (the generators'
       # --check), every floor proved, the showcase bar on the first floor
       # under --strict, the voice report, the proof's status and the package.
       - name: The Harvest check (first floor strict, floors, no drift)
-        run: python scenarios/the-harvest/scripts/make.py check
+        run: python adventures/the-harvest/scripts/make.py check
 
       - name: Build
         working-directory: client
