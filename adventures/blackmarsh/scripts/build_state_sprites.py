@@ -67,6 +67,43 @@ def on_room_grid(room, rgb):
 def raw_of(path):
     return np.asarray(Image.open(path).convert('RGB').crop((0, 0) + RAW))   # Gemini's edits are 1377 wide: crop, never resample
 
+# The padlock comes off when the gate opens (panel round 20: "the lock swings open", and the closed padlock stayed on
+# the open leaf). Gemini's edit hung it on the leaf's hasp, so the open-gate sprite is redrawn in code, in game pixels:
+# the padlock's body (LOCK_BODY, game pixels on the 480x270 grid, as shown over the room) is lifted off the bars and
+# set down on the floor at the leaf's free end (LOCK_FLOOR: its top-left), with a one-pixel shadow under it; the bars
+# and the far tunnel behind it are carried up from the same columns just under it (FILL_ROWS, shifted up by FILL_SHIFT:
+# the bars are vertical there, so the texture carries on), and the hasp's empty staple stays on the leaf.
+LOCK_BODY = (186, 166, 202, 178)     # x0, y0, x1, y1 (exclusive), game pixels
+FILL_COLS, FILL_ROWS, FILL_SHIFT = (185, 206), (163, 178), 16
+LOCK_FLOOR = (215, 232)
+
+def lock_off_the_hasp(img, X0, Y0):
+    """img: the open-gate sprite (4x game pixels, its top-left at (X0, Y0) in the 1920x1080 room)."""
+    room = Image.open('backgrounds/chase.webp').convert('RGBA')
+    shown = room.crop((X0, Y0, X0 + img.width, Y0 + img.height))
+    shown.alpha_composite(img)                                # what the player sees with the leaf open
+    s = np.asarray(shown)[2::4, 2::4].copy()                  # game pixels, the sprite's own grid
+    a = np.asarray(img)[2::4, 2::4, 3].copy()
+    gx, gy = X0 // 4, Y0 // 4
+    bx0, by0, bx1, by1 = (v - o for v, o in zip(LOCK_BODY, (gx, gy, gx, gy)))
+    body = s[by0:by1, bx0:bx1].copy()
+    rgb = body[..., :3].astype(int)
+    pale = (rgb[..., 2] > rgb[..., 0] + 15) & (rgb.mean(2) > 110)    # the far tunnel's light between the bars
+    fx0, fx1 = FILL_COLS[0] - gx, FILL_COLS[1] - gx
+    fy0, fy1 = FILL_ROWS[0] - gy, FILL_ROWS[1] - gy
+    s[fy0:fy1, fx0:fx1] = s[fy0 + FILL_SHIFT:fy1 + FILL_SHIFT, fx0:fx1]   # the bars and the light behind, carried up
+    a[fy0:fy1, fx0:fx1] = 255
+    lx, ly = LOCK_FLOOR[0] - gx, LOCK_FLOOR[1] - gy
+    h, w = body.shape[:2]
+    for yy in range(h):
+        for xx in range(w):
+            if not pale[yy, xx]:
+                s[ly + yy, lx + xx] = body[yy, xx]; a[ly + yy, lx + xx] = 255
+    shadow = np.asarray(room)[2::4, 2::4][gy + ly + h, gx + lx + 1:gx + lx + w - 1, :3].astype(float) * 0.55
+    s[ly + h, lx + 1:lx + w - 1, :3] = shadow.astype(np.uint8); a[ly + h, lx + 1:lx + w - 1] = 255
+    out = np.dstack([s[..., :3], a]).astype(np.uint8)
+    return Image.fromarray(np.repeat(np.repeat(out, 4, 0), 4, 1), 'RGBA')
+
 for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
     e, to_game = on_room_grid(room, raw_of(f'backgrounds/edits/{edit}.webp'))
     gx0, gy0 = to_game(x0, y0); gx1, gy1 = to_game(x1, y1)
@@ -100,5 +137,7 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
     # food_slot_open_empty is only an input to build_props.py, so it lives with the other build inputs
     out = f'sprites/source/{name}.png' if name == 'food_slot_open_empty' else f'sprites/{name}.png'
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    if name == 'gate_open':
+        img = lock_off_the_hasp(img, X0, Y0)
     img.save(out)
     print(f'{name}: frame {X1 - X0}x{Y1 - Y0}, scale 0.5, position ({(X0 + X1) / 4:.1f}, {Y1 / 1.5:.1f}), crop at ({X0}, {Y0})')

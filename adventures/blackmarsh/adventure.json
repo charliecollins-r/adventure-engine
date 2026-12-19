@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "645",
-        "label": "of 806 different lines voiced (1,509 of 1,748 counting repeats)"
+        "n": "644",
+        "label": "of 805 different lines voiced (1,509 of 1,748 counting repeats)"
       },
       {
         "n": "11",
@@ -119,6 +119,107 @@
   },
   "setting": {
     "initial_view": "cell",
+    "cutscenes": {
+      "kroll_torch_gate": [
+        {
+          "background": "backgrounds/cell_night.webp",
+          "sound": "audio/kroll_round.mp3",
+          "camera": {
+            "from": {
+              "zoom": 2,
+              "x": -240,
+              "y": 140
+            },
+            "to": {
+              "zoom": 2,
+              "x": -240,
+              "y": 140
+            },
+            "seconds": 1
+          },
+          "sprites": [
+            {
+              "file": "sprites/dummy_in_bunk.png",
+              "frame_width": 624,
+              "frame_height": 316,
+              "columns": 1,
+              "scale": 0.5,
+              "frame_rate": 0,
+              "at": [210, 581.3],
+              "fade": 0
+            },
+            {
+              "file": "sprites/grille_open.png",
+              "frame_width": 440,
+              "frame_height": 284,
+              "columns": 1,
+              "scale": 0.5,
+              "frame_rate": 0,
+              "at": [518, 597.3],
+              "fade": 0
+            },
+            {
+              "file": "sprites/torch_spot.png",
+              "frame_width": 36,
+              "frame_height": 14,
+              "columns": 1,
+              "scale": 2.0,
+              "frame_rate": 0,
+              "at": [560, 668],
+              "fade": 0,
+              "move": {
+                "to": [430, 640],
+                "seconds": 1.4
+              },
+              "delay": 0.6,
+              "until": 2.0
+            },
+            {
+              "file": "sprites/torch_spot.png",
+              "frame_width": 36,
+              "frame_height": 14,
+              "columns": 1,
+              "scale": 2.0,
+              "frame_rate": 0,
+              "at": [430, 640],
+              "fade": 0,
+              "move": {
+                "to": [340, 540],
+                "seconds": 0.9
+              },
+              "delay": 2.0,
+              "until": 2.9
+            },
+            {
+              "file": "sprites/torch_spot.png",
+              "frame_width": 36,
+              "frame_height": 14,
+              "columns": 1,
+              "scale": 2.0,
+              "frame_rate": 0,
+              "at": [340, 540],
+              "fade": 0,
+              "move": {
+                "to": [318, 423],
+                "seconds": 1.0
+              },
+              "delay": 2.9
+            }
+          ],
+          "lines": [
+            {
+              "text": "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.",
+              "voice": "audio/voice/b4_gate_torch.mp3",
+              "pause": 0.8
+            }
+          ],
+          "hold": 4.5,
+          "tail": 0.8,
+          "fade_in": 0.5,
+          "transition": "fade"
+        }
+      ]
+    },
     "ambient_text": "The Hole at Blackmarsh hums: a bulb, a pipe, a cough through the left wall.",
     "room_style": {
       "background_color": "#1c2a22",
@@ -45105,584 +45206,593 @@
             {
               "type": "traverse",
               "path": [
-                [330, 606],
-                [336, 592],
-                [342, 578]
+                [336, 592]
               ],
-              "seconds": 1.3,
-              "sprite_set": "walk",
+              "from_here": true,
               "facing": "up",
               "then": [
                 {
-                  "type": "start_hiding"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "escaped",
-                  "value": "true"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 1.1,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [336, 592],
+                    [342, 578]
+                  ],
+                  "seconds": 0.8,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "marsh"
+                      "type": "start_hiding"
                     },
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "set_flag",
+                      "flag": "escaped",
+                      "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.1,
+                      "effects": [
                         {
-                          "effects": [
-                            {
-                              "type": "move_object",
-                              "object": "marsh_drone",
-                              "path": [
-                                [560, 150],
-                                [610, 128],
-                                [715, 118],
-                                [820, 130],
-                                [865, 160],
-                                [815, 192],
-                                [715, 204],
-                                [612, 190],
-                                [650, 214],
-                                [700, 226]
-                              ],
-                              "seconds": 5.5
-                            },
-                            {
-                              "type": "message",
-                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
-                              "voice": "audio/voice/r_left_gate_1.mp3"
-                            }
-                          ]
+                          "type": "set_view",
+                          "view": "marsh"
                         },
                         {
-                          "wait": 0.3,
-                          "after_voice": true,
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "conditional_effect",
-                              "when": [
+                              "effects": [
                                 {
-                                  "type": "has_item",
-                                  "item": "white_king"
+                                  "type": "move_object",
+                                  "object": "marsh_drone",
+                                  "path": [
+                                    [560, 150],
+                                    [610, 128],
+                                    [715, 118],
+                                    [820, 130],
+                                    [865, 160],
+                                    [815, 192],
+                                    [715, 204],
+                                    [612, 190],
+                                    [650, 214],
+                                    [700, 226]
+                                  ],
+                                  "seconds": 5.5
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
+                                  "voice": "audio/voice/r_left_gate_1.mp3"
                                 }
-                              ],
-                              "then": [
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "after_voice": true,
+                              "effects": [
                                 {
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "letter_sent",
-                                      "value": "true"
+                                      "type": "has_item",
+                                      "item": "white_king"
                                     }
                                   ],
                                   "then": [
                                     {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "type": "conditional_effect",
+                                      "when": [
                                         {
-                                          "effects": [
-                                            {
-                                              "type": "set_flag",
-                                              "flag": "king_up",
-                                              "value": "true"
-                                            },
-                                            {
-                                              "type": "play_animation",
-                                              "object": "gus_king"
-                                            },
-                                            {
-                                              "type": "message",
-                                              "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                              "voice": "audio/voice/t3_170.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
-                                              "voice": "audio/voice/t3_171.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "siren_distant"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
-                                                }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card_king.webp"
-                                            }
-                                          ]
+                                          "type": "flag_is",
+                                          "flag": "letter_sent",
+                                          "value": "true"
                                         }
                                       ],
-                                      "in_view": false
+                                      "then": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_up",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "play_animation",
+                                                  "object": "gus_king"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "voice": "audio/voice/t3_171.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                },
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "siren_distant"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card_king.webp"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_up",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "play_animation",
+                                                  "object": "gus_king"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "voice": "audio/voice/t3_173.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card_king.webp"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ]
                                     }
                                   ],
                                   "else": [
                                     {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "type": "conditional_effect",
+                                      "when": [
                                         {
-                                          "effects": [
+                                          "type": "flag_is",
+                                          "flag": "letter_sent",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
                                             {
-                                              "type": "set_flag",
-                                              "flag": "king_up",
-                                              "value": "true"
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "voice": "audio/voice/t3_171.mp3"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "play_animation",
-                                              "object": "gus_king"
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "message",
-                                              "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                              "voice": "audio/voice/t3_170.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
-                                              "voice": "audio/voice/t3_173.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
                                                 {
-                                                  "when": [
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
                                                     {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card.webp"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card_king.webp"
+                                              ]
                                             }
-                                          ]
+                                          ],
+                                          "in_view": false
                                         }
                                       ],
-                                      "in_view": false
-                                    }
-                                  ]
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "conditional_effect",
-                                  "when": [
-                                    {
-                                      "type": "flag_is",
-                                      "flag": "letter_sent",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "then": [
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "else": [
                                         {
-                                          "effects": [
+                                          "type": "sequence",
+                                          "beats": [
                                             {
-                                              "type": "message",
-                                              "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
-                                              "voice": "audio/voice/t3_171.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "effects": [
                                                 {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "type": "message",
+                                                  "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "voice": "audio/voice/t3_173.mp3"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card.webp"
-                                            }
-                                          ]
-                                        }
-                                      ],
-                                      "in_view": false
-                                    }
-                                  ],
-                                  "else": [
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
-                                        {
-                                          "effects": [
+                                              ]
+                                            },
                                             {
-                                              "type": "message",
-                                              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
-                                              "voice": "audio/voice/t3_173.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
                                                 {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card.webp"
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card.webp"
+                                                }
+                                              ]
                                             }
-                                          ]
+                                          ],
+                                          "in_view": false
                                         }
-                                      ],
-                                      "in_view": false
+                                      ]
                                     }
                                   ]
                                 }
                               ]
                             }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ]
                 }
@@ -45697,584 +45807,593 @@
             {
               "type": "traverse",
               "path": [
-                [330, 606],
-                [336, 592],
-                [342, 578]
+                [336, 592]
               ],
-              "seconds": 1.3,
-              "sprite_set": "walk",
+              "from_here": true,
               "facing": "up",
               "then": [
                 {
-                  "type": "start_hiding"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "escaped",
-                  "value": "true"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 1.1,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [336, 592],
+                    [342, 578]
+                  ],
+                  "seconds": 0.8,
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "marsh"
+                      "type": "start_hiding"
                     },
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "set_flag",
+                      "flag": "escaped",
+                      "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.1,
+                      "effects": [
                         {
-                          "effects": [
-                            {
-                              "type": "move_object",
-                              "object": "marsh_drone",
-                              "path": [
-                                [560, 150],
-                                [610, 128],
-                                [715, 118],
-                                [820, 130],
-                                [865, 160],
-                                [815, 192],
-                                [715, 204],
-                                [612, 190],
-                                [650, 214],
-                                [700, 226]
-                              ],
-                              "seconds": 5.5
-                            },
-                            {
-                              "type": "message",
-                              "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
-                              "voice": "audio/voice/r_left_gate_1.mp3"
-                            }
-                          ]
+                          "type": "set_view",
+                          "view": "marsh"
                         },
                         {
-                          "wait": 0.3,
-                          "after_voice": true,
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "conditional_effect",
-                              "when": [
+                              "effects": [
                                 {
-                                  "type": "has_item",
-                                  "item": "white_king"
+                                  "type": "move_object",
+                                  "object": "marsh_drone",
+                                  "path": [
+                                    [560, 150],
+                                    [610, 128],
+                                    [715, 118],
+                                    [820, 130],
+                                    [865, 160],
+                                    [815, 192],
+                                    [715, 204],
+                                    [612, 190],
+                                    [650, 214],
+                                    [700, 226]
+                                  ],
+                                  "seconds": 5.5
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
+                                  "voice": "audio/voice/r_left_gate_1.mp3"
                                 }
-                              ],
-                              "then": [
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "after_voice": true,
+                              "effects": [
                                 {
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "letter_sent",
-                                      "value": "true"
+                                      "type": "has_item",
+                                      "item": "white_king"
                                     }
                                   ],
                                   "then": [
                                     {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "type": "conditional_effect",
+                                      "when": [
                                         {
-                                          "effects": [
-                                            {
-                                              "type": "set_flag",
-                                              "flag": "king_up",
-                                              "value": "true"
-                                            },
-                                            {
-                                              "type": "play_animation",
-                                              "object": "gus_king"
-                                            },
-                                            {
-                                              "type": "message",
-                                              "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                              "voice": "audio/voice/t3_170.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
-                                              "voice": "audio/voice/t3_171.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "siren_distant"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
-                                                }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card_king.webp"
-                                            }
-                                          ]
+                                          "type": "flag_is",
+                                          "flag": "letter_sent",
+                                          "value": "true"
                                         }
                                       ],
-                                      "in_view": false
+                                      "then": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_up",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "play_animation",
+                                                  "object": "gus_king"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "voice": "audio/voice/t3_171.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                },
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "siren_distant"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card_king.webp"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_up",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "play_animation",
+                                                  "object": "gus_king"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "voice": "audio/voice/t3_173.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card_king.webp"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ]
                                     }
                                   ],
                                   "else": [
                                     {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "type": "conditional_effect",
+                                      "when": [
                                         {
-                                          "effects": [
+                                          "type": "flag_is",
+                                          "flag": "letter_sent",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
                                             {
-                                              "type": "set_flag",
-                                              "flag": "king_up",
-                                              "value": "true"
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "voice": "audio/voice/t3_171.mp3"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "play_animation",
-                                              "object": "gus_king"
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "message",
-                                              "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                              "voice": "audio/voice/t3_170.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
-                                              "voice": "audio/voice/t3_173.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
                                                 {
-                                                  "when": [
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
                                                     {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
                                                     }
                                                   ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card.webp"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card_king.webp"
+                                              ]
                                             }
-                                          ]
+                                          ],
+                                          "in_view": false
                                         }
                                       ],
-                                      "in_view": false
-                                    }
-                                  ]
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "conditional_effect",
-                                  "when": [
-                                    {
-                                      "type": "flag_is",
-                                      "flag": "letter_sent",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "then": [
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
+                                      "else": [
                                         {
-                                          "effects": [
+                                          "type": "sequence",
+                                          "beats": [
                                             {
-                                              "type": "message",
-                                              "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
-                                              "voice": "audio/voice/t3_171.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "effects": [
                                                 {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "type": "message",
+                                                  "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "voice": "audio/voice/t3_173.mp3"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card.webp"
-                                            }
-                                          ]
-                                        }
-                                      ],
-                                      "in_view": false
-                                    }
-                                  ],
-                                  "else": [
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
-                                        {
-                                          "effects": [
+                                              ]
+                                            },
                                             {
-                                              "type": "message",
-                                              "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
-                                              "voice": "audio/voice/t3_173.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.4,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-                                              "voice": "audio/voice/t3_172.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.3,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "game_over",
-                                              "result": "win",
-                                              "title": "Free",
-                                              "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
-                                              "epilogue": [
+                                              "wait": 0.4,
+                                              "after_voice": true,
+                                              "effects": [
                                                 {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Abel Tate won something. So did I.",
-                                                  "voice": "audio/voice/r_win_abel.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "called_abel",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Preacher won something. So did I.",
-                                                  "voice": "audio/voice/r_win_line.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "letter_sent",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
-                                                  "voice": "audio/voice/r_win_danny.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "thanks_passed",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
-                                                  "voice": "audio/voice/r_win_tank.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_is",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
-                                                  "voice": "audio/voice/r_win_sax.mp3"
-                                                },
-                                                {
-                                                  "when": [
-                                                    {
-                                                      "type": "flag_not",
-                                                      "flag": "radio_returned",
-                                                      "value": "true"
-                                                    }
-                                                  ],
-                                                  "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
-                                                  "voice": "audio/voice/r_win_shoes.mp3"
+                                                  "type": "message",
+                                                  "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "voice": "audio/voice/t3_172.mp3"
                                                 }
-                                              ],
-                                              "voice_parts": true,
-                                              "image": "backgrounds/ending_marsh_card.webp"
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.3,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "game_over",
+                                                  "result": "win",
+                                                  "title": "Free",
+                                                  "reason": "I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet for an hour and a half, and for once in thirty-one years,",
+                                                  "epilogue": [
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Abel Tate won something. So did I.",
+                                                      "voice": "audio/voice/r_win_abel.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "called_abel",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Preacher won something. So did I.",
+                                                      "voice": "audio/voice/r_win_line.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "letter_sent",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Danny wrote back the same week, to D-14, Blackmarsh. It came back stamped NO SUCH INMATE.",
+                                                      "voice": "audio/voice/r_win_danny.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "thanks_passed",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "In the chow hall, Tank never heard from Abel. He didn't need to.",
+                                                      "voice": "audio/voice/r_win_tank.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_is",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "On D-tier, a tinny saxophone played Shoes through the night shift.",
+                                                      "voice": "audio/voice/r_win_sax.mp3"
+                                                    },
+                                                    {
+                                                      "when": [
+                                                        {
+                                                          "type": "flag_not",
+                                                          "flag": "radio_returned",
+                                                          "value": "true"
+                                                        }
+                                                      ],
+                                                      "text": "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.",
+                                                      "voice": "audio/voice/r_win_shoes.mp3"
+                                                    }
+                                                  ],
+                                                  "voice_parts": true,
+                                                  "image": "backgrounds/ending_marsh_card.webp"
+                                                }
+                                              ]
                                             }
-                                          ]
+                                          ],
+                                          "in_view": false
                                         }
-                                      ],
-                                      "in_view": false
+                                      ]
                                     }
                                   ]
                                 }
                               ]
                             }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ]
                 }
@@ -46370,7 +46489,7 @@
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
@@ -46381,30 +46500,25 @@
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.6,
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping.",
-                      "voice": "audio/voice/b4_gate_torch.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Sleep tight yourself, Sergeant.\"",
-                      "speaker": "Gus",
-                      "voice": "audio/voice/t3_176.mp3"
+                      "type": "play_cutscene",
+                      "cutscene": "kroll_torch_gate",
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "\"Sleep tight yourself, Sergeant.\"",
+                          "speaker": "Gus",
+                          "voice": "audio/voice/t3_176.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -46480,9 +46594,9 @@
         }
       ],
       "walk_to": {
-        "x": 330,
-        "y": 606,
-        "facing": "up"
+        "x": 500,
+        "y": 648,
+        "facing": "left"
       }
     },
     {

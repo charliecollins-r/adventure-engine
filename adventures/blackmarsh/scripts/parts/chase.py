@@ -63,14 +63,47 @@ DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 
 # the first line (voiced) as the marsh comes up and the drone circles; the rest after its voice (the marsh has no way out)
 ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), LINE_OUT),
                     BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
-AT_GATE = (330, 606, "up")
+AT_GATE = (336, 592, "up")   # in the arch, behind the open leaf: where the walk out through the gate starts
+# Where he saws the padlock and walks up to the gate from: right of the open leaf's free end (the leaf reaches x 457 at
+# its foot, build_state_sprites.py), outside its sweep (GATE_SWEEP in sound.py), facing the lock. Round 20.
+SAW_SPOT = (500, 648, "left")
+GATE_OPENS = "Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open."
+TORCH_LINE = "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping."
+# The cut to the cell under the torch line (round 20: "the finale's best beat is still two narrated lines over a
+# padlock"): the cell at night, close on the bunk (zoom 2: one game pixel to four units, crisp), the dummy under the
+# blanket and the hole where the grille was, as they are by now (the crawl in needs the dummy in the bunk), and Kroll's
+# torch pool coming in from the door and walking up the bunk to the hair (the night round's own torch_spot and
+# TORCH_IN path), on his keys and boots. Existing art only; the line keeps its recorded take.
+def _scene_sprite(oid, **kw):
+    o = the(oid); sp_ = o["sprite"]
+    d = {"file": sp_["file"], "frame_width": sp_["frame_width"], "frame_height": sp_["frame_height"], "columns": sp_.get("columns", 1),
+         "scale": sp_["scale"], "frame_rate": sp_.get("frame_rate", 0), "at": [o["position"]["x"], o["position"]["y"]], "fade": 0}
+    d.update(kw)
+    return d
+def torch_cut():
+    legs = list(zip(TORCH_IN[1:], TORCH_IN[2:]))
+    secs = [1.4, 0.9, 1.0]
+    torch, t = [], 0.6
+    for i, ((a, b), s_) in enumerate(zip(legs, secs)):
+        last = i == len(legs) - 1
+        torch.append(_scene_sprite("torch_spot", at=list(a), move={"to": list(b), "seconds": s_}, delay=t,
+                                   **({} if last else {"until": t + s_})))
+        t += s_
+    return [{"background": "backgrounds/cell_night.webp", "sound": "audio/kroll_round.mp3",
+             "camera": {"from": {"zoom": 2, "x": -240, "y": 140}, "to": {"zoom": 2, "x": -240, "y": 140}, "seconds": 1},
+             "sprites": [_scene_sprite("dummy_in_bunk"), _scene_sprite("grille_hole"), *torch],
+             "lines": [{"text": TORCH_LINE, **({"voice": VOICES[TORCH_LINE]} if TORCH_LINE in VOICES else {}), "pause": 0.8}],
+             "hold": 4.5, "tail": 0.8, "fade_in": 0.5, "transition": "fade"}]
 # what he pictures, not hears: the valve's roar has swallowed the flushing (the panel's round 12 caught the contradiction)
 GATE_BREATH = "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway."
 # the night count's warning, read by Gus (voice batch 5): the patrol plays its clip with the line (patrols[].warn_voice)
 KROLL_WARN = "Footsteps on the tier, and keys. The count. Kroll's coming: into the bunk, or leave somebody in it."
 # through the gate, then into the dark: the walk's own `then`, so it stays in step if the walk's seconds change
-ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2]), [336, 592], [342, 578]], "seconds": 1.3, "sprite_set": "walk", "facing": "up",
-           "then": [START_HIDING, SF("escaped"), DELAY(1.1, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]}]
+# He comes from SAW_SPOT (the gate's walk_to, right of the open leaf): round the leaf's free end into the arch by the
+# floor's own path (from_here; the leaf's sweep is blocked while it stands open), then the fixed walk into the dark.
+ESCAPE = [{"type": "traverse", "path": [list(AT_GATE[:2])], "from_here": True, "facing": "up",
+           "then": [{"type": "traverse", "path": [list(AT_GATE[:2]), [342, 578]], "seconds": 0.8, "sprite_set": "walk", "facing": "up",
+                     "then": [START_HIDING, SF("escaped"), DELAY(1.1, ([VIEW("marsh")] if MARSH else []) + ESCAPE_LINES)]}]}]
 
 add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
     # the line in the dark, then the light (the panel's round 12: the tunnel lit before "I can't see my own hand")
@@ -108,20 +141,24 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
     I("talk", M("I whisper \"thank you\" to whoever built a tunnel to the river in 1911.")),
     # the climax (the panel's round 8): the cell taught that noise needs cover, and down here nobody flushes for him.
     # Under the valve's roar the saw goes unheard; without it, one warning stroke, then the death.
-    I("use_item", [M("Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open."),
-                   SS("left_gate", "open"), SHOW("gate_open"), SCORE("padlock", 1),
-                   # a breath before the marsh: Gus pictures Preacher's arm giving out, then the bed check up there (he
-                   # can't hear Kroll a hundred feet up through the valve's roar: the panel's round 10)
-                   M(GATE_BREATH),
-                   M("Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping."),
-                   M("\"Sleep tight yourself, Sergeant.\"", speaker="Gus")],
+    # He saws from SAW_SPOT (the gate's walk_to), right of the leaf's swing, so the opening leaf never draws over him
+    # (the panel's round 20: he stood where the open leaf is drawn and read as shredded behind the bars); the padlock
+    # comes off the hasp with it (gate_open's sprite: the lock on the floor, build_state_sprites.py lock_off_the_hasp).
+    I("use_item", [SEQ(
+        BEAT_(M(GATE_OPENS), SS("left_gate", "open"), SHOW("gate_open"), SCORE("padlock", 1)),
+        # a breath before the marsh: Gus pictures Preacher's arm giving out, then the bed check up there (he can't
+        # hear Kroll a hundred feet up through the valve's roar: the panel's round 10), shown, not told (round 20):
+        # the cut to his bunk under Kroll's torch (setting.cutscenes kroll_torch_gate), then his answer at the gate
+        after_said(GATE_OPENS, M(GATE_BREATH), gap=0.4),
+        after_said(GATE_BREATH, CUTSCENE("kroll_torch_gate", then=[M("\"Sleep tight yourself, Sergeant.\"", speaker="Gus")]), gap=0.6),
+        in_view=False)],
       [ST("left_gate", "locked"), F("chase_cover")], item="wrapped_blade"),
     I("use_item", [M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.", sfx="saw_rasp"),
                    SF("padlock_warned")], [ST("left_gate", "locked"), NF("padlock_warned")], item="wrapped_blade"),
     I("use_item", DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
       [ST("left_gate", "locked")], item="wrapped_blade"),
     I("use_item", M("Bare, the blade bites my palm. The strip of sheet is still round the other one."), [ST("left_gate", "locked")], item="hacksaw_blade"),
-], state="locked", color=NAV, label="Left: gate", walk_to=AT_GATE))
+], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))
 
 # the valve wheel painted on the left-hand pipes: the tunnel's racket, the cover the padlock needs
 VALVE_OPEN = "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel."

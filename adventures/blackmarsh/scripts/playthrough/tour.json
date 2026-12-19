@@ -1715,6 +1715,118 @@
   }
  },
  {
+  "name": "chase-gate-opens-at-saw-spot",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_cover",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "clicks": true,
+  "wait": 2500,
+  "expect": {
+   "line": "The lock swings open on its hasp",
+   "visible": [
+    "gate_open"
+   ]
+  }
+ },
+ {
+  "name": "chase-torch-cut",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "add_item",
+    "item": "wrapped_blade"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_cover",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "use_item",
+    "item": "wrapped_blade"
+   }
+  ],
+  "clicks": true,
+  "wait": 21000
+ },
+ {
   "name": "win",
   "effects": [
    {

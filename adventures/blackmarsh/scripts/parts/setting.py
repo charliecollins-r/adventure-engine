@@ -142,6 +142,8 @@ adventure = {
     },
     "setting": {
         "initial_view": "cell",
+        # the climax's cut to the bunk under Kroll's torch (chase.py torch_cut; round 20)
+        "cutscenes": {"kroll_torch_gate": torch_cut()},
         "ambient_text": "The Hole at Blackmarsh hums: a bulb, a pipe, a cough through the left wall.",
         "room_style": {"background_color": "#1c2a22", "wall_color": "#4a6b4f", "floor_color": "#5c5c57"},
         "max_score": 34,
