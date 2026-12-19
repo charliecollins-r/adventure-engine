@@ -1952,14 +1952,17 @@ PHASES = [
     {'id': 'afternoon', 'name': 'Afternoon', 'starts_when': [F('key_found')],
      # the key comes from Odile on the launch: Teo says it to her face there, down the wire anywhere else
      # (a beat later, so a password or shortcut that sets the phase and then the room reads the room it lands in)
-     'on_enter': [DELAY(0.3, [IF([{'type': 'view_is', 'view': 'launch'}],
+     # heard as well as read: a splash off the Corbetts' boat, and the hiss of his helmet far off
+     'on_enter': [*SFX('intro_splash'), DELAY(1.2, [*SFX('helmet_hiss')]),
+                  DELAY(0.3, [IF([{'type': 'view_is', 'view': 'launch'}],
                      [TEO_HERE("Afternoon already. Look there: Sully Corbett's gone down off their boat. He'll be "
                                "walking her decks, outside. You'll hear his helmet hiss before you see him.")],
                      [TEO("Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, "
                           "outside. You'll hear his helmet hiss before you see him.")])]),
                   CHECKPOINT('afternoon', text='the afternoon')]},
     {'id': 'dusk', 'name': 'Dusk', 'starts_when': [F('cylinder_sealed')],
-     'on_enter': [SHOW('charge'), SHOW('sully_charge'),
+     # heard as well as read: the Corbetts' taps on the hull, iron on iron (the way she will answer them)
+     'on_enter': [SHOW('charge'), SHOW('sully_charge'), *SFX('tap'), CUE('flicker', seconds=0.6),
                   # at the top: Sully and his charge are in the bottom right, where the line and Teo's face would sit;
                   # face to face if she is up on the launch (a password or shortcut that lands there)
                   DELAY(0.3, [IF([{'type': 'view_is', 'view': 'launch'}],

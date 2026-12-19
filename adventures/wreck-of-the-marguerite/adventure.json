@@ -23187,6 +23187,20 @@
       ],
       "on_enter": [
         {
+          "type": "play_sound",
+          "sound": "audio/intro_splash.mp3"
+        },
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "play_sound",
+              "sound": "audio/helmet_hiss.mp3"
+            }
+          ]
+        },
+        {
           "type": "delay_then",
           "seconds": 0.3,
           "effects": [
@@ -23241,6 +23255,15 @@
         {
           "type": "show_object",
           "object": "sully_charge"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/tap.mp3"
+        },
+        {
+          "type": "visual_cue",
+          "cue": "flicker",
+          "seconds": 0.6
         },
         {
           "type": "delay_then",
