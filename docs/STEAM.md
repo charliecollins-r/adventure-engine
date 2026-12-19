@@ -8,7 +8,7 @@ plan that was here before.
 
 ## The shape of it
 
-- **One free app on Steam.** It ships the three Showcase adventures. Everything else comes from the Workshop.
+- **One free app on Steam.** It ships the nine adventures in `adventures/manifest.json`. Everything else comes from the Workshop.
 - **100% client.** No server of ours anywhere. Steam supplies what a server would: Workshop storage, lobbies,
   friend invites, peer-to-peer messages through Valve's relays, cloud saves. The engine keeps running in the player's
   app, as it does in the browser today.
@@ -467,7 +467,7 @@ JSON in a `Buffer`; reliable unless marked.
 
 1. **In Node, no browser** (CI): `tools/playthrough/coop-check.mjs <id>` runs one host engine and three followers,
    plays the adventure's `route.json` through the host with requests taken in turn from seats 1-4, and checks every
-   follower's state hash after every command. All three showcases.
+   follower's state hash after every command. Every shipped adventure.
 2. **Same machine** (CI): a loopback transport (`BroadcastChannel`) under `?coop=loopback&seat=N`, with adjustable
    delay, jitter and dropped cursor packets; a Playwright suite opens four pages, plays through clicking from all
    four, and screenshots four cursors, credits and pings.
@@ -581,12 +581,12 @@ choice.
 | # | Milestone | Proven by | Who |
 |---|---|---|---|
 | 1 | **Desktop shell.** Electron wraps the Vite build; `app://game` serves it, the showcases and a local `adventures/` folder (built Dec 13 2026: `desktop/`, `npm run smoke`). Saves stay in localStorage until Steam Cloud (milestone 9). | The browser suites pass against the app; a package folder dropped in `adventures/` plays. | Agent |
-| 2 | **Engine for co-op.** The `Commands` gate, follower mode, scheduler keys, seeded dice, state hash. | `coop-check.mjs` on all three showcases, in CI: every follower's hash matches after every command. Single play unchanged (all existing suites green). | Agent |
+| 2 | **Engine for co-op.** The `Commands` gate, follower mode, scheduler keys, seeded dice, state hash. | `coop-check.mjs` on every shipped adventure, in CI: every follower's hash matches after every command. Single play unchanged (all existing suites green). | Agent |
 | 3 | **Co-op on one machine.** Loopback transport, four cursors, own verb and item, credit, pings, the shared-play rules, joining mid-game, leaving. | The four-page Playwright suite, with delay and jitter. | Agent |
 | 4 | **Steamworks in the shell.** Init, overlay, presence; the Steam transport behind the same interface; lobby create, invite, join (both ways in). | On Spacewar: two accounts on two machines play Tilly together. | Agent builds; owner plays the test |
 | 5 | **Our app id.** Steam Direct, the Steamworks settings (Workshop on, tag categories, presence strings, achievements, Cloud quota). | The app starts under its own id. | Owner (with a checklist from the agent) |
 | 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
-| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on all three showcases; one real private upload. | Agent; owner's first upload |
+| 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on every shipped adventure; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. Built Dec 17 2026 (the guest's app fetches only what the joined lobby's host names; Begin waits for everyone; honest failures), tested with fakes and two tabs. | Two machines, one without the item, start together. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
 | 9b | **The Supporter Pack.** Cursor sets as data, the Moonsilver set, ownership through the bridge, the Play page's banner, the Cursors panel, sets in co-op. Built Dec 17 2026 (stand-in DLC answers). | The owner buys the DLC on a test account: the banner turns to thanks, Moonsilver can be worn, a friend sees it. | Agent; owner creates the DLC and tests |
