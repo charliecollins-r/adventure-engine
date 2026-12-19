@@ -57,6 +57,7 @@ ART = [
     # code and the panel that use them; the hub screens,
     # then the cover, then the glow
     'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_okafor_eyes.py',
+    'build_pod_shard.py',   # the glinting shard on his pod's rim, the first pickup (from the item's own icon)
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'build_override_glyph.py', 'draw_line_ends.py',
     'defringe_props.py',   # blue key fringe off four props, the instrument tray's empty frame (reads sprites/source/)
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',

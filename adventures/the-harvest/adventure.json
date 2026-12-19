@@ -62,7 +62,7 @@
       },
       {
         "n": "188",
-        "label": "of 1074 lines voiced"
+        "label": "of 1075 lines voiced"
       },
       {
         "n": "6",
@@ -4014,6 +4014,7 @@
       "name": "Stasis Hold",
       "objects": [
         "broken_pod",
+        "pod_shard",
         "pod_drainage_channel",
         "occupied_pods",
         "platform_gap",
@@ -39605,6 +39606,102 @@
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "pod_shard",
+      "name": "Shard of Pod Glass",
+      "description": "A curved shard of my pod's glass, cracked half off the broken rim.",
+      "position": {
+        "x": 141,
+        "y": 519
+      },
+      "size": {
+        "width": 27,
+        "height": 24
+      },
+      "visual": {
+        "color": "#6ac0b8",
+        "label": "Shard",
+        "animation": "glimmer"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A curved fang of my pod's glass, cracked half off the rim and catching the light. That edge would cut."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "pod_glass_shard"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I snap a curved shard off the broken edge: some alien composite, light and razor-sharp. A crude tool, but a tool.",
+              "voice": "audio/voice/pod_shard_hand.mp3"
+            },
+            {
+              "type": "add_item",
+              "item": "pod_glass_shard"
+            },
+            {
+              "type": "set_flag",
+              "flag": "pod_glass_taken",
+              "value": "true"
+            },
+            {
+              "type": "set_animation",
+              "object": "broken_pod",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"How long was I in there?\" The pod answers with a drip.",
+              "voice": "audio/voice/pod_talk.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 170,
+        "y": 684,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/pod_shard.png",
+        "frame_width": 231,
+        "frame_height": 207,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "scale": 0.115,
+        "hit_min": 40
+      },
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "pod_glass_taken",
+          "value": "true"
+        }
+      ],
+      "look_range": 135
     }
   ],
   "puzzle_widgets": [
