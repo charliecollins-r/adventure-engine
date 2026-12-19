@@ -427,7 +427,7 @@ launch_objs = [
     ], look_range=False),
     # the first thing she needs, lying ready on the bench where she can see it (owner, Dec 19 2026: a first foothold
     # that reads as something to pick up); Teo's "Give me the tools." gives the same two
-    obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 712, 428, 1, 1, [
+    obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 706, 462, 1, 1, [
         I('look', SAY("My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down "
                       "without them.")),
         I('hand', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
