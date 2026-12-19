@@ -23,6 +23,8 @@
  *
  * And the repository (repoDrift): every github.com/<owner>/<repo> in the Build page (REPO, the agent prompt's clone
  * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names.
+ *
+ * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026).
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -284,8 +286,47 @@ export function publicNames({ root = ROOT } = {}) {
   return { errors, notes };
 }
 
+/** No "one prompt → a finished game" claims in public copy (owner, Dec 19 2026): a one-line prompt is a great way to get
+ *  an adventure's foundation working, and people's rounds of play and polish make it lovable; a finished game framed as
+ *  one-shot loses players to AI-slop friction before they try it. Scans the README, ADVENTURE_BUILDER.md,
+ *  CONTRIBUTING.md, docs/STEAM.md, the Build page and card components, and every adventure's card words (`metadata`,
+ *  but not `lint` or `made_prompt`, the prompt itself). Say what the agent laid down and what people added instead. */
+export const ONE_SHOT = [
+  /\bone[- ]shot(?:ted)?\s+(?:prompts?|builds?|games?|adventures?|it)\b/i,
+  /\b(?:built|made|generated|created|written)\s+(?:in\s+)?one[- ]shot\b/i,
+  /\bone[- ]shot(?:ted)?\s+by\b/i,
+  /\b(?:game|adventure)s?\s+(?:was\s+|were\s+)?(?:built|made|generated|created)\s+(?:entirely\s+)?(?:by\s+(?:an?\s+)?(?:AI\s+)?agents?\s+)?from\s+(?:a\s+single|one|a)\s+(?:prompt|sentence|line)\b/i,
+  /\b(?:one|a\s+single)\s+(?:prompt|sentence|line)\s*(?:→|->|to)\s*(?:a\s+)?(?:playable\s+|finished\s+)?(?:game|adventure)\b/i,
+  /\bprompts?\s+to\s+a\s+(?:playable|finished)\s+(?:game|adventure)\b/i,
+  /\bfinished\b[^.]{0,60}\bfrom\s+(?:one|a\s+single)\s+(?:prompt|sentence|line)\b/i,
+  /\bentirely\s+(?:made\s+|built\s+)?by\s+(?:an?\s+)?AI\b/i,
+  /\b(?:built|made)\s+by\s+(?:an?\s+)?(?:AI\s+)?agents?\s+from\s+(?:a\s+single|one)\s+(?:prompt|sentence|line)\b/i,
+];
+export const ONE_SHOT_FILES = ['README.md', 'ADVENTURE_BUILDER.md', 'CONTRIBUTING.md', 'docs/STEAM.md',
+  'client/src/components/AdventureLoader.tsx', 'client/src/components/AdventureCard.tsx', 'client/src/components/BuildClips.tsx'];
+export function oneShotClaims({ root = ROOT, texts } = {}) {
+  const out = [];
+  const check = (where, text) => { for (const re of ONE_SHOT) { const m = text.match(re); if (m) { out.push(`${where}: claims a game from one prompt ("${m[0]}"): call the prompt the foundation, and say what people added`); return; } } };
+  const docs = texts ?? Object.fromEntries(ONE_SHOT_FILES.filter((f) => existsSync(join(root, f))).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
+  for (const [f, text] of Object.entries(docs)) text.split('\n').forEach((line, i) => check(`${f}:${i + 1}`, line));
+  const dir = join(root, 'adventures');
+  if (!texts && existsSync(dir)) for (const id of readdirSync(dir)) {
+    const f = join(dir, id, 'adventure.json');
+    if (!existsSync(f)) continue;
+    let md;
+    try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
+    const walk = (x, path) => {
+      if (typeof x === 'string') check(`adventures/${id}: metadata.${path}`, x);
+      else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
+      else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint' && k !== 'made_prompt') walk(v, path ? `${path}.${k}` : k);
+    };
+    walk(md, '');
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames(), shots = oneShotClaims();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
@@ -294,6 +335,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const d of feats) console.log(d);
   for (const d of names.errors) console.log(d);
   for (const d of names.notes) console.log(`note: ${d}`);
+  for (const d of shots) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
   console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
@@ -301,5 +343,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log(secs.length ? `${secs.length} agent-guide section(s) the Build page's prompt names are gone` : "agent prompt: every guide section it names exists");
   console.log(feats.length ? `${feats.length} FEATURES.md row(s) name a module that doesn't build the id` : 'FEATURES.md: every "Built by" module holds the ids its row names');
   console.log(names.errors.length ? `${names.errors.length} studio or console name(s) in public copy` : `public copy: no studio or console names${names.notes.length ? ` in the README (${names.notes.length} in card words, notes above)` : ''}`);
-  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length ? 1 : 0);
+  console.log(shots.length ? `${shots.length} place(s) in public copy that claim a game from one prompt` : 'public copy: no one-prompt claims (an agent lays the foundation; people make it lovable)');
+  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length ? 1 : 0);
 }

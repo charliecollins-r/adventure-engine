@@ -120,3 +120,19 @@ test('public copy: no studio or console names in the README or the card words', 
   assert.match(errors[1], /metadata\.made_note names "Sierra"/);
   assert.equal(notes.length, 0);
 });
+
+test('public copy may not claim a finished game from one prompt (owner, Dec 19 2026)', async () => {
+  const { oneShotClaims, ONE_SHOT } = await import('../check-docs.mjs');
+  const bad = ['Built by agents from one prompt; most lines are voiced.', 'A real game made from one sentence', 'one sentence → a game',
+    'It was a one-shot prompt.', 'The whole adventure was built in one shot.', '1 prompt to a playable game', 'Made entirely by AI.',
+    'a finished, winnable adventure from one prompt'];
+  for (const s of bad) assert.ok(ONE_SHOT.some((re) => re.test(s)), s);
+  const fine = ['Agents built its foundation from one prompt, and many rounds of play and polish with a person made it the game it is.',
+    'An agent built the first playable draft from one sentence; the pictures and the polish took many rounds with a person.',
+    'use sprite.loop: false for one-shot animations', 'a one-shot dialogue choice', 'Lay the foundation from one line'];
+  for (const s of fine) assert.ok(!ONE_SHOT.some((re) => re.test(s)), s);
+  const out = oneShotClaims({ texts: { 'README.md': 'Fine line.\nBuilt by agents from one prompt.' } });
+  assert.equal(out.length, 1);
+  assert.match(out[0], /README\.md:2: claims a game from one prompt/);
+  assert.deepEqual(oneShotClaims(), []);
+});
