@@ -269,10 +269,12 @@
         "lines": [
           {
             "text": "Master Oda's dragon farm. A cold night in spring.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 1.2
           },
           {
             "text": "Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.5
           }
         ],
@@ -433,10 +435,12 @@
         "lines": [
           {
             "text": "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 0.6
           },
           {
             "text": "Sometime before dawn, the fire went out.",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.9
           }
         ],
@@ -575,6 +579,7 @@
         "lines": [
           {
             "text": "Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
+            "voice": "audio/voice/intro_narr_05.mp3",
             "pause": 0.7
           }
         ],

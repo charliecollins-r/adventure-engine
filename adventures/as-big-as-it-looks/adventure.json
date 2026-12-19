@@ -213,14 +213,17 @@
         "lines": [
           {
             "text": "The valley of Further, where everybody is exactly as big as they look.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 2.2
           },
           {
             "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.4
           },
           {
             "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 0.4
           }
         ],
@@ -1325,10 +1328,12 @@
         "lines": [
           {
             "text": "Walk away in Further and you shrink. Come back, and you grow.",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 2.0
           },
           {
             "text": "Delivering the letter falls to the new postwoman, on her first day.",
+            "voice": "audio/voice/intro_narr_05.mp3",
             "pause": 0.5
           }
         ],

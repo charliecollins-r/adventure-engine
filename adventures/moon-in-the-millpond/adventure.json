@@ -355,10 +355,12 @@
         "lines": [
           {
             "text": "Hob's watermill, at midnight.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 1.4
           },
           {
             "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.5
           }
         ],
@@ -680,14 +682,17 @@
         "lines": [
           {
             "text": "Up over the mill, the Moon had the hiccups.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 0.9
           },
           {
             "text": "She leaned down for a sip from the millpond...",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.4
           },
           {
             "text": "...and in she went. Which is where Tamsin comes in.",
+            "voice": "audio/voice/intro_narr_05.mp3",
             "pause": 0.6
           }
         ],

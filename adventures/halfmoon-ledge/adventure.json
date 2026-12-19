@@ -171,10 +171,12 @@
         "lines": [
           {
             "text": "The coast of Maine, November 1891.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 1.6
           },
           {
             "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.5
           }
         ],
@@ -256,10 +258,12 @@
         "lines": [
           {
             "text": "Tonight he dozed off halfway through a complaint.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 1.4
           },
           {
             "text": "The lamp did not wait up for him.",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.9
           }
         ],

@@ -1,5 +1,5 @@
 {
-  "_note": "The narrator batch (owner, Dec 18 2026: one narrator for every adventure's opening narration and death cards). Every line Older Joe reads across the nine adventures: each game's death cards (game_over reason; the title is shown, not read), its opening captions (setting.intro_scenes narration lines; radio and spoken lines stay with their characters) and The Harvest's voiced tutorial tips (Silas takes). One take per line, each its own generation, never retried; `prompt` is the text with its acting cue in square brackets (direction, not spoken); `text` is the line exactly as the game shows it, for the takes file (tools/advkit/voice.py: take -> clip). status: new (no voice yet), re-record (voiced by another voice: Blackmarsh's cards by 'Robert - Measured Thriller Narrator', The Harvest's tips by Silas; the text is unchanged), recorded (already Older Joe, not counted). Install each take at `install_as` (and `also_install_as`); Blackmarsh attaches voices by exact text from audio/voice/voices.json, The Harvest's first floor by NARRATED(clip) and opening.py by tip id, the other generators by a voice field once the clip exists. Credits: 0.65 a character (Eleven v4 library voices, Dec 16 2026), 2.2 the cautious bound (Dec 5 2026). Written by a script from each adventure.json; nothing has been sent to ElevenLabs. Lines kind 'win' are the narrator's closing line on a win card (an epilogue part with narrator: true, after the hero's own words). status draft: written for a game whose generator doesn't use the line yet (the openings and closings of the Dec 19 2026 standard), listed under the game's `drafts` and counted apart (totals.draft_*), never recorded until the generator wires them.",
+  "_note": "The narrator batch (owner, Dec 18 2026: one narrator for every adventure's opening narration and death cards). Every line Older Joe reads across the nine adventures: each game's death cards (game_over reason; the title is shown, not read), its opening captions (setting.intro_scenes narration lines; radio and spoken lines stay with their characters) and The Harvest's voiced tutorial tips (Silas takes). One take per line, each its own generation, never retried; `prompt` is the text with its acting cue in square brackets (direction, not spoken); `text` is the line exactly as the game shows it, for the takes file (tools/advkit/voice.py: take -> clip). status: new (no voice yet), re-record (voiced by another voice: Blackmarsh's cards by 'Robert - Measured Thriller Narrator', The Harvest's tips by Silas; the text is unchanged), recorded (already Older Joe, not counted). Install each take at `install_as` (and `also_install_as`); Blackmarsh attaches voices by exact text from audio/voice/voices.json, The Harvest's first floor by NARRATED(clip) and opening.py by tip id, the other generators by a voice field once the clip exists. Credits: 0.65 a character (Eleven v4 library voices, Dec 16 2026), 2.2 the cautious bound (Dec 5 2026). Written by a script from each adventure.json; nothing has been sent to ElevenLabs. Lines kind 'win' are the narrator's closing line on a win card (an epilogue part with narrator: true, after the hero's own words). status draft: written for a game whose generator doesn't use the line yet (the openings and closings of the Dec 19 2026 standard), listed under the game's `drafts` and counted apart (totals.draft_*), never recorded until the generator wires them. Dec 19 2026: every opening's intro lines (all games but The Harvest) recorded in David's voice, the owner's narrator pick, 1,536 credits; death cards and win closes outside Follow the Water still wait.",
   "voice": {
     "name": "Older Joe",
     "library_voice_id": "qxePw1S1QmBgjlU3GIy5",
@@ -370,10 +370,11 @@
           ],
           "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
           "prompt": "[measured storyteller, unhurried, a little wry] The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 71
+          "chars": 71,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -382,10 +383,11 @@
           ],
           "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
           "prompt": "[measured storyteller, unhurried, a little wry] Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 76
+          "chars": 76,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -394,10 +396,11 @@
           ],
           "text": "Twenty-one years on, she still keeps her secrets from the fish.",
           "prompt": "[measured storyteller, unhurried, a little wry] Twenty-one years on, she still keeps her secrets from the fish.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 63
+          "chars": 63,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -406,10 +409,11 @@
           ],
           "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
           "prompt": "[measured storyteller, unhurried, a little wry] Saint Ilse, 1922. Somebody is finally going down to ask her.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 60
+          "chars": 60,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -625,10 +629,11 @@
           ],
           "text": "Blackmarsh Supermax. Four in the morning.",
           "prompt": "[measured storyteller, unhurried, a little wry] Blackmarsh Supermax. Four in the morning.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 41
+          "chars": 41,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -637,10 +642,11 @@
           ],
           "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
           "prompt": "[measured storyteller, unhurried, a little wry] An asylum in 1911, a prison since, with miles of marsh on every side.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 69
+          "chars": 69,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -649,10 +655,11 @@
           ],
           "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
           "prompt": "[measured storyteller, unhurried, a little wry] On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 82
+          "chars": 82,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -661,10 +668,11 @@
           ],
           "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
           "prompt": "[measured storyteller, unhurried, a little wry] His kid brother Danny pulled it. Gus was the one with no record to lose.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 72
+          "chars": 72,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -673,10 +681,11 @@
           ],
           "text": "Danny writes every month to say sorry. Gus never writes back.",
           "prompt": "[measured storyteller, unhurried, a little wry] Danny writes every month to say sorry. Gus never writes back.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_05",
           "install_as": "audio/voice/intro_narr_05.mp3",
-          "chars": 61
+          "chars": 61,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -799,10 +808,11 @@
           ],
           "text": "The valley of Further, where everybody is exactly as big as they look.",
           "prompt": "[measured storyteller, unhurried, a little wry] The valley of Further, where everybody is exactly as big as they look.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 70
+          "chars": 70,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -811,10 +821,11 @@
           ],
           "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
           "prompt": "[measured storyteller, unhurried, a little wry] On the farthest hill lives Mr. Little: a giant, and a very shy one.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 67
+          "chars": 67,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -823,10 +834,11 @@
           ],
           "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
           "prompt": "[measured storyteller, unhurried, a little wry] The children wrote to ask him to the fair. Then the wind took their kite.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 73
+          "chars": 73,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -835,10 +847,11 @@
           ],
           "text": "Walk away in Further and you shrink. Come back, and you grow.",
           "prompt": "[measured storyteller, unhurried, a little wry] Walk away in Further and you shrink. Come back, and you grow.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 61
+          "chars": 61,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -847,10 +860,11 @@
           ],
           "text": "Delivering the letter falls to the new postwoman, on her first day.",
           "prompt": "[measured storyteller, unhurried, a little wry] Delivering the letter falls to the new postwoman, on her first day.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_05",
           "install_as": "audio/voice/intro_narr_05.mp3",
-          "chars": 67
+          "chars": 67,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -948,10 +962,11 @@
           ],
           "text": "The coast of Maine, November 1891.",
           "prompt": "[measured storyteller, unhurried, a little wry] The coast of Maine, November 1891.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 34
+          "chars": 34,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -960,10 +975,11 @@
           ],
           "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
           "prompt": "[measured storyteller, unhurried, a little wry] For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 104
+          "chars": 104,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -972,10 +988,11 @@
           ],
           "text": "Tonight he dozed off halfway through a complaint.",
           "prompt": "[measured storyteller, unhurried, a little wry] Tonight he dozed off halfway through a complaint.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 49
+          "chars": 49,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -984,10 +1001,11 @@
           ],
           "text": "The lamp did not wait up for him.",
           "prompt": "[measured storyteller, unhurried, a little wry] The lamp did not wait up for him.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 33
+          "chars": 33,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -1018,10 +1036,11 @@
           ],
           "text": "A rainy evening at Grandpa's house.",
           "prompt": "[measured storyteller, unhurried, a little wry] A rainy evening at Grandpa's house.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 35
+          "chars": 35,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1030,10 +1049,11 @@
           ],
           "text": "All week, Tilly has wondered what is behind the little round door in the attic.",
           "prompt": "[measured storyteller, unhurried, a little wry] All week, Tilly has wondered what is behind the little round door in the attic.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 79
+          "chars": 79,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1042,10 +1062,11 @@
           ],
           "text": "Click! Grandpa locks the round door and creaks off downstairs.",
           "prompt": "[measured storyteller, unhurried, a little wry] Click! Grandpa locks the round door and creaks off downstairs.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 62
+          "chars": 62,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1054,10 +1075,11 @@
           ],
           "text": "Now it's just Tilly, Biscuit, and the rain.",
           "prompt": "[measured storyteller, unhurried, a little wry] Now it's just Tilly, Biscuit, and the rain.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 43
+          "chars": 43,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -1169,10 +1191,11 @@
           ],
           "text": "Hob's watermill, at midnight.",
           "prompt": "[measured storyteller, unhurried, a little wry] Hob's watermill, at midnight.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 29
+          "chars": 29,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1181,10 +1204,11 @@
           ],
           "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
           "prompt": "[measured storyteller, unhurried, a little wry] Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 85
+          "chars": 85,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1193,10 +1217,11 @@
           ],
           "text": "Up over the mill, the Moon had the hiccups.",
           "prompt": "[measured storyteller, unhurried, a little wry] Up over the mill, the Moon had the hiccups.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 43
+          "chars": 43,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1205,10 +1230,11 @@
           ],
           "text": "She leaned down for a sip from the millpond...",
           "prompt": "[measured storyteller, unhurried, a little wry] She leaned down for a sip from the millpond...",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 46
+          "chars": 46,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1217,10 +1243,11 @@
           ],
           "text": "...and in she went. Which is where Tamsin comes in.",
           "prompt": "[measured storyteller, unhurried, a little wry] ...and in she went. Which is where Tamsin comes in.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_05",
           "install_as": "audio/voice/intro_narr_05.mp3",
-          "chars": 51
+          "chars": 51,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",
@@ -1694,10 +1721,11 @@
           ],
           "text": "Master Oda's dragon farm. A cold night in spring.",
           "prompt": "[measured storyteller, unhurried, a little wry] Master Oda's dragon farm. A cold night in spring.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_01",
           "install_as": "audio/voice/intro_narr_01.mp3",
-          "chars": 49
+          "chars": 49,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1706,10 +1734,11 @@
           ],
           "text": "Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
           "prompt": "[measured storyteller, unhurried, a little wry] Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_02",
           "install_as": "audio/voice/intro_narr_02.mp3",
-          "chars": 91
+          "chars": 91,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1718,10 +1747,11 @@
           ],
           "text": "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
           "prompt": "[measured storyteller, unhurried, a little wry] One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_03",
           "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 68
+          "chars": 68,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1730,10 +1760,11 @@
           ],
           "text": "Sometime before dawn, the fire went out.",
           "prompt": "[measured storyteller, unhurried, a little wry] Sometime before dawn, the fire went out.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_04",
           "install_as": "audio/voice/intro_narr_04.mp3",
-          "chars": 40
+          "chars": 40,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -1742,10 +1773,11 @@
           ],
           "text": "Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
           "prompt": "[measured storyteller, unhurried, a little wry] Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
-          "status": "new",
+          "status": "recorded",
           "clip": "intro_narr_05",
           "install_as": "audio/voice/intro_narr_05.mp3",
-          "chars": 75
+          "chars": 75,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "win",

@@ -288,11 +288,13 @@
         "lines": [
           {
             "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
-            "pause": 1.0
+            "pause": 1.0,
+            "voice": "audio/voice/intro_narr_01.mp3"
           },
           {
             "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
-            "pause": 0.4
+            "pause": 0.4,
+            "voice": "audio/voice/intro_narr_02.mp3"
           }
         ],
         "hold": 10.2,
@@ -375,7 +377,8 @@
         "lines": [
           {
             "text": "Twenty-one years on, she still keeps her secrets from the fish.",
-            "pause": 0.6
+            "pause": 0.6,
+            "voice": "audio/voice/intro_narr_03.mp3"
           }
         ],
         "hold": 4.8,
@@ -403,7 +406,8 @@
         "lines": [
           {
             "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
-            "pause": 0.6
+            "pause": 0.6,
+            "voice": "audio/voice/intro_narr_04.mp3"
           }
         ],
         "hold": 4.6,
@@ -594,7 +598,8 @@
               },
               {
                 "type": "message",
-                "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything."
+                "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
+                "voice": "audio/voice/ida_8aa7c1c9.mp3"
               }
             ]
           }
@@ -661,17 +666,20 @@
               },
               {
                 "type": "message",
-                "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast."
+                "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast.",
+                "voice": "audio/voice/ida_aaa679a6.mp3"
               },
               {
                 "type": "message",
                 "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
                 "speaker": "teo",
-                "style": "radio"
+                "style": "radio",
+                "voice": "audio/voice/teo_2c7e002c.mp3"
               },
               {
                 "type": "message",
-                "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here."
+                "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here.",
+                "voice": "audio/voice/ida_6bcccc0a.mp3"
               }
             ],
             "else": [
@@ -2002,7 +2010,8 @@
       "hints": [
         {
           "text": "I should talk to Teo for my tools and to Odile, then go down the ladder.",
-          "nudge": "Teo and Odile both have something for me."
+          "nudge": "Teo and Odile both have something for me.",
+          "nudge_voice": "audio/voice/ida_44aaeaa3.mp3"
         },
         {
           "text": "I should go down the ladder.",
@@ -2018,7 +2027,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Fifteen fathoms down, she's waiting."
+          "nudge": "Fifteen fathoms down, she's waiting.",
+          "voice": "audio/voice/ida_65d2095b.mp3",
+          "nudge_voice": "audio/voice/ida_5de62090.mp3"
         },
         {
           "text": "Pomme belongs to Odile. I should give her the doll.",
@@ -2028,7 +2039,9 @@
               "item": "pomme"
             }
           ],
-          "nudge": "Odile left her on a bunk when she was seven."
+          "nudge": "Odile left her on a bunk when she was seven.",
+          "voice": "audio/voice/ida_a7d56d69.mp3",
+          "nudge_voice": "audio/voice/ida_a31ce7ec.mp3"
         },
         {
           "text": "I should go back down the ladder, now, before dusk.",
@@ -2038,7 +2051,9 @@
               "phase": "dusk"
             }
           ],
-          "nudge": "The charge."
+          "nudge": "The charge.",
+          "voice": "audio/voice/ida_461d7f9d.mp3",
+          "nudge_voice": "audio/voice/ida_8e5ef983.mp3"
         }
       ],
       "ambient_lighting": {
@@ -7840,7 +7855,8 @@
         },
         {
           "type": "message",
-          "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again."
+          "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again.",
+          "voice": "audio/voice/ida_235673a4.mp3"
         }
       ]
     },
@@ -7903,7 +7919,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere inside it. The helmet smells of Teo's pipe."
+              "text": "Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere inside it. The helmet smells of Teo's pipe.",
+              "voice": "audio/voice/ida_23a8a8f8.mp3"
             }
           ]
         },
@@ -7913,7 +7930,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell."
+              "text": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell.",
+              "voice": "audio/voice/ida_8ae32292.mp3"
             }
           ]
         },
@@ -7930,7 +7948,8 @@
               "type": "message",
               "text": "I'm right here, love. Talk to me face to face.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_57ec8133.mp3"
             }
           ]
         },
@@ -7950,13 +7969,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo? Can you hear me?"
+              "text": "Teo? Can you hear me?",
+              "voice": "audio/voice/ida_f2f40c94.mp3"
             },
             {
               "type": "message",
               "text": "Every bubble. Air's good, line's clear.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_3fbe1468.mp3"
             }
           ]
         },
@@ -7972,13 +7993,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, the hose is weeping."
+              "text": "Teo, the hose is weeping.",
+              "voice": "audio/voice/ida_7fd59e5a.mp3"
             },
             {
               "type": "message",
               "text": "I can hear it whistling from here. I'll send the clamp down the basket line. Pull it at the bow.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_6479e261.mp3"
             }
           ]
         },
@@ -7998,13 +8021,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, they've set it. What do I do?"
+              "text": "Teo, they've set it. What do I do?",
+              "voice": "audio/voice/ida_3a0f0b76.mp3"
             },
             {
               "type": "message",
               "text": "You've got the hammer and the card, haven't you? Talk to him the only way he can hear. On the hull, by the charge.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_bac0e3fb.mp3"
             }
           ]
         },
@@ -8024,13 +8049,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, the bag's getting heavy."
+              "text": "Teo, the bag's getting heavy.",
+              "voice": "audio/voice/ida_53991260.mp3"
             },
             {
               "type": "message",
               "text": "You'll be wanting a crane next. Bring it all up and we'll sort it on deck.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_6cd3d856.mp3"
             },
             {
               "type": "set_flag",
@@ -8056,13 +8083,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, there's a grouper in the forward doorway the size of a piano."
+              "text": "Teo, there's a grouper in the forward doorway the size of a piano.",
+              "voice": "audio/voice/ida_bcdb3046.mp3"
             },
             {
               "type": "message",
               "text": "Bartholomew! The Corbetts named him. Groupers come to a knock, curious. Bang on something big that rings, outside, and he'll go and see.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_2dd04310.mp3"
             }
           ]
         },
@@ -8082,13 +8111,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, the hatch below the galley is black as a coal hole."
+              "text": "Teo, the hatch below the galley is black as a coal hole.",
+              "voice": "audio/voice/ida_635af416.mp3"
             },
             {
               "type": "message",
               "text": "Then don't go down it blind. I'll send the electric lamp in the basket, at the bow.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_2d1d3728.mp3"
             }
           ]
         },
@@ -8120,13 +8151,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, I'm in the deep. The pump's labouring."
+              "text": "Teo, I'm in the deep. The pump's labouring.",
+              "voice": "audio/voice/ida_ac3b3273.mp3"
             },
             {
               "type": "message",
               "text": "I'm pumping, I'm pumping. Every room down there costs you. Don't dawdle.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_ff33bfbc.mp3"
             }
           ]
         },
@@ -8141,13 +8174,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, I've found it. A cylinder, in a tin, dry."
+              "text": "Teo, I've found it. A cylinder, in a tin, dry.",
+              "voice": "audio/voice/ida_050d13c1.mp3"
             },
             {
               "type": "message",
               "text": "Then for God's sake keep it that way. Bring it up.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_6ed2a106.mp3"
             }
           ]
         },
@@ -8162,13 +8197,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo, the Corbett man is out on the decks."
+              "text": "Teo, the Corbett man is out on the decks.",
+              "voice": "audio/voice/ida_da16b439.mp3"
             },
             {
               "type": "message",
               "text": "Sully. Listen for a valve hissing that isn't yours. Keep out of his way: hide, or go inside.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_f5916e28.mp3"
             }
           ]
         },
@@ -8178,13 +8215,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo? Are you there?"
+              "text": "Teo? Are you there?",
+              "voice": "audio/voice/ida_e5a12d5b.mp3"
             },
             {
               "type": "message",
               "text": "Always. Mind your hose round corners.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_53dc4e02.mp3"
             }
           ]
         },
@@ -8231,7 +8270,8 @@
             },
             {
               "type": "message",
-              "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again."
+              "text": "I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. Air comes clean and cool again.",
+              "voice": "audio/voice/ida_235673a4.mp3"
             }
           ]
         },
@@ -8248,7 +8288,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Bubbles from the coupling behind my helmet. The clamp from Teo's basket goes on it."
+              "text": "Bubbles from the coupling behind my helmet. The clamp from Teo's basket goes on it.",
+              "voice": "audio/voice/ida_b247d688.mp3"
             }
           ]
         },
@@ -8364,7 +8405,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything."
+                  "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
+                  "voice": "audio/voice/ida_8aa7c1c9.mp3"
                 }
               ]
             }
@@ -8427,17 +8469,20 @@
                 },
                 {
                   "type": "message",
-                  "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast."
+                  "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast.",
+                  "voice": "audio/voice/ida_aaa679a6.mp3"
                 },
                 {
                   "type": "message",
                   "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
                   "speaker": "teo",
-                  "style": "radio"
+                  "style": "radio",
+                  "voice": "audio/voice/teo_2c7e002c.mp3"
                 },
                 {
                   "type": "message",
-                  "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here."
+                  "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here.",
+                  "voice": "audio/voice/ida_6bcccc0a.mp3"
                 }
               ],
               "else": [
@@ -9088,7 +9133,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it."
+              "text": "Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.",
+              "voice": "audio/voice/ida_5d8fdaee.mp3"
             }
           ]
         },
@@ -9099,7 +9145,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's clipped to my breastplate already, shining on whatever I look at."
+              "text": "It's clipped to my breastplate already, shining on whatever I look at.",
+              "voice": "audio/voice/ida_5bec7238.mp3"
             }
           ]
         }
@@ -9132,7 +9179,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Uncle Teo, forty years a diver, now the man on the pump. He says the pump is the harder job. He's lying, and he knows I know."
+              "text": "Uncle Teo, forty years a diver, now the man on the pump. He says the pump is the harder job. He's lying, and he knows I know.",
+              "voice": "audio/voice/ida_2160c312.mp3"
             }
           ]
         },
@@ -9142,7 +9190,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo."
+              "text": "Teo.",
+              "voice": "audio/voice/ida_edd29e03.mp3"
             },
             {
               "type": "show_dialogue",
@@ -9154,17 +9203,20 @@
                     {
                       "type": "message",
                       "text": "Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or not. Talk on the line any time: it's wired into your hose.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_b1867026.mp3"
                     },
                     {
                       "type": "message",
                       "text": "And the basket. Anything you need, I send it down the basket line at the bow. Anything you want brought up, same way.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_59658cd5.mp3"
                     },
                     {
                       "type": "message",
                       "text": "And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out in the open, never: a diver without her weights goes up like a cork.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_2ee83624.mp3"
                     }
                   ]
                 },
@@ -9174,12 +9226,14 @@
                     {
                       "type": "message",
                       "text": "They have a permit to blast her open at slack water, this evening, to get at the purser's safe. Sully Corbett's diving for them today. He was her cabin boy, the night she went down.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_c65cfda1.mp3"
                     },
                     {
                       "type": "message",
                       "text": "He's not wicked. He's paid.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_eaa9d53d.mp3"
                     }
                   ]
                 },
@@ -9206,7 +9260,8 @@
                     {
                       "type": "message",
                       "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_e60a4dfd.mp3"
                     }
                   ],
                   "when": [
@@ -9223,7 +9278,8 @@
                     {
                       "type": "message",
                       "text": "Mind your hose on the coral. I'll be pumping.",
-                      "speaker": "teo"
+                      "speaker": "teo",
+                      "voice": "audio/voice/teo_79e2e665.mp3"
                     }
                   ],
                   "leave": true
@@ -9255,17 +9311,20 @@
             {
               "type": "message",
               "text": "That's for Odile, not me. Here.",
-              "speaker": "teo"
+              "speaker": "teo",
+              "voice": "audio/voice/teo_4e99dc44.mp3"
             },
             {
               "type": "message",
               "text": "Pomme!",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_df196fc5.mp3"
             },
             {
               "type": "message",
               "text": "Papa sewed a secret into her, so I'd never be scared of the dark. Look.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_81cff432.mp3"
             },
             {
               "type": "add_item",
@@ -9287,7 +9346,8 @@
             {
               "type": "message",
               "text": "A key. 'Eng. Store.' His store, in the engine room. Ida, please.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_e2fd47d7.mp3"
             }
           ]
         },
@@ -9299,7 +9359,8 @@
             {
               "type": "message",
               "text": "Pretty girl. Keep it dry.",
-              "speaker": "teo"
+              "speaker": "teo",
+              "voice": "audio/voice/teo_f286ec4f.mp3"
             }
           ]
         },
@@ -9311,7 +9372,8 @@
             {
               "type": "message",
               "text": "Not up here. Give it to her yourself, when we're ready.",
-              "speaker": "teo"
+              "speaker": "teo",
+              "voice": "audio/voice/teo_ecf2d038.mp3"
             }
           ]
         }
@@ -9364,7 +9426,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo's Edison phonograph. It plays wax cylinders, music hall mostly. He brings it diving for luck, and because nobody on shore will listen to it."
+              "text": "Teo's Edison phonograph. It plays wax cylinders, music hall mostly. He brings it diving for luck, and because nobody on shore will listen to it.",
+              "voice": "audio/voice/ida_4867854f.mp3"
             }
           ]
         },
@@ -9374,7 +9437,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wound and ready. Teo's only cylinder is 'Daisy Bell', and we've all heard it enough."
+              "text": "Wound and ready. Teo's only cylinder is 'Daisy Bell', and we've all heard it enough.",
+              "voice": "audio/voice/ida_f07a7563.mp3"
             }
           ]
         },
@@ -9385,7 +9449,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not yet. The Corbetts first; then all of us, together."
+              "text": "Not yet. The Corbetts first; then all of us, together.",
+              "voice": "audio/voice/ida_07ea8d47.mp3"
             }
           ]
         }
@@ -9422,7 +9487,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and has been sick over the side twice. She keeps her hat on all the same."
+              "text": "Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and has been sick over the side twice. She keeps her hat on all the same.",
+              "voice": "audio/voice/ida_9e4d5c9c.mp3"
             }
           ]
         },
@@ -9432,7 +9498,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Miss Marchand."
+              "text": "Miss Marchand.",
+              "voice": "audio/voice/ida_5cb7482e.mp3"
             },
             {
               "type": "show_dialogue",
@@ -9444,12 +9511,14 @@
                     {
                       "type": "message",
                       "text": "They blamed my father. The inquiry read the captain's log and said the engineer stopped the engines too late. Papa went down with her, so nobody asked him.",
-                      "speaker": "odile"
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_0d751e3e.mp3"
                     },
                     {
                       "type": "message",
                       "text": "I want to know what happened. Before the Corbetts blow it to pieces.",
-                      "speaker": "odile"
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_d7a9d71a.mp3"
                     }
                   ]
                 },
@@ -9459,7 +9528,8 @@
                     {
                       "type": "message",
                       "text": "Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea can't reach.' She never knew what he meant.",
-                      "speaker": "odile"
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_60b60757.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -9487,7 +9557,8 @@
                     {
                       "type": "message",
                       "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
-                      "speaker": "odile"
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_5d7c6140.mp3"
                     }
                   ],
                   "when": [
@@ -9508,7 +9579,8 @@
                     {
                       "type": "message",
                       "text": "Be quick, too. They blast at dusk.",
-                      "speaker": "odile"
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_20991287.mp3"
                     }
                   ],
                   "leave": true
@@ -9540,12 +9612,14 @@
             {
               "type": "message",
               "text": "Pomme!",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_df196fc5.mp3"
             },
             {
               "type": "message",
               "text": "Papa sewed a secret into her, so I'd never be scared of the dark. Look.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_81cff432.mp3"
             },
             {
               "type": "add_item",
@@ -9567,7 +9641,8 @@
             {
               "type": "message",
               "text": "A key. 'Eng. Store.' His store, in the engine room. Ida, please.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_e2fd47d7.mp3"
             }
           ]
         },
@@ -9579,7 +9654,8 @@
             {
               "type": "message",
               "text": "Keep it. You'll know the cabin when you see it.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_3b6fdbb5.mp3"
             }
           ]
         },
@@ -9591,7 +9667,8 @@
             {
               "type": "message",
               "text": "Not yet. Bring me what he said first.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_1bf7795c.mp3"
             }
           ]
         },
@@ -9603,7 +9680,8 @@
             {
               "type": "message",
               "text": "Not yet. When it's over.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_c1a6fcc8.mp3"
             }
           ]
         },
@@ -9615,7 +9693,8 @@
             {
               "type": "message",
               "text": "Not here, in the wind. When we're ready.",
-              "speaker": "odile"
+              "speaker": "odile",
+              "voice": "audio/voice/odile_83abd0c0.mp3"
             }
           ]
         }
@@ -9738,7 +9817,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand."
+              "text": "Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.",
+              "voice": "audio/voice/ida_476a3e84.mp3"
             }
           ]
         },
@@ -9748,7 +9828,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's Teo's job. Mine is to breathe what he sends."
+              "text": "That's Teo's job. Mine is to breathe what he sends.",
+              "voice": "audio/voice/ida_87513697.mp3"
             }
           ]
         }
@@ -9785,7 +9866,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wheelhouse, which Teo calls the bridge to annoy me."
+              "text": "The wheelhouse, which Teo calls the bridge to annoy me.",
+              "voice": "audio/voice/ida_fa3567cb.mp3"
             }
           ]
         },
@@ -9795,7 +9877,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Charts, a kettle, and Teo's pipe. Nothing I need down there."
+              "text": "Charts, a kettle, and Teo's pipe. Nothing I need down there.",
+              "voice": "audio/voice/ida_56822b8d.mp3"
             }
           ]
         }
@@ -9827,7 +9910,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is watching us through a glass."
+              "text": "The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is watching us through a glass.",
+              "voice": "audio/voice/ida_0e7fcaa9.mp3"
             }
           ]
         }
@@ -9859,7 +9943,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Saint Ilse. Home, if a salvage launch has a home."
+              "text": "Saint Ilse. Home, if a salvage launch has a home.",
+              "voice": "audio/voice/ida_1de05adf.mp3"
             }
           ]
         }
@@ -9891,7 +9976,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down without them."
+              "text": "My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down without them.",
+              "voice": "audio/voice/ida_8b15fa5c.mp3"
             }
           ]
         },
@@ -9918,12 +10004,14 @@
             },
             {
               "type": "message",
-              "text": "Hammer on my belt, knife in its sheath."
+              "text": "Hammer on my belt, knife in its sheath.",
+              "voice": "audio/voice/ida_056bbff2.mp3"
             },
             {
               "type": "message",
               "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
-              "speaker": "teo"
+              "speaker": "teo",
+              "voice": "audio/voice/teo_e60a4dfd.mp3"
             }
           ]
         }
@@ -9979,7 +10067,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The diving ladder, and below it fifteen fathoms of blue."
+              "text": "The diving ladder, and below it fifteen fathoms of blue.",
+              "voice": "audio/voice/ida_156b46ac.mp3"
             }
           ]
         },
@@ -9995,7 +10084,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without my hammer and knife. They're on the bench."
+              "text": "Not without my hammer and knife. They're on the bench.",
+              "voice": "audio/voice/ida_c7ab42e6.mp3"
             }
           ]
         },
@@ -10011,7 +10101,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without my hammer and knife. They're on the bench."
+              "text": "Not without my hammer and knife. They're on the bench.",
+              "voice": "audio/voice/ida_c7ab42e6.mp3"
             }
           ]
         },
@@ -10027,7 +10118,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile wants a word before I go. I owe her that."
+              "text": "Odile wants a word before I go. I owe her that.",
+              "voice": "audio/voice/ida_60ce10d0.mp3"
             }
           ]
         },
@@ -10043,7 +10135,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile wants a word before I go. I owe her that."
+              "text": "Odile wants a word before I go. I owe her that.",
+              "voice": "audio/voice/ida_60ce10d0.mp3"
             }
           ]
         },

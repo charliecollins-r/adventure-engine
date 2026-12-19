@@ -8809,14 +8809,17 @@
         "lines": [
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
+            "voice": "audio/voice/intro_narr_01.mp3",
             "pause": 1.2
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
+            "voice": "audio/voice/intro_narr_02.mp3",
             "pause": 0.5
           },
           {
             "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+            "voice": "audio/voice/intro_narr_03.mp3",
             "pause": 0.6
           }
         ],
@@ -8885,6 +8888,7 @@
         "lines": [
           {
             "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.9
           }
         ],
@@ -9100,6 +9104,7 @@
         "lines": [
           {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
+            "voice": "audio/voice/intro_narr_05.mp3",
             "pause": 0.6
           }
         ],
