@@ -12,7 +12,7 @@ The opening, about 80 seconds (design: the "First Impression" doc):
   4. The cutscene "abduction" (setting.cutscenes): the stars go out (P5, C3), the harvest (P6), then "Outrider,
      respond" under the cataloguing, the pods and the dark (C4, fainter each time). Then the wake-up in the Stasis Hold.
 
-Voices: the pilot is the Silas voice (the same voice that narrates the rooms) with a helmet-mic filter on lines he says
+Voices: the pilot is the Brian voice (the same voice as in the rooms) with a helmet-mic filter on lines he says
 to Control (message style "comms"); Relay Control is the Emily voice through the radio filter (style "radio").
 Audio lives in intro/audio/v2/ (mastered by master_intro_audio.py).
 """
@@ -157,8 +157,8 @@ def obj(oid, name, desc, pos, size, interactions, **extra):
     return o
 
 
-# Every line the player can hear in the opening, by id. The clip for a line is intro/audio/v2/voice/<id>.mp3 (the Silas
-# voice); a line is wired to its clip as soon as the file exists, so rebuild (make.py first_floor) after adding clips.
+# Every line the player can hear in the opening, by id. The clip for a line is intro/audio/v2/voice/<id>.mp3 (the pilot's
+# Brian voice; the t* tips are still Silas takes); a line is wired to its clip as soon as the file exists, so rebuild (make.py first_floor) after adding clips.
 # s* = the pilot: his thoughts in the first person, or “quoted” words he says out loud; w01 = waking up; t* = the tutorial tips.
 VOICE_DIR = A + 'voice/'
 LINES = {
