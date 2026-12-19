@@ -3,7 +3,7 @@
  * A Windows 11 x64 build of the desktop app, made on any OS (no installer, no code signing):
  * dist-desktop/AdventureEngine-win32-x64.zip at the repository root. Unzip it and run AdventureEngine.exe.
  *
- *   node desktop/scripts/package-win.cjs [--build-client] [--reuse-packages]
+ *   node desktop/scripts/package-win.cjs [--build-client] [--reuse-packages] [--no-test-starts]
  *
  * Steps:
  *   1. client/dist: built first with --build-client (npm run build in client/), else it must exist already.
@@ -14,7 +14,8 @@
  *   4. resources/adventures: manifest.json and, for each id it lists, the adventure as a package ships it
  *      (tools/pack-adventure.mjs with the adventure's own pack.json: only the files adventure.json uses, dev_skip left
  *      out, PNGs shrunk, voices compacted; --compact-audio for one with no pack.json), unzipped. --reuse-packages takes packages/<id>.zip as it is; if a pack
- *      fails, the existing packages/<id>.zip is used with a warning.
+ *      fails, the existing packages/<id>.zip is used with a warning. The adventure's test-starts.json (the ☰ menu's testing list) is
+ *      copied beside it unless --no-test-starts.
  *   5. @electron/packager (pinned) for win32/x64 at the Electron version in desktop/package.json, asar on with
  *      native modules (.node, .dll) unpacked, the two resource folders as extra resources.
  *   6. steam_appid.txt (480, Valve's test app "Spacewar") next to the exe, then the zip.
@@ -165,6 +166,10 @@ for (const id of ids) {
   }
   must('unzip', ['-q', '-o', zip, '-d', scenOut]);
   if (!fs.existsSync(path.join(scenOut, id, 'adventure.json'))) { console.error(`${zip} has no ${id}/adventure.json at its top`); process.exit(1); }
+  // the ☰ menu's testing list (tools/test-starts.mjs; a temporary testing aid, client/src/testStarts.ts): packages
+  // leave it out, so the build copies it beside the unpacked showcase (--no-test-starts leaves it out too)
+  const starts = path.join(ADVENTURES, id, 'test-starts.json');
+  if (!flag('--no-test-starts') && fs.existsSync(starts)) fs.copyFileSync(starts, path.join(scenOut, id, 'test-starts.json'));
   console.log(`  ${id}: ${mb(dirSize(path.join(scenOut, id)))} unpacked`);
 }
 

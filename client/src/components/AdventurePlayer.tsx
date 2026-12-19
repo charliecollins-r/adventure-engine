@@ -47,6 +47,8 @@ import { adventureHash, stateHash } from '../coop/stateHash';
 import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
+import { TestStartsPanel } from './TestStartsPanel';
+import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
 import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
 
 interface AdventurePlayerProps {
@@ -673,6 +675,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const cursorSet = useCursors(); // the worn cursor set (cursorChoice.ts): cosmetic only
   const [cursorsOpen, setCursorsOpen] = useState(false);
   const closeCursors = useCallback(() => setCursorsOpen(false), []);
+  // ☰ → Test: go to a room… (a temporary testing aid: testStarts.ts, TEST_STARTS_ON; tools/test-starts.mjs)
+  const [testStarts, setTestStarts] = useState<TestStart[] | null>(null);
+  const [testStartsOpen, setTestStartsOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadTestStarts(adventure).then((s) => { if (live) setTestStarts(s); });
+    return () => { live = false; };
+  }, [adventure]);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -2136,6 +2146,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setCodeToast(`Game restored · ${entry.room}`);
     bump();
   }, [restartFrom, adventure, bump]);
+  /** ☰ → Test: go to a room… (testing aid): a new game put in the state the route had there, then its `then` effects
+   *  (the win card's game_over). Nothing of the game being played carries over. */
+  const startTest = useCallback((t: TestStart) => {
+    restartFrom(null);
+    engineRef.current.dispose();
+    engineRef.current = restoredEngine(adventure, fullSnap(adventure, t.snap));
+    armTimingRef.current(engineRef.current);
+    quietCodes.current = new Set(loadReachedCodes(adventure.metadata.id));
+    if (t.then?.length) engineRef.current.runEffects(t.then);
+    setTutIndex(null);
+    playPendingSounds();
+    setCodeToast(`Test start · ${t.label}`);
+    bump();
+  }, [restartFrom, adventure, bump, playPendingSounds]);
 
   const handleNavigateBack = useCallback(() => {
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
@@ -2654,7 +2678,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [widgetUp, messages.length]);
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
-  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen);
+  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen || testStartsOpen);
   const ambientText = engine.getCurrentView().ambient_text ?? adventure.setting.ambient_text;
 
   // A click on a close-up while something is being said skips the line; once all is said it closes the close-up
@@ -3130,6 +3154,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
           onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
+      {testStartsOpen && testStarts && (
+        <TestStartsPanel adventure={adventure.metadata.title} starts={testStarts} onClose={() => setTestStartsOpen(false)}
+          onPick={(t) => { setTestStartsOpen(false); startTest(t); }} />
+      )}
       {codeScreenOpenRaw && (
         <PasswordScreen adventure={adventure.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(adventure))}
           onTry={(code) => {
@@ -3329,6 +3357,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               {skip.label}
             </button>
           ))}
+          {/* testing aid (testStarts.ts): every room, and the endings, in one click; not in co-op or a cinematic */}
+          {testStarts && !coopOn && !cinematicUp && !prologueActive && (
+            <button data-test-starts-open title="Testing aid: start in any room (test-starts.json)"
+              style={fullscreen ? { ...styles.chromeButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setTestStartsOpen(true); }}>
+              Test: go to a room…
+            </button>
+          )}
           {dev.isDev && (
             <button
               style={{
