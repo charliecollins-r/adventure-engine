@@ -234,6 +234,23 @@ FIRST_OUT = [IF([NF('been_out')], [SF('been_out'),
                                    SAY("The gallery. The wind takes the breath out of my mouth before I can use it. "
                                        "And there's the ledge, white from end to end.")])]
 
+# ── the platform narrator (the opening cinematic's back story and the win card's last word) ─────────────────────
+# Every narrator line is a caption wired to its clip (NARR: a take by exact text in voices.json, else
+# audio/voice/intro_narr_0N.mp3 once recorded): the platform narrator reads them (docs/voice/narrator_batch.json).
+def NARR(clip, text, **kw):
+    """A line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
+    v = VOICES.get(text) or (f'audio/voice/{clip}.mp3' if have(f'audio/voice/{clip}.mp3') else None)
+    return {'text': text, **({'voice': v} if v else {}), **kw}
+
+INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
+    ('intro_narr_01', "The coast of Maine, November 1891."),
+    ('intro_narr_02', "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it."),
+    ('intro_narr_03', "Tonight he dozed off halfway through a complaint."),
+    ('intro_narr_04', "The lamp did not wait up for him."),
+]
+WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning, as it was meant to. "
+                            "The Board never heard a thing.")
+
 # ── the ending: at the lamp, on screen, then the opening's shot answered, then the card ───────────────────────────
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                epilogue=[{'when': [F('schooner_3')], 'text': "She came near enough that I heard her bell as she went about."},
@@ -241,7 +258,9 @@ WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/endin
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
                          {'text': "I wrote my brother that night too, about the Mary Pell's cat and a schooner that "
                                   "turned. That letter I finished."},
-                         {'text': "Commodore was back on the wick box by midnight."}],
+                         {'text': "Commodore was back on the wick box by midnight."},
+                         # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card)
+                         NARR(*WIN_NARRATOR, narrator=True)],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 # the schooner in the lamp room's pane, at whichever stage of her approach is showing, as the beam finds her: at stages
 # 2 and 3 her picture gives way to the same ship lit gold, which goes about (her length shortening to stern-on) and
@@ -908,11 +927,17 @@ events = [
                                          [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])]),
 ]
 
-# ── the opening cinematic (setting.intro_scenes, about 10 s): what happened, before he wakes ──────────────────────────
-# Scene 1 is the win card's own picture turned back an hour (build_intro.py: the beam taken out of the sky, the lantern
-# dark, sea fog over the horizon, the schooner cut out): the tower stands dark while the schooner, a silhouette with her
-# stern lantern lit, comes on toward the ledge out of the fog, sounding her horn. Thunder, a flash, and a cut to the
-# room as play begins: his idle figure and every sprite the room shows at the start, so nothing pops at the cut.
+# ── the opening cinematic (setting.intro_scenes, about 24 s): three scenes that blend, read by the narrator ──────
+# The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
+# the model): back story first, then what happened, then the first room. No new picture:
+#   1. The lead-in: the win card's own shot with the lamp lit (backgrounds/intro_sea_lit.webp, no schooner), the
+#      camera easing back off the lantern in the rain while the narrator says where, when and who. Dissolves into
+#   2. the same shot an hour on, dark (backgrounds/intro_sea.webp, build_intro.py): the same frame, so the dissolve
+#      itself is the light going out. Sea fog, and the schooner, a silhouette with her stern lantern lit, comes on
+#      toward the ledge sounding her fog horn, IN the water (the sea band drawn in front of her hull, owner, Dec 17
+#      2026). A thunderclap shakes the shot, and the lightning's flash
+#   3. cuts to the keeper's room as play begins: his idle figure and every sprite the room shows at the start, so
+#      nothing pops at the cut; then Amos's own voiced opening lines. The narrator's lines are INTRO_LINES, above.
 INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
 def _isheet(name, **kw):
     a = INTRO_ART[name]
@@ -946,21 +971,39 @@ def _sea_band(name):
 def intro_scenes():
     if not INTRO_ART or not have('backgrounds/intro_sea.webp'):
         return []
+    NL = [NARR(c, t) for c, t in INTRO_LINES]
+    rain = {'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 2,
+            'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520}
+    lit = []
+    if have('backgrounds/intro_sea_lit.webp'):
+        lit = [{'background': 'backgrounds/intro_sea_lit.webp',
+                'loop': 'audio/ambient_room.mp3',
+                'fade_in': 2.0,
+                # in close on the lantern, easing back to the whole tower and its beam over the sea
+                'camera': {'from': {'zoom': 1.22, 'x': -150, 'y': -60}, 'to': {'zoom': 1.02, 'x': -6, 'y': 0},
+                           'seconds': 12},
+                'ambient_lighting': {'lights': [{'x': 0.235, 'y': 0.16, 'radius': 0.09, 'color': [255, 226, 150],
+                                                 'alpha': 0.35, 'pulse_speed': 0.7, 'pulse_amount': 0.2}]},
+                'effects': [rain,
+                            # the gale's spray off the ledge, at the tower's foot
+                            {'type': 'particles', 'motion': 'rise', 'area': [300, 560, 200, 60], 'count': 12,
+                             'size': 4, 'color': [214, 228, 236], 'alpha': 0.4, 'speed': 30}],
+                'lines': [{**NL[0], 'pause': 1.6}, {**NL[1], 'pause': 0.5}],
+                'hold': 11.0, 'tail': 0.6,
+                # the same frame, dark: the dissolve is the light going out
+                'transition': 'dissolve', 'transition_seconds': 2.2}]
     a = INTRO_ART['schooner']
     sea = {'background': 'backgrounds/intro_sea.webp',
            'loop': 'audio/ambient_room.mp3',
-           'fade_in': 1.4,
+           **({} if lit else {'fade_in': 1.4}),
            'sprites': [_isheet('schooner', frame_rate=1.5, at=a['start'],
-                               move={'to': a['end'], 'seconds': 9.0}, bob={'amount': 2, 'period': 2.6}),
+                               move={'to': a['end'], 'seconds': 9.0, 'delay': 0.6}, bob={'amount': 2, 'period': 2.6}),
                        *_sea_band('sea_band')],
-           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.3, 'volume': 0.8},
-                      {'file': 'audio/intro_thunder.mp3', 'delay': 7.7}],
-           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 2,
-                        'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520},
-                       {'type': 'shake', 'amount': 4, 'delay': 7.7, 'until': 8.1}],
-           'lines': [{'text': 'The coast of Maine, November 1891.', 'pause': 0.6},
-                     {'text': 'Halfmoon Ledge Light, dark for the first time in nineteen years.', 'pause': 0.3}],
-           'hold': 8.0, 'tail': 0.1, 'transition': 'flash'}
+           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 2.4, 'volume': 0.8},
+                      {'file': 'audio/intro_thunder.mp3', 'delay': 9.1}],
+           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 9.1, 'until': 9.6}],
+           'lines': [{**NL[2], 'pause': 1.4}, {**NL[3], 'pause': 0.9}],
+           'hold': 9.5, 'tail': 0.1, 'transition': 'flash'}
     figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)),
                      key=lambda o: o['position']['y'])
     room = {'background': PAINTING,
@@ -969,7 +1012,7 @@ def intro_scenes():
             'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
                         _landing({**IDLE, 'filter': None}, list(BY_WINDOW), frames=[0])],
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
-    return [sea, room]
+    return [*lit, sea, room]
 INTRO = intro_scenes()
 
 def payoff_cutscene():

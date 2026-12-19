@@ -95,9 +95,97 @@
     },
     "intro_scenes": [
       {
+        "background": "backgrounds/intro_sea_lit.webp",
+        "loop": "audio/ambient_room.mp3",
+        "fade_in": 2.0,
+        "camera": {
+          "from": {
+            "zoom": 1.22,
+            "x": -150,
+            "y": -60
+          },
+          "to": {
+            "zoom": 1.02,
+            "x": -6,
+            "y": 0
+          },
+          "seconds": 12
+        },
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.235,
+              "y": 0.16,
+              "radius": 0.09,
+              "color": [
+                255,
+                226,
+                150
+              ],
+              "alpha": 0.35,
+              "pulse_speed": 0.7,
+              "pulse_amount": 0.2
+            }
+          ]
+        },
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "fall",
+            "area": [
+              0,
+              0,
+              960,
+              720
+            ],
+            "count": 70,
+            "size": 2,
+            "color": [
+              170,
+              196,
+              214
+            ],
+            "alpha": 0.4,
+            "speed": 520
+          },
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              300,
+              560,
+              200,
+              60
+            ],
+            "count": 12,
+            "size": 4,
+            "color": [
+              214,
+              228,
+              236
+            ],
+            "alpha": 0.4,
+            "speed": 30
+          }
+        ],
+        "lines": [
+          {
+            "text": "The coast of Maine, November 1891.",
+            "pause": 1.6
+          },
+          {
+            "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+            "pause": 0.5
+          }
+        ],
+        "hold": 11.0,
+        "tail": 0.6,
+        "transition": "dissolve",
+        "transition_seconds": 2.2
+      },
+      {
         "background": "backgrounds/intro_sea.webp",
         "loop": "audio/ambient_room.mp3",
-        "fade_in": 1.4,
         "sprites": [
           {
             "file": "sprites/intro_schooner.png",
@@ -109,7 +197,8 @@
             "at": [1010, 562.667],
             "move": {
               "to": [700, 562.667],
-              "seconds": 9.0
+              "seconds": 9.0,
+              "delay": 0.6
             },
             "bob": {
               "amount": 2,
@@ -129,12 +218,12 @@
         "sounds": [
           {
             "file": "audio/intro_foghorn.mp3",
-            "delay": 1.3,
+            "delay": 2.4,
             "volume": 0.8
           },
           {
             "file": "audio/intro_thunder.mp3",
-            "delay": 7.7
+            "delay": 9.1
           }
         ],
         "effects": [
@@ -160,21 +249,21 @@
           {
             "type": "shake",
             "amount": 4,
-            "delay": 7.7,
-            "until": 8.1
+            "delay": 9.1,
+            "until": 9.6
           }
         ],
         "lines": [
           {
-            "text": "The coast of Maine, November 1891.",
-            "pause": 0.6
+            "text": "Tonight he dozed off halfway through a complaint.",
+            "pause": 1.4
           },
           {
-            "text": "Halfmoon Ledge Light, dark for the first time in nineteen years.",
-            "pause": 0.3
+            "text": "The lamp did not wait up for him.",
+            "pause": 0.9
           }
         ],
-        "hold": 8.0,
+        "hold": 9.5,
         "tail": 0.1,
         "transition": "flash"
       },
@@ -6270,6 +6359,10 @@
                                 },
                                 {
                                   "text": "Commodore was back on the wick box by midnight."
+                                },
+                                {
+                                  "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                  "narrator": true
                                 }
                               ],
                               "voice": "audio/voice/win.mp3",
