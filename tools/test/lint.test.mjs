@@ -1385,6 +1385,19 @@ test('item examine verb: an item examine on a verb no player can use on an item'
   assert.deepEqual(check(s), []);
 });
 
+test('when not a list: a condition list written as one object', async () => {
+  const { find, check } = await import('../lint/when-list.mjs');
+  const c = { type: 'flag_is', flag: 'lit' };
+  const s = { metadata: { lint: { music_when: {} } },
+    objects: [{ id: 'lamp', visible_when: c, interactions: [{ verb: 'look', when: [c], then: [] }, { verb: 'hand', when: c, then: [] }] }],
+    events: [{ id: 'e', trigger: c, then: [] }],
+    setting: { tutorial: [{ text: 'Go', done_when: 'walked', when: [{ type: 'all_of', conditions: c }] }] } };
+  assert.deepEqual(find(s), ['objects[0].visible_when', 'objects[0].interactions[1].when', 'setting.tutorial[0].when[0].conditions']);
+  assert.match(check(s)[0], /wrap it in \[ \]/);
+  s.objects[0].visible_when = [c]; s.objects[0].interactions[1].when = [c]; s.setting.tutorial[0].when[0].conditions = [c];
+  assert.deepEqual(check(s), []);
+});
+
 test('read-foley: a voiced narration line that only names the sound beside it', async () => {
   const { check } = await import('../lint/read-foley.mjs');
   const msg = (text, extra = {}) => ({ type: 'message', text, voice: 'audio/voice/x.mp3', ...extra });

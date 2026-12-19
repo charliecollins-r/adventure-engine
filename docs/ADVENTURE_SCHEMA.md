@@ -1084,6 +1084,8 @@ This single object supports: looking (reveals escape route), pulling (fails with
 
 Conditions gate when interactions, events, and phase transitions fire.
 
+A `when` (and every `*_when` key, and a composite's `conditions`) is always a **list** of conditions, all of which must hold: `"when": [{"type": "flag_is", "flag": "lit"}]`, never the bare object. An event's `trigger` is the one place a single condition object belongs. The validator warns on a list written as one object (`when not a list`).
+
 ### Atomic Conditions
 
 | Type | Fields | True When |
