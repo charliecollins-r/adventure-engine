@@ -1,6 +1,6 @@
 # Contributing
 
-This page covers how to run the project, how changes get into `main`, and how to write a commit. Most work here is done by AI coding agents, and the full project guide they follow (the rules, the current state, every command) is [`CLAUDE.md`](CLAUDE.md); it applies to people too. To make an adventure rather than change the engine, start with [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).
+This page covers how to run the project, how changes get into `main`, and how to write a commit. Most of the code and content here is written by AI coding agents, with a person playing the results and sending back what feels off, round after round; the full project guide they follow (the rules, the current state, every command) is [`CLAUDE.md`](CLAUDE.md); it applies to people too. To make an adventure rather than change the engine, start with [`ADVENTURE_BUILDER.md`](ADVENTURE_BUILDER.md).
 
 ## Run it
 

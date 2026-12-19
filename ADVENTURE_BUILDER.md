@@ -10,6 +10,8 @@
 
 This guide takes you from an empty folder to a finished, shareable adventure. You never touch the engine's source: everything is in the JSON. Start with the [Quick Start](#quick-start--your-first-adventure), which builds a complete game (a room and a close-up of its desk) you can win in four moves; the rest of the guide is reference you dip into. The complete field-by-field spec is [docs/ADVENTURE_SCHEMA.md](docs/ADVENTURE_SCHEMA.md).
 
+> **Building with an AI agent?** Hand a coding agent the [agent guide](.claude/skills/adventure-builder/SKILL.md) and a one-line theme, and it gets the foundation working fast: the rooms, the puzzle chain, this JSON, stand-in art and sound, and a version the soft-lock search proves can be won. That is the start, not the finish. Every adventure that ships with the engine began that way and then took many rounds of people playing it, judging the pictures and the staging, fixing what felt off and choosing the voices and music before it felt human, readable and lovable. Plan on that part: it is yours, and it is what players notice.
+
 ---
 
 ## Table of Contents
@@ -1578,8 +1580,8 @@ Every adventure is shown on the Play an adventure page with the same card. It re
   "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
   "difficulty_rating": 2,
   "play_time": "5–15 min",
-  "made_note": "An AI agent built the playable game from one sentence in about two minutes.",
-  "made_stats": [ { "n": "1", "label": "prompt to a playable game" } ],
+  "made_note": "An AI agent built a rough playable draft from one sentence; a person shaped it over many rounds of notes.",
+  "made_stats": [ { "n": "1", "label": "attic, one round door" } ],
   "credits": "Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."
 }
 ```
@@ -1587,7 +1589,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `cover`: the card's upright picture: one room, the game's first screen as it starts, with the hero on his spot and the hook in the top half, fading into the card's dark (every card the same way; never a later room or a solved puzzle). Draw it **as the player first sees it**, with every sprite that shows (the magnet on the shelf, the yo-yo on the horse, the cat on his cushion): a cover of bare paintings tells players which things are pickups. `tools/advkit/cover.py` does both: `room_as_played()` draws a view the way the game does (every visible sprite object at its place, scale, frame and layer, its shadow and filter, the room's lighting, the hero on his spot if you want him; pixel-art games on their pixel grid; `state=` picks the moment, e.g. `{"dev_skip": 0}`), and `collage(layout="card")` cuts the card's slice and fades it (ART_GUIDE → Cover Pictures). Each adventure's `scripts/build_cover.py` is just a `SPEC` (one panel: view, slice centre, hero, state) and `cover_main(SPEC)`.
 - `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs adventures/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
-- `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files.
+- `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files. If an agent built your adventure, say so plainly and say what people added: an agent and a one-line prompt lay the foundation fast, and the playing, judging and polishing rounds after it are what make a game people want to play. Never present a finished game as one prompt's work: players won't believe it until they play it, and many won't try.
 - `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
 - `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (ADVENTURE_SCHEMA → Tags).
 

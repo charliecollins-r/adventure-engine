@@ -4,7 +4,7 @@
 
 Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Nine adventures ship with it, and every one is co-op out of the box.
 
-**For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. The guides are written so an AI agent handed a one-line theme can build a winnable adventure from them. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
+**For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. Hand an AI agent the guides and a one-line theme, and it lays the foundation fast: rooms, puzzles, the JSON and a first version that can be won. Making it feel right is still people's work: playing it, judging the art and staging, and fixing what feels off, round after round. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
 
 <p align="center">
   <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
@@ -45,9 +45,9 @@ The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) p
 
 ## How this was made
 
-This is one person's project, built with AI coding agents. The agents wrote the engine, the tools, these docs and the build scripts, and wrote and built the adventures. The person chose the stories, made and picked the first games' pictures with Google Gemini from the agents' prompts (in the later games the agents made the pictures themselves through the Gemini API), chose the voices (ElevenLabs), supplied some of the music, and played the games through. Each game's card in the app says how it was made.
+This is one person's project, built with AI coding agents. AI got us most of the way there: the agents wrote the engine, the tools, these docs and the build scripts, and built the first version of each adventure. Then came the human part, and it took many rounds: the person chose the stories, made and picked the first games' pictures with Google Gemini from the agents' prompts (in the later games the agents made the pictures themselves through the Gemini API, and the person judged every one), chose the voices (ElevenLabs), supplied some of the music, and played every game through again and again, sending back what felt wrong: a hero standing on the furniture, a joke that landed flat, a scene that cut too soon, a death that came without warning. Each game's card in the app says how it was made.
 
-That is also the test the project sets itself: the docs should be good enough that an agent given a one-line theme can build a finished, winnable adventure from them. Most of the adventures below began that way.
+The docs are written so an agent given a one-line theme can lay a solid foundation on its own: a winnable adventure with its rooms, puzzles and art prompts. That is the start, not the finish. Every adventure below began with an agent, and every one became a game people want to play only after people played it, iterated on it and gave it some love.
 
 ---
 
@@ -88,7 +88,7 @@ The app opens on a title screen over a painted gallery. Click once, then pick **
 <p align="center">
   <img src="docs/images/readme-splash.webp" width="32%" alt="The title screen: Adventure Engine over the painted gallery" />
   <img src="docs/images/readme-doors.webp" width="32%" alt="The main menu: Play an adventure and Build your own" />
-  <img src="docs/images/readme-build.webp" width="32%" alt="The Build page: start from one sentence with an agent, or write it yourself" />
+  <img src="docs/images/readme-build.webp" width="32%" alt="The Build page: start with an agent and a one-line idea, or write it yourself" />
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/blackmarsh/"><img src="adventures/blackmarsh/covers/cover_collage.webp" width="200" align="right" alt="Blackmarsh Supermax cover" /></a>
 
-**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 45–90 minutes: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Built by agents from one prompt; most lines are voiced. A few voices, one painting and the music are still stand-ins.
+**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 45–90 minutes: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Agents built its foundation from one prompt, and many rounds of play and polish with a person made it the game it is; most lines are voiced. A few voices, one painting and the music are still stand-ins.
 
 <br clear="right"/>
 
@@ -140,13 +140,13 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/tilly-and-the-attic-door/"><img src="adventures/tilly-and-the-attic-door/covers/cover.webp" width="200" align="right" alt="Tilly and the Attic Door cover" /></a>
 
-**Tilly and the Attic Door** (`tilly-and-the-attic-door`): *Grandpa's cocoa is ready, but the attic door is one of his puzzles.* A one-room escape for young children, 5–15 minutes, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door; six secret giggles hide in the room. An agent built the first playable draft from one sentence; the pictures and the polish took a few rounds with a person. Every line is voiced, Grandpa's too.
+**Tilly and the Attic Door** (`tilly-and-the-attic-door`): *Grandpa's cocoa is ready, but the attic door is one of his puzzles.* A one-room escape for young children, 5–15 minutes, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door; six secret giggles hide in the room. An agent built the first playable draft from one sentence; the pictures, the staging and the polish took many rounds with a person. Every line is voiced, Grandpa's too.
 
 <br clear="right"/>
 
 <a href="adventures/moon-in-the-millpond/"><img src="adventures/moon-in-the-millpond/covers/cover.webp" width="200" align="right" alt="The Moon Fell in the Millpond cover" /></a>
 
-**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 15–25 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent made the first version in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code.
+**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 15–25 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent laid the foundation in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code. Rounds of play and feedback since then redressed its heroine, added two rooms and real danger, and tuned it until it felt right.
 
 <br clear="right"/>
 
@@ -158,7 +158,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/wren-and-the-frozen-flame/"><img src="adventures/wren-and-the-frozen-flame/covers/cover.webp" width="200" align="right" alt="Wren and the Frozen Flame cover" /></a>
 
-**Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A young dragon's flame has gone out, and nobody can say why.* A cozy three-room puzzle, 15–25 minutes, and the first community adventure: it was built outside the project. A player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package. It passed the validator and the soft-lock proof as received; its pictures were later redrawn as pixel art to match the others.
+**Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A young dragon's flame has gone out, and nobody can say why.* A cozy three-room puzzle, 15–25 minutes, and the first community adventure: it was built outside the project. A player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package: a solid foundation that passed the validator and the soft-lock proof as received. The love came after: its pictures were redrawn as pixel art to match the others, its rooms made richer and warmer, and its card given a cover of its own.
 
 <br clear="right"/>
 
@@ -215,7 +215,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 There are two ways in, and both end in the same kind of folder. The in-app **Build your own** page shows both, with a map of every building block, effect and condition, and **See it in action**: a gallery of every puzzle pattern, effect and condition with a clip, still or diagram from the games and the JSON behind it.
 
-**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/adventure-builder/SKILL.md`](.claude/skills/adventure-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable adventure with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. Every adventure here began this way; Wren and the Frozen Flame was built by a player's own agent from the Build page's prompt.
+**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/adventure-builder/SKILL.md`](.claude/skills/adventure-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable adventure with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. That is a great way to get the foundation working fast. Then the game needs you: play it, judge the pictures and the staging, say what feels off, and go round again until it feels hand-made. Every adventure here began with an agent and was finished that way; Wren and the Frozen Flame's foundation was built by a player's own agent from the Build page's prompt.
 
 **By hand.** Start from a scaffold and edit the JSON. [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) walks you through it.
 
@@ -389,7 +389,7 @@ reviews/                the review panel's scores, as data
 - [x] One JSON schema for a whole adventure: 42 working effects, 24 working conditions, 30 puzzle patterns
 - [x] Walking, voices, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal, passwords
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
-- [x] An agent guide a fresh agent can build a winnable adventure from
+- [x] An agent guide a fresh agent can build a winnable first version from, ready for people to play and polish
 - [x] Packages that play from a single `.zip`
 - [x] Saved games, passwords, and nine adventures on one Play page
 - [x] Online co-op for up to four over Steam (on Valve's test app), driver mode, chat

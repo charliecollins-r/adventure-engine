@@ -567,11 +567,16 @@ Report anything that differs with the step number and both machines' console out
   screen).
 - **AI-generated content.** Steam's content survey asks about AI-generated content and shows the disclosure on the
   store page. The showcases' pictures and voices are made with AI tools, so we disclose it plainly. Re-read Valve's
-  rules when submitting; they have changed before.
+  rules when submitting; they have changed before. Say it the honest way round (owner, Dec 19 2026): AI agents got
+  each game most of the way there, and then people spent many rounds playing it and making it human, readable,
+  playable and lovable. Never "made from one prompt" or "one-shot": players won't believe it until they play, and
+  many won't try.
 - **Workshop content.** Players report items in Steam. Our own Workshop rules page (no real people impersonated, no
   others' characters or art, what the publish gate checks) goes on the store page and in the publish tool.
 - **Store page.** Capsule art in Steam's sizes from the menu painting and the showcases' covers, the hover loops as
-  the trailer's raw footage, the tagline in the house voice (no other studios' or games' names in any public copy).
+  the trailer's raw footage, the tagline in the house voice (no other studios' or games' names in any public copy). The builder pitch, the same
+  way: an agent and a one-line theme get an adventure's foundation working fast; the people who play and polish it
+  make it a game.
 
 ## Milestones
 
