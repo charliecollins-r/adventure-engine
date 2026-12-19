@@ -48,6 +48,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
     sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
+    sprites/food_*.png, poison_*.png           the jungle's food (figs, yellow plums, ramón, cacao pods, anona) and two
+                                               look-alikes (jumbie beads, white mushrooms), drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
@@ -651,6 +653,66 @@ def machete_glint(x, big):
 save([pix(MACHETE, MACHETE_PIX)] * 9 + [pix(machete_glint(x, big), MACHETE_PIX)
                                         for x, big in ((18, False), (27, True), (36, False))],
      'machete_tin', frame_rate=6)
+
+# ── the jungle's food and its two look-alikes (owner, Dec 19 2026: food on most screens, a few poisonous ones), drawn
+# here as small piles on the ground: each fruit an ellipse lit from the upper left with a dark rim, one game pixel of
+# outline round the pile; colours kept to the rooms' shade so nothing glows ──────────────────────────────────────────
+def pile(w, h, parts):
+    """parts: (kind, cx, cy, rx, ry, (light, base, dark)) drawn back to front; kind 'e' ellipse, 'r' a ribbed pod,
+    's' a scaly fruit, 'c' a mushroom cap (top half), 'stem' a stem rectangle, 'dot' one pixel."""
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    for kind, cx, cy, rx, ry, (li, ba, da) in parts:
+        cx, cy = cx + 1, cy + 1
+        for y in range(h + 2):
+            for x in range(w + 2):
+                if kind == 'dot':
+                    if (x, y) == (cx, cy): a[y, x] = (*ba, 255)
+                    continue
+                if kind == 'stem':
+                    if abs(x - cx) <= rx and cy - ry <= y <= cy: a[y, x] = (*(li if x < cx else ba), 255)
+                    continue
+                dx, dy = (x - cx) / rx, (y - cy) / ry
+                d = dx * dx + dy * dy
+                if d > 1 or (kind == 'c' and y > cy):
+                    continue
+                c = ba
+                if d > 0.7 or dx + dy > 0.9: c = da
+                elif dx + dy < -0.7: c = li
+                if kind == 'r' and (x - cx) % 3 == 0 and d <= 0.7: c = da
+                if kind == 's' and (x + y) % 3 == 0 and d <= 0.7: c = da
+                if kind == 'c' and y == cy: c = da
+                a[y, x] = (*c, 255)
+    filled = a[..., 3] > 0
+    edge = np.zeros_like(filled)
+    edge[1:] |= filled[:-1]; edge[:-1] |= filled[1:]; edge[:, 1:] |= filled[:, :-1]; edge[:, :-1] |= filled[:, 1:]
+    a[edge & ~filled] = (*OUTLINE, 255)
+    return a
+
+FIG_C = ((150, 96, 124), (112, 62, 92), (70, 36, 58))
+YEL_C = ((232, 206, 92), (198, 160, 48), (138, 104, 28))
+RAMON_C = ((226, 150, 70), (184, 108, 40), (122, 66, 26))
+CACAO_C = ((228, 190, 70), (204, 144, 40), (140, 88, 26))
+ANONA_C = ((150, 176, 92), (106, 136, 62), (66, 92, 40))
+POD_C = ((150, 118, 76), (112, 84, 52), (72, 52, 32))
+RED_C = ((214, 40, 32), (178, 28, 24), (110, 16, 16))
+CAP_C = ((246, 244, 232), (220, 216, 200), (160, 154, 140))
+STEM_C = ((226, 222, 206), (196, 190, 172), (150, 144, 128))
+BLACK = ((20, 16, 20),) * 3
+save([pile(15, 7, [('e', 3, 4, 3, 3, FIG_C), ('e', 11, 4, 3, 3, FIG_C), ('e', 7, 3, 3.4, 3.4, FIG_C),
+                   ('e', 5, 6, 2.5, 2, FIG_C), ('e', 10, 6, 2.5, 2, FIG_C)])], 'food_figs')
+save([pile(13, 6, [('e', 3, 3, 2.6, 2.6, YEL_C), ('e', 9, 3, 2.6, 2.6, YEL_C), ('e', 6, 4, 2.8, 2.6, YEL_C),
+                   ('e', 11, 5, 2, 1.8, YEL_C)])], 'food_plums')
+save([pile(14, 6, [('e', 2, 4, 2.2, 2, RAMON_C), ('e', 6, 3, 2.4, 2.4, RAMON_C), ('e', 10, 4, 2.4, 2.2, RAMON_C),
+                   ('e', 8, 5, 2, 1.6, RAMON_C), ('e', 12, 5, 1.8, 1.5, RAMON_C)])], 'food_ramon')
+save([pile(18, 7, [('r', 5, 3, 5.4, 3.2, CACAO_C), ('r', 12, 4, 5.4, 3.2, CACAO_C)])], 'food_cacao')
+save([pile(10, 9, [('stem', 5, 1, 0.5, 1, ANONA_C), ('s', 5, 5, 4.4, 4, ANONA_C)])], 'food_anona')
+beads = [('e', 7, 4, 7, 3.2, POD_C), ('e', 7, 3.6, 5.2, 1.8, ((84, 62, 40),) * 3)]
+for i, (bx, by) in enumerate(((3, 3), (6, 4), (9, 3), (12, 4), (5, 2), (10, 2))):
+    beads += [('e', bx, by, 1.2, 1.1, RED_C), ('dot', bx + (1 if i % 2 else 0), by, 1, 1, BLACK)]
+save([pile(15, 7, beads)], 'poison_beads')
+save([pile(15, 9, [('stem', 4, 8, 1, 4, STEM_C), ('stem', 10, 8, 1, 3, STEM_C), ('c', 4, 4, 4, 3.4, CAP_C),
+                   ('c', 10, 5, 3.6, 3, CAP_C), ('stem', 13, 8, 0.5, 2, STEM_C), ('c', 13, 6, 2, 2, CAP_C)])],
+     'poison_mushrooms')
 
 # ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
 # stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────

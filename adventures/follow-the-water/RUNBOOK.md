@@ -6,7 +6,7 @@ Every picture was made by the agent through the Gemini API (scripts/prompts/pict
 
 ## 1. Nell's remaining silent lines (on a credit go-ahead)
 
-**433 lines, one take each. Prompt:**
+**463 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), Eleven v4, as in take_nell.mp3; library voice, about 0.5 credits a character. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -28,7 +28,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 15. [dry, warm, matter-of-fact] Ocote catches from a flame.
 16. [dry, warm, matter-of-fact] I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.
 17. [dry, warm, matter-of-fact] I'm thirsty. I should drink before I walk.
-18. [dry, warm, matter-of-fact] I should eat: cut bananas at the creek with the machete, then use them on myself.
+18. [dry, warm, matter-of-fact] I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.
 19. [dry, warm, matter-of-fact] I'm worn out. I need to eat something.
 20. [dry, warm, matter-of-fact] I can cut a bamboo joint with the machete, fill it here, and boil it at the fire.
 21. [dry, warm, matter-of-fact] The creek's water, the bamboo's a pot.
@@ -101,349 +101,379 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 88. [dry, warm, matter-of-fact] Scraped, sunburned, all my fingers and toes. The Cub came off worse.
 89. [dry, warm, matter-of-fact] Nothing broken. I checked twice.
 90. [dry, warm, matter-of-fact] Talking to myself already. Pruitt said that's fine, as long as I keep listening.
-91. [dry, warm, matter-of-fact] Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.
-92. [dry, warm, matter-of-fact] I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first.
-93. [dry, warm, matter-of-fact] I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.
-94. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.
-95. [dry, warm, matter-of-fact] It's empty. Creek water first, then a fire.
-96. [dry, warm, matter-of-fact] Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat.
-97. [dry, warm, matter-of-fact] Out of fuel. The wheel still sparks, which is something.
-98. [dry, warm, matter-of-fact] I'll keep it for the forest.
-99. [dry, warm, matter-of-fact] N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's in the dirt. She won't fly again, but she got me down alive.
-100. [dry, warm, matter-of-fact] My Cub. One wing folded, the prop in the dirt. I got the machete and the survival tin out of her before anything else; the machete's lying across the tin.
-101. [dry, warm, matter-of-fact] The radio's smashed and the fuel's gone into the ferns. There's nothing more in her I can use.
-102. [dry, warm, matter-of-fact] Nothing more in her I can use. My machete's over on the tin.
-103. [dry, warm, matter-of-fact] Thanks, old girl.
-104. [dry, warm, matter-of-fact] The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.
-105. [dry, warm, matter-of-fact] A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It burns now. Nothing in the jungle smells as good.
-106. [dry, warm, matter-of-fact] Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark.
-107. [dry, warm, matter-of-fact] A ring of stones on dry ground, sheltered by the roots. Everything else in this forest is wet through. What I need is tinder dry enough to take a spark.
-108. [dry, warm, matter-of-fact] Warm. I keep it fed with splinters off the spar.
-109. [dry, warm, matter-of-fact] I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. Spruce, dry inside.
-110. [dry, warm, matter-of-fact] There's tinder in the ring already.
-111. [dry, warm, matter-of-fact] I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs tinder fine as dust to catch.
-112. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.
-113. [dry, warm, matter-of-fact] No fire yet to boil it on.
-114. [dry, warm, matter-of-fact] It's laid, not lit. A spark first.
-115. [dry, warm, matter-of-fact] The tube's empty. Creek water first, then the fire.
-116. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.
-117. [dry, warm, matter-of-fact] Ocote takes a flame, not a spark. First a fire.
-118. [dry, warm, matter-of-fact] Green leaves on this fire would make white smoke, under a roof of leaves. Nobody would ever see it. Smoke needs open sky.
-119. [dry, warm, matter-of-fact] Roasted bananas. Later. They're fine raw.
-120. [dry, warm, matter-of-fact] It's lit already.
-121. [dry, warm, matter-of-fact] Burning good rope? No.
-122. [dry, warm, matter-of-fact] My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. Small muddy hand prints on the lid. Not a thief who wears shoes.
-123. [dry, warm, matter-of-fact] Empty. I have the mirror back, and the monkey has my chocolate for good.
-124. [dry, warm, matter-of-fact] Nothing left in it but the smell of chocolate.
-125. [dry, warm, matter-of-fact] My machete, lying across the tin where I dropped it crawling out. Twenty inches of Collins steel, and the first thing anybody needs down here.
-126. [dry, warm, matter-of-fact] I pick up the machete, scabbard and all, and buckle it on. Now I can work.
-127. [dry, warm, matter-of-fact] You and me, then.
-128. [dry, warm, matter-of-fact] A giant with buttress roots taller than I am. The ground under them is the only dry ground in this clearing.
-129. [dry, warm, matter-of-fact] Smooth, hard bark. Nothing to climb on.
-130. [dry, warm, matter-of-fact] Ironwood, or near enough. The machete would bounce.
-131. [dry, warm, matter-of-fact] The hole I tore in the canopy. A slot of sky, no wider than the Cub. Nobody will see it from the air unless they fly right over.
-132. [dry, warm, matter-of-fact] Out of reach, and staying that way.
-133. [dry, warm, matter-of-fact] A muddy path, and the sound of running water at the end of it.
-134. [dry, warm, matter-of-fact] A path toward a fig tree taller than anything else around.
-135. [dry, warm, matter-of-fact] A game trail climbing uphill. Something walks it often enough to have worn steps in the clay.
-136. [dry, warm, matter-of-fact] The lane my wing tore through the trees, coming in. Daylight at the end of it.
-137. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.
-138. [dry, warm, matter-of-fact] I've cupped a handful before I stop myself and let it run out between my fingers. Not raw. Pruitt's rule: boil it or go without.
-139. [dry, warm, matter-of-fact] I fill the bamboo at the riffle, where the water runs fastest.
-140. [dry, warm, matter-of-fact] It's full.
-141. [dry, warm, matter-of-fact] That's boiled. I'm not mixing it with raw.
-142. [dry, warm, matter-of-fact] Sparks over water. Useful as a joke.
-143. [dry, warm, matter-of-fact] Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and it's a pot. Green, it won't burn through while the water in it boils.
-144. [dry, warm, matter-of-fact] Too tough to break by hand. That's a job for the machete.
-145. [dry, warm, matter-of-fact] One pot is plenty.
-146. [dry, warm, matter-of-fact] Two cuts: one below a node, one a joint above it. A green bamboo pot with its own bottom.
-147. [dry, warm, matter-of-fact] Green bamboo burns with a bang when the air in the joints heats up. Not that.
-148. [dry, warm, matter-of-fact] Leaves big enough to sleep under. If it rains tonight, I'll be glad of them.
-149. [dry, warm, matter-of-fact] Not tonight's problem.
-150. [dry, warm, matter-of-fact] Wild bananas, small and freckled. Food I can name. The bunch is barely touched.
-151. [dry, warm, matter-of-fact] The stalk's as tough as rope. I'd need the machete.
-152. [dry, warm, matter-of-fact] I have some already. They'll keep on the plant.
-153. [dry, warm, matter-of-fact] One swipe and a hand of bananas drops into my arm.
-154. [dry, warm, matter-of-fact] The path follows the creek downstream, toward a roar.
-155. [dry, warm, matter-of-fact] Back toward the Cub.
-156. [dry, warm, matter-of-fact] A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts.
-157. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.
-158. [dry, warm, matter-of-fact] Miles off, and a cliff between us.
-159. [dry, warm, matter-of-fact] The creek goes over in one jump into the spray. There's no way down beside it, just black rock and air.
-160. [dry, warm, matter-of-fact] I edge out onto the moss for a look over. My boot slides an inch toward the drop and I scramble back onto the rock. That moss is wet as soap.
-161. [dry, warm, matter-of-fact] I edge out again for a better look. This time the moss goes first, and I go after it.
-162. [dry, warm, matter-of-fact] You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.
-163. [dry, warm, matter-of-fact] Climb down a waterfall? I'm a pilot, not a salmon.
-164. [dry, warm, matter-of-fact] One liana won't reach the bottom. And I'd be swinging in the spray.
-165. [dry, warm, matter-of-fact] I'll fill it at the creek, where I don't have to lean over a drop.
-166. [dry, warm, matter-of-fact] A rainbow, put there for nobody. I'll take it.
-167. [dry, warm, matter-of-fact] If only.
-168. [dry, warm, matter-of-fact] The path back upstream along the creek.
-169. [dry, warm, matter-of-fact] A strangler fig. It grew down around another tree and the tree inside rotted away, so the trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am.
-170. [dry, warm, matter-of-fact] Not with my legs like this. I need to eat something first.
-171. [dry, warm, matter-of-fact] Up the inside of the lattice, root over root. My arms will remember this tomorrow.
-172. [dry, warm, matter-of-fact] It's held up this forest for three hundred years. I'll leave it be.
-173. [dry, warm, matter-of-fact] A termite nest, the size of a pumpkin. They build it out of chewed wood, and the inside stays dry in a downpour. Crumble that and it takes a spark like nothing else.
-174. [dry, warm, matter-of-fact] The crust is hard as fired clay. A blade would open it.
-175. [dry, warm, matter-of-fact] I've a pocketful of crumbs already.
-176. [dry, warm, matter-of-fact] I hack a corner off the nest. Inside it's dry, brown, crumbly as old cork. I scoop a double handful into my pocket while the termites come out to complain.
-177. [dry, warm, matter-of-fact] Sparks on the crust do nothing. It's the crumbs inside that catch.
-178. [dry, warm, matter-of-fact] Lianas, thick as my wrist, hanging straight down from the canopy. The chicleros use them as rope, just as they come.
-179. [dry, warm, matter-of-fact] I hang my weight on one. It doesn't even creak. I'd have to cut it free.
-180. [dry, warm, matter-of-fact] I've one coil already. That's enough rope for anything I can think of.
-181. [dry, warm, matter-of-fact] I cut one as high as I can reach and pull. Thirty feet of tough, springy vine comes down in loops. I coil it over my shoulder.
-182. [dry, warm, matter-of-fact] A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong and it all drains back up.
-183. [dry, warm, matter-of-fact] Not by hand. With the machete: high first, then low.
-184. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.
-185. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.
-186. [dry, warm, matter-of-fact] Another length, high then low. It runs clear, and I drink it all.
-187. [dry, warm, matter-of-fact] It drips slow. I'll drink it straight from the cut and save the tube for the creek.
-188. [dry, warm, matter-of-fact] A low branch of the fig, in a shaft of sun.
-189. [dry, warm, matter-of-fact] Out of my reach, and the monkey likes it that way.
-190. [dry, warm, matter-of-fact] A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the hand prints on my tin were his. Capuchins will trade, if you've got food.
-191. [dry, warm, matter-of-fact] Busy with his banana. He's forgotten I exist.
-192. [dry, warm, matter-of-fact] Give that back, you little burglar. He tilts the mirror and flashes me in the eye.
-193. [dry, warm, matter-of-fact] He's out of reach, and capuchins bite. Hard.
-194. [dry, warm, matter-of-fact] I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair trade, as far as he's concerned.
-195. [dry, warm, matter-of-fact] He's got one. Greedy, but not that greedy.
-196. [dry, warm, matter-of-fact] No. He has my mirror and I have a blade, and I'd still lose.
-197. [dry, warm, matter-of-fact] Shiny, yes, but it's my only lighter. He'd never give it back either.
-198. [dry, warm, matter-of-fact] Lasso a monkey? He'd laugh at me. They do laugh.
-199. [dry, warm, matter-of-fact] He doesn't even look. Crumbs are no use to a monkey.
-200. [dry, warm, matter-of-fact] My signal mirror, face up in the leaves.
-201. [dry, warm, matter-of-fact] A path going on east past the fig, between stones too square to be rocks.
-202. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.
-203. [dry, warm, matter-of-fact] I practice: sun on the mirror, the spot on a treetop, sighting through the hole. Easy up here. Now I need someone to aim at.
-204. [dry, warm, matter-of-fact] A ridge to the north with black dead pines on it: lightning, years ago. The creek bends toward it and disappears into the hill beneath it. Water that goes into a hill comes out somewhere lower.
-205. [dry, warm, matter-of-fact] The river, beyond the ridge, shining. Over the ridge, then, and down the other side.
-206. [dry, warm, matter-of-fact] Smoke, straight up out of the trees, just uphill from the clearing. Somebody's camp. Somebody alive.
-207. [dry, warm, matter-of-fact] Down there to the left, a stone's throw west, is the Cub. The fig's own leaves hide the hole she tore. If I can't see it from up here, nobody flying over will.
-208. [dry, warm, matter-of-fact] The spray of the falls, west of the crash. That's the creek going over the edge.
-209. [dry, warm, matter-of-fact] An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here.
-210. [dry, warm, matter-of-fact] Hello! I came down in a plane, the yellow one in the trees. Nell Ferris.
-211. [dry, warm, matter-of-fact] Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.
-212. [dry, warm, matter-of-fact] Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.
-213. [dry, warm, matter-of-fact] And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.
-214. [dry, warm, matter-of-fact] East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.
-215. [dry, warm, matter-of-fact] And behind my house the zapotes are dropping. Eat, señora, they are yours.
-216. [dry, warm, matter-of-fact] My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.
-217. [dry, warm, matter-of-fact] I shake his hand. It's like shaking a tree root.
-218. [dry, warm, matter-of-fact] Thank you, no. I have more than the monkeys.
-219. [dry, warm, matter-of-fact] Ah, you got it back. Good. Keep it in your pocket, not in the sun.
-220. [dry, warm, matter-of-fact] A good machete. Keep it sharp, keep it dry.
-221. [dry, warm, matter-of-fact] Good bejuco. Round the ceiba, two turns, and a knot that does not slip.
-222. [dry, warm, matter-of-fact] Good ocote. That will burn all day.
-223. [dry, warm, matter-of-fact] Now you can see in the dark. Go well.
-224. [dry, warm, matter-of-fact] No gas? Then you need comején. The termite house.
-225. [dry, warm, matter-of-fact] Not on my smudge, señora. It smokes, it does not boil. Make your own fire.
-226. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.
-227. [dry, warm, matter-of-fact] It's his house. I'm not going to rummage in it.
-228. [dry, warm, matter-of-fact] A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the mosquitoes off. It wouldn't boil an egg.
-229. [dry, warm, matter-of-fact] Warm, smoky, and his.
-230. [dry, warm, matter-of-fact] It's a smudge, all smoke and no flame. I'd be waiting till Thursday.
-231. [dry, warm, matter-of-fact] Ocote needs a real flame, and this is all smoke. I'll light it at my own fire.
-232. [dry, warm, matter-of-fact] That's what he burns already. I'll keep mine.
-233. [dry, warm, matter-of-fact] A ceiba, smooth and gray, with buttresses like walls. My hand line is tied round it, two turns and a bowline.
-234. [dry, warm, matter-of-fact] A ceiba right at the lip of the gully, roots like walls. Nothing in this forest is more firmly planted.
-235. [dry, warm, matter-of-fact] Smooth and cool. Strong enough to hang the Cub from.
-236. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.
-237. [dry, warm, matter-of-fact] No. That tree is my anchor.
-238. [dry, warm, matter-of-fact] Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get down it. I'd never get back up.
-239. [dry, warm, matter-of-fact] I sit on the lip with my heels in the mud, and feel it start to go. I grab the ceiba's root and haul myself back. Without a line I'd be at the bottom till the rainy season ends.
-240. [dry, warm, matter-of-fact] I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked.
-241. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.
-242. [dry, warm, matter-of-fact] Hand over hand down the mud, across the stream on the stones, and up the roots on the far side.
-243. [dry, warm, matter-of-fact] Tied to what? It needs an anchor at the top. Something rooted.
-244. [dry, warm, matter-of-fact] I'll fill it at the creek by the crash. That stream is half mud.
-245. [dry, warm, matter-of-fact] My hand line, tied round the ceiba and down across the gully.
-246. [dry, warm, matter-of-fact] Cut my own line? Not while I need it.
-247. [dry, warm, matter-of-fact] Beyond the gully the trail climbs toward the sunny ridge.
-248. [dry, warm, matter-of-fact] The gully's in the way. Ten feet of mud down, ten up.
-249. [dry, warm, matter-of-fact] The trail back down to the crash.
-250. [dry, warm, matter-of-fact] A path behind his shelter, and trees slashed in zigzags along it.
-251. [dry, warm, matter-of-fact] A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. Every market from here to Guatemala City sells it for kindling.
-252. [dry, warm, matter-of-fact] Sticky, and it smells like turpentine. The machete will split it.
-253. [dry, warm, matter-of-fact] I have a good stick of it already.
-254. [dry, warm, matter-of-fact] My arms are lead. Something to eat first.
-255. [dry, warm, matter-of-fact] Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That will burn.
-256. [dry, warm, matter-of-fact] Sparks bounce off it. Fatwood needs a flame to start, then it won't stop.
-257. [dry, warm, matter-of-fact] Shiny red berries, and plenty of them. I don't know what they are. That's all I need to know about them.
-258. [dry, warm, matter-of-fact] I've got a handful halfway to my mouth before I remember: never eat what you can't name. The birds haven't touched them, either.
-259. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.
-260. [dry, warm, matter-of-fact] You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name.
-261. [dry, warm, matter-of-fact] I'm not collecting them for later either.
-262. [dry, warm, matter-of-fact] Old pines, killed by lightning years ago and still standing. From the top of the fig they looked like burnt matches.
-263. [dry, warm, matter-of-fact] Charcoal to the core, and a long way up.
-264. [dry, warm, matter-of-fact] Blue hills, one behind the other. Somewhere at their feet is the river.
-265. [dry, warm, matter-of-fact] A path dropping off the far side of the ridge, toward a cliff.
-266. [dry, warm, matter-of-fact] Back to my hand line over the gully.
-267. [dry, warm, matter-of-fact] Back down my line, across the stream, and up to Tito's side.
-268. [dry, warm, matter-of-fact] The way I know now, and no need to carry water for it: the river's at the other end. The flame still leans in, hard.
-269. [dry, warm, matter-of-fact] Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air is going somewhere, and so is the water.
-270. [dry, warm, matter-of-fact] The stream runs into a low black opening. Black as the inside of a boot.
-271. [dry, warm, matter-of-fact] Not without a light. I'd be crawling blind beside running water.
-272. [dry, warm, matter-of-fact] Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the bamboo first.
-273. [dry, warm, matter-of-fact] Back into the dark the way I know, the flame leaning ahead of me, out to the river.
-274. [dry, warm, matter-of-fact] Into the dark with the stream at my feet. The flame leans ahead of me the whole way, and the water talks to itself. Then daylight, and a sound like wind: a big river.
-275. [dry, warm, matter-of-fact] I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: there's another way out at the other end.
-276. [dry, warm, matter-of-fact] A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end.
-277. [dry, warm, matter-of-fact] A narrow, dry crack going back into the rock.
-278. [dry, warm, matter-of-fact] I take three steps in. The flame stands up straight and shrinks, and my head goes light. Dead air, dead end. I back out and breathe.
-279. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.
-280. [dry, warm, matter-of-fact] The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.
-281. [dry, warm, matter-of-fact] Into a crack in the dark? Not without a light.
-282. [dry, warm, matter-of-fact] Dry rock, cool and still.
-283. [dry, warm, matter-of-fact] The flame stands straight up. No draft: it goes nowhere.
-284. [dry, warm, matter-of-fact] My creek, or its cousin, running into the hill. Follow the water.
-285. [dry, warm, matter-of-fact] Cold. Not raw, Nell.
-286. [dry, warm, matter-of-fact] I fill the bamboo. It'll need boiling, same as the other.
-287. [dry, warm, matter-of-fact] Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a sponge.
-288. [dry, warm, matter-of-fact] The path back up to the ridge.
-289. [dry, warm, matter-of-fact] A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire.
-290. [dry, warm, matter-of-fact] Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.
-291. [dry, warm, matter-of-fact] I don't. I get as far as thinking about it, and my hand decides for me.
-292. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.
-293. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.
-294. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.
-295. [dry, warm, matter-of-fact] Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock from a distance.
-296. [dry, warm, matter-of-fact] I'm not prodding a fer-de-lance with something two feet long.
-297. [dry, warm, matter-of-fact] A flash in its eyes. It doesn't even blink. Snakes can't.
-298. [dry, warm, matter-of-fact] My signal fire, burning high on the open bar.
-299. [dry, warm, matter-of-fact] Termite crumbs under the driftwood, ready for a spark.
-300. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake.
-301. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river.
-302. [dry, warm, matter-of-fact] Hot. I keep my distance.
-303. [dry, warm, matter-of-fact] I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.
-304. [dry, warm, matter-of-fact] It's firewood already. It needs a flame, not a blade.
-305. [dry, warm, matter-of-fact] Dry as old bones. One flame and it'll go up.
-306. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.
-307. [dry, warm, matter-of-fact] I pack the termite crumbs under the driftwood.
-308. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.
-309. [dry, warm, matter-of-fact] Sparks on bare driftwood die where they land. It needs tinder, or a flame.
-310. [dry, warm, matter-of-fact] Green leaves on cold wood just makes a pile. The fire first.
-311. [dry, warm, matter-of-fact] Light it first.
-312. [dry, warm, matter-of-fact] I stand the bamboo at the edge of the fire till it boils.
-313. [dry, warm, matter-of-fact] Flashing the fire? I need something to aim at.
-314. [dry, warm, matter-of-fact] Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the kind you can see for miles against the trees.
-315. [dry, warm, matter-of-fact] The leaves have edges like paper cuts. The machete, then.
-316. [dry, warm, matter-of-fact] I've an armful already.
-317. [dry, warm, matter-of-fact] The smoke's going up. I don't need more.
-318. [dry, warm, matter-of-fact] I cut an armful of the green leaves. They're heavy with sap.
-319. [dry, warm, matter-of-fact] The launch, idling out there, the boatman standing, looking at my smoke.
-320. [dry, warm, matter-of-fact] The river. Brown, wide and slow, going north to the sea. People live on rivers.
-321. [dry, warm, matter-of-fact] I step in to my ankles. The gravel shifts under my boots and the current leans on my shins like a dog. Too fast and too deep to swim, and there are crocodiles in these rivers. Back on the bar.
-322. [dry, warm, matter-of-fact] I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar.
-323. [dry, warm, matter-of-fact] The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.
-324. [dry, warm, matter-of-fact] Nothing out there to aim at but water.
-325. [dry, warm, matter-of-fact] River water's worse than the creek's. My tube's for clear water.
-326. [dry, warm, matter-of-fact] A launch coming up the river.
-327. [dry, warm, matter-of-fact] The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, looking at the smoke and not at me. Against the bright gravel I'm nothing.
-328. [dry, warm, matter-of-fact] I shout until my throat hurts. The engine's louder than I am.
-329. [dry, warm, matter-of-fact] I wave both arms over my head. He's looking at the smoke. I'm a speck on a bright bar.
-330. [dry, warm, matter-of-fact] I wave the torch. In daylight it's a smudge.
-331. [dry, warm, matter-of-fact] A spark, at three hundred yards. Even I'm laughing.
-332. [dry, warm, matter-of-fact] Where the stream and I came out of the hill.
-333. [dry, warm, matter-of-fact] Back up through the dark, the flame leaning behind me now.
-334. [dry, warm, matter-of-fact] Water coming up out of the limestone through white sand, clear as window glass. Spring water at its source is the safest water there is, and Pruitt still boiled his: safest isn't safe.
-335. [dry, warm, matter-of-fact] Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it.
-336. [dry, warm, matter-of-fact] A swim? It's ten feet deep in the middle and cold as a bank vault. I'll admire it from here.
-337. [dry, warm, matter-of-fact] I fill the bamboo where the water's clearest. It still gets boiled.
-338. [dry, warm, matter-of-fact] That's boiled. I'm not topping it up with raw.
-339. [dry, warm, matter-of-fact] Sparks over a spring. Even the water looks unimpressed.
-340. [dry, warm, matter-of-fact] The spring itself: a patch of white sand that boils and boils without ever getting hot, the grains dancing where the water comes up from under the hill.
-341. [dry, warm, matter-of-fact] Out in the middle, ten feet down. I'll let it boil without me.
-342. [dry, warm, matter-of-fact] Ledges of gray limestone hung with curtains of maidenhair fern, every frond dripping. The whole hill is a sponge, and this is where it's wrung out.
-343. [dry, warm, matter-of-fact] Cool, wet stone and ferns as soft as hair. Too slick to climb, and nothing up there I need.
-344. [dry, warm, matter-of-fact] A thread of water running off the ledge into the pool, never louder than a tap left on.
-345. [dry, warm, matter-of-fact] Orchids, pink and white, growing on the bark with their roots in the air. Somebody in Philadelphia would pay a month's wages for that spray. Here they're just Tuesday.
-346. [dry, warm, matter-of-fact] I leave them where they've lived all along.
-347. [dry, warm, matter-of-fact] An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I lived out here, I'd build my house right here and never leave.
-348. [dry, warm, matter-of-fact] The roots are worn smooth and cool, and slick with moss.
-349. [dry, warm, matter-of-fact] The pool spills over the rocks and runs off downhill: the side stream I followed up here from the creek. All water goes the same way in the end.
-350. [dry, warm, matter-of-fact] The path back down beside the stream, to the creek.
-351. [dry, warm, matter-of-fact] Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this rag is all that shows.
-352. [dry, warm, matter-of-fact] Thirty feet up a broken trunk. It can fly there for me.
-353. [dry, warm, matter-of-fact] The way the Cub and I came in: up that slope, through the treetops, at sixty miles an hour with nothing turning in front of me. Hills behind hills to the south, and not a roof in any of them.
-354. [dry, warm, matter-of-fact] Snapped at the height of my wings, fresh pale wood like broken bread. Every one of them slowed me down a little. Thank you, trees.
-355. [dry, warm, matter-of-fact] Splinters like knitting needles. I keep my hands to myself.
-356. [dry, warm, matter-of-fact] Bigger trees, broken off higher up. The Cub hit those with her wheels, I think. I heard it happen and thought it was me.
-357. [dry, warm, matter-of-fact] A trunk the Cub knocked flat, roots and all, with the bark split down its length.
-358. [dry, warm, matter-of-fact] I don't put my hand under a log in this country. Tito would tell me that, if I asked.
-359. [dry, warm, matter-of-fact] Chopping a fallen trunk won't get me anywhere. It's wet right through.
-360. [dry, warm, matter-of-fact] Past the end of the lane the hill falls away into the treetops.
-361. [dry, warm, matter-of-fact] Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge.
-362. [dry, warm, matter-of-fact] Nothing down there but trees and more trees.
-363. [dry, warm, matter-of-fact] Back up the lane to the Cub.
-364. [dry, warm, matter-of-fact] Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's the gum in every pack of chewing gum in America.
-365. [dry, warm, matter-of-fact] Sticky as a promise. It's Tito's living, not mine.
-366. [dry, warm, matter-of-fact] Cut Tito's trees? He'd feed me to the monkey, and he'd be right.
-367. [dry, warm, matter-of-fact] Sap in my water pot? I'd be chewing it till Christmas.
-368. [dry, warm, matter-of-fact] Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself so they don't leak.
-369. [dry, warm, matter-of-fact] Heavy and warm and none of my business.
-370. [dry, warm, matter-of-fact] A ladder of poles lashed with vine, leaning on the first tree. Tito goes up that with a machete in his teeth, at his age.
-371. [dry, warm, matter-of-fact] I've done my climbing for today. That's his ladder and his tree.
-372. [dry, warm, matter-of-fact] A black iron pot on three stones. He boils the sap down in it till it's thick enough to pour into blocks. It smells like warm rubber and burnt sugar.
-373. [dry, warm, matter-of-fact] I put my hand near it and take it back. Hot.
-374. [dry, warm, matter-of-fact] It's full of chicle. Boiled water that tastes of gum? My own fire, thank you.
-375. [dry, warm, matter-of-fact] Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own fire.
-376. [dry, warm, matter-of-fact] His fire is lit. Mine isn't. The crumbs go in my own ring.
-377. [dry, warm, matter-of-fact] Sapodilla fruit, fallen and ripe: brown and rough outside like a potato, sweet as brown sugar inside. Chicozapote. Fruit I can name.
-378. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.
-379. [dry, warm, matter-of-fact] Another one, brown-sugar sweet. My legs come back to me.
-380. [dry, warm, matter-of-fact] They open fine with thumbs.
-381. [dry, warm, matter-of-fact] Back to Tito's camp.
-382. [dry, warm, matter-of-fact] A stair straight up the front of the mound, every block tilted a different way, and a good many of them already at the bottom. The roots have been taking it apart for a thousand years.
-383. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.
-384. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.
-385. [dry, warm, matter-of-fact] The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.
-386. [dry, warm, matter-of-fact] Tied to what? The only thing up there is the doorway, and it's held up by roots.
-387. [dry, warm, matter-of-fact] Chip at a thousand-year-old stair? It's coming down fine without my help.
-388. [dry, warm, matter-of-fact] A little dark doorway at the top, the lintel still across it. Whatever was kept in there, the jungle had it first.
-389. [dry, warm, matter-of-fact] It's at the top of the stair, and the stair is the trouble.
-390. [dry, warm, matter-of-fact] A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. Pruitt's rule for lost country: where people lived, there was water close by. Find their stones and the water isn't far.
-391. [dry, warm, matter-of-fact] Warm from the sun. I don't know who he was, but he's been standing longer than anybody.
-392. [dry, warm, matter-of-fact] No. He's survived worse than me.
-393. [dry, warm, matter-of-fact] Blocks fallen off the stair, some of them carved with faces. They came down without anybody's help. That's worth remembering.
-394. [dry, warm, matter-of-fact] Too heavy to shift, and I'd rather not find out what lives underneath.
-395. [dry, warm, matter-of-fact] A strangler fig has grown over the side of the mound like candle wax. Give it another hundred years and it'll be a fig with a temple inside.
-396. [dry, warm, matter-of-fact] Back west to the fig.
-397. [dry, warm, matter-of-fact] The path goes on east, downhill, toward a smell of still water.
-398. [dry, warm, matter-of-fact] That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge.
-399. [dry, warm, matter-of-fact] A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out past the lilies two knobs on the water that haven't moved since I came.
-400. [dry, warm, matter-of-fact] It's off at the far end after the stone. I'm still not putting a hand in its water.
-401. [dry, warm, matter-of-fact] Sparks over a pond. The lilies don't care, and neither does whatever's in it.
-402. [dry, warm, matter-of-fact] A rim of bare clay where the water meets the grass, and nothing growing on it. Pruitt's rule for still water in the lowlands: whatever lives in it comes out to lie on a bank like this, so stand two body lengths back from the edge. I'll keep to the path.
-403. [dry, warm, matter-of-fact] Not a log. Two eyes and the knobs of a snout above the water, watching me without blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for something thirsty.
-404. [dry, warm, matter-of-fact] Nice crocodile. It says nothing, which is all a crocodile ever says.
-405. [dry, warm, matter-of-fact] Reach out and pat it? It's twelve feet of crocodile, and I'm staying on the path. It drifts a yard nearer anyway, to see if I'll change my mind.
-406. [dry, warm, matter-of-fact] Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is.
-407. [dry, warm, matter-of-fact] It doesn't eat bananas. It eats whatever comes to the water to drink.
-408. [dry, warm, matter-of-fact] Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old wall. The ruin's people drank from here.
-409. [dry, warm, matter-of-fact] Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end.
-410. [dry, warm, matter-of-fact] A dry way over, block to block, if those eyes weren't lying in the water between. Something for it to look at first, somewhere else.
-411. [dry, warm, matter-of-fact] Not with it lying between me and the blocks. Something for it to look at first, somewhere else.
-412. [dry, warm, matter-of-fact] Pebbles and chips of the old wall's stone, loose in the clay. Pruitt said a crocodile turns to any splash in its water: that's how you get past one, you give it something to go and look at.
-413. [dry, warm, matter-of-fact] It's still nosing about the far end where the stone went in. Now, if I'm going over.
-414. [dry, warm, matter-of-fact] I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, and a V of ripples heads off after the splash.
-415. [dry, warm, matter-of-fact] White water lilies, open in the sun, as if somebody set a table out on the water.
-416. [dry, warm, matter-of-fact] Out on the water, past the edge. I'll look.
-417. [dry, warm, matter-of-fact] A round of blue straight up, framed in leaves like the top of a well. Too small for anyone flying over to see me through it.
-418. [dry, warm, matter-of-fact] Old steps climbing away from the water, south and uphill. The river's north.
-419. [dry, warm, matter-of-fact] Back to the temple mound.
-420. [dry, warm, matter-of-fact] The whole valley north, treetops like a green sea, and the river winding through it, brown and wide. Pruitt's rule in country you don't know: climb and look before you walk. From up here a river shows you a day's walk in a minute, and that one's the road out.
-421. [dry, warm, matter-of-fact] A round altar stone carved with glyphs, on the hill above the reservoir. Pruitt again: old stones mean old water. Where people built to stay, there was water all year, and the Maya built to stay.
-422. [dry, warm, matter-of-fact] Cool and gritty, worn smooth where hands have rested on it for a thousand years.
-423. [dry, warm, matter-of-fact] More of the old wall, tumbled into the ferns. They built this hill with their hands.
-424. [dry, warm, matter-of-fact] The old stair going back down to the reservoir, and the wall blocks along the water.
-425. [dry, warm, matter-of-fact] Back down and along the wall while it's still nosing round the far end.
-426. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.
-427. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.
-428. [dry, warm, matter-of-fact] You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.
-429. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.
-430. [dry, warm, matter-of-fact] Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat.
-431. [dry, warm, matter-of-fact] ¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.
-432. [dry, warm, matter-of-fact] Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.
-433. [dry, warm, matter-of-fact] First things first: the machete behind my seat.
+91. [dry, warm, matter-of-fact] Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about.
+92. [dry, warm, matter-of-fact] Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.
+93. [dry, warm, matter-of-fact] I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died upstream. It gets boiled first.
+94. [dry, warm, matter-of-fact] I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.
+95. [dry, warm, matter-of-fact] Three days later came the fever, then the cramps, and the forest got a pilot instead of the mail. Creek water gets boiled: a green bamboo pot, and the fire at the crash.
+96. [dry, warm, matter-of-fact] It's empty. Creek water first, then a fire.
+97. [dry, warm, matter-of-fact] Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat.
+98. [dry, warm, matter-of-fact] Out of fuel. The wheel still sparks, which is something.
+99. [dry, warm, matter-of-fact] I'll keep it for the forest.
+100. [dry, warm, matter-of-fact] N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's in the dirt. She won't fly again, but she got me down alive.
+101. [dry, warm, matter-of-fact] My Cub. One wing folded, the prop in the dirt. I got the machete and the survival tin out of her before anything else; the machete's lying across the tin.
+102. [dry, warm, matter-of-fact] The radio's smashed and the fuel's gone into the ferns. There's nothing more in her I can use.
+103. [dry, warm, matter-of-fact] Nothing more in her I can use. My machete's over on the tin.
+104. [dry, warm, matter-of-fact] Thanks, old girl.
+105. [dry, warm, matter-of-fact] The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.
+106. [dry, warm, matter-of-fact] A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It burns now. Nothing in the jungle smells as good.
+107. [dry, warm, matter-of-fact] Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark.
+108. [dry, warm, matter-of-fact] A ring of stones on dry ground, sheltered by the roots. Everything else in this forest is wet through. What I need is tinder dry enough to take a spark.
+109. [dry, warm, matter-of-fact] Warm. I keep it fed with splinters off the spar.
+110. [dry, warm, matter-of-fact] I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. Spruce, dry inside.
+111. [dry, warm, matter-of-fact] There's tinder in the ring already.
+112. [dry, warm, matter-of-fact] I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs tinder fine as dust to catch.
+113. [dry, warm, matter-of-fact] I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.
+114. [dry, warm, matter-of-fact] No fire yet to boil it on.
+115. [dry, warm, matter-of-fact] It's laid, not lit. A spark first.
+116. [dry, warm, matter-of-fact] The tube's empty. Creek water first, then the fire.
+117. [dry, warm, matter-of-fact] I hold the fat end of the ocote in the flames. The resin catches with a hiss and a black curl of smoke. A torch that will burn for an hour.
+118. [dry, warm, matter-of-fact] Ocote takes a flame, not a spark. First a fire.
+119. [dry, warm, matter-of-fact] Green leaves on this fire would make white smoke, under a roof of leaves. Nobody would ever see it. Smoke needs open sky.
+120. [dry, warm, matter-of-fact] Roasted bananas. Later. They're fine raw.
+121. [dry, warm, matter-of-fact] It's lit already.
+122. [dry, warm, matter-of-fact] Burning good rope? No.
+123. [dry, warm, matter-of-fact] My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. Small muddy hand prints on the lid. Not a thief who wears shoes.
+124. [dry, warm, matter-of-fact] Empty. I have the mirror back, and the monkey has my chocolate for good.
+125. [dry, warm, matter-of-fact] Nothing left in it but the smell of chocolate.
+126. [dry, warm, matter-of-fact] My machete, lying across the tin where I dropped it crawling out. Twenty inches of Collins steel, and the first thing anybody needs down here.
+127. [dry, warm, matter-of-fact] I pick up the machete, scabbard and all, and buckle it on. Now I can work.
+128. [dry, warm, matter-of-fact] You and me, then.
+129. [dry, warm, matter-of-fact] A giant with buttress roots taller than I am. The ground under them is the only dry ground in this clearing.
+130. [dry, warm, matter-of-fact] Smooth, hard bark. Nothing to climb on.
+131. [dry, warm, matter-of-fact] Ironwood, or near enough. The machete would bounce.
+132. [dry, warm, matter-of-fact] The hole I tore in the canopy. A slot of sky, no wider than the Cub. Nobody will see it from the air unless they fly right over.
+133. [dry, warm, matter-of-fact] Out of reach, and staying that way.
+134. [dry, warm, matter-of-fact] A muddy path, and the sound of running water at the end of it.
+135. [dry, warm, matter-of-fact] A path toward a fig tree taller than anything else around.
+136. [dry, warm, matter-of-fact] A game trail climbing uphill. Something walks it often enough to have worn steps in the clay.
+137. [dry, warm, matter-of-fact] The lane my wing tore through the trees, coming in. Daylight at the end of it.
+138. [dry, warm, matter-of-fact] Clear and cold, and full of things I can't see. And leeches in the still water by the stones: a pinch of salt or a flame takes them off, never a pull.
+139. [dry, warm, matter-of-fact] I've cupped a handful before I stop myself and let it run out between my fingers. Not raw. Pruitt's rule: boil it or go without.
+140. [dry, warm, matter-of-fact] I fill the bamboo at the riffle, where the water runs fastest.
+141. [dry, warm, matter-of-fact] It's full.
+142. [dry, warm, matter-of-fact] That's boiled. I'm not mixing it with raw.
+143. [dry, warm, matter-of-fact] Sparks over water. Useful as a joke.
+144. [dry, warm, matter-of-fact] Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and it's a pot. Green, it won't burn through while the water in it boils.
+145. [dry, warm, matter-of-fact] Too tough to break by hand. That's a job for the machete.
+146. [dry, warm, matter-of-fact] One pot is plenty.
+147. [dry, warm, matter-of-fact] Two cuts: one below a node, one a joint above it. A green bamboo pot with its own bottom.
+148. [dry, warm, matter-of-fact] Green bamboo burns with a bang when the air in the joints heats up. Not that.
+149. [dry, warm, matter-of-fact] Leaves big enough to sleep under. If it rains tonight, I'll be glad of them.
+150. [dry, warm, matter-of-fact] Not tonight's problem.
+151. [dry, warm, matter-of-fact] Wild bananas, small and freckled. Food I can name. The bunch is barely touched.
+152. [dry, warm, matter-of-fact] The stalk's as tough as rope. I'd need the machete.
+153. [dry, warm, matter-of-fact] I have some already. They'll keep on the plant.
+154. [dry, warm, matter-of-fact] One swipe and a hand of bananas drops into my arm.
+155. [dry, warm, matter-of-fact] The path follows the creek downstream, toward a roar.
+156. [dry, warm, matter-of-fact] Back toward the Cub.
+157. [dry, warm, matter-of-fact] A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts.
+158. [dry, warm, matter-of-fact] A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.
+159. [dry, warm, matter-of-fact] Miles off, and a cliff between us.
+160. [dry, warm, matter-of-fact] The creek goes over in one jump into the spray. There's no way down beside it, just black rock and air.
+161. [dry, warm, matter-of-fact] I edge out onto the moss for a look over. My boot slides an inch toward the drop and I scramble back onto the rock. That moss is wet as soap.
+162. [dry, warm, matter-of-fact] I edge out again for a better look. This time the moss goes first, and I go after it.
+163. [dry, warm, matter-of-fact] You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.
+164. [dry, warm, matter-of-fact] Climb down a waterfall? I'm a pilot, not a salmon.
+165. [dry, warm, matter-of-fact] One liana won't reach the bottom. And I'd be swinging in the spray.
+166. [dry, warm, matter-of-fact] I'll fill it at the creek, where I don't have to lean over a drop.
+167. [dry, warm, matter-of-fact] A rainbow, put there for nobody. I'll take it.
+168. [dry, warm, matter-of-fact] If only.
+169. [dry, warm, matter-of-fact] The path back upstream along the creek.
+170. [dry, warm, matter-of-fact] Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell it by the cupful.
+171. [dry, warm, matter-of-fact] Later. I'm not hungry yet, and it'll still be here.
+172. [dry, warm, matter-of-fact] Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls.
+173. [dry, warm, matter-of-fact] A strangler fig. It grew down around another tree and the tree inside rotted away, so the trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am.
+174. [dry, warm, matter-of-fact] Not with my legs like this. I need to eat something first.
+175. [dry, warm, matter-of-fact] Up the inside of the lattice, root over root. My arms will remember this tomorrow.
+176. [dry, warm, matter-of-fact] It's held up this forest for three hundred years. I'll leave it be.
+177. [dry, warm, matter-of-fact] A termite nest, the size of a pumpkin. They build it out of chewed wood, and the inside stays dry in a downpour. Crumble that and it takes a spark like nothing else.
+178. [dry, warm, matter-of-fact] The crust is hard as fired clay. A blade would open it.
+179. [dry, warm, matter-of-fact] I've a pocketful of crumbs already.
+180. [dry, warm, matter-of-fact] I hack a corner off the nest. Inside it's dry, brown, crumbly as old cork. I scoop a double handful into my pocket while the termites come out to complain.
+181. [dry, warm, matter-of-fact] Sparks on the crust do nothing. It's the crumbs inside that catch.
+182. [dry, warm, matter-of-fact] Lianas, thick as my wrist, hanging straight down from the canopy. The chicleros use them as rope, just as they come.
+183. [dry, warm, matter-of-fact] I hang my weight on one. It doesn't even creak. I'd have to cut it free.
+184. [dry, warm, matter-of-fact] I've one coil already. That's enough rope for anything I can think of.
+185. [dry, warm, matter-of-fact] I cut one as high as I can reach and pull. Thirty feet of tough, springy vine comes down in loops. I coil it over my shoulder.
+186. [dry, warm, matter-of-fact] A water vine, as thick as my arm. Cut it right and it runs with clear water. Cut it wrong and it all drains back up.
+187. [dry, warm, matter-of-fact] Not by hand. With the machete: high first, then low.
+188. [dry, warm, matter-of-fact] Cut high first, then low, or the water runs back up the vine. It runs clear and tastes of nothing: that's good. Milky sap would be poison.
+189. [dry, warm, matter-of-fact] I hold the cut end over my mouth and drink.
+190. [dry, warm, matter-of-fact] Another length, high then low. It runs clear, and I drink it all.
+191. [dry, warm, matter-of-fact] It drips slow. I'll drink it straight from the cut and save the tube for the creek.
+192. [dry, warm, matter-of-fact] A low branch of the fig, in a shaft of sun.
+193. [dry, warm, matter-of-fact] Out of my reach, and the monkey likes it that way.
+194. [dry, warm, matter-of-fact] A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the hand prints on my tin were his. Capuchins will trade, if you've got food.
+195. [dry, warm, matter-of-fact] Busy with his banana. He's forgotten I exist.
+196. [dry, warm, matter-of-fact] Give that back, you little burglar. He tilts the mirror and flashes me in the eye.
+197. [dry, warm, matter-of-fact] He's out of reach, and capuchins bite. Hard.
+198. [dry, warm, matter-of-fact] I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair trade, as far as he's concerned.
+199. [dry, warm, matter-of-fact] He's got one. Greedy, but not that greedy.
+200. [dry, warm, matter-of-fact] No. He has my mirror and I have a blade, and I'd still lose.
+201. [dry, warm, matter-of-fact] Shiny, yes, but it's my only lighter. He'd never give it back either.
+202. [dry, warm, matter-of-fact] Lasso a monkey? He'd laugh at me. They do laugh.
+203. [dry, warm, matter-of-fact] He doesn't even look. Crumbs are no use to a monkey.
+204. [dry, warm, matter-of-fact] My signal mirror, face up in the leaves.
+205. [dry, warm, matter-of-fact] A path going on east past the fig, between stones too square to be rocks.
+206. [dry, warm, matter-of-fact] Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and everything in this forest eats them.
+207. [dry, warm, matter-of-fact] I split one: pink seeds and honey inside. Three more, and my legs come back.
+208. [dry, warm, matter-of-fact] The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing.
+209. [dry, warm, matter-of-fact] I practice: sun on the mirror, the spot on a treetop, sighting through the hole. Easy up here. Now I need someone to aim at.
+210. [dry, warm, matter-of-fact] A ridge to the north with black dead pines on it: lightning, years ago. The creek bends toward it and disappears into the hill beneath it. Water that goes into a hill comes out somewhere lower.
+211. [dry, warm, matter-of-fact] The river, beyond the ridge, shining. Over the ridge, then, and down the other side.
+212. [dry, warm, matter-of-fact] Smoke, straight up out of the trees, just uphill from the clearing. Somebody's camp. Somebody alive.
+213. [dry, warm, matter-of-fact] Down there to the left, a stone's throw west, is the Cub. The fig's own leaves hide the hole she tore. If I can't see it from up here, nobody flying over will.
+214. [dry, warm, matter-of-fact] The spray of the falls, west of the crash. That's the creek going over the edge.
+215. [dry, warm, matter-of-fact] Ripe figs right on the branch, the ones the monkeys haven't got to.
+216. [dry, warm, matter-of-fact] I pick a handful off the branch and eat them up here with the whole valley at my feet. The best breakfast I've ever had.
+217. [dry, warm, matter-of-fact] An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here.
+218. [dry, warm, matter-of-fact] Hello! I came down in a plane, the yellow one in the trees. Nell Ferris.
+219. [dry, warm, matter-of-fact] Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.
+220. [dry, warm, matter-of-fact] Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.
+221. [dry, warm, matter-of-fact] And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.
+222. [dry, warm, matter-of-fact] East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.
+223. [dry, warm, matter-of-fact] And behind my house the zapotes are dropping. Eat, señora, they are yours.
+224. [dry, warm, matter-of-fact] Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.
+225. [dry, warm, matter-of-fact] But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.
+226. [dry, warm, matter-of-fact] My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.
+227. [dry, warm, matter-of-fact] I shake his hand. It's like shaking a tree root.
+228. [dry, warm, matter-of-fact] Thank you, no. I have more than the monkeys.
+229. [dry, warm, matter-of-fact] Ah, you got it back. Good. Keep it in your pocket, not in the sun.
+230. [dry, warm, matter-of-fact] A good machete. Keep it sharp, keep it dry.
+231. [dry, warm, matter-of-fact] Good bejuco. Round the ceiba, two turns, and a knot that does not slip.
+232. [dry, warm, matter-of-fact] Good ocote. That will burn all day.
+233. [dry, warm, matter-of-fact] Now you can see in the dark. Go well.
+234. [dry, warm, matter-of-fact] No gas? Then you need comején. The termite house.
+235. [dry, warm, matter-of-fact] Not on my smudge, señora. It smokes, it does not boil. Make your own fire.
+236. [dry, warm, matter-of-fact] His shelter stands on poles, a yard off the ground: snakes, ants and floods go under it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the ground.
+237. [dry, warm, matter-of-fact] It's his house. I'm not going to rummage in it.
+238. [dry, warm, matter-of-fact] A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the mosquitoes off. It wouldn't boil an egg.
+239. [dry, warm, matter-of-fact] Warm, smoky, and his.
+240. [dry, warm, matter-of-fact] It's a smudge, all smoke and no flame. I'd be waiting till Thursday.
+241. [dry, warm, matter-of-fact] Ocote needs a real flame, and this is all smoke. I'll light it at my own fire.
+242. [dry, warm, matter-of-fact] That's what he burns already. I'll keep mine.
+243. [dry, warm, matter-of-fact] A ceiba, smooth and gray, with buttresses like walls. My hand line is tied round it, two turns and a bowline.
+244. [dry, warm, matter-of-fact] A ceiba right at the lip of the gully, roots like walls. Nothing in this forest is more firmly planted.
+245. [dry, warm, matter-of-fact] Smooth and cool. Strong enough to hang the Cub from.
+246. [dry, warm, matter-of-fact] Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.
+247. [dry, warm, matter-of-fact] No. That tree is my anchor.
+248. [dry, warm, matter-of-fact] Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get down it. I'd never get back up.
+249. [dry, warm, matter-of-fact] I sit on the lip with my heels in the mud, and feel it start to go. I grab the ceiba's root and haul myself back. Without a line I'd be at the bottom till the rainy season ends.
+250. [dry, warm, matter-of-fact] I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked.
+251. [dry, warm, matter-of-fact] Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.
+252. [dry, warm, matter-of-fact] Hand over hand down the mud, across the stream on the stones, and up the roots on the far side.
+253. [dry, warm, matter-of-fact] Tied to what? It needs an anchor at the top. Something rooted.
+254. [dry, warm, matter-of-fact] I'll fill it at the creek by the crash. That stream is half mud.
+255. [dry, warm, matter-of-fact] My hand line, tied round the ceiba and down across the gully.
+256. [dry, warm, matter-of-fact] Cut my own line? Not while I need it.
+257. [dry, warm, matter-of-fact] Beyond the gully the trail climbs toward the sunny ridge.
+258. [dry, warm, matter-of-fact] The gully's in the way. Ten feet of mud down, ten up.
+259. [dry, warm, matter-of-fact] The trail back down to the crash.
+260. [dry, warm, matter-of-fact] A path behind his shelter, and trees slashed in zigzags along it.
+261. [dry, warm, matter-of-fact] A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. Every market from here to Guatemala City sells it for kindling.
+262. [dry, warm, matter-of-fact] Sticky, and it smells like turpentine. The machete will split it.
+263. [dry, warm, matter-of-fact] I have a good stick of it already.
+264. [dry, warm, matter-of-fact] My arms are lead. Something to eat first.
+265. [dry, warm, matter-of-fact] Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That will burn.
+266. [dry, warm, matter-of-fact] Sparks bounce off it. Fatwood needs a flame to start, then it won't stop.
+267. [dry, warm, matter-of-fact] Shiny red berries, and plenty of them. I don't know what they are. That's all I need to know about them.
+268. [dry, warm, matter-of-fact] I've got a handful halfway to my mouth before I remember: never eat what you can't name. The birds haven't touched them, either.
+269. [dry, warm, matter-of-fact] I eat a handful. Sweet, then bitter. Then my tongue goes numb.
+270. [dry, warm, matter-of-fact] You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by the creek, and you knew their name.
+271. [dry, warm, matter-of-fact] I'm not collecting them for later either.
+272. [dry, warm, matter-of-fact] Old pines, killed by lightning years ago and still standing. From the top of the fig they looked like burnt matches.
+273. [dry, warm, matter-of-fact] Charcoal to the core, and a long way up.
+274. [dry, warm, matter-of-fact] Blue hills, one behind the other. Somewhere at their feet is the river.
+275. [dry, warm, matter-of-fact] A path dropping off the far side of the ridge, toward a cliff.
+276. [dry, warm, matter-of-fact] Back to my hand line over the gully.
+277. [dry, warm, matter-of-fact] Back down my line, across the stream, and up to Tito's side.
+278. [dry, warm, matter-of-fact] The way I know now, and no need to carry water for it: the river's at the other end. The flame still leans in, hard.
+279. [dry, warm, matter-of-fact] Where the stream goes in. I hold the torch up: the flame leans into the dark, hard. The air is going somewhere, and so is the water.
+280. [dry, warm, matter-of-fact] The stream runs into a low black opening. Black as the inside of a boot.
+281. [dry, warm, matter-of-fact] Not without a light. I'd be crawling blind beside running water.
+282. [dry, warm, matter-of-fact] Not without water I trust. Tito said the dark is longer than it looks. Boiled water in the bamboo first.
+283. [dry, warm, matter-of-fact] Back into the dark the way I know, the flame leaning ahead of me, out to the river.
+284. [dry, warm, matter-of-fact] Into the dark with the stream at my feet. The flame leans ahead of me the whole way, and the water talks to itself. Then daylight, and a sound like wind: a big river.
+285. [dry, warm, matter-of-fact] I hold the torch at the opening. The flame bends inward, toward the dark. Moving air: there's another way out at the other end.
+286. [dry, warm, matter-of-fact] A narrow crack. I hold the torch to it and the flame stands straight up: dead air. A dead end.
+287. [dry, warm, matter-of-fact] A narrow, dry crack going back into the rock.
+288. [dry, warm, matter-of-fact] I take three steps in. The flame stands up straight and shrinks, and my head goes light. Dead air, dead end. I back out and breathe.
+289. [dry, warm, matter-of-fact] I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.
+290. [dry, warm, matter-of-fact] The flame stood straight up and you went in anyway. Still air in a cave is bad air. The torch leans toward the way out: the stream passage.
+291. [dry, warm, matter-of-fact] Into a crack in the dark? Not without a light.
+292. [dry, warm, matter-of-fact] Dry rock, cool and still.
+293. [dry, warm, matter-of-fact] The flame stands straight up. No draft: it goes nowhere.
+294. [dry, warm, matter-of-fact] My creek, or its cousin, running into the hill. Follow the water.
+295. [dry, warm, matter-of-fact] Cold. Not raw, Nell.
+296. [dry, warm, matter-of-fact] I fill the bamboo. It'll need boiling, same as the other.
+297. [dry, warm, matter-of-fact] Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a sponge.
+298. [dry, warm, matter-of-fact] The path back up to the ridge.
+299. [dry, warm, matter-of-fact] A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire.
+300. [dry, warm, matter-of-fact] Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.
+301. [dry, warm, matter-of-fact] I don't. I get as far as thinking about it, and my hand decides for me.
+302. [dry, warm, matter-of-fact] I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.
+303. [dry, warm, matter-of-fact] The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.
+304. [dry, warm, matter-of-fact] From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute before I breathe.
+305. [dry, warm, matter-of-fact] Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock from a distance.
+306. [dry, warm, matter-of-fact] I'm not prodding a fer-de-lance with something two feet long.
+307. [dry, warm, matter-of-fact] A flash in its eyes. It doesn't even blink. Snakes can't.
+308. [dry, warm, matter-of-fact] My signal fire, burning high on the open bar.
+309. [dry, warm, matter-of-fact] Termite crumbs under the driftwood, ready for a spark.
+310. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river. And on the gravel just behind it, by the water, something coiled: a snake.
+311. [dry, warm, matter-of-fact] Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, a fire would be seen from the river.
+312. [dry, warm, matter-of-fact] Hot. I keep my distance.
+313. [dry, warm, matter-of-fact] I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.
+314. [dry, warm, matter-of-fact] It's firewood already. It needs a flame, not a blade.
+315. [dry, warm, matter-of-fact] Dry as old bones. One flame and it'll go up.
+316. [dry, warm, matter-of-fact] I push the torch into the heap. The dry wood catches all at once. A fire on the open bar.
+317. [dry, warm, matter-of-fact] I pack the termite crumbs under the driftwood.
+318. [dry, warm, matter-of-fact] Sparks into the crumbs, a breath of smoke, and the driftwood catches. A fire on the open bar.
+319. [dry, warm, matter-of-fact] Sparks on bare driftwood die where they land. It needs tinder, or a flame.
+320. [dry, warm, matter-of-fact] Green leaves on cold wood just makes a pile. The fire first.
+321. [dry, warm, matter-of-fact] Light it first.
+322. [dry, warm, matter-of-fact] I stand the bamboo at the edge of the fire till it boils.
+323. [dry, warm, matter-of-fact] Flashing the fire? I need something to aim at.
+324. [dry, warm, matter-of-fact] Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the kind you can see for miles against the trees.
+325. [dry, warm, matter-of-fact] The leaves have edges like paper cuts. The machete, then.
+326. [dry, warm, matter-of-fact] I've an armful already.
+327. [dry, warm, matter-of-fact] The smoke's going up. I don't need more.
+328. [dry, warm, matter-of-fact] I cut an armful of the green leaves. They're heavy with sap.
+329. [dry, warm, matter-of-fact] The launch, idling out there, the boatman standing, looking at my smoke.
+330. [dry, warm, matter-of-fact] The river. Brown, wide and slow, going north to the sea. People live on rivers.
+331. [dry, warm, matter-of-fact] I step in to my ankles. The gravel shifts under my boots and the current leans on my shins like a dog. Too fast and too deep to swim, and there are crocodiles in these rivers. Back on the bar.
+332. [dry, warm, matter-of-fact] I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar.
+333. [dry, warm, matter-of-fact] The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.
+334. [dry, warm, matter-of-fact] Nothing out there to aim at but water.
+335. [dry, warm, matter-of-fact] River water's worse than the creek's. My tube's for clear water.
+336. [dry, warm, matter-of-fact] A launch coming up the river.
+337. [dry, warm, matter-of-fact] The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, looking at the smoke and not at me. Against the bright gravel I'm nothing.
+338. [dry, warm, matter-of-fact] I shout until my throat hurts. The engine's louder than I am.
+339. [dry, warm, matter-of-fact] I wave both arms over my head. He's looking at the smoke. I'm a speck on a bright bar.
+340. [dry, warm, matter-of-fact] I wave the torch. In daylight it's a smudge.
+341. [dry, warm, matter-of-fact] A spark, at three hundred yards. Even I'm laughing.
+342. [dry, warm, matter-of-fact] Where the stream and I came out of the hill.
+343. [dry, warm, matter-of-fact] Back up through the dark, the flame leaning behind me now.
+344. [dry, warm, matter-of-fact] A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard apple. Fruit I can name.
+345. [dry, warm, matter-of-fact] Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers.
+346. [dry, warm, matter-of-fact] Water coming up out of the limestone through white sand, clear as window glass. Spring water at its source is the safest water there is, and Pruitt still boiled his: safest isn't safe.
+347. [dry, warm, matter-of-fact] Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it.
+348. [dry, warm, matter-of-fact] A swim? It's ten feet deep in the middle and cold as a bank vault. I'll admire it from here.
+349. [dry, warm, matter-of-fact] I fill the bamboo where the water's clearest. It still gets boiled.
+350. [dry, warm, matter-of-fact] That's boiled. I'm not topping it up with raw.
+351. [dry, warm, matter-of-fact] Sparks over a spring. Even the water looks unimpressed.
+352. [dry, warm, matter-of-fact] The spring itself: a patch of white sand that boils and boils without ever getting hot, the grains dancing where the water comes up from under the hill.
+353. [dry, warm, matter-of-fact] Out in the middle, ten feet down. I'll let it boil without me.
+354. [dry, warm, matter-of-fact] Ledges of gray limestone hung with curtains of maidenhair fern, every frond dripping. The whole hill is a sponge, and this is where it's wrung out.
+355. [dry, warm, matter-of-fact] Cool, wet stone and ferns as soft as hair. Too slick to climb, and nothing up there I need.
+356. [dry, warm, matter-of-fact] A thread of water running off the ledge into the pool, never louder than a tap left on.
+357. [dry, warm, matter-of-fact] Orchids, pink and white, growing on the bark with their roots in the air. Somebody in Philadelphia would pay a month's wages for that spray. Here they're just Tuesday.
+358. [dry, warm, matter-of-fact] I leave them where they've lived all along.
+359. [dry, warm, matter-of-fact] An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I lived out here, I'd build my house right here and never leave.
+360. [dry, warm, matter-of-fact] The roots are worn smooth and cool, and slick with moss.
+361. [dry, warm, matter-of-fact] The pool spills over the rocks and runs off downhill: the side stream I followed up here from the creek. All water goes the same way in the end.
+362. [dry, warm, matter-of-fact] The path back down beside the stream, to the creek.
+363. [dry, warm, matter-of-fact] Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually.
+364. [dry, warm, matter-of-fact] Tart and juicy, more stone than plum. The pigs can have what's left.
+365. [dry, warm, matter-of-fact] Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this rag is all that shows.
+366. [dry, warm, matter-of-fact] Thirty feet up a broken trunk. It can fly there for me.
+367. [dry, warm, matter-of-fact] The way the Cub and I came in: up that slope, through the treetops, at sixty miles an hour with nothing turning in front of me. Hills behind hills to the south, and not a roof in any of them.
+368. [dry, warm, matter-of-fact] Snapped at the height of my wings, fresh pale wood like broken bread. Every one of them slowed me down a little. Thank you, trees.
+369. [dry, warm, matter-of-fact] Splinters like knitting needles. I keep my hands to myself.
+370. [dry, warm, matter-of-fact] Later. I'm not hungry yet.
+371. [dry, warm, matter-of-fact] One of the snapped saplings is a young cohune palm. I cut it open to the heart, white and crisp as celery. Palmito: the Cub left me a salad.
+372. [dry, warm, matter-of-fact] Bigger trees, broken off higher up. The Cub hit those with her wheels, I think. I heard it happen and thought it was me.
+373. [dry, warm, matter-of-fact] A trunk the Cub knocked flat, roots and all, with the bark split down its length.
+374. [dry, warm, matter-of-fact] I don't put my hand under a log in this country. Tito would tell me that, if I asked.
+375. [dry, warm, matter-of-fact] Chopping a fallen trunk won't get me anywhere. It's wet right through.
+376. [dry, warm, matter-of-fact] Past the end of the lane the hill falls away into the treetops.
+377. [dry, warm, matter-of-fact] Down a slope the Cub came up at sixty miles an hour? The river's the other way: north, over the ridge.
+378. [dry, warm, matter-of-fact] Nothing down there but trees and more trees.
+379. [dry, warm, matter-of-fact] Back up the lane to the Cub.
+380. [dry, warm, matter-of-fact] A dry pod split open, spilling seeds red as sealing wax with one black eye each. Jumbie beads, rosary peas. Pruitt passed one round the class: chew one and you're dead.
+381. [dry, warm, matter-of-fact] Pretty as beads, and that's exactly what they are. I put them down. Chew one and you're dead.
+382. [dry, warm, matter-of-fact] I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was.
+383. [dry, warm, matter-of-fact] Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class and Tito named them. The forest had figs and fruit in nearly every clearing.
+384. [dry, warm, matter-of-fact] I'm not even going to cut them.
+385. [dry, warm, matter-of-fact] Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's the gum in every pack of chewing gum in America.
+386. [dry, warm, matter-of-fact] Sticky as a promise. It's Tito's living, not mine.
+387. [dry, warm, matter-of-fact] Cut Tito's trees? He'd feed me to the monkey, and he'd be right.
+388. [dry, warm, matter-of-fact] Sap in my water pot? I'd be chewing it till Christmas.
+389. [dry, warm, matter-of-fact] Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself so they don't leak.
+390. [dry, warm, matter-of-fact] Heavy and warm and none of my business.
+391. [dry, warm, matter-of-fact] A ladder of poles lashed with vine, leaning on the first tree. Tito goes up that with a machete in his teeth, at his age.
+392. [dry, warm, matter-of-fact] I've done my climbing for today. That's his ladder and his tree.
+393. [dry, warm, matter-of-fact] A black iron pot on three stones. He boils the sap down in it till it's thick enough to pour into blocks. It smells like warm rubber and burnt sugar.
+394. [dry, warm, matter-of-fact] I put my hand near it and take it back. Hot.
+395. [dry, warm, matter-of-fact] It's full of chicle. Boiled water that tastes of gum? My own fire, thank you.
+396. [dry, warm, matter-of-fact] Light it from his pot fire? It's coals under chicle: I'd come away with a gummy torch. My own fire.
+397. [dry, warm, matter-of-fact] His fire is lit. Mine isn't. The crumbs go in my own ring.
+398. [dry, warm, matter-of-fact] Sapodilla fruit, fallen and ripe: brown and rough outside like a potato, sweet as brown sugar inside. Chicozapote. Fruit I can name.
+399. [dry, warm, matter-of-fact] I split one with my thumbs and eat it, seeds spat out. Pruitt's rule for food: eat what you can name, and the people who live there eat. Tito's trees, Tito's fruit.
+400. [dry, warm, matter-of-fact] Another one, brown-sugar sweet. My legs come back to me.
+401. [dry, warm, matter-of-fact] They open fine with thumbs.
+402. [dry, warm, matter-of-fact] Back to Tito's camp.
+403. [dry, warm, matter-of-fact] A stair straight up the front of the mound, every block tilted a different way, and a good many of them already at the bottom. The roots have been taking it apart for a thousand years.
+404. [dry, warm, matter-of-fact] I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.
+405. [dry, warm, matter-of-fact] I'm four steps up when the block under me tips, and the next ten come down with me.
+406. [dry, warm, matter-of-fact] The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.
+407. [dry, warm, matter-of-fact] Tied to what? The only thing up there is the doorway, and it's held up by roots.
+408. [dry, warm, matter-of-fact] Chip at a thousand-year-old stair? It's coming down fine without my help.
+409. [dry, warm, matter-of-fact] A little dark doorway at the top, the lintel still across it. Whatever was kept in there, the jungle had it first.
+410. [dry, warm, matter-of-fact] It's at the top of the stair, and the stair is the trouble.
+411. [dry, warm, matter-of-fact] A carved stone, taller than I am: a man in a headdress of feathers, worn soft as soap by a thousand years of rain. Maya. Pruitt's rule for lost country: where people lived, there was water close by. Find their stones and the water isn't far.
+412. [dry, warm, matter-of-fact] Warm from the sun. I don't know who he was, but he's been standing longer than anybody.
+413. [dry, warm, matter-of-fact] No. He's survived worse than me.
+414. [dry, warm, matter-of-fact] Blocks fallen off the stair, some of them carved with faces. They came down without anybody's help. That's worth remembering.
+415. [dry, warm, matter-of-fact] Too heavy to shift, and I'd rather not find out what lives underneath.
+416. [dry, warm, matter-of-fact] A strangler fig has grown over the side of the mound like candle wax. Give it another hundred years and it'll be a fig with a temple inside.
+417. [dry, warm, matter-of-fact] Back west to the fig.
+418. [dry, warm, matter-of-fact] The path goes on east, downhill, toward a smell of still water.
+419. [dry, warm, matter-of-fact] That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge.
+420. [dry, warm, matter-of-fact] Little orange fruit fallen among the roots: ramón, breadnut. The Maya planted it round their temples, and it still grows wherever they lived. Fruit I can name.
+421. [dry, warm, matter-of-fact] Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people.
+422. [dry, warm, matter-of-fact] A clump of pure white mushrooms, frilled underneath and lovely. Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over.
+423. [dry, warm, matter-of-fact] I've picked one before I hear Pruitt: white ones twice over. I drop it and wipe my hand on my trousers.
+424. [dry, warm, matter-of-fact] I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.
+425. [dry, warm, matter-of-fact] Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over. There was ramón fruit under the same roots.
+426. [dry, warm, matter-of-fact] I'll leave them for something that knows what it's doing.
+427. [dry, warm, matter-of-fact] A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out past the lilies two knobs on the water that haven't moved since I came.
+428. [dry, warm, matter-of-fact] It's off at the far end after the stone. I'm still not putting a hand in its water.
+429. [dry, warm, matter-of-fact] Sparks over a pond. The lilies don't care, and neither does whatever's in it.
+430. [dry, warm, matter-of-fact] A rim of bare clay where the water meets the grass, and nothing growing on it. Pruitt's rule for still water in the lowlands: whatever lives in it comes out to lie on a bank like this, so stand two body lengths back from the edge. I'll keep to the path.
+431. [dry, warm, matter-of-fact] Not a log. Two eyes and the knobs of a snout above the water, watching me without blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for something thirsty.
+432. [dry, warm, matter-of-fact] Nice crocodile. It says nothing, which is all a crocodile ever says.
+433. [dry, warm, matter-of-fact] Reach out and pat it? It's twelve feet of crocodile, and I'm staying on the path. It drifts a yard nearer anyway, to see if I'll change my mind.
+434. [dry, warm, matter-of-fact] Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is.
+435. [dry, warm, matter-of-fact] It doesn't eat bananas. It eats whatever comes to the water to drink.
+436. [dry, warm, matter-of-fact] Stone blocks on the far bank, set square by somebody a long time ago: the reservoir's old wall. The ruin's people drank from here.
+437. [dry, warm, matter-of-fact] Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end.
+438. [dry, warm, matter-of-fact] A dry way over, block to block, if those eyes weren't lying in the water between. Something for it to look at first, somewhere else.
+439. [dry, warm, matter-of-fact] Not with it lying between me and the blocks. Something for it to look at first, somewhere else.
+440. [dry, warm, matter-of-fact] Pebbles and chips of the old wall's stone, loose in the clay. Pruitt said a crocodile turns to any splash in its water: that's how you get past one, you give it something to go and look at.
+441. [dry, warm, matter-of-fact] It's still nosing about the far end where the stone went in. Now, if I'm going over.
+442. [dry, warm, matter-of-fact] I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, and a V of ripples heads off after the splash.
+443. [dry, warm, matter-of-fact] White water lilies, open in the sun, as if somebody set a table out on the water.
+444. [dry, warm, matter-of-fact] Out on the water, past the edge. I'll look.
+445. [dry, warm, matter-of-fact] A round of blue straight up, framed in leaves like the top of a well. Too small for anyone flying over to see me through it.
+446. [dry, warm, matter-of-fact] Old steps climbing away from the water, south and uphill. The river's north.
+447. [dry, warm, matter-of-fact] Back to the temple mound.
+448. [dry, warm, matter-of-fact] The whole valley north, treetops like a green sea, and the river winding through it, brown and wide. Pruitt's rule in country you don't know: climb and look before you walk. From up here a river shows you a day's walk in a minute, and that one's the road out.
+449. [dry, warm, matter-of-fact] A round altar stone carved with glyphs, on the hill above the reservoir. Pruitt again: old stones mean old water. Where people built to stay, there was water all year, and the Maya built to stay.
+450. [dry, warm, matter-of-fact] Cool and gritty, worn smooth where hands have rested on it for a thousand years.
+451. [dry, warm, matter-of-fact] More of the old wall, tumbled into the ferns. They built this hill with their hands.
+452. [dry, warm, matter-of-fact] The old stair going back down to the reservoir, and the wall blocks along the water.
+453. [dry, warm, matter-of-fact] Back down and along the wall while it's still nosing round the far end.
+454. [dry, warm, matter-of-fact] Ribbed yellow pods the size of my fist, fallen from a little tree behind the altar: cacao. The Maya planted it by their shrines. Chocolate, before anybody sweetened it.
+455. [dry, warm, matter-of-fact] I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey can keep my chocolate bar.
+456. [dry, warm, matter-of-fact] The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again.
+457. [dry, warm, matter-of-fact] My knees go again, and this time the ground comes up and stays.
+458. [dry, warm, matter-of-fact] You'd been warned twice and dropped once, and you walked on dry anyway. Drink before you walk: boiled water in the bamboo, or the vine at the fig.
+459. [dry, warm, matter-of-fact] I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.
+460. [dry, warm, matter-of-fact] Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat.
+461. [dry, warm, matter-of-fact] ¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.
+462. [dry, warm, matter-of-fact] Still water in crocodile country has a crocodile in it. Keep off the bank, two body lengths back from the edge, and drink running water, boiled.
+463. [dry, warm, matter-of-fact] First things first: the machete behind my seat.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -536,9 +566,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "I'm thirsty. I should drink before I walk."
  },
  {
-  "take": "audio/voice/source/nell_rest/i_should_eat_cut.mp3",
-  "clip": "i_should_eat_cut",
-  "text": "I should eat: cut bananas at the creek with the machete, then use them on myself."
+  "take": "audio/voice/source/nell_rest/i_should_eat_figs.mp3",
+  "clip": "i_should_eat_figs",
+  "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name."
  },
  {
   "take": "audio/voice/source/nell_rest/i_m_worn_out.mp3",
@@ -903,6 +933,11 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
  {
   "take": "audio/voice/source/nell_rest/boiled_cooled_and_the.mp3",
   "clip": "boiled_cooled_and_the",
+  "text": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/boiled_cooled_and_the_2.mp3",
+  "clip": "boiled_cooled_and_the_2",
   "text": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another."
  },
  {
@@ -1291,6 +1326,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "The path back upstream along the creek."
  },
  {
+  "take": "audio/voice/source/nell_rest/little_yellow_cherries_that.mp3",
+  "clip": "little_yellow_cherries_that",
+  "text": "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell it by the cupful."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/later_i_m_not.mp3",
+  "clip": "later_i_m_not",
+  "text": "Later. I'm not hungry yet, and it'll still be here."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/sour_then_sweet_then.mp3",
+  "clip": "sour_then_sweet_then",
+  "text": "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls."
+ },
+ {
   "take": "audio/voice/source/nell_rest/a_strangler_fig_it.mp3",
   "clip": "a_strangler_fig_it",
   "text": "A strangler fig. It grew down around another tree and the tree inside rotted away, so the trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am."
@@ -1456,6 +1506,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "A path going on east past the fig, between stones too square to be rocks."
  },
  {
+  "take": "audio/voice/source/nell_rest/little_purple_figs_dropped.mp3",
+  "clip": "little_purple_figs_dropped",
+  "text": "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and everything in this forest eats them."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_split_one_pink.mp3",
+  "clip": "i_split_one_pink",
+  "text": "I split one: pink seeds and honey inside. Three more, and my legs come back."
+ },
+ {
   "take": "audio/voice/source/nell_rest/the_sun_s_still.mp3",
   "clip": "the_sun_s_still",
   "text": "The sun's still low on my right, so that's east, and I'm looking north. The ridge, the river, the way out: all north. Good to know which way I'm facing."
@@ -1491,6 +1551,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "The spray of the falls, west of the crash. That's the creek going over the edge."
  },
  {
+  "take": "audio/voice/source/nell_rest/ripe_figs_right_on.mp3",
+  "clip": "ripe_figs_right_on",
+  "text": "Ripe figs right on the branch, the ones the monkeys haven't got to."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_pick_a_handful.mp3",
+  "clip": "i_pick_a_handful",
+  "text": "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best breakfast I've ever had."
+ },
+ {
   "take": "audio/voice/source/nell_rest/an_old_man_in.mp3",
   "clip": "an_old_man_in",
   "text": "An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here."
@@ -1524,6 +1594,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "take": "audio/voice/source/nell_rest/and_behind_my_house.mp3",
   "clip": "and_behind_my_house",
   "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/here_take_a_tortilla.mp3",
+  "clip": "here_take_a_tortilla",
+  "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/but_the_red_seeds.mp3",
+  "clip": "but_the_red_seeds",
+  "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it."
  },
  {
   "take": "audio/voice/source/nell_rest/my_mules_come_thursday.mp3",
@@ -2116,6 +2196,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "Back up through the dark, the flame leaning behind me now."
  },
  {
+  "take": "audio/voice/source/nell_rest/a_green_fruit_with.mp3",
+  "clip": "a_green_fruit_with",
+  "text": "A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard apple. Fruit I can name."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/soft_and_white_inside.mp3",
+  "clip": "soft_and_white_inside",
+  "text": "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers."
+ },
+ {
   "take": "audio/voice/source/nell_rest/water_coming_up_out.mp3",
   "clip": "water_coming_up_out",
   "text": "Water coming up out of the limestone through white sand, clear as window glass. Spring water at its source is the safest water there is, and Pruitt still boiled his: safest isn't safe."
@@ -2201,6 +2291,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "The path back down beside the stream, to the creek."
  },
  {
+  "take": "audio/voice/source/nell_rest/yellow_plums_fallen_from.mp3",
+  "clip": "yellow_plums_fallen_from",
+  "text": "Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/tart_and_juicy_more.mp3",
+  "clip": "tart_and_juicy_more",
+  "text": "Tart and juicy, more stone than plum. The pigs can have what's left."
+ },
+ {
   "take": "audio/voice/source/nell_rest/doped_yellow_fabric_off.mp3",
   "clip": "doped_yellow_fabric_off",
   "text": "Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the aircraft, it's bigger than you are. Mine's hidden under the canopy, and from the air this rag is all that shows."
@@ -2224,6 +2324,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "take": "audio/voice/source/nell_rest/splinters_like_knitting_needles.mp3",
   "clip": "splinters_like_knitting_needles",
   "text": "Splinters like knitting needles. I keep my hands to myself."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/later_i_m_not_2.mp3",
+  "clip": "later_i_m_not_2",
+  "text": "Later. I'm not hungry yet."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/one_of_the_snapped.mp3",
+  "clip": "one_of_the_snapped",
+  "text": "One of the snapped saplings is a young cohune palm. I cut it open to the heart, white and crisp as celery. Palmito: the Cub left me a salad."
  },
  {
   "take": "audio/voice/source/nell_rest/bigger_trees_broken_off.mp3",
@@ -2264,6 +2374,31 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "take": "audio/voice/source/nell_rest/back_up_the_lane.mp3",
   "clip": "back_up_the_lane",
   "text": "Back up the lane to the Cub."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_dry_pod_split.mp3",
+  "clip": "a_dry_pod_split",
+  "text": "A dry pod split open, spilling seeds red as sealing wax with one black eye each. Jumbie beads, rosary peas. Pruitt passed one round the class: chew one and you're dead."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/pretty_as_beads_and.mp3",
+  "clip": "pretty_as_beads_and",
+  "text": "Pretty as beads, and that's exactly what they are. I put them down. Chew one and you're dead."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_crack_one_between.mp3",
+  "clip": "i_crack_one_between",
+  "text": "I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/jumbie_beads_red_with.mp3",
+  "clip": "jumbie_beads_red_with",
+  "text": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class and Tito named them. The forest had figs and fruit in nearly every clearing."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_m_not_even.mp3",
+  "clip": "i_m_not_even",
+  "text": "I'm not even going to cut them."
  },
  {
   "take": "audio/voice/source/nell_rest/sapodilla_trees_slashed_in.mp3",
@@ -2441,6 +2576,41 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "That pond's too still, and one of the logs out in the lilies has eyes. I'll keep to the clay path, well back from the edge."
  },
  {
+  "take": "audio/voice/source/nell_rest/little_orange_fruit_fallen.mp3",
+  "clip": "little_orange_fruit_fallen",
+  "text": "Little orange fruit fallen among the roots: ramón, breadnut. The Maya planted it round their temples, and it still grows wherever they lived. Fruit I can name."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/sweet_orange_skins_and.mp3",
+  "clip": "sweet_orange_skins_and",
+  "text": "Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_clump_of_pure.mp3",
+  "clip": "a_clump_of_pure",
+  "text": "A clump of pure white mushrooms, frilled underneath and lovely. Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_ve_picked_one.mp3",
+  "clip": "i_ve_picked_one",
+  "text": "I've picked one before I hear Pruitt: white ones twice over. I drop it and wipe my hand on my trousers."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_eat_one_after.mp3",
+  "clip": "i_eat_one_after",
+  "text": "I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/pruitt_s_rule_every.mp3",
+  "clip": "pruitt_s_rule_every",
+  "text": "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over. There was ramón fruit under the same roots."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_ll_leave_them.mp3",
+  "clip": "i_ll_leave_them",
+  "text": "I'll leave them for something that knows what it's doing."
+ },
+ {
   "take": "audio/voice/source/nell_rest/a_reservoir_the_maya.mp3",
   "clip": "a_reservoir_the_maya",
   "text": "A reservoir the Maya dug and lined with clay to hold the rain, a thousand years ago, and it's holding it still. Lilies, still dark water, and out past the lilies two knobs on the water that haven't moved since I came."
@@ -2576,6 +2746,16 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
   "text": "Back down and along the wall while it's still nosing round the far end."
  },
  {
+  "take": "audio/voice/source/nell_rest/ribbed_yellow_pods_the.mp3",
+  "clip": "ribbed_yellow_pods_the",
+  "text": "Ribbed yellow pods the size of my fist, fallen from a little tree behind the altar: cacao. The Maya planted it by their shrines. Chocolate, before anybody sweetened it."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_crack_a_pod.mp3",
+  "clip": "i_crack_a_pod",
+  "text": "I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey can keep my chocolate bar."
+ },
+ {
   "take": "audio/voice/source/nell_rest/the_world_tips_and.mp3",
   "clip": "the_world_tips_and",
   "text": "The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all of it. Better. The tube's empty again."
@@ -2622,7 +2802,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Heather Arrington" (plP9aw1rizYgjFfuvLQ7), 
 
 ## 2. Don Tito's remaining silent lines (on a credit go-ahead)
 
-**15 lines, one take each. Prompt:**
+**17 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Don Tito: "Luis - Narrator" (pHTIXPU0D9wgfJsumeMt), Eleven v4, as in take_tito.mp3. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -2632,16 +2812,18 @@ ElevenLabs, Eleven v4. Voice: Don Tito: "Luis - Narrator" (pHTIXPU0D9wgfJsumeMt)
 3. [warm, slow, amused] And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.
 4. [warm, slow, amused] East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.
 5. [warm, slow, amused] And behind my house the zapotes are dropping. Eat, señora, they are yours.
-6. [warm, slow, amused] My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.
-7. [warm, slow, amused] Thank you, no. I have more than the monkeys.
-8. [warm, slow, amused] Ah, you got it back. Good. Keep it in your pocket, not in the sun.
-9. [warm, slow, amused] A good machete. Keep it sharp, keep it dry.
-10. [warm, slow, amused] Good bejuco. Round the ceiba, two turns, and a knot that does not slip.
-11. [warm, slow, amused] Good ocote. That will burn all day.
-12. [warm, slow, amused] Now you can see in the dark. Go well.
-13. [warm, slow, amused] No gas? Then you need comején. The termite house.
-14. [warm, slow, amused] Not on my smudge, señora. It smokes, it does not boil. Make your own fire.
-15. [warm, slow, amused] ¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.
+6. [warm, slow, amused] Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.
+7. [warm, slow, amused] But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.
+8. [warm, slow, amused] My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.
+9. [warm, slow, amused] Thank you, no. I have more than the monkeys.
+10. [warm, slow, amused] Ah, you got it back. Good. Keep it in your pocket, not in the sun.
+11. [warm, slow, amused] A good machete. Keep it sharp, keep it dry.
+12. [warm, slow, amused] Good bejuco. Round the ceiba, two turns, and a knot that does not slip.
+13. [warm, slow, amused] Good ocote. That will burn all day.
+14. [warm, slow, amused] Now you can see in the dark. Go well.
+15. [warm, slow, amused] No gas? Then you need comején. The termite house.
+16. [warm, slow, amused] Not on my smudge, señora. It smokes, it does not boil. Make your own fire.
+17. [warm, slow, amused] ¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where it leans, the air goes, and the air knows the way out.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -2672,6 +2854,16 @@ ElevenLabs, Eleven v4. Voice: Don Tito: "Luis - Narrator" (pHTIXPU0D9wgfJsumeMt)
   "take": "audio/voice/source/tito_rest/and_behind_my_house.mp3",
   "clip": "and_behind_my_house",
   "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/here_take_a_tortilla.mp3",
+  "clip": "here_take_a_tortilla",
+  "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/but_the_red_seeds.mp3",
+  "clip": "but_the_red_seeds",
+  "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it."
  },
  {
   "take": "audio/voice/source/tito_rest/my_mules_come_thursday.mp3",

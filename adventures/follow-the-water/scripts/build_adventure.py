@@ -5,11 +5,13 @@ JSON; `make.py check --strict` fails on drift).
     python3 adventures/follow-the-water/scripts/build_adventure.py [out.json]
 
 March 1953. Nell Ferris, a mail pilot, has put her Piper Super Cub into the canopy of a valley in the Maya Mountains.
-Fourteen screens of jungle (nine on the way, five off it for the view and the danger): she makes fire, boils water in green bamboo, gets her signal
+Fifteen screens of jungle (nine on the way, six off it for the view, the danger and the optional crossing): she makes fire, boils water in green bamboo, gets her signal
 mirror back from a capuchin, crosses a gully on a liana hand line, makes a fatwood torch, follows the stream through
 a cave and signals a launch from the gravel bar of the river. Two meters (Water and Energy) wear down as she travels;
-running dry is a collapse she wakes from once; the second time it kills. The jungle has fair
-deaths, each warned first (a slick lip, raw water, the gully, dead air, the river, a fer-de-lance, the berries). design.md has the plan and the real technique behind each
+running dry is a collapse she wakes from once; the second time it kills. Water is a lesson: once she drinks water she
+boiled herself it is solved and leaves the screen; Energy stays, and most places have food she can name. The jungle
+has fair deaths, each warned first (a slick lip, raw water, the gully, dead air, the river, a fer-de-lance, the
+berries, jumbie beads, white mushrooms, a loose stair, a crocodile). design.md has the plan and the real technique behind each
 puzzle.
 
 Reads: sprites/*.json (build_sprites.py), backgrounds/floor_masks/*.png (build_floors.py), audio/ (make_audio.py),
@@ -225,12 +227,20 @@ def pose_prop(id, name, at, set_name, side='r'):
 
 
 # ── the hero herself (character.object_id): eat and drink by using the thing on her ────────────────────────────────
+# Water is a lesson, then a milestone (owner, Dec 19 2026: "once they figure out how to do it ... it doesn't become a
+# chore"): the first drink of water she boiled herself sets water_solved, said once, and the Water meter stops draining
+# and leaves the screen (its active_when and visible_when). Energy stays a meter for good.
+WATER_SOLVED = [SF('water_solved'), FULL('water')]
+DRINK_FIRST = [REM('tube_boiled'), ADD('bamboo_tube'), *WATER_SOLVED,
+               SAY("Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water "
+                   "now, wherever I am. That's one thing I can stop worrying about.")]
 DRINK = [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
          SAY("Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.")]
 nell = obj('nell', 'Nell', 'Me.', 0, 0, 1, 1, [
     I('look', SAY("Scraped, sunburned, all my fingers and toes. The Cub came off worse.")),
     I('hand', SAY("Nothing broken. I checked twice.")),
     I('talk', SAY("Talking to myself already. Pruitt said that's fine, as long as I keep listening.")),
+    U('tube_boiled', DRINK_FIRST, [NF('water_solved')]),
     U('tube_boiled', DRINK),
     U('tube_creek', [SF('raw_warned'),
                      SAY("I've got it to my lips before I stop. Not raw. Giardia, leptospirosis, and whatever died "
@@ -420,11 +430,11 @@ fig_objs = [
         I('look', SAY("A strangler fig. It grew down around another tree and the tree inside rotted away, so the "
                       "trunk is a hollow lattice. A ladder, nearly. From the top I could see where I am.")),
         I('move', SAY("Not with my legs like this. I need to eat something first."),
-          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}]),
         I('move', [ENERGY(-1), VIEW('canopy'), SAY("Up the inside of the lattice, root over root. My arms will "
                                                     "remember this tomorrow.")]),
         I('hand', SAY("Not with my legs like this. I need to eat something first."),
-          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}]),
         I('hand', [ENERGY(-1), VIEW('canopy'), SAY("Up the inside of the lattice, root over root. My arms will "
                                                     "remember this tomorrow.")]),
         U('machete', SAY("It's held up this forest for three hundred years. I'll leave it be.")),
@@ -562,6 +572,11 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
              "steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back "
              "from the edge."),
         TITO("And behind my house the zapotes are dropping. Eat, señora, they are yours.")]),
+    ASK('"What is there to eat out here?"', [FULL('energy'),
+        TITO("Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the "
+             "falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut."),
+        TITO("But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White "
+             "mushrooms, never. And a fruit nothing has bitten, leave it.")]),
     ASK('"Can you walk me out?"', [
         TITO("My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are "
              "only early.")]),
@@ -658,7 +673,7 @@ ridge_objs = [
         I('hand', SAY("Sticky, and it smells like turpentine. The machete will split it.")),
         U('machete', SAY("I have a good stick of it already."), [ANY(HAS('ocote'), HAS('torch'))]),
         U('machete', SAY("My arms are lead. Something to eat first."),
-          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}]),
+          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}]),
         U('machete', [ADD('ocote'), ENERGY(-1), *SFX('chop'),
                       SAY("Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That "
                           "will burn.")]),
@@ -1241,6 +1256,107 @@ for o in aguada_objs:
     if o['id'] == 'croc':
         o['position'] = {'x': CROC_REST[0], 'y': CROC_REST[1]}      # in the open water between the lily pads
 
+# ── the jungle as a larder (owner, Dec 19 2026: "food is available in 75% of the screens ... how rich the jungle is
+# in nutrients. So you can find edible food anywhere. So we never get rid of the meter. And we put some like poisonous
+# foods throughout as well"): eleven of the fifteen places have food she can name (the bananas and the grove's
+# sapodillas from before; figs under the fig and up in it, nance at the falls, jobo plums at the spring, Tito's
+# tortilla, ramón fruit at the ruin, cacao by the hill's altar, palm heart in the swath, anona on the gravel bar),
+# each eaten where it lies and as often as she likes (no item, no flag: the Energy meter is the only state). Two new
+# look-alikes join the ridge's berries, each named for what it is by a Look and by Tito, and warned on the first try:
+# jumbie beads in the swath and white mushrooms on the ruin's roots. Fruit drawn in code (build_sprites.py).
+NOT_HUNGRY = [{'type': 'meter_above', 'meter': 'energy', 'threshold': 4}]
+def FOOD(id, name, desc, at, look, eat, sprite=None, walk_to=None, box=(70, 36), extra=()):
+    """Food she can name, eaten where it lies: Look says what it is, Hand eats some (Energy full), as often as she likes."""
+    x, y = at
+    spr = {'sprite': S(sprite, pass_through=False)} if sprite else {}
+    return obj(id, name, desc, x, y, *box, [
+        I('look', SAY(look)),
+        I('hand', SAY("Later. I'm not hungry yet, and it'll still be here."), NOT_HUNGRY),
+        I('hand', [FULL('energy'), SAY(eat)]),
+        *extra,
+    ], walk_to=walk_to, look_range=False, **spr)
+
+JUMBIE_DEATH = DEATH("I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what "
+                     "it was.", "Pretty as Beads",
+                     "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the "
+                     "class and Tito named them. The forest had figs and fruit in nearly every clearing.", fall=True)
+MUSHROOM_DEATH = DEATH("I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.",
+                       "Mycology 101",
+                       "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white "
+                       "ones twice over. There was ramón fruit under the same roots.", fall=True)
+
+fig_objs += [
+    FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (580, 514),
+         "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and "
+         "everything in this forest eats them.",
+         "I split one: pink seeds and honey inside. Three more, and my legs come back.",
+         sprite='food_figs', walk_to=(630, 545, 'left')),
+]
+canopy_objs += [
+    FOOD('canopy_figs', 'Ripe figs', 'A cluster of ripe figs on the branch.', (800, 562),
+         "Ripe figs right on the branch, the ones the monkeys haven't got to.",
+         "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best "
+         "breakfast I've ever had.", sprite='food_figs'),
+]
+falls_objs += [
+    FOOD('nance', 'Yellow fruit', 'Small yellow fruit fallen on the rock.', (612, 462),
+         "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell "
+         "it by the cupful.",
+         "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls.",
+         sprite='food_plums', walk_to=(660, 492, 'left'), box=(60, 30)),
+]
+pool_objs += [
+    FOOD('jobos', 'Yellow plums', 'Yellow plums fallen on the sand under the tree.', (560, 572),
+         "Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually.",
+         "Tart and juicy, more stone than plum. The pigs can have what's left.",
+         sprite='food_plums', walk_to=(610, 600, 'left'), box=(60, 30)),
+]
+ruin_objs += [
+    FOOD('ramon', 'Ramón fruit', 'Small orange fruit among the fig roots.', (694, 516),
+         "Little orange fruit fallen among the roots: ramón, breadnut. The Maya planted it round their temples, and it "
+         "still grows wherever they lived. Fruit I can name.",
+         "Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people.",
+         sprite='food_ramon', walk_to=(650, 548, 'right'), box=(60, 30)),
+    obj('mushrooms', 'White mushrooms', 'Pale mushrooms growing out of a mossy block.', 300, 508, 54, 30, [
+        I('look', SAY("A clump of pure white mushrooms, frilled underneath and lovely. Pruitt's rule: every mushroom "
+                      "is poison until somebody who knows says otherwise, and the white ones twice over.")),
+        *WARNED('mushroom_warned', [SAY("I've picked one before I hear Pruitt: white ones twice over. I drop it and "
+                                        "wipe my hand on my trousers.")], MUSHROOM_DEATH),
+        U('machete', SAY("I'll leave them for something that knows what it's doing.")),
+    ], walk_to=(345, 545, 'left'), look_range=False, sprite=S('poison_mushrooms', pass_through=False)),
+]
+hill_objs += [
+    FOOD('cacao', 'Yellow pods', 'Ribbed yellow pods fallen by the altar.', (684, 556),
+         "Ribbed yellow pods the size of my fist, fallen from a little tree behind the altar: cacao. The Maya "
+         "planted it by their shrines. Chocolate, before anybody sweetened it.",
+         "I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey "
+         "can keep my chocolate bar.",
+         sprite='food_cacao', walk_to=(640, 585, 'right'), box=(60, 30)),
+]
+swath_objs += [
+    obj('jumbie_beads', 'Red beads', 'A split pod spilling red seeds with black eyes.', 600, 552, 50, 26, [
+        I('look', SAY("A dry pod split open, spilling seeds red as sealing wax with one black eye each. Jumbie beads, "
+                      "rosary peas. Pruitt passed one round the class: chew one and you're dead.")),
+        *WARNED('jumbie_warned', [SAY("Pretty as beads, and that's exactly what they are. I put them down. Chew "
+                                      "one and you're dead.")], JUMBIE_DEATH),
+        U('machete', SAY("I'm not even going to cut them.")),
+    ], walk_to=(650, 580, 'left'), look_range=False, sprite=S('poison_beads', pass_through=False)),
+]
+for o in swath_objs:
+    if o['id'] == 'snapped_trees':   # palm heart: a cohune sapling the Cub snapped, cut open with the machete
+        o['interactions'] += [
+            U('machete', SAY("Later. I'm not hungry yet."), NOT_HUNGRY),
+            U('machete', [FULL('energy'), SAY("One of the snapped saplings is a young cohune palm. I cut it open to the "
+                                              "heart, white and crisp as celery. Palmito: the Cub left me a salad.")]),
+        ]
+river_objs += [
+    FOOD('anona', 'Green fruit', 'A scaly green fruit lying on the gravel.', (330, 476),
+         "A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard "
+         "apple. Fruit I can name.",
+         "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers.",
+         sprite='food_anona', walk_to=(370, 505, 'left'), box=(50, 34)),
+]
+
 LIFE = {
     'crash': life('crash', ('morpho', 590, 292), ('sulphur', 802, 318)),
     'creek': life('creek', ('morpho', 592, 285), ('frog', 205, 332)),
@@ -1487,6 +1603,8 @@ opening = SEQ(
 meters = [
     # both start full (owner, Dec 19 2026: let them explore a little before the meters matter)
     {'id': 'water', 'label': 'Water', 'max': 12, 'initial': 12, 'cost_per_move': 1, 'color': '#5ab4e6',
+     # solved once she has drunk water she boiled herself (DRINK_FIRST): no more drain, off the HUD
+     'active_when': [NF('water_solved')], 'visible_when': [NF('water_solved')],
      'tip': "Every walk to another place costs a drop. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
      'warnings': [{'at': 3, 'message': "My mouth is dry as paper. Water soon: boiled, or the vine at the fig.",
                    **({'sound': 'audio/thirst.mp3'} if have('audio/thirst.mp3') else {})},
@@ -1494,7 +1612,7 @@ meters = [
      # Running dry never moves her: with boiled water on her she drinks it where she stands; without, she comes to
      # where she fell (it used to carry her back to the crash, from the river too, which read as a bug).
      'on_empty': [IF([HAS('tube_boiled')],
-                     [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
+                     [REM('tube_boiled'), ADD('bamboo_tube'), *WATER_SOLVED,
                       SAY("The world tips and goes grey. I get the bamboo to my mouth and drink the boiled water, all "
                           "of it. Better. The tube's empty again.")],
                      [IF([F('collapsed')],
@@ -1511,7 +1629,7 @@ meters = [
                                                      "dropped. Next time I won't get up. Drink first, then walk: "
                                                      "boiled water, or the vine at the fig.")])])])])]},
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 5, 'color': '#e6b85a',
-     'tip': "Hard work wears it down. Eat to get it back: wild bananas, cut with the machete, or fruit fallen in the grove.",
+     'tip': "Hard work wears it down. Eat to get it back: the jungle is full of food you can name (bananas, figs, fallen fruit). Never eat what you can't name.",
      'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
                   SAY("Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I "
@@ -1524,9 +1642,9 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
 H_MACHETE = H("My machete is lying across the survival tin by the Cub.", [NHAS('machete')],
               nudge="A bush pilot never goes anywhere without a blade.")
 H_DRINK = H("I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
-            [{'type': 'meter_below', 'meter': 'water', 'value': 4}], nudge="I'm thirsty. I should drink before I walk.")
-H_EAT = H("I should eat: cut bananas at the creek with the machete, then use them on myself.",
-          [{'type': 'meter_below', 'meter': 'energy', 'value': 2}], nudge="I'm worn out. I need to eat something.")
+            [{'type': 'meter_below', 'meter': 'water', 'threshold': 4}, NF('water_solved')], nudge="I'm thirsty. I should drink before I walk.")
+H_EAT = H("I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
+          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}], nudge="I'm worn out. I need to eat something.")
 GLOBAL_HINTS = [H_MACHETE]
 hints = {
     'crash': [
@@ -1742,7 +1860,7 @@ adventure = {
         'title': 'Follow the Water',
         'description': ("March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley "
                         "in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty "
-                        "lighter, and an Air Force survival course in her head: water, fire, get found. Fourteen screens "
+                        "lighter, and an Air Force survival course in her head: water, fire, get found. Fifteen screens "
                         "of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty "
                         "of ways to die on the way to it."),
         'tagline': "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",

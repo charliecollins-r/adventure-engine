@@ -1,6 +1,6 @@
 # Follow the Water — design
 
-**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): eleven fair Sierra deaths, each
+**Audience:** grown-up adventure players, King's Quest V level (owner, Dec 17 2026): thirteen fair Sierra deaths, each
 warned or seen first, never on the way to winning; no gore. **Art:** low-resolution 1990 VGA
 pixel art at the 1993 density, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (the owner raised it from 320x180
 on Dec 16 2026: "a bit too janky"), every picture made by the agent through the Gemini API
@@ -137,17 +137,24 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 
 ## The survival mechanism: Water and Energy meters (schema only, no engine code)
 
-- **Water** (max 12, starts at 8: she woke thirsty). `cost_per_move` 1 for every walk to another screen (the canopy
+- **Water** (max 12, starts full since Dec 19 2026). `cost_per_move` 1 for every walk to another screen (the canopy
   close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
-  repeatable). On empty: with boiled water on her she sits down and drinks it where she stands; without, **she collapses and
-  comes to where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on
-  her, it kills her (Dry Season). Never moved: until Dec 16 2026 the
-  collapse carried her back to the crash, from the river too, which the owner met as a bug on a second cave crossing
-  (the route now crosses the cave twice more to keep it fixed). (Tuned on the route: at max 10, starting at 6, a player who walks the whole map
-  before the first fire collapsed once; at 12/8 the route needs two vine drinks and never runs dry.)
-- **Energy** (max 5, starts at 4). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
-  ocote. Warning at 1. Refill: eat bananas (to full). On empty: she sits down in the leaves till her legs come back
-  (Energy 2). Never a death.
+  repeatable). On empty: with boiled water on her she drinks it where she stands; without, **she collapses and comes to
+  where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on her, it kills
+  her (Dry Season). **A lesson, then a milestone (owner, Dec 19 2026: "once they figure out how to do it ... it doesn't
+  become like a chore")**: the first drink of water she boiled herself sets `water_solved`, said once ("I can make safe
+  water now, wherever I am"), and the meter stops draining and leaves the screen (`active_when`/`visible_when`). The
+  cave still wants boiled water carried in: that is a puzzle, not upkeep.
+- **Energy** (max 5, starts full). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
+  ocote; under 2 she is too tired for the climb and the ocote. Warning at 1. On empty: she sits down in the leaves till
+  her legs come back (Energy 2). Never a death, and never retired. **The jungle is a larder (owner, Dec 19 2026)**:
+  eleven of the fifteen places have food she can name, eaten where it lies, as often as she likes (to full; "Later, I'm
+  not hungry" when full): bananas at the creek, figs under the fig and on its top branch, nance at the falls, jobo plums
+  at the spring, Tito's tortilla ("What is there to eat out here?", which also names the foods and the two look-alikes),
+  ramón fruit at the ruin, cacao pods by the hill's altar, palm heart cut from a snapped cohune in the swath, sapodillas
+  in the grove, anona on the river's gravel bar. Two look-alikes join the ridge's berries, each named by its Look and by
+  Tito and warned on the first try: jumbie beads in the swath ("Pretty as Beads") and white mushrooms on the ruin's
+  blocks ("Mycology 101"). Fruit drawn in code (`build_sprites.py`).
 - Neither meter can doom the game short of death (every refill is repeatable and the first collapse recovers), so the soft-lock search
   runs **with the meters in its state**, exactly.
 
@@ -180,7 +187,9 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
 | Ancient History | ruin, Hand or Move on the stair | she climbs two steps; a block rocks under her boot and bounces down past her (shown), she backs down | the same climb, the stair goes, she slides to its foot and collapses there |
 | Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look; no second chance (owner, Dec 19 2026) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
-| Dry Season | anywhere, Water runs out a second time | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
+| Pretty as Beads | swath, the split pod of red seeds | the Look names them ("chew one and you're dead"), Tito too; the first try she puts them down | she cracks one |
+| Mycology 101 | ruin, the white mushrooms on a mossy block | the Look ("the white ones twice over"), Tito; the first try she drops it | she eats one |
+| Dry Season | anywhere, Water runs out a second time (only before she has boiled water and drunk it) | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
 
 Don Tito warns about the snake, raw water and the river ("What should I watch out for?"), and since round 7 the ruin's
 loose steps and the crocodile in the old pond, and points her to the fallen fruit in his grove (unvoiced, voice pending).

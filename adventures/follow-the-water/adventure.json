@@ -7,7 +7,7 @@
   "metadata": {
     "id": "follow-the-water",
     "title": "Follow the Water",
-    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Fourteen screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
+    "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Fifteen screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
     "tagline": "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
     "difficulty": "medium",
     "estimated_minutes": 25,
@@ -736,18 +736,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -946,18 +951,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -993,6 +1003,7 @@
         "waterfall",
         "rainbow",
         "falls_to_creek",
+        "nance",
         "falls_morpho",
         "falls_sulphur",
         "nell"
@@ -1096,6 +1107,7 @@
         "mirror_ground",
         "fig_to_crash",
         "fig_to_ruin",
+        "fallen_figs",
         "fig_morpho",
         "fig_sulphur",
         "nell",
@@ -1192,18 +1204,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -1240,7 +1257,8 @@
         "silver_river",
         "camp_smoke",
         "cub_below",
-        "far_falls"
+        "far_falls",
+        "canopy_figs"
       ],
       "particles": [
         {
@@ -1432,18 +1450,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -1593,18 +1616,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -1727,7 +1755,12 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
@@ -1810,6 +1843,7 @@
         "launch_look",
         "launch_wave",
         "overhang",
+        "anona",
         "river_morpho",
         "river_frog",
         "nell",
@@ -2010,18 +2044,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2103,6 +2142,7 @@
         "pool_tree",
         "pool_outflow",
         "pool_to_creek",
+        "jobos",
         "pool_morpho",
         "pool_frog",
         "pool_sulphur",
@@ -2215,18 +2255,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2265,6 +2310,7 @@
         "fallen_log",
         "lane_end",
         "swath_to_crash",
+        "jumbie_beads",
         "swath_sulphur",
         "swath_morpho",
         "nell"
@@ -2336,18 +2382,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2482,18 +2533,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2547,6 +2603,8 @@
         "stone_block",
         "ruin_to_fig",
         "ruin_to_aguada",
+        "ramon",
+        "mushrooms",
         "ruin_sulphur",
         "ruin_morpho",
         "nell"
@@ -2631,18 +2689,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2797,18 +2860,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -2845,6 +2913,7 @@
         "altar",
         "hill_blocks",
         "hill_down",
+        "cacao",
         "aguada_hill_sulphur",
         "aguada_hill_morpho",
         "nell"
@@ -2914,18 +2983,23 @@
             {
               "type": "meter_below",
               "meter": "water",
-              "value": 4
+              "threshold": 4
+            },
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
             }
           ],
           "nudge": "I'm thirsty. I should drink before I walk."
         },
         {
-          "text": "I should eat: cut bananas at the creek with the machete, then use them on myself.",
+          "text": "I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
           "when": [
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "nudge": "I'm worn out. I need to eat something."
@@ -3364,6 +3438,41 @@
             {
               "type": "message",
               "text": "Talking to myself already. Pruitt said that's fine, as long as I keep listening."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_boiled",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "water_solved",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "tube_boiled"
+            },
+            {
+              "type": "add_item",
+              "item": "bamboo_tube"
+            },
+            {
+              "type": "set_flag",
+              "flag": "water_solved",
+              "value": "true"
+            },
+            {
+              "type": "meter_set",
+              "meter": "water",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
             }
           ]
         },
@@ -5608,6 +5717,84 @@
       }
     },
     {
+      "id": "nance",
+      "name": "Yellow fruit",
+      "description": "Small yellow fruit fallen on the rock.",
+      "position": {
+        "x": 612,
+        "y": 462
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow fruit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell it by the cupful."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 660,
+        "y": 492,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/food_plums.png",
+        "frame_width": 15,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "falls_morpho",
       "name": "Blue morpho",
       "description": "Blue morpho.",
@@ -5700,7 +5887,7 @@
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "then": [
@@ -5735,7 +5922,7 @@
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "then": [
@@ -6661,6 +6848,84 @@
       }
     },
     {
+      "id": "fallen_figs",
+      "name": "Fallen figs",
+      "description": "Small purple figs dropped among the roots.",
+      "position": {
+        "x": 580,
+        "y": 514
+      },
+      "size": {
+        "width": 70,
+        "height": 36
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Fallen figs"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and everything in this forest eats them."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "I split one: pink seeds and honey inside. Three more, and my legs come back."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 630,
+        "y": 545,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/food_figs.png",
+        "frame_width": 17,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "fig_morpho",
       "name": "Blue morpho",
       "description": "Blue morpho.",
@@ -6928,6 +7193,79 @@
       "look_range": false
     },
     {
+      "id": "canopy_figs",
+      "name": "Ripe figs",
+      "description": "A cluster of ripe figs on the branch.",
+      "position": {
+        "x": 800,
+        "y": 562
+      },
+      "size": {
+        "width": 70,
+        "height": 36
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Ripe figs"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ripe figs right on the branch, the ones the monkeys haven't got to."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best breakfast I've ever had."
+            }
+          ]
+        }
+      ],
+      "sprite": {
+        "file": "sprites/food_figs.png",
+        "frame_width": 17,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "tito",
       "name": "Don Tito",
       "description": "An old man in a straw hat, sitting on the edge of his shelter.",
@@ -7133,6 +7471,26 @@
                   ]
                 },
                 {
+                  "label": "\"What is there to eat out here?\"",
+                  "then": [
+                    {
+                      "type": "meter_set",
+                      "meter": "energy",
+                      "value": "max"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
+                      "speaker": "tito"
+                    }
+                  ]
+                },
+                {
                   "label": "\"Can you walk me out?\"",
                   "then": [
                     {
@@ -7318,6 +7676,26 @@
                     {
                       "type": "message",
                       "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                      "speaker": "tito"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What is there to eat out here?\"",
+                  "then": [
+                    {
+                      "type": "meter_set",
+                      "meter": "energy",
+                      "value": "max"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                      "speaker": "tito"
+                    },
+                    {
+                      "type": "message",
+                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
                       "speaker": "tito"
                     }
                   ]
@@ -8577,7 +8955,7 @@
             {
               "type": "meter_below",
               "meter": "energy",
-              "value": 2
+              "threshold": 2
             }
           ],
           "then": [
@@ -11871,6 +12249,84 @@
       "look_range": false
     },
     {
+      "id": "anona",
+      "name": "Green fruit",
+      "description": "A scaly green fruit lying on the gravel.",
+      "position": {
+        "x": 330,
+        "y": 476
+      },
+      "size": {
+        "width": 50,
+        "height": 34
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Green fruit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard apple. Fruit I can name."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 370,
+        "y": 505,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/food_anona.png",
+        "frame_width": 12,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "river_morpho",
       "name": "Blue morpho",
       "description": "Blue morpho.",
@@ -12344,6 +12800,84 @@
       }
     },
     {
+      "id": "jobos",
+      "name": "Yellow plums",
+      "description": "Yellow plums fallen on the sand under the tree.",
+      "position": {
+        "x": 560,
+        "y": 572
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow plums"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Tart and juicy, more stone than plum. The pigs can have what's left."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 610,
+        "y": 584,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/food_plums.png",
+        "frame_width": 15,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "pool_morpho",
       "name": "Blue morpho",
       "description": "Blue morpho.",
@@ -12546,6 +13080,39 @@
             {
               "type": "message",
               "text": "Splinters like knitting needles. I keep my hands to myself."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "One of the snapped saplings is a young cohune palm. I cut it open to the heart, white and crisp as celery. Palmito: the Cub left me a salad."
             }
           ]
         }
@@ -12752,6 +13319,134 @@
         "y": 640,
         "facing": "down"
       }
+    },
+    {
+      "id": "jumbie_beads",
+      "name": "Red beads",
+      "description": "A split pod spilling red seeds with black eyes.",
+      "position": {
+        "x": 600,
+        "y": 552
+      },
+      "size": {
+        "width": 50,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Red beads"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A dry pod split open, spilling seeds red as sealing wax with one black eye each. Jumbie beads, rosary peas. Pruitt passed one round the class: chew one and you're dead."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "jumbie_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "jumbie_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Pretty as beads, and that's exactly what they are. I put them down. Chew one and you're dead."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "jumbie_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 6.7
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Pretty as Beads",
+                          "reason": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class and Tito named them. The forest had figs and fruit in nearly every clearing.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm not even going to cut them."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 650,
+        "y": 580,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/poison_beads.png",
+        "frame_width": 17,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
     },
     {
       "id": "swath_sulphur",
@@ -14085,6 +14780,212 @@
       }
     },
     {
+      "id": "ramon",
+      "name": "Ramón fruit",
+      "description": "Small orange fruit among the fig roots.",
+      "position": {
+        "x": 694,
+        "y": 516
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Ramón fruit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little orange fruit fallen among the roots: ramón, breadnut. The Maya planted it round their temples, and it still grows wherever they lived. Fruit I can name."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 650,
+        "y": 576,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/food_ramon.png",
+        "frame_width": 16,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
+      "id": "mushrooms",
+      "name": "White mushrooms",
+      "description": "Pale mushrooms growing out of a mossy block.",
+      "position": {
+        "x": 300,
+        "y": 508
+      },
+      "size": {
+        "width": 54,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "White mushrooms"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A clump of pure white mushrooms, frilled underneath and lovely. Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "mushroom_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "mushroom_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "I've picked one before I hear Pruitt: white ones twice over. I drop it and wipe my hand on my trousers."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "mushroom_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning."
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 5.9
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Mycology 101",
+                          "reason": "Pruitt's rule: every mushroom is poison until somebody who knows says otherwise, and the white ones twice over. There was ramón fruit under the same roots.",
+                          "sound": "audio/death.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'll leave them for something that knows what it's doing."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 345,
+        "y": 545,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/poison_mushrooms.png",
+        "frame_width": 17,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "ruin_sulphur",
       "name": "Yellow butterfly",
       "description": "Yellow butterfly.",
@@ -15263,6 +16164,84 @@
       }
     },
     {
+      "id": "cacao",
+      "name": "Yellow pods",
+      "description": "Ribbed yellow pods fallen by the altar.",
+      "position": {
+        "x": 684,
+        "y": 556
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow pods"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ribbed yellow pods the size of my fist, fallen from a little tree behind the altar: cacao. The Maya planted it by their shrines. Chocolate, before anybody sweetened it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey can keep my chocolate bar."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 640,
+        "y": 585,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/food_cacao.png",
+        "frame_width": 20,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
+    },
+    {
       "id": "aguada_hill_sulphur",
       "name": "Yellow butterfly",
       "description": "Yellow butterfly.",
@@ -16062,6 +17041,20 @@
       "initial": 12,
       "cost_per_move": 1,
       "color": "#5ab4e6",
+      "active_when": [
+        {
+          "type": "flag_not",
+          "flag": "water_solved",
+          "value": "true"
+        }
+      ],
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "water_solved",
+          "value": "true"
+        }
+      ],
       "tip": "Every walk to another place costs a drop. Drink before it runs dry: creek water boiled in green bamboo, or the water vine at the fig cut with the machete. Never drink it raw.",
       "warnings": [
         {
@@ -16090,6 +17083,11 @@
             {
               "type": "add_item",
               "item": "bamboo_tube"
+            },
+            {
+              "type": "set_flag",
+              "flag": "water_solved",
+              "value": "true"
             },
             {
               "type": "meter_set",
@@ -16210,7 +17208,7 @@
       "max": 5,
       "initial": 5,
       "color": "#e6b85a",
-      "tip": "Hard work wears it down. Eat to get it back: wild bananas, cut with the machete, or fruit fallen in the grove.",
+      "tip": "Hard work wears it down. Eat to get it back: the jungle is full of food you can name (bananas, figs, fallen fruit). Never eat what you can't name.",
       "warnings": [
         {
           "at": 1,
