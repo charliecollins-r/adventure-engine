@@ -15,7 +15,9 @@
 //
 //   node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>]
 //   node tools/make-build-clips.mjs --index      rewrite index.json only (snippets, names), no browser
-//   node tools/make-build-clips.mjs --check      exit 1 if a snippet, a doc heading or a file is missing, or over budget
+//   node tools/make-build-clips.mjs --check      exit 1 if a snippet, a doc heading or a file is missing, a poster is
+//                                                near-black, or the clips are over budget
+//   node tools/make-build-clips.mjs --posters    re-cut every near-black clip poster from its own clip (no browser)
 //
 // Each filmed moment opens ?play=<id>&view=<view>&skipIntro&noPatrols&framed in Chromium with a fake clock, puts the
 // game in the moment's state through the engine's own effects (`setup`: set_flag, set_state, add_item...), then clicks
@@ -23,6 +25,10 @@
 // frame, screenshotting the 960x540 picture. ffmpeg fades the ends and writes the files. Needs the dev server
 // (cd client && npm run dev), Playwright and ffmpeg. A moment whose click is refused or whose page errors fails the run.
 // --only refilms some moments and keeps the others' files.
+// A clip's poster is what its tile shows at rest, so it is never frame 0 or the fade at either end: the moment's own
+// `poster` second when that frame is bright enough to read on a small tile, else the brightest frame between the fades
+// (a death card or a dark overlay reads as a black tile; the fall before it doesn't). --check fails a poster under
+// POSTER_MIN.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,7 +40,11 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'client/public/menu/clips');
 const BUDGET_MB = 12;
-const USAGE = 'usage: node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>] | --index | --check';
+/** A poster darker than this (mean luminance, % of white) reads as a black tile at rest. */
+const POSTER_MIN = 8;
+/** Each clip fades in and out over this many seconds (the loop's seam); posters come from between the fades. */
+const FADE = 0.35;
+const USAGE = 'usage: node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>] | --index | --check | --posters [--only key[,key]]';
 
 // ---- reading the adventures ------------------------------------------------------------------------------------------
 const cache = {};
@@ -242,8 +252,10 @@ const FEATURES = [
     film: { adventure: TL, view: 'attic', full: true, click: ['round_door', 'hand'], lead: 0.4, seconds: 5, poster: 4.2 } },
   { key: 'rhythm', family: 'puzzles', keys: ['rhythm'], title: 'Answer in time',
     what: 'A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.',
-    doc: 'rhythm-widget', snip: [HV, null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
-    film: { view: 'act1_v6_court_queen', full: true, still: true, steps: [{ at: 0.1, effects: [{ type: 'open_widget', widget: 'v6_queen_audience' }] }], lead: 0, seconds: 1.6, poster: 1.4 } },
+    // filmed at the Millpond's pond, the song opening over Tamsin and the Moon (the poster is the pond before it opens):
+    // a still of the Harvest's dark court with its dark box read as a black tile
+    doc: 'rhythm-widget', snip: ['moon-in-the-millpond', null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
+    film: { adventure: 'moon-in-the-millpond', view: 'pond', pixel: true, full: true, width: 640, steps: [{ at: 1.2, effects: [{ type: 'open_widget', widget: 'rising_song' }] }, { at: 2.4, pressText: 'Listen' }], lead: 0, seconds: 6, poster: 0.8 } },
   { key: 'combinations', family: 'puzzles', keys: ['combinations', 'consumes'], demo: 'combine', data: (s) => ({ line: s.combinations[0].message }), icons: [HV, ['restraint_strap', 'carcass_hook', 'grappling_line']], title: 'Two things make a third',
     what: 'A combination joins two items into a new one, with its own line and voice; consumes takes the two away.',
     doc: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]] },
@@ -586,7 +598,7 @@ const patternDoc = (n, anchors) => [...anchors].find((a) => a.startsWith(`patter
 
 // ---- arguments ------------------------------------------------------------------------------------------------------
 const args = process.argv.slice(2);
-const opt = { only: '', fps: 15, width: 480, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null, index: false, check: false };
+const opt = { only: '', fps: 15, width: 480, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null, index: false, check: false, posters: false };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '-h' || a === '--help') { console.log(USAGE); process.exit(0); }
@@ -611,6 +623,24 @@ if (only && [...only].some((k) => !keys.has(k) || !MOMENTS.find((f) => f.key ===
 const adventureOf = (f) => f.film?.adventure ?? f.snip[0];
 const roomName = (id, v) => (v ? view(adventure(id), v)?.name || v : 'the whole game');
 const files = (f) => (!f.film ? [] : f.film.still ? [`${f.key}.webp`] : ['webm', 'mp4', 'webp'].map((x) => `${f.key}.${x}`));
+
+/** Mean luminance (% of white) of each frame of a picture or a frame sequence (`-i` input), read small by ffmpeg. */
+function lumas(input, pre = []) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', ...pre, '-i', input, '-vf', 'scale=64:36,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  const n = 64 * 36, out = [];
+  for (let i = 0; i + n <= buf.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) s += buf[j]; out.push(s / n / 2.55); }
+  return out;
+}
+/** The frame a clip's poster is cut from: the authored one if it reads, else the brightest between the fades. */
+function posterFrame(m, lum, fps) {
+  const total = lum.length, edge = Math.ceil((FADE + 0.1) * fps);
+  const lo = Math.min(edge, total - 1), hi = Math.max(lo, total - 1 - edge);
+  const want = Math.min(Math.max(Math.round(m.poster * fps), lo), hi);
+  if (lum[want] >= POSTER_MIN) return want;
+  let best = want;
+  for (let i = lo; i <= hi; i++) if (lum[i] > lum[best]) best = i;
+  return best;
+}
 
 /** A feature's tile, as it shows in More (or as the media and words a toolbox tile takes over). */
 function featureTile(f) {
@@ -797,15 +827,36 @@ function check() {
   let written = null;
   try { written = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); } catch { bad.push('index.json is missing or unreadable'); }
   if (written && index.length && JSON.stringify(written.tiles) !== JSON.stringify(index)) bad.push('index.json is stale: run node tools/make-build-clips.mjs --index');
+  for (const f of fs.readdirSync(OUT).filter((x) => x.endsWith('.webp'))) {
+    const l = lumas(path.join(OUT, f))[0];
+    if (l < POSTER_MIN) bad.push(`${f}: a near-black poster (${l.toFixed(1)}% bright, under ${POSTER_MIN}%): its tile looks black at rest (--posters re-cuts a clip's; refilm a still)`);
+  }
   const total = fs.readdirSync(OUT).reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0) / 1048576;
   if (total > BUDGET_MB) bad.push(`the clips are ${total.toFixed(2)} MB, over the ${BUDGET_MB} MB budget`);
   const used = new Set(['index.json', ...MOMENTS.flatMap(files)]);
   for (const f of fs.readdirSync(OUT)) if (!used.has(f)) bad.push(`${f} is in clips/ but no tile uses it`);
-  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${index.length} tiles: every working effect (${M_EFFECTS.length}), condition (${M_CONDITIONS.length}) and pattern (${M_PATTERNS.length}) has one; snippets found, doc headings exist, files present, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
+  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${index.length} tiles: every working effect (${M_EFFECTS.length}), condition (${M_CONDITIONS.length}) and pattern (${M_PATTERNS.length}) has one; snippets found, doc headings exist, files present, posters readable, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
   process.exit(bad.length ? 1 : 0);
 }
 
 if (opt.check) check();
+if (opt.posters) { recutPosters(); process.exit(0); }
+
+/** --posters: each clip whose poster is near-black gets a new one cut from its own clip (from between the fades). */
+function recutPosters() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-posters-'));
+  for (const f of todo.filter((x) => !x.film.still)) {
+    const poster = path.join(OUT, `${f.key}.webp`), webm = path.join(OUT, `${f.key}.webm`);
+    if (!fs.existsSync(webm) || (fs.existsSync(poster) && lumas(poster)[0] >= POSTER_MIN)) continue;
+    const lum = lumas(webm, ['-c:v', 'libvpx-vp9']);
+    const pick = posterFrame(f.film, lum, opt.fps);
+    const png = path.join(tmp, `${f.key}.png`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-c:v', 'libvpx-vp9', '-i', webm, '-vf', `select=eq(n\\,${pick})`, '-frames:v', '1', png]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-quality', '80', poster]);
+    console.log(`  ${f.key}: poster re-cut from frame ${pick} of ${lum.length} (${lum[pick].toFixed(1)}% bright)`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 if (opt.index) { writeIndex(); process.exit(0); }
 
 // ---- filming --------------------------------------------------------------------------------------------------------
@@ -895,11 +946,12 @@ function encode(f, frames) {
   const m = f.film;
   const w = m.width ?? opt.width, h = Math.round(w * 9 / 32) * 2;   // `width`: a moment whose words must read (its subtitle) a little larger
   const flags = m.nearest ? 'neighbor' : m.pixel ? 'area' : 'lanczos';
-  const pick = Math.min(Math.round(m.poster * opt.fps), Math.round(m.seconds * opt.fps) - 1);
+  const pick = m.still ? Math.min(Math.round(m.poster * opt.fps), Math.round(m.seconds * opt.fps) - 1)
+    : posterFrame(m, lumas(path.join(frames, 'f%05d.png'), ['-framerate', String(opt.fps)]), opt.fps);
   const still = path.join(frames, `f${String(pick).padStart(5, '0')}.png`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', still, '-vf', `scale=${w}:${h}:flags=${flags}`, '-quality', '80', path.join(OUT, `${f.key}.webp`)]);
   if (m.still) return;
-  const fade = 0.35, len = m.seconds;
+  const fade = FADE, len = m.seconds;
   const vf = `scale=${w}:${h}:flags=${flags},fade=t=in:st=0:d=${fade},fade=t=out:st=${(len - fade).toFixed(2)}:d=${fade}`;
   const common = ['-y', '-loglevel', 'error', '-framerate', String(opt.fps), '-i', path.join(frames, 'f%05d.png'), '-an', '-vf', vf];
   execFileSync('ffmpeg', [...common, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-pix_fmt', 'yuv420p', path.join(OUT, `${f.key}.webm`)]);

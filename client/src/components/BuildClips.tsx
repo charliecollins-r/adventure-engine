@@ -63,13 +63,25 @@ export function clipFor(clips: Clip[], keys: string[]): Clip | undefined {
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Each clip fades in from black over its first 0.35 s (FADE in tools/make-build-clips.mjs). */
+const CLIP_FADE = 0.4;
+
 /** One clip: its poster, playing while `play` is true (never under reduced motion). */
 export function ClipVideo({ clip, play, style }: { clip: Clip; play: boolean; style?: CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
   const still = reducedMotion();
   useEffect(() => {
     const v = ref.current; if (!v) return;
-    if (play) { v.play().catch(() => { /* autoplay refused: the poster stays */ }); } else v.pause();
+    if (play) {
+      // start past the clip's fade in from black (its loop seam), so the poster gives way to a picture, not to black
+      if (v.currentTime < CLIP_FADE) { try { v.currentTime = CLIP_FADE; } catch { /* not seekable yet: from the start */ } }
+      v.play().catch(() => { /* autoplay refused: the poster stays */ });
+    } else if (v.currentTime > 0) {
+      // at rest the tile shows its poster again, never the frame it stopped on (it may be the fade out to black)
+      v.pause();
+      v.currentTime = 0;
+      v.load();
+    }
   }, [play, clip.key]);
   const box: CSSProperties = { display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#0a0907', borderRadius: '4px', ...style };
   if (still || !clip.webm) return <img data-clip-poster={clip.key} src={clip.poster} alt={`${clip.title}, in ${clip.showcase}`} style={box} />;
