@@ -200,8 +200,8 @@ in his voice and the decoded kites stay as they are.
 ## Proof
 
 - `node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json --showcase`: 0 errors. Its warnings are accepted
-  by class and count in `metadata.lint.accept` (Tank's portrait, and five voiced British spellings waiting for the
-  next voice batch). The CO is a voice past the detector (`metadata.lint.no_portrait`).
+  by class and count in `metadata.lint.accept` (the seated legs under the chow tables, warm in the redrawn hall's cool
+  light, and five voiced British spellings waiting for the next voice batch). The CO is a voice past the detector (`metadata.lint.no_portrait`).
 - The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
   shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
   from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
@@ -214,9 +214,12 @@ in his voice and the decoded kites stay as they are.
 
 ## Status
 
-All the art is in, the marsh ending included. The script has had a three-lens audit (story, every line, text against
+All the art is in. On Dec 19 2026 the agent redrew the marsh ending at the rooms' pixel size and the chow hall and
+the yard in the house style (Follow the Water's detail, on their old layouts), gave Tank his own sheet (legs that match
+his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and put the first pickups on screen (the
+cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
-dashboard). Open, all with the owner: the marsh repainted on the rooms' pixel grid, Tank's portrait, a recorded theme and
+dashboard). Open, all with the owner: a recorded theme and
 dawn cue, the hook and mirror poses at Gus's size, the next voice batch, and real recordings for the synthesized effects. `setting.dev_skip` holds the milestones: the proof and the passwords
 start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the package and copies each password's state in.
 
