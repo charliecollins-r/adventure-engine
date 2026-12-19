@@ -440,7 +440,7 @@ stasis_curator = obj("stasis_curator", "The Curator",
     "Tall, thin and patient, across the gap. It hasn't seen me. I hope.",
     752, 482, 60, 150, visible=False, color="#2a2a3a", label="Curator", walk_to=False,
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.6, "width": 40, "height": 8},
-    sprite=sprite_file("sprites/curator.png", columns=13, frame_rate=2, scale=0.22, flip=True, filter="brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)", fade_out=1),
+    sprite=sprite_file("sprites/curator.png", columns=13, frame_rate=2, scale=0.22, flip=True, filter="brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)", fade_in=1.2, fade_out=1),   # it steps out of the dark (pop-in lint)
     interactions=[
         I("look", M("Don't look at it. Don't look at it. ...I looked at it.", voice=VO("st_curator_look"))),
         I("talk", M("Absolutely not.", voice=VO("st_curator_talk"))),

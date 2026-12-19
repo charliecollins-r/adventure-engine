@@ -821,6 +821,29 @@ test('vanish: an animated sprite a click hides pops out of existence unless some
   assert.deepEqual(check(sc), []);
 });
 
+test('pop-in: an animated sprite shown with nothing to bring it on appears out of nowhere', async () => {
+  const { check } = await import('../lint/pop-in.mjs');
+  const sc = clone(BASE);
+  const sprite = { file: 'fish.png', frame_width: 30, frame_height: 30, columns: 2, rows: 1, frame_rate: 4, scale: 1 };
+  sc.views[0].objects.push('bell', 'fish', 'fish_sit');
+  const ring = [{ type: 'message', text: 'Clang.' }, { type: 'show_object', object: 'fish' }];
+  sc.objects.push(obj('bell', [hand(ring)]), obj('fish', [], { sprite, initially_visible: false }),
+    obj('fish_sit', [], { sprite, initially_visible: false }));
+  sc.phases = [{ id: 'noon', on_enter: [{ type: 'show_object', object: 'fish_sit' }] }];
+  assert.ok(has(check(sc), /pop-in: 2 animated sprite.*fish \(hall, by bell hand\).*fish_sit \(hall, by phase noon\)/), check(sc).join('\n'));
+  ring.push({ type: 'move_object', object: 'fish', path: [[600, 600]], seconds: 1 });   // it swims in
+  sc.phases = [];
+  assert.deepEqual(check(sc), []);
+  ring.pop(); sc.objects.find((o) => o.id === 'fish').sprite.fade_in = 0.4;            // it fades in
+  assert.deepEqual(check(sc), []);
+  delete sc.objects.find((o) => o.id === 'fish').sprite.fade_in;
+  ring.push({ type: 'sequence', beats: [{ wait: 1, effects: [{ type: 'move_object', object: 'fish', path: [[600, 600]], seconds: 1 }] }] });
+  assert.ok(has(check(sc), /pop-in: 1 animated sprite.*fish \(hall/), 'a swim a beat later: it sits there first');
+  ring.pop();
+  sc.metadata.lint = { pop_in: { fish: 'shown while he is upstairs' } };
+  assert.deepEqual(check(sc), []);
+});
+
 test('delay after a pose: a delay_then as long as a traverse or play_pose beside it belongs in the pose\'s then', async () => {
   const { check } = await import('../lint/delay-after-pose.mjs');
   const sc = clone(BASE);

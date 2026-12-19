@@ -16,6 +16,7 @@ import * as faceSize from './face-size.mjs';
 import * as standSpot from './stand-spot.mjs';
 import * as wordsPicture from './words-picture.mjs';
 import * as vanish from './vanish.mjs';
+import * as popIn from './pop-in.mjs';
 import * as choiceVoice from './choice-voice.mjs';
 import * as delayAfterPose from './delay-after-pose.mjs';
 import * as deedBeforePose from './deed-before-pose.mjs';
@@ -41,7 +42,7 @@ import * as whenList from './when-list.mjs';
 import * as actionKeys from './action-keys.mjs';
 import * as meterThreshold from './meter-threshold.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold };
 
 export function lint(s, ctx = {}) {
   const out = [];

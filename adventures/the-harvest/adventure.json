@@ -62,7 +62,7 @@
       },
       {
         "n": "188",
-        "label": "of 1075 lines voiced"
+        "label": "of 1076 lines voiced"
       },
       {
         "n": "6",
@@ -25639,6 +25639,7 @@
         "scale": 0.22,
         "flip": true,
         "filter": "brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)",
+        "fade_in": 1.2,
         "fade_out": 1
       },
       "shadow": {
