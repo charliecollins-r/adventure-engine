@@ -110,6 +110,18 @@ test('exit verbs: a door that answers only Hand, and a Move that answers only so
   assert.deepEqual(exitVerbs.check(u), []);
 });
 
+test('exit verbs: a first line said on the way through keeps a Hand door a door', () => {
+  const s = clone(BASE);
+  const first = { type: 'conditional_effect', when: [{ type: 'flag_not', flag: 'seen' }],
+    then: [{ type: 'set_flag', flag: 'seen' }, { type: 'message', text: 'Still water.' }] };
+  s.objects[2].interactions = [{ verb: 'move', when: [], then: [...go('cellar'), first] },
+                               { verb: 'hand', when: [], then: [...go('cellar'), first] }];
+  assert.deepEqual(exitVerbs.check(s), []);
+  // one that also changes something else is still an action
+  s.objects[2].interactions[1].then = [...go('cellar'), { ...first, then: [...first.then, { type: 'add_item', item: 'x' }] }];
+  assert.ok(has(exitVerbs.check(s), /take you through on move only/));
+});
+
 const huntAdventure = () => {
   const s = clone(BASE);
   s.patrols = [{ id: 'guard', period: 60, warn_seconds: 4, warn_message: 'Footsteps.', stops: [{ views: ['hall'], enter: 0, leave: 10 }, { views: ['yard', 'cellar'], enter: 10, leave: 20 }],
