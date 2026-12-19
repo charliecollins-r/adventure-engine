@@ -130,5 +130,6 @@
    "cost": "owner's recording"
   }
  ],
- "credits_per_char": 0.6
+ "credits_per_char": 0.6,
+  "to_nine": {"text": "Agent: stage the crocodile's kill on screen, fix the grove arrival and the ruin stair's death, three lines that contradict the pictures. Owner: payoff voices, a recorded jungle score. Then panel round 8.", "gemini_usd": 0.07}
 }

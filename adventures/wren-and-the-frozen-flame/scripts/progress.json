@@ -71,5 +71,6 @@
   "validator": "0 errors, 1 warning (Dec 17)",
   "proof": "3,473 states, exhaustive, 0 soft-locked (Dec 17)",
   "route-check": "wins in 36 steps, 20 points (Dec 17)"
- }
+ },
+  "to_nine": {"text": "On hold (owner). To reach 9: an opening cinematic, Cinder running out the barn doors, stand spots off the crock and cabinet, side and back idles, music, a voice batch.", "gemini_usd": 0.2}
 }

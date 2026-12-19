@@ -110,5 +110,6 @@
   "proof": "re-running: make.py prove, started Dec 17 19:41 UTC",
   "route-check": "wins in 162 steps, 34 points; 13 chow-day variants reach the chow hall (Dec 17)",
   "floors": "7 rooms: whole-figure ghosts on the floor; stands beside what he uses (Dec 17)"
- }
+ },
+  "to_nine": {"text": "Agent: keep Gus out of the gate's swing and open the padlock, stage the first chow's arrival, Kroll's torch and Preacher's goodbye. Owner: the 14 chow lines, a main theme, the marsh repaint, Tank's portrait.", "gemini_usd": 0.33}
 }

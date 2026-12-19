@@ -82,5 +82,6 @@
   "proof": "1,177 states, exhaustive, 0 soft-locked (Dec 17)",
   "route-check": "wins in 40 steps, 23 points (Dec 17)",
   "play": "play.cjs and --mouse: win, 0 errors; tour 39 stops, 0 errors; footsteps 18 of 18 on a plant frame"
- }
+ },
+  "to_nine": {"text": "Owner: voice the five lines that set the new rooms (about 400 credits), a room theme and a finale. Shared: hide_at_end across a room change.", "gemini_usd": 0.0}
 }

@@ -2,7 +2,8 @@
 
 Reads each adventure's adventure.json (rooms and the doors between them, distinct death cards, points) and its
 progress status (tools/advkit/progress.py: panel scores from reviews/<id>/latest.json, voiced lines, build steps,
-open issues), and writes one JSON file of rows for the owner's "All adventures progress" dashboard.
+open issues; the cost to finish: voice credits from the silent lines, Gemini dollars and the summary of what it takes
+to reach 9.0 from `to_nine` in scripts/progress.json), and writes one JSON file of rows for the owner's "All adventures progress" dashboard.
 
     python3 tools/all-progress.py <out-dir>      # writes <out-dir>/all_adventures.json (and per-adventure status files)
 
@@ -101,6 +102,7 @@ rows = []
 for i, a in enumerate(ids):
     adv = json.load(open(f'adventures/{a}/adventure.json'))
     st = json.load(open(f'{S}/allprog/{a}.json'))
+    notes = json.load(open(f'adventures/{a}/scripts/progress.json'))
     met = {m['metric']: m for m in st['metrics']}
     vl = met.get('Voiced lines', {})
     pn = st.get('panel_now') or {}
@@ -123,8 +125,12 @@ for i, a in enumerate(ids):
         'gap_to_9': round(9 - pn['average'], 2) if pn.get('average') else None,
         'voiced': vl.get('value'), 'voice_total': vl.get('cap'),
         'voice_pct': round(100*vl['value']/vl['cap']) if vl.get('cap') else None,
-        'finish_credits': sum(f.get('credits', 0) for f in st.get('finish', [])),
         'steps_done': done, 'steps_total': len(steps), 'completion_pct': round(100*done/len(steps)) if steps else None,
+        'voice_credits': sum(f.get('credits', 0) for f in st.get('finish', [])),
+        'voice_payoff_credits': sum(f.get('credits', 0) for f in st.get('finish', []) if f['part'].startswith('Payoff')),
+        'gemini_usd': (notes.get('to_nine') or {}).get('gemini_usd', 0),
+        'owner_music': any('Music' in (o.get('item') or o.get('what') or '') for o in st.get('other_cost', [])),
+        'to_nine': (notes.get('to_nine') or {}).get('text', ''),
         'issues': json.dumps(issues), 'scores': json.dumps([[p['persona'], p['score'], bool(p.get('ready'))] for p in pl]), 'history': json.dumps(hist), 'map': json.dumps(m),
     })
 json.dump({'rows': rows, 'meta': [{'label': 'Built from', 'value': 'adventures/<id>/adventure.json, tools/advkit/progress.py per adventure (scripts/progress.json + reviews/<id>/latest.json)'}]}, open(f'{S}/all_adventures.json', 'w'), indent=1)
