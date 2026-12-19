@@ -236,8 +236,8 @@ BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
                             SAY("I clip it back with my heart banging. Under the ship's iron, floating is safe. Not "
                                 "out here.")],
                  'Up Like a Cork',
-                 "Fifteen fathoms in fifteen seconds. I break the surface beside the Corbetts' launch, "
-                 "and the air in my own blood comes up with me. Teo did warn me. In open water "
+                 "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, "
+                 "and the air in your own blood comes up with you. Teo did warn you. In open water "
                  "the boots stay on: float only under the ship's iron.",
                  # she goes: up out of the top of the frame, boots dangling, before the card
                  staging=lambda card: [*SFX('boots_off'), SET_CHAR(sprite_set='float'),
@@ -431,8 +431,8 @@ descent_objs = [
                          [SAY("I put a glove on the plates. The weed hides the edges, and one of them "
                               "opens the glove's leather to my palm. I take my hand back, slowly.")],
                          'Cut Line',
-                         "I reach in among the torn plates again. This time it isn't the glove: an edge I can't see "
-                         "opens my air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron "
+                         "You reach in among the torn plates again. This time it isn't the glove: an edge you can't see "
+                         "opens your air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron "
                          "under weed is sharper than it looks. Leave the wreckage to the fish.", burst='hose_cut')),
     ], look_range=False),
     exit_obj('descent_to_bow', 'Along the reef', 'The reef, toward the bow.', (860, 420, 100, 280), (820, 640, 'right'),
@@ -507,7 +507,7 @@ NET_SNAG = HAZARD('net_warned',
                   [SAY("I push my helmet into the net to see if I'll fit through. The cords catch the rim, "
                        "and it's a long, slow minute working free. Not through it. It needs cutting.")],
                   'Fouled',
-                  "I push into the net again. It takes my hose, then my arm, then my helmet, and the more I fight "
+                  "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight "
                   "the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, "
                   "never swim through one.", burst='net_fouled')
 # In through the porthole: she rises until her helmet is in the opening and is gone, then comes down into the stair
@@ -627,7 +627,7 @@ CHARGE_GRAB = HAZARD('charge_warned',
                      [SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
                           "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
                      'A Second Sinking',
-                     "I grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and "
+                     "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and "
                      "take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue "
                      "with a charge: argue with the man beside it, in a language iron carries.")
 stern_objs = [
@@ -716,7 +716,7 @@ staircase_objs = [
                          [*SFX('clang'), SAY("I give the rail a tug. It drops a foot with a shriek of brass, and a "
                                              "cloud of silt comes down on my helmet. I let go and back off.")],
                          'Gilt Edge',
-                         "I give the rail one more tug, to be sure. The last bracket lets go, and forty feet of "
+                         "You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of "
                          "gilt brass comes down out of the gallery with half the ceiling behind it. Some things in "
                          "a wreck only hang on out of habit: when one groans, leave it be.", burst='rail_down')),
     ], walk_to=(620, 650, 'up'), look_range=False),
@@ -738,7 +738,7 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
                   BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
 def GROUPER_BITE(warn):
     return HAZARD('grouper_warned', [SAY(warn)], "Bartholomew Keeps It",
-                  "He takes my glove, my arm and the rim of my helmet into a mouth like a coal chute, and settles "
+                  "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles "
                   "back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish "
                   "the size of a piano: make him curious, and let him leave on his own.", burst='grouper_bit',
                   image='backgrounds/death_grouper.webp')
@@ -1593,8 +1593,8 @@ SULLY_PATROL = {
                      [SF('sully_grace'),
                       SULLY("Varga. Go home. This is no place for a girl with a borrowed hammer."),
                       SAY("He shoulders past me and goes on. Next time he won't be so polite.")],
-                     [DIE('Hauled Up', "Sully Corbett knots my hose to his own line and signals Teo three times. "
-                                       "By the time I'm down again the tide will have turned. His helmet hisses "
+                     [DIE('Hauled Up', "Sully Corbett knots your hose to his own line and signals Teo three times. "
+                                       "By the time you're down again the tide will have turned. His helmet hisses "
                                        "before he comes: hide, or go inside, until he's passed.",
                           sound='audio/death.mp3' if have('audio/death.mp3') else None)])],
 }
@@ -1618,7 +1618,7 @@ meters = [
                           "twice. Air, now: the shot line, or the bubble in the boiler room.")],
                      # after the walk in (a walk would cut the pose short): she gets two steps into the room
                      [DELAY(1.2, [GO_DOWN(DEATH('Out of Air', "Teo pumps until his arms give out, but a hand pump can only "
-                                                  "push so much air down fifteen fathoms of hose, and I've spent "
+                                                  "push so much air down fifteen fathoms of hose, and you've spent "
                                                   "it. The deep counts every room: go down with a full helmet, "
                                                   "and know where the air is."), seconds=2.0)])])]},
 ]
