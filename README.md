@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml)
 
-A browser and desktop engine for point-and-click adventures in the spirit of the early-90s classics, played alone or with up to three friends, with stealth, timed danger and puzzle machinery borrowed from other genres. The whole game is one JSON file.
+Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. Every adventure is co-op out of the box. Stealth, timed danger and puzzle machinery borrowed from other genres; the whole game is one JSON file.
 
 <p align="center">
   <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
@@ -14,9 +14,32 @@ An adventure is a folder: an `adventure.json`, the room paintings, the sprite sh
 adventure.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
 
-**Play together, today.** Up to four friends can play any adventure together online, a cursor each. One player drives while the others point and suggest, or everyone clicks; the wheel can be passed or asked for, there's a text chat (T), and every screen stays in step because the host's game decides and the others follow its moves. Co-op works in the desktop app over Steam (invite friends from the Play page; it runs on Valve's test app until the game has its own Steam ID) and in browser tabs for testing. Nothing extra is needed from a builder: every adventure can be played together.
+## Play together
 
-**Steam.** The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; the store page and the game's own Steam ID are still to come ([the plan and what's built](docs/STEAM.md)). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
+Up to four people play the same adventure at once, each with their own cursor on the same screen. You see where your friends are pointing and what they would do there ("Cy · Look at big tree", "Bo · Look at the cub"). Every adventure works this way, including ones from the Workshop, and a builder writes nothing extra for it.
+
+<p align="center">
+  <img src="docs/images/readme-coop-game.webp" width="860" alt="Four players in Follow the Water's crash site, seen from the host's screen: three friends' cursors labelled Bo, Cy and Di, each showing the verb and the thing it points at, a chat line from Bo at the bottom left and the player list with the host's controls" />
+</p>
+
+- **Two ways to play.** *One driver*: one player clicks and the others point and suggest; the wheel can be passed, or asked for. *Everyone drives*: anyone can click. The host chooses in the lobby and can switch during the game.
+- **A lobby on the Play page.** Invite Steam friends to the seats, suggest an adventure (the host sees "Cy likes this"), chat, and press **Begin for everyone**. A friend who joins late is taken straight into the game, and when the host leaves the game, everyone is back in the lobby together.
+- **Chat in the game.** Press **T**, type, and press Enter. While you type, no key reaches the game.
+- **Everyone sees the same game.** The host's game makes every decision: each move and each timed event. The other games replay it in the same order and check a fingerprint of the game state after each step. Puzzles, keypads, deaths and endings all happen for everyone at the same moment.
+- **Over Steam, with no server of ours.** Messages go peer to peer through Steam lobbies. It runs today in the desktop app on Valve's test app, until the game has its own Steam ID. On one machine, `?lobby=host` and `?lobby=join&room=<name>` play it across browser tabs, for testing.
+
+<p align="center">
+  <img src="docs/images/readme-coop-lobby.webp" width="860" alt="The Play page as a four-player lobby: Ann (host), Bo, Cy and Di in the seat bar, Follow the Water chosen with Cy's suggestion tag, the One driver / Everyone drives switch, Begin for everyone, and the lobby chat" />
+</p>
+
+<p align="center">
+  <img src="docs/images/readme-coop-four.webp" width="860" alt="The same moment on all four players' screens, side by side: the same room, the same line of dialogue and the same hero, each screen showing the other three players' cursors" />
+  <br><sub>From a four-player test: the same moment on all four screens. Each player sees the other three cursors, each at half strength so their own stands out.</sub>
+</p>
+
+## Steam and the desktop app
+
+The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; the store page and the game's own Steam ID are still to come ([the plan and what's built](docs/STEAM.md)). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
 
 ## How this was made
 
