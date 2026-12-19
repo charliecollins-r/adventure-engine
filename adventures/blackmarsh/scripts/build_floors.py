@@ -47,6 +47,9 @@ INSET = (40, 14)
 ROOMS = {
     "cell": dict(
         painting="cell_day.webp",
+        # read from the painting before the Dec 19 2026 redraw (the same layout to a fifth of a cell): the redraw's
+        # cracks, stains and blue shadows would cut holes in the fill
+        layout="raw/cell_day_original.webp",
         seeds=[(480, 640), (400, 690), (700, 640), (560, 560)],
         exclude=[
             # the bunk, from its mattress down to its legs and the floor under it; its right end runs in perspective
@@ -73,6 +76,7 @@ ROOMS = {
     ),
     "showers": dict(
         painting="showers.webp",
+        layout="raw/showers_original.webp",   # the painting before the Dec 19 2026 redraw (same layout): wet floor
         seeds=[(480, 690), (300, 690), (650, 650), (600, 620)],
         exclude=[[150, 262, 170, 399]],  # the mop cart, down to its wheels (a little wide: his elbow)
         include=[[446, 606, 74, 44]],

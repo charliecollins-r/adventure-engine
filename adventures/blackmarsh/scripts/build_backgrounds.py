@@ -20,7 +20,8 @@ OUT = (1920, 1080)
 # Painted things that a sprite replaces, painted out on the game-pixel grid: (x0, y0, x1, y1) game px, each row
 # refilled with the colour just left of the box (flat sky). The yard's camera head is the yard_camera sprite.
 DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
-ERASE = {'yard': [(272, 37, 317, 65)]}
+ERASE = {'yard': [(272, 37, 317, 65)],
+         'cell_day': [(412, 136, 419, 147)]}   # a keyhole the Dec 19 2026 redraw put on the closed food slot (it has none)
 # Every picture must be painted at the rooms' pixel size (advkit.pixgrid.same_grid against REFERENCE, 3%): one that
 # isn't is refused with a re-prompt, never given a grid override. A picture installed before this gate could be listed
 # as a known re-prompt (a warning, so the build doesn't break) with its own grid: none is left (the marsh ending, once

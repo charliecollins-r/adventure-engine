@@ -137,7 +137,7 @@ add(obj("shower_drips", "Drips", "Water dripping.", 477, 570.7, 18, 437, [], col
 for oid, name, sheet, x, y, w, h, cols, fps, extra in [
         ("cell_dust", "Dust", "cell_dust", 380, 410.7, 44, 60, 16, 3, {}),
         ("cell_moth", "Moth", "cell_moth", 482, 96.0, 50, 34, 12, 6, {}),
-        ("door_gap_light", "Light Under the Door", "door_gap", 832, 674.7, 46, 32, 24, 3, {}),
+        ("door_gap_light", "Light Under the Door", "door_gap", 830, 674.7, 46, 33, 24, 3, {}),
         ("chase_steam", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {}),
         ("chase_steam_dark", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {"filter": "brightness(0.35) saturate(0.7)"}),
         ("chase_drip", "Drip", "chase_drip", 513, 581.3, 9, 146, 16, 8, {}),
@@ -152,8 +152,8 @@ for oid, name, sheet, x, y, w, h, cols, fps, extra in [
 KNOCKABLE = [ANY(ALL(MORNING, NOT_OUT), ALL(EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")))]
 add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False, layer="front",
         sprite=sp("torch_spot", 36, 14, pass_through=True, filter="none")))
-o = add(obj("door_waiting", "Light Under the Door", "", 832, 674.7, 92, 85, [], color=PERSON,
-            sprite=sp("door_waiting", 46, 32, 8, 2, pass_through=True), visible_when=KNOCKABLE))
+o = add(obj("door_waiting", "Light Under the Door", "", 830, 674.7, 92, 88, [], color=PERSON,
+            sprite=sp("door_waiting", 46, 33, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"
 add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON,
         sprite=sp("chow_shoes", 56, 46, 13, 1.5)))

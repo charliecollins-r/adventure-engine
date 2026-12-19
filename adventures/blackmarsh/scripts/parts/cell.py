@@ -331,11 +331,11 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("use_item", M("Halfway there. A bald paper head in a bunk looks less like a sleeping man and more like a crime scene. It needs hair."), item="blank_head"),
 ], state="empty", walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 
-add(obj("dummy_in_bunk", "Dummy", "A lumpy someone asleep under the blanket.", 210, 581.3, 317, 160, [
+add(obj("dummy_in_bunk", "Dummy", "A lumpy someone asleep under the blanket.", 208, 584, 317, 160, [
     I("look", M("He's got my hair. Well, somebody's hair. He'll do.")),
     I("hand", [M("I pull the dummy out from under the blanket and tuck it under my arm. Not tonight, buddy."), SS("bunk", "empty"), HIDE("dummy_in_bunk"), ADD("dummy_head")]),
     I("talk", M("\"Stay asleep, pal. Whatever they ask, you're me.\"", speaker="Gus")),
-], visible=False, color=PERSON, sprite=sp("dummy_in_bunk", 624, 316, scale=0.5, filter="none")))
+], visible=False, color=PERSON, sprite=sp("dummy_in_bunk", 632, 316, scale=0.5, filter="none")))
 
 add(obj("blanket", "Wool Blanket", "A gray state-issue blanket, folded at the foot of the bunk.", 87, 459, 199, 71, [
     *kit.answers_like([
@@ -579,11 +579,11 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
 ], state="bolted", walk_to=AT_GRILLE))
 
-add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace.", 518, 597.3, 222, 107, [
+add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace.", 519, 597.3, 222, 107, [
     I("look", M("A black square into the crawlspace. Cold air, the smell of the river, and the pipes ticking.")),
     *into_the_wall(["hand", "move"]),
     I("talk", M("\"Anybody down there?\" Just the river, very far off.")),
-], visible=False, color=NAV, sprite=sp("grille_open", 440, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE))
+], visible=False, color=NAV, sprite=sp("grille_open", 444, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE))
 
 # the "thirty-one years" refrain is kept for the name and the win (the panel's round 11): elsewhere, other words
 GOODBYE_PROMPT = "A lifetime on the other end of that pipe. I owe him more than a goodbye."

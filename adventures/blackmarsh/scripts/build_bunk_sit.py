@@ -22,7 +22,7 @@ from advkit.pixgrid import grid_of, sample
 from build_bed_poses import cut
 
 CROP = (0, 280, 720, 768)          # the reference panels' crop of the raw painting (build_bunk_refs.py)
-RAW = 'backgrounds/raw/cell_day_raw.webp'
+RAW = 'backgrounds/raw/cell_day_original.webp'   # the painting the pose edits were made on (the room was redrawn on Dec 19 2026, aligned to a fifth of a cell)
 EDIT = 'sprites/raw/gus_bunk_getup_raw.webp'
 PANEL = (0, 388, 685, 768)         # the edit's bottom-left panel (white gutters at x 685-691, y 380-387)
 KEEP_X = 640                       # crop px: the sitting Gus is left of this; the extra standing Gus is right of it

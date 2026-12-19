@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "66",
-        "label": "pictures made in Gemini (4 by an agent)"
+        "n": "71",
+        "label": "pictures made in Gemini (11 by an agent)"
       },
       {
         "n": "9",
@@ -58,7 +58,7 @@
         "label": "points to earn"
       }
     ],
-    "made_note": "A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew three rooms and one sheet the same way, from the person's notes), cast the nine voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
+    "made_note": "A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew five rooms and one sheet the same way, from the person's notes), cast the nine voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     "lint": {
       "no_portrait": [
         "Gus",
@@ -74,8 +74,8 @@
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
-          "count": 3,
-          "why": "the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow (brightness 0.55); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026)"
+          "count": 7,
+          "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged), and Shoes in the food slot stands in the corridor's warm light, brighter than the cell door around the slot; the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow (brightness 0.55); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026)"
         },
         "item-coverage": {
           "count": 12,
@@ -140,22 +140,22 @@
           "sprites": [
             {
               "file": "sprites/dummy_in_bunk.png",
-              "frame_width": 624,
+              "frame_width": 632,
               "frame_height": 316,
               "columns": 1,
               "scale": 0.5,
               "frame_rate": 0,
-              "at": [210, 581.3],
+              "at": [208, 584],
               "fade": 0
             },
             {
               "file": "sprites/grille_open.png",
-              "frame_width": 440,
+              "frame_width": 444,
               "frame_height": 284,
               "columns": 1,
               "scale": 0.5,
               "frame_rate": 0,
-              "at": [518, 597.3],
+              "at": [519, 597.3],
               "fade": 0
             },
             {
@@ -9233,11 +9233,11 @@
           {
             "file": "sprites/door_waiting.png",
             "frame_width": 46,
-            "frame_height": 32,
+            "frame_height": 33,
             "columns": 8,
             "scale": 2.0,
             "frame_rate": 2,
-            "at": [832, 674.7],
+            "at": [830, 674.7],
             "fade": 0
           },
           {
@@ -24601,7 +24601,8 @@
         "pass_through": true,
         "edge_ok": [
           "top",
-          "right"
+          "right",
+          "left"
         ]
       },
       "visible_with": "tray"
@@ -32143,8 +32144,8 @@
       "name": "Dummy",
       "description": "A lumpy someone asleep under the blanket.",
       "position": {
-        "x": 210,
-        "y": 581.3
+        "x": 208,
+        "y": 584
       },
       "size": {
         "width": 317,
@@ -32206,7 +32207,7 @@
       ],
       "sprite": {
         "file": "sprites/dummy_in_bunk.png",
-        "frame_width": 624,
+        "frame_width": 632,
         "frame_height": 316,
         "columns": 1,
         "rows": 1,
@@ -42584,7 +42585,7 @@
       "name": "Hole in the Wall",
       "description": "A black square into the crawlspace.",
       "position": {
-        "x": 518,
+        "x": 519,
         "y": 597.3
       },
       "size": {
@@ -42818,7 +42819,7 @@
       },
       "sprite": {
         "file": "sprites/grille_open.png",
-        "frame_width": 440,
+        "frame_width": 444,
         "frame_height": 284,
         "columns": 1,
         "rows": 1,
@@ -60250,12 +60251,12 @@
       "name": "Light Under the Door",
       "description": "",
       "position": {
-        "x": 832,
+        "x": 830,
         "y": 674.7
       },
       "size": {
         "width": 92,
-        "height": 85
+        "height": 88
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -60267,7 +60268,7 @@
       "sprite": {
         "file": "sprites/door_gap.png",
         "frame_width": 46,
-        "frame_height": 32,
+        "frame_height": 33,
         "columns": 24,
         "rows": 1,
         "frame_rate": 3,
@@ -60435,12 +60436,12 @@
       "name": "Light Under the Door",
       "description": "",
       "position": {
-        "x": 832,
+        "x": 830,
         "y": 674.7
       },
       "size": {
         "width": 92,
-        "height": 85
+        "height": 88
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -60452,7 +60453,7 @@
       "sprite": {
         "file": "sprites/door_waiting.png",
         "frame_width": 46,
-        "frame_height": 32,
+        "frame_height": 33,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
