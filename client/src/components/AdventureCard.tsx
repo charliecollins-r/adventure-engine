@@ -55,6 +55,8 @@ export interface AdventureInfo {
 }
 
 
+/** The showcases' maker line (their metadata.made_by, the owner's words). */
+export const MAKER_LINE = 'Made by an AI agent, plus some human love';
 /** Who made it, one line in the same place on every card: metadata.made_by ("Made by …"), else metadata.author
  *  ("By …"), else nothing claimed. Never the showcases' line on someone else's adventure. */
 export function makerLine(a?: AdventureInfo): string {
@@ -289,11 +291,11 @@ export interface CardWorkshop {
 /** The button a lobby puts on a card in place of Play (Choose, ✓ Chosen, Suggest …). */
 export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean }
 
-export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
-  a: AdventureInfo; busy?: boolean; loading?: boolean;
+export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
+  a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
   /** unused since the Showcase badge was dropped (Dec 17 2026); kept so callers need no change */
   badge?: boolean;
-  onPlay: () => void;
+  onPlay: () => void; onTry?: () => void;
   /** "Enter a code" (setting.passwords): shown when the adventure has codes */
   onCode?: () => void;
   /** Continue from the newest save (saves.ts): shown when there is one; Play then reads "New game" */
@@ -464,6 +466,29 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
               {a.tags.map((x) => <TagChip key={x} tag={x} />)}
             </div>
           )}
+          {!!a.madeStats?.length && <div style={{ ...s.label, color: '#d9c79c' }}>{a.madeStatsTitle ?? 'How it was made'}</div>}
+          {!!a.madeStats?.length && (
+            <div data-made-stats style={s.allStats}>
+              {a.madeStats.map((x) => (
+                <div key={x.label} style={s.cell}>
+                  <div style={{ ...s.statN, fontSize: String(x.n).length > 4 ? '17px' : '21px' }}>{x.n}</div>
+                  <div style={s.label}>{x.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {a.madeNote && <p data-made-note style={s.note}>{a.madeNote}</p>}
+          {a.madePrompt && (
+            <div data-made-prompt style={s.prompt}>
+              <div style={s.label}>The prompt it started from</div>
+              <div style={s.promptText}>“{a.madePrompt}”</div>
+              {onTry && (
+                <button data-try-prompt className="ae-ghost" style={{ fontSize: '12px' }} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
+                  {copied ? 'Copied ✓' : 'Try this prompt'}
+                </button>
+              )}
+            </div>
+          )}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
           {workshop && (
             <div data-made-workshop style={s.wsPanel}>
@@ -610,6 +635,11 @@ const s: Record<string, CSSProperties> = {
   hot: { fontFamily: DISPLAY, fontSize: '22px', fontWeight: 700, color: GOLD, lineHeight: 1 },
   hotOf: { fontSize: '12px', color: DIM, marginLeft: '1px', fontFamily: UI },
   label: { fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a3977f', lineHeight: 1.35 },
+  statN: { fontFamily: DISPLAY, fontSize: '21px', fontWeight: 700, color: GOLD, lineHeight: 1, whiteSpace: 'nowrap' },
+  allStats: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 12px' },
+  note: { margin: 0, fontSize: '13px', color: '#d8cba8', lineHeight: 1.5 },
+  prompt: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 8px 8px 0' },
+  promptText: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '14px', color: '#f0e2bc', lineHeight: 1.4 },
   credits: { fontSize: '11.5px', color: '#9a8e78', lineHeight: 1.55 },
   // a Workshop adventure: Steam's blue, small, in the card's badge corner
   wsBadge: {

@@ -1534,7 +1534,12 @@ BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..Bbbb
 # in flight, 14 wide (round 15, the Critic and Polish Lead: "a tan boomerang"): a dark brown-black membrane with a
 # scalloped trailing edge, the torch lighting only the wings' leading edges, two ear pixels and a 2x3 body; wings up,
 # spread, down
-BAT_FLY_PIX = {'k': (24, 18, 18), 'B': (70, 52, 44), 'M': (54, 40, 38), 'L': (156, 116, 82)}
+# Round 16 (the Polish Lead: "the dark body sinks into the cave's dark; at 100% it is still two tan strokes"): the
+# membrane lifted one value step toward the cave's own cool rim light (a blue-grey, about L 62 against the mouth's 26),
+# the body kept the darkest thing in it, and a one-pixel near-black outline only where the bat crosses the lit arch
+# (bat_loop reads the painting under each frame), so the shape reads against both the dark mouth and the lit stone
+BAT_FLY_PIX = {'k': (20, 16, 18), 'B': (40, 32, 34), 'M': (62, 62, 80), 'L': (156, 116, 82)}
+BAT_EDGE, BAT_EDGE_LIT = (14, 12, 16), 58     # the outline's colour; painting luminance above which stone counts as lit (the floor's dither dots are 45-55)
 BAT_FLY = [['L............L', 'ML..........LM', '.ML..k..k..LM.', '..MLLkBBkLLM..', '...MMMBBMMM...',
             '....M.BB.M....', '..............'],
            ['..............', '.....k..k.....', 'LLLLLkBBkLLLLL', '.MMMMMBBMMMMM.', '..M.MMBBMM.M..',
@@ -1552,10 +1557,19 @@ def bat_loop():
     hang = [pix(f, BAT_PIX) for f in BAT]
     fly = [pix(f, BAT_FLY_PIX) for f in BAT_FLY]
     flap = [fly[0], fly[1], fly[2], fly[1]]
+    room = np.asarray(Image.open('backgrounds/cave.webp').convert('RGB')).astype(int)
+    k = room.shape[1] // 480                                        # painting pixels per game pixel (exact: 4)
+    x0, y0 = BAT_AT
+    under = room[y0 * k:(y0 + BAT_H) * k:k, x0 * k:(x0 + BAT_W) * k:k]   # the painting under the canvas, game pixels
+    lit = (under @ np.array([0.3, 0.59, 0.11])) > BAT_EDGE_LIT
 
-    def at(cell, x, y):
+    def at(cell, x, y, edge=False):
         c = np.zeros((BAT_H, BAT_W, 4), np.uint8)
         S.paste(c, cell, x, y)
+        if edge:                                                    # the outline, only over lit stone
+            body = c[..., 3] > 0
+            ring = ndimage.binary_dilation(body) & ~body & lit
+            c[ring] = (*BAT_EDGE, 255)
         return c
 
     rx, ry = BAT_ROOST
@@ -1566,7 +1580,7 @@ def bat_loop():
     path += [(39, 13), (38, 6)]                                     # back up to the lip
     for i, (cx, cy) in enumerate(path):
         cell = fly[2] if i < 2 else flap[i % 4]
-        frames.append(at(cell, cx - 7, cy - 3))          # 14 wide: the body's two columns on cx - 1, cx
+        frames.append(at(cell, cx - 7, cy - 3, edge=True))   # 14 wide: the body's two columns on cx - 1, cx
     return frames
 
 

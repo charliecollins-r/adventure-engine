@@ -329,16 +329,16 @@ ON_ENTER = {}
 
 
 def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), hide=True, fx=(),
-             stateless=True, enter=None, **spr):
+             stateless=True, enter=None, group=None, **spr):
     """advkit.adventure.creature with this game's sheets: `kind` and `fly` name sheets in sprites/ (the resting one
     clickable with a `hit_min` pad, the runner pass-through), and the reservoir's hill creatures live in aguada_hill.
     stateless (the default): its going is the object's `leave` and its coming `enter`, no state; stateless=False: the
-    old effects with ON_ENTER (the agouti). `spr` passes on to the resting sheet (flip=True, sequence=[...], ...)."""
+    old effects with ON_ENTER (the agouti). group= a pair's ids: a Hand on one sends both (`leave.with`). `spr` passes on to the resting sheet (flip=True, sequence=[...], ...)."""
     flip = {'flip': True} if spr.get('flip') else {}
     return kit.creature(id, name, desc, at, look, hand, talk, S(kind, pass_through=False, hit_min=hit, **spr),
                         on_enter=None if stateless else ON_ENTER, room='aguada_hill' if id.startswith('aguada_hill') else None,
                         flee=flee, fly=S(fly, pass_through=True, **flip) if fly else None, size=size, hide=hide, fx=fx,
-                        stateless=stateless, enter=enter)
+                        stateless=stateless, enter=enter, group=group)
 
 
 def flutter(at, up=-1):
@@ -563,11 +563,6 @@ creek_objs = [
 
 # ── the falls: the dead end that shows the goal ──────────────────────────────────────────────────────────────────
 falls_objs = [
-    obj('far_river', 'The river', 'A brown river far down the valley.', 150, 180, 300, 140, [
-        I('look', LESSON("A river, way down there, brown and wide. Follow the water: I was right. But not over a "
-                         "cliff. Water finds the quick way down; I need the slow one.", 'lesson_falls')),
-        I('hand', SAY("Miles off, and a cliff between us.")),
-    ], walk_to=(560, 500, 'left'), look_range=False),
     obj('waterfall', 'The falls', 'The creek pouring over the edge.', 330, 430, 100, 290, [
         I('look', SAY("The creek goes over in one jump into the spray. There's no way down beside it, just black "
                       "rock and air.")),
@@ -581,10 +576,18 @@ falls_objs = [
         U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
         U('bamboo_tube', SAY("I'll fill it at the creek, where I don't have to lean over a drop.")),
     ], look_range=False, walk_to=(505, 508, 'left')),
-    obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 300, 200, 190, 200, [
+    # round 16 (the Player, the Polish Lead): the box fitted to the painted bow, and the river listed after it, so the
+    # river's bright bend under the spray answers as the river (its bonus Look); the bow's legs and its arc over the
+    # green valley stay the rainbow's
+    obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 304, 206, 184, 194, [
         I('look', SAY("A rainbow, put there for nobody. I'll take it.")),
         I('hand', SAY("If only.")),
     ], look_range=False),
+    obj('far_river', 'The river', 'A brown river far down the valley.', 150, 180, 300, 140, [
+        I('look', LESSON("A river, way down there, brown and wide. Follow the water: I was right. But not over a "
+                         "cliff. Water finds the quick way down; I need the slow one.", 'lesson_falls')),
+        I('hand', SAY("Miles off, and a cliff between us.")),
+    ], walk_to=(560, 500, 'left'), look_range=False),
     exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (880, 360, 80, 220),
              (758, 516, 'right'), [VIEW('creek', at=(304, 590))]),
 ]
@@ -1413,14 +1416,20 @@ ruin_objs = [
 # pop out as a sprite. And death." So: her first step into the room she says she'll keep off the edge (the door's
 # first-time `aguada_seen`, a line said on the way); the croc rests far out as eyes and a snout (sprites/croc.png); the clay path is safe, and the grass
 # bank between it and the water is the top of the floor, a floor zone (`croc_edge`, ADVENTURE_SCHEMA → Size and
-# perspective). Wherever she comes to rest on it (a walk there, or a Move, Hand or the bamboo on the bank or the water,
+# perspective). The first time she comes to rest on it she is warned and steps back (round 16, CROC_EVENTS); the
+# second time she comes to rest on it (a walk there, or a Move, Hand or the bamboo on the bank or the water,
 # which walk her to the edge), the event `croc_strikes_*` plays her own sprite set `croc_attack` where she stands: the
 # bow wave coming, the burst with its jaws open, the snap with her in it, the crash back in a fountain of spray, the
 # rings on the water (build_sprites.py, from one Gemini sheet), held under the card "Water Lily". The zone is split at
 # the pond's middle so the croc always comes from the open water beside her, not from off the picture's edge.
 EDGE = (480, 572)                                   # on the grass bank, in the croc's zone
 CROC_REST = (620, 442)                              # the croc's eyes and snout far out in the open water
-EDGE_TOP, EDGE_BOTTOM, EDGE_SPLIT = 540, 582, 560   # the zone: feet between these rows (the path below is safe)
+EDGE_TOP, EDGE_BOTTOM, EDGE_SPLIT = 540, 577, 560   # the zone: feet between these rows (the path below is safe)
+# ... and between these columns: only the bank by the open water where the croc lies, never the path's west end by
+# the way back to the ruin or its east end by the reeds (owner, Dec 20 2026: "make sure she can walk to the left
+# without engaging that crocodile": since a floor click walks under every verb, a zone across the floor's whole top
+# put the ruin door's stand spot and every walk to the left on the bank). tools/lint/death-zone-path.mjs checks it.
+EDGE_WEST, EDGE_EAST = 330, 660
 ATTACK_SECONDS = 20 / 8                             # nell_croc_attack: 20 frames at 8 fps (build_sprites.py)
 BURST_FRAME = 6                                     # ... the croc bursts out of the water on frame 6
 CROC_HAND = [I(v, [], [F('croc_struck')]) for v in ('hand', 'move')] + [U('bamboo_tube', [], [F('croc_struck')])]
@@ -1438,7 +1447,18 @@ def CROC_DEATH(facing):
             DELAY(1.2, [CUE('red_pulse', seconds=1.2)])]
 
 
+# A first step onto the bank only warns (round 16, the owner's crocodile note): the knobs turn her way and she steps
+# back onto the clay (`croc_warned`; the zone's flag cleared at once so the strike below doesn't fire in the same
+# pass); the second time she comes to rest there, it takes her.
+CROC_BACK = {'west': (440, 600), 'east': (620, 586)}
 CROC_EVENTS = [
+    *[{'id': f'croc_warns_{side}',
+       'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'aguada'}, F('croc_edge', side),
+                                                    NF('croc_warned'), NF('croc_lured')]},
+       'effects': [SF('croc_warned'), SF('croc_edge', 'false'),
+                   SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
+                       "clay. Two body lengths, Pruitt said."),
+                   TRAVERSE([CROC_BACK[side]], from_here=True)]} for side in ('west', 'east')],
     # back at the ruin, the croc goes back to its spot (the next visit needs another stone), and where she stood on
     # the bank while it was away is forgotten
     {'id': 'croc_settles', 'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'ruin'},
@@ -1446,12 +1466,12 @@ CROC_EVENTS = [
      'effects': [SF('croc_lured', 'false'), SF('croc_edge', 'false'), MOVE_OBJ('croc', [CROC_REST], 0.1)]},
     *[{'id': f'croc_strikes_{side}',
        'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'aguada'}, F('croc_edge', side),
-                                                    NF('croc_struck'), NF('croc_lured')]},
+                                                    F('croc_warned'), NF('croc_struck'), NF('croc_lured')]},
        'effects': CROC_DEATH(facing)} for side, facing in (('west', 'right'), ('east', 'left'))],
 ]
 CROC_ZONES = [{'flag': 'croc_edge', 'value': side, 'region': [[x0, EDGE_TOP], [x1, EDGE_TOP], [x1, EDGE_BOTTOM],
                                                               [x0, EDGE_BOTTOM]]}
-              for side, x0, x1 in (('west', 0, EDGE_SPLIT), ('east', EDGE_SPLIT, 960))]
+              for side, x0, x1 in (('west', EDGE_WEST, EDGE_SPLIT), ('east', EDGE_SPLIT, EDGE_EAST))]
 # The optional crossing (owner, Dec 19 2026: "an optional way to cross that eventually ... some points ... a new view
 # or two"): a stone pitched to the far west end sends the croc after the splash (`croc_lured`, Pruitt's rule in the
 # pebbles' Look); while it noses about there, the bank is safe and the steps across the water are reached along the
@@ -1521,10 +1541,12 @@ aguada_objs = [
         # takes her there as on any walk onto the edge (owner, Dec 19 2026)
         # (with the croc lured off after a stone, she goes round by the reeds and the old wall instead)
         I('move', CROSS, [F('croc_lured')]), I('hand', CROSS, [F('croc_lured')]),
-        I('move', []), I('hand', []),
-    ], walk_to=(EDGE[0], EDGE[1], 'up'), look_range=False),
+        # (round 16: she stops on the path first and then makes for the water on purpose, so the steps' approach
+        # never ends a walk on the bank; the walk onto it is the deliberate one, warned the first time)
+        I('move', [TRAVERSE([EDGE], from_here=True)]), I('hand', [TRAVERSE([EDGE], from_here=True)]),
+    ], walk_to=(EDGE[0], 600, 'up'), look_range=False),
     exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
-             (292, 576, 'left'), [VIEW('ruin', at=(840, 489))]),
+             (292, 600, 'left'), [VIEW('ruin', at=(840, 489))]),   # on the path, well off the bank's zone
 ]
 
 # ── the terrace across the reservoir (the optional crossing's reward) ────────────────────────────────────────────
@@ -1809,24 +1831,32 @@ ruin_objs += [o for cid, at, secs, seq in RUIN_COATIS for o in creature(
     "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
     flee=([(at[0] - 20, 400), (at[0] - 30, 250), (at[0] - 10, 150)], 2.4, 'left'), fly='coati_walk', flip=True,
     size=(40, 40), sequence=seq,                          # round 13: rooting (the snout down a row) and a tail flick
-    enter=([(1010, at[1] - 6)], secs, 'left'))]           # every visit they walk in from the east, tails up (`enter`)
+    enter=([(1010, at[1] - 6)], secs, 'left'),            # every visit they walk in from the east, tails up (`enter`)
+    group=[c[0] for c in RUIN_COATIS])]                   # round 16: "They trot off": a Hand on either sends both
+
 # the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
 # the snout down). Round 13 moved them off the moss rock; round 14 (the Polish Lead: "on the waterline, without
 # shadows"): both stand on the dry white sand below the foam band, left of the rock and behind the tip of her floor
 # (painting pixels (345, 210) and (361, 203)), each with a contact shadow like hers, and they trot off up the sand strip
 # between the water and the rock to the roots. Round 15: read at their real size (about 30% of her height), the
-# pair spread out (at 56 units wide they stood in each other) and the second a row off the foam, behind her floor's tip
-POOL_PECCARIES = (('pool_peccary', (668, 563), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
-                  ('pool_peccary2', (724, 549), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
+# pair spread out (at 56 units wide they stood in each other) and the second a row off the foam, behind her floor's tip.
+# Round 16 (the Polish Lead: "the leaver is drawn over the foreground boulder"): a Hand on either sends both
+# (`group`), each up the sand strip behind the mossy boulder's top edge (about y 525-545 from x 715 to 860), over
+# the grey rock behind it and into the dark gap between the roots (painting about (850, 420)), fading as it goes in
+POOL_PECCARIES = (('pool_peccary', (668, 563), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8,
+                   [(698, 531), (744, 513), (786, 502), (818, 474), (848, 446)], 2.2),
+                  ('pool_peccary2', (724, 549), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14,
+                   [(736, 522), (772, 508), (806, 484), (836, 456), (862, 436)], 1.9))
 PECCARY_SHADOW = {'width': 46, 'height': 6, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.6, 'offset_y': -1}
-pool_objs += [{**o, 'shadow': PECCARY_SHADOW} for pid, at, fl, seq in POOL_PECCARIES
+pool_objs += [{**o, 'shadow': PECCARY_SHADOW, 'leave': {**o['leave'], 'fade_out': 0.5}}
+              for pid, at, fl, seq, way, secs in POOL_PECCARIES
               for o in creature(
     pid, 'Peccaries', 'Two collared peccaries at the far edge of the pool.', 'peccary', at,
     "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat "
     "from here.",
     "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
     "Leave me a jobo or two. They don't look up. That's a no.",
-    flee=([(730, 530), (780, 514), (880, 498), (1000, 490)], 1.8, 'right'), fly='peccary_trot', flip=fl,
+    flee=(way, secs, 'right'), fly='peccary_trot', flip=fl, group=[c[0] for c in POOL_PECCARIES],
     size=(52, 40), sequence=seq)]                         # round 15: read at 20 game pixels tall (build_sprites.py)
 # the river (a vista): two egrets fishing the shallows, gone when the fire catches (EGRETS_OFF, the driftwood)
 RIVER_EGRETS = [('river_egret', (500, 432)), ('river_egret2', (630, 420))]
@@ -2541,16 +2571,19 @@ adventure = {
         'audience': 'all',
         'made_by': 'an AI agent, plus some human love',
         'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
-                      "picture (made through the Gemini API), and the music and sounds in code. Then a person played "
+                      "picture (made through the Gemini API), and the sounds in code. Then a person played "
                       "it again and again and steered it: Nell waking under the wing of her plane, real danger for "
                       "grown-up players, five more places to explore off the trail, and an opening told like a film. "
-                      "The agent built each change; the taste was the person's."),
+                      "The agent built each change; the taste was the person's, the area themes' musical direction "
+                      "too (recorded with ElevenLabs Music)."),
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
         'rooms': 15,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); music "
-                    "and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
+                    "themes and the opening's piece made with ElevenLabs Music from a direction a person chose; the "
+                    "cave and finale music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
+                    "in audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },

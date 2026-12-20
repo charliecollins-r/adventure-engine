@@ -8,9 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 20 2026: the Play page stops talking about how the adventures were made
+## Dec 20 2026: Follow the Water, round 16's agent fixes and the crocodile's bank
 
-The owner: the line under "Choose an adventure", "Made by an AI agent, plus some human love", could be friction for some players, and the playable side shouldn't overlap the builder side so much. The Play page now has no maker line (`data-lobby-made` gone, `MAKER_LINE` removed), and a card's About panel drops "How it was made" (`madeStats`), its note and "The prompt it started from" with its "Try this prompt" button (`tryPrompt` gone from the loader). About keeps the small maker line and the credits. The disclosure moved to the Build page's first step: "Every adventure on the Play page was made this way: an AI agent laid the foundation, and people spent many rounds playing and polishing it." `tools/playthrough/menu.cjs` now checks there is no maker line (237 passed). Files: `client/src/components/AdventureCard.tsx`, `AdventureLoader.tsx`, `tools/playthrough/menu.cjs`, CLAUDE.md.
+Round 16 scored 9.46, all six ready; its agent fixes and the owner's crocodile note, nothing spent.
+
+- **The crocodile caught her on ordinary walks** (the owner: "make sure she can walk to the left without engaging that crocodile ... she's getting caught accidentally every time"). Since a floor click walks under every verb, the bank's zone (the floor's whole top strip, x 0-960) held the ruin door's stand spot (292,576) and the end of many walks left: reproduced in the browser (Move and Hand on the left exit and the floor's top left died or armed the bank). The zone is now the bank by the open water only (x 330-660, y 540-577), the door's approach is on the path (292,600), the Old Steps' approach stops on the path and then walks to the edge on purpose, and the first time she comes to rest on the bank the knobs turn her way and she steps back onto the clay (`croc_warned`; caption until a take); the second time it takes her. The stone-throw crossing is unchanged.
+- **`tools/lint/death-zone-path.mjs` (every game).** Warns on a killing floor zone where a room's way out stops her, or across the engine's shortest walk between its arrivals and exits; tested. It found the reservoir's three approaches and nine crossing walks; none in any other game.
+- **Pairs leave together** (`object.leave.with`, engine; `advkit.adventure.creature(group=)`): a Hand on one coati sent one off under "They trot off". The peccaries leave behind the foreground boulder into the roots' gap, fading out.
+- **The falls.** The rainbow's box fitted to the bow (304, 206, 184, 194) and the river listed after it (it was 43% under the rainbow; now the bow's foot is 47% under the river, an advisory).
+- **The bat** keeps its dark body and gains a one-pixel near-black rim only where the cave behind it is light.
+- **The card's credits** say the area themes are recorded with ElevenLabs Music from a direction a person chose (the cave and finale stay chiptune); `audio/CREDITS.md` lists every recorded file.
+- **The intro check** reads `metadata.lint.opening.max_seconds` (42) instead of its own 40 s; **all-progress.py** derives each row's panel line from `reviews/<id>/latest.json`; the Build page has a "Coming and going" tile filmed at the ruin.
+
+Checked in the browser by a new `scripts/playthrough/croc-exits.cjs` (the real mouse, from three spots, plain, warned and lured: Move, Hand and a double-click on each way out, floor clicks near them; `croc_edge` polled throughout; then a Hand on the bank warns and a second kills): 53 of 53 pass. Two tour stops: `aguada-croc-warns` and `aguada-walk-left` (a walk left into the ruin, alive); the burst and death stops take two bank steps. route-check wins (89 steps, 22 points); the validator's `--strict` passes. The proof (`make.py prove`) was still running after more than 30 minutes (layer 8, about 1.2 M states) when this was committed: unproved.
+
+Not done: the temple footsteps back to dirt (the owner's note) were not started.
 
 ## Dec 20 2026: Tilly's room sounds recorded in ElevenLabs; no third-party recordings left outside The Harvest
 

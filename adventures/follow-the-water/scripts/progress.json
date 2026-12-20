@@ -1,5 +1,5 @@
 {
- "phase": "Panel round 10 done (Dec 20): 8.89 (round 9: 8.85), five of eleven at 9.0+, no owner asks. Fixing now: the finale (the launch comes in, she stops on the gravel), the opening trimmed from 42.5 s to about 30, Pruitt's rules said once, the signal smoke as a column, the lane brush, the capuchin's snatch, an extra proof milestone; done: intro sounds no longer replay, a readable skip button. Co-op driver drift at the win being fixed. Then round 11, on the hourly loop until the average reaches 9.0.",
+ "phase": "Round 16's agent fixes in (Dec 20): a pair of creatures leaves together (object leave `with`), the falls' river answers under the rainbow, one intro bar (the lint's 42 s), the bat rimmed against the cave, the pool's peccaries into the roots behind the boulder, the card's credit for the recorded themes. Next: the owner's voice batch after the Dec 30 reset, then the panel on these fixes.",
  "grid": "480x270: owner raised it from 320x180; a fresh crash room from text came back on a true 480 grid (2.865 px, 1376/2.865=480.3) and every room drawn with it followed",
  "steps": [
   {
@@ -149,7 +149,7 @@
   "Music is the code-made stand-in: a recorded jungle loop, finale and death sting",
   "14 lines written since the voice batch wait for takes (RUNBOOK.md): Rough Camp's twins, Tito's introduction, one death card, the grove's way back",
   "The side walk's far-leg stride is still the near-leg frame recoloured: Gemini won't draw it",
-    "Round 11 to judge round 10's fixes"
+  "Round 11 to judge round 10's fixes"
  ],
  "spend": {
   "gemini_usd": 3.61,
@@ -185,7 +185,7 @@
  ],
  "credits_per_char": 0.6,
  "to_nine": {
-  "text": "Owner: a recorded jungle score. Agent: round 10 on the full voice batch, water and food; then (under 0.1 together): ripples where the lure stone lands, the crossing walked on screen.",
+  "text": "Every reviewer is at 9 or more. To 9.5: the owner's voice batch after the Dec 30 reset (the creature lines, the finale's \"Here! Over here!\" and the catch-alls, about 3,400 credits); the agent: the panel on round 16's fixes.",
   "gemini_usd": 0
  }
 }

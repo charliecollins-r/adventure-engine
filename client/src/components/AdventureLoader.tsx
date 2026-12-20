@@ -2,7 +2,7 @@ import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, MAKER_LINE, type AdventureInfo } from './AdventureCard';
 import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
@@ -362,6 +362,7 @@ const MENU_SHELL_CSS = `
 .ae-lobby-top-mid:empty { flex: 1 1 0; }
 @media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
 .ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
+.ae-lobby-made { margin: 0; font-size: 1.05em; font-style: italic; color: rgba(246,239,225,0.72); text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
 .ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 @media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
@@ -755,6 +756,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       copyTimer.current = window.setTimeout(() => setCopied(false), 2200);
     });
   };
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [buildTab, setBuildTab] = useState('ways');
   const [section, setSection] = useState<null | 'community' | 'build'>(() => (freshOpenPlay ? 'community' : null));
   // metadata.status "under_construction": Play from the menu shows a short notice first (the adventure's id)
@@ -1015,6 +1017,11 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       return `${m.title} could not be loaded. Try again in a moment.`;
     }
   };
+  const tryPrompt = (m: AdventureMeta) => {
+    if (!m.madePrompt) return;
+    void navigator.clipboard?.writeText(`${AGENT_PROMPT}\n\nMY IDEA (skip the idea question): ${m.madePrompt}`)
+      .then(() => { setCopiedId(m.id); setTimeout(() => setCopiedId(null), 1800); }).catch(() => {});
+  };
   const openGuide = (id: string, anchor?: string) => window.open(`/?docs=${id}${anchor ? `#${anchor}` : ''}`, '_blank', 'noopener');
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
   // ?menu (the guide reader's way back) skips it too: the reader is only reached from the menu
@@ -1203,7 +1210,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
             </div>
             <div className="ae-lobby-head">
               <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
-              {/* no maker line here: how the shipped adventures were made is told on the Build page (owner, Dec 20 2026) */}
+              {/* said once, beside the title, instead of on every card (owner, Dec 18 2026); beside, not under, to keep height for the cards */}
+              <p data-lobby-made className="ae-lobby-made">{MAKER_LINE}</p>
             </div>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
@@ -1212,7 +1220,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                 const ws = isWorkshopId(m.id) ? wsItem(m.id) : undefined;
                 return (
                   <AdventureCard key={m.id} a={m} badge={badges} busy={!!loadingId} loading={loadingId === m.id}
-                    onPlay={() => start(m.id)}
+                    copied={copiedId === m.id} onPlay={() => start(m.id)} onTry={m.madePrompt ? () => tryPrompt(m) : undefined}
                     onCode={!together && m.passwords?.length ? () => setCodeFor(m.id) : undefined}
                     onContinue={!together && !m.loading && !m.error && hasSave(m.id) ? () => continueGame(m.id) : undefined}
                     finished={lastFinish(m.id) ?? undefined}
@@ -1304,7 +1312,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
                     <div style={styles.routeTitle}>Lay the foundation from one line</div>
-                    <div style={styles.stepText}>Copy the prompt below into a coding agent. It asks you a few questions, designs the puzzles, writes the JSON and the art prompts, and runs the validator and the soft-lock search on its own work. It is a great way to get the foundation working fast. Every adventure on the Play page was made this way: an AI agent laid the foundation, and people spent many rounds playing and polishing it. {fromPrompt ? `${fromPrompt.title} began this way, from the line shown with it here; many rounds of a person playing it and sending back notes made it the game it is.` : 'Making it good still takes a person: you play it, say what feels off, and go round again.'}</div>
+                    <div style={styles.stepText}>Copy the prompt below into a coding agent. It asks you a few questions, designs the puzzles, writes the JSON and the art prompts, and runs the validator and the soft-lock search on its own work. It is a great way to get the foundation working fast. {fromPrompt ? `${fromPrompt.title} began this way, from the line shown with it here; many rounds of a person playing it and sending back notes made it the game it is.` : 'Making it good still takes a person: you play it, say what feels off, and go round again.'}</div>
                     {/* the prompt, collapsed: its first lines (a click opens it whole) and a big Copy button */}
                     <div data-agent-prompt-box style={styles.promptBox}>
                       <button data-agent-prompt data-show-prompt-preview aria-label="Show the full prompt" title="Show the full prompt" style={styles.promptPreview} onClick={() => setPromptOpen(true)}>

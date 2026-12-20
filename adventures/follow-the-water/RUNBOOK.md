@@ -6,7 +6,7 @@ Every picture was made by the agent through the Gemini API (scripts/prompts/pict
 
 ## 1. Nell's silent lines (written since the batch)
 
-**79 lines, one take each. Prompt:**
+**80 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -90,6 +90,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 77. [dry, warm, matter-of-fact] An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.
 78. [dry, warm, matter-of-fact] My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.
 79. [dry, warm, matter-of-fact] Yes, your majesty. I'm only passing through.
+80. [dry, warm, matter-of-fact] The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -490,6 +491,11 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "take": "audio/voice/source/nell_rest/yes_your_majesty_i.mp3",
   "clip": "yes_your_majesty_i",
   "text": "Yes, your majesty. I'm only passing through."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/the_grass_gives_under.mp3",
+  "clip": "the_grass_gives_under",
+  "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
  }
 ]
 ```

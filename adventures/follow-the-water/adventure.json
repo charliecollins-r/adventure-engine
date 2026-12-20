@@ -100,10 +100,10 @@
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's.",
+    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes and the opening's piece made with ElevenLabs Music from a direction a person chose; the cave and finale music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -1492,9 +1492,9 @@
       "background_key": "falls",
       "background_file": "backgrounds/falls.webp",
       "objects": [
-        "far_river",
         "waterfall",
         "rainbow",
+        "far_river",
         "falls_to_creek",
         "nance",
         "falls_kingfisher_dive",
@@ -3631,10 +3631,10 @@
             "flag": "croc_edge",
             "value": "west",
             "region": [
-              [0, 540],
+              [330, 540],
               [560, 540],
-              [560, 582],
-              [0, 582]
+              [560, 577],
+              [330, 577]
             ]
           },
           {
@@ -3642,9 +3642,9 @@
             "value": "east",
             "region": [
               [560, 540],
-              [960, 540],
-              [960, 582],
-              [560, 582]
+              [660, 540],
+              [660, 577],
+              [560, 577]
             ]
           }
         ]
@@ -6773,61 +6773,6 @@
       }
     },
     {
-      "id": "far_river",
-      "name": "The river",
-      "description": "A brown river far down the valley.",
-      "position": {
-        "x": 150,
-        "y": 180
-      },
-      "size": {
-        "width": 300,
-        "height": 140
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "The river"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "add_score",
-              "id": "lesson_falls",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "message",
-              "text": "A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.",
-              "voice": "audio/voice/nell_d37d3639.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Miles off, and a cliff between us.",
-              "voice": "audio/voice/nell_2998a9c1.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 560,
-        "y": 500,
-        "facing": "left"
-      },
-      "look_range": false
-    },
-    {
       "id": "waterfall",
       "name": "The falls",
       "description": "The creek pouring over the edge.",
@@ -6993,12 +6938,12 @@
       "name": "Rainbow",
       "description": "A rainbow in the spray.",
       "position": {
-        "x": 300,
-        "y": 200
+        "x": 304,
+        "y": 206
       },
       "size": {
-        "width": 190,
-        "height": 200
+        "width": 184,
+        "height": 194
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -7030,6 +6975,61 @@
           ]
         }
       ],
+      "look_range": false
+    },
+    {
+      "id": "far_river",
+      "name": "The river",
+      "description": "A brown river far down the valley.",
+      "position": {
+        "x": 150,
+        "y": 180
+      },
+      "size": {
+        "width": 300,
+        "height": 140
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The river"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "lesson_falls",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "message",
+              "text": "A river, way down there, brown and wide. Follow the water: I was right. But not over a cliff. Water finds the quick way down; I need the slow one.",
+              "voice": "audio/voice/nell_d37d3639.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Miles off, and a cliff between us.",
+              "voice": "audio/voice/nell_2998a9c1.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 500,
+        "facing": "left"
+      },
       "look_range": false
     },
     {
@@ -17467,12 +17467,13 @@
       "look_range": false,
       "leave": {
         "path": [
-          [730, 530],
-          [780, 514],
-          [880, 498],
-          [1000, 490]
+          [698, 531],
+          [744, 513],
+          [786, 502],
+          [818, 474],
+          [848, 446]
         ],
-        "seconds": 1.8,
+        "seconds": 2.2,
         "facing": "right",
         "sprite": {
           "file": "sprites/peccary_trot.png",
@@ -17483,7 +17484,11 @@
           "frame_rate": 8,
           "scale": 2.0,
           "pass_through": true
-        }
+        },
+        "with": [
+          "pool_peccary2"
+        ],
+        "fade_out": 0.5
       },
       "shadow": {
         "width": 46,
@@ -17588,12 +17593,13 @@
       "look_range": false,
       "leave": {
         "path": [
-          [730, 530],
-          [780, 514],
-          [880, 498],
-          [1000, 490]
+          [736, 522],
+          [772, 508],
+          [806, 484],
+          [836, 456],
+          [862, 436]
         ],
-        "seconds": 1.8,
+        "seconds": 1.9,
         "facing": "right",
         "sprite": {
           "file": "sprites/peccary_trot.png",
@@ -17605,7 +17611,11 @@
           "scale": 2.0,
           "pass_through": true,
           "flip": true
-        }
+        },
+        "with": [
+          "pool_peccary"
+        ],
+        "fade_out": 0.5
       },
       "shadow": {
         "width": 46,
@@ -20593,7 +20603,10 @@
           "scale": 2.0,
           "pass_through": true,
           "flip": true
-        }
+        },
+        "with": [
+          "ruin_coati2"
+        ]
       },
       "enter": {
         "path": [
@@ -20739,7 +20752,10 @@
           "scale": 2.0,
           "pass_through": true,
           "flip": true
-        }
+        },
+        "with": [
+          "ruin_coati"
+        ]
       },
       "enter": {
         "path": [
@@ -21548,17 +21564,33 @@
         {
           "verb": "move",
           "when": [],
-          "then": []
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [480, 572]
+              ],
+              "from_here": true
+            }
+          ]
         },
         {
           "verb": "hand",
           "when": [],
-          "then": []
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [480, 572]
+              ],
+              "from_here": true
+            }
+          ]
         }
       ],
       "walk_to": {
         "x": 480,
-        "y": 572,
+        "y": 600,
         "facing": "up"
       },
       "look_range": false
@@ -21624,7 +21656,7 @@
       ],
       "walk_to": {
         "x": 292,
-        "y": 576,
+        "y": 600,
         "facing": "left"
       }
     },
@@ -23556,6 +23588,106 @@
       ]
     },
     {
+      "id": "croc_warns_west",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "aguada"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_edge",
+            "value": "west"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_lured",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "croc_warned",
+          "value": "true"
+        },
+        {
+          "type": "set_flag",
+          "flag": "croc_edge",
+          "value": "false"
+        },
+        {
+          "type": "message",
+          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
+        },
+        {
+          "type": "traverse",
+          "path": [
+            [440, 600]
+          ],
+          "from_here": true
+        }
+      ]
+    },
+    {
+      "id": "croc_warns_east",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "aguada"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_edge",
+            "value": "east"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "croc_lured",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "croc_warned",
+          "value": "true"
+        },
+        {
+          "type": "set_flag",
+          "flag": "croc_edge",
+          "value": "false"
+        },
+        {
+          "type": "message",
+          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
+        },
+        {
+          "type": "traverse",
+          "path": [
+            [620, 586]
+          ],
+          "from_here": true
+        }
+      ]
+    },
+    {
       "id": "croc_settles",
       "trigger": {
         "type": "all_of",
@@ -23605,6 +23737,11 @@
             "type": "flag_is",
             "flag": "croc_edge",
             "value": "west"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_warned",
+            "value": "true"
           },
           {
             "type": "flag_not",
@@ -23686,6 +23823,11 @@
             "type": "flag_is",
             "flag": "croc_edge",
             "value": "east"
+          },
+          {
+            "type": "flag_is",
+            "flag": "croc_warned",
+            "value": "true"
           },
           {
             "type": "flag_not",
