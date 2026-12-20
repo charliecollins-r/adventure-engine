@@ -460,5 +460,51 @@ def frog_peep(secs=0.35):
 for name, x in [('egret_croak', egret_croak()), ('frog_peep', frog_peep())]:   # a Hand on the river's egrets, the frog
     sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
 
+
+# round 13: a Hand on the four stateless creatures (the bat, the ants, the chicle sulphur, the anole) is heard as well
+# as read, since none of them leaves (the showcase checklist: a Hand on an animated sprite does something you hear)
+def bat_squeak(secs=0.3):
+    """The cave bat: two pin-thin squeaks, very high, falling."""
+    out = np.zeros(int(secs * SR))
+    for t0, f0, d in ((0.0, 7200, 0.05), (0.12, 6600, 0.06)):
+        k = sfx.t(d)
+        s = np.sin(2 * np.pi * np.cumsum(f0 * (1 - 0.3 * k / d)) / SR) * np.sin(np.pi * k / d)
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
+def leaf_ticks(secs=0.6, seed=41):
+    """The leafcutters: a dry ticking of leaf scraps, many tiny clicks close together."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(secs * SR))
+    for t0 in np.sort(r.random(18)) * (secs - 0.02):
+        i = int(t0 * SR)
+        n = int(0.006 * SR)
+        out[i:i + n] += sfx.band(r.standard_normal(n), 2500, 7000) * np.hanning(n) * (0.5 + 0.5 * r.random())
+    return sfx.norm(out)
+
+
+def wing_whir(secs=0.4):
+    """The sulphur's wings shut: a soft papery whir, three beats."""
+    k = sfx.t(secs)
+    return sfx.norm(sfx.noise(secs, 400, 2400) * np.abs(np.sin(2 * np.pi * 7.5 * k)) * np.sin(np.pi * k / secs))
+
+
+def claw_scratch(secs=0.35, seed=43):
+    """The anole's claws on the altar stone: a quick dry scratch."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(secs * SR))
+    for t0 in (0.0, 0.07, 0.13, 0.2):
+        i = int(t0 * SR)
+        n = int(0.03 * SR)
+        out[i:i + n] += sfx.band(r.standard_normal(n), 1800, 6000) * np.hanning(n)
+    return sfx.norm(out)
+
+
+for name, x in [('bat_squeak', bat_squeak()), ('leaf_ticks', leaf_ticks()), ('wing_whir', wing_whir()),
+                ('claw_scratch', claw_scratch())]:
+    sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
+
 print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

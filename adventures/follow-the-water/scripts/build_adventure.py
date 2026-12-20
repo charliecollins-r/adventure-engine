@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import json, re
 from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
+from advkit import adventure as kit
 from advkit import voice as voicekit, floors, walk
 from lines import (OPENING, SMOKE_LINE, LAUNCH_LINE, FLASH_LINE, BOATMAN_LINE, WIN_LINE, WIN_NARRATOR, STANDIN_DIR, VOICE_PLAN)
 
@@ -305,33 +306,13 @@ ON_ENTER = {}
 
 
 def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), hide=True, fx=(), **spr):
-    """A creature that answers. `flee`: the path it takes when she reaches for it ([(x, y), ...], seconds, facing),
-    hidden at its end and put back by the room's on_enter; `fly`: another sprite (its flying or running sheet) shown at
-    its spot for the run instead of sliding its resting one. `hide=False`: it flies out of the picture and stays shown
-    there (a path that ends off the frame), so its visibility never changes: in a room where every move counts (the
-    reservoir's crocodile), a hidden creature is state the proof would carry everywhere after. `fx`: more effects on a
-    Hand (a sound for one that stays put, so the click is heard as well as read)."""
-    x, y = at
-    room = 'aguada_hill' if id.startswith('aguada_hill') else id.split('_')[0]
-    facing = 'left' if spr.get('flip') else 'right'
-    away = []
-    if flee:
-        path, secs, way = flee
-        runner = f'{id}_run' if fly else id
-        away = ([HIDE(id), SHOW(runner)] if fly else []) + [MOVE_OBJ(runner, path, secs, facing=way,
-                                                                     **({'hide_at_end': True} if hide else {}))]
-        ON_ENTER.setdefault(room, []).extend(
-            [SHOW(id), MOVE_OBJ(id, [at], 0, facing=facing)]
-            + ([HIDE(runner), MOVE_OBJ(runner, [at], 0, facing=facing)] if fly else []))
-    objs = [obj(id, name, desc, x, y, *size, [
-        I('look', SAY(look), in_place=True),
-        I('hand', [SAY(hand), *fx, *away], in_place=True),
-        I('talk', SAY(talk), in_place=True),
-    ], sprite=S(kind, pass_through=False, hit_min=hit, **spr), look_range=False, walk_to=False)]
-    if fly:
-        objs.append(prop(f'{id}_run', name, x, y, S(fly, pass_through=True, **({'flip': True} if spr.get('flip') else {})),
-                         visible=False))
-    return objs
+    """advkit.adventure.creature with this game's sheets: `kind` and `fly` name sheets in sprites/ (the resting one
+    clickable with a `hit_min` pad, the runner pass-through), and the reservoir's hill creatures live in aguada_hill.
+    `spr` passes on to the resting sheet (flip=True, sequence=[...], frame_sounds=...)."""
+    flip = {'flip': True} if spr.get('flip') else {}
+    return kit.creature(id, name, desc, at, look, hand, talk, S(kind, pass_through=False, hit_min=hit, **spr),
+                        on_enter=ON_ENTER, room='aguada_hill' if id.startswith('aguada_hill') else None, flee=flee,
+                        fly=S(fly, pass_through=True, **flip) if fly else None, size=size, hide=hide, fx=fx)
 
 
 def flutter(at, up=-1):
@@ -1657,14 +1638,16 @@ river_objs += [
 ]
 
 LIFE = {
-    # the crash: a hummingbird at the red heliconia (a joke)
+    # the crash: a hummingbird at the red heliconia (a joke). Round 13 (the Director): it hovers at the bracts of the
+    # right-hand pair at the foot of the room, darting between the two flowers (one stateless loop on a canvas whose
+    # top-left is painting pixel (52, 204): build_sprites.py hummer_loop; x = 2 * 52 + 45, y = 226 * 8 / 3)
     'crash': creature('crash_hummingbird', 'Hummingbird', 'A green hummingbird at the red flowers.', 'hummingbird',
-                      (128, 548),
+                      (149, 603),
                       "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing "
                       "still flies better than the Cub.",
                       "It's gone before my hand is up, at a speed I'd have liked on the way down.",
                       "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers.",
-                      flee=([(90, 500), (40, 420), (-30, 380)], 0.7, 'left'), hit=22, size=(20, 16)),
+                      flee=([(110, 540), (60, 470), (-40, 420)], 0.7, 'left'), hit=22, size=(20, 16)),
     'creek': [*butterfly('creek', MORPHO, (592, 285),
                          "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see "
                          "it from the air.",
@@ -1693,7 +1676,15 @@ LIFE = {
     'cave': frog('cave', (690, 440),
                  "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
                  "It hops back into the ferns, away from the dark. Sensible frog.",
-                 "After you. No? Thought not.", dx=40),
+                 "After you. No? Thought not.", dx=40) + creature(
+        # round 13: a second living thing in the room, a bat asleep under the arch's lip (painting pixel (234, 80),
+        # canvas 9x9), stateless: it answers from where it hangs and never leaves
+        'cave_bat', 'Bat', 'A little bat asleep under the arch.', 'bat', (477, 237),
+        "A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, "
+        "where the air moves.",
+        "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.",
+        "Goodnight. Or good morning, whichever it is for you.",
+        hit=22, size=(18, 18), fx=SFX('bat_squeak'), sequence=[0] * 24 + [1, 1, 1, 1, 0, 0, 1, 1] + [0] * 16 + [2, 2, 2]),
     'river': frog('river', (162, 440),
                   "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't "
                   "lick.",
@@ -1723,6 +1714,13 @@ hill_objs += butterfly('aguada_hill', SULPHUR, (312, 364),
                        "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
                        "It drifts off over the terrace's edge and down toward the water.",
                        "You can fly over the pond. Show-off.")
+# round 13: an anole doing push-ups on the altar's top (painting pixel (296, 146), canvas 14x6), stateless
+hill_objs += creature('aguada_hill_anole', 'Anole', 'A little green lizard on the altar stone.', 'anole', (606, 405),
+                      "An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever "
+                      "this place was built for, he's taken it over.",
+                      "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.",
+                      "Yes, your majesty. I'm only passing through.",
+                      hit=22, size=(28, 12), fx=SFX('claw_scratch'), sequence=[0] * 20 + [1, 2, 2, 1, 2, 2, 1] + [0] * 12)
 
 # the big ones: one creature with a job in each room that had none (the World Builder's list, round 12)
 # the canopy (a clue): a toucan on the branch beside her, looking west to the river
@@ -1755,31 +1753,43 @@ chicle_objs += creature('chicle_agouti', 'Agouti', 'A chestnut agouti by the fal
                         "in the same line of work.",
                         "One step toward it and it's off into the ferns with a zapote in its teeth.",
                         "Save some for me. It doesn't.",
-                        flee=([(300, 545), (150, 530), (-60, 520)], 1.1, 'left'), fly='agouti_run', flip=True, size=(46, 22))
+                        flee=([(300, 545), (150, 530), (-60, 520)], 1.1, 'left'), fly='agouti_run', flip=True, size=(46, 22),
+                        sequence=[0] * 14 + [1, 0, 1, 1, 0, 1] + [0] * 10)          # round 13: it nibbles
+# round 13: a sulphur resting on the red flowers behind the cauldron, opening and shutting its wings (stateless)
+chicle_objs += creature('chicle_sulphur', SULPHUR[1], SULPHUR[2], 'sulphur', (591, 299),
+                        "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a "
+                        "hot office.",
+                        "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be.",
+                        "You and me both, looking for something sweet.",
+                        size=(24, 16), fx=SFX('wing_whir'), sequence=[5] * 12 + [4, 0, 1, 0, 4] + [5] * 8)
 # the ruin (life): two coatis, tails up, walk in across the back of the plaza each time she comes, and root by the stair
-RUIN_COATIS = [('ruin_coati', (520, 482), 4.0), ('ruin_coati2', (602, 478), 4.6)]
-ruin_objs += [o for cid, at, _ in RUIN_COATIS for o in creature(
+RUIN_COATIS = [('ruin_coati', (520, 482), 4.0, [0] * 16 + [1, 1, 1, 0, 1, 1, 1] + [0] * 12 + [2, 0, 2]),
+               ('ruin_coati2', (602, 478), 4.6, [0] * 7 + [2, 0, 2] + [0] * 14 + [1, 1, 0, 1, 1] + [0] * 9)]
+ruin_objs += [o for cid, at, _, seq in RUIN_COATIS for o in creature(
     cid, 'Coatis', 'Two coatis rooting at the foot of the stair, tails straight up.', 'coati', at,
     "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own "
     "the place. They probably do.",
     "They trot off up the stair with their tails up, offended.",
     "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
     flee=([(at[0] - 20, 400), (at[0] - 30, 250), (at[0] - 10, 150)], 2.4, 'left'), fly='coati_walk', flip=True,
-    size=(40, 40))]
-for cid, at, secs in RUIN_COATIS:      # every visit they walk in from the east, tails up, and stop to root
+    size=(40, 40), sequence=seq)]                         # round 13: rooting (the snout down a row) and a tail flick
+for cid, at, secs, _ in RUIN_COATIS:      # every visit they walk in from the east, tails up, and stop to root
     ON_ENTER.setdefault('ruin', []).extend([HIDE(cid), SHOW(f'{cid}_run'), MOVE_OBJ(f'{cid}_run', [(1010, at[1] - 6)], 0, facing='left'),
                                            MOVE_OBJ(f'{cid}_run', [at], secs, facing='left', hide_at_end=True,
                                                     then=[SHOW(cid)])])
-# the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs")
-pool_objs += [o for pid, at, fl in (('pool_peccary', (752, 506), False), ('pool_peccary2', (806, 512), True))
+# the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), on the sand bank right of
+# the water since round 13 (the Polish Lead: they stood on the moss rock), rooting (their idle frame: the snout down)
+POOL_PECCARIES = (('pool_peccary', (700, 540), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
+                  ('pool_peccary2', (750, 526), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
+pool_objs += [o for pid, at, fl, seq in POOL_PECCARIES
               for o in creature(
     pid, 'Peccaries', 'Two collared peccaries at the far edge of the pool.', 'peccary', at,
     "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat "
     "from here.",
     "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
     "Leave me a jobo or two. They don't look up. That's a no.",
-    flee=([(at[0] + 60, at[1] - 30), (at[0] + 220, at[1] - 70)], 1.6, 'right'), fly='peccary_trot', flip=fl,
-    size=(36, 26))]
+    flee=([(785, 512), (880, 498), (1000, 490)], 1.6, 'right'), fly='peccary_trot', flip=fl,
+    size=(36, 26), sequence=seq)]
 # the river (a vista): two egrets fishing the shallows, gone when the fire catches (EGRETS_OFF, the driftwood)
 RIVER_EGRETS = [('river_egret', (500, 432)), ('river_egret2', (630, 420))]
 river_objs += [o for eid, at in RIVER_EGRETS for o in (
@@ -1814,7 +1824,18 @@ swath_objs += creature('swath_vulture', 'Vulture', 'A black vulture on a snapped
                        "woman with no water: he's done the sums. I'll keep my bamboo full.",
                        "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.",
                        "Not today. He looks unconvinced.",
-                       flee=([(700, 180), (820, 90), (1020, 40)], 2.4, 'right'), fly='vulture_fly', size=(30, 40))
+                       flee=([(700, 180), (820, 90), (1020, 40)], 2.4, 'right'), fly='vulture_fly', size=(30, 40),
+                       sequence=[0] * 18 + [1, 1, 1, 1, 1] + [0] * 12 + [2, 2, 2])   # round 13: a head turn, a hunch
+# round 13: leafcutter ants in file along the fallen log's top edge (build_sprites.py ant_file reads the edge off the
+# painting; canvas top-left painting pixel (322, 157), 27x14), stateless
+swath_objs += creature('swath_ants', 'Leafcutter ants', 'Leafcutter ants in file along the fallen log.', 'ants',
+                       (671, 456),
+                       "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf "
+                       "over its head like a sail. They know exactly where they're going.",
+                       "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave "
+                       "them to it.",
+                       "Carry on. Somebody round here knows the way home.",
+                       size=(54, 26), fx=SFX('leaf_ticks'))
 # the egrets lift off the bar as the fire catches (both ways of lighting it), and the agouti bolts when she stoops for
 # a zapote (it slides off on its resting frame if she reaches for the fruit first; already gone, nothing shows)
 for o in river_objs:
@@ -2467,11 +2488,14 @@ adventure = {
                  # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
                  'opening': {'reason': "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
                              'max_seconds': 42, 'max_lines': 7},
-                 'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
-                                           "(1,238 credits, the whole budget); her other lines are subtitles",
-                                   'tito': "his greeting and six answers are voiced; the rest are subtitles",
+                 # round 13: design.md's opening section is checked against setting.intro_scenes (tools/lint/design-opening.mjs)
+                 'design_opening': True,
+                 # what is still captions (round 13: every speaker but Nell is fully voiced; 491 of 570 lines)
+                 'voice_pending': {'hero': "every line on the way is voiced (Jessica Anne Bogart, Dec 19 2026); the round 12 "
+                                           "and 13 creature lines and the finale's \"Here! Over here!\" are captions until "
+                                           "the Dec 30 reset",
                                    'narrator': "David reads the opening, every death card and the win card's close; nothing else is his",
-                                   'catch-alls': "the catch-alls are subtitles"}},
+                                   'catch-alls': "the catch-alls are captions until the Dec 30 reset"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
         'made_by': 'an AI agent, plus some human love',

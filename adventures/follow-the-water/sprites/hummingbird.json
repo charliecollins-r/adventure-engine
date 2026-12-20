@@ -1,8 +1,8 @@
 {
   "file": "sprites/hummingbird.png",
-  "frame_width": 9,
-  "frame_height": 8,
-  "columns": 2,
+  "frame_width": 45,
+  "frame_height": 22,
+  "columns": 34,
   "rows": 1,
   "frame_rate": 8,
   "scale": 2.0

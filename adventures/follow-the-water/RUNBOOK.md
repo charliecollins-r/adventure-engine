@@ -6,7 +6,7 @@ Every picture was made by the agent through the Gemini API (scripts/prompts/pict
 
 ## 1. Nell's silent lines (written since the batch)
 
-**67 lines, one take each. Prompt:**
+**79 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -44,40 +44,52 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 31. [dry, warm, matter-of-fact] A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.
 32. [dry, warm, matter-of-fact] It hops back into the ferns, away from the dark. Sensible frog.
 33. [dry, warm, matter-of-fact] After you. No? Thought not.
-34. [dry, warm, matter-of-fact] Here! Over here!
-35. [dry, warm, matter-of-fact] Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.
-36. [dry, warm, matter-of-fact] I clap from the bar. One croaks back like a rusty gate and goes on fishing.
-37. [dry, warm, matter-of-fact] Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.
-38. [dry, warm, matter-of-fact] A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.
-39. [dry, warm, matter-of-fact] It plops into the river and goes off downstream, the lucky thing.
-40. [dry, warm, matter-of-fact] If you see a boat, wave.
-41. [dry, warm, matter-of-fact] Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.
-42. [dry, warm, matter-of-fact] I clap. They clack their teeth at me and trot off into the roots. Points to them.
-43. [dry, warm, matter-of-fact] Leave me a jobo or two. They don't look up. That's a no.
-44. [dry, warm, matter-of-fact] A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire.
-45. [dry, warm, matter-of-fact] It flickers away over the water and is gone into the green.
-46. [dry, warm, matter-of-fact] Show me how you do that flash. I've a mirror and nobody to aim it at.
-47. [dry, warm, matter-of-fact] A frog sitting where the cold water spills out of the pool. The best seat in the house.
-48. [dry, warm, matter-of-fact] It's off the stone and into the outflow with a plop.
-49. [dry, warm, matter-of-fact] Don't get up. It doesn't.
-50. [dry, warm, matter-of-fact] A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full.
-51. [dry, warm, matter-of-fact] Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.
-52. [dry, warm, matter-of-fact] Not today. He looks unconvinced.
-53. [dry, warm, matter-of-fact] An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work.
-54. [dry, warm, matter-of-fact] One step toward it and it's off into the ferns with a zapote in its teeth.
-55. [dry, warm, matter-of-fact] Save some for me. It doesn't.
-56. [dry, warm, matter-of-fact] Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.
-57. [dry, warm, matter-of-fact] They trot off up the stair with their tails up, offended.
-58. [dry, warm, matter-of-fact] Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.
-59. [dry, warm, matter-of-fact] A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.
-60. [dry, warm, matter-of-fact] It goes off over the reeds, well clear of the pond.
-61. [dry, warm, matter-of-fact] Keep away from the edge. Both of us.
-62. [dry, warm, matter-of-fact] A frog on the reeds, very still. Everything here is very still. I don't like it.
-63. [dry, warm, matter-of-fact] It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.
-64. [dry, warm, matter-of-fact] Anything big down there? It isn't saying.
-65. [dry, warm, matter-of-fact] A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.
-66. [dry, warm, matter-of-fact] It drifts off over the terrace's edge and down toward the water.
-67. [dry, warm, matter-of-fact] You can fly over the pond. Show-off.
+34. [dry, warm, matter-of-fact] A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, where the air moves.
+35. [dry, warm, matter-of-fact] I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.
+36. [dry, warm, matter-of-fact] Goodnight. Or good morning, whichever it is for you.
+37. [dry, warm, matter-of-fact] Here! Over here!
+38. [dry, warm, matter-of-fact] Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.
+39. [dry, warm, matter-of-fact] I clap from the bar. One croaks back like a rusty gate and goes on fishing.
+40. [dry, warm, matter-of-fact] Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.
+41. [dry, warm, matter-of-fact] A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.
+42. [dry, warm, matter-of-fact] It plops into the river and goes off downstream, the lucky thing.
+43. [dry, warm, matter-of-fact] If you see a boat, wave.
+44. [dry, warm, matter-of-fact] Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.
+45. [dry, warm, matter-of-fact] I clap. They clack their teeth at me and trot off into the roots. Points to them.
+46. [dry, warm, matter-of-fact] Leave me a jobo or two. They don't look up. That's a no.
+47. [dry, warm, matter-of-fact] A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire.
+48. [dry, warm, matter-of-fact] It flickers away over the water and is gone into the green.
+49. [dry, warm, matter-of-fact] Show me how you do that flash. I've a mirror and nobody to aim it at.
+50. [dry, warm, matter-of-fact] A frog sitting where the cold water spills out of the pool. The best seat in the house.
+51. [dry, warm, matter-of-fact] It's off the stone and into the outflow with a plop.
+52. [dry, warm, matter-of-fact] Don't get up. It doesn't.
+53. [dry, warm, matter-of-fact] A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full.
+54. [dry, warm, matter-of-fact] Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.
+55. [dry, warm, matter-of-fact] Not today. He looks unconvinced.
+56. [dry, warm, matter-of-fact] Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf over its head like a sail. They know exactly where they're going.
+57. [dry, warm, matter-of-fact] Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it.
+58. [dry, warm, matter-of-fact] Carry on. Somebody round here knows the way home.
+59. [dry, warm, matter-of-fact] An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work.
+60. [dry, warm, matter-of-fact] One step toward it and it's off into the ferns with a zapote in its teeth.
+61. [dry, warm, matter-of-fact] Save some for me. It doesn't.
+62. [dry, warm, matter-of-fact] A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office.
+63. [dry, warm, matter-of-fact] My hand comes near and its wings whir. I'd only knock the petals off. I leave it be.
+64. [dry, warm, matter-of-fact] You and me both, looking for something sweet.
+65. [dry, warm, matter-of-fact] Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.
+66. [dry, warm, matter-of-fact] They trot off up the stair with their tails up, offended.
+67. [dry, warm, matter-of-fact] Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.
+68. [dry, warm, matter-of-fact] A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.
+69. [dry, warm, matter-of-fact] It goes off over the reeds, well clear of the pond.
+70. [dry, warm, matter-of-fact] Keep away from the edge. Both of us.
+71. [dry, warm, matter-of-fact] A frog on the reeds, very still. Everything here is very still. I don't like it.
+72. [dry, warm, matter-of-fact] It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.
+73. [dry, warm, matter-of-fact] Anything big down there? It isn't saying.
+74. [dry, warm, matter-of-fact] A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.
+75. [dry, warm, matter-of-fact] It drifts off over the terrace's edge and down toward the water.
+76. [dry, warm, matter-of-fact] You can fly over the pond. Show-off.
+77. [dry, warm, matter-of-fact] An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.
+78. [dry, warm, matter-of-fact] My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.
+79. [dry, warm, matter-of-fact] Yes, your majesty. I'm only passing through.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -250,6 +262,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "After you. No? Thought not."
  },
  {
+  "take": "audio/voice/source/nell_rest/a_little_bat_hung.mp3",
+  "clip": "a_little_bat_hung",
+  "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, where the air moves."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_reach_up_and.mp3",
+  "clip": "i_reach_up_and",
+  "text": "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/goodnight_or_good_morning.mp3",
+  "clip": "goodnight_or_good_morning",
+  "text": "Goodnight. Or good morning, whichever it is for you."
+ },
+ {
   "take": "audio/voice/source/nell_rest/here_over_here.mp3",
   "clip": "here_over_here",
   "text": "Here! Over here!"
@@ -345,6 +372,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "Not today. He looks unconvinced."
  },
  {
+  "take": "audio/voice/source/nell_rest/leafcutter_ants_in_single.mp3",
+  "clip": "leafcutter_ants_in_single",
+  "text": "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf over its head like a sail. They know exactly where they're going."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/leafcutters_bite_i_hold.mp3",
+  "clip": "leafcutters_bite_i_hold",
+  "text": "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/carry_on_somebody_round.mp3",
+  "clip": "carry_on_somebody_round",
+  "text": "Carry on. Somebody round here knows the way home."
+ },
+ {
   "take": "audio/voice/source/nell_rest/an_agouti_a_sort.mp3",
   "clip": "an_agouti_a_sort",
   "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work."
@@ -358,6 +400,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "take": "audio/voice/source/nell_rest/save_some_for_me.mp3",
   "clip": "save_some_for_me",
   "text": "Save some for me. It doesn't."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_on_2.mp3",
+  "clip": "a_yellow_butterfly_on_2",
+  "text": "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/my_hand_comes_near.mp3",
+  "clip": "my_hand_comes_near",
+  "text": "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/you_and_me_both.mp3",
+  "clip": "you_and_me_both",
+  "text": "You and me both, looking for something sweet."
  },
  {
   "take": "audio/voice/source/nell_rest/two_coatis_rooting_round.mp3",
@@ -405,8 +462,8 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "Anything big down there? It isn't saying."
  },
  {
-  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_on_2.mp3",
-  "clip": "a_yellow_butterfly_on_2",
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_on_3.mp3",
+  "clip": "a_yellow_butterfly_on_3",
   "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile."
  },
  {
@@ -418,6 +475,21 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "take": "audio/voice/source/nell_rest/you_can_fly_over.mp3",
   "clip": "you_can_fly_over",
   "text": "You can fly over the pond. Show-off."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/an_anole_on_the.mp3",
+  "clip": "an_anole_on_the",
+  "text": "An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/my_hand_comes_near_2.mp3",
+  "clip": "my_hand_comes_near_2",
+  "text": "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/yes_your_majesty_i.mp3",
+  "clip": "yes_your_majesty_i",
+  "text": "Yes, your majesty. I'm only passing through."
  }
 ]
 ```

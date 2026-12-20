@@ -2,8 +2,8 @@
   "file": "sprites/coati.png",
   "frame_width": 19,
   "frame_height": 20,
-  "columns": 1,
+  "columns": 3,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 4,
   "scale": 2.0
 }

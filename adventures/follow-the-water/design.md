@@ -202,31 +202,39 @@ the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the
 2026, the stela and the reservoir's bank; the view north and the altar on the terrace across the reservoir, Dec 19
 2026) as `bonus: true` points.
 
-## The intro (about 20 s, `setting.intro_scenes`)
+## The intro (about 40 s, `setting.intro_scenes`)
 
 The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Since
 Dec 19 2026 (the owner: "a kind of back story/lead in with a few lines so that it's not going in cold … a couple scenes
-in the intro that blend together like a movie", a homage to Sierra) it is the platform's model opening: three scenes
-joined by dissolves and five lines read by the platform narrator (Older Joe; captions until his takes, wired to
-`audio/voice/intro_narr_01`-`05.mp3`):
+in the intro that blend together like a movie", a homage to Sierra) it is the platform's model opening, and since round
+11 (Dec 20 2026) it runs longer than the 20-30 s bar on the owner's word, so Pruitt's rule is said in the narrator's
+voice (`metadata.lint.opening`: up to 42 s and 7 lines). Four scenes joined by dissolves and seven lines read by the
+platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
 
 1. **Flores at dawn** (`backgrounds/strip.webp`, one Gemini call, $0.067, drawn with the valley attached): the island
    town across Lake Petén Itzá, the shed and the cart of mail sacks. The Cub runs up, rolls east along the strip and
    climbs out over the lake (`audio/intro_takeoff.mp3`). *"Flores, in the Petén. March, 1953."* *"Twice a week, Nell
    Ferris flew the mail over the Maya Mountains."* Dissolve (1.4 s).
-2. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
+2. **The mountains** (`backgrounds/mountains.webp`): the Cub small over the ridges, the camera pushing in so it stays
+   in frame to the dissolve. *"Two years before, at the jungle school in Panama, a sergeant named Pruitt had drilled
+   one rule into her."* *"If you come down in the trees, find water, and follow it. Streams find rivers. Rivers find
+   people."* Dissolve (1.4 s).
+3. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
    (the sheet's stopped-propeller frame flickers in), dies; a nose-down copy dives into the trees just west of the fig;
-   the crash, a shake, leaves thrown up, birds flushed out, a column of smoke. *"Two hundred miles of trees. One
-   engine."* (the joke lands on the cough) *"It picked a poor place to quit."* The smoke column dissolves (1.3 s)
-   into the smoke off the cowling on the same spot of the frame: a match dissolve.
-3. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing. *"She walked away from it.
-   Mostly. The rest is up to you."* It cuts (`transition: "cut"`) onto the same room as play begins, and her first
-   voiced line follows.
+   the crash, a shake, egrets flushed out of the trees, and the smoke: the rooms' own particle system, round puffs
+   that grow as they rise, born one by one after the crash. *"Two hundred miles of trees. One engine."* (the joke lands
+   on the cough) *"It picked a poor place to quit."* The smoke dissolves (1.3 s) into the smoke off the cowling on the
+   same spot of the frame: a match dissolve.
+4. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing. *"The rest is up to you."*
+   It cuts (`transition: "cut"`) onto the same room as play begins, and her first voiced line follows.
 
-Sounds by code (`scripts/make_intro_audio.py`); tested in the browser by `scripts/playthrough/intro.cjs`. The same
-narrator reads the ten death cards and closes the win card after Nell's own line: *"And that is how Nell Ferris
-followed the water out of the Maya Mountains. Thank you for flying with her."* (an epilogue part with `narrator: true`,
-clip `audio/voice/win_narr.mp3`). Every narrator line is in `docs/voice/narrator_batch.json`.
+Sounds by code (`scripts/make_intro_audio.py`); timed in the browser by `scripts/playthrough/intro.cjs` (it reads the
+scenes from the adventure). The same narrator reads the thirteen death cards and closes the win card after Nell's own
+line: *"And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her."* (an
+epilogue part with `narrator: true`, clip `audio/voice/win_narr.mp3`). Every narrator line is in
+`docs/voice/narrator_batch.json`. This section is checked against `setting.intro_scenes` by the validator
+(`metadata.lint.design_opening`, `tools/lint/design-opening.mjs`: the scene count, the numbered list, the line count
+and the length): rewrite it from the game when the opening changes.
 
 ## Engine features shown
 
@@ -236,8 +244,40 @@ smoke, river glitter), `lighting_variants` (the camp fire, the torch in the cave
 in every room, `music_variants` (cave, finale), `camera_drift` (the canopy), `move_object` (the falling mirror, the
 launch), `sprite.glow` (the two fires only: never on items or pickups), `play_pose` with steps (the deed lands on the
 blade's down stroke), `sequence` (the climax), `show_dialogue` with choices, `character.object_id` (eating and drinking:
-use the item on her), a traverse out at the end (she walks to the launch). Small life drawn by code on the game grid:
-morpho and sulphur butterflies resting on flowers, a red-eyed tree frog that blinks (two in every walking room).
+use the item on her), a traverse out at the end (she walks to the launch), `play_pose` with `sprite_set` steps (every
+death's own one-off animation where she stands, her wave at the finale: her arm swung four pixels either side at the
+hand, at 6 fps, twice), intro emitters (the opening's smoke is the rooms' particle system), `traverse.route_facing`
+and `tether.only_with_anchor` (the gully crossing in beats), `sprite.sequence` (every resting creature's idle: mostly
+its rest frame, now and then a head dipped, a tail flicked, a wing let out), and `advkit.adventure.creature` (below).
+Small life drawn by code on the game grid: morpho and sulphur butterflies resting on flowers, a red-eyed tree frog that
+blinks, a hummingbird darting between two heliconias, a bat, leafcutter ants and an anole; at least two moving things in
+every walking room (Ground Rule 13).
+
+## The creatures (round 12, the World Builder: "one creature with a job in each quiet room"; round 13: none a statue)
+
+Each answers Look, Hand and Talk where Nell stands (`in_place`, no walk up a tree), built with
+`advkit.adventure.creature`. Those that leave on a Hand go along a `move_object` path, hidden at its end, and the room's
+`on_enter` puts them back the next time she comes in; the rest stay and answer with a sound. Nothing on the way to the
+win reads them, so they add no state to the proof (the reservoir's two change none at all: there every move counts).
+Their words are captions until a voice batch.
+
+| Room | Creature | Job | Its idle (`sprite.sequence`) | A Hand |
+| --- | --- | --- | --- | --- |
+| crash | hummingbird | a joke | hovers at the right-hand pair of heliconias, darting from one flower to the other | darts off left |
+| creek | blue morpho, tree frog | a clue (frogs mean water) | flaps; blinks | flies up; hops off |
+| falls | kingfisher, sulphur | a clue (where the water goes) | dives down the falls and back | (the kingfisher: no); flies off |
+| fig | sulphur | a joke | flaps | flies up the trunk |
+| canopy | keel-billed toucan | a clue (it looks west, to the river) | shifts its weight | hops and flies west |
+| trail | sulphur | a clue (salt where people live) | flaps | flies round the shelter |
+| ridge | two howler monkeys | a clue (big trees grow by water) | roar now and then | roar back (a sound) |
+| cave | tree frog, bat | a warning (nothing goes further in without a light; the bat sleeps where the air moves) | blinks; lets out a wing, turns its head | hops off; squeaks (a sound) |
+| river | tree frog, two egrets | a vista | blinks; fish | hops in; one croaks (a sound); they fly when the fire catches |
+| pool | blue morpho, tree frog, two peccaries | a joke (the pigs that eat the jobos) | flaps; blinks; the peccaries root on the sand bank, snouts down a row | flies; hops; trot off into the roots |
+| swath | vulture, leafcutter ants | a warning (keep the bamboo full); a vista | turns its head, hunches a wing; the ants walk the fallen log | flies off, back next visit; leaf scraps tick (a sound) |
+| chicle | agouti, sulphur | a joke (the same line of work) | nibbles; opens and shuts its wings on the red flowers | bolts with a zapote; wings whir (a sound) |
+| ruin | two coatis | life | walk in from the east each visit, then root and flick their tails | trot off up the stair |
+| aguada | blue morpho, tree frog | a warning (the crocodile) | flaps; blinks | flies out of the frame, still shown; peeps (a sound) |
+| aguada_hill (the Old Steps) | sulphur, anole | a joke (the altar's new king) | flaps; push-ups with its red dewlap out | flies off; claws scratch (a sound) |
 
 ## Engine requests
 
@@ -257,6 +297,12 @@ None so far. Eating and drinking use `character.object_id` (a click on the hero 
 | 31 | the opening's valley (Dec 18 2026) | 3.1 flash | 0.067 |
 | 32-36 | the five side views (Dec 18 2026), each with the crash attached, each first try on the 2.865 grid | 3.1 flash | 0.335 |
 | | **Spent** | | **about 2.47** of the 5.00 cap (the side views: 0.34 of their 1.00 cap) |
+
+Since then (Dec 19-20 2026): the opening's Flores strip and mountains, the deaths' five sheets, the vulture, the
+crocodile's strike and the round 12 creature sheet: in all 55 pictures, about US$3.74 (`total_usd_est` in
+`scripts/prompts/pictures.json`). Round 13 made none: the creatures' idle frames, the hummingbird's loop, the bat, the
+ants, the anole and the wave are drawn in code from the sheets already made (`build_sprites.py` `nudge()`,
+`hummer_loop()`, `ant_file()`, `wave_arm()`).
 
 The sprite sheets were not re-made for 480x270: they were drawn far finer than the game reads them (Nell is 125-170
 drawn blocks tall; the game reads her 87), so `build_sprites.py` reads the same sheets again at the finer step.
@@ -281,20 +327,18 @@ Stand-ins by code (`tools/chiptune.py`, `tools/sfx.py`): a jungle theme (marimba
 a cave variant, a river finale; beds: jungle (insects, synthesised bird calls), creek, falls, cave drips, river; effects
 for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch engine, mirror flash).
 
-## Voices (ElevenLabs, Eleven v4; 1,238 credits of the 1,250 budget)
+## Voices (ElevenLabs, Eleven v4)
 
-Cast after a one-line s/sh/th/r test each (clear diction, no lisp): **Nell** "Heather Arrington" (35 credits for the
-test), **Don Tito** "Luis - Narrator" (36), **the boatman** "Ernesto" (24). Then one generation per take, never retried,
-cut at the take's word timings (`scripts/voice_takes.json`, installed by `tools/advkit/voice.py` at -16 LUFS):
+The first pass (Dec 16 2026, 1,238 credits) was a placeholder cast; on Dec 19 2026 the owner cast the game from a
+casting page (2-3 candidates per speaker, each reading that character's real lines) and every line was recorded:
+**Nell** "Jessica Anne Bogart", **Don Tito** "Paul Urbina", **the boatman** "Pedro", and the platform narrator
+**David** (the opening, every death card and the win card's close). One generation per take, never retried, cut at
+the take's word timings and installed by `tools/advkit/voice.py` at -16 LUFS (attached by exact text from
+`audio/voice/voices.json`).
 
-| Take | Lines | Credits |
-| --- | --- | --- |
-| Nell | the opening (3), the fire catching, the mirror back, the smoke, the launch, the flash, the win | 551 |
-| Tito | his greeting, the river answer and the ocote, fire, water, the gully, the rescue, his goodbye | 549 |
-| The boatman | his one shouted line (radio-ish band-pass and a little echo across the water) | 43 |
-
-Still subtitles: Nell's other lines (looks, item answers, hints), Tito's monkey, "walk me out" and item answers, and
-the catch-alls (`metadata.lint.voice_pending`).
+Now 491 of 570 different lines are voiced (`python3 tools/advkit/voice.py --report adventure.json`). Still captions
+until the next voice batch (the credits reset on Dec 30 2026), all of them Nell's: the round 12 and 13 creature lines
+(78), the finale's "Here! Over here!", and the catch-alls (`metadata.lint.voice_pending`).
 
 ## Painted facts (480x270 rooms, what the script relies on)
 

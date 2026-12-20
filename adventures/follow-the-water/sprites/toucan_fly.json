@@ -1,7 +1,7 @@
 {
   "file": "sprites/toucan_fly.png",
   "frame_width": 28,
-  "frame_height": 26,
+  "frame_height": 28,
   "columns": 2,
   "rows": 1,
   "frame_rate": 6,

@@ -1,9 +1,9 @@
 {
   "file": "sprites/peccary.png",
   "frame_width": 17,
-  "frame_height": 12,
-  "columns": 1,
+  "frame_height": 13,
+  "columns": 2,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 4,
   "scale": 2.0
 }

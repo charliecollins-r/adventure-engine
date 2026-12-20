@@ -318,25 +318,42 @@ for name, piece in zip(POSE_NAMES, ps):
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
-def sway_arm(cell, lean):
-    """The reach_high cell with the raised arm above her head leaned `lean` whole pixels at the hand (rows sheared,
-    0 at the head's top): a wave drawn from the one frame, crisp, nothing resampled."""
+def wave_arm(cell, d):
+    """The reach_high cell with its raised forearm swung `d` whole pixels at the hand (round 13, the Director: the
+    old shear leaned only the rows above her hair, a pixel or two). The arm is the rightmost run in each row that
+    stands apart from the head; every row of it from the hand down to the shoulder (the last row it stands apart)
+    shifts round(d * share), the share 1 at the hand and 0 at the shoulder, so it swings from the shoulder in whole
+    pixels, nothing resampled. Rows where it meets the body don't move."""
     al = cell[..., 3] > 0
-    rows = [np.nonzero(r)[0] for r in al]
-    top = next(y for y, r in enumerate(rows) if len(r))
-    head = next(y for y, r in enumerate(rows) if len(r) and r[-1] - r[0] > 10)   # the hair: wider than an arm
-    pad = abs(lean)
+    arm = []                                       # (y, x0, x1): the arm's own run in each row, top down
+    for y, r in enumerate(al):
+        xs = np.nonzero(r)[0]
+        if not len(xs):
+            if arm:
+                break
+            continue
+        gaps = np.nonzero(np.diff(xs) > 1)[0]
+        if not len(gaps) and xs[-1] - xs[0] > 10:
+            break                                  # the arm has joined the shoulder (a run wider than an arm)
+        x0 = xs[gaps[-1] + 1] if len(gaps) else xs[0]
+        arm.append((y, x0, xs[-1] + 1))
+    pad = abs(d) + 1
     out = np.pad(cell, ((0, 0), (pad, pad), (0, 0)))
-    for y in range(top, head):
-        d = round(lean * (head - y) / max(1, head - top))
-        out[y] = np.roll(out[y], d, axis=0)
+    top, bot = arm[0][0], arm[-1][0]
+    for y, x0, x1 in arm:
+        k = round(d * (bot - y) / max(1, bot - top))
+        run = out[y, x0 + pad:x1 + pad].copy()
+        out[y, x0 + pad:x1 + pad] = 0
+        out[y, x0 + pad + k:x1 + pad + k] = run
     return out
 
 
-# the finale's wave (round 12, Film Director): a hero set played where she stands as the boatman calls, her arm up
-# (reach_high) waving back and forth twice, feet on one point, facing the river (right)
-wave, WW, WH = S.cells([sway_arm(POSE_CELLS['reach_high'], d) for d in (-3, 4)], anchor='feet', pad=1)
-save([[wave[0], wave[1], wave[0], wave[1]]], 'nell_wave', frame_rate=3, loop=False, directions=['right'])
+# the finale's wave (round 12, Film Director; round 13: a real wave): a hero set played where she stands as the
+# boatman calls, her arm up (reach_high) swinging four pixels either side at the hand, at 6 fps, twice over and
+# back to the middle, feet on one point, facing the river (right)
+wave, WW, WH = S.cells([wave_arm(POSE_CELLS['reach_high'], d) for d in (-4, 0, 4)], anchor='feet', pad=1)
+WAVE_ORDER = [1, 2, 1, 0, 1, 2, 1, 0, 1]           # middle, right, middle, left ... twice, ending in the middle
+save([[wave[i] for i in WAVE_ORDER]], 'nell_wave', frame_rate=6, loop=False, directions=['right'])
 POSES['wave'] = {'frame_width': WW, 'frame_height': WH}
 
 
@@ -1359,32 +1376,76 @@ def feet_pad(cells, w=None, hgt=None):
 
 
 def bob(cell, up=1):
-    """The same cell lifted `up` pixels (a hover, a trot's bounce): one row of air below it."""
+    """The same cell lifted `up` pixels (a hover, a trot's bounce): one row of air below it. The cell needs `up` empty
+    rows on top (headroom()): round 13's Polish Lead found the toucan's and the peccary's lifted frames cut at the top."""
+    assert not cell[:up, :, 3].any(), 'bob() would cut the top off: give the cell headroom() first'
     a = np.zeros_like(cell)
     a[:-up] = cell[up:]
     return a
 
 
-TOUCAN, TOUCAN_HOP = feet_pad(creature(['toucan', 'toucan_hop'], 26))
+def headroom(cells, n=1):
+    """Cells with `n` empty rows on top, so a bob() keeps every pixel (the feet stay on the frame's foot)."""
+    return [np.pad(c, ((n, 0), (0, 0), (0, 0))) for c in cells]
+
+
+def nudge(cell, box, dx=0, dy=0, keep=False):
+    """An idle frame from the resting one (round 13, the World Builder: "the creatures are statues"): the pixels in
+    `box` (x0, y0, x1, y1) moved dx, dy whole pixels, pasted over what's around them, nothing resampled. A head
+    dipped a row to root or nibble, a tail tip flicked, a head turned. keep=True leaves the old pixels under the moved
+    ones (a wing lifted a row stretches rather than leaving a gap at its foot)."""
+    x0, y0, x1, y1 = box
+    a = cell.copy()
+    part = cell[y0:y1, x0:x1].copy()
+    if not keep:
+        a[y0:y1, x0:x1] = 0
+    S.paste(a, part, x0 + dx, y0 + dy)
+    return a
+
+
+def hummer_loop(bird, w=45, h=22, a=(1, 12), b=(32, 5)):
+    """The crash room's hummingbird (round 13, the Director: "a hummingbird on the ferns, nowhere near a flower"):
+    one loop on a canvas laid over the right-hand pair of red heliconias at the foot of the crash room (its top-left
+    at painting pixel (52, 204), build_adventure.py places it there): hovering at the small flower's bracts facing
+    right (a), darting over the tall flower's tip to hover at its far side facing left (b), and back. A hover is the
+    bird bobbing a pixel; the dart arcs over the bracts. Stateless: no move_object, so it adds nothing to the proof."""
+    flip = S.mirror(bird)
+
+    def at(cell, x, y):
+        c = np.zeros((h, w, 4), np.uint8)
+        S.paste(c, cell, x, y)
+        return c
+
+    hover = lambda cell, x, y: [at(cell, x, y - (i % 2)) for i in range(14)]
+    dart = [(8, 7), (17, 2), (27, 1)]
+    return (hover(bird, *a) + [at(bird, x, y) for x, y in dart] + hover(flip, *b)
+            + [at(flip, x, y) for x, y in dart[::-1]])
+
+
+# the resting sheets are idle sheets (round 13): frame 0 the rest, the others a head or a tail moved a pixel
+# (nudge()); build_adventure.py plays them as a slow sprite.sequence, mostly the rest frame, so each one breathes
+TOUCAN, TOUCAN_HOP = headroom(feet_pad(creature(['toucan', 'toucan_hop'], 26)), 2)
 save([TOUCAN] * 9 + [bob(TOUCAN)], 'toucan', frame_rate=4)                 # it shifts its weight now and then
 save([TOUCAN_HOP, bob(TOUCAN_HOP, 2)], 'toucan_fly', frame_rate=6)
 HOWL, ROAR = feet_pad(creature(['howler', 'howler_roar'], 20))
 save([HOWL, ROAR], 'howler', frame_rate=4)                                  # sprite.sequence picks when it roars
-AGOUTI, AGOUTI_RUN = feet_pad(creature(['agouti', 'agouti_run'], 11))
-save([AGOUTI], 'agouti', frame_rate=0)
+AGOUTI, AGOUTI_RUN = headroom(feet_pad(creature(['agouti', 'agouti_run'], 11)))
+save([AGOUTI, nudge(AGOUTI, (13, 1, 19, 8), dy=1)], 'agouti', frame_rate=4)  # it nibbles: the head down a row
 save([AGOUTI_RUN, bob(AGOUTI_RUN)], 'agouti_run', frame_rate=10)
 COATI = feet_pad(creature(['coati_a', 'coati_b', 'coati_c'], 20))
-save([COATI[0]], 'coati', frame_rate=0)
+save([COATI[0], nudge(COATI[0], (13, 9, 19, 15), dy=1), nudge(COATI[0], (0, 0, 4, 6), dx=1)], 'coati',
+     frame_rate=4)                                                           # the snout down to root; the tail tip
 save([COATI[1], COATI[0], COATI[2], COATI[0]], 'coati_walk', frame_rate=6)
-PECCARY, = creature(['peccary'], 12)
-save([PECCARY], 'peccary', frame_rate=0)
+PECCARY, = headroom(creature(['peccary'], 12))
+save([PECCARY, nudge(PECCARY, (13, 1, 17, 9), dy=1)], 'peccary', frame_rate=4)   # rooting: the snout down a row
 save([PECCARY, bob(PECCARY)], 'peccary_trot', frame_rate=8)
-EGRET, = creature(['egret'], 22)
+EGRET, = headroom(creature(['egret'], 22))
 save([EGRET] * 7 + [bob(EGRET)], 'egret', frame_rate=2)
 HUMMER, = creature(['hummingbird'], 8)
-save([HUMMER, bob(HUMMER)], 'hummingbird', frame_rate=8)                    # hovering at the flower
+save(hummer_loop(HUMMER), 'hummingbird', frame_rate=8)                       # feeding at two heliconia bracts
 VULTURE, = creature(['vulture_perch'], 18)
-save([VULTURE], 'vulture_perch', frame_rate=0)
+save([VULTURE, nudge(VULTURE, (6, 0, 12, 3), dx=-1), nudge(VULTURE, (0, 3, 7, 12), dy=-1, keep=True)], 'vulture_perch',
+     frame_rate=4)                                                           # it turns its head; it hunches a wing
 save(feet_pad([read(vu_rgb, vu[0], h(vu[3]) / 14), read(vu_rgb, vu[1], h(vu[3]) / 14)]), 'vulture_fly', frame_rate=4)  # the dry-out's vulture, at the perched one's size
 
 # the egrets lifting off the bar when the fire catches: a white egret in flight, wings up and down, neck folded and
@@ -1424,6 +1485,64 @@ def kf_at(cell, down):
 KF_LOOP = ([kf_at(KF, 0)] * 40 + [kf_at(KF_DIVE, d) for d in (2, 14, 34, 62, 96)] + [kf_at(KF, None)] * 12
            + [kf_at(KF_RISE, d) for d in (54, 18)] + [kf_at(KF, 0)])
 save(KF_LOOP, 'kingfisher_dive', frame_rate=10)
+
+# ── a second living thing in the rooms that had one (round 13, the World Builder: Ground Rule 13's two moving things
+# in every walking room), drawn here one cell per game pixel, each stateless (it answers where it is and never
+# leaves): a bat asleep under the cave's arch (frame 1 a wing let out, frame 2 its head turned), leafcutter ants in
+# file along the swath's fallen log (read off the painting's own log edge, so they walk on it), and an anole doing
+# push-ups on the Old Steps' altar (frame 1 the front lifted, frame 2 the red dewlap out)
+BAT_PIX = {'k': (40, 32, 30), 'B': (74, 58, 52), 'b': (132, 100, 76), 'e': (226, 206, 150)}
+BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...beb...',
+        '...b.b...'],
+       ['...k.k...', '...BBBB..', '..BbbbBBB', '..BbbbBBB', '..BbbbBB.', '..BbbbB..', '...BbB...', '...beb...',
+        '...b.b...'],
+       ['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...bbe...',
+        '...b.b...']]
+save([pix(f, BAT_PIX) for f in BAT], 'bat', frame_rate=4)
+
+
+def ant_file(painting, x0, x1, gap=6):
+    """Leafcutter ants walking left along the top edge of a log in `painting` (480x270), from x1 to x0: the edge is
+    the first log-brown pixel down each column, the ants walk four rows below it (on the lit side, so their leaves
+    are against wood, not the ferns behind), every `gap` pixels, one step a
+    frame. Every other ant carries a green scrap of leaf, so the loop is 2 * `gap` frames (each ant keeps its leaf).
+    Returns the frames and the canvas's top-left in painting pixels (build_adventure.py places it there)."""
+    rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
+    top = {}
+    for x in range(x0, x1 + 1):
+        col = rgb[145:180, x]                    # below the snapped tops behind it
+        top[x] = 145 + next(y for y, (r, g, b) in enumerate(col) if r > g + 15 and r > 110)
+    y0 = min(top.values())
+    hgt = max(top.values()) + 5 - y0
+    ant, leaf = (34, 24, 20, 255), (120, 182, 60, 255)
+    out = []
+    for f in range(2 * gap):
+        c = np.zeros((hgt, x1 - x0 + 2, 4), np.uint8)
+        for k in range(0, (x1 - x0) // gap + 3):
+            x = x0 + k * gap - f                             # ant k, one pixel left a frame
+            if not x0 <= x < x1:
+                continue
+            y = top[x] + 4 - y0                              # on the log's lit side, leaf and all against wood
+            c[y, x - x0] = c[y, x - x0 + 1] = ant
+            if k % 2 == 0:
+                for dx, dy in ((1, 1), (0, 2), (1, 2), (2, 2), (1, 3), (2, 3)):   # a scrap held up like a sail
+                    c[y - dy, x - x0 + dx] = leaf
+        out.append(c)
+    return out, (x0, y0)
+
+
+ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 322, 347)
+save(ANTS, 'ants', frame_rate=4)
+print('ants at painting pixel', ANTS_AT, 'canvas', ANTS[0].shape[1], 'x', ANTS[0].shape[0])
+
+ANOLE_PIX = {'k': (40, 56, 26), 'G': (118, 150, 64), 'g': (78, 104, 40), 'e': (16, 18, 12), 'r': (226, 84, 42)}
+ANOLE, = headroom([pix(['..........kk..', '......kkkkGek.', 'kkkkkkGGGGGGGk', '......kgkkgk..',
+                        '......k..k....'], ANOLE_PIX)])
+ANOLE_UP = nudge(ANOLE, (9, 0, 14, 4), dy=-1, keep=True)          # the push-up: chest and head lifted a row
+ANOLE_FAN = ANOLE_UP.copy()
+for x, y in ((11, 3), (12, 3), (11, 4)):                               # the dewlap out under its chin
+    ANOLE_FAN[y, x] = (*ANOLE_PIX['r'], 255)
+save([ANOLE, ANOLE_UP, ANOLE_FAN], 'anole', frame_rate=4)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,
