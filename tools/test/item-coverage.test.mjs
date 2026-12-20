@@ -70,7 +70,7 @@ test('item coverage: anything it cannot prove stays counted (conservative)', () 
   assert.ok(spentBefore(s).has('key'));
 });
 
-test('item coverage: an object fallback naming {item} half-covers every item; people under half warn in any game', async () => {
+test('item coverage: a person\'s own fallbacks.use_item line half-covers every item; people under half warn in any game', async () => {
   const { check, format, PERSON_MIN } = await import('../lint/item-coverage.mjs');
   const talk = { verb: 'talk', when: [], then: [{ type: 'message', text: 'Move along.', speaker: 'Kroll' }] };   // someone else speaks: a person
   const s = {
@@ -80,7 +80,7 @@ test('item coverage: an object fallback naming {item} half-covers every item; pe
     objects: [
       obj('bench', [{ verb: 'hand', when: [], then: [{ type: 'add_item', item: 'spoon' }, { type: 'add_item', item: 'soap' }, { type: 'add_item', item: 'cash' }, { type: 'set_view', view: 'cell' }] }]),
       { ...obj('guard', [talk, { verb: 'use_item', item: 'cash', when: [], then: [] }]), fallbacks: { use_item: ['"Keep your {item}, inmate."'] } },
-      { ...obj('prisoner', [talk]), fallbacks: { use_item: ['"Not interested."'] } },   // no {item}: not counted
+      { ...obj('prisoner', [talk]), fallbacks: { use_item: [] } },   // no line of his own yet
       obj('bunk', [look, { verb: 'talk', when: [], then: [{ type: 'message', text: '"Night, bunk."', speaker: 'Gus' }] }]),   // the hero talks to it: not a person
     ],
     character: { name: 'Gus' },
@@ -104,8 +104,10 @@ test('item coverage: an object fallback naming {item} half-covers every item; pe
   s.metadata = { lint: { people: ['bunk'] } };
   assert.match(check(s)[0], /2 person\(s\).*bunk/);
   delete s.metadata;
-  // the prisoner gets an {item} line: half of every item, exactly the bar
-  s.objects.find((o) => o.id === 'prisoner').fallbacks.use_item.push('"A {item}? What would I do with a {item}?"');
+  // the prisoner gets a line of his own, naming the item or not: half of every item, exactly the bar
+  s.objects.find((o) => o.id === 'prisoner').fallbacks.use_item.push('"Not interested."');
+  assert.deepEqual(check(s), []);
+  s.objects.find((o) => o.id === 'prisoner').fallbacks.use_item = ['"A {item}? What would I do with a {item}?"'];
   assert.deepEqual(check(s), []);
   // an item's own fallback half-covers that item on every thing
   s.items.find((i) => i.id === 'soap').fallback = ['The soap slips off the {object}.'];

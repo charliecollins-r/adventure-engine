@@ -108,6 +108,7 @@ def adventure():
 FIRST_FLOOR_EXCLUDE = 'act1_vent_,act1_gut,act1_core,act1_airlock,act1_earth'
 FIRST_FLOOR_ACCEPT = {
     'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
+    'death-staging': {'count': 1, 'why': '"Caught": the hunter drone\'s catch cuts to its card; staging it needs a drone strike or a fall of his own (the owner\'s sheet)'},
 }
 
 PACK_BUDGET_MB = 47  # the act1 package (voices mono 48 kbps, the owner's score at 128 kbps: 46.3 MB on Dec 10 2026; pack.json holds the options); lower it as the art shrinks.

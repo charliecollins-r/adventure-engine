@@ -32,7 +32,7 @@ const RULES = [
 ];
 
 // Classes only the --showcase bar can raise: without --showcase an accepted one is not stale, just not checked.
-export const SHOWCASE_ONLY = new Set(['payoff-voice', 'showcase-checklist', 'showcase', 'item-coverage', 'words-vs-picture']);
+export const SHOWCASE_ONLY = new Set(['payoff-voice', 'showcase-checklist', 'showcase', 'item-coverage', 'words-vs-picture', 'death-staging']);
 
 export function classify(w) {
   for (const [rx, cls] of RULES) {

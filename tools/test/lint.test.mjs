@@ -524,6 +524,76 @@ test('item coverage: held rooms from the grant, uncovered pairs, the one-room wa
   assert.ok(!has(w, /magnet → chest/));
 });
 
+test('item coverage: a person\'s own fallbacks.use_item answers every item, with or without {item}', async () => {
+  const ic = await import('../lint/item-coverage.mjs');
+  const sc = clone(BASE);
+  sc.items = ['magnet', 'key', 'cup'].map((id) => ({ id, name: id, description: '', icon: '', examine: [] }));
+  sc.views[0].objects.push('shelf', 'guard');
+  const say = (text, speaker) => ({ type: 'message', text, speaker });
+  sc.objects.push(
+    obj('shelf', [{ verb: 'hand', when: [], then: ['magnet', 'key', 'cup'].map((item) => ({ type: 'add_item', item })) }]),
+    obj('guard', [{ verb: 'talk', when: [], then: [say('"Move along."', 'Kroll')] }]),
+  );
+  const guard = () => ic.coverage(sc).persons.find((p) => p.object === 'guard');
+  assert.equal(guard().ratio, 0);                               // nothing of his own: every item gets the shrug
+  assert.ok(has(ic.check(sc), /guard/));                        // a person under 50% warns
+  sc.objects.at(-1).fallbacks = { use_item: ['Kroll looks at it. "Put that away before I make it evidence."'] };
+  assert.equal(guard().ratio, 0.5);                             // his own line, no {item}: half, like an {item} line
+  assert.ok(!has(ic.check(sc), /guard/));
+  sc.objects.at(-1).fallbacks = { use_item: ['"Put the {item} away."'] };
+  assert.equal(guard().ratio, 0.5);
+  sc.objects.at(-1).fallbacks = { use_item: ['  '] };           // an empty line is no answer
+  assert.equal(guard().ratio, 0);
+});
+
+test('death staging (--showcase): a death card straight after words warns; a pose, a sprite, a cue or a sound before it does not', async () => {
+  const ds = await import('../lint/death-staging.mjs');
+  const die = (title) => ({ type: 'game_over', result: 'lose', title, reason: 'You died.' });
+  const say = (text) => ({ type: 'message', text });
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  lamp.interactions.push({ verb: 'hand', when: [], then: [say('Zap.'), die('Zapped')] });
+  assert.deepEqual(ds.check(sc), []);                           // only under --showcase
+  let w = ds.check(sc, { showcase: true });
+  assert.equal(w.length, 1);
+  assert.ok(w[0].startsWith('death staging: "Zapped" cuts from words to its card with nothing shown or played first (lamp hand)'), w[0]);
+  const { classify } = await import('../lint/accept.mjs');
+  assert.deepEqual(classify(w[0]), { cls: 'death-staging', count: 1 });
+  // staged: a pose on the hero with the card in its then; a cue or a sound before it; a delay after one
+  const staged = [
+    [{ type: 'play_pose', steps: [{ sprite_set: 'idle', seconds: 1 }], then: [die('Zapped')] }],
+    [{ type: 'visual_cue', cue: 'flash' }, die('Zapped')],
+    [{ type: 'play_sound', sound: 'zap' }, { type: 'delay_then', seconds: 1, effects: [die('Zapped')] }],
+    [{ type: 'sequence', beats: [{ effects: [{ type: 'show_object', object: 'door_a' }] }, { wait: 1, effects: [die('Zapped')] }] }],
+    [{ type: 'game_over', result: 'lose', title: 'Zapped', reason: 'x', image: 'backgrounds/zap.webp' }],
+  ];
+  for (const then of staged) {
+    lamp.interactions.at(-1).then = then;
+    assert.deepEqual(ds.check(sc, { showcase: true }), [], JSON.stringify(then));
+  }
+  // a flag a picture reads is staging (Tank stands up); one nothing draws is not
+  sc.objects.find((o) => o.id === 'gate').visible_when = [{ type: 'flag_is', flag: 'up' }];
+  lamp.interactions.at(-1).then = [{ type: 'set_flag', flag: 'up', value: 'true' }, die('Zapped')];
+  assert.deepEqual(ds.check(sc, { showcase: true }), []);
+  lamp.interactions.at(-1).then = [{ type: 'set_flag', flag: 'other', value: 'true' }, { type: 'hide_object', object: 'door_a' }, die('Zapped')];
+  assert.equal(ds.check(sc, { showcase: true }).length, 1);    // hiding a face is not a scene
+  // a dialogue choice starts a new chain: the sound before the dialogue doesn't stage the card inside it
+  lamp.interactions.at(-1).then = [{ type: 'play_sound', sound: 'zap' },
+    { type: 'show_dialogue', prompt: '?', choices: [{ label: 'Lick it.', then: [die('Zapped')] }] }];
+  assert.equal(ds.check(sc, { showcase: true }).length, 1);
+  // a win is never flagged; a patrol's on_caught is read; a title can be accepted with a reason, or the check switched off
+  lamp.interactions.at(-1).then = [{ type: 'game_over', result: 'win', title: 'Home', reason: 'You won.' }];
+  sc.patrols = [{ id: 'guard', stops: [{ views: ['hall'] }], on_caught: [die('Caught')] }];
+  w = ds.check(sc, { showcase: true });
+  assert.equal(w.length, 1);
+  assert.match(w[0], /"Caught" .*\(patrol guard on_caught\)/);
+  assert.deepEqual(ds.check(sc, { showcase: true, prefix: 'yard' }), []);   // its stops are out of scope
+  sc.metadata.lint = { death_staging: { Caught: 'the card says it all' } };
+  assert.deepEqual(ds.check(sc, { showcase: true }), []);
+  sc.metadata.lint = { death_staging: false };
+  assert.deepEqual(ds.check(sc, { showcase: true }), []);
+});
+
 test('choice voice: in a voiced game, a choice answered aloud before the hero says it warns; a voiced first line by the hero does not', async () => {
   const cv = await import('../lint/choice-voice.mjs');
   const sc = clone(BASE);
