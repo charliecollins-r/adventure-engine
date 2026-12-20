@@ -23,6 +23,9 @@ interface Props {
   onComplete: () => void;
   /** Escape or "skip intro" (default: onComplete). */
   onSkip?: () => void;
+  /** At the end, the music still playing is handed to the game (which fades it into the first room's music) instead
+   *  of being cut: the element, its file, already at the volume it was heard at. Without it, it fades out. */
+  onMusicHandoff?: (audio: HTMLAudioElement, file: string) => void;
   /** The skip button's label. Default "skip intro ›". */
   skipLabel?: string;
   /** Co-op: it plays through on its own on every screen; no skip button, and clicks and keys don't move it on. */
@@ -70,7 +73,7 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
+export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip, onMusicHandoff, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
   /** Canvas pixels per game pixel in a pixel-art game (0: a painted game, drawn smooth). */
   const grid = pixelArt?.width ? W / pixelArt.width : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -143,12 +146,13 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
     stopVoice();
     for (const t of sceneTracks.current) ramp(t, 0, 500, true);
     sceneTracks.current = [];
-    if (music.current) { ramp(music.current, 0, 600, true); music.current = null; }
+    if (music.current && onMusicHandoff) { onMusicHandoff(music.current.audio, music.current.file); music.current = null; }
+    else if (music.current) { ramp(music.current, 0, 600, true); music.current = null; }
     setPhase('done');
     if (cut && !skipped.current) { onComplete(); return; }
     fade.current = { color: '0,0,0', alpha: fade.current.alpha, from: fade.current.alpha, to: 1, start: performance.now(), seconds: 0.6 };
     window.setTimeout(skipped.current && onSkip ? onSkip : onComplete, 650);
-  }, [onComplete, onSkip]);
+  }, [onComplete, onSkip, onMusicHandoff]);
   const skip = useCallback(() => { skipped.current = true; finish(); }, [finish]);
 
   // Title card, then the first scene.

@@ -895,15 +895,46 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const [audioRun, setAudioRun] = useState(0);   // bumped by Restart: the music starts again even on the same track
   // re-read on every render, which every engine state change causes: setting.music_when turns the track on and off
   const musicFile = currentMusic(engine);
+  // The opening's music, handed over as it ends (IntroCinematic onMusicHandoff): the room's music takes it from
+  // there, a crossfade over HANDOFF_MS (or the same piece carries on), never a cut and a silence. Unclaimed (no music
+  // in the first room, or its audio held), it fades out on its own.
+  const introMusic = useRef<HTMLAudioElement | null>(null);
+  const HANDOFF_MS = 4000;
+  const handOffMusic = useCallback((audio: HTMLAudioElement, file: string) => {
+    audio.dataset.file = file;
+    introMusic.current = audio;
+    setAudioRun((n) => n + 1);   // the music effect runs now and claims it
+    window.setTimeout(() => {
+      if (introMusic.current === audio) { introMusic.current = null; fadeAudio(audio, 0, HANDOFF_MS, true); }
+    }, 1500);
+  }, []);
+  useEffect(() => () => { introMusic.current?.pause(); introMusic.current = null; }, []);
   useEffect(() => {
     const cur = musicRef.current;
-    if (cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
-    if (cur) { fadeAudio(cur, 0, 1500, true); musicRef.current = null; }
+    const handed = introMusic.current;
+    if (!handed && cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
+    const keep = !!handed && !!cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld;
+    if (cur && !keep) { fadeAudio(cur, 0, handed ? HANDOFF_MS : 1500, true); musicRef.current = null; }
     if (!musicFile || roomAudioHeld) return;
+    const target = adventure.setting.music_volume ?? 0.3;
+    if (handed) {
+      introMusic.current = null;
+      if (handed.dataset.file === musicFile) {   // the same piece: it carries on, easing to the room's level
+        handed.loop = true; handed.muted = muted;
+        fadeAudio(handed, target, HANDOFF_MS);
+        musicRef.current = handed;
+        return;
+      }
+      fadeAudio(handed, 0, HANDOFF_MS, true);
+      if (cur && cur.dataset.file === musicFile && musicRef.current === cur) {   // the room's piece already started under it
+        fadeAudio(cur, target, HANDOFF_MS);
+        return;
+      }
+    }
     const a = new Audio(resolveAsset(adventure.metadata.id, musicFile));
     a.dataset.file = musicFile; a.loop = true; a.volume = 0; a.muted = muted;
     playOrWait(a, () => musicRef.current === a);
-    fadeAudio(a, adventure.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
+    fadeAudio(a, target, handed ? HANDOFF_MS : Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
   }, [musicFile, roomAudioHeld, muted, adventure, audioRun, playOrWait]);
   // Unmount: stop the music and forget it. Forgetting matters: React's StrictMode mounts, unmounts and remounts once,
@@ -3104,6 +3135,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       title={adventure.setting.intro_title === false ? undefined : adventure.metadata.title}
       onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : () => handleIntroComplete()}
       onSkip={coopOn ? undefined : skipIntro}
+      onMusicHandoff={handOffMusic}
       locked={coopOn}
       engine={engine}
       pixelArt={adventure.setting.pixel_art}
