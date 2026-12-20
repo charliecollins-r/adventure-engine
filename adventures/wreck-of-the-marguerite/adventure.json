@@ -136,7 +136,7 @@
     "intro_scenes": [
       {
         "background": "backgrounds/intro_sea.webp",
-        "fade_in": 1.5,
+        "fade_in": 0.8,
         "sound": "audio/intro_night.mp3",
         "camera": {
           "from": {
@@ -231,7 +231,7 @@
             "frame_width": 201,
             "frame_height": 82,
             "columns": 18,
-            "frame_rate": 6,
+            "frame_rate": 2.6,
             "scale": 2.0,
             "at": [470, 428],
             "frames": [
@@ -271,12 +271,12 @@
         "lines": [
           {
             "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
-            "pause": 1.2,
+            "pause": 0.8,
             "voice": "audio/voice/intro_narr_01.mp3"
           },
           {
             "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
-            "pause": 1.2,
+            "pause": 0.5,
             "voice": "audio/voice/intro_narr_02.mp3"
           }
         ],
@@ -360,7 +360,7 @@
         "lines": [
           {
             "text": "Twenty-one years on, she still keeps her secrets from the fish.",
-            "pause": 1.4,
+            "pause": 0.6,
             "voice": "audio/voice/intro_narr_03.mp3"
           }
         ],
@@ -389,7 +389,7 @@
         "lines": [
           {
             "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
-            "pause": 1.4,
+            "pause": 0.6,
             "voice": "audio/voice/intro_narr_04.mp3"
           }
         ],

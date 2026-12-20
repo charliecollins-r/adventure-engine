@@ -1944,7 +1944,7 @@ meters = [
                                                   "and know where the air is."), lead=SFX('gasp'))])])]},
 ]
 
-# ── the intro (setting.intro_scenes, about 18 s): 1901, the liner on the reef; the wreck now; 1922, the launch ──────
+# ── the intro (setting.intro_scenes, about 28 s): 1901, the liner on the reef; the wreck now; 1922, the launch ──────
 # Three shots that dissolve into each other like a film (owner, Dec 19 2026: "a couple scenes in the intro that blend
 # together like a movie", 15-20 s, a few lines of back story so the player doesn't go in cold): the night sea where
 # she steams in and sinks; a dissolve down through the water to her bow on the bottom as she lies now, the camera
@@ -1968,7 +1968,7 @@ WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the 
 SEA_CAM_END = {'zoom': 1.2, 'x': 30, 'y': -40}
 BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
 INTRO = [
-    {'background': 'backgrounds/intro_sea.webp', 'fade_in': 1.5,
+    {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
      'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'seconds': 10},
      'effects': [{'type': 'shade', 'color': [4, 10, 40], 'from': 0.72, 'to': 0.72, 'seconds': 1, 'direction': 'none'},
@@ -1985,13 +1985,13 @@ INTRO = [
           'at': [-200, WATERLINE_Y], 'move': {'to': [470, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
          {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
           'at': [470, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
-          'delay': 4.7, 'fade': 0.05},
+          'frame_rate': 2.6, 'delay': 4.7, 'fade': 0.05},   # slow: she goes under while the second line is said
      ],
      'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
      'lines': [NARR("The Lantern Reef, 1901. The Marguerite took it at full speed, at night.", 'intro_narr_01',
-                    pause=1.2),
+                    pause=0.8),
                NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
-                    pause=1.2)],
+                    pause=0.5)],
      'hold': 10.2, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # down through the water: the liner as she lies now, the camera drifting along her bow, a turtle going by
     {'background': 'backgrounds/bow.webp',
@@ -2003,7 +2003,7 @@ INTRO = [
                   'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
      'sprites': [{**{k: TURTLE[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')},
                   'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 7.0}, 'fade': 0.6}],
-     'lines': [NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=1.4)],
+     'lines': [NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=0.6)],
      'hold': 4.8, 'tail': 0.3, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # up into the noon: the launch, the camera craning down from the sky to the deck, everyone where play starts
     # (LAUNCH_SPRITES fills the sprites once the objects exist)
@@ -2011,7 +2011,7 @@ INTRO = [
      **({'sound': 'audio/intro_splash.mp3'} if have('audio/intro_splash.mp3') else {}),
      **({'loop': 'audio/ambient_launch.mp3'} if have('audio/ambient_launch.mp3') else {}),
      'camera': {'from': {'zoom': 1.2, 'x': 0, 'y': -60}, 'to': {'zoom': 1.0, 'x': 0, 'y': 0}, 'seconds': 4.0},
-     'lines': [NARR("Saint Ilse, 1922. Somebody is finally going down to ask her.", 'intro_narr_04', pause=1.4)],
+     'lines': [NARR("Saint Ilse, 1922. Somebody is finally going down to ask her.", 'intro_narr_04', pause=0.6)],
      'hold': 4.6, 'tail': 0.3, 'transition': 'cut'},
 ]
 
