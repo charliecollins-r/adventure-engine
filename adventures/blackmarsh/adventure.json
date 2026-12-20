@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 828 different lines voiced (1,588 of 1,883 counting repeats)"
+        "label": "of 828 different lines voiced (1,590 of 1,885 counting repeats)"
       },
       {
         "n": "11",
@@ -30796,67 +30796,12 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "heard_sleep_tight",
-                                      "value": "true"
-                                    },
-                                    {
                                       "type": "flag_not",
-                                      "flag": "kroll_paused",
+                                      "flag": "heard_sleep_tight",
                                       "value": "true"
                                     }
                                   ],
                                   "then": [
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "kroll_paused",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
-                                        {
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                              "voice": "audio/voice/c_bunk_8.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 1.0,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "kroll_round"
-                                            },
-                                            {
-                                              "type": "show_object",
-                                              "object": "kroll_face"
-                                            },
-                                            {
-                                              "type": "message",
-                                              "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.8,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "hide_object",
-                                              "object": "kroll_face"
-                                            }
-                                          ]
-                                        }
-                                      ],
-                                      "in_view": false
-                                    }
-                                  ],
-                                  "else": [
                                     {
                                       "type": "sequence",
                                       "beats": [
@@ -30874,31 +30819,88 @@
                                           "after_voice": true,
                                           "effects": [
                                             {
-                                              "type": "conditional_effect",
-                                              "when": [
-                                                {
-                                                  "type": "flag_not",
-                                                  "flag": "heard_sleep_tight",
-                                                  "value": "true"
-                                                }
-                                              ],
-                                              "then": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"Sleep tight, Mulvaney.\"",
-                                                  "speaker": "Kroll",
-                                                  "voice": "audio/voice/c_vent_grille_23.mp3"
-                                                },
-                                                {
-                                                  "type": "play_sound",
-                                                  "sound": "kroll_round"
-                                                }
-                                              ]
+                                              "type": "message",
+                                              "text": "\"Sleep tight, Mulvaney.\"",
+                                              "speaker": "Kroll",
+                                              "voice": "audio/voice/c_vent_grille_23.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "kroll_round"
                                             }
                                           ]
                                         }
                                       ],
                                       "in_view": true
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "kroll_paused",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "kroll_paused",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                                  "voice": "audio/voice/c_bunk_8.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 1.0,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "kroll_round"
+                                                },
+                                                {
+                                                  "type": "show_object",
+                                                  "object": "kroll_face"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.8,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "hide_object",
+                                                  "object": "kroll_face"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "message",
+                                          "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                          "voice": "audio/voice/c_bunk_8.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -37056,67 +37058,12 @@
                                   "type": "conditional_effect",
                                   "when": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "heard_sleep_tight",
-                                      "value": "true"
-                                    },
-                                    {
                                       "type": "flag_not",
-                                      "flag": "kroll_paused",
+                                      "flag": "heard_sleep_tight",
                                       "value": "true"
                                     }
                                   ],
                                   "then": [
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "kroll_paused",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "sequence",
-                                      "beats": [
-                                        {
-                                          "effects": [
-                                            {
-                                              "type": "message",
-                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                              "voice": "audio/voice/c_bunk_8.mp3"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 1.0,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "kroll_round"
-                                            },
-                                            {
-                                              "type": "show_object",
-                                              "object": "kroll_face"
-                                            },
-                                            {
-                                              "type": "message",
-                                              "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "wait": 0.8,
-                                          "after_voice": true,
-                                          "effects": [
-                                            {
-                                              "type": "hide_object",
-                                              "object": "kroll_face"
-                                            }
-                                          ]
-                                        }
-                                      ],
-                                      "in_view": false
-                                    }
-                                  ],
-                                  "else": [
                                     {
                                       "type": "sequence",
                                       "beats": [
@@ -37134,31 +37081,88 @@
                                           "after_voice": true,
                                           "effects": [
                                             {
-                                              "type": "conditional_effect",
-                                              "when": [
-                                                {
-                                                  "type": "flag_not",
-                                                  "flag": "heard_sleep_tight",
-                                                  "value": "true"
-                                                }
-                                              ],
-                                              "then": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"Sleep tight, Mulvaney.\"",
-                                                  "speaker": "Kroll",
-                                                  "voice": "audio/voice/c_vent_grille_23.mp3"
-                                                },
-                                                {
-                                                  "type": "play_sound",
-                                                  "sound": "kroll_round"
-                                                }
-                                              ]
+                                              "type": "message",
+                                              "text": "\"Sleep tight, Mulvaney.\"",
+                                              "speaker": "Kroll",
+                                              "voice": "audio/voice/c_vent_grille_23.mp3"
+                                            },
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "kroll_round"
                                             }
                                           ]
                                         }
                                       ],
                                       "in_view": true
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "kroll_paused",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "kroll_paused",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "sequence",
+                                          "beats": [
+                                            {
+                                              "effects": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                                  "voice": "audio/voice/c_bunk_8.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 1.0,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "kroll_round"
+                                                },
+                                                {
+                                                  "type": "show_object",
+                                                  "object": "kroll_face"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.8,
+                                              "after_voice": true,
+                                              "effects": [
+                                                {
+                                                  "type": "hide_object",
+                                                  "object": "kroll_face"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "in_view": false
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "message",
+                                          "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                          "voice": "audio/voice/c_bunk_8.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }

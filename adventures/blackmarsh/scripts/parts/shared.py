@@ -118,15 +118,16 @@ LIGHTS_OUT = [
         BEAT(M(LIGHTS_LINE)),
         after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, 1.5, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
         BEAT(zoom_on(CENTRE, 1, 1.2), after_voice=True, wait=0.6), in_view=False)],
-    # the second night: he stops and looks (his face goes again in the last beat, wherever Gus is by then)
-    [IF([F("heard_sleep_tight"), NF("kroll_paused")], [SF("kroll_paused"), SEQ(
-        BEAT(M(LIGHTS_LINE)),
-        after_said(LIGHTS_LINE, SOUND("kroll_round"), SHOW("kroll_face"), M(KROLL_PAUSE), gap=1.0),
-        BEAT(HIDE("kroll_face"), after_voice=True, wait=0.8), in_view=False)],
-     [M(LIGHTS_LINE),
-      # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk,
-      # the gate) (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it)
-      IF([NF("heard_sleep_tight")], [M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")])])]),
+    # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the
+    # gate) (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it).
+    # heard_sleep_tight is only ever read as "not yet" (here and nowhere else), so the proof retires it once it is set
+    [IF([NF("heard_sleep_tight")], [M(LIGHTS_LINE), M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")],
+        # the second night: he stops and looks (his face goes again in the last beat, wherever Gus is by then)
+        [IF([NF("kroll_paused")], [SF("kroll_paused"), SEQ(
+            BEAT(M(LIGHTS_LINE)),
+            after_said(LIGHTS_LINE, SOUND("kroll_round"), SHOW("kroll_face"), M(KROLL_PAUSE), gap=1.0),
+            BEAT(HIDE("kroll_face"), after_voice=True, wait=0.8), in_view=False)],
+            [M(LIGHTS_LINE)])])]),
 ]
 
 # A night slept through from the bunk: the evening is over as at lights out, but no night room, no lines; WAKE follows

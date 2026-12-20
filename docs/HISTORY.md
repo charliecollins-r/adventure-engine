@@ -95,6 +95,7 @@ The owner recast Amos Pell from a casting page ("McGrodes - Gentle" lisped) and 
 
 Checks: `make.py check --strict` passed (0 errors, 0 warnings); the validator `--showcase --strict` 0 errors, 0 warnings, checklist 22 pass (the route voiced, the catch-alls voiced); route-check wins (40 steps, 23 of 23); the proof re-run: 1,177 states exhaustive, 0 soft-locked (unchanged); `audio.py --check` 0 sounds off the table; intro.cjs all passed (the opening 25.6 s, his first line voiced after it).
 
+- **The proof grew with the staging, and the soft-lock search now folds it again.** The search's "warn, then kill" fold asked whether a dialogue choice or a conditional's else ends the game by finding a `game_over` in it; with the card moved into a pose's `then`, Kroll's jab warning and the detector warning stopped folding, and the drop day → win segment went from 139,873 states to 516,925. `ends()` in `tools/softlock-search.mjs` now counts a `play_pose` or `traverse` whose `then` ends the game (delays apply at once in the search, so the `then` runs): the segment is 144,029 states, exhaustive, 0 soft-locked (test: `softlock-search-fold-warn.test.mjs`). The lights-out line reads `heard_sleep_tight` only as not set (`LIGHTS_OUT`), the same behaviour.
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 15's fixes
 
 Round 15 (six reviewers) scored 9.28, green, all six ready (`reviews/halfmoon-ledge/round-15.json`, dashboard rows hm-r15-01..04). Its four agent cards, no spend:

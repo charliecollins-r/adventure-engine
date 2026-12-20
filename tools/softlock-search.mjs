@@ -668,7 +668,10 @@ if (!args.includes('--no-fold')) {
   // root. Under an interaction the firing lands exactly on c(u). Under a dialogue choice it also closes the dialogue
   // (c(u) then DISMISS), so there the other branch must end the game (a death the warning was about), or the choice
   // could do from c(u) what it can't from u.
-  const ends = (list) => counting(list).some((e) => e.type === 'game_over' && e.result !== 'win');
+  // A death staged first (a pose or a walk whose then holds the card, as the death-staging lint asks) still ends the
+  // game: delays apply at once here, so the then runs, and whatever the pose shows before the card is moot.
+  const ends = (list) => counting(list).some((e) => (e.type === 'game_over' && e.result !== 'win')
+    || ((e.type === 'play_pose' || e.type === 'traverse') && ends(e.then)));
   const chain = (list, root) => {
     const top = counting(list);
     if (top.length !== 1 || top[0].type !== 'conditional_effect') return;
