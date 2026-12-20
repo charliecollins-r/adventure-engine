@@ -9,12 +9,12 @@
 // and "Don Tito"). A sprite draws them when its object id or name holds one of those names as a word (a leading "the"
 // dropped: "Old man" draws "The old man"; `tito_sprite` draws "tito"), or it names them in `sprite.speaker` (a figure
 // named otherwise, a boat with its boatman, needs `speaker` to be seen here). Lines are placed by the room of the object they belong to, a
-// room's on_enter, or an event whose trigger reads view_is.
+// room's on_enter, or an event whose trigger reads view_is; a set_view before a line moves it to that room.
 //
 // metadata.lint.npc_mouth: { "<speaker>": "why their mouth may stay still" } accepts one (a face too small for a
 // mouth, a figure seen from behind). Draw a pixel-art mouth with no new pictures: advkit.sprites.drawn_mouth_overlay.
 // Warnings; class "npc-mouth", one per speaker.
-import { deep, condsDeep } from './util.mjs';
+import { children, condsDeep } from './util.mjs';
 
 const norm = (x) => String(x).trim().toLowerCase();
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -56,14 +56,24 @@ export function check(s, { prefix = '' } = {}) {
 
   // speaker -> view -> { lines }
   const said = new Map();
+  // A set_view moves the lines after it (in its list, and the lists nested in them) to the new room: the win's
+  // staging that takes the hero up the shot line to the boat speaks there, not where the click was.
   const note = (effects, rooms) => {
-    for (const e of deep(effects)) {
+    for (const e of effects || []) {
+      if (!e || typeof e !== 'object') continue;
+      if (e.type === 'set_view' && typeof e.view === 'string') { rooms = [e.view]; continue; }
       const who = speakerOf(e, hero);
-      if (!who) continue;
-      const byView = said.get(who) || said.set(who, new Map()).get(who);
-      for (const r of rooms) {
-        const rec = byView.get(r) || byView.set(r, { lines: 0 }).get(r);
-        rec.lines++;
+      if (who) {
+        const byView = said.get(who) || said.set(who, new Map()).get(who);
+        for (const r of rooms) {
+          const rec = byView.get(r) || byView.set(r, { lines: 0 }).get(r);
+          rec.lines++;
+        }
+      }
+      for (const l of children(e)) {
+        note(l, rooms);
+        const moved = l.filter((x) => x?.type === 'set_view' && typeof x.view === 'string').pop();
+        if (moved && e.type !== 'conditional_effect') rooms = [moved.view];   // a traverse's then, a delay's chain
       }
     }
   };

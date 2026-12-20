@@ -1681,4 +1681,11 @@ test('npc mouth: someone seen speaking voiced lines needs a sprite naming them w
   delete sc.metadata.lint;
   sc.objects.find((o) => o.id === 'tito').interactions[0].then = [say({ speaker: 'Nell' })];
   assert.deepEqual(nm.check(sc), []);
+  // a set_view before a line moves it: said in the room the staging goes to, where the sprite is
+  sc.views.push({ id: 'boat', name: 'Boat', background_file: 'b.png', objects: ['tito_sprite'] });
+  sc.views[0].objects = sc.views[0].objects.filter((x) => x !== 'tito_sprite');
+  sc.objects.find((o) => o.id === 'tito').interactions[0].then = [say()];
+  assert.deepEqual(nm.check(sc), []);   // heard, not seen, in the first room
+  sc.objects.find((o) => o.id === 'tito').interactions[0].then = [{ type: 'traverse', then: [{ type: 'set_view', view: 'boat' }, { type: 'sequence', beats: [{ effects: [say()] }] }] }];
+  assert.ok(has(nm.check(sc), /on screen in boat \(tito_sprite\)/));
 });
