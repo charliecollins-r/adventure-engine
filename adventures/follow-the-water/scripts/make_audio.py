@@ -362,5 +362,66 @@ sfx.save(sfx.bed(L7, [sfx.wind(L7, 120, 700) * 0.5, birds(L7, 8, 0.18) * 0.35, i
          os.path.join(A, 'ambient_ruin.mp3'), lufs=-30, loop=True)
 sfx.save(stone_tumble(), os.path.join(A, 'stone_tumble.mp3'), lufs=-18)
 
+# ── round 11 (Dec 20 2026): the gully crossing's beats (owner: "needs to be dramatically improved"), each where it
+# happens: her boots in the mud going down, the liana creaking under her weight, a wade over the stones, the mud and
+# roots giving as she hauls over the far lip. Their own generator, at the end, so nothing above changes.
+R11 = np.random.default_rng(1120)
+
+
+def squelch(secs=0.55):
+    """A boot pulling out of wet mud: a low sucking pop with a wet, falling body."""
+    tt = sfx.t(secs)
+    f = 180 * np.exp(-tt / 0.12) + 60
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(secs, 0.01, 0.12)
+    wet = sfx.noise(secs, 200, 1800) * env(secs, 0.02, 0.09)
+    pop = sfx.noise(secs, 600, 3000) * env(secs, 0.001, 0.012)
+    return sfx.norm(body + 0.6 * wet + 0.5 * pop)
+
+
+def creak(secs=1.0, groans=2):
+    """A green liana taking weight: slow rubbing groans, rough and woody."""
+    out = np.zeros(int(secs * SR))
+    for i in range(groans):
+        d = secs / groans
+        tt = sfx.t(d)
+        f = 140 + 90 * tt / d + 15 * R11.random()
+        tone = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + np.sin(2 * np.pi * np.cumsum(f * 2.02) / SR)
+        rasp = sfx.noise(d, 300, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * tt))
+        e = np.sin(np.pi * tt / d) ** 2
+        seg = (tone * 0.5 + rasp * 0.5) * e
+        j = int(i * d * SR)
+        out[j:j + len(seg)] += seg[:len(out) - j]
+    return sfx.norm(out)
+
+
+def wade(secs=1.4, steps=3):
+    """Boots through a shallow stream: a slosh per step and the water running past."""
+    out = 0.35 * sfx.running_water(secs) * env(secs, 0.1, 1.2)
+    for i in range(steps):
+        x = sfx.noise(0.35, 350, 4500) * env(0.35, 0.01, 0.08)
+        j = int((0.1 + i * secs / steps) * SR)
+        out[j:j + len(x)] += x[:len(out) - j]
+    return sfx.norm(out)
+
+
+def scramble(secs=0.9):
+    """Roots and clods giving under her as she hauls over the lip: a scrape, a crumble and a thump."""
+    tt = sfx.t(secs)
+    scrape = sfx.noise(secs, 500, 3500) * np.clip(tt / 0.05, 0, 1) * np.exp(-tt / 0.3)
+    crumbs = np.zeros_like(tt)
+    for _ in range(9):
+        j = int(R11.random() * 0.6 * SR)
+        k = sfx.noise(0.05, 1200, 6000) * env(0.05, 0.001, 0.01)
+        crumbs[j:j + len(k)] += k * R11.random()
+    thump = np.sin(2 * np.pi * 70 * tt) * env(secs, 0.002, 0.08)
+    i = int(0.5 * SR)
+    thump = np.concatenate([np.zeros(i), thump[:len(tt) - i]])
+    return sfx.norm(0.5 * scrape + crumbs + 0.8 * thump)
+
+
+for name, x, lufs in [('gully_squelch', squelch(), -20), ('gully_creak', creak(), -22), ('gully_wade', wade(), -21),
+                      ('gully_scramble', scramble(), -20)]:
+    sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
+
 print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

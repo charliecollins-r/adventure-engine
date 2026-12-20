@@ -123,7 +123,9 @@ character = {
         'idle': IDLE,
         'walk': S('nell_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE, anchors={'hand': HANDS['nell_walk']}),
         'talk': S('nell_talk', anchors={'hand': HANDS['nell_talk']}),
-        'rope': S('nell_rope_r', directions=['right']),
+        # the gully crossing's beats (build_gully.py): down the near bank on the line, the wade, the far bank's
+        # roots (and the near bank back up on the line), over the lip, a wipe of the brow
+        **{n: S(f'nell_{n}') for n in ('descend', 'ford', 'climb', 'climb_line', 'haul', 'brow')},
         'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
         'croc_attack': S('nell_croc_attack'),    # the reservoir's crocodile bursting out beside her (CROC_DEATH below)
         **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
@@ -651,11 +653,55 @@ canopy_objs = [
 ]
 
 # ── the trail: Don Tito's camp and the gully ─────────────────────────────────────────────────────────────────────
-LINE_FROM, LINE_TO = (535, 430), (720, 400)
+# The crossing, played on screen in beats (owner, Dec 20 2026: "Crossing the gully … needs to be dramatically
+# improved"): she walks to the lip beside the ceiba, turns her back to the gully and lowers herself down the near bank
+# hand over hand on the line (her own `descend` set, `route_facing` left, the line drawn from the knot to her fists:
+# the trail's tether), wades the stream on the stones (the painting's own water over her boots: the view's
+# foreground), climbs the far bank's roots, hauls over the lip on one knee, wipes her brow and walks up the trail; only
+# then does the room change. The way back is the same, the other way (down the roots, across, and up the near bank on
+# the line). The line itself lies on the ground (build_gully.py: two turns round the trunk, the knot, down the bank,
+# across, a stake at the far bank's foot). Sounds per beat: the mud, the liana creaking, the wade, the scramble.
+GULLY = json.load(open(os.path.join(SCN, 'sprites', 'gully.json'), encoding='utf-8'))
+GULLY_TETHER = {'from': GULLY['knot'], 'anchor': 'hands', 'only_with_anchor': True, 'sag': 4, 'width': 3,
+                'color': [96, 76, 40]}
+STAIR_TOP = (852, 368)          # a few steps up the far trail, behind its ferns (the trail's foreground)
+
+
+def _beats(*beats, end):
+    """Chain traverses: each beat (sounds, path, seconds, set, extra) starts when the one before it ends."""
+    then = list(end)
+    for sounds, path, secs, sset, kw in reversed(beats):
+        # each beat ends facing the way the next one starts, so the hand-off frame never turns her round
+        kw = {**({'facing': kw['route_facing']} if 'route_facing' in kw else {}), **kw}
+        then = [*[SFX_ONE(x) for x in sounds], TRAVERSE(path, secs, sset, **kw, then=then)]
+    return then
+
+
+def SFX_ONE(name):
+    return SOUND(f'audio/{name}.mp3')
+
+
 CROSS = [ENERGY(-1),
-         TRAVERSE([(480, 455), (560, 520), (620, 545), (680, 480), (720, 415)], 3.4, 'rope', hide_at_end=True,
-                  then=[VIEW('ridge', at=(640, 660))]),
+         *_beats(([], [(420, 474), (462, 452), (496, 432)], 1.0, 'walk', {'facing': 'left'}),
+                 (['gully_squelch', 'gully_creak'], [(498, 432), (528, 468), (558, 506), (588, 540)], 3.0, 'descend',
+                  {'route_facing': 'left'}),
+                 (['gully_wade'], [(590, 543), (628, 545)], 1.4, 'ford', {'route_facing': 'right'}),
+                 (['gully_squelch'], [(634, 540), (652, 500), (670, 460), (686, 422)], 2.6, 'climb',
+                  {'route_facing': 'right'}),
+                 (['gully_scramble'], [(688, 420), (694, 417)], 0.8, 'haul', {'route_facing': 'right'}),
+                 ([], [(694, 417), (699, 415)], 1.0, 'brow', {'route_facing': 'right'}),
+                 ([], [(700, 415), (760, 418), (835, 402), STAIR_TOP], 2.2, 'walk', {'hide_at_end': True}),
+                 end=[VIEW('ridge', at=(640, 660))]),
          SAY("Hand over hand down the mud, across the stream on the stones, and up the roots on the far side.")]
+CROSS_BACK = _beats(([], [STAIR_TOP, (835, 402), (760, 418), (690, 418)], 2.0, 'walk', {}),
+                    (['gully_squelch'], [(688, 420), (670, 460), (652, 500), (634, 540)], 2.4, 'climb',
+                     {'route_facing': 'right'}),
+                    (['gully_wade'], [(628, 545), (590, 543)], 1.4, 'ford', {'route_facing': 'left'}),
+                    (['gully_creak'], [(588, 540), (558, 506), (528, 468), (506, 432)], 3.0, 'climb_line',
+                     {'route_facing': 'left'}),
+                    (['gully_scramble'], [(504, 432), (498, 433)], 0.8, 'haul', {'route_facing': 'left'}),
+                    ([], [(496, 434), (462, 452), (436, 474)], 1.0, 'walk', {'facing': 'left'}),
+                    end=[])
 def SAYS(label):
     """Nell's own recorded take for a choice she says aloud (the label without its quotes), by exact text."""
     return VOICES.get(label.strip().strip('"\u201c\u201d'))
@@ -780,8 +826,10 @@ trail_objs = [
         I('move', CROSS), I('hand', CROSS),
         U('machete', SAY("Cut my own line? Not while I need it.")),
     ], walk_to=(420, 472, 'right'), visible=False, look_range=False,
-        line={'from': list(LINE_FROM), 'to': list(LINE_TO), 'sag': 46, 'width': 3, 'color': [92, 74, 40],
-              'twist': [70, 92, 40]}),
+    ),
+    # the line on the ground, shown with it (build_gully.py)
+    prop('liana_laid', 'Hand line', GULLY['anchor'][0], GULLY['anchor'][1], S('liana_laid', pass_through=True),
+         layer='floor', visible_with='hand_line'),
     obj('far_trail', 'Trail beyond', 'The trail climbing beyond the gully.', 780, 140, 170, 260, [
         I('look', SAY("Beyond the gully the trail climbs toward the sunny ridge.")),
         I('move', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
@@ -834,9 +882,7 @@ ridge_objs = [
              (860, 650, 'down'),
              # the way back is played on screen like the way over (Dec 18 2026): she comes in on the far bank and
              # goes down her line, across the stream and up to the ceiba, the crossing's path in reverse
-             [ENERGY(-1), VIEW('trail', at=(436, 474), walk_in=False),
-              TRAVERSE([(720, 415), (680, 480), (620, 545), (560, 520), (480, 455), (436, 474)], 3.4, 'rope',
-                       facing='left'),
+             [ENERGY(-1), VIEW('trail', at=(436, 474), walk_in=False), *CROSS_BACK,
               IF([F('met_tito')], [SAY("Back down my line, across the stream, and up to Tito's side.")],
                  [SAY("Back down my line, across the stream, and up to the old man's side.")])]),
 ]
@@ -2017,6 +2063,12 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
 
 
 SHAFT = [[330, 0], [560, 0], [520, 400], [400, 400]]
+# the trail: the far bank's ferns stand in front of her as she goes up the steps, and the stream's water over her
+# boots as she wades it (view.foreground cuts them from the painting itself)
+TRAIL_FRONT = [{'polygon': [[700, 402], [700, 300], [745, 286], [792, 290], [822, 302], [836, 332], [838, 402]],
+                'baseline': 402},
+               {'polygon': [[866, 402], [862, 334], [884, 302], [925, 290], [960, 278], [960, 402]], 'baseline': 402},
+               {'polygon': [[594, 540], [632, 540], [636, 553], [592, 553]], 'baseline': 553}]
 views = [
     view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4), CRASH_SMOKE],
          {'ambient_lighting': CRASH_LIGHT,
@@ -2050,7 +2102,8 @@ views = [
           'ambient_lighting': {'flicker': False, 'lights': [light(0.7, 0.12, 0.25, [255, 236, 170], 0.17, 0.12, 0.12),
                                                              light(0.36, 0.68, 0.08, [255, 150, 70], 0.9, 0.25, 0.12),
                                                              # the fire's glow on the old man under the shelter
-                                                             light(0.23, 0.6, 0.09, [255, 170, 90], 0.45, 0.2, 0.12)]}}),
+                                                             light(0.23, 0.6, 0.09, [255, 170, 90], 0.45, 0.2, 0.12)]},
+          'foreground': TRAIL_FRONT}),
     view('ridge', 'The Burnt Ridge', ridge_objs, (640, 660, 'left'),
          [motes({'x': 200, 'y': 250, 'width': 600, 'height': 300}, 6, color=(255, 250, 220), opacity=0.3)],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.6, 0.15, 0.35, [255, 245, 200], 0.15, 0.1, 0.1)]}}),
@@ -2113,6 +2166,8 @@ views = [
          {'sprite_filter': 'brightness(0.9)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.55, 0.2, 0.3, [255, 245, 210], 0.18, 0.1, 0.1)]}}),
 ]
+# the hand line runs from the ceiba's knot to her fists while she is on it (the descend and climb_line sets give `hands`)
+next(v for v in views if v["id"] == "trail")["character"]["tether"] = GULLY_TETHER
 
 for v in views:
     if v['id'] == 'aguada':

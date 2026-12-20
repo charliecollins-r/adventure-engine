@@ -1,0 +1,12 @@
+{
+  "file": "sprites/nell_ford.png",
+  "frame_width": 68,
+  "frame_height": 82,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}

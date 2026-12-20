@@ -44,7 +44,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_idle.png   2 columns (still, a breath) x 3 rows (down, right, up)
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
-    sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
     sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
                                steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
@@ -275,17 +275,12 @@ assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
 # one step for the whole sheet (Gemini drew the nine at one scale): her standing height in the three upright poses
 k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
-USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror', 'torch', 'drink'}
+USED_POSES = {'kneel', 'chop_up', 'chop_down', 'mirror', 'torch', 'drink'}   # the gully: build_gully.py's sets
 POSES = {}
 POSE_CELLS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
     POSE_CELLS[name] = cell
-    if name == 'rope':                       # the rope's loose tail behind her: the gully's line is drawn by the engine
-        al = cell[..., 3] > 0
-        xs = np.nonzero(al[: int(cell.shape[0] * 0.3)].any(0))[0]
-        cell[:, : max(0, xs[0] - 3)] = 0
-        cell = S.crop_to_content(cell)
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
         if name != 'drink':                   # she drinks from the vine facing left only

@@ -1787,6 +1787,7 @@
         "ceiba",
         "gully",
         "hand_line",
+        "liana_laid",
         "far_trail",
         "trail_to_crash",
         "trail_to_chicle",
@@ -1799,7 +1800,19 @@
         "y": 554,
         "facing": "up",
         "sprite_set": "idle",
-        "object_id": "nell"
+        "object_id": "nell",
+        "tether": {
+          "from": [484, 402],
+          "anchor": "hands",
+          "only_with_anchor": true,
+          "sag": 4,
+          "width": 3,
+          "color": [
+            96,
+            76,
+            40
+          ]
+        }
       },
       "walk_area": {
         "floor": [
@@ -2006,7 +2019,41 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "foreground": [
+        {
+          "polygon": [
+            [700, 402],
+            [700, 300],
+            [745, 286],
+            [792, 290],
+            [822, 302],
+            [836, 332],
+            [838, 402]
+          ],
+          "baseline": 402
+        },
+        {
+          "polygon": [
+            [866, 402],
+            [862, 334],
+            [884, 302],
+            [925, 290],
+            [960, 278],
+            [960, 402]
+          ],
+          "baseline": 402
+        },
+        {
+          "polygon": [
+            [594, 540],
+            [632, 540],
+            [636, 553],
+            [592, 553]
+          ],
+          "baseline": 553
+        }
+      ]
     },
     {
       "id": "ridge",
@@ -10167,23 +10214,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10206,23 +10354,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10307,23 +10556,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10346,23 +10696,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10391,23 +10842,38 @@
         "y": 472,
         "facing": "right"
       },
-      "look_range": false,
-      "line": {
-        "from": [535, 430],
-        "to": [720, 400],
-        "sag": 46,
-        "width": 3,
-        "color": [
-          92,
-          74,
-          40
-        ],
-        "twist": [
-          70,
-          92,
-          40
-        ]
-      }
+      "look_range": false
+    },
+    {
+      "id": "liana_laid",
+      "name": "Hand line",
+      "description": "Hand line.",
+      "position": {
+        "x": 532,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/liana_laid.png",
+        "frame_width": 112,
+        "frame_height": 68,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_with": "hand_line"
     },
     {
       "id": "far_trail",
@@ -10485,23 +10951,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -10524,23 +11091,124 @@
             {
               "type": "traverse",
               "path": [
-                [480, 455],
-                [560, 520],
-                [620, 545],
-                [680, 480],
-                [720, 415]
+                [420, 474],
+                [462, 452],
+                [496, 432]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "hide_at_end": true,
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "facing": "left",
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "ridge",
-                  "at": {
-                    "x": 640,
-                    "y": 660
-                  }
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_creak.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [498, 432],
+                    [528, 468],
+                    [558, 506],
+                    [588, 540]
+                  ],
+                  "seconds": 3.0,
+                  "sprite_set": "descend",
+                  "facing": "left",
+                  "route_facing": "left",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [590, 543],
+                        [628, 545]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_squelch.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [634, 540],
+                            [652, 500],
+                            [670, 460],
+                            [686, 422]
+                          ],
+                          "seconds": 2.6,
+                          "sprite_set": "climb",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [688, 420],
+                                [694, 417]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "right",
+                              "route_facing": "right",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [694, 417],
+                                    [699, 415]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "brow",
+                                  "facing": "right",
+                                  "route_facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [700, 415],
+                                        [760, 418],
+                                        [835, 402],
+                                        [852, 368]
+                                      ],
+                                      "seconds": 2.2,
+                                      "sprite_set": "walk",
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "set_view",
+                                          "view": "ridge",
+                                          "at": {
+                                            "x": 640,
+                                            "y": 660
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -11207,16 +11875,99 @@
             {
               "type": "traverse",
               "path": [
-                [720, 415],
-                [680, 480],
-                [620, 545],
-                [560, 520],
-                [480, 455],
-                [436, 474]
+                [852, 368],
+                [835, 402],
+                [760, 418],
+                [690, 418]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "facing": "left"
+              "seconds": 2.0,
+              "sprite_set": "walk",
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [688, 420],
+                    [670, 460],
+                    [652, 500],
+                    [634, 540]
+                  ],
+                  "seconds": 2.4,
+                  "sprite_set": "climb",
+                  "facing": "right",
+                  "route_facing": "right",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [628, 545],
+                        [590, 543]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "left",
+                      "route_facing": "left",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_creak.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [588, 540],
+                            [558, 506],
+                            [528, 468],
+                            [506, 432]
+                          ],
+                          "seconds": 3.0,
+                          "sprite_set": "climb_line",
+                          "facing": "left",
+                          "route_facing": "left",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [504, 432],
+                                [498, 433]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "left",
+                              "route_facing": "left",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [496, 434],
+                                    [462, 452],
+                                    [436, 474]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "walk",
+                                  "facing": "left",
+                                  "then": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "conditional_effect",
@@ -11265,16 +12016,99 @@
             {
               "type": "traverse",
               "path": [
-                [720, 415],
-                [680, 480],
-                [620, 545],
-                [560, 520],
-                [480, 455],
-                [436, 474]
+                [852, 368],
+                [835, 402],
+                [760, 418],
+                [690, 418]
               ],
-              "seconds": 3.4,
-              "sprite_set": "rope",
-              "facing": "left"
+              "seconds": 2.0,
+              "sprite_set": "walk",
+              "then": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/gully_squelch.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [688, 420],
+                    [670, 460],
+                    [652, 500],
+                    [634, 540]
+                  ],
+                  "seconds": 2.4,
+                  "sprite_set": "climb",
+                  "facing": "right",
+                  "route_facing": "right",
+                  "then": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/gully_wade.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [628, 545],
+                        [590, 543]
+                      ],
+                      "seconds": 1.4,
+                      "sprite_set": "ford",
+                      "facing": "left",
+                      "route_facing": "left",
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/gully_creak.mp3"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [588, 540],
+                            [558, 506],
+                            [528, 468],
+                            [506, 432]
+                          ],
+                          "seconds": 3.0,
+                          "sprite_set": "climb_line",
+                          "facing": "left",
+                          "route_facing": "left",
+                          "then": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/gully_scramble.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [504, 432],
+                                [498, 433]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "haul",
+                              "facing": "left",
+                              "route_facing": "left",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [496, 434],
+                                    [462, 452],
+                                    [436, 474]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "walk",
+                                  "facing": "left",
+                                  "then": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "conditional_effect",
@@ -19635,10 +20469,86 @@
           ]
         }
       },
-      "rope": {
-        "file": "sprites/nell_rope_r.png",
-        "frame_width": 98,
-        "frame_height": 81,
+      "descend": {
+        "file": "sprites/nell_descend.png",
+        "frame_width": 54,
+        "frame_height": 78,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hands": [
+            [
+              [39.6, 33.5],
+              [41.2, 33.4]
+            ]
+          ]
+        }
+      },
+      "ford": {
+        "file": "sprites/nell_ford.png",
+        "frame_width": 68,
+        "frame_height": 82,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "climb": {
+        "file": "sprites/nell_climb.png",
+        "frame_width": 78,
+        "frame_height": 83,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "climb_line": {
+        "file": "sprites/nell_climb_line.png",
+        "frame_width": 78,
+        "frame_height": 83,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hands": [
+            [
+              [67.4, 10.8],
+              [66.5, 9.4]
+            ]
+          ]
+        }
+      },
+      "haul": {
+        "file": "sprites/nell_haul.png",
+        "frame_width": 78,
+        "frame_height": 67,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "brow": {
+        "file": "sprites/nell_brow.png",
+        "frame_width": 38,
+        "frame_height": 83,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

@@ -45,7 +45,7 @@ def run(cmd, cwd=ROOT):
 
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table): the rooms on their own grid, then the sprites and icons, then the floors traced from their masks.
-ART = ['build_rooms.py', 'build_sprites.py', 'build_floors.py']
+ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_floors.py']
 
 def art():
     for f in ART:

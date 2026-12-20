@@ -1,0 +1,26 @@
+{
+  "file": "sprites/nell_descend.png",
+  "frame_width": 54,
+  "frame_height": 78,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "anchors": {
+    "hands": [
+      [
+        [
+          39.6,
+          33.5
+        ],
+        [
+          41.2,
+          33.4
+        ]
+      ]
+    ]
+  }
+}
