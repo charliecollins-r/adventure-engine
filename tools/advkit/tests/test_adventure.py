@@ -1,4 +1,6 @@
 import json, os, tempfile, unittest
+
+import pytest
 try:
     from . import _path  # noqa: F401
 except ImportError:
@@ -426,3 +428,28 @@ def test_creature_that_stays_or_stays_shown_adds_no_visibility():
                      flee=([(340, 300), (350, -40)], 2.2, "right"), hide=False)
     assert "hide_at_end" not in bf["interactions"][1]["then"][-1]          # flies off the frame, stays shown
     assert list(on_enter) == ["aguada_hill"]
+
+
+def test_creature_stateless_leaves_and_enters_with_no_effects():
+    rest = sprite("sprites/coati.png", 19, 20, columns=3, frame_rate=4, scale=2.0, flip=True)
+    run = sprite("sprites/coati_walk.png", 19, 20, columns=4, frame_rate=6, scale=2.0, flip=True)
+    objs = creature("ruin_coati", "Coati", "A coati.", (520, 482), "Ringed tail up.", "It trots off.", "Nothing.",
+                    rest, flee=([(600, 470), (1010, 470)], 4.0, "right"), fly=run, stateless=True,
+                    enter=([(1010, 476)], 3.0, "left"))
+    assert len(objs) == 1                                            # no `_run` prop
+    (c,) = objs
+    assert c["leave"] == {"path": [[600, 470], [1010, 470]], "seconds": 4.0, "facing": "right", "sprite": run}
+    assert c["enter"] == {"path": [[1010, 476]], "seconds": 3.0, "facing": "left", "sprite": run}
+    # nothing in the game's state: the Hand only says its line
+    assert c["interactions"][1]["then"] == [M("It trots off.")]
+    own = creature("x_bird", "Bird", "A bird.", (100, 300), "L.", "H.", "T.", rest, stateless=True,
+                   enter=([(-40, 200)], 1.0, "right", run))
+    assert own[0]["enter"]["sprite"] is run and "leave" not in own[0]
+
+
+def test_creature_enter_needs_stateless_and_state_mode_needs_on_enter():
+    rest = sprite("sprites/frog.png", 9, 6)
+    with pytest.raises(ValueError):
+        creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest, on_enter={}, enter=([(0, 0)], 1, "left"))
+    with pytest.raises(ValueError):
+        creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest)

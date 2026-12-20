@@ -42,13 +42,15 @@ radio line (a voice over a speaker); "comms" is the hero on his own helmet radio
     music       -20 to -26                   music_volume     -38 to -28 (Tilly -34 at 0.2, Blackmarsh about -33)
     footsteps   -24 (sfx.save_short)         volume 0.35-0.5  -42 to -27 (the owner halved The Harvest's, Dec 2026)
 """
+import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
-__all__ = ["lufs", "peak", "master", "master_array", "TARGETS", "GAIN", "INTRO_GAIN", "SHORT_SECS", "sounds_by_role", "check",
+__all__ = ["lufs", "peak", "master", "master_array", "relevel", "TARGETS", "GAIN", "INTRO_GAIN", "SHORT_SECS", "sounds_by_role", "check",
            "loop_point", "make_loop", "seam_steps", "seamless_loop"]
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
@@ -128,6 +130,25 @@ def master_array(samples, sr, dst, lufs_target=-18.0, **kw):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-",
                         wav], input=(x * 32767).astype("<i2").tobytes(), check=True)
         return master(wav, dst, lufs_target, **kw)
+
+
+def relevel(path, lufs_target, tol=1.0, channels=2, short=None):
+    """Measure `path` as the loudness check does (lufs(); a short clip looped) and, if it landed more than `tol` dB off
+    `lufs_target`, level it again in place with master(). Returns the loudness it ends at. A quick mastering pass
+    (sfx.save_short) can miss on a clip whose loud transient runs into the limiter: Follow the Water's leaf_step_6
+    came out 6 dB under the rest (round 14). Use it on every clip of a set, e.g. footsteps at TARGETS' -24:
+
+        sfx.save_short(sfx.footstep('gravel', i), p, lufs=-24); audio.relevel(p, -24)
+    """
+    if not (isinstance(lufs_target, (int, float)) and math.isfinite(lufs_target)):
+        raise ValueError(f"relevel: lufs_target must be a finite number, not {lufs_target!r}")
+    got = lufs(path, short)
+    if abs(got - lufs_target) <= tol:
+        return got
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "src" + os.path.splitext(path)[1])
+        shutil.copyfile(path, src)
+        return master(src, path, lufs_target, channels=channels, short=short)
 
 
 # ── seamless music loops (from The Harvest's install_music.py, Dec 2026) ─────────────────────────────────────────

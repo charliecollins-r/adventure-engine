@@ -108,13 +108,109 @@ def snap(secs=0.5):
     click = noise(secs, 2000, 12000) * decay(secs, 0.004)
     return norm(click + 0.5 * tone([2250, 3900], secs, [0.06, 0.03]))
 
+# ── boots outdoors (Follow the Water, Dec 2026): leaf litter, a gravel bar, dry sand, stone paving ──
+def _env(secs, attack, tau):
+    tt = t(secs)
+    return np.clip(tt / attack, 0, 1) * np.exp(-tt / tau)
+
+def _heel(secs, f0=90, tau=0.04):
+    """A boot heel coming down: a short falling low tone."""
+    tt = t(secs)
+    return np.sin(2 * np.pi * np.cumsum(f0 + 40 * np.exp(-tt / 0.02)) / SR) * _env(secs, 0.003, tau)
+
+def grains(secs, r, count, lo, hi, spread, tail=0.004):
+    """`count` tiny clicks (pebbles or grit shifting) from the generator `r`, packed toward the start and thinning
+    over `spread` seconds."""
+    n = int(secs * SR)
+    out = np.zeros(n)
+    k = int(tail * SR)
+    for t0 in np.sort(r.exponential(spread / 3, count)):
+        i = int((0.006 + t0) * SR)
+        if i >= n - k:
+            continue
+        g = band(r.standard_normal(k * 3), lo, hi)[:k] * np.exp(-np.arange(k) / (k / 4))
+        out[i:i + k] += g * (0.3 + 0.7 * r.random()) * np.exp(-t0 / spread)
+    return out
+
+def _boot_step(surface, variant, weight):
+    """The outdoor boot surfaces of footstep(); seeds and draws as Follow the Water's make_steps.py had them, so its
+    clips come out byte for byte the same."""
+    if surface == 'leaf':                       # leaf litter and soft earth: a dull thud with a dry rustle
+        r = np.random.default_rng(100 + variant)
+        secs = 0.35
+        rustle = noise(secs, 1500 + 400 * r.random(), 7000) * _env(secs, 0.01, 0.07 + 0.03 * r.random())
+        return norm(0.7 * _heel(secs, 90 / weight) + 0.6 * rustle)
+    if surface == 'gravel':                     # a river's gravel bar: the heel, then pebbles shifting and knocking
+        r = np.random.default_rng(300 + variant)
+        secs = 0.38
+        crunch = grains(secs, r, 70 + int(20 * r.random()), 1800, 8000, 0.11)
+        knocks = grains(secs, r, 12, 500, 1800, 0.09, tail=0.007)
+        hiss_ = noise(secs, 2500, 7000) * _env(secs, 0.008, 0.05)
+        return norm(0.55 * _heel(secs, (80 + 12 * r.random()) / weight, 0.035) + 0.9 * crunch + 0.6 * knocks
+                    + 0.25 * hiss_)
+    if surface == 'sand':                       # dry sand: a muffled heel and a hush of sand giving, no clicks
+        r = np.random.default_rng(400 + variant)
+        secs = 0.4
+        hush = band(noise(secs, 300, 2600), 300, 2600) * _env(secs, 0.025 + 0.01 * r.random(), 0.09)
+        shh = noise(secs, 3000, 6500) * _env(secs, 0.03, 0.06) * 0.25
+        heel = band(_heel(secs, (65 + 10 * r.random()) / weight, 0.05), None, 400)
+        return norm(0.6 * heel + 0.8 * hush + shh)
+    # stone paving in the open: a firm heel tap with a little ring in the stone, grit, the toe after the heel
+    r = np.random.default_rng(500 + variant)
+    secs = 0.3
+    k = 0.92 + 0.16 * r.random()
+    knock_ = tone([620 * k, 1350 * k, 2300 * k], secs, [0.018, 0.012, 0.008], [1.0, 0.5, 0.25])
+    tap = noise(secs, 1500, 8000) * _env(secs, 0.001, 0.006)
+    grit = grains(secs, r, 10, 2500, 8000, 0.05)
+    toe = np.zeros(int(secs * SR))
+    j = int((0.07 + 0.02 * r.random()) * SR)
+    toe[j:] = (0.35 * noise(secs, 900, 5000) * _env(secs, 0.002, 0.012))[:len(toe) - j]
+    return norm(0.8 * _heel(secs, (100 + 15 * r.random()) / weight, 0.025) + 0.5 * knock_ + 0.7 * tap + 0.35 * grit
+                + toe)
+
+BOOT_SURFACES = ('leaf', 'gravel', 'sand', 'stone')
+SURFACES = ('concrete', 'tile', 'brick', 'wood', 'grating', 'plate') + BOOT_SURFACES
+
+def recorded_steps(path, n=6, secs=0.45):
+    """Footsteps cut from one recording of someone walking (Follow the Water's audio/steps/source/jungle_steps.mp3):
+    each step from just before its onset, `secs` long with a fade, the `n` whose peaks are nearest the median (the
+    most even set). Returns mono arrays at SR, in the recording's order; fewer than `n` if it has fewer steps."""
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = os.path.join(tmp, 's.f32')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', raw],
+                       check=True)
+        x = np.fromfile(raw, '<f4').astype(np.float64)
+    win = int(SR * 0.01)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
+    thr, gap, on, i = e.max() * 0.18, int(SR * 0.3), [], 0
+    while i < len(e):
+        if e[i] > thr:
+            on.append(i); i += gap
+        else:
+            i += 1
+    cuts = [x[max(0, o - int(0.02 * SR)):o + int(secs * SR)] for o in on]
+    cuts = [c * np.linspace(1, 0, len(c)) ** 0.5 for c in cuts if len(c) > int(0.3 * SR)]
+    if not cuts:
+        return []
+    peaks = np.array([np.abs(c).max() for c in cuts])
+    keep = np.argsort(np.abs(peaks - np.median(peaks)))[:n]
+    return [cuts[k] for k in sorted(keep)]
+
 def footstep(surface='concrete', variant=0, weight=1.0):
-    """One footstep of a rubber sandal: a soft heel thud and a sole slap, about 0.2 s.
-    surface: 'concrete' (dry and dull), 'tile' (wet: a sharper slap and a small splash), 'brick' (gritty, with a
-    short tunnel echo), 'wood' (a shoe on old floorboards: a hollow knock and the board ringing a little), 'grating'
-    (a boot on an open iron grating: a bright ring and a short rattle of the bars) or 'plate' (a boot on an iron deck
-    plate: a duller, lower ring). `variant` (any int) changes the timing, pitch and grain a little so a set of steps
-    never repeats; `weight` above 1 is a heavier man (a deeper, longer thud)."""
+    """One footstep, about 0.2-0.4 s.
+    A rubber sandal indoors: 'concrete' (dry and dull), 'tile' (wet: a sharper slap and a small splash), 'brick'
+    (gritty, with a short tunnel echo), 'wood' (a shoe on old floorboards: a hollow knock and the board ringing a
+    little). A boot on iron: 'grating' (an open iron grating: a bright ring and a short rattle of the bars) or 'plate'
+    (an iron deck plate: a duller, lower ring). A boot outdoors (BOOT_SURFACES): 'leaf' (leaf litter and soft earth: a
+    dull thud and a dry rustle), 'gravel' (a river's gravel bar: a crunch of pebbles shifting), 'sand' (dry sand: a
+    soft hush, no clicks) or 'stone' (stone paving or bare rock: a firm heel tap and a little grit). `variant` (any
+    int) changes the timing, pitch and grain a little so a set of steps never repeats; `weight` above 1 is a heavier
+    walker (a deeper, longer thud; the outdoor boots only deepen). An unknown surface raises ValueError.
+    Master a set with save_short() and check it with advkit.audio.relevel() (footsteps: -24 LUFS)."""
+    if surface not in SURFACES:
+        raise ValueError(f'footstep: unknown surface {surface!r} (one of {", ".join(SURFACES)})')
+    if surface in BOOT_SURFACES:
+        return _boot_step(surface, variant, weight)
     r = np.random.default_rng(1000 + 17 * variant + {'concrete': 0, 'tile': 1, 'brick': 2, 'wood': 4, 'grating': 5,
                                                      'plate': 6}.get(surface, 3))
     secs = 0.3 if surface == 'brick' else 0.22

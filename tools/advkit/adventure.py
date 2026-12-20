@@ -661,8 +661,8 @@ def prop(id, name, x, y, spr, visible=True, desc=None, **extra):
     d.update(extra)
     return d
 
-def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter, room=None, flee=None, fly=None, size=(30, 30),
-             hide=True, fx=()):
+def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=None, flee=None, fly=None, size=(30, 30),
+             hide=True, fx=(), stateless=False, enter=None):
     """A small creature that answers Look, Hand and Talk where the hero stands, and goes off when she reaches for it
     (Ground Rule 25: a living world; Follow the Water's toucan, coatis and butterflies). Returns a list of objects:
     the creature, and its runner when it has one.
@@ -681,11 +681,35 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter, room=None, 
     hide=False: a path that ends off the frame and stays shown there, so its visibility never changes (a room where
              every move counts would otherwise carry a hidden creature as state).
     room=    the view it lives in (default: its id up to the first underscore).
-    fx=      more effects on the Hand (a sound for one that stays put)."""
+    fx=      more effects on the Hand (a sound for one that stays put).
+    stateless=True: the engine's object `leave`/`enter` (ADVENTURE_SCHEMA → Coming and going) instead of effects: the
+             flee is the object's `leave` (on Hand, drawn with `fly`), gone for the rest of the visit and back the next
+             time she comes in, with no hide, show or move in the game's state at all (so nothing for the soft-lock
+             search, no on_enter and no `<id>_run` prop; `hide` doesn't apply). on_enter is not needed.
+    enter=   with stateless=True: ([(x, y), ...], seconds, facing[, sprite]) the way it comes in to `at` each time she
+             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`)."""
     x, y = at
     room = room or id.split("_")[0]
     facing = "left" if spr.get("flip") else "right"
     line = lambda a: [M(a)] if isinstance(a, str) else ([a] if isinstance(a, dict) else list(a))
+    if stateless:
+        extra = {}
+        if flee:
+            path, secs, way = flee
+            extra["leave"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": fly} if fly else {})}
+        if enter:
+            path, secs, way, *rest = enter
+            espr = rest[0] if rest else fly
+            extra["enter"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": espr} if espr else {})}
+        return [obj(id, name, desc, x, y, *size, [
+            I("look", line(look), in_place=True),
+            I("hand", [*line(hand), *fx], in_place=True),
+            I("talk", line(talk), in_place=True),
+        ], sprite=spr, look_range=False, walk_to=False, **extra)]
+    if enter:
+        raise ValueError(f"creature {id}: enter= needs stateless=True")
+    if on_enter is None:
+        raise ValueError(f"creature {id}: on_enter= (a dict, view id -> effects) is needed unless stateless=True")
     away = []
     if flee:
         path, secs, way = flee
