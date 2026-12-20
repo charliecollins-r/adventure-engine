@@ -647,11 +647,14 @@ save([trodden_path()], 'crash_path')
 
 
 # the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
-# across the head of the lane in a tangle of wait-a-bit vine, until she cuts it open. Broken limbs with pale splintered
-# ends, leaf clusters in the room's greens with a few gone yellow, a vine looping through.
-def lane_brush(w=80, h=28, seed=11):
+# in the lane's gap in a tangle of wait-a-bit vine, until she cuts it open. Since Dec 20 2026 (owner: "that needs to
+# be moved down, not just on the top of it … looks jank") it lies IN the gap at the foot of the frame, not on the
+# ground above it: a heap as wide as the lane (crash_path's 40 game pixels at its head, 74 at the frame's foot), its
+# lowest rows solid so it runs off the bottom edge, the broken limbs' butts pushed into the ferns either side (rooted
+# in the room, never floating), a dark contact band along its top edge where it meets the trodden earth, leaf
+# clusters in the room's greens with a few gone yellow, a vine looping through.
+def lane_brush(w=84, h=38, seed=11):
     rng = np.random.default_rng(seed)
-    k = h / 36                                       # drawn at 36 tall first; round 10 lowered it to 28 (off the subtitles)
     # kept as dark as the room's shaded floor (the validator's lighting check), the lit leaves no brighter than its ferns
     bark, bark_d, wood, wood_d = (62, 44, 28), (38, 28, 20), (168, 148, 104), (124, 104, 72)
     leaf = [(16, 28, 14), (24, 40, 16), (34, 56, 22), (48, 74, 28), (66, 92, 36)]
@@ -661,42 +664,54 @@ def lane_brush(w=80, h=28, seed=11):
     def put(x, y, c):
         if 0 <= x < w and 0 <= y < h:
             a[y, x] = (*c, 255)
-    # the mass of leaves: lumps of foliage heaped across the lane, lit from the upper left, dark underneath
-    blobs = [(cx, cy * k, rx, ry * k) for cx, cy, rx, ry in
-             [(14, 24, 12, 9), (30, 18, 14, 12), (48, 20, 15, 12), (64, 24, 13, 9), (40, 28, 20, 7), (24, 10, 8, 6),
-              (56, 9, 9, 6)]]
+
+    def half(y):                                     # the lane's half-width at this row (crash_path's taper)
+        return (44 + (w - 44) * y / (h - 1)) / 2
+    # the mass of leaves: lumps heaped across the gap, lit from the upper left, dark underneath; below them, solid to
+    # the frame's foot
+    blobs = [(18, 12, 12, 8), (34, 8, 14, 8), (50, 9, 14, 8), (66, 13, 12, 8), (42, 18, 22, 10), (16, 28, 16, 12),
+             (68, 28, 16, 12), (42, 32, 30, 10)]
     for y in range(h):
         for x in range(w):
+            if abs(x + 0.5 - w / 2) > half(y) + 2:
+                continue
             best = None
             for cx, cy, rx, ry in blobs:
                 d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
                 if d <= 1 and (best is None or d < best[0]):
                     best = (d, (x - cx) / rx, (y - cy) / ry)
             if best is None:
-                continue
+                if y < h - 8:
+                    continue
+                best = (0.5, 0.0, 0.6)                   # the foot of the heap, in shade
             d, dx, dy = best
-            if d > 0.8 and rng.random() < 0.45:              # a ragged edge of single leaves
+            if d > 0.8 and y < h - 8 and rng.random() < 0.45:     # a ragged edge of single leaves (never at the foot)
                 continue
-            shade = dx * 0.35 + dy * 0.75 + rng.normal(0, 0.35)
+            shade = dx * 0.35 + dy * 0.75 + rng.normal(0, 0.35) + (y / h) * 0.5
             i = 4 if shade < -0.75 else 3 if shade < -0.25 else 2 if shade < 0.25 else 1 if shade < 0.7 else 0
             c = leaf[i]
             if rng.random() < 0.02:
                 c = dead[rng.integers(2)]
             put(x, y, c)
-    # broken limbs through it, their pale splintered ends sticking out either side
-    for x0, y0, x1, y1 in [(x0, round(y0 * k), x1, round(y1 * k)) for x0, y0, x1, y1 in
-                           ((0, 26, 34, 14), (79, 22, 50, 12), (6, 8, 22, 15), (74, 32, 60, 26))]:
+    # where it meets the trodden earth: the row under each column's first leaf darkened (no floating edge)
+    for x in range(w):
+        ys = np.nonzero(a[:, x, 3])[0]
+        if len(ys):
+            put(x, ys[0] + 1, leaf[0])
+            put(x, ys[0] + 2, leaf[0])
+    # broken limbs through it: butts pushed into the ferns at either side, pale splintered ends sticking out of the top
+    for x0, y0, x1, y1 in ((0, 34, 36, 12), (83, 30, 52, 8), (4, 18, 24, 10), (80, 16, 64, 24), (20, 37, 44, 26)):
         n = max(abs(x1 - x0), abs(y1 - y0))
         for i in range(n + 1):
             t = i / n
             x, y = int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t))
             put(x, y - 1, bark); put(x, y, bark); put(x, y + 1, bark_d)
-        put(x0, y0 - 1, wood); put(x0, y0, wood); put(x0, y0 + 1, wood_d)
+        put(x1, y1 - 1, wood); put(x1, y1, wood); put(x1, y1 + 1, wood_d)
         sx = 1 if x1 > x0 else -1
-        put(x0 + sx, y0, wood); put(x0 + 2 * sx, y0 - 1, wood)
+        put(x1 + sx, y1, wood); put(x1 + 2 * sx, y1 - 1, wood)
     # the vine looping over the top, with its hooked thorns
-    for x in range(4, w - 4):
-        y = int(round((8 + np.sin(x * 0.18) * 4 + (x / w) * 4) * k))
+    for x in range(8, w - 8):
+        y = int(round(6 + np.sin(x * 0.18) * 3 + (abs(x - w / 2) / w) * 10))
         put(x, y, (24, 36, 18))
         if x % 6 == 0:
             put(x, y - 1, (150, 138, 90))

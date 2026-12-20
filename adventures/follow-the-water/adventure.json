@@ -702,12 +702,12 @@
           },
           {
             "file": "sprites/lane_brush.png",
-            "frame_width": 80,
-            "frame_height": 28,
+            "frame_width": 84,
+            "frame_height": 38,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [600, 614]
+            "at": [600, 720]
           }
         ],
         "lines": [
@@ -5546,11 +5546,11 @@
       "description": "Broken treetops and vine lying across the lane.",
       "position": {
         "x": 600,
-        "y": 614
+        "y": 720
       },
       "size": {
-        "width": 160,
-        "height": 56
+        "width": 168,
+        "height": 101
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5659,8 +5659,8 @@
       },
       "sprite": {
         "file": "sprites/lane_brush.png",
-        "frame_width": 80,
-        "frame_height": 28,
+        "frame_width": 84,
+        "frame_height": 38,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

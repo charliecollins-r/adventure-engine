@@ -435,7 +435,7 @@ crash_objs = [
     # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
     # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
     # it, and the floor runs on down the lane (the crash room's walk_area_variants) to the swath and the mail sack
-    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 614, 160, 56, [
+    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 720, 168, 101, [
         I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
                       "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
         I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
