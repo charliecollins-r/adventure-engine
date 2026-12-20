@@ -540,14 +540,43 @@ for name in ('cork', 'hauled'):
     (cr,), _, _ = S.cells([D[name]], anchor='feet', pad=1)
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))
 
+def chest_prone(cell):
+    """The breastplate on a prone frame (round 7: the upright rule, the figure's middle column 36% down, put the worn
+    lamp on her faceplate on every swim frame): she lies side-on with the helmet at the front, and the breastplate is
+    the bottom of the helmet's copper, under the faceplate toward the ground."""
+    big = helmet(cell)
+    ys, xs = np.nonzero(big)
+    low = ys >= ys.max() - 3
+    return [int(round(xs[low].mean())), int(ys.max()) - 1]
+
+
+def helmet_middle(cell):
+    """The middle of the helmet (the box round its copper, one helmet tall from the top of her copper): the `head`
+    point the wearable-anchor lint keeps the chest lamp clear of."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    ys, xs = np.nonzero(a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20))      # all her copper: the
+    band = ys < ys.min() + HELMET_PX              # helmet is the highest (toward us, the breastplate is the bigger piece)
+    return [int(round((xs[band].min() + xs[band].max()) / 2)), int(round((ys[band].min() + ys[band].max()) / 2))]
+
+
 anchors = {
     'idle': [[chest(c) for c in row] for row in idle],
     'walk': [[chest(c) for c in row] for row in walk],
-    'float': [[chest(c) for c in row] for row in FLOAT],
-    'swim': [[chest(c) for c in row] for row in SWIM],
+    'float': [[chest_prone(c) for c in row] for row in FLOAT],
+    'swim': [[chest_prone(c) for c in row] for row in SWIM],
 }
+heads = {k: [[helmet_middle(c) for c in row] for row in rows]
+         for k, rows in (('idle', idle), ('walk', walk), ('float', FLOAT), ('swim', SWIM))}
+# a worn lamp on the face is the mistake this guards: every chest point is measured again from the frames above, each
+# time the sheets are drawn, and refused if it lands within 6 pixels of the helmet's middle
+for k in anchors:
+    for r, row in enumerate(anchors[k]):
+        for c, (x, y) in enumerate(row):
+            hx, hy = heads[k][r][c]
+            assert abs(x - hx) > 6 or abs(y - hy) > 6, f'ida_{k} frame {r}:{c}: the chest point {x, y} is on the helmet'
 json.dump({'stride_px': stride_px, 'frame_width': W, 'frame_height': H, 'float_size': [FW, FH], 'poses': POSES,
-           'chest': anchors}, open('sprites/ida.json', 'w'), indent=1)
+           'chest': anchors, 'head': heads}, open('sprites/ida.json', 'w'), indent=1)
 
 # ── the people on the launch, and Sully (poses_people3.png, the same simple, bold drawing as Ida) ─────────────
 TEO_H, ODILE_H = 80, 60                       # Teo standing; Odile sitting, hat to heel

@@ -1760,3 +1760,30 @@ test('the opening row: a FAIL is a warning, unless opening_legacy; opening sets 
   sc.metadata.lint = { opening: { reason: "the owner's ask", max_seconds: 120, max_lines: 7 } };
   assert.ok(!/narrator lines \(keep/.test(openingRow(sc).detail), openingRow(sc).detail);
 });
+
+test('wearable-anchor: a worn point on the face, off the figure or of a stale shape warns', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/wearable-anchor.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'wearable-anchor-'));
+  mkdirSync(join(dir, 'sprites'));
+  const c = createCanvas(40, 20); const g = c.getContext('2d');
+  g.fillStyle = '#c08040'; g.fillRect(6, 4, 8, 10); g.fillRect(26, 4, 8, 10);   // two frames, each a solid figure
+  writeFileSync(join(dir, 'sprites', 'hero.png'), c.toBuffer('image/png'));
+  const set = { file: 'sprites/hero.png', frame_width: 20, frame_height: 20, columns: 2, rows: 1,
+    anchors: { head: [[[10, 5], [10, 5]]], chest: [[[10, 14], [10, 14]]] } };
+  const s = { character: { sprite_sets: { swim: set } },
+    items: [{ id: 'lamp', wearable: { slot: 'chest', anchor: 'chest', sprite_file: 'x.png', frame_width: 2, frame_height: 2 } }] };
+  const file = join(dir, 'adventure.json');
+  const run = () => { writeFileSync(file, JSON.stringify(s)); return check(s, { file }); };
+  assert.deepEqual(run(), []);
+  set.anchors.chest = [[[10, 7], [10, 14]]];                 // frame 0's lamp on the face
+  assert.match(run().join('\n'), /chest point of sprite set swim \(worn by lamp\) sits on the head .* 0:0/);
+  set.anchors.chest = [[[10, 14], [19, 19]]];                // frame 1's off the figure
+  assert.match(run().join('\n'), /falls off the figure on 0:1/);
+  set.anchors.chest = [[[10, 14]]];                          // one point for two frames: the sheet was redrawn
+  assert.match(run().join('\n'), /does not match its sheet/);
+  set.anchors.chest = [[[10, 7], [10, 7]]];
+  s.metadata = { lint: { wearable_anchor: { lamp: 'worn on the helmet on purpose' } } };
+  assert.deepEqual(run(), []);
+});

@@ -205,7 +205,7 @@ def hero_set(name, **kw):
     s = S(name, **kw)
     key = name.replace('ida_', '')
     if key in CHEST:
-        s['anchors'] = {**s.get('anchors', {}), 'chest': CHEST[key]}    # beside the sidecar's hose points
+        s['anchors'] = {**s.get('anchors', {}), 'chest': CHEST[key], 'head': IDA['head'][key]}   # beside the hose
     return s
 
 
@@ -2290,7 +2290,7 @@ adventure = {
                  'feature: air meter', 'feature: Morse rhythm', 'feature: safe combination',
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
-        'lint': {'locale': 'en-GB', 'no_portrait': ['anton', 'sully'],
+        'lint': {'locale': 'en-GB', 'wearable_anchor': {'leak': 'the leak bubbles from the helmet where the hose clips on'}, 'no_portrait': ['anton', 'sully'],
                  'pop_in': {'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
                                              "the funnel; he swam out of it on screen there, and is already up in "
                                              "the chandelier when she next comes into the ballroom"},
