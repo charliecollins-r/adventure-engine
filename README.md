@@ -156,13 +156,13 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <br clear="right"/>
 
-**How they are reviewed.** Each build is played start to finish by a panel of six AI-played reviewers (critic, player, designer, director, polish lead, builder; until Dec 20 2026 twelve personas, consolidated so each round costs about half as much and checks as much), who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every reviewer scores it 9 or more. On Dec 20 2026 three were there and pushing on toward a 9.5 average: The Light at Halfmoon Ledge (9.47 after 18 rounds), Follow the Water (9.46 after 16) and The Wreck of the Marguerite (9.18 after 9). Blackmarsh stood at 8.52 after 21 rounds. The other four were last scored by the older, larger panel: Tilly 8.91, the Millpond 8.68, As Big as It Looks 8.63 and Wren 7.32. The Harvest, a painted science-fiction horror and the project's first game, is paused and off the menu for now; its folder stays in the repository and still plays with `?play=the-harvest`. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart of the first four from them.
+**How they are reviewed.** Each build is played start to finish by a panel of six AI-played reviewers (critic, player, designer, director, polish lead, builder; until Dec 20 2026 twelve personas, consolidated so each round costs about half as much and checks as much), who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every reviewer scores it 9 or more. On Dec 20 2026 three were there and pushing on toward a 9.5 average: The Light at Halfmoon Ledge (9.47 after 18 rounds), Follow the Water (9.46 after 16) and The Wreck of the Marguerite (9.18 after 9). Blackmarsh stood at 8.52 after 21 rounds. The other four were last scored by the older, larger panel: Tilly 8.91, the Millpond 8.68, As Big as It Looks 8.63 and Wren 7.32. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart of the first four from them.
 
 <p align="center">
   <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for Follow the Water, The Wreck of the Marguerite, The Light at Halfmoon Ledge and Blackmarsh Supermax: each average score rising toward the bar of 9 (now 9.46, 9.18, 9.47 and 8.52), with the spread from the lowest reviewer to the highest; and the six reviewers: critic, player, designer, director, polish lead, builder" />
 </p>
 
-Each adventure folder holds its design doc and the scripts that generate its `adventure.json`; `scripts/make.py` rebuilds, checks and proves it, and `scripts/playthrough/route.json` is its winning route, replayed in CI. The Harvest and Blackmarsh have a `FEATURES.md` that maps each moment to the schema section and script behind it; Blackmarsh and As Big as It Looks have a `walkthrough.md` generated from their winning routes.
+Each adventure folder holds its design doc and the scripts that generate its `adventure.json`; `scripts/make.py` rebuilds, checks and proves it, and `scripts/playthrough/route.json` is its winning route, replayed in CI. Blackmarsh has a `FEATURES.md` that maps each moment to the schema section and script behind it; Blackmarsh and As Big as It Looks have a `walkthrough.md` generated from their winning routes.
 
 ### Playing
 
@@ -193,7 +193,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `halfmoon-ledge`, `blackmarsh`, `tilly-and-the-attic-door`, `as-big-as-it-looks`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
+| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `halfmoon-ledge`, `blackmarsh`, `tilly-and-the-attic-door`, `as-big-as-it-looks`, `moon-in-the-millpond`, `wren-and-the-frozen-flame`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
@@ -360,7 +360,7 @@ Everything runs in the browser. A TypeScript state machine, `AdventureEngine`, l
 | In-app guides | `marked` |
 | Build scripts | Node 20+, and Python 3 with Pillow, NumPy, OpenCV and ffmpeg for art and sound; Playwright for the browser suites |
 
-The pictures were made with Google Gemini, in the first games by a person from the agents' prompts and in the later ones by the agents themselves through the Gemini API, then keyed, scaled and placed by scripts. Voices and some sound effects come from ElevenLabs. The music is recorded in four of the games (Follow the Water, Halfmoon Ledge, Tilly and The Harvest) and made by code in the others, as most sounds are.
+The pictures were made with Google Gemini, in the first games by a person from the agents' prompts and in the later ones by the agents themselves through the Gemini API, then keyed, scaled and placed by scripts. Voices and some sound effects come from ElevenLabs. The music is recorded in three of the games (Follow the Water, Halfmoon Ledge and Tilly) and made by code in the others, as most sounds are.
 
 Playing together uses the same engine: the host's game decides every move and sends it to the others, whose engines replay it, with a fingerprint of the game state checked after each step so every screen stays in step. Over Steam the messages go peer to peer through Steam lobbies; no server of ours is involved.
 
@@ -393,7 +393,7 @@ reviews/                the review panel's scores, as data
 - [x] Saved games, passwords, and nine adventures on one Play page
 - [x] Online co-op for up to four over Steam (on Valve's test app), driver mode, chat
 - [x] The desktop app: Steam Workshop subscribe and publish behind the validator and the soft-lock proof (tested against stand-ins), the Supporter Pack's cursor set
-- [ ] Every adventure to 9 out of 10 with every reviewer; The Harvest built only from engine features ([ENGINE_PURITY_PLAN.md](adventures/the-harvest/ENGINE_PURITY_PLAN.md)), its maze and ending voiced (one game, no acts)
+- [ ] Every adventure to 9 out of 10 with every reviewer
 - [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
 - [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
 - [ ] Steam release: the game's own Steam ID and store page, the Workshop's first real upload, cloud saves, achievements ([the plan](docs/STEAM.md))
@@ -409,13 +409,12 @@ reviews/                the review panel's scores, as data
 
 Voices and several sound effects were generated with **[ElevenLabs](https://elevenlabs.io)**.
 
-- **The Harvest**: the pilot in "Brian – Deep, Resonant and Comforting", the Mission Control radio voice "Emily E. – Operator", the Keth-Vari in a voice designed for the game, the death cards in "Older Joe", the ten tutorial tips in "Silas – Weathered Villain", and several intro and death sound effects. Some of its early takes (the tutorial tips among them) were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; they will be re-recorded on a paid plan before the release. The game shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's card (`metadata.credits`). File-by-file lists: `adventures/the-harvest/intro/audio/CREDITS.md` and `adventures/the-harvest/audio/CREDITS.md`.
 - **Tilly and the Attic Door**: Tilly's voice "Aspyn" and Grandpa's "Frank Sullivan - Warm & Authentic", recorded on a paid plan.
 - **Follow the Water**: Nell in "Jessica Anne Bogart", Don Tito in "Paul Urbina", the boatman in "Pedro" and the narrator in "David", from the ElevenLabs library, on a paid plan (the owner's casting, Dec 19 2026). Its area themes and its opening piece were made with ElevenLabs Music, the direction chosen by a person (Dec 19 2026); the cave and the finale keep music made by code.
 - **The Wreck of the Marguerite**: Ida in "Emese", Teo in "Géza", Odile in "Nathalie", Anton in "Cyril", Sully in "Steve" and the narrator in "David", from the ElevenLabs library, on a paid plan (the owner's casting, Dec 19 2026).
 - **The Light at Halfmoon Ledge**: the keeper, Amos, in "Grampa Werthers - Old & Cranky" (all his lines but three, the owner's casting, Dec 20 2026) and the narrator in "David", from the ElevenLabs library, on a paid plan. Its music (a sea-song and a gale piece for a small band) was made with ElevenLabs Music on a paid plan, the direction chosen by a person (Dec 20 2026); `adventures/halfmoon-ledge/audio/CREDITS.md` lists every file.
 - **The Moon Fell in the Millpond**: Tamsin in "Emmaline - young British girl", the Moon in "Imogen - Warm & Professional British Storyteller", Sir Gideon in "Daniel - Steady Broadcaster" and the narrator in "David", on a paid plan.
-- **As Big as It Looks**, **Tilly and the Attic Door** and **Wren and the Frozen Flame**: the narrator "David" reads their openings (and As Big as It Looks' death cards and the last word of its win), on a paid plan. One narrator reads every game's opening but The Harvest's.
+- **As Big as It Looks**, **Tilly and the Attic Door** and **Wren and the Frozen Flame**: the narrator "David" reads their openings (and As Big as It Looks' death cards and the last word of its win), on a paid plan. One narrator reads every game's opening.
 - **Every death card** plays one shared sting, made with ElevenLabs sound generation on a paid plan (`tools/sounds/death_sting.mp3`).
 - **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the narrator (the opening, the death cards and the win's last word) in "David", recorded on a paid plan.
 
@@ -426,14 +425,11 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 - **The helmet radio tuning in and scrambling** (in `radio_rock.mp3` and `radio_rock_out.mp3`): [FM radio tuning](https://freesound.org/s/269702/) by MrAuralization — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **The pod crash before the wake-up** (`intro/audio/v2/crash.mp3`): [custom_metal_crash_with_glass_debris_03022026](https://freesound.org/s/847085/) by Artninja — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Industrial ventilation** (`ambient_industrial.wav`, and the loop `ambient_industrial.mp3` made from it): Large ventilation system by kevp888 — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **The Harvest's metal footsteps** (`audio/steps/metal_step_1..4.mp3`; also the source of `noise_clang.mp3`, `alarm.mp3` and `curator_steps.mp3`): [Metal Steps](https://freesound.org/s/208101/) by Phil25 — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **The Harvest's room-change door and its ship drone, Feeding Station and lab beds** (`door_open_close.mp3`, `ambient_ship_drone.mp3`, `ambient_feeding.mp3`, `ambient_lab.mp3`): synthesised for this project (`adventures/the-harvest/scripts/make_room_beds.py`) — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/). They replace recordings a commercial release can't ship (a CC BY-NC door, a lab bed and an earlier ship bed whose licences couldn't be shown), which have been deleted, as has the CC BY-NC "Stargazer" bed the menu and intro once played.
 - **The win applause in Tilly and Blackmarsh Supermax** (`audio/win_applause.mp3` in each: under Blackmarsh's win sting by its `scripts/make_win_applause.py`, under Tilly's win music, the owner's "The Secret Round Door", by its `scripts/make_music.py`): [SW_DHBP_Applause_3](https://freesound.org/s/33564/) by jppi_Stu — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **The Harvest's footsteps in the Gut** (`adventures/the-harvest/audio/steps/soft_step_1..6.mp3`): [Rug Doll Footsteps](https://freesound.org/s/757485/) by IENBA — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **Blackmarsh Supermax's night coughs** (`adventures/blackmarsh/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 - **Blackmarsh Supermax's yard fence** (`adventures/blackmarsh/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-Synthesised stand-ins (music from `tools/chiptune.py`, effects and room sound from `tools/sfx.py` and the adventures' own scripts) were made for this project. Blackmarsh, Halfmoon Ledge, The Harvest, Tilly and the Marguerite each list every file in an `audio/CREDITS.md`.
+Synthesised stand-ins (music from `tools/chiptune.py`, effects and room sound from `tools/sfx.py` and the adventures' own scripts) were made for this project. Blackmarsh, Halfmoon Ledge, Tilly and the Marguerite each list every file in an `audio/CREDITS.md`.
 
 ---
 
