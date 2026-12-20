@@ -1879,3 +1879,65 @@ test('design opening (opt-in): design.md says the opening the game plays', async
   assert.deepEqual(check(sc, { file }), []);
   assert.ok(compare('# X\n## Story\n', sc)[0].includes('no "## …" section'));
 });
+
+test('end cards: every variant read whole, a word said 3+ times flagged, the clock ladder pruned', async () => {
+  const { check, cards, implications, repeats } = await import('../lint/end-cards.mjs');
+  const F = (flag) => ({ type: 'flag_is', flag, value: 'true' });
+  const NF = (flag) => ({ type: 'flag_not', flag, value: 'true' });
+  const sc = clone(BASE);
+  sc.metadata.title = 'The Light at Halfmoon Ledge';
+  sc.character = { name: 'Amos Pell' };
+  // two ship stages on the clock (stage 4 implies stage 3), and a win card with a part for each and a quiet one
+  sc.events = [3, 4].map((n) => ({ id: `ship_${n}`, one_shot: true,
+    trigger: { type: 'all_of', conditions: [{ type: 'time_after', seconds: n * 100 }, NF('lit')] },
+    effects: [{ type: 'set_flag', flag: `ship_${n}`, value: 'true' }] }));
+  const win = { type: 'game_over', result: 'win', title: 'Home', reason: "The schooner's lantern swung away.",
+    epilogue: [{ when: [F('ship_4')], text: 'The schooner had been in the white water.' },
+               { when: [F('ship_3'), NF('ship_4')], text: 'She came near.' },
+               { when: [NF('ship_3')], text: 'Her crew never knew.' },
+               { text: 'I wrote of a schooner that turned.' }] };
+  sc.objects.find((o) => o.id === 'lamp').interactions.push({ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'lit', value: 'true' }, win] });
+  assert.deepEqual([...(implications(sc).get('ship_4') || [])], ['ship_3']);
+  const wins = cards(sc).filter((c) => c.result === 'win');
+  assert.equal(wins.length, 3, wins.map((c) => c.variant).join(' | '));   // stage 4 with the quiet part is pruned
+  assert.ok(wins.some((c) => c.variant === 'ship_4' && c.text.endsWith('turned.')));
+  const ws = check(sc);
+  assert.equal(ws.length, 1, ws.join('\n'));
+  assert.ok(ws[0].startsWith('end card: 1 word(s) said 3+ times on the win card "Home" (ship_4): "schooner" ×3'), ws[0]);
+  // the hero's and the game's names never count; possessives and plurals fold
+  assert.deepEqual(repeats("Amos, Amos, Amos. The light, the light's, the lights.", { skip: new Set(['amos', 'light']) }), []);
+  assert.deepEqual(check({ ...sc, objects: [obj('lamp', [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'lose', title: 'X',
+    reason: "Amos, Amos, Amos. The light, the light's, the lights." }] }])], views: [{ id: 'hall', objects: ['lamp'] }], events: [] }), []);
+  assert.deepEqual(repeats("A cat. The cat's dish. Two cats.", { skip: new Set() }), [['cat', 3]]);
+  // metadata.lint: allow a word, set the count, or switch it off; implies prunes what the ladder can't see
+  sc.metadata.lint = { end_cards: { allow: ['schooner'] } };
+  assert.deepEqual(check(sc), []);
+  sc.metadata.lint = { end_cards: { times: 2 } };
+  assert.ok(check(sc).length >= 2);
+  sc.metadata.lint = { end_cards: false };
+  assert.deepEqual(check(sc), []);
+  delete sc.events;
+  assert.equal(cards(sc).filter((c) => c.result === 'win').length, 4);    // no ladder: the unreachable card is read too
+  sc.metadata.lint = { end_cards: { implies: { ship_4: ['ship_3'] } } };
+  assert.equal(cards(sc).filter((c) => c.result === 'win').length, 3);
+  // the validator's lint runs it, and the accept class is "end-card"
+  sc.metadata.lint = {};
+  sc.events = clone(BASE.events || []);
+  const { classify } = await import('../lint/accept.mjs');
+  const w = lint(sc, {}).find((x) => x.startsWith('end card:'));
+  assert.ok(w);
+  assert.deepEqual(classify(w), { cls: 'end-card', count: 1 });
+});
+
+test('end cards: the --showcase checklist prints every variant as a by-eye row', async () => {
+  const { checklist } = await import('../lint/showcase-checklist.mjs');
+  const sc = clone(BASE);
+  sc.objects.find((o) => o.id === 'lamp').interactions.push({ verb: 'hand', when: [], then: [
+    { type: 'game_over', result: 'win', title: 'Done', reason: 'You win.', epilogue: [{ when: [{ type: 'has_item', item: 'cat' }], text: 'The cat came too.' }] },
+    { type: 'game_over', result: 'lose', title: 'Splash', reason: 'You fell in.' }] });
+  const rows = checklist(sc, { dir: tmpdir() }).filter((r) => /^End card/.test(r.item));
+  assert.deepEqual(rows.map((r) => r.status), ['manual', 'manual', 'manual']);
+  assert.ok(rows.some((r) => r.item === 'End card, read whole: Done (holding cat)' && r.detail === 'You win. The cat came too.'));
+  assert.ok(rows.some((r) => r.item === 'End card, read whole: Done (no conditional part)' && r.detail === 'You win.'));
+  assert.ok(rows.some((r) => r.item === 'End cards with no epilogue, read whole (1)' && r.detail === 'Splash: You fell in.'));
+});

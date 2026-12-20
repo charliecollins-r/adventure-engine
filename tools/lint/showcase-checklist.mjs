@@ -8,6 +8,7 @@ import { join } from 'path';
 import { deep, list, condsDeep } from './util.mjs';
 import { SMALL, boxOf } from './look-range.mjs';
 import { check as npcMouthCheck } from './npc-mouth.mjs';
+import { cards as endCards } from './end-cards.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
 /** Every effect list in the adventure (any array of objects with a `type`), flattened through nested lists. */
@@ -327,6 +328,12 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
+  // every end card a player can get, read whole (tools/lint/end-cards.mjs assembles each variant: its reason, then the
+  // epilogue parts whose `when` holds): a card with parts gets a row per variant, the plain cards one row together
+  const ecs = endCards(s, prefix);
+  for (const c of ecs.filter((c) => c.epilogue)) manual(`End card, read whole: ${c.title || c.result}${c.variant ? ` (${c.variant})` : ''}`, c.text);
+  const plain = ecs.filter((c) => !c.epilogue);
+  if (plain.length) manual(`End cards with no epilogue, read whole (${plain.length})`, plain.map((c) => `${c.title || c.result}: ${c.text}`).join(' | '));
   manual('Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad', 'read the tour and the room pictures against the script');
   const pf = md.lint?.picture_facts;
   const nPf = pf && typeof pf === 'object' ? Object.keys(pf).length : 0;
