@@ -1738,6 +1738,7 @@ def _ease(k):
 def _plane_scene():
     pw = S('plane')
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
+    bird = {k: S('bird')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
     a_from, a_to, a_secs, cut = (-160, 150), (760, 230), 9.0, 5.4           # sprite A: level flight, cut at `cut` s
     ka = _ease(cut / a_secs)
     hand = (a_from[0] + (a_to[0] - a_from[0]) * ka, a_from[1] + (a_to[1] - a_from[1]) * ka)
@@ -1755,6 +1756,13 @@ def _plane_scene():
             {**plane, 'frame_rate': 0, 'frames': [1], 'scale': 0.7, 'rotate': 22, 'spin': 12,
              'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
              'delay': cut, 'until': cut + b_show, 'fade': 0.05},
+            # birds flushed out of the trees by the crash, fanning out over the canopy (round 11: they were sixteen dark
+            # squares that read as dead pixels): the bird sheet's two flap frames, each on its own path and beat
+            *({**bird, 'frame_rate': 8 + i, 'scale': 2.0, 'at': [b_to[0] + dx, b_to[1] - 40 + dy],
+               'move': {'to': [b_to[0] + tx, b_to[1] + ty], 'seconds': 2.2}, 'delay': crash_at + d,
+               'until': crash_at + d + 2.2, 'fade': 0.2}
+              for i, (dx, dy, tx, ty, d) in enumerate([(-10, 0, -170, -230, 0.10), (12, -6, 190, -220, 0.18),
+                                                        (-24, 8, -110, -280, 0.28), (26, 4, 120, -300, 0.36)])),
         ],
         # the flight and the crash at half gain: at the intro mixer's 0.9 they were heard at -21 and -19 LUFS, over the
         # effect range (advkit/audio.py --check reads the intro at its own gains)
@@ -1769,8 +1777,6 @@ def _plane_scene():
              'until': crash_at + 0.4},
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
              'until': crash_at + 0.5},
-            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 15, b_to[1] - 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
-             'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
             # the smoke: one dense, narrow column of overlapping puffs that widens as it climbs (round 10: 40 puffs
             # over 60 units read as scattered squares)
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 16, b_to[1] - 200, 32, 200], 'count': 130,

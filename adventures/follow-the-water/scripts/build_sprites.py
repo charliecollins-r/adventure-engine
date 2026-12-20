@@ -56,6 +56,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                                 she stands)
     sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
+    sprites/bird.png                           an egret's two flap frames, flushed out of the trees in the opening's crash shot
     sprites/croc.png                           the reservoir crocodile at rest: eyes and snout above the water, drawn here
     sprites/nell_croc_attack.png               the crocodile bursting out beside her, a hero sprite set (Gemini's
                                                sprites/raw/croc_attack.png composed with her own frames)
@@ -773,6 +774,14 @@ FROG = [['.kR...Rk.', 'kRRkkkRRk', 'kGGGGGGGk', 'kgGGyGGgk', 'okgGGGgko', 'oo.kk
 FROG_PIX = {'k': OUTLINE, 'R': (226, 44, 30), 'G': (92, 192, 64), 'g': (44, 122, 44), 'y': (232, 212, 92),
             'o': (236, 132, 40)}
 save([pix(FROG[0], FROG_PIX)] * 7 + [pix(FROG[1], FROG_PIX)], 'frog', frame_rate=3)
+
+# birds flushed out of the trees in the opening's crash shot (round 11: sixteen dark 6-unit squares read as dead pixels):
+# a white egret in two flap frames, wings up and down, 7x4 game pixels, flown on intro `move` paths (white reads over
+# the canopy; a green parrot vanished into it)
+BIRD = [['k.....k', 'GG...GG', '.GGYGG.', '..kGk..'],
+        ['.......', '..kYk..', 'GGGGGGG', 'k.....k']]
+BIRD_PIX = {'k': OUTLINE, 'G': (240, 240, 232), 'Y': (232, 170, 60)}
+save([pix(f, BIRD_PIX) for f in BIRD], 'bird', frame_rate=8)
 
 # ── the fer-de-lance (barba amarilla) under the river driftwood, drawn here pixel by pixel: coiled with its tongue
 # flicking, and stretched out sliding off to the river (move_object) when Nell raps the heap with the machete ─────────

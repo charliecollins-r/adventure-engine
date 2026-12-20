@@ -479,6 +479,70 @@
             "delay": 5.4,
             "until": 6.95,
             "fade": 0.05
+          },
+          {
+            "file": "sprites/bird.png",
+            "frame_width": 7,
+            "frame_height": 4,
+            "columns": 2,
+            "frame_rate": 8,
+            "scale": 2.0,
+            "at": [435, 405],
+            "move": {
+              "to": [275, 215],
+              "seconds": 2.2
+            },
+            "delay": 7.05,
+            "until": 9.25,
+            "fade": 0.2
+          },
+          {
+            "file": "sprites/bird.png",
+            "frame_width": 7,
+            "frame_height": 4,
+            "columns": 2,
+            "frame_rate": 9,
+            "scale": 2.0,
+            "at": [457, 399],
+            "move": {
+              "to": [635, 225],
+              "seconds": 2.2
+            },
+            "delay": 7.13,
+            "until": 9.33,
+            "fade": 0.2
+          },
+          {
+            "file": "sprites/bird.png",
+            "frame_width": 7,
+            "frame_height": 4,
+            "columns": 2,
+            "frame_rate": 10,
+            "scale": 2.0,
+            "at": [421, 413],
+            "move": {
+              "to": [335, 165],
+              "seconds": 2.2
+            },
+            "delay": 7.23,
+            "until": 9.43,
+            "fade": 0.2
+          },
+          {
+            "file": "sprites/bird.png",
+            "frame_width": 7,
+            "frame_height": 4,
+            "columns": 2,
+            "frame_rate": 11,
+            "scale": 2.0,
+            "at": [471, 409],
+            "move": {
+              "to": [565, 145],
+              "seconds": 2.2
+            },
+            "delay": 7.3100000000000005,
+            "until": 9.510000000000002,
+            "fade": 0.2
           }
         ],
         "sounds": [
@@ -527,26 +591,6 @@
             "every": 30,
             "delay": 6.95,
             "until": 7.45
-          },
-          {
-            "type": "particles",
-            "motion": "rise",
-            "area": [
-              430,
-              235,
-              260,
-              230
-            ],
-            "count": 16,
-            "color": [
-              28,
-              30,
-              26
-            ],
-            "size": 6,
-            "speed": 90,
-            "alpha": 0.9,
-            "delay": 7.15
           },
           {
             "type": "particles",
