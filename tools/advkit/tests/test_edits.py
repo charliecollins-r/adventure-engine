@@ -148,3 +148,50 @@ class MatchSharpness(unittest.TestCase):
         same, amount = edits.match_sharpness(orig, orig, (250, 120, 450, 280))
         self.assertEqual(amount, 0.0)
         self.assertTrue(np.array_equal(same, orig))
+
+
+class PatchFill(unittest.TestCase):
+    def stripes(self):
+        """A pixel-art 'sky': horizontal bands of four palette colours with a dither row, repeating every 8 columns."""
+        pal = np.array([[30, 40, 80], [60, 70, 120], [90, 90, 150], [200, 180, 120]], np.uint8)
+        H, W = 40, 64
+        idx = (np.arange(H)[:, None] // 5 + (np.arange(W)[None, :] % 8 == 0)) % 3
+        return pal[idx], pal
+
+    def test_a_hole_in_a_repeating_texture_comes_back_exactly(self):
+        img, _ = self.stripes()
+        hole = np.zeros(img.shape[:2], bool)
+        hole[12:24, 20:36] = True
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)                     # a beam across it
+        out = edits.patch_fill(broken, hole, np.ones_like(hole))
+        self.assertTrue(np.array_equal(out, img))
+        self.assertTrue(np.array_equal(broken[hole], np.full((hole.sum(), 3), (250, 220, 150))))   # input untouched
+
+    def test_only_colours_from_the_source_are_used(self):
+        img, pal = self.stripes()
+        img[:, 50:] = pal[3]                               # a warm block the source excludes
+        hole = np.zeros(img.shape[:2], bool)
+        hole[10:20, 10:30] = True
+        source = np.ones_like(hole)
+        source[:, 46:] = False
+        out = edits.patch_fill(img, hole, source)
+        filled = {tuple(c) for c in out[hole]}
+        self.assertTrue(filled <= {tuple(c) for c in pal[:3]})
+
+    def test_same_row_keeps_a_horizon_on_its_row(self):
+        H, W = 30, 60
+        img = np.zeros((H, W, 3), np.uint8)
+        img[:15] = (40, 50, 90)
+        img[15:] = (20, 80, 90)
+        hole = np.zeros((H, W), bool)
+        hole[10:20, 25:35] = True
+        out = edits.patch_fill(img, hole, np.ones_like(hole), row_window=6, same_row=lambda y: 8 <= y <= 22)
+        self.assertTrue(np.array_equal(out, img))
+
+    def test_no_source_raises(self):
+        img, _ = self.stripes()
+        hole = np.zeros(img.shape[:2], bool)
+        hole[5:10, 5:10] = True
+        with self.assertRaises(ValueError):
+            edits.patch_fill(img, hole, np.zeros_like(hole))

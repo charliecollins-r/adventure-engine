@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: The Light at Halfmoon Ledge, round 10's fixes
+
+Round 10 (the first six-reviewer round) scored 8.60, Polish lowest at 8.2; its agent fixes, in rank order (`reviews/halfmoon-ledge/round-10.json`, dashboard rows hm-r10-01..14):
+
+- **The opening's dark shot, rebuilt in code (hm-r10-01).** `scripts/build_intro.py` made the "light out" sky from the lit one with a rank fill (each beam pixel given the sky colour of the same brightness on its row), so the beam's dither showed as a diagonal ghost; the ship's hole was copied from a fixed 140 pixels left, so its rectangle showed; and the lantern's darkening box ran past its frame into the sky, a seam beside the lantern. Both holes are now filled by the new `advkit.edits.patch_fill` (exemplar inpainting on the game grid: each hole pixel a whole pixel copied from clear sky or open sea at about the same height, the border first, the horizon held on its row; four tests), the beam's hole starting at the lantern's own outline and leaving the gallery rail in front; the lamp darkens only inside its frame and its glints on the rail go out with it. The lit shot (the opening's first scene, the payoff cutscene and the card's cover) is the same filled sky with the beam drawn back from the lantern's outline as a wedge, so the dissolve between them only fades the beam. No Gemini call. The lesson is in the agent guide's First-Try Checklist and ART_GUIDE → Pixel-Art Games (hm-r10-10).
+
 ## Dec 20 2026: the review panel goes from twelve personas to six reviewers
 
 The owner asked for a cheaper, quicker panel without losing quality, guessing the twelve overlapped. They did: several played the same game through near-identical lenses, and each gathered and reread the same material. The panel is now six reviewers, each carrying the folded personas' checklists as lenses: the Critic (with the AI Skeptic and the Streamer), the Player (Casual Player and Adventure Veteran), the Designer (Game Designer and World Builder), the Director (Film Director and Art and Sound Director), the Polish Lead, and the Builder (Builder and AI Agent). The material is gathered once per round and shared; after a fix round only the reviewers under the goal, or whose area the fixes touched, review again, and the rest carry their scores forward (a full panel at least every third round). The first six-reviewer round is the new baseline for the 9.5 goal (review-dashboard skill, the agent guide's Review Panel, CLAUDE.md).

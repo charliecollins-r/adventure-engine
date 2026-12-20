@@ -23,12 +23,18 @@ chest, an open door) no longer reads as a pasted patch.
 recolour_dot(img, centre, hue_range, hue) is the one edit made without a model: a small round painted button or gem
 given another colour (its shading, rim and highlight kept), masked to the dot itself. Use it for a fact the painting
 must match exactly (Tilly's lock panel: one button per colour, as the keypad shows); anything bigger is a re-prompt.
+
+patch_fill(img, target, source) takes something out of a picture in code (a light beam, a sprite drawn into the
+painting) on a pixel-art game's own grid: each hole pixel gets a whole pixel copied from a known patch of the same
+picture (exemplar inpainting, the border first, each patch matched on the pixels already known around it), so the
+clouds, waves and dither carry on with no ghost and no seam. Never rank-fill or blend a hole: the old shape's dither
+survives as a ghost, and a copy shifted by a fixed offset leaves a box (Halfmoon Ledge's opening, round 10).
 """
 import cv2
 import numpy as np
 
 __all__ = ["match_sharpness", "magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
-           "recolour_dot"]
+           "recolour_dot", "patch_fill"]
 
 
 def magenta(img):
@@ -230,3 +236,52 @@ def recolour_dot(img, centre, hue_range, hue, radius=10, sat=1.0, val=1.0, min_s
     out[..., 2] = np.clip(hsv[..., 2] * val, 0, 255)
     new = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
     return blend(img, new, w.astype(np.float32)), (round(x, 1), round(y, 1), n)
+
+
+def patch_fill(img, target, source, half=3, row_window=8, same_row=None):
+    """`img` (H, W, 3 uint8, one value per game pixel) with every `target` pixel (bool H x W) filled with a whole pixel
+    copied from the picture itself: the hole pixel on its border with the most known neighbours first, its
+    (2*half+1)-square patch matched (sum of squared differences on the known pixels) against every patch that lies
+    wholly on known pixels inside `source` (bool H x W) within `row_window` rows of it (a sky's light changes with
+    height; `same_row(y)` True holds a row to its own, for a horizon), and the hole pixels of the patch copied from
+    the best. No pixel is averaged or resampled, so every colour is one the picture already has. Returns the new
+    picture; `img` and `target` are left untouched. Deterministic. Raises when no source patch fits."""
+    if img.ndim != 3 or target.shape != img.shape[:2] or source.shape != img.shape[:2]:
+        raise ValueError("img must be H x W x 3 and target, source H x W")
+    target = target.astype(bool).copy()
+    H, W = target.shape
+    p = 2 * half + 1
+    kernel = np.ones((p, p), np.uint8)
+    ok = cv2.erode((source & ~target).astype(np.uint8), kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    ok[:half] = ok[H - half:] = 0
+    ok[:, :half] = ok[:, W - half:] = 0
+    cy, cx = np.nonzero(ok)
+    if not len(cy):
+        raise ValueError("no source patch lies wholly on known source pixels")
+    f = img.astype(np.float32)
+    offs = np.arange(-half, half + 1)
+    cand = f[cy[:, None, None] + offs[None, :, None], cx[:, None, None] + offs[None, None, :]]   # N x p x p x 3
+    ones = np.ones((p, p), np.float32)
+    while target.any():
+        conf = cv2.filter2D((~target).astype(np.float32), -1, ones, borderType=cv2.BORDER_CONSTANT)
+        border = target & cv2.dilate((~target).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+        if not border.any():                                   # a hole with no known pixel at all around it
+            border = target
+        ys, xs = np.nonzero(border)
+        i = int(np.argmax(conf[ys, xs]))                        # ties: the first in reading order
+        ty = min(max(int(ys[i]), half), H - 1 - half)
+        tx = min(max(int(xs[i]), half), W - 1 - half)
+        sl = (slice(ty - half, ty + half + 1), slice(tx - half, tx + half + 1))
+        known = (~target[sl]).astype(np.float32)[..., None]
+        win = 0 if same_row is not None and same_row(ty) else row_window
+        sel = np.nonzero(np.abs(cy - ty) <= win)[0]
+        if not len(sel):
+            sel = np.nonzero(np.abs(cy - ty) <= max(win, row_window) * 4)[0]
+        if not len(sel):
+            sel = np.arange(len(cy))
+        d = (((cand[sel] - f[sl]) ** 2) * known).sum((1, 2, 3))
+        best = cand[sel[int(np.argmin(d))]]
+        hole = target[sl].copy()
+        f[sl][hole] = best[hole]
+        target[sl] = target[sl] & ~hole
+    return f.astype(np.uint8)

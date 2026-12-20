@@ -7,10 +7,10 @@
 
 Read on its own grid at the game's 480x270 (advkit.pixgrid, one value per cell, never averaged), then turned back in
 time, game pixel by game pixel:
-  - the schooner is cut out (the same outline build_room.py turns for the card); her sky is remade like the beam's
-    (below) and her sea copied from the open water to her left;
-  - the beam is taken out of the sky: each beam pixel is given the sky colour of the same rank of brightness among the
-    sky pixels on its own row just outside the beam, so the clouds' shapes carry on under it;
+  - the schooner is cut out (the same outline build_room.py turns for the card); her sky and sea are filled like the
+    beam (patch_fill, the horizon kept on its row);
+  - the beam is taken out of the sky, from the lantern's outline on (advkit.edits.patch_fill: whole pixels copied from
+    clear sky at the same height, the border first, so the clouds carry on under it with no ghost and no seam);
   - the lantern's glass goes dark (the lamp is out), and a band of sea fog is dithered over the horizon.
 
 Writes:
@@ -41,7 +41,7 @@ import numpy as np
 import cv2
 from PIL import Image
 from scipy import ndimage
-from advkit import pixgrid as P
+from advkit import pixgrid as P, edits
 
 GAME = (480, 270)
 UP = 4                                           # the background is drawn back at 4x (1920x1080), like the rooms
@@ -76,50 +76,44 @@ SEA = 200                                        # the first row of open sea (me
 RAW_WL = 202
 WL_AT = {'schooner': 205, 'schooner_lit': 209}
 
-# ── the beam out of the sky ─────────────────────────────────────────────────────────────────────────────────────────
-# the beam is the only warm thing in this sky (the clouds are blue and violet): every warm pixel right of the lantern
-# and above the horizon, grown by a pixel for its dithered edge
+# ── the beam and the ship out of the picture ────────────────────────────────────────────────────────────────────
+# The beam is the only warm thing in this sky (the clouds are blue and violet): the warm, bright pixels joined to the
+# lantern's right edge (x 131, where its frame bar ends), grown two pixels for its dithered rim, but never onto the
+# gallery rail below the lantern. Her hole is her whole outline, rigging, glow and the sky between, and her lantern's
+# halo. Both are filled by advkit.edits.patch_fill: every pixel a whole pixel copied from clear sky (or open sea) of
+# the same picture at about the same height, the hole's border first, each patch matched on the known pixels around
+# it, so the clouds carry on with no ghost of the beam's dither and no box where she stood (round 10: a rank fill
+# and a fixed 140-pixel shift showed both).
+ROOT = 131                                       # the lantern's outline: the beam starts on the next column
 warm = rgb[..., 0] - rgb[..., 2] > -24
-hole = ndimage.binary_dilation(poly.astype(bool), iterations=3)  # her whole outline, rigging, glow and the sky between
-hole |= ndimage.binary_dilation(warm & (xx > 288) & (yy > 40) & (yy < 222), iterations=2)   # her lantern's halo
-fill = ndimage.binary_dilation(warm & (xx > 136) & (yy < HORIZON - 2), iterations=1) & (xx > 136) & ~hole
-fill &= yy < HORIZON
-sky = ~fill & ~hole & (yy < HORIZON - 4) & (xx > 140)
-out = low.copy()
-for y in range(H):
-    bx = np.nonzero(fill[y])[0]
-    if not len(bx):
-        continue
-    lo_, hi = bx.min() - 60, bx.max() + 60
-    ys = slice(max(0, y - 1), y + 2)
-    cand = sky[ys, :].copy()
-    cand[:, :max(0, lo_)] = False
-    cand[:, hi:] = False
-    nb = low[ys][cand]
-    if len(nb) < 8:
-        continue
-    nb = nb[np.argsort(nb.astype(int).sum(1), kind='stable')]
-    order = np.argsort(lum[y, bx], kind='stable')
-    q = (np.arange(len(bx)) + 0.5) / len(bx)
-    out[y, bx[order]] = nb[np.minimum((q * len(nb)).astype(int), len(nb) - 1)]
-
-# ── where she stood: whole pixels copied from the sky and sea to her left (ranking her own pixels would keep her
-# shape as a ghost); the sea from nearer, clear of the spray on the rocks
-SKY_SHIFT, SEA_SHIFT = 140, 105
-for x in sorted(set(np.nonzero(hole)[1])):                     # left to right, so a copy never reads her own pixels
-    for rows, shift in ((hole[:, x] & (yy[:, x] < HORIZON), SKY_SHIFT), (hole[:, x] & (yy[:, x] >= HORIZON), SEA_SHIFT)):
-        out[rows, x] = out[rows, x - shift]
+hole = ndimage.binary_dilation(poly.astype(bool), iterations=3)
+hole |= ndimage.binary_dilation(warm & (xx > 288) & (yy > 40) & (yy < 222), iterations=2)
+core = warm & (lum > 60) & (xx >= ROOT) & (yy < HORIZON)
+_lab, _n = ndimage.label(core, structure=np.ones((3, 3)))
+_root = np.unique(_lab[36:60, ROOT:ROOT + 3])
+core = np.isin(_lab, _root[_root > 0])           # only what touches the lantern: the beam, not a warm cloud
+rail = (xx < 147) & (yy >= 55)                   # the gallery rail under the lantern, kept
+fill = ndimage.binary_dilation(core, iterations=2) & (xx >= ROOT) & (yy < HORIZON + 2) & ~(rail & ~core) & ~hole
+source = np.zeros((H, W), bool)
+source[:HORIZON + 30, 152:] = True               # sky clear of the tower
+source[HORIZON - 6:, 215:] = True                # open sea clear of the spray on the rocks
+source &= ~((yy < SEA) & (lum > 170))            # and no fleck of spray carried up into the sky
+out = edits.patch_fill(low, fill | hole, source, half=3, row_window=8,
+                       same_row=lambda y: HORIZON - 10 <= y <= SEA + 8)   # the horizon stays on its row
 
 clean = out.copy()                                             # no beam, no ship, the lamp still lit (the payoff's base)
 
 # ── the lamp out: the lantern's lit glass goes dark ─────────────────────────────────────────────────────────────────
-LAMP = (96, 26, 140, 60)
+LAMP = (96, 26, ROOT, 60)                        # the glass inside the lantern's frame, never the sky beside it
 lit = np.zeros((H, W), bool)
 lit[LAMP[1]:LAMP[3], LAMP[0]:LAMP[2]] = True
 lit &= (lum > 110) | (rgb[..., 0] - rgb[..., 2] > 45)
 GLASS = np.array([(30, 38, 52), (38, 48, 64), (46, 58, 76)])
 shade = np.clip(((lum - 110) / 60).astype(int), 0, 2)
 out[lit] = GLASS[shade[lit]]
+# the lamp's glints on the gallery rail under it go out with it (they read as a light left on)
+glint = rail & (xx >= ROOT - 14) & (xx < 150) & (yy < 70) & (lum > 90) & (rgb[..., 0] - rgb[..., 2] > -24)
+out[glint] = GLASS[0]
 
 # ── sea fog: a band over the horizon, dithered on the game grid (ordered 4x4 Bayer), thinning upward ─────────────────
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
@@ -138,10 +132,10 @@ P.save(P.upscale(out, UP), os.path.join(SCN, 'backgrounds/intro_sea.webp'))
 # ── the payoff's picture (setting.cutscenes.lamp_lit): the same shot, the lamp lit (the raw's own lantern) and the
 # beam drawn back in code along the raw's own edges, run on to the frame's edge (she is a sprite that goes about, so
 # there is no ship for it to stop on), and the same fog
-BEAM_TOP, BEAM_BOT = ((134, 40), (480, 155)), ((134, 55), (480, 237))   # the raw's beam edges, run on to the frame
+BEAM_TOP, BEAM_BOT = ((ROOT, 39), (480, 155)), ((ROOT, 56), (480, 237))   # the raw's beam edges, from the lantern's outline
 cone = np.zeros((H, W), np.uint8)
 cv2.fillPoly(cone, [np.array([BEAM_TOP[0], BEAM_TOP[1], BEAM_BOT[1], BEAM_BOT[0]], np.int32)], 1)
-cone = cone.astype(bool) & (yy < HORIZON - 1) & (xx > 134)
+cone = cone.astype(bool) & (yy < HORIZON - 1) & (xx >= ROOT) & ~(rail & ~core)   # the rail stays in front
 rim = cone & ~ndimage.binary_erosion(cone, iterations=2)
 BEAM_RGB = np.array([250, 216, 150])
 a = np.where(rim, np.where((xx + yy) % 2 == 0, 0.5, 0.0), np.where(cone, 0.55, 0.0))[..., None]   # a dithered edge
