@@ -49,8 +49,6 @@
   }
  ],
  "issues": [
-  "Only six payoff lines voiced; the three new rooms are subtitles",
-  "Stand-in chiptune until a recorded room theme",
   "Shared: traverse hide_at_end survives set_view (worked around)"
  ],
  "spend": {

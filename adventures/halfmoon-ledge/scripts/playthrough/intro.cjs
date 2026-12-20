@@ -1,8 +1,11 @@
 // Browser test: the intro cinematic (setting.intro_scenes) and the hand-off into the game. The tower lit in the gale
 // and the narrator's back story, a dissolve onto the same shot dark (the light going out), the schooner coming on
 // toward the ledge sounding her horn, thunder and a flash; then the keeper's room, cut straight into play, and his
-// first voiced line. Also: nothing of the game (his lines, the room's music) plays under the intro, it lasts 20-30 s
-// (the platform's narrated intro, owner, Dec 19 2026), and Escape skips straight into the game.
+// first voiced line. Also: none of his lines plays under the intro, it lasts 20-30 s (the platform's narrated intro,
+// owner, Dec 19 2026), and Escape skips straight into the game. The music (the recorded sea-song, Dec 20 2026): it
+// starts with the intro's first scene and is handed to the room still playing: one element from start to finish,
+// never started twice, never paused, eased to the room's level (setting.music_volume). After a skip the room still
+// has it.
 // Usage: node intro.cjs [screenshot-dir] [--base http://localhost:5173]   (dev server running)
 const { chromium } = require('playwright');
 const args = process.argv.slice(2);
@@ -22,11 +25,16 @@ async function page(b) {
   p.on('pageerror', (e) => check(false, 'page error: ' + e.message));
   await p.addInitScript(() => {
     window.__plays = []; const op = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: this.src.split('/').pop(), t: performance.now() }); return op.call(this); };
+    window.__els = [];
+    HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: this.src.split('/').pop(), t: performance.now() }); if (!window.__els.includes(this)) window.__els.push(this); return op.call(this); };
   });
   return p;
 }
 const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
+const THEME = 'keeper_song.mp3';
+// every element that was ever played with the theme: [{ i (which element), playing, volume }]
+const theme = (p) => p.evaluate((f) => window.__els.map((a, i) => ({ i, src: a.src.split('/').pop(), playing: !a.paused && !a.ended, volume: +a.volume.toFixed(3) }))
+  .filter((a) => a.src === f), THEME);
 
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -52,8 +60,10 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
     await p.evaluate(() => { const iv = setInterval(() => { if (!document.querySelector('[data-intro-cinematic]')) { window.__introEnd = performance.now(); clearInterval(iv); } }, 20); });
     await waitFor(p, () => window.__introEnd != null, 8000);
     const during = await p.evaluate(() => window.__plays.filter((x) => x.t < window.__introEnd - 400).map((x) => x.src));
-    for (const f of ['intro_foghorn.mp3', 'intro_thunder.mp3', 'ambient_room.mp3']) check(during.includes(f), `the intro plays ${f}`);
-    check(!during.some((f) => /^intro_\d\.mp3$|^music_/.test(f)), `nothing of the game plays under the intro (${during.join(', ')})`);
+    for (const f of ['intro_foghorn.mp3', 'intro_thunder.mp3', 'ambient_room.mp3', THEME]) check(during.includes(f), `the intro plays ${f}`);
+    check(!during.some((f) => /^intro_\d\.mp3$|^amos_/.test(f)), `none of his lines plays under the intro (${during.join(', ')})`);
+    const under = (await theme(p)).filter((a) => a.playing);
+    check(under.length === 1, `one theme is playing as the intro ends (${JSON.stringify(under)})`);
     check(await waitFor(p, () => !document.querySelector('[data-intro-cinematic]'), 8000), 'the intro ends by itself');
     const secs = (Date.now() - s0) / 1000;
     check(secs >= 19 && secs < 31, `the intro lasts ${secs.toFixed(1)} s (20-30)`);
@@ -62,6 +72,18 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
     if (OUT) await p.screenshot({ path: `${OUT}/intro_6_game.png` });
     const after = await plays(p);
     check(after.includes('intro_1.mp3'), 'his first line is voiced after the intro');
+    // the hand-off: the room's music is the intro's own element, still playing, never a second copy and never a hole
+    const level = await p.evaluate(() => window.__engine.getAdventure().setting.music_volume);
+    let held = true;
+    for (let i = 0; i < 12; i++) {                       // 6 s: the 4 s ease to the room's level, and a margin
+      const now = (await theme(p)).filter((a) => a.playing);
+      if (now.length !== 1 || now[0].i !== under[0]?.i) held = false;
+      await p.waitForTimeout(500);
+    }
+    check(held, 'the theme carries on into the room on the same element, without a gap or a second copy');
+    check(after.filter((f) => f === THEME).length === 1, 'the theme was started once (no restart at the landing)');
+    const end = (await theme(p)).filter((a) => a.playing)[0];
+    check(!!end && Math.abs(end.volume - level) < 0.03, `it has eased to the room's level (${end?.volume} for ${level})`);
     void t0;
     await p.close();
   }
@@ -74,6 +96,9 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
     check(await waitFor(p, () => !document.querySelector('[data-intro-cinematic]'), 3000), 'Escape skips the intro');
     check(await p.evaluate(() => window.__engine.currentViewId) === 'room', 'skipping lands in the room');
     check(await waitFor(p, () => /Dozed off/.test(document.body.innerText), 9000), 'and the opening still plays after a skip');
+    await p.waitForTimeout(5000);
+    const skipped = (await theme(p)).filter((a) => a.playing);
+    check(skipped.length === 1, `after a skip the room has its theme, once (${JSON.stringify(skipped)})`);
     await p.close();
   }
   await b.close();

@@ -20,17 +20,15 @@
     "version": "2.1",
     "lint": {
       "locale": "en-US",
-      "voice_pending": {
-        "catch-alls": "the catch-alls with {item} or {object} in them are captions: a take can't say the filled-in name"
-      }
+      "route_voiced": true
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the music and sounds in code. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
+    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 308 lines, all of his but the catch-alls that name the thing clicked, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music and sound made by code (tools/chiptune.py, tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 308 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -81,8 +79,14 @@
         }
       ],
       "use_item": [
-        "The {item} won't help there.",
-        "That's no place for the {item}."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ],
       "combine": [
         {
@@ -127,6 +131,8 @@
       {
         "background": "backgrounds/intro_sea_lit.webp",
         "loop": "audio/ambient_room.mp3",
+        "music": "audio/music/keeper_song.mp3",
+        "music_volume": 0.3,
         "fade_in": 2.0,
         "camera": {
           "from": {
@@ -434,9 +440,9 @@
               "at": [740.0, 597.333]
             }
           ],
-          "music": "audio/music_finale.mp3",
+          "music": "audio/music/lamp_lit.mp3",
           "music_loop": false,
-          "music_volume": 0.35,
+          "music_volume": 0.3,
           "sounds": [
             {
               "file": "audio/ship_bell.mp3",
@@ -482,8 +488,8 @@
       "death": "audio/death.mp3"
     },
     "ambient_audio": "audio/ambient_room.mp3",
-    "music": "audio/music_room.mp3",
-    "music_volume": 0.25,
+    "music": "audio/music/keeper_song.mp3",
+    "music_volume": 0.22,
     "music_variants": [
       {
         "when": [
@@ -493,7 +499,17 @@
             "value": "true"
           }
         ],
-        "music": "audio/music_finale.mp3"
+        "music": "audio/music/lamp_lit.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "schooner_4",
+            "value": "true"
+          }
+        ],
+        "music": "audio/music/gale.mp3"
       }
     ]
   },
@@ -2243,6 +2259,7 @@
         "sprite_set": "idle"
       },
       "ambient_audio": "audio/ambient_gallery.mp3",
+      "music": "audio/music/gale.mp3",
       "walk_area": {
         "floor": [
           [384, 576],
@@ -2654,7 +2671,14 @@
         }
       ],
       "fallback": [
-        "Wet matches won't do a thing to the {object}. They won't do a thing at all."
+        {
+          "text": "Wet matches. They'd smear on the box and I'd be striking till Easter.",
+          "voice": "audio/voice/amos_209.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2676,7 +2700,14 @@
         }
       ],
       "fallback": [
-        "Not the {object}. One match, one lamp, at the top of the tower."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2698,7 +2729,14 @@
         }
       ],
       "fallback": [
-        "The {object} needs no trimming tonight."
+        {
+          "text": "I'm desperate, not foolish.",
+          "voice": "audio/voice/amos_155.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2720,7 +2758,14 @@
         }
       ],
       "fallback": [
-        "The key's for Haskell's padlock, not the {object}."
+        {
+          "text": "The padlock's on the tap, down at the front.",
+          "voice": "audio/voice/amos_166.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2742,7 +2787,14 @@
         }
       ],
       "fallback": [
-        "An empty can and the {object}. They've nothing to say to each other."
+        {
+          "text": "Those two have nothing to say to each other.",
+          "voice": "audio/voice/amos_299.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2764,7 +2816,14 @@
         }
       ],
       "fallback": [
-        "Not a drop on the {object}. That's the lamp's oil."
+        {
+          "text": "Set it down and I'll forget it's there. It comes with me.",
+          "voice": "audio/voice/amos_099.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2786,7 +2845,14 @@
         }
       ],
       "fallback": [
-        "The {object} doesn't eat herring. Commodore does."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2808,7 +2874,14 @@
         }
       ],
       "fallback": [
-        "The wick goes in the lamp up top, not the {object}."
+        {
+          "text": "Up there is where it goes, in the burner.",
+          "voice": "audio/voice/amos_190.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     }
   ],
@@ -2829,7 +2902,8 @@
       ],
       "result": "oil_can_full",
       "consumes": false,
-      "message": "Soak it now and I'll drip kerosene up every step. It goes in dry."
+      "message": "Soak it now and I'll drip kerosene up every step. It goes in dry.",
+      "voice": "audio/voice/amos_180.mp3"
     },
     {
       "items": [
@@ -2838,7 +2912,8 @@
       ],
       "result": "wick_scissors",
       "consumes": false,
-      "message": "It's new. It wants trimming after it's burned, not before."
+      "message": "The new ones come trimmed from the works. The Board saw to that much.",
+      "voice": "audio/voice/amos_146.mp3"
     },
     {
       "items": [
@@ -2865,7 +2940,8 @@
       ],
       "result": "kipper",
       "consumes": false,
-      "message": "Commodore would eat the wick for the smell alone."
+      "message": "Commodore would only try to eat that too.",
+      "voice": "audio/voice/amos_092.mp3"
     }
   ],
   "objects": [
@@ -11025,6 +11101,7 @@
                 {
                   "type": "message",
                   "text": "Mm. Dozed off over my letter to the Board.",
+                  "position": "top",
                   "voice": "audio/voice/intro_1.mp3",
                   "lock_input": true
                 }
@@ -11037,6 +11114,7 @@
                 {
                   "type": "message",
                   "text": "And the light's out up top. Wick burned to a stub, the can run dry.",
+                  "position": "top",
                   "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
                 }
@@ -11049,6 +11127,7 @@
                 {
                   "type": "message",
                   "text": "There's a schooner out past the ledge, steering for a light that isn't there.",
+                  "position": "top",
                   "voice": "audio/voice/intro_3.mp3",
                   "lock_input": true
                 }
@@ -11061,6 +11140,7 @@
                 {
                   "type": "message",
                   "text": "Up the stairs, and see how bad it is. My matches are soaked through, for a start.",
+                  "position": "top",
                   "voice": "audio/voice/amos_287.mp3"
                 }
               ]

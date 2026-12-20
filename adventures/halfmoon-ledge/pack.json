@@ -1,8 +1,8 @@
 {
-  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 15.9 MB since Dec 20 2026: every line of Amos's voiced (308 clips, mono 48 kbps) took the package from under 10 to 14.9 MB; the budget is the measured size + 1.",
+  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 16.6 MB since Dec 20 2026: the recorded score (three stereo loops at 128 kbps, 1.5 MB, in place of 0.8 MB of chiptune) took the package from 14.9 to 15.6 MB; before that, every line of Amos's voiced (308 clips, mono 48 kbps) took it from under 10 to 14.9. The budget is the measured size + 1.",
   "args": [
     "--compact-audio",
     "--budget",
-    "15.9"
+    "16.6"
   ]
 }

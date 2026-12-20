@@ -63,6 +63,8 @@ VOICES = json.load(open(VOICE_MAP, encoding='utf-8')) if os.path.exists(VOICE_MA
 
 def have(rel):
     return os.path.exists(os.path.join(SCN, rel))
+# the recorded score: loops cut by make_audio.py from the takes in audio/music/source/ (where each plays: setting.music)
+MUSIC = {'theme': 'audio/music/keeper_song.mp3', 'gale': 'audio/music/gale.mp3', 'lit': 'audio/music/lamp_lit.mp3'}
 def SFX(name):
     """A sound from make_audio.py (audio/<name>.mp3), once it exists: never a silent game, never a missing file."""
     rel = f'audio/{name}.mp3'
@@ -975,32 +977,64 @@ items = [
     pocket('lamp_wick', 'Lamp Wick', 'A new lamp wick.', 'note',
            SAY("Flat cotton wick, a hand's width, and warm, because a cat slept on it.")),
 ]
-# each item's own answer for the things it doesn't fit (`{object}` reads the thing's name mid-sentence)
-ITEM_FALLBACK = {
-    'wet_matches': "Wet matches won't do a thing to the {object}. They won't do a thing at all.",
-    'dry_matches': "Not the {object}. One match, one lamp, at the top of the tower.",
-    'wick_scissors': "The {object} needs no trimming tonight.",
-    'oil_key': "The key's for Haskell's padlock, not the {object}.",
-    'oil_can': "An empty can and the {object}. They've nothing to say to each other.",
-    'oil_can_full': "Not a drop on the {object}. That's the lamp's oil.",
-    'kipper': "The {object} doesn't eat herring. Commodore does.",
-    'lamp_wick': "The wick goes in the lamp up top, not the {object}.",
+# Each item's own answer for the things it doesn't fit. Round 17: these were captions with `{object}` in them, which no
+# take can say, so a stuck player trying items was where Amos went mute. Now every wrong-item try is said: an item's
+# pool is lines he has already recorded that name nothing and hold in any room (REUSE: one of the item's own, said
+# elsewhere about one thing, plus a shared one), until its own name-free line (OWN) has a take; then that line alone.
+# OWN is the list to record (about 0.44 credits a character); nothing here is recorded by the build.
+NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."
+ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE: voiced lines said till then)
+    'wet_matches': ("Wet matches won't do a thing there. They won't do a thing at all.",
+                    ["Wet matches. They'd smear on the box and I'd be striking till Easter.", NOT_TONIGHT]),
+    'dry_matches': ("Not there. One match, one lamp, at the top of the tower.", [NOT_TONIGHT, STAYS]),
+    'wick_scissors': ("Nothing there needs trimming tonight.", ["I'm desperate, not foolish.", STAYS]),
+    'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
+                ["The padlock's on the tap, down at the front.", NOT_TONIGHT]),
+    'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
+                ["Those two have nothing to say to each other.", STAYS]),
+    'oil_can_full': ("Not a drop there. That's the lamp's oil.",
+                     ["Set it down and I'll forget it's there. It comes with me.", NOT_TONIGHT]),
+    'kipper': ("Nothing there eats herring. Commodore does.", [NOT_TONIGHT, STAYS]),
+    'lamp_wick': ("The wick goes in the lamp up top, and nowhere else.",
+                  ["Up there is where it goes, in the burner.", NOT_TONIGHT]),
 }
+def said(own, reuse):
+    """The lines to use: `own` once it has a take, else the recorded lines in `reuse` (each must have a take: a
+    reworded one would go silent, so the build stops instead)."""
+    if own in VOICES:
+        return [own]
+    missing = [t for t in reuse if t not in VOICES]
+    if VOICES and missing:
+        sys.exit(f'a reused catch-all has no take (audio/voice/voices.json): {missing}')
+    return list(reuse)
 for it in items:
     it['icon_file'] = f'items/{it["id"]}.png'
     del it['icon']
-    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+    it['fallback'] = said(*ITEM_FALLBACK[it['id']])
 
-# What a player tries with two items in hand: answers only (nothing made, nothing used up)
-COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
+# What a player tries with two items in hand: answers only (nothing made, nothing used up). Each is said when its
+# words have a take (voices.json, by exact text); two whose own line has none yet say a recorded line that means the
+# same (the third field) until it does. Three are still captions (STILL_SILENT below lists them for the next batch).
+def COMBO(a, b, text, until_taken=None):
+    line = text if text in VOICES or not until_taken else said(text, [until_taken])[0]
+    return combo(a, b, a, line, consumes=False, **({'voice': VOICES[line]} if line in VOICES else {}))
+COMBO_LINES = [
     ('dry_matches', 'lamp_wick', "Light a wick in my fist? It goes in the burner first."),
     ('oil_can_full', 'lamp_wick', "Soak it now and I'll drip kerosene up every step. It goes in dry."),
-    ('wick_scissors', 'lamp_wick', "It's new. It wants trimming after it's burned, not before."),
+    ('wick_scissors', 'lamp_wick', "It's new. It wants trimming after it's burned, not before.",
+     "The new ones come trimmed from the works. The Board saw to that much."),
     ('dry_matches', 'oil_can_full', "A match and a can of kerosene in the same two hands. That's how keepers end up "
                                     "a line in the Board's report."),
     ('wet_matches', 'oil_can', "Empty can, wet matches. A full set of nothing."),
-    ('kipper', 'lamp_wick', "Commodore would eat the wick for the smell alone."),
-]]
+    ('kipper', 'lamp_wick', "Commodore would eat the wick for the smell alone.",
+     "Commodore would only try to eat that too."),
+]
+COMBOS = [COMBO(*c) for c in COMBO_LINES]
+# what a voice batch would still add (python3 scripts/build_adventure.py --takes-wanted prints it): first the
+# combination lines that are still captions, then each line whose place a recorded one is keeping
+STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c]
+TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] not in VOICES] + \
+    [own for own, _ in ITEM_FALLBACK.values() if own not in VOICES]
 
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 # The three recorded lines set the stakes; what the lamp needs is found upstairs, from the lamp and the log.
@@ -1009,10 +1043,15 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 # and a step out from the table to his spot (a walk drawn with his walk set, from the chair's front to START).
 WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4)], instead_of=['chair'],
                  then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing=START_FACING)])
+# The wake's lines are pinned to the top (message `position`). Round 17: with only subtitle_avoid deciding, the first
+# line sat at the top while he was in the chair (a pose low in the frame), dropped under his boots for the fraction
+# of a second he stood at RISE (y 612, above the band's edge) and went back up at START (y 672, under it). His whole
+# wake happens in the bottom third of the picture, so its words stay up top from first to last.
+TOP = {'position': 'top'}
 opening = SEQ(
-    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.4),
-    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
-    BEAT(SAY("Up the stairs, and see how bad it is. My matches are soaked through, for a start."),
+    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True, **TOP), wait=2.4),
+    *[BEAT(SAY(t, c, lock=True, **TOP), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
+    BEAT(SAY("Up the stairs, and see how bad it is. My matches are soaked through, for a start.", **TOP),
          after_voice=True, wait=0.5))
 
 # The schooner keeps coming while he works: three remarks a few minutes apart, until the lamp is lit. Each sets its
@@ -1091,6 +1130,9 @@ def intro_scenes():
     if have('backgrounds/intro_sea_lit.webp'):
         lit = [{'background': 'backgrounds/intro_sea_lit.webp',
                 'loop': 'audio/ambient_room.mp3',
+                # the keeper's sea-song from the first frame (ducked under David by the intro's mixer); no scene after
+                # this names another, so it plays through the thunderclap and is handed to the room still playing
+                'music': MUSIC['theme'], 'music_volume': 0.3,
                 'fade_in': 2.0,
                 # in close on the lantern, easing back to the whole tower and its beam over the sea
                 'camera': {'from': {'zoom': 1.22, 'x': -150, 'y': -60}, 'to': {'zoom': 1.02, 'x': -6, 'y': 0},
@@ -1143,8 +1185,8 @@ def payoff_cutscene():
             'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
-                          **({'music': 'audio/music_finale.mp3', 'music_loop': False, 'music_volume': 0.35}
-                             if have('audio/music_finale.mp3') else {}),
+                          # the same file the game's music turns to on lamp_lit, so it carries on into the card
+                          'music': MUSIC['lit'], 'music_loop': False, 'music_volume': 0.3,
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
                           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
                                        'size': 2, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
@@ -1247,13 +1289,15 @@ adventure = {
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"locale": "en-US",
-                 "voice_pending": {"catch-alls": "the catch-alls with {item} or {object} in them are captions: a take can't say the filled-in name"}},
+                 # every line on the winning route has a take: a reworded one now fails the showcase row
+                 "route_voiced": True},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
         "made_by": "an AI agent, plus some human love",
         "made_note": ("An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini "
-                      "API, gave Amos and the narrator their voices through ElevenLabs, and made the music and sounds in "
-                      "code. Its first "
+                      "API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. "
+                      "The music was made for this game with ElevenLabs Music, from a direction a person chose: a "
+                      "keeper's sea-song, kept low. Its first "
                       "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. "
                       "The rest came from a person playing it and saying what felt off: it was redrawn on the finer "
                       "480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair "
@@ -1263,10 +1307,12 @@ adventure = {
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through "
-                    f"the agent: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, all of his but the "
-                    f"catch-alls that name the thing clicked, and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
-                    "story, every death card and the win's last word). Music and sound made by code (tools/chiptune.py, "
-                    "tools/sfx.py), with the platform's shared death sting."),
+                    f"the agent: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, all of his but "
+                    f"{_WORDS[len(STILL_SILENT)]} answers to two items tried together, and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
+                    "story, every death card and the win's last word). Music made for this game with ElevenLabs Music "
+                    "(two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction "
+                    "chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with "
+                    "the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
@@ -1284,7 +1330,8 @@ adventure = {
             "hand": ["That can stay where it is.", "Not tonight. I've a lamp to light."],
             "talk": ["I've talked to worse on this rock, but not tonight."],
             "move": ["That stays where it is. I'm the one who has to move tonight."],
-            "use_item": ["The {item} won't help there.", "That's no place for the {item}."],
+            # no item reaches these (each has its own pool, ITEM_FALLBACK), but if one ever does it is still said
+            "use_item": [NOT_TONIGHT, STAYS],
             "combine": ["Those two have nothing to say to each other."],
             "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."]},
             "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
@@ -1302,10 +1349,17 @@ adventure = {
         'item_tip': VOICED_TIP('My pockets are on the right: click an item, then the thing to use it on.'),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),
-        **({'music': 'audio/music_room.mp3', 'music_volume': 0.25} if have('audio/music_room.mp3') else {}),
-        # when the lamp catches, the finale swells in and carries into the card (make_audio.py: the shanty's tune
-        # in D major)
-        'music_variants': [*([{'when': [F('lamp_lit')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else [])],
+        # The recorded score (make_audio.py; owner, Dec 20 2026: "a keeper sea-song, just to keep it low key", a second
+        # piece to break it up). The sea-song is the theme: it starts under the opening and carries on into the
+        # keeper's room (the same file, so the player hands it over without a restart), and plays in the watch room
+        # and the lamp room. The gale, the same band urgent, is kept for where the storm is: out on the gallery (that
+        # view's own `music`), and in every room once she is in the broken water (schooner_4, twelve minutes in: most
+        # players never hear it indoors, and nobody hears it for long). When the lamp catches, the sea-song comes back
+        # from its fiddle's climb (lamp_lit.mp3: the same loop turned to bar 8) and carries on under the card.
+        # Heard about -36 LUFS (-23 at 0.22), Follow the Water's level, under the voices' -17.
+        'music': MUSIC['theme'], 'music_volume': 0.22,
+        'music_variants': [{'when': [F('lamp_lit')], 'music': MUSIC['lit']},
+                           {'when': [F('schooner_4')], 'music': MUSIC['gale']}],
     },
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
@@ -1378,6 +1432,7 @@ adventure = {
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'gallery'],
         'character': {'x': GALLERY_IN[0], 'y': GALLERY_IN[1], 'facing': 'right', 'sprite_set': 'idle'},
         **({'ambient_audio': 'audio/ambient_gallery.mp3'} if have('audio/ambient_gallery.mp3') else {}),
+        'music': MUSIC['gale'],                # outside in the storm (setting.music_variants: the lit lamp wins)
         'walk_area': walk_out,
         'ambient_lighting': {'flicker': False, 'lights': OUT_LIGHTS},
         'sprite_filter': OUT_FILTER,
@@ -1410,6 +1465,11 @@ adventure = {
 }
 
 if __name__ == '__main__':
+    if '--takes-wanted' in sys.argv:    # the lines a voice batch would add, with their length (nothing is recorded)
+        for t in TAKES_WANTED:
+            print(f'{len(t):4d}  {t}')
+        sys.exit(f'{len(TAKES_WANTED)} lines, {sum(map(len, TAKES_WANTED))} characters, about '
+                 f'{round(sum(map(len, TAKES_WANTED)) * 0.44)} ElevenLabs credits at 0.44 a character')
     check_score(adventure)      # max_score is exactly the points on offer
     check_views(adventure)      # every object is in exactly one view
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('reason', 'voice')))
