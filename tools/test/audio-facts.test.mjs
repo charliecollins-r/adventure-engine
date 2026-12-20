@@ -53,6 +53,29 @@ print(json.dumps({"voices": sorted(voices), "unvoiced": sorted(t for _, t in unv
   assert.deepEqual(out.unvoiced, ["Keep it, Ida.", 'Nothing there.', 'Plain catch-all.']);
 });
 
+test('audio facts: a room\'s own footsteps (walk_area and its variant floors) are listed with the room named', () => {
+  const scn = {
+    setting: { sounds: {} },
+    character: { footsteps: { sounds: ['audio/steps/wood_1.mp3'], volume: 0.35 } },
+    views: [
+      { id: 'room' },
+      { id: 'gallery', walk_area: { polygon: [], footsteps: { sounds: ['audio/steps/grate_1.mp3', 'audio/steps/grate_2.mp3'], volume: 0.35 } } },
+      { id: 'deck', walk_area: { polygon: [], footsteps: false },
+        walk_area_variants: [{ when: [], walk_area: { polygon: [], footsteps: { sounds: ['audio/steps/plank_1.mp3'] } } }] },
+    ],
+  };
+  const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import audio_facts
+where, voices, unvoiced = audio_facts.collect(json.loads(sys.stdin.read()))
+print(json.dumps(where))`;
+  const r = spawnSync('python3', ['-c', py], { input: JSON.stringify(scn), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const where = JSON.parse(r.stdout);
+  assert.deepEqual(where['audio/steps/wood_1.mp3'], ['footstep (volume 0.35)']);
+  assert.deepEqual(where['audio/steps/grate_2.mp3'], ['footstep in gallery (volume 0.35)']);
+  assert.deepEqual(where['audio/steps/plank_1.mp3'], ['footstep in deck (variant floor) (volume 1)']);   // footsteps: false lists nothing
+  assert.equal(Object.keys(where).length, 4);
+});
+
 test('script dump facts: the sentences that place or count the same item sit side by side', () => {
   const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import script_dump
 s = {"items": [{"id": "tag", "name": "Specimen Tag"}, {"id": "jar", "name": "Jar"}]}

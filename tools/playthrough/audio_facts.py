@@ -83,6 +83,15 @@ def collect(scn):
     if isinstance(fs, dict):
         for f in fs.get('sounds', []): note(f, f'footstep (volume {fs.get("volume", 1)})')
     for v in scn.get('views', []):
+        # a room's own footsteps (walk_area.footsteps, and each walk_area_variants floor's) replace the character's
+        # there: iron up the tower, wood below (the panel's round 12 was told every floor sounded like wood)
+        floors = [('', v.get('walk_area'))] + [(' (variant floor)', fv.get('walk_area'))
+                                              for fv in v.get('walk_area_variants') or [] if isinstance(fv, dict)]
+        for tag, wa in floors:
+            vfs = wa.get('footsteps') if isinstance(wa, dict) else None
+            if isinstance(vfs, dict):
+                for f in vfs.get('sounds', []):
+                    note(f, f'footstep in {v["id"]}{tag} (volume {vfs.get("volume", 1)})')
         note(v.get('ambient_audio'), f'room bed in {v["id"]}')
         note(v.get('music'), f'music in {v["id"]}')
         walk(v.get('on_enter'), v['id'] + '.on_enter')
