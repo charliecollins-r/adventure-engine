@@ -1,243 +1,478 @@
 {
-  "scenario": "wreck-of-the-marguerite",
-  "title": "The Wreck of the Marguerite",
-  "date": "2026-12-17",
-  "commit": "8aae883",
-  "round": 5,
-  "status": "yellow",
-  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
-  "reviewers": "one reviewer playing the eleven personas in turn (the nine plus the Polish Lead and the Streamer): every screenshot of the 58-stop tour read at full size, play.cjs --mouse over the route (wins 37 of 37), the death stops played through, make.py check --strict (every floor proved), the proof re-run",
-  "average": 8.35,
-  "why": "Average 8.35 (6 of 11 ready). Floors conservative and proved, stand spots beside things, arrivals from the side she came in, falls staged where she stands, a death with its own picture, a swimming cover. What stands between it and green is the owner's: voices (Anton first) and a recorded theme.",
-  "personas": [
+ "scenario": "wreck-of-the-marguerite",
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "date": "2026-12-20",
+ "commit": "295301e",
+ "round": 6,
+ "status": "red",
+ "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+ "reviewers": "one reviewer playing the eleven personas in turn: play.cjs (110 of 110, win 37/37) and play.cjs --mouse (110 of 110, win), the 58-stop tour read at full size (exit 1: two step errors at pose-boiler-pry), the opening and the finale watched in real time with every sound timed, coop.cjs driver and free (both: one drift healed at the hold checkpoint), validate --showcase (0 errors, 3 accepted warnings), voice.py --report (882/882), audio.py --check (0 off the table), script_dump and design.md",
+ "average": 8.59,
+ "why": "Average 8.59 (up from 8.35; 6 of 11 ready, none at 9). Every line voiced, death cards narrated, hotspots audited, the proof exhaustive. Agent work still open: the finale is staged without its people (Ida absent, figures cropped, Sully a speck), the opening runs 32 s, the Morse climax solves itself after one try, the hose cuts through scenery, and the tour has drifted. The owner's part: a recorded theme and finale cue, and credits for the 49 lines the report doesn't count.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 8.8,
+   "potential": 9.3,
+   "ready": true,
+   "verdict": "Now it talks, and Anton's cylinder is the best ending on the platform: specific, unsentimental, and Sully's 'I was fourteen' earns it. What's left is that the finale is staged as a still life, with the hero missing from it.",
+   "improvements": [
     {
-      "persona": "critic",
-      "score": 8.5,
-      "potential": 8.9,
-      "ready": true,
-      "verdict": "A grown-up salvage story with real danger and a dead man's voice at the end of it. The grouper's card finally has the punchline in the picture. What's left is hearing Anton.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        }
-      ]
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
     },
     {
-      "persona": "veteran",
-      "score": 8.8,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "King's Quest V in the right way: I hesitate at torn iron and at the fish now. She goes down where she stands, under the card, and Bartholomew's own picture made me laugh out loud.",
-      "improvements": [
-        {
-          "title": "A picture for one more death",
-          "summary": "Six cards are still text over the dimmed room.",
-          "where": "the net or the cork",
-          "fix": "Optional, agent: one more Gemini card picture (about $0.04) when the budget allows.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Optional, agent: one more Gemini card picture (about $0.04) when the budget allows."
-        }
-      ]
+     "title": "A win card that shows the moment and has Ida's own line",
+     "summary": "The win painting is the launch at sunset with nobody on it (just the helmet on the bench), titled with the game's own name; the card has the narrator's reason and closing line but no line from Ida.",
+     "where": "backgrounds/win.webp; game_over (title, epilogue) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one."
     },
     {
-      "persona": "casual",
-      "score": 7.9,
-      "potential": 8.6,
-      "ready": false,
-      "verdict": "Easier to move around now: she stops beside things instead of on them and comes in the door I left by. Still a lot of reading for 45 minutes.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        }
-      ]
-    },
-    {
-      "persona": "builder",
-      "score": 8.5,
-      "potential": 8.8,
-      "ready": true,
-      "verdict": "Floors traced from masks with every piece of furniture excluded and proved; falls are the engine's play_pose sprite_set, not a script; the cover is one spec. Clean.",
-      "improvements": [
-        {
-          "title": "Fold warn-then-die flags in the search",
-          "summary": "make.py still hands the proof a copy with the warnings heard.",
-          "where": "tools/softlock-search.mjs",
-          "fix": "Shared tools ask (filed): fold first-time warning flags the way first lines are folded.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "Shared tools ask (filed): fold first-time warning flags the way first lines are folded."
-        }
-      ]
-    },
-    {
-      "persona": "art_sound",
-      "score": 8.3,
-      "potential": 8.9,
-      "ready": false,
-      "verdict": "Every room reads at 200%, she floats and swims on the cover, dusk now reaches the launch. Sound is still stand-ins and silence where voices belong.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        },
-        {
-          "title": "A recorded theme",
-          "summary": "The chiptune stand-ins carry the reef but not the ending.",
-          "where": "the reef, the launch and the ending",
-          "fix": "Owner ask: a recorded theme (prompt in owner_asks); the agent masters and installs it.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask: a recorded theme (prompt in owner_asks); the agent masters and installs it."
-        }
-      ]
-    },
-    {
-      "persona": "agent",
-      "score": 8.3,
-      "potential": 8.7,
-      "ready": true,
-      "verdict": "An agent could rebuild this from the generator and the guide: the floors rule, stand spots and in-place falls are all data now. The tour's state jumps still replay a phase's line in every room (a tool gap, filed).",
-      "improvements": [
-        {
-          "title": "Tour stops replay a phase's on_enter",
-          "summary": "Every afternoon stop shows Teo's afternoon line again.",
-          "where": "tools/playthrough/tour.cjs",
-          "fix": "Shared tools ask (filed): apply a stop's phase silently, or after the room.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Shared tools ask (filed): apply a stop's phase silently, or after the room."
-        }
-      ]
-    },
-    {
-      "persona": "skeptic",
-      "score": 7.8,
-      "potential": 8.5,
-      "ready": false,
-      "verdict": "The art holds up and the danger has a point of view. But nobody speaks in a game about a voice on a record, and the death picture's dance floor looks generated.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        }
-      ]
-    },
-    {
-      "persona": "designer",
-      "score": 8.6,
-      "potential": 8.9,
-      "ready": true,
-      "verdict": "Floating reaches, standing pushes: the rule is taught by every room and every death. The afternoon rival and dusk deadline pace the middle well.",
-      "improvements": []
-    },
-    {
-      "persona": "director",
-      "score": 8.5,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Falls staged in the room, Teo face to face on deck, dusk going violet. The finale needs Anton's voice to land.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        }
-      ]
-    },
-    {
-      "persona": "polish",
-      "score": 8.4,
-      "potential": 8.9,
-      "ready": false,
-      "verdict": "At 200%: no feet on furniture, no stand spot over a hole or a pickup, close-ups no longer half black, the deck plan's labels clear. Left: the grouper card's picture shows the text over the fish's face.",
-      "improvements": [
-        {
-          "title": "Text over the grouper's face",
-          "summary": "The card's words sit on the fish.",
-          "where": "the grouper's death card",
-          "fix": "Agent: a darker card band, or the picture re-prompted with the fish low; small.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Agent: a darker card band, or the picture re-prompted with the fish low; small."
-        }
-      ]
-    },
-    {
-      "persona": "streamer",
-      "score": 8.2,
-      "potential": 8.8,
-      "ready": false,
-      "verdict": "Chat loved poking the grouper and the cork death. Quiet stretches of reading; with Teo and Anton voiced this would stream well.",
-      "improvements": [
-        {
-          "title": "Voice Anton's cylinder, then the payoffs",
-          "summary": "The last words of the game, a dead man's record, are read off a subtitle.",
-          "where": "the finale on the launch, then the payoff lines",
-          "fix": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending.",
-          "gain": 0.4,
-          "effort": "M",
-          "needs_owner": true,
-          "detail": "Owner ask (credits): Anton's three lines first (about 260 credits), then the payoff lines and the ending."
-        }
-      ]
+     "title": "Voice the 49 lines the report doesn't count (hints, catch-alls, epilogue)",
+     "summary": "The report says 882 of 882, but the 34 hints (212 entries), the 12 catch-alls (the most-heard lines in any game) and the three epilogue parts on the win card are silent; --showcase itself shows 'catch-alls voiced: 0 of 12'.",
+     "where": "setting.fallbacks, every view's hints, game_over.epilogue (watch, locket, log page) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Record them in Ida's voice (Emese, 85xci5bgwOrimRmBcbA1) and David for the epilogue parts with voice_parts: true; about 3,600 characters, roughly 1,650 credits at Eleven v4 rates. Rewrite the two {item} catch-alls as fixed lines first so they can be voiced.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner ask (credits): approve about 1,650 ElevenLabs credits for 49 lines: 34 hints and 12 catch-alls in Ida's cast voice (Emese), and the three win-card epilogue parts in David. The agent records them through the API with the environment's key, one take each, and installs them with tools/advkit/voice.py."
     }
-  ],
-  "next": [
-    "Owner: Anton's cylinder takes (about 260 credits), then the payoff lines",
-    "Owner (optional): a recorded theme",
-    "Tools (shared): fold warn-then-die flags in the soft-lock search; tour stops applying a phase replay its line"
-  ],
-  "owner_asks": [
+   ]
+  },
+  {
+   "persona": "veteran",
+   "score": 8.9,
+   "potential": 9.3,
+   "ready": true,
+   "verdict": "Fair, warned deaths everywhere, a safe combination you earn from two documents, boots on/off as a real verb. The one soft spot is the Morse climax solving itself after one try.",
+   "improvements": [
     {
-      "title": "ElevenLabs: Anton's cylinder (about 260 credits)",
-      "kind": "voice",
-      "pictures": [],
-      "prompt": "Voice: Anton Marchand, chief engineer, about fifty, French-born, speaking careful English; tired, steady, unafraid, recorded in 1901 on a wax cylinder minutes before the ship goes down (the agent adds the crackle). One take each, Eleven v4.\n1) \"This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. We struck the Lantern Reef at full ahead.\"\n2) \"The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking tube and he overruled me. Whatever the log says, write that down.\"\n3) \"I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on purpose. Tell her Pomme has a secret.\"",
-      "then": "Say go and the agent records these three through the ElevenLabs connector (no other spend), installs them with advkit.voice and re-tours the finale; the payoff lines are the next batch."
+     "title": "Keep the Morse climax in the player's hands",
+     "summary": "After one escaped or failed try at the hull, using the Morse card on the hull taps all of S-T-O-P for you ('Card up to your glass, and I'll count you in'), so the climax's only hands-on puzzle can be skipped by pressing Escape once.",
+     "where": "stern_hull use_item morse_card (when morse_tried) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Make the card open the morse widget with the card as its reference (a slower tempo, wider timing window) instead of solving it; keep the auto-tap only after three failed attempts at the widget (a 'morse_failed_3' flag), so it stays an accessibility net, not a bypass.",
+     "gain": 0.25,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Make the card open the morse widget with the card as its reference (a slower tempo, wider timing window) instead of solving it; keep the auto-tap only after three failed attempts at the widget (a 'morse_failed_3' flag), so it stays an accessibility net, not a bypass."
     },
     {
-      "title": "A recorded theme (optional)",
-      "kind": "music",
-      "pictures": [],
-      "prompt": "A 90-second seamless instrumental loop for a 1990s point-and-click adventure: a diver walking the deck of a liner sunk in 1901 on a tropical reef. Slow and wondering, a little sad, never scary: a felt piano and a music-box celesta carrying a simple waltz melody in 3/4, a warm low cello, soft brushed pads like light through water, distant chimes. 70 BPM, D minor turning to F major, no vocals, no drums, no sudden ending (the last bar leads back into the first).",
-      "then": "Save it as scenarios/wreck-of-the-marguerite/audio/source/theme.mp3 and tell the agent: it masters it to the house loudness and puts it in for the reef and the ending."
+     "title": "Voice the 49 lines the report doesn't count (hints, catch-alls, epilogue)",
+     "summary": "The report says 882 of 882, but the 34 hints (212 entries), the 12 catch-alls (the most-heard lines in any game) and the three epilogue parts on the win card are silent; --showcase itself shows 'catch-alls voiced: 0 of 12'.",
+     "where": "setting.fallbacks, every view's hints, game_over.epilogue (watch, locket, log page) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Record them in Ida's voice (Emese, 85xci5bgwOrimRmBcbA1) and David for the epilogue parts with voice_parts: true; about 3,600 characters, roughly 1,650 credits at Eleven v4 rates. Rewrite the two {item} catch-alls as fixed lines first so they can be voiced.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner ask (credits): approve about 1,650 ElevenLabs credits for 49 lines: 34 hints and 12 catch-alls in Ida's cast voice (Emese), and the three win-card epilogue parts in David. The agent records them through the API with the environment's key, one take each, and installs them with tools/advkit/voice.py."
+    },
+    {
+     "title": "Bring the tour up to date",
+     "summary": "tour.cjs exits 1: pose-boiler-pry now answers 'I can't reach it from down here' since the ladder was added; the 'afloat' stops set the flag without the float sprite (she stands in boots with 'Boots on' offered); the moray (The Landlord) and scorpionfish (Not a Rock) deaths have no stop.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/playthrough/tour.json",
+     "fix": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over."
     }
-  ]
+   ]
+  },
+  {
+   "persona": "casual",
+   "score": 8.9,
+   "potential": 9.2,
+   "ready": true,
+   "verdict": "I always knew who to ask: Teo on the line answers anything, the Boots button is big, and every line is spoken now. The opening runs a little long before I get to click.",
+   "improvements": [
+    {
+     "title": "Cut the opening to 28 s and fill its dead stretch",
+     "summary": "Measured in real time the opening runs 32.1 s (first sound 2.46 s → play at 34.6 s), over the 20-30 s rule; the validator says 22.2 s. The liner hits the reef at 4.6 s and is gone by 7 s, then 10 s of empty sea and bubbles while the narrator reads line 2.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/build_adventure.py lines 1920-1966 (INTRO): scene 0 fade_in 1.5, pauses 1.2/1.2, liner_dark frame_rate 6; scene 1 pause 1.4; scene 2 pause 1.4",
+     "fix": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read."
+    },
+    {
+     "title": "Voice the 49 lines the report doesn't count (hints, catch-alls, epilogue)",
+     "summary": "The report says 882 of 882, but the 34 hints (212 entries), the 12 catch-alls (the most-heard lines in any game) and the three epilogue parts on the win card are silent; --showcase itself shows 'catch-alls voiced: 0 of 12'.",
+     "where": "setting.fallbacks, every view's hints, game_over.epilogue (watch, locket, log page) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Record them in Ida's voice (Emese, 85xci5bgwOrimRmBcbA1) and David for the epilogue parts with voice_parts: true; about 3,600 characters, roughly 1,650 credits at Eleven v4 rates. Rewrite the two {item} catch-alls as fixed lines first so they can be voiced.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": true,
+     "detail": "Owner ask (credits): approve about 1,650 ElevenLabs credits for 49 lines: 34 hints and 12 catch-alls in Ida's cast voice (Emese), and the three win-card epilogue parts in David. The agent records them through the API with the environment's key, one take each, and installs them with tools/advkit/voice.py."
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 8.7,
+   "potential": 9.1,
+   "ready": true,
+   "verdict": "Eighteen rooms from one generator, every floor proved, the proof exhaustive in four segments, every line voiced from a declared cast. The tour has drifted from the game and the card's credits are out of date.",
+   "improvements": [
+    {
+     "title": "Bring the tour up to date",
+     "summary": "tour.cjs exits 1: pose-boiler-pry now answers 'I can't reach it from down here' since the ladder was added; the 'afloat' stops set the flag without the float sprite (she stands in boots with 'Boots on' offered); the moray (The Landlord) and scorpionfish (Not a Rock) deaths have no stop.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/playthrough/tour.json",
+     "fix": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over."
+    },
+    {
+     "title": "Credit the voices and say what people chose",
+     "summary": "The card's credits still say 'music and sound made by code' and nothing about the recorded cast; made_note doesn't mention that the owner cast every voice. Players reading About get an older, more 'all-AI' story than the truth.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/build_adventure.py ~line 2185 (metadata credits, made_note)",
+     "fix": "Credits: '... Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), ElevenLabs, cast by a person.' made_note: add 'A person chose every voice from casting pages.'",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Credits: '... Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), ElevenLabs, cast by a person.' made_note: add 'A person chose every voice from casting pages.'"
+    },
+    {
+     "title": "Time voiced intro lines by their clips in the opening row",
+     "summary": "showcase-checklist's introSeconds estimates a voiced line at 0.06 s a character; David reads at about 0.09, so the row said 22.2 s for an opening that runs 32.1 s and passed it.",
+     "where": "tools/lint/showcase-checklist.mjs introSeconds()",
+     "fix": "When a line has a voice file, use its real duration (read the mp3's length with the validator's audio helper, or ffprobe) plus the pause, and count a scene's fade_in; then the 20-30 s row fails honestly.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "When a line has a voice file, use its real duration (read the mp3's length with the validator's audio helper, or ffprobe) plus the pause, and count a scene's fade_in; then the 20-30 s row fails honestly."
+    },
+    {
+     "title": "Co-op: the hold's checkpoint snapshot differs between screens",
+     "summary": "In both co-op modes the guest drifts on arriving in the hold (step 79, engine_to_hold) and has to take the host's state: the checkpoint snapshot saved on every arrival in the hold differs between the two games (it carries the journal's clock-stamped lines, taken a moment apart on each screen). The morse and finale steps also never reach rest inside the harness's wait (same fingerprint on both screens, so likely only the harness timeout).",
+     "where": "set_checkpoint on hold arrival (shared co-op and engine code: the checkpoint snapshot); reproduce with the co-op harness in driver or free mode",
+     "fix": "Leave the snapshot out of the state fingerprint, or take it from the host's word (send the snapshot with the host's arrival), or strip clock stamps from the journal copy inside it; give the harness a longer rest wait for steps with long voiced sequences.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Leave the snapshot out of the state fingerprint, or take it from the host's word (send the snapshot with the host's arrival), or strip clock stamps from the journal copy inside it; give the harness a longer rest wait for steps with long voiced sequences."
+    }
+   ]
+  },
+  {
+   "persona": "art_sound",
+   "score": 8.4,
+   "potential": 9.2,
+   "ready": false,
+   "verdict": "One look across eighteen rooms, the cast is good and level (-16.1 to -17.4 LUFS heard, nothing off the table), the death sting lands. Music is still chiptune, the hose cuts through furniture, and the finale's frame crops its people.",
+   "improvements": [
+    {
+     "title": "A recorded theme and a finale cue (owner)",
+     "summary": "All four music tracks (reef, deep, dusk, launch) are tools/chiptune.py stand-ins; the finale and win play over a room bed and a chiptune win jingle. The voices are now recorded and the music is the last placeholder a listener notices.",
+     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
+     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under Anton's cylinder and the win card; install over the stand-ins file by file.",
+     "gain": 0.35,
+     "effort": "L",
+     "needs_owner": true,
+     "detail": "Owner ask (music). Prompt for each piece: (1) 'The Wreck of the Marguerite — main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s, seamless loop; plays on the reef and the decks.' (2) 'Finale — the cylinder: very quiet piano and cello, rubato, no percussion, starting near-silent under an old phonograph recording and swelling gently when the man's voice stops; 80 s, not a loop, ends on a held major chord for the win card.' Save as audio/music_reef.mp3 and audio/music_finale.mp3 and tell the agent; it masters them with advkit.audio and wires music_finale to the sunset view.",
+     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord."
+    },
+    {
+     "title": "Route the air hose round the scenery",
+     "summary": "The tether is one sagging curve from its source to her helmet, so it cuts straight across the engine store's cage door, the desk and the boiler catwalk's railing (pose-engine-store, pose-engine-grease, the boiler ledge shots).",
+     "where": "character.tether / hose_from per view in adventures/wreck-of-the-marguerite/scripts/build_adventure.py (engine, boiler, purser)",
+     "fix": "Give the tether waypoints per view (hose_from as a list of points: along the floor and through the doorway) or draw the hose behind furniture via view.foreground; the engine room: from the left door along the floor (y≈640) to her feet; the boiler: down the ladder rails, not through the railing.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Give the tether waypoints per view (hose_from as a list of points: along the floor and through the doorway) or draw the hose behind furniture via view.foreground; the engine room: from the left door along the floor (y≈640) to her feet; the boiler: down the ladder rails, not through the railing."
+    },
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    }
+   ]
+  },
+  {
+   "persona": "agent",
+   "score": 8.5,
+   "potential": 8.9,
+   "ready": false,
+   "verdict": "A builder could reproduce this from the guide; the tools mostly told the truth. Two told a kind lie: the opening row passed a 32 s intro as 22 s, and the voice report says 100% with 49 lines silent.",
+   "improvements": [
+    {
+     "title": "Time voiced intro lines by their clips in the opening row",
+     "summary": "showcase-checklist's introSeconds estimates a voiced line at 0.06 s a character; David reads at about 0.09, so the row said 22.2 s for an opening that runs 32.1 s and passed it.",
+     "where": "tools/lint/showcase-checklist.mjs introSeconds()",
+     "fix": "When a line has a voice file, use its real duration (read the mp3's length with the validator's audio helper, or ffprobe) plus the pause, and count a scene's fade_in; then the 20-30 s row fails honestly.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "When a line has a voice file, use its real duration (read the mp3's length with the validator's audio helper, or ffprobe) plus the pause, and count a scene's fade_in; then the 20-30 s row fails honestly."
+    },
+    {
+     "title": "Make voice.py --report count hints, catch-alls and epilogue parts",
+     "summary": "'882 of 882 (100%)' while 49 player-facing lines are silent misleads the next agent and the owner.",
+     "where": "tools/advkit/voice.py --report",
+     "fix": "Add rows for hints, fallbacks and epilogue parts (voiced/total), or a footer 'not counted: N hints, N catch-alls, N epilogue parts unvoiced'.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Add rows for hints, fallbacks and epilogue parts (voiced/total), or a footer 'not counted: N hints, N catch-alls, N epilogue parts unvoiced'."
+    },
+    {
+     "title": "Bring the tour up to date",
+     "summary": "tour.cjs exits 1: pose-boiler-pry now answers 'I can't reach it from down here' since the ladder was added; the 'afloat' stops set the flag without the float sprite (she stands in boots with 'Boots on' offered); the moray (The Landlord) and scorpionfish (Not a Rock) deaths have no stop.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/playthrough/tour.json",
+     "fix": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over."
+    }
+   ]
+  },
+  {
+   "persona": "skeptic",
+   "score": 8.2,
+   "potential": 8.8,
+   "ready": false,
+   "verdict": "The voices took away my easiest target, and the Sully thread feels authored, not generated. I'd still clip the chiptune score, the empty win painting and a finale where nobody is in the shot.",
+   "improvements": [
+    {
+     "title": "A recorded theme and a finale cue (owner)",
+     "summary": "All four music tracks (reef, deep, dusk, launch) are tools/chiptune.py stand-ins; the finale and win play over a room bed and a chiptune win jingle. The voices are now recorded and the music is the last placeholder a listener notices.",
+     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
+     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under Anton's cylinder and the win card; install over the stand-ins file by file.",
+     "gain": 0.25,
+     "effort": "L",
+     "needs_owner": true,
+     "detail": "Owner ask (music). Prompt for each piece: (1) 'The Wreck of the Marguerite — main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s, seamless loop; plays on the reef and the decks.' (2) 'Finale — the cylinder: very quiet piano and cello, rubato, no percussion, starting near-silent under an old phonograph recording and swelling gently when the man's voice stops; 80 s, not a loop, ends on a held major chord for the win card.' Save as audio/music_reef.mp3 and audio/music_finale.mp3 and tell the agent; it masters them with advkit.audio and wires music_finale to the sunset view.",
+     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord."
+    },
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.2,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    },
+    {
+     "title": "A win card that shows the moment and has Ida's own line",
+     "summary": "The win painting is the launch at sunset with nobody on it (just the helmet on the bench), titled with the game's own name; the card has the narrator's reason and closing line but no line from Ida.",
+     "where": "backgrounds/win.webp; game_over (title, epilogue) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one."
+    },
+    {
+     "title": "Credit the voices and say what people chose",
+     "summary": "The card's credits still say 'music and sound made by code' and nothing about the recorded cast; made_note doesn't mention that the owner cast every voice. Players reading About get an older, more 'all-AI' story than the truth.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/build_adventure.py ~line 2185 (metadata credits, made_note)",
+     "fix": "Credits: '... Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), ElevenLabs, cast by a person.' made_note: add 'A person chose every voice from casting pages.'",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Credits: '... Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), ElevenLabs, cast by a person.' made_note: add 'A person chose every voice from casting pages.'"
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 8.8,
+   "potential": 9.2,
+   "ready": true,
+   "verdict": "Strong setup and payoff (Pomme's secret, 'where the fire lives', the Morse card from the wireless room), a clock that tightens at noon and dusk. The climax gives the player the least to do.",
+   "improvements": [
+    {
+     "title": "Keep the Morse climax in the player's hands",
+     "summary": "After one escaped or failed try at the hull, using the Morse card on the hull taps all of S-T-O-P for you ('Card up to your glass, and I'll count you in'), so the climax's only hands-on puzzle can be skipped by pressing Escape once.",
+     "where": "stern_hull use_item morse_card (when morse_tried) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Make the card open the morse widget with the card as its reference (a slower tempo, wider timing window) instead of solving it; keep the auto-tap only after three failed attempts at the widget (a 'morse_failed_3' flag), so it stays an accessibility net, not a bypass.",
+     "gain": 0.25,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Make the card open the morse widget with the card as its reference (a slower tempo, wider timing window) instead of solving it; keep the auto-tap only after three failed attempts at the widget (a 'morse_failed_3' flag), so it stays an accessibility net, not a bypass."
+    },
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.3,
+   "potential": 9.1,
+   "ready": false,
+   "verdict": "Room by room it's beautifully composed and the performances are right. The two shots that matter most are the weakest: the opening spends 10 s on empty sea, and the finale frames a phonograph instead of the people listening to it.",
+   "improvements": [
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.45,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    },
+    {
+     "title": "Cut the opening to 28 s and fill its dead stretch",
+     "summary": "Measured in real time the opening runs 32.1 s (first sound 2.46 s → play at 34.6 s), over the 20-30 s rule; the validator says 22.2 s. The liner hits the reef at 4.6 s and is gone by 7 s, then 10 s of empty sea and bubbles while the narrator reads line 2.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/build_adventure.py lines 1920-1966 (INTRO): scene 0 fade_in 1.5, pauses 1.2/1.2, liner_dark frame_rate 6; scene 1 pause 1.4; scene 2 pause 1.4",
+     "fix": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read.",
+     "gain": 0.2,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read."
+    },
+    {
+     "title": "A win card that shows the moment and has Ida's own line",
+     "summary": "The win painting is the launch at sunset with nobody on it (just the helmet on the bench), titled with the game's own name; the card has the narrator's reason and closing line but no line from Ida.",
+     "where": "backgrounds/win.webp; game_over (title, epilogue) in adventures/wreck-of-the-marguerite/scripts/build_adventure.py",
+     "fix": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Title it with a punchline ('Slack Water' or 'Stayed on Purpose'); put an Ida line first in the epilogue ('Teo let me keep the knife.' or similar, voiced); recut the win picture from the finale frame with Odile, Teo and Ida at the phonograph (sprites composited by the build script, no new picture), or ask the owner for one."
+    }
+   ]
+  },
+  {
+   "persona": "polish",
+   "score": 8.4,
+   "potential": 9.0,
+   "ready": false,
+   "verdict": "Feet sit on the floors, stand spots are beside things, no hotspot covered (play --mouse wins 110 of 110). Left: the hose through the scenery, Teo's empty portrait box on his first line, and the finale's cropped figures.",
+   "improvements": [
+    {
+     "title": "Route the air hose round the scenery",
+     "summary": "The tether is one sagging curve from its source to her helmet, so it cuts straight across the engine store's cage door, the desk and the boiler catwalk's railing (pose-engine-store, pose-engine-grease, the boiler ledge shots).",
+     "where": "character.tether / hose_from per view in adventures/wreck-of-the-marguerite/scripts/build_adventure.py (engine, boiler, purser)",
+     "fix": "Give the tether waypoints per view (hose_from as a list of points: along the floor and through the doorway) or draw the hose behind furniture via view.foreground; the engine room: from the left door along the floor (y≈640) to her feet; the boiler: down the ladder rails, not through the railing.",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Give the tether waypoints per view (hose_from as a list of points: along the floor and through the doorway) or draw the hose behind furniture via view.foreground; the engine room: from the left door along the floor (y≈640) to her feet; the boiler: down the ladder rails, not through the railing."
+    },
+    {
+     "title": "Preload speaker portraits (Teo's first line shows an empty frame)",
+     "summary": "When play starts, Teo's first line opens with a black portrait box for about half a second before his face loads.",
+     "where": "client/src/components/PortraitFrame.tsx / AdventurePlayer.tsx (shared player code): setting.speakers portraits",
+     "fix": "Preload every setting.speakers portrait (and variants) with new Image() when the adventure loads, or during the intro; hide the frame until the image's onload.",
+     "gain": 0.15,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Preload every setting.speakers portrait (and variants) with new Image() when the adventure loads, or during the intro; hide the frame until the image's onload."
+    },
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    },
+    {
+     "title": "Bring the tour up to date",
+     "summary": "tour.cjs exits 1: pose-boiler-pry now answers 'I can't reach it from down here' since the ladder was added; the 'afloat' stops set the flag without the float sprite (she stands in boots with 'Boots on' offered); the moray (The Landlord) and scorpionfish (Not a Rock) deaths have no stop.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/playthrough/tour.json",
+     "fix": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "pose-boiler-pry: add steps [{do:'interact',obj:'boiler_ladder',verb:'move'}] before the crowbar; afloat stops: add a set_character to the float set (or a 'hand ida' step) instead of the bare flag; add death-landlord (walk to the rudder twice in one visit) and death-not-a-rock (hand the crate lid twice) stops with expect.game_over."
+    }
+   ]
+  },
+  {
+   "persona": "streamer",
+   "score": 8.6,
+   "potential": 9.1,
+   "ready": true,
+   "verdict": "Chat liked the grouper and the deaths, and Anton's voice shut them up. The clip they'd make: the big ending, 'where's Ida?', on an empty boat to chiptune.",
+   "improvements": [
+    {
+     "title": "Put Ida, Teo, Odile and Sully in the finale's shot",
+     "summary": "The climax plays on an empty deck: once 'Teo unscrews my helmet' Ida is nowhere (only her helmet on the bench), the camera pushes in on the phonograph and crops Odile and Teo to half-figures at the left edge, and 'Sully takes off his cap' is said over a speck of a boat on the horizon. The game's emotional payoff is a still life.",
+     "where": "the shot_line finale sequence (beats 1-8, view sunset) and its camera_zoom in adventures/wreck-of-the-marguerite/scripts/build_adventure.py; measured in real time: 5.1 s arrival, Anton 21.7-50.3 s, card at 68.2 s",
+     "fix": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line.",
+     "gain": 0.25,
+     "effort": "M",
+     "needs_owner": false,
+     "detail": "Stage it as a scene: (1) show Ida on deck helmet-off (a new 'ida_bare' idle sprite, or keep the helmet on and drop 'Teo unscrews my helmet' from the line); (2) aim the camera_zoom so Odile, Teo and the phonograph all sit inside the frame (zoom 1.25 centred on x≈480 instead of the phonograph at the right); (3) bring the Corbetts' launch alongside with move_object before beat 6, Sully standing in it, and swap to a cap-in-hand frame on 'Sully takes off his cap'; (4) give Odile a listening pose (hands to mouth) on Anton's last line."
+    },
+    {
+     "title": "Cut the opening to 28 s and fill its dead stretch",
+     "summary": "Measured in real time the opening runs 32.1 s (first sound 2.46 s → play at 34.6 s), over the 20-30 s rule; the validator says 22.2 s. The liner hits the reef at 4.6 s and is gone by 7 s, then 10 s of empty sea and bubbles while the narrator reads line 2.",
+     "where": "adventures/wreck-of-the-marguerite/scripts/build_adventure.py lines 1920-1966 (INTRO): scene 0 fade_in 1.5, pauses 1.2/1.2, liner_dark frame_rate 6; scene 1 pause 1.4; scene 2 pause 1.4",
+     "fix": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Scene 0: fade_in 1.5 → 0.8, line pauses 1.2 → 0.5 and 0.6, slow the sinking so it lasts through line 2 (liner_dark frame_rate 6 → 3, or repeat each sinking frame twice in 'frames'), and hold the last lit window a beat; scenes 1 and 2: pause 1.4 → 0.6. That saves about 3.7 s (≈28.4 s) and the ship goes under while 'Thirty-one drowned' is read."
+    },
+    {
+     "title": "A recorded theme and a finale cue (owner)",
+     "summary": "All four music tracks (reef, deep, dusk, launch) are tools/chiptune.py stand-ins; the finale and win play over a room bed and a chiptune win jingle. The voices are now recorded and the music is the last placeholder a listener notices.",
+     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
+     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under Anton's cylinder and the win card; install over the stand-ins file by file.",
+     "gain": 0.15,
+     "effort": "L",
+     "needs_owner": true,
+     "detail": "Owner ask (music). Prompt for each piece: (1) 'The Wreck of the Marguerite — main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s, seamless loop; plays on the reef and the decks.' (2) 'Finale — the cylinder: very quiet piano and cello, rubato, no percussion, starting near-silent under an old phonograph recording and swelling gently when the man's voice stops; 80 s, not a loop, ends on a held major chord for the win card.' Save as audio/music_reef.mp3 and audio/music_finale.mp3 and tell the agent; it masters them with advkit.audio and wires music_finale to the sunset view.",
+     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord."
+    }
+   ]
+  }
+ ],
+ "next": [
+  "Stage the finale with Ida, Teo, Odile and Sully in frame (camera_zoom centred, Sully's launch alongside, Ida helmet-off or the line changed)",
+  "Cut the opening to about 28 s (fade_in 0.8, pauses 0.5-0.6) and let the liner sink through line 2",
+  "Morse card opens the widget as a reference instead of solving it; auto-tap only after three failures"
+ ],
+ "owner_asks": [
+  {
+   "title": "A recorded main theme and a finale cue",
+   "kind": "music",
+   "pictures": [],
+   "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord.",
+   "result": "Save as audio/music_reef.mp3 and audio/music_finale.mp3 in adventures/wreck-of-the-marguerite/ and tell the agent: it masters them (advkit.audio) and wires the finale cue to the sunset view."
+  },
+  {
+   "title": "Approve about 1,650 ElevenLabs credits for the 49 uncounted lines",
+   "kind": "voice",
+   "pictures": [],
+   "prompt": "Owner ask (credits): approve about 1,650 ElevenLabs credits for 49 lines: 34 hints and 12 catch-alls in Ida's cast voice (Emese), and the three win-card epilogue parts in David. The agent records them through the API with the environment's key, one take each, and installs them with tools/advkit/voice.py.",
+   "result": "Say yes and the agent records and installs them."
+  }
+ ]
 }
