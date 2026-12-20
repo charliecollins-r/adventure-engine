@@ -1,0 +1,240 @@
+{
+  "adventure": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-20",
+  "commit": "89bef7f",
+  "round": 16,
+  "panel": 6,
+  "status": "green",
+  "bar": "green = all six reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "A lean re-review (round 15's fixes touched only the win card's words, the flame and lens glow, and a new end-card lint): critic, director, polish and builder re-reviewed on one gathered folder (playthrough-out/halfmoon-r16: validate --showcase --strict with every end-card variant read whole, tour.cjs 43 stops 0 errors, the win and white-water win cards, 200% crops of the lit lens and flame, route-check 40 steps win 23 of 23, the lint suite 93 of 93). Player (9.2) and designer (9.2) carry their round-15 scores and cards (\"carried\": true); rounds 13-15 were full panels.",
+  "average": 9.32,
+  "why": "Green at 9.32 (round 15: 9.28): all six ready and at 9 or more, short of the 9.5 goal. Round 15's fixes all land (the white-water win card, the button line, the flame as the brightest spot, the end-cards lint). This is the honest ceiling without the owner (about 9.32-9.35): no meaningful agent fix is left. The one agent-buildable gain, the fog-bell house (about 0.15), waits for a go on about $0.07 of Gemini; the rest of the gap to 9.5 is the owner's: Amos revoiced after the Dec 30 reset (route lines first) and a recorded room theme and finale cue.",
+  "next": [
+    "Owner (after the Dec 30 ElevenLabs reset): cast and revoice Amos, the 29 silent route lines first (about 1,100 credits), the biggest single gain (critic, player, director, designer)",
+    "Owner: a recorded room theme and finale cue to replace the chiptune stand-ins (critic, director)",
+    "Agent, on a go for about $0.07 of Gemini: the fog-bell house as a fifth, scenic screen (designer; about +0.15)"
+  ],
+  "owner_asks": [
+    "Owner ask (after the Dec 30 ElevenLabs reset): revoice Amos. The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Prompt: Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
+    "Owner ask: a recorded room theme and finale cue. Prompt (music): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits."
+  ],
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.35,
+      "potential": 9.6,
+      "ready": true,
+      "verdict": "Round 15's two clip-able word slips are gone: every win card says 'schooner' at most twice and the button now turns on his voiced 'I left out the part about the key' ('That one, I left nothing out.'), a real closing beat. Read whole, all three variants land; the white-water 'She'd' sits two sentences after the lantern but the context carries it. A skeptic is left with what was always there: a hero who speaks 6 of his 35 route lines and a chiptune climax (lens: AI Skeptic).",
+      "improvements": [
+        {
+          "title": "Owner ask (after the Dec 30 reset): revoice Amos",
+          "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
+          "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
+          "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5. Carried from round 15.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": true,
+          "prompt": "Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "result": "Pick a voice on the casting page; the agent records the batch you approve, installs the takes with make.py audio and re-runs the route's voice check.",
+          "attach": [
+            {
+              "label": "Amos as the player sees him: his talk sheet (for the casting page beside each line)",
+              "path": "sprites/keeper_talk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the first room, where his first voiced line plays",
+              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
+          "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
+          "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12. Carried from round 14, unchanged: still the largest part of the gap to 9.5. Carried from round 15.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either.",
+          "prompt_label": "Prompt (music)",
+          "result": "Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits.",
+          "attach": [
+            {
+              "label": "Where the room theme plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r14/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r14/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Nothing a player touches changed; the opening now shows him wake, which reads naturally and costs only a few seconds before control. Still fair, readable and short, every death warned first. 9.5 needs his voice on the route lines (lens: Casual Player). (Carried from round 15; nothing a player touches changed.)",
+      "improvements": [
+        {
+          "title": "Owner ask (after the Dec 30 reset): revoice Amos",
+          "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
+          "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
+          "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": true,
+          "prompt": "Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "result": "Pick a voice on the casting page; the agent records the batch you approve, installs the takes with make.py audio and re-runs the route's voice check.",
+          "attach": [
+            {
+              "label": "Amos as the player sees him: his talk sheet (for the casting page beside each line)",
+              "path": "sprites/keeper_talk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the first room, where his first voiced line plays",
+              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
+              "role": "now"
+            }
+          ]
+        }
+      ],
+      "carried": true,
+      "carried_from": 15
+    },
+    {
+      "persona": "designer",
+      "score": 9.2,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "The letter thread now starts on screen (asleep over it) and pays off on the win card, a small, real setup and payoff, but the payoff line contradicts itself. The world is still four screens with one job each and no breather; that, not the chain, holds it (lens: World Builder). (Carried from round 15; its letter-contradiction card landed in 89bef7f.)",
+      "improvements": [
+        {
+          "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
+          "summary": "The one scenic screen the world lacks: the bell house on the rock, reached from the keeper's room door, a breather with a clue and a danger.",
+          "where": "A fifth view between the keeper's room and the sea",
+          "fix": "Mostly a vista (the tower from below, the ledge white in the dark); its job: the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (~$0.07) drawn with the keeper's room attached, no new sheet, about 8 lines; re-prove after.",
+          "gain": 0.15,
+          "effort": "L",
+          "needs_owner": false,
+          "detail": "Carried from rounds 10-14. Build only after the panel settles (new content resets the review). It spends about $0.07-0.14 of Gemini, so it waits for the owner's go on spend; the agent does the rest. Carried from round 15: still the one world gain an agent could make, and it waits for a go on about $0.07 of Gemini (this round spends nothing)."
+        },
+        {
+          "title": "Owner ask (after the Dec 30 reset): revoice Amos",
+          "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
+          "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
+          "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5. Carried from round 15.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": true,
+          "prompt": "Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "result": "Pick a voice on the casting page; the agent records the batch you approve, installs the takes with make.py audio and re-runs the route's voice check.",
+          "attach": [
+            {
+              "label": "Amos as the player sees him: his talk sheet (for the casting page beside each line)",
+              "path": "sprites/keeper_talk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the first room, where his first voiced line plays",
+              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
+              "role": "now"
+            }
+          ]
+        }
+      ],
+      "carried": true,
+      "carried_from": 15
+    },
+    {
+      "persona": "director",
+      "score": 9.35,
+      "potential": 9.6,
+      "ready": true,
+      "verdict": "The value order is right now: the flame's near-white core (255/234/196 in the tour's climax shot) is the single brightest spot, the glass a step under it with the glow outside the prisms, so the climax reads 'a flame caught inside the lens'. At play scale it reads; at 200% the flame is a small ragged spark more than a teardrop, too small to matter. What is left is the owner's: Amos's voice under the payoff beats and a recorded score where the lamp catches (lens: Film Director).",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
+          "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
+          "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12. Carried from round 14, unchanged: still the largest part of the gap to 9.5. Carried from round 15.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either.",
+          "prompt_label": "Prompt (music)",
+          "result": "Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits.",
+          "attach": [
+            {
+              "label": "Where the room theme plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r14/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r14/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Owner ask (after the Dec 30 reset): revoice Amos",
+          "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
+          "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
+          "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5. Carried from round 15.",
+          "gain": 0.4,
+          "effort": "L",
+          "needs_owner": true,
+          "prompt": "Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
+          "prompt_label": "Prompt (ElevenLabs)",
+          "result": "Pick a voice on the casting page; the agent records the batch you approve, installs the takes with make.py audio and re-runs the route's voice check.",
+          "attach": [
+            {
+              "label": "Amos as the player sees him: his talk sheet (for the casting page beside each line)",
+              "path": "sprites/keeper_talk.png",
+              "role": "attach"
+            },
+            {
+              "label": "Now: the first room, where his first voiced line plays",
+              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 9.35,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "Both round-15 finds are fixed and checked at 200%: the flame outshines the glass on whole game pixels (crop_flame_200.png, crop_lens_200.png), the glow stays on the 480x270 grid outside the prisms, and both win variants read clean. Tour 43 stops, 0 page or step errors. No new find worth a card; the flame's few scattered yellow cells and the lit glass's even pale wash are taste, not faults.",
+      "improvements": []
+    },
+    {
+      "persona": "builder",
+      "score": 9.45,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "The card asked for landed as a real tool: the end-cards lint (28141a6) assembles every card a player can get, prunes the clock ladder, warns on a word said three times, prints each variant as a --showcase by-eye row, with tests (lint suite 93 of 93) and rows in tools/README.md and the agent guide; it already caught cards in three other games. Gates on this folder: validator --showcase --strict 0 errors 0 warnings (21 pass, 11 by eye), route-check wins in 40 steps (23 of 23), tour 43 stops 0 errors. Under 9.5 only because the route-voice row stays by-eye while the voices are the owner's (lens: AI Agent).",
+      "improvements": []
+    }
+  ]
+}
