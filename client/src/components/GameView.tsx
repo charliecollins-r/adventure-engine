@@ -17,6 +17,7 @@ import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
+import { roomFadeSeconds } from '../quickExit';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 
 export { VERB_CURSORS };
@@ -30,6 +31,9 @@ interface GameViewProps {
   onObjectClick: (objectId: string) => void;
   /** Click on no object; `point` is in 960x720 authoring space. */
   onEmptyClick?: (point: { x: number; y: number }) => void;
+  /** A double-click on a thing (setting.quick_exit: a way out is left at once). The two clicks have already gone to
+   *  onObjectClick. */
+  onObjectDoubleClick?: (objectId: string) => void;
   /** Right-click in the picture, or a click on the verb chip: the next verb (with an item in hand, put it away). */
   onCycleVerb?: () => void;
   onNavigateBack?: () => void;
@@ -210,6 +214,7 @@ export function GameView({
   walkthroughHighlights,
   onObjectClick,
   onEmptyClick,
+  onObjectDoubleClick,
   onCycleVerb,
   onNavigateBack,
   onFrameSound,
@@ -239,7 +244,7 @@ export function GameView({
   const enteredRef = useRef<string | null>(null);
   if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
   useEffect(() => {
-    const fadeMs = (engine.getCurrentView().enter_fade ?? 1.8) * 1000;
+    const fadeMs = roomFadeSeconds(engine.getCurrentView()) * 1000;
     if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
       setTransitioning(true);
       const timer = setTimeout(() => setTransitioning(false), fadeMs);
@@ -515,6 +520,11 @@ export function GameView({
       onClick={handleViewportClick}
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
       onContextMenu={handleContextMenu}
+      onDoubleClick={onObjectDoubleClick ? (e) => {
+        const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
+        const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad');
+        if (id) onObjectDoubleClick(id);
+      } : undefined}
       onPointerMove={overThing}
       onPointerLeave={() => setHoveredObject(null)}
     >
@@ -849,7 +859,7 @@ export function GameView({
             width: '100%',
             height: '100%',
             backgroundColor: '#000',
-            animation: `room-fade-in ${(view.enter_fade ?? 1.8) * 1000}ms ease-out forwards`,
+            animation: `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards`,
             pointerEvents: 'none',
             zIndex: 20,
           }}

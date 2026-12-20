@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
-import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
+import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
 import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { quickExitAllowed } from '../quickExit';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
@@ -2047,6 +2048,36 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
 
 
+  /** A double-click on a way out leaves at once (setting.quick_exit; quickExit.ts): the walk to it is skipped and its
+   *  Move runs, once, from the spot the walk would have ended on, through the walk's own arrival, so the game is in
+   *  the very state a walk would have left it in (his spot, the floor zone under it, then the interaction). A single
+   *  player's game only: in a shared game the walk's end is the host's to time. */
+  const handleObjectDoubleClick = useCallback((objectId: string) => {
+    const first = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+    const pending = walkRef.current?.pending;
+    const patrols = adventure.patrols ?? [];
+    const ok = quickExitAllowed({
+      setting: adventure.setting.quick_exit, view: engine.getCurrentView().quick_exit,
+      isExit: engine.isExit(objectId), hasItem: !!selectedItem, hiding: engine.isHiding() || !!exitRef.current,
+      patrolNear: patrols.length > 0 && engine.conditionsHold([{ type: 'any_of', conditions: patrols.map((p) => ({ type: 'patrol_near', patrol: p.id })) }] as Condition[]),
+      locked: !!walkRef.current?.locked || inputLockedRef.current, gameOver: engine.isGameOver(), coop: !!coopRef.current,
+      verb: first, pendingHere: !!pending && pending.objectId === objectId && pending.verb === 'move' && !walkRef.current?.done,
+    });
+    if (!ok || engine.getDialogue() || engine.getActiveWidget()) return;
+    cutTalk(clickActionKey({ objectId, verb: 'move' }));
+    const approach = walkableNow() && !engine.actsInPlace(objectId, 'move') ? engine.getApproach(objectId) : null;
+    if (!approach) {
+      // no floor here (or done in place): nothing to skip. Move was not the first click's verb, so it has not run.
+      if (first !== 'move') runInteraction(objectId, 'move');
+      return;
+    }
+    startWalk(approach, { objectId, verb: 'move' }, approach.facing);
+    const job = walkRef.current;
+    if (job && !job.done && job.pending?.objectId === objectId) arriveRef.current(job);
+    bump();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, adventure, activeVerb, selectedItem, walkableNow, startWalk, runInteraction, cutTalk, bump]);
+
   /** Does a click here, on no thing, walk him there? (clickAction.ts `emptyClickWalks`: Move always, any other verb
    *  on open floor.) The same answer on every screen's own click; the walk itself is the host-ordered `walk`. */
   const emptyWalks = (point?: { x: number; y: number }): boolean => {
@@ -3639,6 +3670,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           walkthroughHighlights={walkthroughHighlights}
           onObjectClick={onObjectClickUI}
           onEmptyClick={onEmptyClickUI}
+          onObjectDoubleClick={coopOn ? undefined : handleObjectDoubleClick}
           onCycleVerb={handleCycleVerb}
           onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(adventure.setting.sounds?.[s] ?? s)}
@@ -3968,7 +4000,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               </button>
               {controlsOpen && (
                 <div data-controls-list style={{ ...styles.fsMenuNote, marginTop: 8, maxWidth: 260, display: 'grid', gap: 4 }}>
-                  <div><b>Click</b>: do it with the verb your cursor shows</div>
+                  <div><b>Click</b> a thing: do it with the verb your cursor shows</div>
+                  <div><b>Click</b> the floor: walk there, whichever verb is up</div>
+                  {adventure.setting.quick_exit !== false && !coopOn && <div><b>Double-click</b> a way out: leave at once</div>}
                   <div><b>Right-click</b>, the <b>wheel</b>, <b>{simpleVerbs ? '1-5' : '1-4'}</b> or a click on the verb chip: change verb ({simpleVerbs ? 'Auto, ' : ''}Look, Move, Hand, Talk)</div>
                   <div><b>Right-click</b> with an item in hand: put it away</div>
                   <div><b>Click</b>, <b>Esc</b>, <b>Space</b> or <b>Enter</b>: skip the line being said</div>

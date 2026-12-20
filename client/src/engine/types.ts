@@ -227,6 +227,11 @@ export interface Setting {
    *  sprite, a backdrop over half the picture, or an object with `hover: false` or `reveal: false`. See
    *  ADVENTURE_SCHEMA → Hover names. */
   hover_names?: boolean;
+  /** A double-click on a way out leaves at once: the walk to it is skipped and its Move interaction runs from the
+   *  spot the walk would have ended on (a gated exit still refuses). Default true; false turns it off. Never while
+   *  hiding, with a patrol near, or in a shared game. A view's own `quick_exit: false` turns it off there. See
+   *  ADVENTURE_SCHEMA → Quick exits. */
+  quick_exit?: boolean;
   /** What a click on open floor does. `"walk"` (the default): he walks there whichever verb is up (a click on a thing
    *  still does the verb; a click off the floor, on sky or a wall, still gets the verb's `empty` line). `"verb"`: the
    *  older rule, only Move walks and every other verb says its `empty` line. Presentation only: a walk is the walk
@@ -772,7 +777,9 @@ export interface View {
   look_range?: number | false;
   /** This view's default talk range (game units), over setting.talk_range; false = talk from anywhere here. */
   talk_range?: number | false;
-  /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
+  /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
+  quick_exit?: boolean;
+  /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
   /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
