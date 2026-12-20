@@ -88,7 +88,7 @@
       "opening": {
         "reason": "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
         "max_seconds": 42,
-        "max_lines": 7
+        "max_lines": 6
       },
       "design_opening": true,
       "voice_pending": {
@@ -767,15 +767,7 @@
             "at": [600, 720]
           }
         ],
-        "lines": [
-          {
-            "text": "The rest is up to you.",
-            "voice": "audio/voice/intro_narr_05b.mp3",
-            "volume": 0.75,
-            "pause": 0.5
-          }
-        ],
-        "hold": 2.6,
+        "hold": 2.2,
         "tail": 0.4,
         "transition": "cut"
       }

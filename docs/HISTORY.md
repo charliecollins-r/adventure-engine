@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Follow the Water's opening without "The rest is up to you."
+
+The owner: remove the line. The narrator's last line (`intro_narr_05b`) is cut from `INTRO_LINES` in `scripts/build_adventure.py`; the crash room's shot is now the ticking engine and the smoke alone, its hold shortened from 2.6 s to 2.2 s so no silent gap opens before the cut into play and her first line. The opening is six lines (`metadata.lint.opening.max_lines` 7 → 6) and about 39 s by `scripts/playthrough/intro.cjs`; design.md's opening says so. The clip stays on disk and in `voices.json`. `make.py check --strict` passes (the tour 63 stops, no errors), route-check wins. `scripts/README.md` gains the row for `croc-exits.cjs` that `make.py check` asks for.
+
 ## Dec 20 2026: Play together from a game begun alone
 
 The owner: "It'd be cool if you could just pull someone in the middle of your game", then "Wire it up". A late friend could already join a lobby game, but a game started alone with a card's Play was plain single player, and the ☰ Play together button behind `startCoop` was never passed.

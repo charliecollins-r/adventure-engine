@@ -2038,8 +2038,8 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_02', "Twice a week, Nell Ferris flew the mail over the Maya Mountains."),
     ('intro_narr_03', "Two hundred miles of trees. One engine."),
     ('intro_narr_04', "It picked a poor place to quit."),
-    # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); the last line alone
-    ('intro_narr_05b', "The rest is up to you."),
+    # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); Dec 20 2026: "The
+    # rest is up to you." (intro_narr_05b) cut too, so the crash room is the ticking engine and her first line
     # who Pruitt is and what he taught her (owner, Dec 19 2026: "I don't know who Pruitt is"; Dec 20 2026: "he says she
     # was taught 3 things, and then it goes into the next scene without saying anything"): the rule itself, said over
     # the mountains, so her first line, "Pruitt's rules, then", pays off what we heard
@@ -2166,7 +2166,7 @@ def _mountains_scene():
                      'size': 12, 'alpha': 0.25, 'speed': 5}],
         # Pruitt and his rule here, a breath between (about 17 s from the dissolve in to the dissolve out); "Two hundred
         # miles of trees. One engine." is the valley's, where the engine dies
-        'lines': [{**NL[5], 'pause': 0.5}, {**NL[6], 'pause': 0.4}],
+        'lines': [{**NL[4], 'pause': 0.5}, {**NL[5], 'pause': 0.4}],
         'hold': 0, 'tail': 0.3,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
@@ -2214,9 +2214,9 @@ INTRO = [
                  {**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)},
                  *CRASH_FRONT],
-     # the smoke and the ticking engine first, then the hand-over to the player alone (Pruitt is told over the mountains)
-     'lines': [{**NL[4], 'pause': 0.5}],
-     'hold': 2.6, 'tail': 0.4, 'transition': 'cut'},
+     # the smoke and the ticking engine, no words (the owner cut "The rest is up to you.", Dec 20 2026): a short hold,
+     # then the cut into play and her first line
+     'hold': 2.2, 'tail': 0.4, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2558,7 +2558,7 @@ adventure = {
                  'stand_spot_cut': True,
                  # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
                  'opening': {'reason': "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
-                             'max_seconds': 42, 'max_lines': 7},
+                             'max_seconds': 42, 'max_lines': 6},
                  # round 13: design.md's opening section is checked against setting.intro_scenes (tools/lint/design-opening.mjs)
                  'design_opening': True,
                  # what is still captions (round 13: every speaker but Nell is fully voiced; 491 of 570 lines)
