@@ -2119,9 +2119,15 @@ views = [
          [{'kind': 'twinkle', 'region': {'x': 170, 'y': 300, 'width': 600, 'height': 150}, 'anchor': 'bright',
            'threshold': 160, 'count': 14, 'color': [255, 250, 220], 'opacity': 0.8},
           # the white smoke: a dense column of overlapping puffs, narrow at the fire and widening as it climbs (round
-          # 10: 260 small puffs over a wide region read as a scatter of grey squares, not a signal)
-          {'kind': 'drift', 'region': [[492, 40], [584, 40], [552, 505], [518, 505]], 'count': 420, 'angle': -88,
-           'spread': 4, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [8, 18], 'opacity': 0.6,
+          # 10: 260 small puffs over a wide region read as a scatter of grey squares, not a signal). Round 11: round
+          # pixel puffs, and two emitters (the engine draws at most 200 each): the foot, from the fire up past the
+          # treeline, on the front layer so it rises in front of the launch as she runs in, and the plume behind
+          # everything; the two overlap 60 units so the column has no seam
+          {'kind': 'drift', 'region': [[506, 300], [566, 300], [552, 505], [518, 505]], 'count': 120, 'angle': -88,
+           'spread': 4, 'speed': 30, 'sway': 8, 'period': [6, 10], 'size': [8, 16], 'opacity': 0.6, 'shape': 'puff',
+           'layer': 'front', 'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
+          {'kind': 'drift', 'region': [[492, 40], [584, 40], [562, 360], [510, 360]], 'count': 160, 'angle': -88,
+           'spread': 4, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [10, 20], 'opacity': 0.55, 'shape': 'puff',
            'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
           {'kind': 'drift', 'region': {'x': 495, 'y': 330, 'width': 80, 'height': 190}, 'count': 8, 'angle': -90,
            'spread': 10, 'speed': 16, 'sway': 4, 'period': [3, 5], 'size': [2, 4], 'opacity': 0.35,
@@ -2212,7 +2218,10 @@ adventure = {
                  'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
                  'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'orchids': 'high on the tree past the boulder: her Hand declines to pick them, from the path',
-                                'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end'},
+                                'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end',
+                                'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path'},
+                 # round 11: an arrival at the foot of something cut from the floor (Don Tito's fire stones) warns
+                 'stand_spot_cut': True,
                  'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
                                            "(1,238 credits, the whole budget); her other lines are subtitles",
                                    'tito': "his greeting and six answers are voiced; the rest are subtitles",
