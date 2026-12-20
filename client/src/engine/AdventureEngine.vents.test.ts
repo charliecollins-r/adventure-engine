@@ -285,6 +285,16 @@ describe('rhythm widget', () => {
     }],
   });
 
+  it('shows its reference picture only while the reference conditions hold', () => {
+    const adv = withWidget();
+    (adv.puzzle_widgets![0].config as Record<string, unknown>).reference = { image: 'closeups/card.png', when: [{ type: 'flag_is', flag: 'card' }] };
+    const e = new AdventureEngine(adv);
+    e.runEffects([{ type: 'open_widget', widget: 'queen' }]);
+    expect(e.getRhythmSetup()?.reference).toBeUndefined();
+    e.runEffects([{ type: 'set_flag', flag: 'card' }]);
+    expect(e.getRhythmSetup()?.reference).toBe('closeups/card.png');
+  });
+
   it('plays her phrases (plus extras while they hold), slows after failures, and hints while a friend is there', () => {
     const e = new AdventureEngine(withWidget());
     e.runEffects([{ type: 'open_widget', widget: 'queen' }]);

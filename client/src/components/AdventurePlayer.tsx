@@ -3014,6 +3014,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       skip: () => send({ k: 'skip' }),
       walk: (x: number, y: number) => send({ k: 'walk', x, y }),
       key: (i: number) => send({ k: 'wkey', i }),
+      rhythm: (solved: boolean) => send({ k: 'rhythm', solved }),
       pass: (slot: number) => coopRef.current?.passTo(slot),
       ask: () => coopRef.current?.askToDrive(),
       mode: (m: Mode) => coopRef.current?.setMode(m),
@@ -3231,6 +3232,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <RhythmWidget
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
+          referenceSrc={engine.getRhythmSetup()!.reference ? resolveAsset(adventure.metadata.id, engine.getRhythmSetup()!.reference!) : undefined}
           scale={fullscreen ? stageScale : 1}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
           onFinish={onRhythmFinishUI}

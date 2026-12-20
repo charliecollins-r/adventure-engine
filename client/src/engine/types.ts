@@ -463,6 +463,9 @@ export interface RhythmConfig {
   slow_factor?: number;
   /** While these hold, the next beat is shown during your answer (a friend humming it). */
   hint_when?: Condition[];
+  /** A picture shown above the beats while `when` holds (the player has the clue with them): the code card held up
+   *  as they tap, like the keypad's `reference`. Adventure-relative path. */
+  reference?: { image: string; when?: Condition[] };
   /** setting.sounds keys or files for her long and short beats. */
   long_sound?: string;
   short_sound?: string;

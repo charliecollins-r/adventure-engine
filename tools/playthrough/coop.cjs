@@ -74,7 +74,7 @@ function sameShown(a, b) {
   }
   return bad;
 }
-const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose', 'keypad', 'closewidget']);
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose', 'keypad', 'rhythm', 'closewidget']);
 
 function norm(t) { return String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function pickChoice(labels, want) {
@@ -271,6 +271,12 @@ function pickChoice(labels, want) {
           .then(() => true, () => false)));
         if (same.includes(false)) { err = `after key ${j + 1} the keypads differ: ${JSON.stringify(await Promise.all(pages.map(({ p }) => state(p).then((s) => s.pad))))}`; break; }
       }
+    } else if (step.do === 'rhythm') {
+      // a rhythm widget: a route can't clap in time, so it is answered right as one command (the host decides)
+      const opened = await who.p.waitForFunction(() => !!window.__engine.getRhythmSetup(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      if (!opened) err = 'no rhythm widget opened';
+      else await who.p.evaluate(() => window.__coop.rhythm(true));
     } else if (step.do === 'closewidget') {
       const opened = await who.p.waitForFunction(() => !!window.__engine.getActiveWidget(), null, { timeout: step.within ?? 5000, polling: 100 })
         .then(() => true, () => false);

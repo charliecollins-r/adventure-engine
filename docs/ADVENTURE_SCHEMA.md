@@ -1928,7 +1928,7 @@ A game's **main action** (a diver's weighted boots, a lantern she lights and dou
   "on_solve": [ ... ], "on_fail": [ ... ] }
 ```
 
-A mistake (wrong length, or off the beat) makes her repeat the phrase; `max_errors` in one phrase fails the attempt (`on_fail`). After `slow_after` failed attempts she breathes `slow_factor` slower; while `hint_when` holds the next beat is lit during your answer.
+A mistake (wrong length, or off the beat) makes her repeat the phrase; `max_errors` in one phrase fails the attempt (`on_fail`). After `slow_after` failed attempts she breathes `slow_factor` slower; while `hint_when` holds the next beat is lit during your answer. `reference` (`{ "image": "closeups/morse_ref.png", "when": [ ... ] }`, like the keypad's) shows a picture above the beats while its conditions hold: the clue held up as the player taps (The Wreck of the Marguerite's Morse card, in a second, slower widget the card opens on the hull).
 
 Every word the overlay shows is the adventure's: `title`, `prompt`, and `lines`, each optional, over neutral defaults (no story of their own):
 

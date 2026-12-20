@@ -82,7 +82,9 @@ export interface Checkpoint { id: string; label: string; noUndo: boolean; snap: 
 export interface MeterView { id: string; label: string; value: number; max: number; style: 'pips' | 'bar'; color?: string; tip?: string; perMove?: number; lowAt?: number; alert?: boolean; pipValue?: number }
 
 /** What the rhythm widget plays and expects. */
-export interface RhythmSetup { phrases: string[]; beatMs: number; longMs: number; maxErrors: number; hint: boolean; config: RhythmConfig }
+export interface RhythmSetup { phrases: string[]; beatMs: number; longMs: number; maxErrors: number; hint: boolean; config: RhythmConfig;
+  /** config.reference's picture when its conditions hold, else undefined. */
+  reference?: string }
 
 /** Timed lines that may wait at once (the oldest drops out), and the breath between one line and the next. */
 const MAX_QUEUED_LINES = 4;
@@ -1791,6 +1793,7 @@ export class AdventureEngine {
     return {
       phrases, beatMs: (cfg.beat_ms ?? 700) * slow, longMs: cfg.long_ms ?? 300, maxErrors: cfg.max_errors ?? 3,
       hint: !!cfg.hint_when?.length && this.evaluateConditions(cfg.hint_when), config: cfg,
+      reference: cfg.reference?.image && this.evaluateConditions(cfg.reference.when ?? []) ? cfg.reference.image : undefined,
     };
   }
 
