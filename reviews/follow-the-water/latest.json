@@ -1,862 +1,390 @@
 {
- "adventure": "follow-the-water",
- "title": "Follow the Water",
- "date": "2026-12-20",
- "commit": "99582b6",
- "round": 12,
- "status": "red",
- "bar": "green = all twelve personas ready and every score 9 or more; the goal for this game is a 9.5 average (owner, Dec 20 2026); first look for the owner at an average of 8.0",
- "reviewers": "one reviewer playing the twelve personas in turn (the World Builder's first round) on round 11's fixes and Nell's new walk, commit 99582b6: play.cjs (89 steps, won, 22 of 22, 0 errors), play.cjs --mouse (same), tour.cjs (61 stops, 0 page errors, 7 step errors: 'trail-tito' as before, and the reservoir's 'aguada-croc-lured' and 'aguada-hill' stops, which set the view without a spot and so stand her in the croc's zone; reproduced, and checked that a player walking in from the ruin lands safely at (434, 589)), intro.cjs (all passed, 39.2 s), the opening captured in real time at 1920x1080 (a frame every 0.8 s, captions timed), the gully crossing and the finale filmed in real time from their tour states, footsteps.cjs on the river bar (30 of 30 on a plant frame), the walk sheet at 400%, preview-hotspots --ghosts --walks on the chicle grove, 200% crops of every fire and smoke, the validator --showcase (0 errors, 1 warning: an untracked folder of stand-in takes; checklist 22 pass, 0 fail, 6 by eye), voice.py --report (491/491), audio.py --check (0 off the table), the script dump",
- "average": 9.17,
- "why": "Red at 9.17, up from 9.08: round 11's fixes all landed and ten of twelve are at 9.0 or more (the smoke, the portrait, the chime and the crash timing were the big lifts). Holding it back: the Polish Lead (8.9, not ready) on a regression of the plant fix (Nell arrives in the chicle grove's fire) and a signal fire drawn at 3x the grid; the new World Builder (8.8, not ready) on stamped life (the same butterflies in fourteen rooms, nothing small that answers). All agent work but one owner ask (recorded finale and cave cues).",
- "next": [
-  "Move the chicle grove's arrival out of the chiclero's fire and grow the cauldron's floor cut; move the reservoir's default spot below the croc zone; add the `arrival in death zone` lint and widen stand-spot (e) (~0.25 across Polish, Art, Streamer, Builder, Agent).",
-  "Redraw the signal fire (and the camp fires) natively on the 480x270 grid, six frames, in code; warn on sprites drawn coarser than the grid in check-pixel-art (~0.2).",
-  "Give the world life with jobs: critters that answer and fly off, varied per room, then one creature per quiet room (toucan, howlers, agouti, coatis, egrets, peccaries), code-drawn, captions until the credits reset (~0.4, most of it the World Builder's)."
- ],
- "owner_asks": [
-  "Record two cues to replace the chiptune stand-ins, in the area themes' instruments: 'The Signal' (60-75 s, from the signal fire to the win card, builds to a warm full statement, ends on a held chord) and 'The Cave' (60 s seamless loop, dripping percussion, low flute, bowed bass). Drop them in the chat; the agent masters and installs them as audio/music_finale.mp3 and audio/music_cave.mp3."
- ],
- "since": "round 11 (9.08, nine at 9.0+): the smoke drawn as puffs in two layers, one Don Tito portrait, no start chime, the crash after 'quit', the ruin stair facing us, egrets in the crash shot, the gully crossing staged in beats, nothing in the foreground walkable, Pruitt's rule said in full (39 s, the owner's ask), Tito's and the boatman's mouths, Nell's walk redone, three new lints. Art and Sound became ready (9.0 \u2192 9.2); Casual, Veteran, Critic, Designer, Skeptic and Streamer rose 0.1-0.2; Polish holds at 8.9 on new 200% finds; the World Builder joins at 8.8.",
- "personas": [
-  {
-   "persona": "critic",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "Round 11's craft notes are all fixed: the crash now lands after 'quit', the smoke reads as a smoke signal, and Don Tito no longer talks over himself. With Pruitt's rule said in full the opening is a proper prologue, if long in the mountains. What's left is staging at the very end (she stands inert as she's rescued) and a world that's beautiful but sparsely inhabited.",
-   "improvements": [
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-20",
+  "commit": "6f7821c",
+  "round": 13,
+  "panel": 6,
+  "status": "green",
+  "bar": "green = all six reviewers ready and every score 9 or more; the loop goal for this game is a 9.5 average (owner, Dec 20 2026)",
+  "reviewers": "the first six-reviewer round for Follow the Water (critic, player, designer, director, polish, builder), all six re-reviewing (none at 9.5), one reviewer playing each in turn on one gathered folder (playthrough-out/ftw-r13) at 6f7821c: route-check (89 steps, win, 22 of 22), play.cjs (89 steps, win, 0 route errors, 0 page errors, 89 shots), tour.cjs (61 stops, 0 page errors, 0 step errors), intro.cjs (all passed, 39.7 s, 7 captions, every sound once), script_dump.py (731 entries, 586 unique), audio_facts.py (34 sounds, 520 clips), voice.py --report (491 of 558 different lines voiced), validate --showcase --strict (0 errors, 2 unaccepted warnings: Ground Rule 13 movers, an untracked stand-in folder; checklist 21 pass, 0 fail, 7 by eye; 73 of 74 route lines voiced), check-pixel-art (whole pixels; 2 sheets cut at a frame top), 200% crops of every new creature, the smoke and the creek, the wave and walk sheets at 400%, design.md",
+  "average": 9.27,
+  "why": "Green on the bar at 9.27 (round 12: 9.17 on twelve personas; this is the six-reviewer baseline): every reviewer ready and at 9.2 or more, round 12's fixes all hold (the chicle and reservoir arrivals, the fires on the grid, the wave and quicker launch, the push-in, the gully kneel, a creature in every quiet room). Short of the 9.5 goal: the new creatures are frozen one-frame cut-outs at rest (the showcase --strict gate fails on it) and caption-only in a voiced game, the wave barely moves, small contact and cut-off finds, stale design.md; the finale and cave cues and the creature voices are the owner's.",
+  "next": [
+    "Give the resting creatures two or three code-drawn idle frames (coatis, peccaries, agouti, vulture) and a second mover in the cave and on the Old Steps, so the showcase --strict gate passes (~0.15 across critic, designer, director, polish).",
+    "Make the finale's wave a wave (hand swinging 3-4 game pixels, 6 fps, twice) and set the peccaries on the sand, re-cut the toucan and peccary_trot cells, put the hummingbird on the heliconia (~0.15 across director, critic, polish, player).",
+    "Bring design.md and voice_pending up to date, teach audio_facts the music variants and item tips, and move creature() into advkit with docs (~0.13, builder)."
+  ],
+  "owner_asks": [
+    "Owner ask (carried): record 'The Signal' (60-75 s, not a loop, quiet tension into a warm full statement as the launch reaches the bar, ending on a held major chord) and 'The Cave' (60 s seamless loop, dripping wood-block percussion, low breathy flute, bowed bass, 70 bpm) in the area themes' instruments (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). Drop them in the chat; the agent masters and installs them as audio/music_finale.mp3 and audio/music_cave.mp3.",
+    "Owner ask (after the Dec 30 ElevenLabs reset, credits approved first): voice the round 12 creature lines (64, about 2,400 credits), the finale's 'Here! Over here!' (about 10) and the 23 catch-alls (about 470) in Nell's cast voice, Jessica Anne Bogart, one take per room; say go and the cap in the chat and the agent records, cuts and installs them."
+  ],
+  "since": "round 12 (9.17, twelve personas, ten at 9.0+): the chicle grove's arrival out of the fire and the reservoir's spot off the croc bank (with a new lint), the fires drawn one cell per game pixel, a creature with a job in each quiet room (one Gemini sheet, $0.067) answering Look, Hand and Talk, the intro's smoke as the rooms' own emitters with the mountain shot pushing in, the wave and a launch in about 3 s, a gait on the front and back walk rows, the gully kneel, Hands that sound on the howlers, egrets and frog. The Polish Lead (8.9) and World Builder (8.8) both clear 9 in their new seats; the tour is back to 0 step errors.",
+  "personas": [
     {
-     "title": "Nell stands like a post while the launch comes in",
-     "summary": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py, the launch_look mirror interaction and its `move_object` on launch_wave (the finale chain)",
-     "fix": "- Play her `reach_high` set (the poses sheet's arm up, used for the capuchin) as a wave right after the boatman's line, two beats, then idle facing the river.\n- Run the launch in over about 5 s, not 8, so she walks down as it touches the bar.\n- One caption for her ('Here! Over here!') waits for a take after the credits reset (about 10 credits).",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "attach": [
-      {
-       "label": "Now: four frames 3 s apart: the launch inching in, Nell still",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/finale_runin.jpg",
-       "role": "now"
-      }
-     ]
+      "persona": "critic",
+      "score": 9.3,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Round 12's three asks landed (she waves as the boat comes, the mountain shot pushes in on the Cub, and a creature with a joke lives in every quiet room); held at 9.3 by the AI Skeptic lens: the new animals rest as frozen one-frame cut-outs and speak in silence in a game where everything else is voiced, the easiest clip left in it.",
+      "improvements": [
+        {
+          "title": "The new creatures are statues until clicked",
+          "summary": "Five of the round 12 creatures rest on a one-frame sheet at frame_rate 0: the vulture, the agouti, both coatis and both peccaries. They walk in (coatis) or sit, then never move until a Hand sends them off. The validator's showcase bar warns on it: swath, chicle and ruin have no animated sprite at all, cave and aguada_hill one (Ground Rule 13), so `validate --showcase --strict` fails.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (vulture_perch.png, agouti.png, coati.png, peccary.png: columns 1), build_adventure.py creature(); validate.log line 'walking room(s) with fewer than two things that move'",
+          "fix": "Give each resting sheet a second and third frame in code, whole game pixels only, from the drawn frame: the coatis and peccaries dip their snouts a row to root and lift them (tail tip a pixel), the agouti nibbles (head down a row, the zapote in its paws), the vulture turns its head and shrugs a wing every few seconds. Play them as a slow `sprite.sequence` (mostly frame 0, a beat of the others, as the howlers already do). Give the cave and the Old Steps one more small mover (a drip particle or a bat at the cave mouth; a second butterfly on the terrace). Re-run the validator --showcase --strict, the tour, footsteps unaffected; the proof is untouched (nothing reads a sprite).",
+          "gain": 0.15,
+          "effort": "M",
+          "detail": "The round 12 batch solved the World Builder's 'nothing answers' and every one of them has a line and a reaction. At rest, though, half of them read as taxidermy: a skeptic's clip is the coati pair standing frozen while the frog beside them blinks. Code-drawn frames cost $0.",
+          "attach": [
+            {
+              "label": "The ruin as you enter (coatis still walking in; at rest they are one frame)",
+              "path": "playthrough-out/ftw-r13/tour/ruin-start.png",
+              "role": "now"
+            },
+            {
+              "label": "The spring pool: the peccaries, one frame each",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The round 12 creatures, the finale call and the catch-alls are silent in a voiced game",
+          "summary": "voice.py --report: 491 of 558 different lines voiced (87%, was 100%). New since round 12 and caption-only: the 64 creature lines (Look, Hand, Talk for 21 creatures and frogs), Nell's 'Here! Over here!' at the finale (the only silent line on the winning route, 73 of 74), plus 23 catch-alls and item fallbacks that were always captions. In a game where everything else speaks, a silent Look on a toucan reads as unfinished.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, the runbook's voice step (scripts/runbook.json)",
+          "fix": "After the Dec 30 ElevenLabs reset, record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room as before): the finale line first (15 characters), then the 64 creature lines (about 5,250 characters, roughly 2,400 credits at 0.45), then the 23 catch-alls (about 1,040 characters, roughly 470). The four `{item}` lines stay captions or are rewritten without the template. The agent cuts and installs with tools/advkit/voice.py.",
+          "gain": 0.1,
+          "effort": "S",
+          "owner": true,
+          "detail": "Not spendable now (nothing to spend until the reset). Credits approved by the owner first; the line list is the runbook's voice step.",
+          "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart'), 1953 American mail pilot, dry, warm, wry, a little out of breath. Lines are the runbook's voice step in scripts/runbook.json (made by make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), 64 creature lines, 23 catch-alls. About 2,900 credits in all; the finale line alone about 10.",
+          "prompt_label": "Voice batch (for the owner's go)",
+          "result": "Say go (and the credit cap) in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check."
+        },
+        {
+          "title": "The finale's wave is a raised arm that barely moves",
+          "summary": "Round 12's wave landed: she waves as the boatman's line ends and the launch runs in. But the four frames of sprites/nell_wave.png are the reach_high pose leaned by a pixel or two: at 3 fps, not looping, it reads as a held-up arm, not a wave, and her 'Here! Over here!' is a caption.",
+          "where": "adventures/follow-the-water/sprites/nell_wave.png (built in code from reach_high), build_adventure.py the launch_look mirror sequence",
+          "fix": "Redraw the wave's hand and forearm across the four frames in whole pixels so the hand swings 3-4 game pixels left and right of the vertical (wrist leading, a 1-pixel elbow give), play it at 6 fps looping twice (or `sequence` [0,1,2,3,2,1,0,1,2,3]) before the idle, and keep it on her own spot facing the river. Film it from the tour's river-launch-looking state.",
+          "gain": 0.06,
+          "effort": "S",
+          "detail": "The rescue is the emotional payoff: the boatman is shading his eyes, she should be waving both arms or at least one that moves. The voice is the owner's (below).",
+          "attach": [
+            {
+              "label": "The wave and walk sheets at 400%",
+              "path": "playthrough-out/ftw-r13/sheets_nell.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
     },
     {
-     "title": "The opening's mountain shot is 16 s of a still vista, with square mist drifting over it",
-     "summary": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "where": "adventures/follow-the-water/adventure.json setting.intro_scenes[1] (effects drift [0,470,960,110], count 16, size 12; plane move 19 s); client/src/components/IntroCinematic.tsx line 648 (the drift branch); the generator's intro section in build_adventure.py",
-     "fix": "- Engine: read `shape: \"puff\"` in IntroCinematic's particle effects as ParticleCanvas does (the same pixel disc), docs in ADVENTURE_SCHEMA \u2192 Intro Cinematic; then set it on the mountain mist.\n- Give the shot a second beat for the second line: the Cub banks and drops toward the mist at 'If you come down in the trees' (a second `move` leg), or the camera pushes in toward the far valley over the last 6 s, so the shot moves with the words and the plane is in frame until the dissolve.",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "attach": [
-      {
-       "label": "Now: the opening in real time, a frame per beat",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_realtime.jpg",
-       "role": "now"
-      },
-      {
-       "label": "Now: the mountain mist at 150%: pale squares",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_mist_squares.png",
-       "role": "now"
-      }
-     ]
+      "persona": "player",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "Fair and friendly start to finish (89 steps won by id and by mouse, 0 errors; every death warned; the chicle and reservoir arrivals fixed; the toucan and howler Looks now point the way west), and the finale moves faster; the one jolt is a voiced game going silent on every creature and on her last shout (Casual lens).",
+      "improvements": [
+        {
+          "title": "The round 12 creatures, the finale call and the catch-alls are silent in a voiced game",
+          "summary": "voice.py --report: 491 of 558 different lines voiced (87%, was 100%). New since round 12 and caption-only: the 64 creature lines (Look, Hand, Talk for 21 creatures and frogs), Nell's 'Here! Over here!' at the finale (the only silent line on the winning route, 73 of 74), plus 23 catch-alls and item fallbacks that were always captions. In a game where everything else speaks, a silent Look on a toucan reads as unfinished.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, the runbook's voice step (scripts/runbook.json)",
+          "fix": "After the Dec 30 ElevenLabs reset, record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room as before): the finale line first (15 characters), then the 64 creature lines (about 5,250 characters, roughly 2,400 credits at 0.45), then the 23 catch-alls (about 1,040 characters, roughly 470). The four `{item}` lines stay captions or are rewritten without the template. The agent cuts and installs with tools/advkit/voice.py.",
+          "gain": 0.1,
+          "effort": "S",
+          "owner": true,
+          "detail": "Not spendable now (nothing to spend until the reset). Credits approved by the owner first; the line list is the runbook's voice step.",
+          "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart'), 1953 American mail pilot, dry, warm, wry, a little out of breath. Lines are the runbook's voice step in scripts/runbook.json (made by make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), 64 creature lines, 23 catch-alls. About 2,900 credits in all; the finale line alone about 10.",
+          "prompt_label": "Voice batch (for the owner's go)",
+          "result": "Say go (and the credit cap) in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check."
+        },
+        {
+          "title": "The crash room's hummingbird is a speck",
+          "summary": "crash_hummingbird is drawn 9x8 game pixels (18x16 screen units at scale 2): at 1920x1080 it is a 36x24 px green flicker against green ferns, the first creature a player meets and the least visible.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (hummingbird.png), build_adventure.py crash_objs",
+          "fix": "Put it against the red heliconia (its own line says it works them) so it reads by colour, and let it hover between two flowers with a slow move_object loop on entry (the toucan's pattern); keep the 9x8 drawing (house grid) and hit_min.",
+          "gain": 0.03,
+          "effort": "S",
+          "detail": "Its Look line is one of the best jokes in the batch ('flies better than the Cub'); most players will never find it.",
+          "attach": [
+            {
+              "label": "The crash room at the start",
+              "path": "playthrough-out/ftw-r13/tour/crash-start.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "A peccary stands on the pool's water",
+          "summary": "pool_peccary at (752, 506) has its feet on the turquoise water at the pool's right edge, not on the sand; the second stands half on a rock with its rump cut by nothing. At 200% the left one floats.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py pool_objs (pool_peccary position, the trot's path)",
+          "fix": "Move both onto the white sand bank between the outflow and the roots (about x 770-830, y 520-528 in screen units, checked against backgrounds/pool.webp at 200%), keep the trot path on sand, and re-shoot pool-start in the tour.",
+          "gain": 0.04,
+          "effort": "S",
+          "detail": "Contact is the Polish Lead's first check: an animal on water reads as a keying mistake.",
+          "attach": [
+            {
+              "label": "200% crop of the peccaries at the pool edge",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
     },
     {
-     "title": "The same blue butterfly sits on a flower in fourteen rooms, and nothing small answers a click",
-     "summary": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py lines 300-302 (life()) and 1588-1603 (LIFE); build_sprites.py (the morpho, sulphur and frog sheets)",
-     "fix": "- Make the critters answer: a Look per kind (the morpho's 'blue as a gas flame, and gone if you breathe on it'), and a Hand that sends it off (`move_object` up and out of frame, `hide_at_end`, back on the next visit). Words go in as captions; voice them after the credits reset (about 10 short lines, roughly 300 credits at 0.45 a character).\n- Vary them: no room with the same pair in the same pose; one room-specific creature per room instead (see the World Builder's batch), the butterflies kept to the wet rooms.\n- Let the morpho take off when Nell walks within 60 units (an event on a floor zone around its perch, or a walk-in trigger).",
-     "gain": 0.06,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "attach": [
-      {
-       "label": "Now: six rooms, the same blue morpho on a flower in each",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/same_butterflies.jpg",
-       "role": "now"
-      }
-     ]
+      "persona": "designer",
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": true,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "The World Builder's big idea is built: one creature with a job in each quiet room (the toucan and kingfisher are clues, the vulture a threat joke, the egrets the finale's payoff), each answering Look, Hand and Talk, and the curve and payoffs hold; held down by the World Builder lens: at rest half of them don't move, the first one (the hummingbird) is nearly invisible, and their silence makes them read as optional garnish.",
+      "improvements": [
+        {
+          "title": "The new creatures are statues until clicked",
+          "summary": "Five of the round 12 creatures rest on a one-frame sheet at frame_rate 0: the vulture, the agouti, both coatis and both peccaries. They walk in (coatis) or sit, then never move until a Hand sends them off. The validator's showcase bar warns on it: swath, chicle and ruin have no animated sprite at all, cave and aguada_hill one (Ground Rule 13), so `validate --showcase --strict` fails.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (vulture_perch.png, agouti.png, coati.png, peccary.png: columns 1), build_adventure.py creature(); validate.log line 'walking room(s) with fewer than two things that move'",
+          "fix": "Give each resting sheet a second and third frame in code, whole game pixels only, from the drawn frame: the coatis and peccaries dip their snouts a row to root and lift them (tail tip a pixel), the agouti nibbles (head down a row, the zapote in its paws), the vulture turns its head and shrugs a wing every few seconds. Play them as a slow `sprite.sequence` (mostly frame 0, a beat of the others, as the howlers already do). Give the cave and the Old Steps one more small mover (a drip particle or a bat at the cave mouth; a second butterfly on the terrace). Re-run the validator --showcase --strict, the tour, footsteps unaffected; the proof is untouched (nothing reads a sprite).",
+          "gain": 0.15,
+          "effort": "M",
+          "detail": "The round 12 batch solved the World Builder's 'nothing answers' and every one of them has a line and a reaction. At rest, though, half of them read as taxidermy: a skeptic's clip is the coati pair standing frozen while the frog beside them blinks. Code-drawn frames cost $0.",
+          "attach": [
+            {
+              "label": "The ruin as you enter (coatis still walking in; at rest they are one frame)",
+              "path": "playthrough-out/ftw-r13/tour/ruin-start.png",
+              "role": "now"
+            },
+            {
+              "label": "The spring pool: the peccaries, one frame each",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The crash room's hummingbird is a speck",
+          "summary": "crash_hummingbird is drawn 9x8 game pixels (18x16 screen units at scale 2): at 1920x1080 it is a 36x24 px green flicker against green ferns, the first creature a player meets and the least visible.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (hummingbird.png), build_adventure.py crash_objs",
+          "fix": "Put it against the red heliconia (its own line says it works them) so it reads by colour, and let it hover between two flowers with a slow move_object loop on entry (the toucan's pattern); keep the 9x8 drawing (house grid) and hit_min.",
+          "gain": 0.03,
+          "effort": "S",
+          "detail": "Its Look line is one of the best jokes in the batch ('flies better than the Cub'); most players will never find it.",
+          "attach": [
+            {
+              "label": "The crash room at the start",
+              "path": "playthrough-out/ftw-r13/tour/crash-start.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Each creature costs sixteen hand-placed effects",
+          "summary": "The ruin's on_enter alone is 16 effects to stage two coatis walking in (show, zero-second moves to park the run sprite, hide, move from x 1010, then show the rest sprite), repeated per creature in seven rooms, plus a rest object and a run object each. It works, but no builder reads that from the docs.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py creature(), frog(); adventure.json ruin/pool/chicle on_enter",
+          "fix": "Move creature() into tools/advkit/adventure.py as a tested helper (rest sheet, run sheet, enter path, hand path, hide or stay, fx), document it in the agent guide under Ground Rule 25 with this game as the example, and consider one schema key (object `enter: {from, seconds, sprite}`) so the walk-in is one declaration instead of five effects.",
+          "gain": 0.04,
+          "effort": "M",
+          "detail": "Ground Rule 25 asks every game for creatures with jobs; the next agent should get them from one call."
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.3,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Film Director, Art and Sound",
+      "verdict": "Both round 12 shots are fixed: the mountains push in with the plane in frame to the dissolve, and the rescue now has her reacting, the launch in about 3 s; the fires sit on the grid and the smoke reads from the far bank. Held by the wave itself (a raised arm that barely moves), frozen creatures, and the owner's chiptune finale and cave cues under a recorded score (Art and Sound lens).",
+      "improvements": [
+        {
+          "title": "The finale's wave is a raised arm that barely moves",
+          "summary": "Round 12's wave landed: she waves as the boatman's line ends and the launch runs in. But the four frames of sprites/nell_wave.png are the reach_high pose leaned by a pixel or two: at 3 fps, not looping, it reads as a held-up arm, not a wave, and her 'Here! Over here!' is a caption.",
+          "where": "adventures/follow-the-water/sprites/nell_wave.png (built in code from reach_high), build_adventure.py the launch_look mirror sequence",
+          "fix": "Redraw the wave's hand and forearm across the four frames in whole pixels so the hand swings 3-4 game pixels left and right of the vertical (wrist leading, a 1-pixel elbow give), play it at 6 fps looping twice (or `sequence` [0,1,2,3,2,1,0,1,2,3]) before the idle, and keep it on her own spot facing the river. Film it from the tour's river-launch-looking state.",
+          "gain": 0.06,
+          "effort": "S",
+          "detail": "The rescue is the emotional payoff: the boatman is shading his eyes, she should be waving both arms or at least one that moves. The voice is the owner's (below).",
+          "attach": [
+            {
+              "label": "The wave and walk sheets at 400%",
+              "path": "playthrough-out/ftw-r13/sheets_nell.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The finale and the cave still play chiptune stand-ins under the recorded score",
+          "summary": "The area themes are the owner's recordings; music_finale.mp3 (from the signal fire to the win card) and music_cave.mp3 are still chiptune stand-ins, the one place the score drops in quality at the emotional peak.",
+          "where": "adventures/follow-the-water/audio/music_finale.mp3, audio/music_cave.mp3 (setting.music_variants)",
+          "fix": "The owner records two cues (prompt below); the agent masters them with advkit.audio (-20 LUFS, a clean loop for the cave) and installs them under the same names.",
+          "gain": 0.08,
+          "effort": "S",
+          "owner": true,
+          "detail": "Owner ask carried from round 12.",
+          "prompt": "Two cues for a 1953 jungle survival adventure, in the same instruments as its recorded area themes (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass).\n1) 'The Signal': 60-75 seconds, not a loop. Starts quiet and tense as a white smoke column rises off a river sandbar, 80 bpm; at about 25 s a boat engine is heard and the theme's melody enters on the flute; builds to a warm, full statement with guitar and marimba as the launch reaches the bar; ends on a long held major chord that can sit under a win card.\n2) 'The Cave': a 60-second seamless loop, 70 bpm, dark and close: dripping wood-block percussion, a low breathy flute line, bowed bass drones, no drums; must loop with no click or gap.",
+          "prompt_label": "Music prompt (both cues)",
+          "result": "Drop both files in the chat; the agent masters them and installs them as audio/music_finale.mp3 and audio/music_cave.mp3, then re-runs audio.py --check and the intro and finale films."
+        },
+        {
+          "title": "The new creatures are statues until clicked",
+          "summary": "Five of the round 12 creatures rest on a one-frame sheet at frame_rate 0: the vulture, the agouti, both coatis and both peccaries. They walk in (coatis) or sit, then never move until a Hand sends them off. The validator's showcase bar warns on it: swath, chicle and ruin have no animated sprite at all, cave and aguada_hill one (Ground Rule 13), so `validate --showcase --strict` fails.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (vulture_perch.png, agouti.png, coati.png, peccary.png: columns 1), build_adventure.py creature(); validate.log line 'walking room(s) with fewer than two things that move'",
+          "fix": "Give each resting sheet a second and third frame in code, whole game pixels only, from the drawn frame: the coatis and peccaries dip their snouts a row to root and lift them (tail tip a pixel), the agouti nibbles (head down a row, the zapote in its paws), the vulture turns its head and shrugs a wing every few seconds. Play them as a slow `sprite.sequence` (mostly frame 0, a beat of the others, as the howlers already do). Give the cave and the Old Steps one more small mover (a drip particle or a bat at the cave mouth; a second butterfly on the terrace). Re-run the validator --showcase --strict, the tour, footsteps unaffected; the proof is untouched (nothing reads a sprite).",
+          "gain": 0.15,
+          "effort": "M",
+          "detail": "The round 12 batch solved the World Builder's 'nothing answers' and every one of them has a line and a reaction. At rest, though, half of them read as taxidermy: a skeptic's clip is the coati pair standing frozen while the frog beside them blinks. Code-drawn frames cost $0.",
+          "attach": [
+            {
+              "label": "The ruin as you enter (coatis still walking in; at rest they are one frame)",
+              "path": "playthrough-out/ftw-r13/tour/ruin-start.png",
+              "role": "now"
+            },
+            {
+              "label": "The spring pool: the peccaries, one frame each",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": true,
+      "lenses": "Polish Lead",
+      "verdict": "Round 12's list is fixed at 200%: no arrival in the chiclero's fire, every fire one cell per game pixel, the gully kneel on the lip with fists on the line, a lift and bob on the front and back walk rows; new finds are small: a peccary standing on the pool's water, two creature sheets cut off at the top, the resting creatures frozen, a speck of a hummingbird.",
+      "improvements": [
+        {
+          "title": "A peccary stands on the pool's water",
+          "summary": "pool_peccary at (752, 506) has its feet on the turquoise water at the pool's right edge, not on the sand; the second stands half on a rock with its rump cut by nothing. At 200% the left one floats.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py pool_objs (pool_peccary position, the trot's path)",
+          "fix": "Move both onto the white sand bank between the outflow and the roots (about x 770-830, y 520-528 in screen units, checked against backgrounds/pool.webp at 200%), keep the trot path on sand, and re-shoot pool-start in the tour.",
+          "gain": 0.04,
+          "effort": "S",
+          "detail": "Contact is the Polish Lead's first check: an animal on water reads as a keying mistake.",
+          "attach": [
+            {
+              "label": "200% crop of the peccaries at the pool edge",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two creature sheets are cut off at the top of a frame",
+          "summary": "check-pixel-art.py warns: sprites/toucan.png frame 9 and sprites/peccary_trot.png frame 1 are cut at the top edge (fill colours on the edge, not an outline): the toucan's wing as it flies off west and the trotting peccary's back lose their top row.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (the creature sheet's cells); tools/check-pixel-art.py output",
+          "fix": "Re-cut those cells from the raw Gemini sheet with two more rows of headroom (frame_height +2 for toucan and peccary_trot), update the sprite blocks from the sidecars (advkit.adventure.sheet), and re-run check-pixel-art until it prints no warning.",
+          "gain": 0.03,
+          "effort": "S",
+          "detail": "A flat-topped wing in the toucan's take-off is exactly the 200% find a streamer pauses on. Free."
+        },
+        {
+          "title": "The new creatures are statues until clicked",
+          "summary": "Five of the round 12 creatures rest on a one-frame sheet at frame_rate 0: the vulture, the agouti, both coatis and both peccaries. They walk in (coatis) or sit, then never move until a Hand sends them off. The validator's showcase bar warns on it: swath, chicle and ruin have no animated sprite at all, cave and aguada_hill one (Ground Rule 13), so `validate --showcase --strict` fails.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (vulture_perch.png, agouti.png, coati.png, peccary.png: columns 1), build_adventure.py creature(); validate.log line 'walking room(s) with fewer than two things that move'",
+          "fix": "Give each resting sheet a second and third frame in code, whole game pixels only, from the drawn frame: the coatis and peccaries dip their snouts a row to root and lift them (tail tip a pixel), the agouti nibbles (head down a row, the zapote in its paws), the vulture turns its head and shrugs a wing every few seconds. Play them as a slow `sprite.sequence` (mostly frame 0, a beat of the others, as the howlers already do). Give the cave and the Old Steps one more small mover (a drip particle or a bat at the cave mouth; a second butterfly on the terrace). Re-run the validator --showcase --strict, the tour, footsteps unaffected; the proof is untouched (nothing reads a sprite).",
+          "gain": 0.15,
+          "effort": "M",
+          "detail": "The round 12 batch solved the World Builder's 'nothing answers' and every one of them has a line and a reaction. At rest, though, half of them read as taxidermy: a skeptic's clip is the coati pair standing frozen while the frog beside them blinks. Code-drawn frames cost $0.",
+          "attach": [
+            {
+              "label": "The ruin as you enter (coatis still walking in; at rest they are one frame)",
+              "path": "playthrough-out/ftw-r13/tour/ruin-start.png",
+              "role": "now"
+            },
+            {
+              "label": "The spring pool: the peccaries, one frame each",
+              "path": "playthrough-out/ftw-r13/crop_pool.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The crash room's hummingbird is a speck",
+          "summary": "crash_hummingbird is drawn 9x8 game pixels (18x16 screen units at scale 2): at 1920x1080 it is a 36x24 px green flicker against green ferns, the first creature a player meets and the least visible.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (hummingbird.png), build_adventure.py crash_objs",
+          "fix": "Put it against the red heliconia (its own line says it works them) so it reads by colour, and let it hover between two flowers with a slow move_object loop on entry (the toucan's pattern); keep the 9x8 drawing (house grid) and hit_min.",
+          "gain": 0.03,
+          "effort": "S",
+          "detail": "Its Look line is one of the best jokes in the batch ('flies better than the Cub'); most players will never find it.",
+          "attach": [
+            {
+              "label": "The crash room at the start",
+              "path": "playthrough-out/ftw-r13/tour/crash-start.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Toward and away from us, her stride is still small",
+          "summary": "Round 12's gait edit lifts the swing boot two rows and bobs the hips a row: better, and footsteps stay on plant frames, but at game size the front and back rows still read as a shuffle next to the side row's long stride.",
+          "where": "adventures/follow-the-water/scripts/walk_legs.py (front/back rows), sprites/nell_walk.png rows 2-3",
+          "fix": "Lift the swing boot three rows and drop it a row lower at the stride (knee shown by a 1-pixel shade shift), and swing the arms two rows instead of one; check at 400% and with footsteps.cjs.",
+          "gain": 0.02,
+          "effort": "M",
+          "detail": "Small: most walking is side-on.",
+          "attach": [
+            {
+              "label": "The walk sheet at 400% (rows 2 and 3)",
+              "path": "playthrough-out/ftw-r13/sheets_nell.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": true,
+      "lenses": "Builder, AI Agent",
+      "verdict": "Round 12's tool asks shipped (intro emitters that are the rooms' own, the arrival-in-death-zone lint, the tour in make.py check, the coarse-sprite warning), and route, play, tour and intro are all green; held by the AI Agent lens: the game fails its own `validate --showcase --strict`, design.md and voice_pending describe an older game, audio_facts misses the music variants, and each creature is sixteen hand-placed effects.",
+      "improvements": [
+        {
+          "title": "`validate --showcase --strict` fails on this game",
+          "summary": "Two unaccepted warnings: the Ground Rule 13 bar (swath, chicle and ruin with no animated sprite; cave and aguada_hill with one), from the one-frame creatures, and 7 unused clips in audio/voice/standin/, an untracked folder of stand-in takes another session left in the package folder (it would be packed).",
+          "where": "validate.log; adventures/follow-the-water/audio/voice/standin/ (untracked, not this game's work)",
+          "fix": "The first clears with the creature idle frames (card above). The stand-in folder: whoever made it moves it out of the package (playthrough-out/ or a scratch dir) or the validator and pack-adventure skip a `standin/` folder by rule; until then, never commit it.",
+          "gain": 0.04,
+          "effort": "S",
+          "detail": "The showcase gate is the platform's quality promise; a showcase that fails its own --strict check is a builder's first question."
+        },
+        {
+          "title": "design.md and voice_pending describe an older game",
+          "summary": "design.md's intro section says Older Joe, three scenes, about 20 s and five lines (it is David, four scenes, 40 s, seven lines); its voices section names the old cast (Heather Arrington, Luis, Ernesto; 1,238 credits) instead of Jessica Anne Bogart, Paul Urbina, Pedro and David; 'Engine features shown' has no creatures, intro emitters or the wave. metadata.lint.voice_pending still says the hero's 'other lines are subtitles' while 491 of 558 are voiced; the 67 caption-only creature lines are what is pending.",
+          "where": "adventures/follow-the-water/design.md (The intro, Voices, Engine features shown, Engine requests), scripts/build_adventure.py (metadata.lint.voice_pending)",
+          "fix": "Rewrite those design.md sections from the facts (CLAUDE.md's Follow the Water row and docs/HISTORY.md), add a 'The creatures' table (room, creature, job, reaction), and set voice_pending to what is pending: 'the round 12 creature lines, the finale's Here! Over here! and the catch-alls are captions until the Dec 30 reset'. Add a check (tools/check-docs.mjs or the validator) that a design.md opening section's scene and line counts match setting.intro_scenes.",
+          "gain": 0.05,
+          "effort": "S",
+          "detail": "The AI Agent lens: an agent handed this folder as the model would copy a 20 s, five-line opening and the wrong voices. Docs ride with every change (owner, Dec 20 2026)."
+        },
+        {
+          "title": "audio_facts misses music variants and the item tip's voice",
+          "summary": "audio_facts.md lists only the default music (area_jungle.mp3) and none of setting.music_variants (music_finale, music_cave, area_water, jungle_fig), and reports nell_dee10553.mp3 as unused though it is setting.item_tip.voice; voice.py --report says 0 unused. A reviewer reading the audio facts can't judge the finale cue at all.",
+          "where": "tools/playthrough/audio_facts.py (the sound walk: setting.music_variants, setting.item_tip.voice)",
+          "fix": "Walk setting.music_variants (each with its when, measured as music at music_volume) and setting.item_tip / items[].item_tip voices; add a test fixture with both; make audio_facts and voice.py agree on unused clips (one shared walker in advkit).",
+          "gain": 0.04,
+          "effort": "S",
+          "detail": "The panel judges audio from this file; two tools that disagree on what is unused undermine both."
+        },
+        {
+          "title": "Each creature costs sixteen hand-placed effects",
+          "summary": "The ruin's on_enter alone is 16 effects to stage two coatis walking in (show, zero-second moves to park the run sprite, hide, move from x 1010, then show the rest sprite), repeated per creature in seven rooms, plus a rest object and a run object each. It works, but no builder reads that from the docs.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py creature(), frog(); adventure.json ruin/pool/chicle on_enter",
+          "fix": "Move creature() into tools/advkit/adventure.py as a tested helper (rest sheet, run sheet, enter path, hand path, hide or stay, fx), document it in the agent guide under Ground Rule 25 with this game as the example, and consider one schema key (object `enter: {from, seconds, sprite}`) so the walk-in is one declaration instead of five effects.",
+          "gain": 0.04,
+          "effort": "M",
+          "detail": "Ground Rule 25 asks every game for creatures with jobs; the next agent should get them from one call."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "persona": "veteran",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "Fair and learnable from start to finish: every death warned, every survival method set up by Pruitt's lessons, the optional croc crossing a nice reward for a player who reads the pebbles. Nothing blocks me. Small things: the grove's arrival in the fire, and test starts and dev skips into the reservoir that land on the bank.",
-   "improvements": [
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The tour has 7 step errors: the reservoir's default spot is inside the croc's zone",
-     "summary": "tour.cjs went from 1 step error in round 11 to 7. Round 11's plant fix moved the reservoir's default character spot (and the ruin door's `at`) from (190, 596) to (294, 580), and the croc's west zone is y 540-582, so any set_view without its own spot (the tour, a dev skip, a test start) stands her on the bank: the 'aguada-hill' stop dies with 'Water Lily' and 'aguada-croc-lured' misses the croc. A player walking in from the ruin is safe (the walk-in ends at (434, 589)), but no check after the fix ran the tour, so nobody saw it. 'trail-tito' still times out waiting for the dialogue (tour-only, as in round 11).",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 1327 (VIEW('aguada', at=(294, 580))) and line 2169 (the view's default spot); CROC_ZONES (EDGE_TOP, EDGE_BOTTOM = 540, 582); scripts/playthrough/tour.json stops 'trail-tito', 'aguada-croc-lured', 'aguada-hill'",
-     "fix": "- Move the reservoir's spot below the zone, about (300, 598), checked against the fern cuts with --ghosts.\n- Give the tour's trail-tito stop a talk_range walk wait (wait_for: 'dialogue' with 15000 ms, or a 'walk' step first).\n- Validator: warn when a view's default spot or any set_view `at` lies in a floor zone whose flag an event reads to reach a game_over (a death zone), so an arrival can never land in one.\n- Make `make.py check` run tour.cjs (or a node-only version of its expects) when the dev server is up, and the round's checklist list the tour's step errors.",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "For a player the reservoir is safe (the walk-in ends below the zone), but the default spot in the zone is a trap for every tool and test start; the tour's crossing stop dies there.",
-     "attach": [
-      {
-       "label": "Now: the tour's crossing stop: the stone thrown, then 'Water Lily'",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/tour_aguada_hill_death.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The same blue butterfly sits on a flower in fourteen rooms, and nothing small answers a click",
-     "summary": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py lines 300-302 (life()) and 1588-1603 (LIFE); build_sprites.py (the morpho, sulphur and frog sheets)",
-     "fix": "- Make the critters answer: a Look per kind (the morpho's 'blue as a gas flame, and gone if you breathe on it'), and a Hand that sends it off (`move_object` up and out of frame, `hide_at_end`, back on the next visit). Words go in as captions; voice them after the credits reset (about 10 short lines, roughly 300 credits at 0.45 a character).\n- Vary them: no room with the same pair in the same pose; one room-specific creature per room instead (see the World Builder's batch), the butterflies kept to the wet rooms.\n- Let the morpho take off when Nell walks within 60 units (an event on a floor zone around its perch, or a walk-in trigger).",
-     "gain": 0.04,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "attach": [
-      {
-       "label": "Now: six rooms, the same blue morpho on a flower in each",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/same_butterflies.jpg",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "casual",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "No ding over the first frame, one Don Tito, readable captions, the machete glinting, meters full. I'd come back and I'd recommend it. The opening is 39 seconds now (skippable), and the river ending is a little slow while I watch the boat creep in.",
-   "improvements": [
-    {
-     "title": "Nell stands like a post while the launch comes in",
-     "summary": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py, the launch_look mirror interaction and its `move_object` on launch_wave (the finale chain)",
-     "fix": "- Play her `reach_high` set (the poses sheet's arm up, used for the capuchin) as a wave right after the boatman's line, two beats, then idle facing the river.\n- Run the launch in over about 5 s, not 8, so she walks down as it touches the bar.\n- One caption for her ('Here! Over here!') waits for a take after the credits reset (about 10 credits).",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "attach": [
-      {
-       "label": "Now: four frames 3 s apart: the launch inching in, Nell still",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/finale_runin.jpg",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The opening's mountain shot is 16 s of a still vista, with square mist drifting over it",
-     "summary": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "where": "adventures/follow-the-water/adventure.json setting.intro_scenes[1] (effects drift [0,470,960,110], count 16, size 12; plane move 19 s); client/src/components/IntroCinematic.tsx line 648 (the drift branch); the generator's intro section in build_adventure.py",
-     "fix": "- Engine: read `shape: \"puff\"` in IntroCinematic's particle effects as ParticleCanvas does (the same pixel disc), docs in ADVENTURE_SCHEMA \u2192 Intro Cinematic; then set it on the mountain mist.\n- Give the shot a second beat for the second line: the Cub banks and drops toward the mist at 'If you come down in the trees' (a second `move` leg), or the camera pushes in toward the far valley over the last 6 s, so the shot moves with the words and the plane is in frame until the dissolve.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "attach": [
-      {
-       "label": "Now: the opening in real time, a frame per beat",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_realtime.jpg",
-       "role": "now"
-      },
-      {
-       "label": "Now: the mountain mist at 150%: pale squares",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_mist_squares.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "builder",
-   "score": 9.2,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "A strong engine showcase: puffs, `route_facing`, `only_with_anchor`, speakers' mouths, the new lints, 491 of 491 lines voiced, 0 validator errors, every audio file on the table, route won by id and by mouse. But the tour regressed from 1 to 7 step errors after the floor fix and nobody ran it, the intro can't use the particle shapes the game can, and nothing flags a sprite drawn coarser than the grid.",
-   "improvements": [
-    {
-     "title": "The tour has 7 step errors: the reservoir's default spot is inside the croc's zone",
-     "summary": "tour.cjs went from 1 step error in round 11 to 7. Round 11's plant fix moved the reservoir's default character spot (and the ruin door's `at`) from (190, 596) to (294, 580), and the croc's west zone is y 540-582, so any set_view without its own spot (the tour, a dev skip, a test start) stands her on the bank: the 'aguada-hill' stop dies with 'Water Lily' and 'aguada-croc-lured' misses the croc. A player walking in from the ruin is safe (the walk-in ends at (434, 589)), but no check after the fix ran the tour, so nobody saw it. 'trail-tito' still times out waiting for the dialogue (tour-only, as in round 11).",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 1327 (VIEW('aguada', at=(294, 580))) and line 2169 (the view's default spot); CROC_ZONES (EDGE_TOP, EDGE_BOTTOM = 540, 582); scripts/playthrough/tour.json stops 'trail-tito', 'aguada-croc-lured', 'aguada-hill'",
-     "fix": "- Move the reservoir's spot below the zone, about (300, 598), checked against the fern cuts with --ghosts.\n- Give the tour's trail-tito stop a talk_range walk wait (wait_for: 'dialogue' with 15000 ms, or a 'walk' step first).\n- Validator: warn when a view's default spot or any set_view `at` lies in a floor zone whose flag an event reads to reach a game_over (a death zone), so an arrival can never land in one.\n- Make `make.py check` run tour.cjs (or a node-only version of its expects) when the dev server is up, and the round's checklist list the tour's step errors.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "tour.cjs went from 1 step error in round 11 to 7. Round 11's plant fix moved the reservoir's default character spot (and the ruin door's `at`) from (190, 596) to (294, 580), and the croc's west zone is y 540-582, so any set_view without its own spot (the tour, a dev skip, a test start) stands her on the bank: the 'aguada-hill' stop dies with 'Water Lily' and 'aguada-croc-lured' misses the croc. A player walking in from the ruin is safe (the walk-in ends at (434, 589)), but no check after the fix ran the tour, so nobody saw it. 'trail-tito' still times out waiting for the dialogue (tour-only, as in round 11).",
-     "attach": [
-      {
-       "label": "Now: the tour's crossing stop: the stone thrown, then 'Water Lily'",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/tour_aguada_hill_death.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Intro particles don't take the game's particle options",
-     "summary": "IntroCinematic has its own particle effects with their own fields, so `shape: \"puff\"` (and later `grow`) added to view.particles never reached the opening, and a builder reading Particles in the schema would expect it to.",
-     "where": "client/src/components/IntroCinematic.tsx (particles effect); docs/ADVENTURE_SCHEMA.md \u2192 Intro Cinematic and Particles; tools/schema-keys.json",
-     "fix": "- Share one particle drawer between ParticleCanvas and IntroCinematic (or map an intro effect onto a ParticleEmitter) so every emitter option works in both; say so in the schema.\n- Validator: an intro effect with a key the intro ignores is an unknown key (schema-keys), not silence.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "IntroCinematic has its own particle effects with their own fields, so `shape: \"puff\"` (and later `grow`) added to view.particles never reached the opening, and a builder reading Particles in the schema would expect it to."
-    },
-    {
-     "title": "Nothing catches a sprite drawn coarser than the game's grid",
-     "summary": "The signal and camp fires are scaled-up drawings (3x and 2x blocks) in a 1-pixel game, and check-pixel-art accepts them because whole blocks are whole pixels. An agent can't see it; the panel caught it at 200%.",
-     "where": "tools/check-pixel-art.py; docs/ART_GUIDE.md \u2192 Pixel-Art Games",
-     "fix": "- check-pixel-art: per sprite, the smallest run of equal colour in x and y; warn when it is 2 or more everywhere (drawn at k>1), with the file and its block size. Accept one with metadata.lint.coarse_sprites and a reason.\n- ART_GUIDE line: 'Code-drawn sprites are drawn at k=1; never scale a small drawing up for a bigger version.'",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The signal and camp fires are scaled-up drawings (3x and 2x blocks) in a 1-pixel game, and check-pixel-art accepts them because whole blocks are whole pixels. An agent can't see it; the panel caught it at 200%."
-    },
-    {
-     "title": "The signal fire is a chunky blob three times the game's pixel size",
-     "summary": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py lines 575-595 (FIRE_PIX, FIRE, pix(..., 3) for fire_big, pix(..., 2) for fire); the signal_fire prop, build_adventure.py line 1064",
-     "fix": "- Draw the signal fire natively on the 480x270 grid in build_sprites.py (no Gemini): about 30x34 sheet pixels, six frames, three flame tongues that lick and split, a white-yellow core, orange body, red tips, a few 1-pixel sparks that rise and go out, embers glowing on the driftwood under it, drawn at k=1 and scale 2.0.\n- Do the crash and Rough Camp fires the same way at their own size (about 16x14, k=1).\n- tools/check-pixel-art.py: warn when a sprite's smallest run of equal pixels is 2 or more in both directions everywhere (a sheet drawn coarser than the game's grid), so the next upscaled sprite is caught.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "attach": [
-      {
-       "label": "Now: the signal fire at 200%: 3-pixel blocks against the 1-pixel driftwood",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_signal_fire_200.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "art_sound",
-   "score": 9.2,
-   "potential": 9.6,
-   "ready": true,
-   "verdict": "Ready now: the signal is a white column of overlapping puffs rising in front of the launch, and the room look and mix hold (0 sounds off the table). What a picky eye still finds: the signal fire itself is a 3x-scaled blob, Nell arrives in the chiclero's fire, the plume's top thins into bubbles, the intro mist is still squares, and the finale and cave cues are chiptune under a recorded score.",
-   "improvements": [
-    {
-     "title": "The signal fire is a chunky blob three times the game's pixel size",
-     "summary": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py lines 575-595 (FIRE_PIX, FIRE, pix(..., 3) for fire_big, pix(..., 2) for fire); the signal_fire prop, build_adventure.py line 1064",
-     "fix": "- Draw the signal fire natively on the 480x270 grid in build_sprites.py (no Gemini): about 30x34 sheet pixels, six frames, three flame tongues that lick and split, a white-yellow core, orange body, red tips, a few 1-pixel sparks that rise and go out, embers glowing on the driftwood under it, drawn at k=1 and scale 2.0.\n- Do the crash and Rough Camp fires the same way at their own size (about 16x14, k=1).\n- tools/check-pixel-art.py: warn when a sprite's smallest run of equal pixels is 2 or more in both directions everywhere (a sheet drawn coarser than the game's grid), so the next upscaled sprite is caught.",
-     "gain": 0.12,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "attach": [
-      {
-       "label": "Now: the signal fire at 200%: 3-pixel blocks against the 1-pixel driftwood",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_signal_fire_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The finale and the cave still play chiptune stand-ins under the recorded score",
-     "summary": "The room music is the owner's recordings (audio/music/area_jungle, area_water, jungle_fig, jungle_intro), but the two cues that matter most are still tools/chiptune.py stand-ins: audio/music_finale.mp3 (the signal fire to the win card) and audio/music_cave.mp3. At the climax the score drops from a recorded jungle theme to a square-wave tune.",
-     "where": "adventures/follow-the-water/scripts/make_audio.py lines 285 and 295 (chiptune.write for the cave and the finale); setting.music_variants",
-     "fix": "Record two cues in the same instruments as the area themes and drop them in as audio/music_finale.mp3 and audio/music_cave.mp3 (the generator picks them up as they are; the agent masters them with advkit.audio to the table).",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "The room music is the owner's recordings (audio/music/area_jungle, area_water, jungle_fig, jungle_intro), but the two cues that matter most are still tools/chiptune.py stand-ins: audio/music_finale.mp3 (the signal fire to the win card) and audio/music_cave.mp3. At the climax the score drops from a recorded jungle theme to a square-wave tune.",
-     "prompt": "Two short pieces for a 1953 jungle survival adventure, in the same style and instruments as the game's existing jungle themes (marimba, soft hand drums, wooden flute, low strings). 1) 'The Signal': 60-75 seconds, starts quiet and hopeful as a woman lights a signal fire on a river bar and waits, builds as a boat answers and comes in, lifts into a warm, relieved full statement of the main theme for the last 20 seconds, ends on a held chord (not a loop). Tempo about 90 BPM. 2) 'The Cave': 60 seconds, seamless loop, slow and close, dripping-water percussion, a low flute and bowed bass, uneasy but not scary, about 60 BPM, no melody that would tire on repeat.",
-     "prompt_label": "Prompt (music)",
-     "result": "Drop the two files into this chat; the agent masters them (advkit.audio, -20 LUFS for music) and installs them as audio/music_finale.mp3 and audio/music_cave.mp3."
-    },
-    {
-     "title": "The smoke's top reads as a stack of soap bubbles",
-     "summary": "The puffs fixed the squares, and from across the room it is smoke. Above the trees the plume's 160 puffs thin out into separate discs with soft edges, each a bubble with a gap around it, and the edges aren't on the grid at 200%.",
-     "where": "client/src/components/ParticleCanvas.tsx (the puff branch); river particles in build_adventure.py (the plume emitter, count 160, size [10, 20])",
-     "fix": "- Grow the puffs as they rise (size from 10 at the foot to 26 at the top, a `grow` field or a size by age), so the plume merges instead of thinning.\n- Snap each puff's centre and radius to whole game pixels before drawing, so the rim is crisp in pixel-art games.",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The puffs fixed the squares, and from across the room it is smoke. Above the trees the plume's 160 puffs thin out into separate discs with soft edges, each a bubble with a gap around it, and the edges aren't on the grid at 200%.",
-     "attach": [
-      {
-       "label": "Now: the plume at 160%",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_smoke_plume_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The opening's mountain shot is 16 s of a still vista, with square mist drifting over it",
-     "summary": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "where": "adventures/follow-the-water/adventure.json setting.intro_scenes[1] (effects drift [0,470,960,110], count 16, size 12; plane move 19 s); client/src/components/IntroCinematic.tsx line 648 (the drift branch); the generator's intro section in build_adventure.py",
-     "fix": "- Engine: read `shape: \"puff\"` in IntroCinematic's particle effects as ParticleCanvas does (the same pixel disc), docs in ADVENTURE_SCHEMA \u2192 Intro Cinematic; then set it on the mountain mist.\n- Give the shot a second beat for the second line: the Cub banks and drops toward the mist at 'If you come down in the trees' (a second `move` leg), or the camera pushes in toward the far valley over the last 6 s, so the shot moves with the words and the plane is in frame until the dissolve.",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "attach": [
-      {
-       "label": "Now: the opening in real time, a frame per beat",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_realtime.jpg",
-       "role": "now"
-      },
-      {
-       "label": "Now: the mountain mist at 150%: pale squares",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_mist_squares.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "agent",
-   "score": 9.1,
-   "potential": 9.4,
-   "ready": true,
-   "verdict": "Round 10's and 11's asks shipped: the traverse-off-floor and particle-count lints, the opening row as a --strict gate, stand-spot (e). An agent would get this close first try. But the evidence this round is two arrivals broken by a fix and no check that would catch either, a tour nobody re-ran, and intro particles that silently ignore the game's options.",
-   "improvements": [
-    {
-     "title": "Two arrivals the round 11 fix broke, and no check caught either",
-     "summary": "571957d moved 11 arrivals off the foreground plants and broke two: the chicle grove's (in front of the fire, 28 units below a cut where the check looks 24) and the reservoir's default (inside the croc's death zone). The build log says 'checked' (prove, check --strict, route-check, play.cjs), but the tour, the only harness that stands her at default spots, wasn't run, and no lint knows a zone can kill.",
-     "where": "tools/lint/ (stand-spot (e), metadata.lint.stand_spot_cut), tools/validate-adventure.mjs; the agent guide's First-Try Checklist; review-dashboard skill section 2",
-     "fix": "- New lint `arrival in death zone`: a view's default spot or any set_view `at` inside a floor zone whose flag is read by an event or interaction that reaches a game_over.\n- Stand-spot (e): reach = 0.2 of the hero's drawn height at that depth (not a fixed 24), and count props the floor cut is for (a cauldron, a fire ring) as well as plants.\n- First-Try Checklist line: 'Moving a stand spot or arrival? Re-run tour.cjs and the floor ghosts for every room you touched; a fix to one class (plants) must be checked against the others (props, hazards, zones).'",
-     "gain": 0.12,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "571957d moved 11 arrivals off the foreground plants and broke two: the chicle grove's (in front of the fire, 28 units below a cut where the check looks 24) and the reservoir's default (inside the croc's death zone). The build log says 'checked' (prove, check --strict, route-check, play.cjs), but the tour, the only harness that stands her at default spots, wasn't run, and no lint knows a zone can kill."
-    },
-    {
-     "title": "Intro particles don't take the game's particle options",
-     "summary": "IntroCinematic has its own particle effects with their own fields, so `shape: \"puff\"` (and later `grow`) added to view.particles never reached the opening, and a builder reading Particles in the schema would expect it to.",
-     "where": "client/src/components/IntroCinematic.tsx (particles effect); docs/ADVENTURE_SCHEMA.md \u2192 Intro Cinematic and Particles; tools/schema-keys.json",
-     "fix": "- Share one particle drawer between ParticleCanvas and IntroCinematic (or map an intro effect onto a ParticleEmitter) so every emitter option works in both; say so in the schema.\n- Validator: an intro effect with a key the intro ignores is an unknown key (schema-keys), not silence.",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "IntroCinematic has its own particle effects with their own fields, so `shape: \"puff\"` (and later `grow`) added to view.particles never reached the opening, and a builder reading Particles in the schema would expect it to."
-    },
-    {
-     "title": "Nothing catches a sprite drawn coarser than the game's grid",
-     "summary": "The signal and camp fires are scaled-up drawings (3x and 2x blocks) in a 1-pixel game, and check-pixel-art accepts them because whole blocks are whole pixels. An agent can't see it; the panel caught it at 200%.",
-     "where": "tools/check-pixel-art.py; docs/ART_GUIDE.md \u2192 Pixel-Art Games",
-     "fix": "- check-pixel-art: per sprite, the smallest run of equal colour in x and y; warn when it is 2 or more everywhere (drawn at k>1), with the file and its block size. Accept one with metadata.lint.coarse_sprites and a reason.\n- ART_GUIDE line: 'Code-drawn sprites are drawn at k=1; never scale a small drawing up for a bigger version.'",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The signal and camp fires are scaled-up drawings (3x and 2x blocks) in a 1-pixel game, and check-pixel-art accepts them because whole blocks are whole pixels. An agent can't see it; the panel caught it at 200%."
-    },
-    {
-     "title": "The tour has 7 step errors: the reservoir's default spot is inside the croc's zone",
-     "summary": "tour.cjs went from 1 step error in round 11 to 7. Round 11's plant fix moved the reservoir's default character spot (and the ruin door's `at`) from (190, 596) to (294, 580), and the croc's west zone is y 540-582, so any set_view without its own spot (the tour, a dev skip, a test start) stands her on the bank: the 'aguada-hill' stop dies with 'Water Lily' and 'aguada-croc-lured' misses the croc. A player walking in from the ruin is safe (the walk-in ends at (434, 589)), but no check after the fix ran the tour, so nobody saw it. 'trail-tito' still times out waiting for the dialogue (tour-only, as in round 11).",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 1327 (VIEW('aguada', at=(294, 580))) and line 2169 (the view's default spot); CROC_ZONES (EDGE_TOP, EDGE_BOTTOM = 540, 582); scripts/playthrough/tour.json stops 'trail-tito', 'aguada-croc-lured', 'aguada-hill'",
-     "fix": "- Move the reservoir's spot below the zone, about (300, 598), checked against the fern cuts with --ghosts.\n- Give the tour's trail-tito stop a talk_range walk wait (wait_for: 'dialogue' with 15000 ms, or a 'walk' step first).\n- Validator: warn when a view's default spot or any set_view `at` lies in a floor zone whose flag an event reads to reach a game_over (a death zone), so an arrival can never land in one.\n- Make `make.py check` run tour.cjs (or a node-only version of its expects) when the dev server is up, and the round's checklist list the tour's step errors.",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The tour's regression is the evidence: make the round's 'checked' list include the tour.",
-     "attach": [
-      {
-       "label": "Now: the tour's crossing stop: the stone thrown, then 'Water Lily'",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/tour_aguada_hill_death.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "skeptic",
-   "score": 9.2,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "My last clip, the grey-tile smoke, is gone; it looks like smoke now. The voices are consistent and the writing still has a point of view (Pruitt, the mail, the jokes about the lighter). What I'd still post: the identical blue butterfly stamped into fourteen rooms, and a signal fire that looks like a scaled-up emoji next to the fine driftwood.",
-   "improvements": [
-    {
-     "title": "The same blue butterfly sits on a flower in fourteen rooms, and nothing small answers a click",
-     "summary": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py lines 300-302 (life()) and 1588-1603 (LIFE); build_sprites.py (the morpho, sulphur and frog sheets)",
-     "fix": "- Make the critters answer: a Look per kind (the morpho's 'blue as a gas flame, and gone if you breathe on it'), and a Hand that sends it off (`move_object` up and out of frame, `hide_at_end`, back on the next visit). Words go in as captions; voice them after the credits reset (about 10 short lines, roughly 300 credits at 0.45 a character).\n- Vary them: no room with the same pair in the same pose; one room-specific creature per room instead (see the World Builder's batch), the butterflies kept to the wet rooms.\n- Let the morpho take off when Nell walks within 60 units (an event on a floor zone around its perch, or a walk-in trigger).",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "attach": [
-      {
-       "label": "Now: six rooms, the same blue morpho on a flower in each",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/same_butterflies.jpg",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The signal fire is a chunky blob three times the game's pixel size",
-     "summary": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py lines 575-595 (FIRE_PIX, FIRE, pix(..., 3) for fire_big, pix(..., 2) for fire); the signal_fire prop, build_adventure.py line 1064",
-     "fix": "- Draw the signal fire natively on the 480x270 grid in build_sprites.py (no Gemini): about 30x34 sheet pixels, six frames, three flame tongues that lick and split, a white-yellow core, orange body, red tips, a few 1-pixel sparks that rise and go out, embers glowing on the driftwood under it, drawn at k=1 and scale 2.0.\n- Do the crash and Rough Camp fires the same way at their own size (about 16x14, k=1).\n- tools/check-pixel-art.py: warn when a sprite's smallest run of equal pixels is 2 or more in both directions everywhere (a sheet drawn coarser than the game's grid), so the next upscaled sprite is caught.",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "attach": [
-      {
-       "label": "Now: the signal fire at 200%: 3-pixel blocks against the 1-pixel driftwood",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_signal_fire_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "designer",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "Setup and payoff hold end to end, and the stair warning now faces the player like the other deaths. The curve has a new idea every few minutes on the route; the side ring is generous with food, lessons and two deaths. The climax wants the player's moment of relief acted out, and the side rooms want one creature each to discover.",
-   "improvements": [
-    {
-     "title": "Nell stands like a post while the launch comes in",
-     "summary": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py, the launch_look mirror interaction and its `move_object` on launch_wave (the finale chain)",
-     "fix": "- Play her `reach_high` set (the poses sheet's arm up, used for the capuchin) as a wave right after the boatman's line, two beats, then idle facing the river.\n- Run the launch in over about 5 s, not 8, so she walks down as it touches the bar.\n- One caption for her ('Here! Over here!') waits for a take after the credits reset (about 10 credits).",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "attach": [
-      {
-       "label": "Now: four frames 3 s apart: the launch inching in, Nell still",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/finale_runin.jpg",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Big idea: one creature with a job in each room that has none",
-     "summary": "Fifteen rooms, each with a job (my table in detail), but only three creatures answer anything: the capuchin, the snake and the croc. The rest is the stamped butterflies. A King's Quest forest has a toucan you can look at, a coati that steals from you, a herd you hear before you see. Proposed batch (each a joke, clue or danger; none on the win path; the proof re-run):\n- Canopy (vista): a toucan on the branch beside her that hops away; its Look points out the river's direction (clue).\n- Ridge (danger): a howler troop roaring as you enter (sound + two sprites in the dead trees), and a Look that says howlers mean big trees and water below (clue).\n- Chicle grove (joke): an agouti stealing the fallen sapodillas, runs when she stoops.\n- Ruin (life): two coatis, tails up, crossing the plaza on a loop (passers-by).\n- River (vista): egrets lifting off the bar when the fire catches.\n- Spring pool (joke): a peccary pair at the far edge (the jobo line already names 'the pigs').\nCost: sprites drawn in code at the house grid ($0), or one Gemini sheet for all six ($0.07); about 25 short lines (about 1,000 credits to voice, after the reset; captions until then); one agent session.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (canopy_objs, ridge_objs, chicle_objs, ruin_objs, river_objs, pool_objs), build_sprites.py, make_audio.py (the howler bed)",
-     "fix": "Build it as one batch after this round settles: the six sprites (code-drawn first), each with a Look and one reaction (`move_object`, a sound), the howler bed, then the validator, `make.py prove`, and a panel round.",
-     "gain": 0.08,
-     "effort": "L",
-     "needs_owner": false,
-     "detail": "From a design view: the side ring rewards exploring with food and lessons; one creature with a reaction per room would add the small surprises that make wandering pay."
-    },
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.03,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "director",
-   "score": 9.2,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "The crash now lands after the punchline, the smoke reads from the river's far bank, and the gully crossing is a played scene. Two shots still sag: the mountains hold 16 seconds under Pruitt's rule with the plane gone for the last few, and the rescue's hero stands like a post for eight seconds while the boat creeps in.",
-   "improvements": [
-    {
-     "title": "The opening's mountain shot is 16 s of a still vista, with square mist drifting over it",
-     "summary": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "where": "adventures/follow-the-water/adventure.json setting.intro_scenes[1] (effects drift [0,470,960,110], count 16, size 12; plane move 19 s); client/src/components/IntroCinematic.tsx line 648 (the drift branch); the generator's intro section in build_adventure.py",
-     "fix": "- Engine: read `shape: \"puff\"` in IntroCinematic's particle effects as ParticleCanvas does (the same pixel disc), docs in ADVENTURE_SCHEMA \u2192 Intro Cinematic; then set it on the mountain mist.\n- Give the shot a second beat for the second line: the Cub banks and drops toward the mist at 'If you come down in the trees' (a second `move` leg), or the camera pushes in toward the far valley over the last 6 s, so the shot moves with the words and the plane is in frame until the dissolve.",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "attach": [
-      {
-       "label": "Now: the opening in real time, a frame per beat",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_realtime.jpg",
-       "role": "now"
-      },
-      {
-       "label": "Now: the mountain mist at 150%: pale squares",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_mist_squares.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Nell stands like a post while the launch comes in",
-     "summary": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py, the launch_look mirror interaction and its `move_object` on launch_wave (the finale chain)",
-     "fix": "- Play her `reach_high` set (the poses sheet's arm up, used for the capuchin) as a wave right after the boatman's line, two beats, then idle facing the river.\n- Run the launch in over about 5 s, not 8, so she walks down as it touches the bar.\n- One caption for her ('Here! Over here!') waits for a take after the credits reset (about 10 credits).",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "After the mirror and the boatman's '\u00a1Ey! \u00a1La se\u00f1ora del humo! Hold on, I'm coming in!' she stands still for about 8 s while the launch creeps in, then walks down. The one moment of the game she has been working for, and she doesn't wave, call or move.",
-     "attach": [
-      {
-       "label": "Now: four frames 3 s apart: the launch inching in, Nell still",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/finale_runin.jpg",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The gully crossing: she sits on air going down, and the top has no effort",
-     "summary": "The crossing is now a staged beat and reads well from across the room. At 200% two frames give it away: lowering herself, she is seated in mid-air with only her boot toes on the lip, and the haul over the top is silent (the effort grunt is owed to the next credits).",
-     "where": "adventures/follow-the-water/scripts/build_gully.py (the descend set's first frames and its anchor), the trail's traverse beats in build_adventure.py",
-     "fix": "- Start the descend a few units lower and nearer the lip so her seat is on the edge, or open with one frame kneeling on the lip, hands on the line, before she swings her legs over (cut from the climb set's knee frame).\n- Record the grunt at the top when ElevenLabs resets (one take, about 5 credits).",
-     "gain": 0.03,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The crossing is now a staged beat and reads well from across the room. At 200% two frames give it away: lowering herself, she is seated in mid-air with only her boot toes on the lip, and the haul over the top is silent (the effort grunt is owed to the next credits).",
-     "attach": [
-      {
-       "label": "Now: the descend and the wade at 200%",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/gully_descend_wade_200.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "polish",
-   "score": 8.9,
-   "potential": 9.4,
-   "ready": false,
-   "verdict": "Round 11's list is fixed: the fire ring, the second portrait, the smoke's squares and foot, the egrets, the crash arrival, the chime. A new pass at 200% found: Nell arriving in the chiclero's fire (a regression of the plant fix), the signal and camp fires drawn at 3x and 2x the grid, square mist in the intro, the plume's top thinning into bubbles, front and back walk rows that barely step, and a seated-on-air frame at the gully.",
-   "improvements": [
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.12,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The signal fire is a chunky blob three times the game's pixel size",
-     "summary": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py lines 575-595 (FIRE_PIX, FIRE, pix(..., 3) for fire_big, pix(..., 2) for fire); the signal_fire prop, build_adventure.py line 1064",
-     "fix": "- Draw the signal fire natively on the 480x270 grid in build_sprites.py (no Gemini): about 30x34 sheet pixels, six frames, three flame tongues that lick and split, a white-yellow core, orange body, red tips, a few 1-pixel sparks that rise and go out, embers glowing on the driftwood under it, drawn at k=1 and scale 2.0.\n- Do the crash and Rough Camp fires the same way at their own size (about 16x14, k=1).\n- tools/check-pixel-art.py: warn when a sprite's smallest run of equal pixels is 2 or more in both directions everywhere (a sheet drawn coarser than the game's grid), so the next upscaled sprite is caught.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "attach": [
-      {
-       "label": "Now: the signal fire at 200%: 3-pixel blocks against the 1-pixel driftwood",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_signal_fire_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The opening's mountain shot is 16 s of a still vista, with square mist drifting over it",
-     "summary": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "where": "adventures/follow-the-water/adventure.json setting.intro_scenes[1] (effects drift [0,470,960,110], count 16, size 12; plane move 19 s); client/src/components/IntroCinematic.tsx line 648 (the drift branch); the generator's intro section in build_adventure.py",
-     "fix": "- Engine: read `shape: \"puff\"` in IntroCinematic's particle effects as ParticleCanvas does (the same pixel disc), docs in ADVENTURE_SCHEMA \u2192 Intro Cinematic; then set it on the mountain mist.\n- Give the shot a second beat for the second line: the Cub banks and drops toward the mist at 'If you come down in the trees' (a second `move` leg), or the camera pushes in toward the far valley over the last 6 s, so the shot moves with the words and the plane is in frame until the dissolve.",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Measured in real time: the mountains hold from 11.2 s to 28.2 s (two of Pruitt's lines, the owner's ask) with only the Cub crossing, and it leaves frame at 25.7 s, so the last 2.5 s are empty sky. The mist is the intro's own particles (`effects` drift, size 12, alpha 0.25) and IntroCinematic still draws them as squares: pale 12-unit tiles over the slopes at 100%. The game's puffs didn't reach the intro.",
-     "attach": [
-      {
-       "label": "Now: the opening in real time, a frame per beat",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_realtime.jpg",
-       "role": "now"
-      },
-      {
-       "label": "Now: the mountain mist at 150%: pale squares",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/intro_mist_squares.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The smoke's top reads as a stack of soap bubbles",
-     "summary": "The puffs fixed the squares, and from across the room it is smoke. Above the trees the plume's 160 puffs thin out into separate discs with soft edges, each a bubble with a gap around it, and the edges aren't on the grid at 200%.",
-     "where": "client/src/components/ParticleCanvas.tsx (the puff branch); river particles in build_adventure.py (the plume emitter, count 160, size [10, 20])",
-     "fix": "- Grow the puffs as they rise (size from 10 at the foot to 26 at the top, a `grow` field or a size by age), so the plume merges instead of thinning.\n- Snap each puff's centre and radius to whole game pixels before drawing, so the rim is crisp in pixel-art games.",
-     "gain": 0.03,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The puffs fixed the squares, and from across the room it is smoke. Above the trees the plume's 160 puffs thin out into separate discs with soft edges, each a bubble with a gap around it, and the edges aren't on the grid at 200%.",
-     "attach": [
-      {
-       "label": "Now: the plume at 160%",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_smoke_plume_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "Walking toward or away from us, her legs barely move",
-     "summary": "Nell's new side walk plants and counter-swings properly. The toward-us and away rows are four frames whose feet move by a pixel or two, with no knee bend, no hip shift and still arms, so on the river bar and the lane she slides toward the camera more than she walks.",
-     "where": "adventures/follow-the-water/sprites/nell_walk.png rows 2 and 3; scripts/build_sprites.py (the walk section) and walk_legs.py",
-     "fix": "- In code: on the two step frames of each row lift the stepping boot 2 pixels and shorten its shin 1-2 pixels (the knee comes toward us), drop the hips one pixel on the passing frames, and swing the forearms 1-2 pixels against the legs (walk_legs helpers already trade colours; add a `lift` and `bob`).\n- Check with footsteps.cjs on the crash lane (vertical walks) and a 200% strip of each row.",
-     "gain": 0.04,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Nell's new side walk plants and counter-swings properly. The toward-us and away rows are four frames whose feet move by a pixel or two, with no knee bend, no hip shift and still arms, so on the river bar and the lane she slides toward the camera more than she walks.",
-     "attach": [
-      {
-       "label": "Now: the walk sheet at 400%: the front and back rows",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/nell_walk_sheet_400.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The gully crossing: she sits on air going down, and the top has no effort",
-     "summary": "The crossing is now a staged beat and reads well from across the room. At 200% two frames give it away: lowering herself, she is seated in mid-air with only her boot toes on the lip, and the haul over the top is silent (the effort grunt is owed to the next credits).",
-     "where": "adventures/follow-the-water/scripts/build_gully.py (the descend set's first frames and its anchor), the trail's traverse beats in build_adventure.py",
-     "fix": "- Start the descend a few units lower and nearer the lip so her seat is on the edge, or open with one frame kneeling on the lip, hands on the line, before she swings her legs over (cut from the climb set's knee frame).\n- Record the grunt at the top when ElevenLabs resets (one take, about 5 credits).",
-     "gain": 0.02,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The crossing is now a staged beat and reads well from across the room. At 200% two frames give it away: lowering herself, she is seated in mid-air with only her boot toes on the lip, and the haul over the top is silent (the effort grunt is owed to the next credits).",
-     "attach": [
-      {
-       "label": "Now: the descend and the wade at 200%",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/gully_descend_wade_200.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "streamer",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": true,
-   "verdict": "The smoke clip is gone and the rescue plays on screen; chat stays for the deaths and the narrator and laughs at the right places. The clips I'd still get: Nell popping out of the chiclero's cooking fire, the signal fire as a chunky 8-bit blob, and the same butterfly in every room. One-line review: 'A real Sierra-style survival game with jokes and teeth; the AI shows only if you squint.'",
-   "improvements": [
-    {
-     "title": "Nell arrives standing in the chiclero's cooking fire",
-     "summary": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py line 842 (trail_to_chicle: VIEW('chicle', at=(676, 588))) and line 2157 (the view's default spot, the same point); build_floors.py line 92 (the cauldron cut [600, 420, 130, 140])",
-     "fix": "- Move the arrival and the view's default spot to about (470, 598): left of the fire, above the fern cut F(520, 708, 612), on the trodden earth, facing left as she walks in.\n- Grow the cauldron cut to the stones' front plus her figure's depth: [590, 420, 150, 175] (to y 595), so no walk passes in front of the flames at her waist; rerun build_floors.py and make.py adventure.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json chicle --check --mask adventures/follow-the-water/backgrounds/floor_masks/chicle.png --clean --ghosts --walks: no ghost over the pot or flames.\n- Raise the stand-spot check (e)'s reach from 24 units to the hero's drawn height at that depth times 0.2 (about 36 here), so the next arrival that lands in front of a cut prop is caught.",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Coming from Rough Camp into the Chicle Grove she appears with her legs over the flames and the black pot right behind her waist, then walks left out of it. Round 11's plant fix moved the arrival from (780, 585) to (676, 588), 28 units below the cauldron's floor cut (x 600-730, to y 560): the stand-spot check (e) looks 24 units below, so it missed by 4, and her figure covers the whole fire.",
-     "attach": [
-      {
-       "label": "Now: the grove's arrival at 200%: her legs over the flames, the pot behind her",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_fire_arrival.png",
-       "role": "now"
-      },
-      {
-       "label": "Now: the grove's floor ghosts along every walk: every one on the right stands over the fire",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/chicle_floor_ghosts.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The signal fire is a chunky blob three times the game's pixel size",
-     "summary": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py lines 575-595 (FIRE_PIX, FIRE, pix(..., 3) for fire_big, pix(..., 2) for fire); the signal_fire prop, build_adventure.py line 1064",
-     "fix": "- Draw the signal fire natively on the 480x270 grid in build_sprites.py (no Gemini): about 30x34 sheet pixels, six frames, three flame tongues that lick and split, a white-yellow core, orange body, red tips, a few 1-pixel sparks that rise and go out, embers glowing on the driftwood under it, drawn at k=1 and scale 2.0.\n- Do the crash and Rough Camp fires the same way at their own size (about 16x14, k=1).\n- tools/check-pixel-art.py: warn when a sprite's smallest run of equal pixels is 2 or more in both directions everywhere (a sheet drawn coarser than the game's grid), so the next upscaled sprite is caught.",
-     "gain": 0.06,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The fire the whole game builds to is drawn at 3 game pixels per sheet pixel: `fire_big` is the little camp fire scaled up 3x (`pix(f, FIRE_PIX, 3)`) and drawn at scale 2.0, so at 100% it is a coarse orange lozenge with a hard brown base against a painting of fine 1-pixel driftwood; at 200% it looks like a 1985 icon on a 1993 painting. The crash's fire is the same art at 2x. check-pixel-art passes it because whole blocks are still whole pixels.",
-     "attach": [
-      {
-       "label": "Now: the signal fire at 200%: 3-pixel blocks against the 1-pixel driftwood",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/river_signal_fire_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The same blue butterfly sits on a flower in fourteen rooms, and nothing small answers a click",
-     "summary": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py lines 300-302 (life()) and 1588-1603 (LIFE); build_sprites.py (the morpho, sulphur and frog sheets)",
-     "fix": "- Make the critters answer: a Look per kind (the morpho's 'blue as a gas flame, and gone if you breathe on it'), and a Hand that sends it off (`move_object` up and out of frame, `hide_at_end`, back on the next visit). Words go in as captions; voice them after the credits reset (about 10 short lines, roughly 300 credits at 0.45 a character).\n- Vary them: no room with the same pair in the same pose; one room-specific creature per room instead (see the World Builder's batch), the butterflies kept to the wet rooms.\n- Let the morpho take off when Nell walks within 60 units (an event on a floor zone around its perch, or a walk-in trigger).",
-     "gain": 0.04,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "attach": [
-      {
-       "label": "Now: six rooms, the same blue morpho on a flower in each",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/same_butterflies.jpg",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "world",
-   "score": 8.8,
-   "potential": 9.4,
-   "ready": false,
-   "verdict": "Fifteen rooms and every one has a job, food on eleven, a person and a thief, three dangerous animals and an optional crossing: the bones of a living world. But the life is a stamp, the same butterflies in fourteen rooms that don't answer a click, with no animal that passes through, roars from the trees or steals from you except the capuchin. It needs one creature with a job in each quiet room.",
-   "improvements": [
-    {
-     "title": "Big idea: one creature with a job in each room that has none",
-     "summary": "Fifteen rooms, each with a job (my table in detail), but only three creatures answer anything: the capuchin, the snake and the croc. The rest is the stamped butterflies. A King's Quest forest has a toucan you can look at, a coati that steals from you, a herd you hear before you see. Proposed batch (each a joke, clue or danger; none on the win path; the proof re-run):\n- Canopy (vista): a toucan on the branch beside her that hops away; its Look points out the river's direction (clue).\n- Ridge (danger): a howler troop roaring as you enter (sound + two sprites in the dead trees), and a Look that says howlers mean big trees and water below (clue).\n- Chicle grove (joke): an agouti stealing the fallen sapodillas, runs when she stoops.\n- Ruin (life): two coatis, tails up, crossing the plaza on a loop (passers-by).\n- River (vista): egrets lifting off the bar when the fire catches.\n- Spring pool (joke): a peccary pair at the far edge (the jobo line already names 'the pigs').\nCost: sprites drawn in code at the house grid ($0), or one Gemini sheet for all six ($0.07); about 25 short lines (about 1,000 credits to voice, after the reset; captions until then); one agent session.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (canopy_objs, ridge_objs, chicle_objs, ruin_objs, river_objs, pool_objs), build_sprites.py, make_audio.py (the howler bed)",
-     "fix": "Build it as one batch after this round settles: the six sprites (code-drawn first), each with a Look and one reaction (`move_object`, a sound), the howler bed, then the validator, `make.py prove`, and a panel round.",
-     "gain": 0.3,
-     "effort": "L",
-     "needs_owner": false,
-     "detail": "Fifteen rooms, each with a job (my table in detail), but only three creatures answer anything: the capuchin, the snake and the croc. The rest is the stamped butterflies. A King's Quest forest has a toucan you can look at, a coati that steals from you, a herd you hear before you see. Proposed batch (each a joke, clue or danger; none on the win path; the proof re-run):\n- Canopy (vista): a toucan on the branch beside her that hops away; its Look points out the river's direction (clue).\n- Ridge (danger): a howler troop roaring as you enter (sound + two sprites in the dead trees), and a Look that says howlers mean big trees and water below (clue).\n- Chicle grove (joke): an agouti stealing the fallen sapodillas, runs when she stoops.\n- Ruin (life): two coatis, tails up, crossing the plaza on a loop (passers-by).\n- River (vista): egrets lifting off the bar when the fire catches.\n- Spring pool (joke): a peccary pair at the far edge (the jobo line already names 'the pigs').\nCost: sprites drawn in code at the house grid ($0), or one Gemini sheet for all six ($0.07); about 25 short lines (about 1,000 credits to voice, after the reset; captions until then); one agent session."
-    },
-    {
-     "title": "The same blue butterfly sits on a flower in fourteen rooms, and nothing small answers a click",
-     "summary": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py lines 300-302 (life()) and 1588-1603 (LIFE); build_sprites.py (the morpho, sulphur and frog sheets)",
-     "fix": "- Make the critters answer: a Look per kind (the morpho's 'blue as a gas flame, and gone if you breathe on it'), and a Hand that sends it off (`move_object` up and out of frame, `hide_at_end`, back on the next visit). Words go in as captions; voice them after the credits reset (about 10 short lines, roughly 300 credits at 0.45 a character).\n- Vary them: no room with the same pair in the same pose; one room-specific creature per room instead (see the World Builder's batch), the butterflies kept to the wet rooms.\n- Let the morpho take off when Nell walks within 60 units (an event on a floor zone around its perch, or a walk-in trigger).",
-     "gain": 0.15,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every room's life is the same two props, a blue morpho and a yellow sulphur (a frog in five), perched in the same pose (build_adventure.py LIFE, lines 1588-1603): 14 of 15 rooms. They are `pass_through` props with no interactions, so clicking one gets the room's fallback. A skeptic who screenshots three rooms side by side sees a stamp, not a forest; Pruitt's jungle has no birds you can see, no monkeys but the one thief, no animal crossing a path.",
-     "attach": [
-      {
-       "label": "Now: six rooms, the same blue morpho on a flower in each",
-       "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/r12/now/same_butterflies.jpg",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "A room-by-room balance table, and two rooms doing too little",
-     "summary": "Room by room (job \u00b7 what you do \u00b7 what lives there \u00b7 minutes on the route): Crash (start, the fire and the kit \u00b7 machete, tinder, fire \u00b7 butterflies \u00b7 4) \u00b7 Creek (water lesson \u00b7 bamboo, fill \u00b7 frog \u00b7 3) \u00b7 Falls (danger, vista \u00b7 nance, the lip death \u00b7 butterflies \u00b7 1) \u00b7 Fig (the thief \u00b7 bananas trade, liana \u00b7 capuchin \u00b7 4) \u00b7 Canopy (vista, clue \u00b7 look at the river \u00b7 none \u00b7 1) \u00b7 Rough Camp (the person \u00b7 Tito's questions, the line, the crossing \u00b7 Tito \u00b7 6) \u00b7 Ridge (danger, ocote \u00b7 berries death \u00b7 butterflies \u00b7 2) \u00b7 Cave (danger, the torch \u00b7 dead air \u00b7 frog \u00b7 2) \u00b7 River (the climax \u00b7 snake, fire, mirror \u00b7 snake, boatman \u00b7 5) \u00b7 Spring pool, Swath, Chicle, Ruin, Reservoir, Old Steps (side: food, lessons, two deaths, the crossing \u00b7 0 on the route, 2-4 each if explored). The route is well paced; the side ring is generous. The thin rooms: the Falls (one look, one death, one fruit) and the Swath (wreckage and two food items, no person or creature).",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (falls_objs, swath_objs)",
-     "fix": "- Falls: a kingfisher diving into the plunge pool below (life), and its Look names the pool as the way the water goes (it already does in words; show it).\n- Swath: the Cub's torn-off wing fabric is there; let a vulture land on the snapped tops after a minute (the second dry-out's vulture is already drawn), a dry joke and a warning about the dry season.",
-     "gain": 0.08,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Room by room (job \u00b7 what you do \u00b7 what lives there \u00b7 minutes on the route): Crash (start, the fire and the kit \u00b7 machete, tinder, fire \u00b7 butterflies \u00b7 4) \u00b7 Creek (water lesson \u00b7 bamboo, fill \u00b7 frog \u00b7 3) \u00b7 Falls (danger, vista \u00b7 nance, the lip death \u00b7 butterflies \u00b7 1) \u00b7 Fig (the thief \u00b7 bananas trade, liana \u00b7 capuchin \u00b7 4) \u00b7 Canopy (vista, clue \u00b7 look at the river \u00b7 none \u00b7 1) \u00b7 Rough Camp (the person \u00b7 Tito's questions, the line, the crossing \u00b7 Tito \u00b7 6) \u00b7 Ridge (danger, ocote \u00b7 berries death \u00b7 butterflies \u00b7 2) \u00b7 Cave (danger, the torch \u00b7 dead air \u00b7 frog \u00b7 2) \u00b7 River (the climax \u00b7 snake, fire, mirror \u00b7 snake, boatman \u00b7 5) \u00b7 Spring pool, Swath, Chicle, Ruin, Reservoir, Old Steps (side: food, lessons, two deaths, the crossing \u00b7 0 on the route, 2-4 each if explored). The route is well paced; the side ring is generous. The thin rooms: the Falls (one look, one death, one fruit) and the Swath (wreckage and two food items, no person or creature)."
-    }
-   ]
-  }
- ]
+  ]
 }
