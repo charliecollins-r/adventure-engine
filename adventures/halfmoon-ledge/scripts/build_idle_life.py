@@ -13,9 +13,12 @@ The keeper's room (backgrounds/source/room_low.png):
 The watch room halfway up (backgrounds/source/watch_room_low.png):
   w_schooner_light* the schooner stages in its arched window;
   well_glow         the stove's light coming up the stairwell, breathing
+  baro_needle       the barometer's needle, the painted one, trembling a pixel off true as the gusts hit
+  crate_moth        a moth batting at the spare chimneys in the crate (the dead one in the oil can's brother)
 
 The gallery outside (backgrounds/source/gallery_low.png):
   g_schooner_light* the schooner stages out over the sea; ledge_spray, the surf breaking white on the ledge
+  g_gulls           two gulls hanging on the wind over the ledge, wings working, going nowhere (they answer a Look)
 
 The lamp room (backgrounds/source/lamp_low.png):
   up_schooner_*     the same schooner stages in the left-hand pane, so she is coming on whichever room he is in
@@ -309,10 +312,64 @@ WATCH = os.path.join(SCN, 'backgrounds', 'source', 'watch_room_low.png')
 STAGES_WATCH = {0: (146, 114), 1: (144, 115), 2: (143, 115), 3: (139, 113)}   # in its arched window, on its horizon
 WELL_BOX = (323, 212, 452, 258)       # the stairwell in the floor, lit from the stove two floors down
 
+NEEDLE_BOX = (270, 84, 279, 100)      # the barometer's dial round its needle (the needle is column 274, rows 86-98)
+def needle(gusts=(4, 6, 13)):
+    """The painted needle, and on a gust its top three pixels a column right (the bottom half stays on its hub): the
+    dial face under the old top is the face's own colour beside it. Mostly still; it shivers on the gust frames."""
+    lo = np.asarray(sprites.load_rgb(WATCH)).astype(np.uint8)
+    x0, y0, x1, y1 = NEEDLE_BOX
+    still = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    still[..., :3] = lo[y0:y1, x0:x1]
+    still[..., 3] = 255
+    shiver = still.copy()
+    nx = 274 - x0
+    for y in range(86, 89):
+        shiver[y - y0, nx, :3] = lo[y, 272]          # the face beside the needle
+        shiver[y - y0, nx + 1, :3] = lo[y, 274]      # the needle's own dark, a column right
+    return [shiver if i in gusts else still for i in range(18)]
+
+MOTH_BOX = (266, 146, 300, 166)       # over the spare chimneys' mouths in the crate (tops at about y 159)
+MOTH_PATH = [(10, 11), (12, 9), (15, 10), (18, 13), (17, 15), (14, 16), (12, 14), (9, 12), (12, 11), (16, 12),
+             (19, 15), (16, 16), (13, 15), (11, 13)]          # a jittery loop, bumping the glass at the bottom of each pass
+MOTH = ((222, 212, 184, 255), (150, 140, 118, 255))   # pale, so it reads against the dark wall
+def moth():
+    """A moth two pixels wide, its wings open and shut on alternate frames, batting round the chimneys."""
+    x0, y0, x1, y1 = MOTH_BOX
+    out = []
+    for i, (x, y) in enumerate(MOTH_PATH):
+        f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        f[y, x] = MOTH[0]
+        if i % 2 == 0:
+            f[y, x + 1] = MOTH[0]; f[y - 1, x - 1] = MOTH[1]; f[y - 1, x + 2] = MOTH[1]   # wings up
+        else:
+            f[y, x + 1] = MOTH[1]                                                       # wings shut
+        out.append(f)
+    return out
+
 # ── the gallery, outside (backgrounds/source/gallery_low.png) ────────────────────────────────────────────────────
 GALLERY = os.path.join(SCN, 'backgrounds', 'source', 'gallery_low.png')
 STAGES_GAL = {0: (230, 132), 1: (228, 133), 2: (227, 133), 3: (223, 126)}      # out over the open sea, past the rail
 SPRAY_BOX = (330, 136, 480, 172)      # the sea breaking white on Halfmoon Ledge
+GULLS_BOX = (388, 101, 420, 115)      # over the ledge, under the sky's hotspot and above the ledge's
+INK.update({'W': (214, 220, 228, 255), 'g': (140, 148, 162, 255), 'K': (36, 40, 52, 255)})
+GULL = [['W.......W', '.W.....W.', '..gWKWg..', '...WWW...'],          # wings up
+        ['.........', 'WW.....WW', '..gWKWg..', '...WWW...'],          # level
+        ['.........', '.........', 'WWgWKWgWW', 'g..WWW..g']]          # wings down
+GULL_FAR = [['W.....W', '.gWKWg.', '..WWW..'], ['.......', 'WgWKWgW', '..WWW..'], ['.......', 'WgWKWgW', 'g.WWW.g']]
+def gulls():
+    """Two gulls hanging on the gale in place: wings working (up, level, down, level), each lifted and dropped a pixel
+    by the gusts, the far one smaller and a beat behind."""
+    x0, y0, x1, y1 = GULLS_BOX
+    out = []
+    for i in range(8):
+        f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        for rows, (gx, gy), lag in ((GULL, (2, 6), 0), (GULL_FAR, (22, 2), 1)):
+            b = draw(rows[(0, 1, 2, 1)[(i + lag) % 4]])
+            dy = (0, 0, 1, 1, 1, 0, -1, -1)[(i + 3 * lag) % 8]
+            f[gy + dy:gy + dy + b.shape[0], gx:gx + b.shape[1]] = np.where(b[..., 3:] > 0, b,
+                                                                          f[gy + dy:gy + dy + b.shape[0], gx:gx + b.shape[1]])
+        out.append(f)
+    return out
 
 out = {}
 save('stove_fire', 'Stove fire', sprites.pulse(LOW, STOVE_BOX, frames=8, amount=0.3, tint=(255, 170, 90),
@@ -330,6 +387,9 @@ for n in range(4):
          lantern() if not n else stage(n), STAGES_GAL[n], 3, 'gallery')
 save('well_glow', 'Stairwell glow', sprites.pulse(WATCH, WELL_BOX, frames=8, amount=0.16, tint=(255, 170, 90),
                                                  threshold=150), WELL_BOX, 4, 'watch_room')
+save('baro_needle', 'Barometer needle', needle(), NEEDLE_BOX, 6, 'watch_room')
+save('crate_moth', 'A moth', moth(), MOTH_BOX, 8, 'watch_room')
+save('g_gulls', 'Gulls', gulls(), GULLS_BOX, 4, 'gallery')
 save('ledge_spray', 'Surf on the ledge', sprites.pulse(GALLERY, SPRAY_BOX, frames=10, amount=0.4,
                                                       tint=(236, 248, 255), threshold=150), SPRAY_BOX, 5, 'gallery')
 save('up_ship_away_3', 'The schooner going about', away(AWAY_3, (15, 12)), STAGES_UP[3], 2, 'lamp_room')

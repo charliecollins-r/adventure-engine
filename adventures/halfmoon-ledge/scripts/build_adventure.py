@@ -663,7 +663,8 @@ mid = [
     ], walk_to=(540, 616, 'up'), look_range=False),
     obj('crate', 'Chimney Crate', 'A crate of spare lamp chimneys in straw.', *U2(262, 160), 138, 130, [
         I('look', SAY("Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks "
-                      "eleven.")),
+                      "eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't "
+                      "lit.")),
         I('hand', SAY("The lamp's chimney is whole. These stay in their straw.")),
         I('move', SAY("A crate of glass on an iron floor. I'll leave it where it's never broken anything.")),
     ], walk_to=(540, 616, 'up'), look_range=120),
@@ -851,6 +852,13 @@ for k, o in life.items():
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
+# the gulls take a Look (round 10): the only life on the gallery a player can ask about
+gulls = life['g_gulls']
+gulls['sprite'] = {**gulls['sprite'], 'pass_through': False}
+gulls.update(description='Two gulls over the ledge.', interactions=[
+    I('look', SAY("Even the gulls have given up flying. They're just hanging there, being blown.")),
+    I('talk', SAY("Go home, the pair of you. Neither of you is any more use out here than I am.")),
+], walk_to={'x': RAIL_SPOT[0], 'y': RAIL_SPOT[1], 'facing': 'right'}, look_range=False)
 objects += life.values()
 VIEW_OF = ({o['id']: 'room' for o in down} | {o['id']: 'lamp_room' for o in up} | {o['id']: 'watch_room' for o in mid}
            | {o['id']: 'gallery' for o in out} | {k: v['view'] for k, v in IDLE_LIFE.items()})
@@ -1181,6 +1189,9 @@ adventure = {
         "ambient_text": "The keeper's room at the foot of Halfmoon Ledge Light, on a night of rain.",
         "pixel_art": {"width": 480, "height": 270},
         "subtitle_style": "box",
+        # the talk box goes to the top while he stands under it (round 10: near the front of the keeper's room it hid
+        # his boots and shins, where his deed is): the schema's own switch, no player change
+        "subtitle_avoid": True,
         "exit_hints": True,
         "fallbacks": {
             "look": ["Granite and damp. The Board's finest.", "Nothing there I haven't looked at a thousand times."],
@@ -1297,6 +1308,10 @@ adventure = {
              'spread': 30, 'speed': 40, 'sway': 8, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.55,
              'color': [230, 244, 250]},
             SPRAY_4(461, 368.0),
+            # a sea bursting up over the rail's far end every 6-9 s (round 10: the stormiest screen showed little gale)
+            {'kind': 'sparks', 'region': {'x': 820, 'y': 470, 'width': 120, 'height': 60}, 'count': 18,
+             'every': [6, 9], 'first': 2.5, 'angle': -75, 'spread': 35, 'speed': 170, 'gravity': 300,
+             'period': [0.9, 1.4], 'size': [1.5, 3], 'opacity': 0.8, 'color': [230, 244, 250], 'layer': 'front'},
         ],
         'hints': OUT_HINTS,
     }],

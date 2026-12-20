@@ -44,7 +44,9 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
       if (name === 'intro_1_lit') check(/coast of Maine, November 1891/.test(await text(p)), 'the place and year are on screen');
       if (name === 'intro_2_keeper') check(/Amos Pell has kept the light/.test(await text(p)), 'the keeper is named');
       if (name === 'intro_3_dark') check(/dozed off halfway/.test(await text(p)), 'what went wrong is said');
-      if (name === 'intro_4_schooner') check(/did not wait up for him/.test(await text(p)), 'the light out is said');
+      // the caption shows when the line before it has been said (its voice's own length), so wait for it rather than
+      // look at one moment (round 10: a fixed 19.4 s missed it on a slower voice start)
+      if (name === 'intro_4_schooner') check(await waitFor(p, () => /did not wait up for him/.test(document.body.innerText), 6000), 'the light out is said');
     }
     // the game begins as the last scene cuts (about 0.2 s before the intro unmounts): that is the landing, not "under"
     await p.evaluate(() => { const iv = setInterval(() => { if (!document.querySelector('[data-intro-cinematic]')) { window.__introEnd = performance.now(); clearInterval(iv); } }, 20); });
