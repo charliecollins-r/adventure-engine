@@ -717,12 +717,12 @@ Without a `hitbox`, a click counts as on him (a view's `fallbacks.self` line, "I
 ```json
 "swim": { "file": "sprites/ida_swim.png", "frame_width": 162, "frame_height": 98, "columns": 6, "rows": 1, "directions": ["right"],
   "hitbox": { "x": 2, "y": 3, "width": 106, "height": 49 },
-  "shadow": { "width": 70, "height": 7, "offset_x": -26, "offset_y": -40, "opacity": 0.3 } }
+  "shadow": { "width": 150, "height": 10, "offset_x": -52, "offset_y": -86, "opacity": 0.35 } }
 ```
 
 - `hitbox` is in the set's own frame pixels, top-left plus size, placed the way the frame is drawn (bottom-centre on his feet; top-centre for `anchor: "top"`) and scaled with him (set scale, placement scale, depth, `sizes`). It is mirrored with the frame (facing left drawn from the right row, `flip_h`). One box serves every row; a per-direction map (`{"right": {…}, "down": {…}}`) is keyed by the row actually drawn (a facing the set doesn't draw shows its first row and takes that row's box).
 - The same box is used by everything that asks where his body is: the self-click, a clickable hero (placement `object_id`: only the box takes the click), the speaker portrait that keeps off him, and the validator's stand-spot check. The box follows the set at once: `set_character`, a walk's `walk` set, a pose's set.
-- `shadow` on the set wins over the placement's and the character's shadow, since it describes the pose; `false` draws none (open water with no seabed under her). Its `offset_x` is mirrored with the frame, so a shadow under a body drawn off-centre stays under it.
+- `shadow` on the set wins over the placement's and the character's shadow, since it describes the pose; `false` draws none (open water with no seabed under her). Its offsets are screen pixels from his feet point (frame pixels × the set's `scale`; the example's body is centred 26 frame pixels left of the frame's middle and ends 46 above its bottom, so −52 and −86 tuck a faint shadow just under it). Its `offset_x` is mirrored with the frame, so a shadow under a body drawn off-centre stays under it.
 - Under `?dev` with Debug on, the box is outlined green on him.
 - Unset: exactly the old figure and shadow, so nothing changes for a set that doesn't declare them.
 
