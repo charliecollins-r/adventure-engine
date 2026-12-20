@@ -3420,6 +3420,14 @@ export class AdventureEngine {
             this._dialogueSpec = e;
             this._dialogueReturn = null;
             this._dialoguePortrait = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : this.speakerPortrait(e.speaker);
+            // one portrait at a time: a line of the dialogue's own speaker still on screen goes as his questions open
+            // (Follow the Water round 11: Don Tito's name line and his question list showed his face twice)
+            if (e.speaker) {
+              const name = (this.adventure.setting.speakers as Record<string, { name?: string }> | undefined)?.[e.speaker]?.name;
+              const own = (t: string) => { const sp = this.getSpeaker(t); return !!sp && (sp === e.speaker || sp === name); };
+              if (this._messages.some(own)) this._messages = this._messages.filter((t) => !own(t));
+              for (let i = messages.length - 1; i >= 0; i--) if (own(messages[i])) messages.splice(i, 1);
+            }
             // the prompt said aloud as it shows (the player stops it when a choice is clicked)
             this._dialogueVoice = e.voice && !this.isHushed() ? e.voice : null;
             if (this._dialogueVoice) this._pendingSounds.push(this._dialogueVoice);
