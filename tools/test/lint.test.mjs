@@ -1732,7 +1732,29 @@ test('covered hotspot: a small thing listed before the big thing on it, a nav_ b
   assert.ok(!ws.some((w) => /`knocker`/.test(w)), 'listed after the door: on top');
   sc.objects[0].position.x = 290;   // the letterbox pokes out past the door's edge: 90% covered, a click at the edge reaches it
   assert.ok(check(sc).some((w) => /`letterbox` is all but covered in doorstep: `door` \(listed after it\) covers 89% of it, so only a click at its very edge/.test(w)), check(sc).join('\n'));
+  // from 30% to under 80% it is partly covered: its own class, advisory (a note under --strict, never a failure)
+  sc.objects[0].position.x = 245;   // 37 of its 92 units over the door: 40%
+  ws = check(sc);
+  assert.ok(ws.some((w) => /^partly covered hotspot: `letterbox` is 40% under `door` \(listed after it\) in doorstep: a click on that part of it goes to `door`/.test(w)), ws.join('\n'));
+  assert.ok(!ws.some((w) => /^covered hotspot: `letterbox`/.test(w)));
+  sc.objects[0].position.x = 230;   // 22 of 92: 24%, under the bar
+  assert.ok(!check(sc).some((w) => /`letterbox`/.test(w)));
+  {
+    const A = await import('../lint/accept.mjs');
+    const partly = 'partly covered hotspot: `tray` is 59% under `cell_door` (listed after it) in cell: a click on that part of it goes to `cell_door`.';
+    const full = "covered hotspot: `letterbox` can't be clicked in doorstep: `door` (listed after it) covers 100% of it.";
+    assert.equal(A.classify(partly).cls, 'partly-covered-hotspot');
+    assert.equal(A.classify(full).cls, 'covered-hotspot');
+    const j = A.judge([partly, full], {});
+    assert.equal(j.failures.length, 1, j.failures.join('\n'));
+    assert.match(j.failures[0], /unaccepted warning \[covered-hotspot\]/);
+    assert.ok(j.notes.some((n) => /^advisory \[partly-covered-hotspot\]/.test(n)));
+    // accepted, it counts like any class (and can go stale)
+    assert.deepEqual(A.judge([partly], { 'partly-covered-hotspot': { count: 1, why: 'the tray sits in the slot' } }).failures, []);
+    assert.ok(A.judge([partly, partly], { 'partly-covered-hotspot': { count: 1, why: 'x' } }).failures.some((f) => /rose from 1 to 2/.test(f)));
+  }
   sc.objects[0].position.x = 432;
+  ws = check(sc);
   assert.ok(!ws.some((w) => /`guard_spot`/.test(w)), 'the sprite answers the same: an alias');
   assert.ok(!ws.some((w) => /`flap`/.test(w)), 'never shown: no show_object');
   sc.objects[5].interactions = say('The spot he stands on.');

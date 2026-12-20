@@ -6,17 +6,25 @@
 // click goes to the door. The owner couldn't post the letter in As Big as It Looks for exactly this, and nothing saw
 // it, since the route tools click by object id.
 //
-// Warns when at least 80% of a plain hotspot's box lies under the box of one object drawn above it in the same view,
-// both shown at once. Conservative about "at once": the one on top must be always there (shown from the start, never
+// Two classes, by how much of a plain hotspot's box lies under the box of one object drawn above it in the same view,
+// both shown at once:
+//   - `covered hotspot` (80% or more): only a click at its very edge reaches it, or none. A warning --strict counts.
+//   - `partly covered hotspot` (30% to under 80%): the thing drawn there isn't the thing you click over that part of
+//     it (Blackmarsh's breakfast tray was 59% under the cell door: a click on its right half opened the guard's
+//     question; the human-feel audit, Dec 20 2026). Advisory for now: printed, and a note under --strict, not a
+//     failure (tools/lint/accept.mjs ADVISORY), until the games it names have been looked at.
+// Conservative about "at once": the one on top must be always there (shown from the start, never
 // hidden by a hide_object, no visible_when or visible_with), and the covered one must be able to show (from the start,
 // by a show_object, or through visible_when/visible_with) and have interactions of its own. A cover that answers
 // exactly as it does (the same interactions: a guard at the gate who speaks for it) does no harm. Sprites are not
-// checked for being covered (their boxes are drawn by depth in walking rooms), only as what covers. Fix it by listing
-// the small thing after the big one, or shrinking the big box around it. metadata.lint.covered_hotspot:
-// { "<covered id>": "why" } accepts one.
+// checked for being covered (their boxes are drawn by depth in walking rooms), only as what covers. Of several
+// covers the one over the most of it is named. Fix it by listing the small thing after the big one, or shrinking the
+// big box around it. metadata.lint.covered_hotspot: { "<covered id>": "why" } accepts one (either class).
 import { deep } from './util.mjs';
 
-const SHARE = 0.8;
+/** The share of a hotspot's box under one cover: all but covered from COVERED, partly covered from PARTLY. */
+export const COVERED = 0.8;
+export const PARTLY = 0.3;
 
 /** The box an object takes clicks in, in 960x720 units: a plain hotspot's position/size, a sprite's drawn frame
  *  (position is its feet, bottom-centre; the player draws frame px × scale on a 960x540 stage). */
@@ -68,18 +76,28 @@ export function check(s, ctx = {}) {
       if (o.sprite || ok[id] || !(o.interactions || []).length || !canShow(o)) return;
       const box = clickBox(o);
       if (!box) return;
+      // the cover over the most of it
+      let worst = null;
       for (let ui = 0; ui < ids.length; ui++) {
         if (ui === li) continue;
         const u = objs.get(ids[ui]);
         if (!always(u) || !above(o, u, li, ui)) continue;
         const ub = clickBox(u);
-        if (!ub || overlap(box, ub) < SHARE * box.w * box.h) continue;
+        if (!ub) continue;
+        const share = overlap(box, ub) / (box.w * box.h);
+        if (share < PARTLY || (worst && share <= worst.share)) continue;
         if (JSON.stringify(u.interactions || []) === JSON.stringify(o.interactions)) continue;   // an alias: the same answers
-        const how = u.sprite ? 'its sprite is drawn over it' : ui > li ? 'listed after it' : 'a nav_ box, a layer up';
-        const pc = Math.round(100 * overlap(box, ub) / (box.w * box.h));
-        out.push(`covered hotspot: \`${id}\` ${pc >= 100 ? "can't be clicked" : 'is all but covered'} in ${v.id}: \`${u.id}\` (${how}) covers ${pc}% of it${pc >= 100 ? '' : ', so only a click at its very edge reaches it'}. ` +
-          (u.sprite ? 'Move or shrink one, or make the sprite pass_through.' : 'List the small thing last (or shrink the big box).'));
-        break;
+        worst = { u, ui, share };
+      }
+      if (!worst) return;
+      const { u, ui, share } = worst;
+      const how = u.sprite ? 'its sprite is drawn over it' : ui > li ? 'listed after it' : 'a nav_ box, a layer up';
+      const pc = Math.round(100 * share);
+      const fix = u.sprite ? 'Move or shrink one, or make the sprite pass_through.' : 'List the small thing last (or shrink the big box).';
+      if (share >= COVERED) {
+        out.push(`covered hotspot: \`${id}\` ${pc >= 100 ? "can't be clicked" : 'is all but covered'} in ${v.id}: \`${u.id}\` (${how}) covers ${pc}% of it${pc >= 100 ? '' : ', so only a click at its very edge reaches it'}. ${fix}`);
+      } else {
+        out.push(`partly covered hotspot: \`${id}\` is ${pc}% under \`${u.id}\` (${how}) in ${v.id}: a click on that part of it goes to \`${u.id}\`. ${fix} (Advisory: not counted by --strict yet.)`);
       }
     });
   }
