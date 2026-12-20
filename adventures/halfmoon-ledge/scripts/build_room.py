@@ -152,6 +152,12 @@ def turn_ship(img):
     placed = np.zeros_like(m)
     placed[ys + DROP, cx2 - xs] = True
     hole = ndimage.binary_dilation(m, iterations=2)
+    # a stray pixel of her old rigging the mask let go (a diagonal step off her largest piece) is hole too, else it
+    # stays in the sky as a dark speck beside her turned topmast (round 12)
+    poly = np.zeros_like(m, np.uint8)
+    cv2.fillPoly(poly, [np.array(SHIP, np.int32)], 1)
+    for _ in range(3):
+        hole |= ndimage.binary_dilation(hole) & (lum < 45) & poly.astype(bool) & (yy < 170)
     a, b, c_, d = WAKE
     wake = np.zeros_like(m)
     wake[b:d, a:c_] = True
@@ -175,7 +181,13 @@ def turn_ship(img):
     source[:, 200:] = True
     source &= ~warm & ~hole & ~placed & ~wake & ~cone
     source &= ~ndimage.binary_dilation(cone, iterations=3)
-    out = edits.patch_fill(out, rest, source | (wake & ~foam & ~hole & ~placed), half=3, row_window=6,
+    # the lavender cloud rims of the sky left of her: the sky round her is navy with dark strokes, and a lit rim copied
+    # in floats there as a purple speck (round 12)
+    source &= ~((lum > 100) & (yy < 170))
+    # where she is laid back in is filled too, then drawn over: those pixels still hold the old picture (her old
+    # rigging, where the two overlap), and a patch matched against them carries the old ship on into the sky as a
+    # dark scrap (round 12: by the turned main topmast)
+    out = edits.patch_fill(out, rest | placed, source | (wake & ~foam & ~hole & ~placed), half=3, row_window=6,
                            same_row=lambda y: 176 <= y <= 206)
     out[ys + DROP, cx2 - xs] = img[ys, xs]
     fy, fx = np.nonzero(foam_new & ~placed)
@@ -200,7 +212,7 @@ ending, ending_filled, ending_kept = turn_ship(end)
 ending_ignore = ndimage.binary_dilation(ending_kept, iterations=2)
 _bad = edits.seam_report(ending, ending_filled, ignore=ending_ignore)
 if _bad:
-    sys.exit(f'build_room.py: the win card\'s fill shows a seam or a box: {_bad}')
+    sys.exit(f'build_room.py: the win card\'s fill shows a seam, a box or residue: {_bad}')
 save(ending, 'ending')
 # the filled pixels and the ones the check leaves out, for make.py check to run it again on the shipped card
 np.save(os.path.join(SCN, 'backgrounds/source/ending_holes.npy'), np.stack([ending_filled, ending_ignore]))

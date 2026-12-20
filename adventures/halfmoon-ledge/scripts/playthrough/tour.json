@@ -4701,7 +4701,7 @@
     "until_end_card": true,
     "expect": {
       "game_over": "win",
-      "reason": "She was in the white water when the light found her."
+      "reason": "She'd been in the white water when the light found her."
     }
   }
 ]

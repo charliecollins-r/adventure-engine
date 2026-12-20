@@ -363,12 +363,12 @@ GULL = [['K.............K',                                               # wing
          '....WWgWgWW....',
          '......WKW......',
          '...............'],
-        ['...............',                                               # level
+        ['...............',                                               # level, the tips dipped a pixel
+         '...............',                                               # (round 12: a straight line read as rain)
          '...............',
          '...............',
-         '...............',
-         'KWWWWWgWgWWWWWK',
-         '......WKW......',
+         '.WWWWWgWgWWWWW.',
+         'K.....WKW.....K',
          '...............'],
         ['...............',                                               # wings down
          '...............',
@@ -378,7 +378,7 @@ GULL = [['K.............K',                                               # wing
          '.WWW..WKW..WWW.',
          'KK...........KK']]
 GULL_FAR = [['K.........K', '.W.......W.', '..WW...WW..', '....WgW....', '.....K.....', '...........'],
-            ['...........', '...........', '...........', 'KWWWWgWWWWK', '.....K.....', '...........'],
+            ['...........', '...........', '...........', '.WWWWgWWWW.', 'K....K....K', '...........'],
             ['...........', '...........', '...........', '..WWWgWWW..', '.W...K...W.', 'K.........K']]
 def gulls():
     """Two gulls hanging on the gale in place: wings working (up, level, down, level), each lifted and dropped a pixel

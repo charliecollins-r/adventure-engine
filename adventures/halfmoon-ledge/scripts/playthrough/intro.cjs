@@ -43,9 +43,9 @@ const plays = (p) => p.evaluate(() => window.__plays.map((x) => x.src));
       if (OUT) await p.screenshot({ path: `${OUT}/${name}.png` });
       if (name === 'intro_1_lit') check(/coast of Maine, November 1891/.test(await text(p)), 'the place and year are on screen');
       if (name === 'intro_2_keeper') check(/Amos Pell has kept the light/.test(await text(p)), 'the keeper is named');
-      if (name === 'intro_3_dark') check(/dozed off halfway/.test(await text(p)), 'what went wrong is said');
-      // the caption shows when the line before it has been said (its voice's own length), so wait for it rather than
-      // look at one moment (round 10: a fixed 19.4 s missed it on a slower voice start)
+      // a caption shows when the line before it has been said (its voice's own length), so wait for it rather than
+      // look at one moment (round 10: a fixed 19.4 s missed the fourth on a slower voice start; round 12: 15.6 s the third)
+      if (name === 'intro_3_dark') check(await waitFor(p, () => /dozed off halfway/.test(document.body.innerText), 3500), 'what went wrong is said');
       if (name === 'intro_4_schooner') check(await waitFor(p, () => /did not wait up for him/.test(document.body.innerText), 6000), 'the light out is said');
     }
     // the game begins as the last scene cuts (about 0.2 s before the intro unmounts): that is the landing, not "under"

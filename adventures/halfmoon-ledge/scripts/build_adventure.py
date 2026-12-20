@@ -268,13 +268,16 @@ WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning
 
 # ── the ending: at the lamp, on screen, then the opening's shot answered, then the card ───────────────────────────
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
-               epilogue=[{'when': [F('schooner_4')], 'text': "She was in the white water when the light found her. I heard her bell as she went about."},
-                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She came near enough that I heard her bell as she went about."},
-                         {'when': [NF('schooner_3')], 'text': "She never knew how near she came."},
+               # the parts look back from the morning of his voiced line, in time order (round 12: 'that night too'
+               # straight after 'In the morning' read as a jump back): her bell in the night, the cat since midnight,
+               # then the next night's letter; all unvoiced, so rewording costs no take
+               epilogue=[{'when': [F('schooner_4')], 'text': "She'd been in the white water when the light found her. I'd heard her bell as she went about."},
+                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She'd come near enough that I'd heard her bell as she went about."},
+                         {'when': [NF('schooner_3')], 'text': "She never knew how near she'd come."},
+                         {'text': "Commodore had been back on the wick box since midnight."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
-                         {'text': "I wrote my brother that night too, about the Mary Pell's cat and a schooner that "
+                         {'text': "I wrote my brother the next night, about the Mary Pell's cat and a schooner that "
                                   "turned. That letter I finished."},
-                         {'text': "Commodore was back on the wick box by midnight."},
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card)
                          NARR(*WIN_NARRATOR, narrator=True)],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))

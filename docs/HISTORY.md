@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: The Light at Halfmoon Ledge, round 12's fixes
+
+Round 12 scored 9.00, all six reviewers ready (`reviews/halfmoon-ledge/round-12.json`, dashboard rows hm-r12-01..06). Its agent fixes, 1-5; the revoice and the music (6) are the owner's, and the fog-bell house was left for later. No Gemini call, no ElevenLabs credits.
+
+- **The old ship's scrap, gone from the win card's sky (hm-r12-01).** `build_room.py` filled the turned schooner's old place while her pixels still stood where she is laid back in, so `patch_fill` matched against them and copied a dark scrap of her rigging into the plain sky (about x 1490-1590, y 380-470 at 1920) and a lavender cloud rim into the navy. Her old and new places are now filled together before she is drawn, a stray rigging pixel outside her outline is grown into the hole, and light cloud rims are left out of the source. Checked at 200%. The card's cover (`covers/cover.webp`) is redrawn too: the committed one still had the beam's slope from before round 11.
+- **A residue pass in `seam_report` (hm-r12-03).** `advkit.edits.seam_report` now also reports `residue`: an 8-connected blob of fill pixels beyond the ring's 2nd-98th percentile on its rows, at least 10 pixels, whose own surroundings in the fill are flat (88% within 4 of their median) and which steps 12 or more from them. On the old card it names the dark scrap and the lavender speck; the intro skies (flatness at most 0.73) and the new card report nothing. Four tests; `make.py check` fails on a finding.
+- **The win card reads in time order (hm-r12-02).** Its unvoiced epilogue parts are written looking back ("She'd been in the white water…", "Commodore had been back on the wick box since midnight.", then the letter to his brother "the next night"); the voiced reason and the narrator's close are unchanged (checked against `audio/voice/voices.json`). The tour's `win-white-water` expect follows.
+- **No gull frame reads as rain (hm-r12-05).** The level wing frame of both gulls has its tips dipped a pixel (`build_idle_life.py`).
+- **Each room's footsteps in the audio facts (hm-r12-04).** `tools/playthrough/audio_facts.py` lists `walk_area.footsteps` and each variant floor's, with the room named (a test in `tools/test/audio-facts.test.mjs`).
+- `intro.cjs` waits for the third caption instead of reading it at 15.6 s (it missed once on a slow voice start, as the fourth did in round 10).
+
+Checks: the validator `--showcase --strict` (0/0), `make.py check --strict` (no seams or residue in 3 pictures, no drift), route-check (40 steps, a win), play.cjs, the tour (42 stops), intro.cjs, `pytest tools/advkit/tests/test_edits.py` (25), the audio-facts tests (4), test-starts up to date. No logic changed, so no new proof.
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 11's fixes
 
 Round 11 scored 8.80 (`reviews/halfmoon-ledge/round-11.json`, dashboard rows hm-r11-01..08). Its agent fixes, 1-6; the revoice (7) and the music (8) are the owner's. No Gemini call, no ElevenLabs credits.
