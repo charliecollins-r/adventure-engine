@@ -80,7 +80,9 @@
         "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
         "orchids": "high on the tree past the boulder: her Hand declines to pick them, from the path",
         "snake": "she keeps the whole heap between her and the snake: the rap comes from the near end",
-        "arrive:fig:286,562": "the floor's far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path"
+        "arrive:fig:286,562": "the floor's far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path",
+        "arrive:falls:756,518": "the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots",
+        "arrive:pool:380,640": "the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots"
       },
       "stand_spot_cut": true,
       "opening": {
@@ -21732,8 +21734,8 @@
                   "type": "set_view",
                   "view": "aguada",
                   "at": {
-                    "x": 676,
-                    "y": 574
+                    "x": 540,
+                    "y": 600
                   }
                 }
               ]
@@ -21764,8 +21766,8 @@
                   "type": "set_view",
                   "view": "aguada",
                   "at": {
-                    "x": 676,
-                    "y": 574
+                    "x": 540,
+                    "y": 600
                   }
                 }
               ]

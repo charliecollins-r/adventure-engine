@@ -1742,6 +1742,40 @@ test('stand spot (e): an arrival at the foot of something cut from the floor (op
   assert.ok(!check(sc).some((w) => /cut out of the floor/.test(w)));
 });
 
+test('stand spot (e): the cut reach is a fifth of his drawn height there, not a fixed 24 units', async () => {
+  const { atFootOfCut, cutReach, check } = await import('../lint/stand-spot.mjs');
+  const area = { floor: [[100, 400], [300, 400], [300, 540], [400, 540], [400, 400], [800, 400], [800, 700], [100, 700]] };
+  assert.equal(atFootOfCut(area, { x: 350, y: 580 }), false);           // 40 units below: past a fixed 24
+  const sc = clone(BASE);
+  sc.character = { x: 500, y: 600, sprite_sets: { idle: { frame_width: 40, frame_height: 87, scale: 2 } } };
+  sc.views[1].walk_area = area; sc.views[1].character = { x: 500, y: 600 };
+  const n = cutReach(sc, sc.views[1], { x: 350, y: 580 });
+  assert.ok(Math.abs(n - 0.2 * 87 * 2 / 0.75) < 1e-9, String(n));      // 46.4 units for a 232-unit figure
+  assert.equal(atFootOfCut(area, { x: 350, y: 580 }, n), true);
+  sc.metadata.lint = { stand_spot_cut: true };
+  sc.objects[0].interactions[0].then = [{ type: 'set_view', view: 'yard', at: { x: 350, y: 580 } }];
+  assert.ok(check(sc).some((w) => /1 arrival spot\(s\) put his feet within 46 units below the foot of something cut/.test(w)), check(sc).join('\n'));
+});
+
+test('stand spot (f): an arrival inside a floor zone that an event reads to kill him', async () => {
+  const { check, deathZoneFlags } = await import('../lint/stand-spot.mjs');
+  const sc = clone(BASE);
+  sc.character = { x: 500, y: 600, sprite_sets: {} };
+  sc.views[1].walk_area = { floor: [[100, 400], [800, 400], [800, 700], [100, 700]],
+    zones: [{ flag: 'bank', value: 'west', region: [[100, 540], [500, 540], [500, 580], [100, 580]] }] };
+  sc.views[1].character = { x: 500, y: 650 };
+  sc.events = [{ id: 'strike', trigger: { type: 'all_of', conditions: [{ type: 'view_is', view: 'yard' }, { type: 'flag_is', flag: 'bank', value: 'west' }] },
+    effects: [{ type: 'play_pose', steps: [], then: [{ type: 'game_over', result: 'lose', reason: 'Eaten.' }] }] }];
+  assert.deepEqual([...deathZoneFlags(sc)], ['bank=west']);
+  sc.objects[0].interactions[0].then = [{ type: 'set_view', view: 'yard', at: { x: 300, y: 560 } }];
+  assert.ok(check(sc).some((w) => /1 arrival spot\(s\) put him inside a floor zone .* in bank=west/.test(w)), check(sc).join('\n'));
+  sc.objects[0].interactions[0].then = [{ type: 'set_view', view: 'yard', at: { x: 300, y: 600 } }];   // below the bank
+  assert.ok(!check(sc).some((w) => /inside a floor zone/.test(w)));
+  sc.objects[0].interactions[0].then = [{ type: 'set_view', view: 'yard', at: { x: 300, y: 560 } }];
+  sc.events[0].effects = [{ type: 'message', text: 'Careful.' }];                                          // a warning only
+  assert.ok(!check(sc).some((w) => /inside a floor zone/.test(w)));
+});
+
 test('the opening row: a FAIL is a warning, unless opening_legacy; opening sets its own bounds with a reason', async () => {
   const { openingRow } = await import('../lint/showcase-checklist.mjs');
   const sc = clone(BASE);

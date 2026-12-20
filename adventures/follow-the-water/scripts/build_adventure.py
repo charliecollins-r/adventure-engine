@@ -1522,7 +1522,7 @@ hill_objs = [
     ], look_range=False),
     exit_obj('hill_down', 'Down the steps', 'The old stair going back down to the water.', (90, 430, 190, 150),
              (308, 576, 'left'), [SAY("Back down and along the wall while it's still nosing round the far end."),
-                                  *FADE([VIEW('aguada', at=CROSS_FROM)])]),
+                                  *FADE([VIEW('aguada', at=(540, 600))])]),   # on the path, off the bank's zone
 ]
 
 for o in aguada_objs:
@@ -2434,7 +2434,9 @@ adventure = {
                  'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'orchids': 'high on the tree past the boulder: her Hand declines to pick them, from the path',
                                 'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end',
-                                'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path'},
+                                'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path',
+                                'arrive:falls:756,518': 'the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots',
+                                'arrive:pool:380,640': 'the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots'},
                  # round 11: an arrival at the foot of something cut from the floor (Don Tito's fire stones) warns
                  'stand_spot_cut': True,
                  # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
