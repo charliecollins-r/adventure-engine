@@ -24,6 +24,8 @@ def _engine_root():
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 import sfx, chiptune
+sys.path.insert(0, HERE)
+import morse
 
 A = os.path.join(SCN, 'audio')
 os.makedirs(os.path.join(A, 'steps'), exist_ok=True)
@@ -95,6 +97,19 @@ def taps(pattern, unit=0.16):
             continue
         parts.append((tap(1.0, 1.2 if c == 'L' else 0.5) * (1.0 if c == 'L' else 0.8), t0, 1.0))
         t0 += unit * (4 if c == 'L' else 2)
+    return mix(t0 + 1.2, *parts)
+
+
+MORSE_UNIT = 0.1    # build_adventure.py's MORSE_UNIT: the hammer pose and these taps keep the same time
+
+
+def morse_taps(word, unit=MORSE_UNIT):
+    """A word in Morse on the hull (scripts/morse.py), each mark a tap_short or tap_long where the pose strikes."""
+    parts, t0 = [], 0.0
+    for kind, n in morse.timeline(word):
+        if kind in ('dot', 'dash'):
+            parts.append((tap(1.0, 1.2 if kind == 'dash' else 0.5) * (1.0 if kind == 'dash' else 0.8), t0, 1.0))
+        t0 += unit * n
     return mix(t0 + 1.2, *parts)
 
 
@@ -197,7 +212,7 @@ def boot_step(variant):
 # the effects, each where it happens
 FX = [
     ('funnel_bell', wet(bell(), 2400), -18), ('tap', wet(taps('SSS'), 2600), -19),
-    ('tap_who', wet(taps('SLL S'), 2600), -19), ('tap_name', wet(taps('LLL SS'), 2600), -19),
+    ('tap_name', wet(morse_taps('MARCHAND'), 2600), -19),     # her answer, when she can't stand and strike
     ('tap_long', wet(tap(1.0, 1.2), 2600), -19), ('tap_short', wet(tap(1.0, 0.5), 2600), -19),
     ('clamp', wet(sfx.clank(1.2), 2000), -19), ('clang', wet(sfx.clank(0.7, 1.2), 1600), -18),
     ('cut', rasp_cut(), -20), ('hiss', hiss(), -21), ('helmet_hiss', wet(hiss(1.8), 4000), -21),

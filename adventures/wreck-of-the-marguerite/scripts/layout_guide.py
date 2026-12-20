@@ -225,11 +225,33 @@ def float_sheet():
     return g.save('ref_layout_float.png')
 
 
+def strike_sheet():
+    """16:9, three side-on figures facing right (round 9: the stern climax's answer tapped on the hull plating, side-on
+    toward Sully): the hammer raised high behind her helmet, half-way down, and struck straight out ahead at chest
+    height, as on a wall in front of her. Each near hand holds the hammer, drawn as a dark stick with its head across
+    the end."""
+    g = G(480, 270)
+    base = 206
+    for x, (up, lo), (hand_ang, ln) in ((100, (196, 214), (262, 13)), (240, (120, 140), (160, 13)),
+                                        (380, (84, 88), (168, 13))):
+        g.side(x, base, (12, 4, -12, -8), (up, lo, -4, -4))
+        hip = (x, base - 41)
+        sh = pt(hip, 180, 28)
+        hand = pt(pt(sh, up, 14), lo, 13)
+        tip = pt(hand, hand_ang, ln)
+        g.line(hand, tip, (30, 30, 30), 2)
+        a, b = pt(tip, hand_ang + 90, 4), pt(tip, hand_ang - 90, 4)
+        g.line(a, b, (30, 30, 30), 4)
+    return g.save('ref_layout_strike.png')
+
+
 if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['deaths']:
         print(deaths_sheet())
     elif sys.argv[1:] == ['float']:
         print(float_sheet())
+    elif sys.argv[1:] == ['strike']:
+        print(strike_sheet())
     else:
         print(ida_sheet(), poses_sheet(), deaths_sheet())

@@ -31,6 +31,7 @@ import json
 from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
+import morse
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
@@ -230,8 +231,9 @@ character = {
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
         'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
-        # the hammer raised (round 8): the climax's answer tapped on her where she stands, facing Sully
-        'hammer_tap': S('ida_hammer_tap'),
+        # the hammer on the hull, side-on (round 9, ida_strike.png): raised behind her helmet, half-way, the blow;
+        # the climax's answer struck in Morse on the plating where she stands, facing it
+        **{f'strike_{n}': S(f'ida_strike_{n}') for n in ('up', 'mid', 'hit')},
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
@@ -762,7 +764,7 @@ funnel_objs = [
 # ── the stern: the screws, the Corbetts' line, and at dusk their charge ─────────────────────────────────────────
 # The climax staged beat by beat (round 7: the charge used to vanish and Sully stand pointing before the first line
 # said he froze): what a beat says happens in that beat. STOP: he turns his helmet toward her hammer (`sully_turn`);
-# W-H-O: back to the plates with his own hammer (the tap on `sully_charge`); her answer; then, after "A long time,
+# W-H-O: his own hammer on the plates, still turned to her (`sully_tap`, each tap a frame with its sound); then, after "A long time,
 # nothing", he stands and points up the line while the crate rises off her plates along the Corbetts' line and out of
 # sight. Each deed is a beat at its mark in the recorded line (`at_voice`, audio/voice/marks.json: the pause before
 # "He turns", "dot dash dash", "Then Sully lifts"), so it lands on its words, never before them. One list, used by
@@ -771,32 +773,79 @@ funnel_objs = [
 # the charge on her plates after it was lifted.
 CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
 MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))     # marks inside recorded lines (audio/voice/marks.json)
-# Round 8: she faces Sully through it (side-on: with no mouth to move, a side facing keeps her turned to him) and
-# taps her answer with the hammer raised, on screen (her own `hammer_tap` set, on her where she stands, booted at the
-# stern only: afloat or anywhere else the beat is the sound and the line alone).
-TAP_NAME_S = 4.3      # audio/tap_name.mp3 is 4.28 s
+# Round 8: she faces Sully through it (side-on: with no mouth to move, a side facing keeps her turned to him). Round 9:
+# she strikes her answer on the plating in Morse, on screen and side-on (her own `strike_*` sets, on her where she
+# stands, booted at the stern only: afloat or anywhere else the beat is the sound and the line alone): each mark the
+# blow held for its length with its tap, the hammer half-way between the marks of a letter and raised between letters
+# (scripts/morse.py; audio/tap_name.mp3 is the same taps at the same unit, make_audio.py). Sully answers W-H-O the
+# same way: `sully_tap` steps through his lifted and struck frames by a sequence built from the code, a sound on each
+# struck frame, so his taps can't drift from his picture.
+MORSE_UNIT = 0.1      # seconds a unit: make_audio.py's MORSE_UNIT
+
+
+def strike_steps(word, unit=MORSE_UNIT):
+    """play_pose steps that strike `word` in Morse: lift the hammer, then each mark and gap in turn."""
+    steps = [{'sprite_set': 'strike_mid', 'seconds': 0.15}, {'sprite_set': 'strike_up', 'seconds': 0.25}]
+    for kind, n in morse.timeline(word):
+        if kind in ('dot', 'dash'):
+            steps.append({'sprite_set': 'strike_hit', 'seconds': round(n * unit, 3),
+                          'sound': 'audio/tap_short.mp3' if kind == 'dot' else 'audio/tap_long.mp3'})
+        else:
+            steps.append({'sprite_set': 'strike_mid' if kind == 'gap' else 'strike_up', 'seconds': round(n * unit, 3)})
+    steps.append({'sprite_set': 'strike_mid', 'seconds': 0.2})
+    return steps
+
+
+SULLY_UNIT = 0.14     # his taps, a little slower than hers: W-H-O over "dot dash dash. Four dots. Three dashes."
+
+
+def tap_sprite(word, unit=SULLY_UNIT):
+    """sully_tap's sprite: frame 0 the hammer lifted, 1 struck for a dot, 2 (the same picture) struck for a dash, a
+    frame a unit, played once and held lifted; frame_sounds sound each tap as its frame shows."""
+    seq = [0]
+    for kind, n in morse.timeline(word):
+        seq += [{'dot': 1, 'dash': 2}.get(kind, 0)] * n
+    seq.append(0)
+    return S('sully_tap', pass_through=True, frame_rate=round(1 / unit, 3), loop=False, sequence=seq,
+             frame_sounds={'1': 'audio/tap_short.mp3', '2': 'audio/tap_long.mp3'})
+
+
+ANSWER = "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."
+
+
+def after_answer(**first):
+    """The beats after her answer: a long nothing, Sully lifting the charge off her plates and pointing up the line,
+    Teo on the speaking line, her reply. `first` times the first beat: after her line's voice when it is a beat of the
+    same sequence, or a pause after the strike when it is the strike's `then` (round 9: the next line waits for the
+    strike to end, so a slow machine's longer pose never runs under Sully's beat)."""
+    return [BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
+                     "asleep, and points up the line. Go on, girl."), **first),
+            BEAT(HIDE('sully_charge'), SHOW('sully_point'),
+                 MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
+                 at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
+            BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?"),
+                 after_voice=True, wait=1.0),
+            BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6)]
+
+
 MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
              IF([INV('stern'), NF('afloat')], [SET_CHAR(facing='right')]),
              SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.")),
                  BEAT(HIDE('sully_charge'), SHOW('sully_turn'), at_voice=MARK('ida_2bf7ffe0', 'He turns')),
                  BEAT(SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
                           "dashes. W, H, O."), after_voice=True, wait=0.8),
-                 BEAT(HIDE('sully_turn'), SHOW('sully_charge'), *SFX('tap_who'),
-                      at_voice=MARK('ida_bacad57d', 'dot dash dash')),
-                 BEAT(IF([INV('stern'), NF('afloat')],
-                         [{'type': 'play_pose', 'steps': [{'sprite_set': 'hammer_tap', 'seconds': TAP_NAME_S,
-                                                           'sound': 'audio/tap_name.mp3'}],
-                           'then': [SET_CHAR(facing='right')]}], SFX('tap_name')),
-                      SAY("I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."),
+                 BEAT(HIDE('sully_turn'), SHOW('sully_tap'), at_voice=MARK('ida_bacad57d', 'dot dash dash')),
+                 BEAT(HIDE('sully_tap'), SHOW('sully_charge'),
+                      IF([INV('stern'), NF('afloat')],
+                         # booted at the stern: she strikes it on the plating, and the rest follows the strike
+                         [SET_CHAR(facing='right'),     # toward the plating and Sully, whatever she faced since
+                          {'type': 'play_pose', 'steps': strike_steps('MARCHAND'),
+                           'then': [SET_CHAR(facing='right'), SEQ(*after_answer(wait=2.5), in_view=False)]},
+                          SAY(ANSWER)],
+                         # afloat or elsewhere: the taps alone, the rest after her line
+                         [*SFX('tap_name'), SEQ(BEAT(SAY(ANSWER)), *after_answer(after_voice=True, wait=2.0),
+                                                in_view=False)]),
                       after_voice=True, wait=0.8),
-                 BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
-                          "asleep, and points up the line. Go on, girl."), after_voice=True, wait=2.0),
-                 BEAT(HIDE('sully_charge'), SHOW('sully_point'),
-                      MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
-                      at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
-                 BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?"),
-                      after_voice=True, wait=1.0),
-                 BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6),
                  in_view=False)]
 CHARGE_GRAB = HAZARD('charge_warned',
                      [SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
@@ -850,6 +899,7 @@ stern_objs = [
     ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
     prop('sully_charge', 'Sully Corbett', 640, 600, S('sully_charge', pass_through=True), visible=False),
     prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
+    prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
              (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
@@ -2578,7 +2628,7 @@ adventure = {
                  # round 8: design.md's opening section checked against intro_scenes (scenes, lines, about N s)
                  'design_opening': True,
                  # round 8: a deed told in her words over a sound with nothing on her shows it (the climax's taps
-                 # now play her hammer_tap set); these two show the deed on the thing she does it to instead
+                 # now play her strike sets); these two show the deed on the thing she does it to instead
                  'told_deed': {'ghost_net': "afloat at the net she has no cutting frames; the cut net sags and "
                                             "drifts off along the hull on screen (move_object)",
                                'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},

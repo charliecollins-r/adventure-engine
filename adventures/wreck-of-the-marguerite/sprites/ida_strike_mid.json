@@ -1,7 +1,7 @@
 {
-  "file": "sprites/ida_hammer_tap.png",
-  "frame_width": 51,
-  "frame_height": 89,
+  "file": "sprites/ida_strike_mid.png",
+  "frame_width": 82,
+  "frame_height": 94,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
@@ -13,8 +13,8 @@
     "hose": [
       [
         [
-          20,
-          11
+          37,
+          12
         ]
       ]
     ]

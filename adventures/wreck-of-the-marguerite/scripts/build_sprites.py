@@ -13,6 +13,8 @@ sprite pixel is one room pixel at `scale: 2.0` (the method of Follow the Water's
                                      hammer, spanner, reach, on the line, floating front and 3/4, slumped; Sully
                                      walking (two), at the charge, pointing up; Teo at the pump (two), talking; Odile
                                      sitting, with Pomme; Teo's and Odile's portraits
+    sprites/raw/ida_strike.png       Ida side-on with the hammer: raised, half-way, the blow (prompts/ida_strike.txt,
+                                     refs ref_layout_strike.png from layout_guide.py strike; round 9)
     sprites/raw/sea_life.png         the grouper (three), the lamp, a turtle (two), an eagle ray (two) (its Sully
                                      figures are no longer read)
     sprites/raw/boats.png            the liner lit, the liner (darkened here), the Varga launch, the Corbett launch
@@ -26,10 +28,11 @@ by their distance from the blue around each pixel, and blue-dominant pixels are 
 Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_adventure.py:
     sprites/ida_idle.png (2 cols: still, breath; rows down, right, up), ida_walk.png (4 cols; right, down, up),
     ida_float.png (2 cols) and ida_swim.png (6 cols: one stroke), each with per-frame hose anchors; ida_collapse,
-    ida_sink, ida_lift, ida_settle, ida_<pose>.png, ida_hammer_tap.png (the hammer pose mirrored to face right: a
-    sprite set, the climax's answer tapped where she stands), sprites/ida.json (stride, chest points)
+    ida_sink, ida_lift, ida_settle, ida_<pose>.png, ida_strike_up/mid/hit.png (round 9, from ida_strike.png: her
+    side-on hammer blow, the climax's answer struck on the plating), sprites/ida.json (stride, chest points)
     sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
-    sprites/sully.png (walk), sully_charge.png, sully_turn.png (his helmet turned to her hammer), sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
+    sprites/sully.png (walk), sully_charge.png, sully_turn.png (his helmet turned to her hammer), sully_tap.png (his
+        hammer lifted, then down: the climax's W-H-O), sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
     sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
     sprites/prop_<name>.png   props read small from the icons' art (the basket, Pomme in the bunk, the tin, ...)
     sprites/bubbles.png, fish.png, edison_cylinder.png   small life drawn here pixel by pixel (the last: Anton's
@@ -488,10 +491,37 @@ for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
-# the hammer raised, as one of her own sets (round 8: the climax's answer tapped where she stands, facing Sully): the
-# pose cell mirrored so the sheet faces right, the side the engine mirrors for left
-TAP = [[np.ascontiguousarray(c[:, ::-1]) for c in S.cells([pose['hammer']], anchor='feet', pad=1)[0]]]
-save(TAP, 'ida_hammer_tap', frame_rate=0, directions=['right'], anchors=hoses(TAP[0]))
+# the hammer on the hull, side-on (round 9: the round 8 answer was the kneeling hammer pose mirrored, tapping away
+# from the plates). ida_strike.png (prompts/ida_strike.txt, laid out by layout_guide.py strike) draws her standing
+# side-on facing right: the hammer raised behind her helmet, half-way down, the blow straight out at chest height. It
+# was drawn bigger than her sheet: read so its helmet is as wide as her side idle's. Each frame sits in one cell with
+# her idle side frame's helmet column and feet, so a pose that starts from her standing frame never jumps.
+ST_RGB, STP = figures('sprites/raw/ida_strike.png', 1200, row_height=None, pure=True, group=4)
+assert len(STP) == 3, len(STP)
+STP = sorted(STP, key=lambda p: p[0][1].start)
+k_st = GRID * float(np.median([copper_w(read(ST_RGB, p, GRID)) for p in STP])) / copper_w(stand)
+STRIKE = [S.crop_to_content(read(ST_RGB, p, k_st)) for p in STP]        # raised, half-way, the blow
+HX_OFF = hose(stand)[0] - W / 2                 # her helmet's column off the cell's middle, side-on (the feet point)
+
+
+def by_helmet(frames):
+    """Frames in one even-width cell, feet on its bottom row, each helmet at HX_OFF from the middle column."""
+    feet = [int(np.nonzero(f[..., 3].any(1))[0].max()) for f in frames]
+    xs = [hose(f)[0] for f in frames]
+    half = int(np.ceil(max(max(x - HX_OFF, f.shape[1] - (x - HX_OFF)) for f, x in zip(frames, xs)))) + 1
+    hgt = max(feet) + 2
+    out = []
+    for f, x, fy in zip(frames, xs, feet):
+        c = np.zeros((hgt, 2 * half, 4), np.uint8)
+        S.paste(c, f, int(round(half + HX_OFF - x)), hgt - 1 - fy)
+        out.append(c)
+    return out
+
+
+STRIKE_C = by_helmet(STRIKE)
+print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall (idle side {idle_side.shape[0]})')
+for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
+    save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
 
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
@@ -660,11 +690,12 @@ save([sc[2]], 'sully_charge', frame_rate=0)
 save([sc[3]], 'sully_point', frame_rate=0)
 
 
-def turn_helmet(cell):
-    """Round 7 (the stern climax, beat by beat): Sully kneeling at the charge with his helmet turned toward the
-    sound of her hammer. The helmet's band (its green copper, one helmet tall from its top, a pixel round it) is
-    mirrored where it sits, so the faceplate looks back over his shoulder toward Ida and the hose swings behind;
-    the body, hands and crate stay as drawn."""
+def turn_helmet(cell, shift=6, lift=1):
+    """Sully kneeling at the charge with his helmet turned toward the sound of her hammer (Ida is on his left). The
+    helmet's band (its green copper, one helmet tall from its top, a pixel round it) is mirrored where it sits, so the
+    hose swings behind; then the faceplate (round 9: mirroring alone moved almost nothing, the helmet is nearly
+    symmetric) is lifted off, the hole filled with the helmet's own lit green, and set back `shift` pixels toward her
+    and `lift` up: his window looks left and a little up from the crate. The body, hands and crate stay as drawn."""
     a = cell[..., 3] > 0
     r, g, b = (cell[..., i].astype(int) for i in range(3))
     green = a & (g > r + 15) & (g > b - 10)
@@ -676,10 +707,78 @@ def turn_helmet(cell):
     x0, x1 = int(xs.min()) - 1, int(xs.max()) + 2
     out = cell.copy()
     out[y0:y1, x0:x1] = cell[y0:y1, x0:x1][:, ::-1]
-    return out
+    # the faceplate: the round window in the middle of the helmet's front (the band's middle column, a little below
+    # its middle row; measured by eye on the charge frame: 5.6 pixels round in a 34-pixel helmet)
+    cx, cy = (x0 + x1) / 2, y0 + 0.52 * (y1 - y0)
+    rad = 0.17 * (x1 - x0)
+    print(f"  sully_turn: faceplate at {cx:.1f},{cy:.1f} r {rad:.1f}, helmet x {x0}..{x1} y {y0}..{y1}")
+    H_, W_ = a.shape
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    disc = ((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2) <= rad * rad
+    hel = green.copy()
+    hel[:y0] = hel[y1:] = False
+    tones = out[hel & ~disc][..., :3]
+    tones = tones[tones[:, 1].astype(int) > tones[:, 2].astype(int) + 8]     # the copper's greens (no port glass)
+    tones = tones[np.argsort(tones.astype(int).sum(1))]
+    res = out.copy()
+    on = disc & (out[..., 3] > 0)
+    oy = np.nonzero(on)[0]
+    for y, x in zip(*np.nonzero(on)):      # the dome lit from above: a lighter green at the top, darker below
+        k = (y - oy.min()) / max(1, oy.max() - oy.min())
+        res[y, x, :3] = tones[int(len(tones) * (0.85 - 0.4 * k))]
+    for y, x in zip(*np.nonzero(on)):
+        if 0 <= y - lift < H_ and 0 <= x - shift < W_:
+            res[y - lift, x - shift] = out[y, x]
+    return res
 
 
-save([turn_helmet(sc[2])], 'sully_turn', frame_rate=0)
+SULLY_TURN = turn_helmet(sc[2])
+save([SULLY_TURN], 'sully_turn', frame_rate=0)
+
+# His answer on the plates (round 9: it was only a sound): two frames, the hammer lifted in his free hand and the hammer
+# down on the plate beside the crate, from the turned frame (he taps looking at her). The cell grows the same on both
+# sides and at the top, so his feet point stays put. The climax plays it as a `sprite.sequence` timed from the Morse
+# for W-H-O (scripts/morse.py), frame 1 a dot's tap and frame 2 (the same picture) a dash's, each with its sound.
+OUTL, WOOD, WOOD_D = (20, 22, 34), (114, 80, 81), (74, 48, 46)
+STEEL, STEEL_L = (110, 120, 119), (144, 148, 149)
+
+
+def sully_tap(cell, pad=8):
+    """[lifted, down, down] from the turned frame. His free hand (the right one, over the crate's far corner, at
+    HAND in the charge frame) rises four pixels with the hammer's handle standing up out of the fist and its head
+    across the top; then the fist is back where it was drawn and the hammer points down past the crate's corner
+    onto the plate."""
+    c = np.pad(cell, ((pad, 0), (pad, pad), (0, 0)))
+    x0, x1, y0, y1 = (v + pad for v in HAND)
+
+    def put(img, pts, x, y):
+        for dx, dy, col in pts:
+            if 0 <= y + dy < img.shape[0] and 0 <= x + dx < img.shape[1]:
+                img[y + dy, x + dx] = (*col, 255)
+
+    up = c.copy()
+    hand = c[y0:y1, x0:x1].copy()
+    m = hand[..., 3] > 0
+    up[y0:y1, x0:x1][m] = 0
+    up[y0 - 4:y1 - 4, x0:x1][m] = hand[m]
+    fx, fy = x0 + 5, y0 - 4                          # the top of the lifted fist: the handle stands up out of it
+    lifted = [(dx, -dy, WOOD if dx == 0 else WOOD_D) for dy in range(1, 6) for dx in (0, 1)]
+    lifted += [(dx, dy, OUTL) for dx in range(-3, 6) for dy in (-9, -6)] + [(dx, dy, OUTL) for dx in (-3, 5) for dy in (-8, -7)]
+    lifted += [(dx, -8, STEEL_L) for dx in range(-2, 5)] + [(dx, -7, STEEL) for dx in range(-2, 5)]
+    put(up, lifted, fx, fy)
+    hit = c.copy()
+    fx, fy = x1 - 1, y1 - 3                          # the fist's lower front: the handle runs down and out from it
+    down = [(1, 1, WOOD), (2, 2, WOOD), (3, 3, WOOD), (2, 1, WOOD_D), (3, 2, WOOD_D), (4, 3, WOOD_D)]
+    head = [(x, y) for x in range(3, 8) for y in range(4, 7)]
+    down += [(x, y, OUTL) for x in range(2, 9) for y in range(3, 8) if (x, y) not in head and (x, y) not in
+             ((2, 3), (3, 3), (4, 3), (8, 3), (2, 7), (8, 7))]
+    down += [(x, 4, STEEL_L) for x in range(5, 8)] + [(x, y, STEEL) for x in range(3, 8) for y in (5, 6)] + [(3, 4, STEEL), (4, 4, STEEL)]
+    put(hit, down, fx, fy)
+    return [up, hit, hit]
+
+
+HAND = (40, 49, 66, 73)       # his free hand's box in the charge frame (x0, x1, y0, y1), measured on the sheet
+save(sully_tap(SULLY_TURN), 'sully_tap', frame_rate=0)
 
 # ── the sea's creatures ─────────────────────────────────────────────────────────────────────────────────────────
 sl_rgb, sl = figures('sprites/raw/sea_life.png', 1500, row_height=260, group=3)

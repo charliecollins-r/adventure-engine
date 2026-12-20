@@ -32,6 +32,7 @@ USE = {
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
     "boiler_ledge": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)",
     "ida_float": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py",
+    "ida_strike": "round 9: Ida side-on with the hammer (raised behind her helmet, half-way, the blow straight out), laid out by layout_guide.py strike and read by build_sprites.py into her strike_up/mid/hit sets: the climax's answer struck in Morse on the stern's plating",
     "ida_deaths": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py",
     "tenants": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the lobster and turtle are the reef sheets' own (the octopus is drawn in code since round 8)",
     "stokehold": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached",
@@ -50,7 +51,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
         if not p.exists() and (SCN / "scripts/prompts" / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / f"edit_{stem}.txt"
         pics.append({
-            "at": e.get("at"), "out": f"{folder}/{e['out']}",
+            "at": e.get("at"), "out": e['out'] if e['out'].startswith(folder + '/') else f"{folder}/{e['out']}",   # newer logs say the folder
             "prompt": f"scripts/prompts/{p.name}" if p.exists() else e["prompt"][:400],
             "refs": [f"{folder}/refs/{r}" if not r.startswith(("backgrounds", "sprites")) else r for r in e.get("refs", [])],
             "model": e["model"], "aspect": e.get("aspect"), "usd_est": e.get("usd_est", 0),

@@ -5,7 +5,8 @@
 // while her taps played). Show it on him: a play_pose with a `sprite_set` step (his own set, where he stands) or a
 // pose object, with the sound on the step. Opt-in (round 8; older games have such lines, voiced, with no frames for
 // them): metadata.lint.told_deed turns it on, `true` or {"<object, event or widget id>": "why"} accepting one each.
-// Read: object interactions in scope, combinations, events, puzzle widgets' on_solve, patrols' on_caught.
+// Read: object interactions in scope, combinations, events, puzzle widgets' on_solve, patrols' on_caught. A show/hide
+// swap of sprites is never counted as showing the deed (whether a swap shows anything at all is the invisible-swap lint).
 import { deep, list } from './util.mjs';
 
 const DEED = /\bI(?:'ll| will| just)? (tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub)\b/i;

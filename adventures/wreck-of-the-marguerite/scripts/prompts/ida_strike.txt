@@ -1,0 +1,18 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game: three small figures of the same diver standing side-on, swinging a hammer, in one row.
+
+The four attached pictures, in order:
+1. A room of this game. Draw with exactly its pixel size: every pixel a hard square block exactly as big as the blocks in that room (480 blocks across the whole picture), with its crisp dark outlines and no anti-aliasing.
+2. The layout and size guide: three grey mannequins drawn with the same block size. Put one figure exactly where each mannequin is, exactly as big as it and in its pose. No figure may be bigger than its mannequin or overlap another. The ORANGE limbs are the NEAR leg and arm (lighter, drawn on top) and the PURPLE limbs the FAR leg and arm (darker, drawn behind). The dark stick in each near hand is the hammer, its head across the end. Do NOT draw the mannequins, their colours or the grey background.
+3. This game's character sheet: copy Ida (the diver) exactly: her design, size, block size, colours and simple, bold way of drawing. Her side-on standing figure in its top row is exactly how she must look from the side.
+4. This game's pose sheet: its third figure is Ida holding her hammer up. Copy that hammer exactly: a short wooden handle and a small dark iron head.
+
+How to draw her: SIMPLE and BOLD, like the sprites of a 1990s Sierra adventure. A clean dark outline, one block wide, all the way round the figure and round each big shape. Big flat areas of colour, each with only one lit tone and one shadow tone: no dithering, no speckle, no streaks, no fine texture. Hands as clear mitten shapes with a thumb, the near hand closed round the hammer's handle.
+
+Ida: a young woman salvage diver of 1922 in the hard-hat diving dress of picture 3: the big round polished copper helmet with a brass band, one round front window, a small round window on each side, a short brass hose fitting at the back (no hose drawn), a copper breastplate edged in brass, a baggy oatmeal canvas dress with a teal-grey shadow, a dark brown belt, brass cuffs, bare hands, heavy weighted diving boots. She stands firmly on the ground in her boots, the near foot a little ahead.
+
+All three are side-on, facing RIGHT, the same figure in three moments of one hammer blow, her body, legs, helmet and far arm the same in all three; only the near arm and the hammer move:
+Figure 1, the hammer raised: her near arm lifted high, the elbow up beside her helmet and her fist above and a little behind the top of the helmet, the hammer's head behind her helmet, ready to come down.
+Figure 2, half-way: her near arm swinging forward and down, the fist in front of her helmet at the height of its front window, the hammer upright.
+Figure 3, the blow: her near arm stretched straight out ahead of her at chest height, the fist closed round the handle, the handle upright and the hammer's iron head at its top pointing forward, as if striking an iron wall just in front of her.
+
+Lit from the upper left with warm sunlight, cool teal shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow, no floor, no scenery, no wall, no water, no bubbles. No text, no letters, numbers or labels.

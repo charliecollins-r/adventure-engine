@@ -2897,6 +2897,7 @@
         "charge",
         "sully_charge",
         "sully_turn",
+        "sully_tap",
         "sully_point",
         "stern_to_funnel",
         "moray",
@@ -15012,11 +15013,7 @@
                             },
                             {
                               "type": "show_object",
-                              "object": "sully_charge"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/tap_who.mp3"
+                              "object": "sully_tap"
                             }
                           ]
                         },
@@ -15024,6 +15021,14 @@
                           "wait": 0.8,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_tap"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_charge"
+                            },
                             {
                               "type": "conditional_effect",
                               "when": [
@@ -15039,94 +15044,380 @@
                               ],
                               "then": [
                                 {
+                                  "type": "set_character",
+                                  "facing": "right"
+                                },
+                                {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "hammer_tap",
-                                      "seconds": 4.3,
-                                      "sound": "audio/tap_name.mp3"
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.15
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.25
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_up",
+                                      "seconds": 0.3
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.3,
+                                      "sound": "audio/tap_long.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.1
+                                    },
+                                    {
+                                      "sprite_set": "strike_hit",
+                                      "seconds": 0.1,
+                                      "sound": "audio/tap_short.mp3"
+                                    },
+                                    {
+                                      "sprite_set": "strike_mid",
+                                      "seconds": 0.2
                                     }
                                   ],
                                   "then": [
                                     {
                                       "type": "set_character",
                                       "facing": "right"
+                                    },
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "wait": 2.5,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                              "voice": "audio/voice/ida_36a1737b.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "at_voice": 2.78,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "sully_charge"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "sully_point"
+                                            },
+                                            {
+                                              "type": "move_object",
+                                              "object": "charge",
+                                              "path": [
+                                                [700, 470],
+                                                [520, 440],
+                                                [372, 380],
+                                                [372, -60]
+                                              ],
+                                              "seconds": 3.2,
+                                              "hide_at_end": true,
+                                              "fade_out": 0.4
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 1.0,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                                              "speaker": "teo",
+                                              "style": "radio",
+                                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.6,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "His name. Teo, I'm coming up. The shot line.",
+                                              "voice": "audio/voice/ida_830cb4ae.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": false
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                  "voice": "audio/voice/ida_73dded5e.mp3"
                                 }
                               ],
                               "else": [
                                 {
                                   "type": "play_sound",
                                   "sound": "audio/tap_name.mp3"
+                                },
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                          "voice": "audio/voice/ida_73dded5e.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 2.0,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                          "voice": "audio/voice/ida_36a1737b.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "at_voice": 2.78,
+                                      "effects": [
+                                        {
+                                          "type": "hide_object",
+                                          "object": "sully_charge"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "sully_point"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "charge",
+                                          "path": [
+                                            [700, 470],
+                                            [520, 440],
+                                            [372, 380],
+                                            [372, -60]
+                                          ],
+                                          "seconds": 3.2,
+                                          "hide_at_end": true,
+                                          "fade_out": 0.4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 1.0,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                                          "speaker": "teo",
+                                          "style": "radio",
+                                          "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.6,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "His name. Teo, I'm coming up. The shot line.",
+                                          "voice": "audio/voice/ida_830cb4ae.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": false
                                 }
                               ]
-                            },
-                            {
-                              "type": "message",
-                              "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                              "voice": "audio/voice/ida_73dded5e.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 2.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                              "voice": "audio/voice/ida_36a1737b.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "at_voice": 2.78,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "sully_charge"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "sully_point"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "charge",
-                              "path": [
-                                [700, 470],
-                                [520, 440],
-                                [372, 380],
-                                [372, -60]
-                              ],
-                              "seconds": 3.2,
-                              "hide_at_end": true,
-                              "fade_out": 0.4
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 1.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                              "speaker": "teo",
-                              "style": "radio",
-                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.6,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "His name. Teo, I'm coming up. The shot line.",
-                              "voice": "audio/voice/ida_830cb4ae.mp3"
                             }
                           ]
                         }
@@ -15712,6 +16003,77 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "sully_tap",
+      "name": "Sully Corbett",
+      "description": "Sully Corbett.",
+      "position": {
+        "x": 640,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sully_tap.png",
+        "frame_width": 69,
+        "frame_height": 100,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 7.143,
+        "scale": 2.0,
+        "pass_through": true,
+        "loop": false,
+        "sequence": [
+          0,
+          1,
+          0,
+          2,
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "frame_sounds": {
+          "1": "audio/tap_short.mp3",
+          "2": "audio/tap_long.mp3"
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -26835,10 +27197,10 @@
           "down"
         ]
       },
-      "hammer_tap": {
-        "file": "sprites/ida_hammer_tap.png",
-        "frame_width": 51,
-        "frame_height": 89,
+      "strike_up": {
+        "file": "sprites/ida_strike_up.png",
+        "frame_width": 82,
+        "frame_height": 94,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -26849,7 +27211,45 @@
         "anchors": {
           "hose": [
             [
-              [20, 11]
+              [37, 11]
+            ]
+          ]
+        }
+      },
+      "strike_mid": {
+        "file": "sprites/ida_strike_mid.png",
+        "frame_width": 82,
+        "frame_height": 94,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 12]
+            ]
+          ]
+        }
+      },
+      "strike_hit": {
+        "file": "sprites/ida_strike_hit.png",
+        "frame_width": 82,
+        "frame_height": 94,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 11]
             ]
           ]
         }
@@ -27919,11 +28319,7 @@
                 },
                 {
                   "type": "show_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/tap_who.mp3"
+                  "object": "sully_tap"
                 }
               ]
             },
@@ -27931,6 +28327,14 @@
               "wait": 0.8,
               "after_voice": true,
               "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_tap"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_charge"
+                },
                 {
                   "type": "conditional_effect",
                   "when": [
@@ -27946,94 +28350,380 @@
                   ],
                   "then": [
                     {
+                      "type": "set_character",
+                      "facing": "right"
+                    },
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "hammer_tap",
-                          "seconds": 4.3,
-                          "sound": "audio/tap_name.mp3"
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.15
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.25
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.2
                         }
                       ],
                       "then": [
                         {
                           "type": "set_character",
                           "facing": "right"
+                        },
+                        {
+                          "type": "sequence",
+                          "beats": [
+                            {
+                              "wait": 2.5,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                  "voice": "audio/voice/ida_36a1737b.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "at_voice": 2.78,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "sully_charge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "sully_point"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "charge",
+                                  "path": [
+                                    [700, 470],
+                                    [520, 440],
+                                    [372, 380],
+                                    [372, -60]
+                                  ],
+                                  "seconds": 3.2,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.0,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                                  "speaker": "teo",
+                                  "style": "radio",
+                                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.6,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "His name. Teo, I'm coming up. The shot line.",
+                                  "voice": "audio/voice/ida_830cb4ae.mp3"
+                                }
+                              ]
+                            }
+                          ],
+                          "in_view": false
                         }
                       ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                      "voice": "audio/voice/ida_73dded5e.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "play_sound",
                       "sound": "audio/tap_name.mp3"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                              "voice": "audio/voice/ida_73dded5e.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 2.0,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                              "voice": "audio/voice/ida_36a1737b.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 2.78,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_charge"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_point"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "charge",
+                              "path": [
+                                [700, 470],
+                                [520, 440],
+                                [372, 380],
+                                [372, -60]
+                              ],
+                              "seconds": 3.2,
+                              "hide_at_end": true,
+                              "fade_out": 0.4
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 1.0,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                              "speaker": "teo",
+                              "style": "radio",
+                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.6,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "His name. Teo, I'm coming up. The shot line.",
+                              "voice": "audio/voice/ida_830cb4ae.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                  "voice": "audio/voice/ida_73dded5e.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 2.0,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                  "voice": "audio/voice/ida_36a1737b.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 2.78,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_point"
-                },
-                {
-                  "type": "move_object",
-                  "object": "charge",
-                  "path": [
-                    [700, 470],
-                    [520, 440],
-                    [372, 380],
-                    [372, -60]
-                  ],
-                  "seconds": 3.2,
-                  "hide_at_end": true,
-                  "fade_out": 0.4
-                }
-              ]
-            },
-            {
-              "wait": 1.0,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                  "speaker": "teo",
-                  "style": "radio",
-                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "His name. Teo, I'm coming up. The shot line.",
-                  "voice": "audio/voice/ida_830cb4ae.mp3"
                 }
               ]
             }
@@ -28170,11 +28860,7 @@
                 },
                 {
                   "type": "show_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/tap_who.mp3"
+                  "object": "sully_tap"
                 }
               ]
             },
@@ -28182,6 +28868,14 @@
               "wait": 0.8,
               "after_voice": true,
               "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_tap"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_charge"
+                },
                 {
                   "type": "conditional_effect",
                   "when": [
@@ -28197,94 +28891,380 @@
                   ],
                   "then": [
                     {
+                      "type": "set_character",
+                      "facing": "right"
+                    },
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "hammer_tap",
-                          "seconds": 4.3,
-                          "sound": "audio/tap_name.mp3"
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.15
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.25
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_up",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_long.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.1
+                        },
+                        {
+                          "sprite_set": "strike_hit",
+                          "seconds": 0.1,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_mid",
+                          "seconds": 0.2
                         }
                       ],
                       "then": [
                         {
                           "type": "set_character",
                           "facing": "right"
+                        },
+                        {
+                          "type": "sequence",
+                          "beats": [
+                            {
+                              "wait": 2.5,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                  "voice": "audio/voice/ida_36a1737b.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "at_voice": 2.78,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "sully_charge"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "sully_point"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "charge",
+                                  "path": [
+                                    [700, 470],
+                                    [520, 440],
+                                    [372, 380],
+                                    [372, -60]
+                                  ],
+                                  "seconds": 3.2,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.0,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                                  "speaker": "teo",
+                                  "style": "radio",
+                                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.6,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "His name. Teo, I'm coming up. The shot line.",
+                                  "voice": "audio/voice/ida_830cb4ae.mp3"
+                                }
+                              ]
+                            }
+                          ],
+                          "in_view": false
                         }
                       ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                      "voice": "audio/voice/ida_73dded5e.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "play_sound",
                       "sound": "audio/tap_name.mp3"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                              "voice": "audio/voice/ida_73dded5e.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 2.0,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                              "voice": "audio/voice/ida_36a1737b.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 2.78,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_charge"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_point"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "charge",
+                              "path": [
+                                [700, 470],
+                                [520, 440],
+                                [372, 380],
+                                [372, -60]
+                              ],
+                              "seconds": 3.2,
+                              "hide_at_end": true,
+                              "fade_out": 0.4
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 1.0,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                              "speaker": "teo",
+                              "style": "radio",
+                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.6,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "His name. Teo, I'm coming up. The shot line.",
+                              "voice": "audio/voice/ida_830cb4ae.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                  "voice": "audio/voice/ida_73dded5e.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 2.0,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                  "voice": "audio/voice/ida_36a1737b.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 2.78,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_point"
-                },
-                {
-                  "type": "move_object",
-                  "object": "charge",
-                  "path": [
-                    [700, 470],
-                    [520, 440],
-                    [372, 380],
-                    [372, -60]
-                  ],
-                  "seconds": 3.2,
-                  "hide_at_end": true,
-                  "fade_out": 0.4
-                }
-              ]
-            },
-            {
-              "wait": 1.0,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                  "speaker": "teo",
-                  "style": "radio",
-                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "His name. Teo, I'm coming up. The shot line.",
-                  "voice": "audio/voice/ida_830cb4ae.mp3"
                 }
               ]
             }

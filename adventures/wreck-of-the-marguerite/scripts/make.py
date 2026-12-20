@@ -316,10 +316,11 @@ TOUR = [
     dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
-    # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, taps her answer with the hammer
-    # raised, the world answers); the widget's on_solve run as the player's last beat lands
+    # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
+    # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
+    # spot where the player opened it (round 9: from the arrival spot she struck the open water)
     dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
-         film={'every': 1.5, 'max': 60}, wait=500),
+         stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
     # inside: the stair hall and the ballroom
     dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
@@ -482,6 +483,11 @@ def tourjson():
         eff += t.get('extra', [])
         if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
             adv = json.load(open(JSON, encoding='utf-8'))
+            if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
+                obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at
+                view = next(e['view'] for e in reversed(eff) if e['type'] == 'set_view')  # the room's arrival)
+                eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': view,
+                                                                      'at': obj['walk_to'], 'walk_in': False}]
             eff += next(w for w in adv['puzzle_widgets'] if w['id'] == t['solve'])['on_solve']
         if t.get('go'):
             eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': t['go']}]

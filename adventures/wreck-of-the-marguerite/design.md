@@ -263,6 +263,17 @@ The win card ends on his closing line, under Ida's words (an epilogue part with 
 - The stokehold is its own room: one masked edit (`edit_stokehold_own`) turned the boiler room's porthole into a
   bulkhead doorway (the way back) and its grating into a coal chute (a Look of its own).
 
+
+## Round 9 (Dec 20 2026)
+
+- Sully's side is shown, not told: on "He turns his helmet toward the sound" his helmet turns toward her (`sully_turn`:
+  the helmet mirrored and its faceplate set six pixels toward her and one up), and on "dot dash dash" he answers with
+  his own hammer on the plates (`sully_tap`: lifted, then down, a frame a Morse unit, a tap on each struck frame).
+- Ida strikes M-A-R-C-H-A-N-D side-on on the plating, facing it and Sully (`strike_up`, `strike_mid`, `strike_hit`,
+  from one Gemini sheet, `ida_strike.png`): each mark the blow held for its length with its tap, the hammer half-way
+  between the marks of a letter and raised between letters (`scripts/morse.py`, one table for her, Sully and the
+  sound). The rest of the climax follows the strike (the pose's `then`), so a slow machine never runs it under
+  Sully's next beat. The round 8 `hammer_tap` set (the kneeling pose mirrored) is gone.
 ## Going down and coming up (owner, Dec 19 2026)
 
 The ladder is a played room change: she walks to it, the picture dips to black with the splash, and she comes down
