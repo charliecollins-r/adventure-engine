@@ -2255,7 +2255,7 @@ adventure = {
                      "I'll leave that to the fish."],
             'talk': ["My voice just rattles round inside the helmet."],
             'move': ["That's not going anywhere, and neither am I."],
-            'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
+            'use_item': ["That won't help there.", "That's no use here."],   # fixed words, so they can be voiced
             'combine': ["Those two don't go together."],
             'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."]},
             'self': {'look': ["Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head."]},
@@ -2469,6 +2469,22 @@ if __name__ == '__main__':
     # sequence, each later line waiting for the clip before it (advkit.voice.chain_all, as Blackmarsh and Follow the
     # Water do); every deed still runs in the first beat, and talk stays skippable
     voicekit.chain_all(adventure, gap=0.5)
+    # catch-all lines are plain strings, which voicekit.attach skips: a recorded one becomes {text, voice}
+    # (FallbackLine), in setting, view and object fallbacks and each item's own fallback
+    def voice_fallbacks(lines):
+        if isinstance(lines, str):
+            return {'text': lines, 'voice': VOICES[lines]} if lines in VOICES else lines
+        if isinstance(lines, list):
+            return [voice_fallbacks(x) for x in lines]
+        if isinstance(lines, dict) and 'text' not in lines:
+            return {k: voice_fallbacks(x) for k, x in lines.items()}
+        return lines
+    for holder in [adventure['setting'], *adventure['views'], *adventure['objects']]:
+        if holder.get('fallbacks'):
+            holder['fallbacks'] = voice_fallbacks(holder['fallbacks'])
+    for item in adventure['items']:
+        if item.get('fallback'):
+            item['fallback'] = voice_fallbacks(item['fallback'])
     # the two voiced texts that aren't effects: the item tip and Sully's patrol warning
     tip = adventure['setting'].get('item_tip')
     if isinstance(tip, str) and tip in VOICES:

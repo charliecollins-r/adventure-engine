@@ -88,37 +88,73 @@
     },
     "fallbacks": {
       "look": [
-        "Coral, weed and iron, and the light moving over all of it.",
-        "A fur of silt, settled on everything."
+        {
+          "text": "Coral, weed and iron, and the light moving over all of it.",
+          "voice": "audio/voice/ida_6dc49fdf.mp3"
+        },
+        {
+          "text": "A fur of silt, settled on everything.",
+          "voice": "audio/voice/ida_5e2e49c9.mp3"
+        }
       ],
       "hand": [
-        "Better not. Things down here have teeth, or edges.",
-        "I'll leave that to the fish."
+        {
+          "text": "Better not. Things down here have teeth, or edges.",
+          "voice": "audio/voice/ida_41ce9930.mp3"
+        },
+        {
+          "text": "I'll leave that to the fish.",
+          "voice": "audio/voice/ida_ba4673e3.mp3"
+        }
       ],
       "talk": [
-        "My voice just rattles round inside the helmet."
+        {
+          "text": "My voice just rattles round inside the helmet.",
+          "voice": "audio/voice/ida_2d17d868.mp3"
+        }
       ],
       "move": [
-        "That's not going anywhere, and neither am I."
+        {
+          "text": "That's not going anywhere, and neither am I.",
+          "voice": "audio/voice/ida_e3cc13d6.mp3"
+        }
       ],
       "use_item": [
-        "The {item} won't help there.",
-        "That's no use for the {item}."
+        {
+          "text": "That won't help there.",
+          "voice": "audio/voice/ida_1f24f10a.mp3"
+        },
+        {
+          "text": "That's no use here.",
+          "voice": "audio/voice/ida_0cc4ef0d.mp3"
+        }
       ],
       "combine": [
-        "Those two don't go together."
+        {
+          "text": "Those two don't go together.",
+          "voice": "audio/voice/ida_a41b8400.mp3"
+        }
       ],
       "empty": {
         "look": [
-          "Water, and the light moving in it."
+          {
+            "text": "Water, and the light moving in it.",
+            "voice": "audio/voice/ida_fbf66791.mp3"
+          }
         ],
         "hand": [
-          "Silt, soft as flour."
+          {
+            "text": "Silt, soft as flour.",
+            "voice": "audio/voice/ida_2e10b92b.mp3"
+          }
         ]
       },
       "self": {
         "look": [
-          "Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head."
+          {
+            "text": "Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head.",
+            "voice": "audio/voice/ida_4508abf7.mp3"
+          }
         ]
       }
     },
@@ -7333,7 +7369,10 @@
         }
       ],
       "fallback": [
-        "Hitting that won't say anything useful."
+        {
+          "text": "Hitting that won't say anything useful.",
+          "voice": "audio/voice/ida_498cb9fa.mp3"
+        }
       ]
     },
     {
@@ -7355,7 +7394,10 @@
         }
       ],
       "fallback": [
-        "Nothing there that needs cutting."
+        {
+          "text": "Nothing there that needs cutting.",
+          "voice": "audio/voice/ida_e69848cb.mp3"
+        }
       ]
     },
     {
@@ -7376,7 +7418,10 @@
         }
       ],
       "fallback": [
-        "The photograph's for finding her cabin."
+        {
+          "text": "The photograph's for finding her cabin.",
+          "voice": "audio/voice/ida_a36486af.mp3"
+        }
       ]
     },
     {
@@ -7398,7 +7443,10 @@
         }
       ],
       "fallback": [
-        "The clamp is for my own hose."
+        {
+          "text": "The clamp is for my own hose.",
+          "voice": "audio/voice/ida_664a921d.mp3"
+        }
       ]
     },
     {
@@ -7430,7 +7478,10 @@
         "auto_equip": true
       },
       "fallback": [
-        "It's my own hose that's leaking, behind my helmet. The clamp goes there."
+        {
+          "text": "It's my own hose that's leaking, behind my helmet. The clamp goes there.",
+          "voice": "audio/voice/ida_55f4bbba.mp3"
+        }
       ]
     },
     {
@@ -7461,7 +7512,10 @@
         "pivot": [3, 3]
       },
       "fallback": [
-        "It's clipped on already."
+        {
+          "text": "It's clipped on already.",
+          "voice": "audio/voice/ida_0491fbb6.mp3"
+        }
       ]
     },
     {
@@ -7483,7 +7537,10 @@
         }
       ],
       "fallback": [
-        "Pomme goes home to Odile."
+        {
+          "text": "Pomme goes home to Odile.",
+          "voice": "audio/voice/ida_4df8e231.mp3"
+        }
       ]
     },
     {
@@ -7505,7 +7562,10 @@
         }
       ],
       "fallback": [
-        "It's for the engine room's store."
+        {
+          "text": "It's for the engine room's store.",
+          "voice": "audio/voice/ida_65bf31ef.mp3"
+        }
       ]
     },
     {
@@ -7527,7 +7587,10 @@
         }
       ],
       "fallback": [
-        "Nothing there to lever."
+        {
+          "text": "Nothing there to lever.",
+          "voice": "audio/voice/ida_d774f6a4.mp3"
+        }
       ]
     },
     {
@@ -7549,7 +7612,10 @@
         }
       ],
       "fallback": [
-        "No bolts on that."
+        {
+          "text": "No bolts on that.",
+          "voice": "audio/voice/ida_3cf64f9b.mp3"
+        }
       ]
     },
     {
@@ -7571,7 +7637,10 @@
         }
       ],
       "fallback": [
-        "No reason to grease that."
+        {
+          "text": "No reason to grease that.",
+          "voice": "audio/voice/ida_453a2889.mp3"
+        }
       ]
     },
     {
@@ -7592,7 +7661,10 @@
         }
       ],
       "fallback": [
-        "The page is a riddle for the safe."
+        {
+          "text": "The page is a riddle for the safe.",
+          "voice": "audio/voice/ida_7b0dd818.mp3"
+        }
       ]
     },
     {
@@ -7614,7 +7686,10 @@
         }
       ],
       "fallback": [
-        "The pouch is for keeping something dry."
+        {
+          "text": "The pouch is for keeping something dry.",
+          "voice": "audio/voice/ida_decd4533.mp3"
+        }
       ]
     },
     {
@@ -7636,7 +7711,10 @@
         }
       ],
       "fallback": [
-        "That stays wrapped, against my chest."
+        {
+          "text": "That stays wrapped, against my chest.",
+          "voice": "audio/voice/ida_e0549996.mp3"
+        }
       ]
     },
     {
@@ -7657,7 +7735,10 @@
         }
       ],
       "fallback": [
-        "The card's for reading, not using."
+        {
+          "text": "The card's for reading, not using.",
+          "voice": "audio/voice/ida_beb710ef.mp3"
+        }
       ]
     },
     {
@@ -7679,7 +7760,10 @@
         }
       ],
       "fallback": [
-        "A spoon. Something down here likes shiny things."
+        {
+          "text": "A spoon. Something down here likes shiny things.",
+          "voice": "audio/voice/ida_b9afccb9.mp3"
+        }
       ]
     },
     {
@@ -7701,7 +7785,10 @@
         }
       ],
       "fallback": [
-        "That's for Odile."
+        {
+          "text": "That's for Odile.",
+          "voice": "audio/voice/ida_22988e14.mp3"
+        }
       ]
     },
     {
@@ -7723,7 +7810,10 @@
         }
       ],
       "fallback": [
-        "That's for Odile."
+        {
+          "text": "That's for Odile.",
+          "voice": "audio/voice/ida_22988e14.mp3"
+        }
       ]
     },
     {
@@ -7744,7 +7834,10 @@
         }
       ],
       "fallback": [
-        "That's evidence. It stays dry in my bag."
+        {
+          "text": "That's evidence. It stays dry in my bag.",
+          "voice": "audio/voice/ida_3e4a6c9d.mp3"
+        }
       ]
     }
   ],
