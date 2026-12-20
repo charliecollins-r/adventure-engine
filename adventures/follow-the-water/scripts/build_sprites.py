@@ -1403,23 +1403,44 @@ def nudge(cell, box, dx=0, dy=0, keep=False):
     return a
 
 
-def hummer_loop(bird, w=45, h=22, a=(1, 12), b=(32, 5)):
+WING_BLUR = (198, 226, 208)                      # the wings a pale smear above the back (round 14)
+
+
+def wing_blur(bird):
+    """The hovering bird with its wings a blur (round 14, the Polish Lead: "a speck over dark earth"): the cell one row
+    taller, a pale pixel above the back's top in the middle third of the bird, so the hover flickers like wings.
+    Returns (still, blurred), both on the taller cell, so the two frames stand on the same feet."""
+    still = np.pad(bird, ((1, 0), (0, 0), (0, 0)))
+    blur = still.copy()
+    al = still[..., 3] > 0
+    w = bird.shape[1]
+    for x in range(w // 3, w - w // 3):
+        ys = np.nonzero(al[:, x])[0]
+        if len(ys) and ys[0] > 0:
+            blur[ys[0] - 1, x] = (*WING_BLUR, 255)
+    return still, blur
+
+
+def hummer_loop(bird, w=45, h=22, a=(11, 13), b=(21, 5)):
     """The crash room's hummingbird (round 13, the Director: "a hummingbird on the ferns, nowhere near a flower"):
     one loop on a canvas laid over the right-hand pair of red heliconias at the foot of the crash room (its top-left
-    at painting pixel (52, 204), build_adventure.py places it there): hovering at the small flower's bracts facing
-    right (a), darting over the tall flower's tip to hover at its far side facing left (b), and back. A hover is the
-    bird bobbing a pixel; the dart arcs over the bracts. Stateless: no move_object, so it adds nothing to the proof."""
-    flip = S.mirror(bird)
+    at painting pixel (52, 204), build_adventure.py places it there): hovering over the small flower's bracts facing
+    right (a), darting up to hover over the tall flower's top bracts facing left (b), and back. Round 14 (the Polish
+    Lead: "a speck over dark earth"): both hovers sit IN FRONT of the red bracts (the red is the read: painting pixels
+    (63, 218) and (73, 210)), and the wings blur on every other frame (wing_blur). A hover is the bird bobbing a pixel;
+    the dart arcs between the bracts. Stateless: no move_object, so it adds nothing to the proof."""
+    still, blur = wing_blur(bird)
+    fstill, fblur = S.mirror(still), S.mirror(blur)
 
     def at(cell, x, y):
         c = np.zeros((h, w, 4), np.uint8)
         S.paste(c, cell, x, y)
         return c
 
-    hover = lambda cell, x, y: [at(cell, x, y - (i % 2)) for i in range(14)]
-    dart = [(8, 7), (17, 2), (27, 1)]
-    return (hover(bird, *a) + [at(bird, x, y) for x, y in dart] + hover(flip, *b)
-            + [at(flip, x, y) for x, y in dart[::-1]])
+    hover = lambda s, bl, x, y: [at(bl if i % 2 else s, x, y - (i % 2)) for i in range(14)]
+    dart = [(14, 10), (17, 6), (19, 4)]
+    return (hover(still, blur, *a) + [at(blur, x, y) for x, y in dart] + hover(fstill, fblur, *b)
+            + [at(fblur, x, y) for x, y in dart[::-1]])
 
 
 # the resting sheets are idle sheets (round 13): frame 0 the rest, the others a head or a tail moved a pixel
@@ -1488,9 +1509,16 @@ save(KF_LOOP, 'kingfisher_dive', frame_rate=10)
 
 # ── a second living thing in the rooms that had one (round 13, the World Builder: Ground Rule 13's two moving things
 # in every walking room), drawn here one cell per game pixel, each stateless (it answers where it is and never
-# leaves): a bat asleep under the cave's arch (frame 1 a wing let out, frame 2 its head turned), leafcutter ants in
-# file along the swath's fallen log (read off the painting's own log edge, so they walk on it), and an anole doing
-# push-ups on the Old Steps' altar (frame 1 the front lifted, frame 2 the red dewlap out)
+# leaves, so it adds nothing to the proof). Round 14 (the Critic, Designer and Polish Lead: "specks nobody will
+# see"): each one now does something that reads at 100%, still in whole game pixels: the bat drops off the arch and
+# flutters a figure-eight in the dark mouth, the ants carry leaf scraps big enough to see along a longer lit stretch
+# of the log, and the anole sits on the altar's rim against the dark trees and pumps a big red dewlap. Each sheet's
+# sidecar carries its `anchor` (bottom-centre, game units), so build_adventure.py places it where it was drawn.
+def anchor_of(x0, y0, w, h):
+    """A canvas whose top-left is painting pixel (x0, y0), w x h: its bottom-centre in 960x720 game units."""
+    return (2 * x0 + w, round((y0 + h) * 720 / 270, 1))
+
+
 BAT_PIX = {'k': (40, 32, 30), 'B': (74, 58, 52), 'b': (132, 100, 76), 'e': (226, 206, 150)}
 BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...beb...',
         '...b.b...'],
@@ -1498,15 +1526,60 @@ BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..Bbbb
         '...b.b...'],
        ['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...bbe...',
         '...b.b...']]
-save([pix(f, BAT_PIX) for f in BAT], 'bat', frame_rate=4)
+# in flight, 15 wide: wings up, spread, down; the body and the wings' lit leading edge warm against the black mouth
+BAT_FLY_PIX = {'k': (40, 32, 30), 'W': (112, 80, 62), 'w': (164, 122, 88), 'b': (176, 134, 96)}
+BAT_FLY = [['w.............w', 'Ww...........wW', '.WWw..k.k..wWW.', '..WWWWbbbWWWW..', '.....bbbbb.....',
+            '......bbb......', '...............'],
+           ['......k.k......', '.....bbbbb.....', 'wwwwwwbbbwwwwww', '.WWWWWbbbWWWWW.', '..W.W..b..W.W..',
+            '...............', '...............'],
+           ['......k.k......', '.....bbbbb.....', '....wWbbbWw....', '...wWW.b.WWw...', '..wWW.....WWw..',
+            '.wW.........Ww.', '...............']]
+BAT_AT, BAT_W, BAT_H, BAT_ROOST = (200, 80), 80, 40, (34, 0)   # the canvas over the arch; the roost: painting (234, 80)
 
 
-def ant_file(painting, x0, x1, gap=6):
+def bat_loop():
+    """The cave bat's loop on one canvas over the arch's mouth: three hanging frames (asleep, a wing let out, its head
+    turned) at the roost, then a flight: it drops off the lip, flaps a figure-eight in the dark mouth below (wings up,
+    spread, down, spread) and hangs itself up again. Frames 0-2 hang, 3 on fly; build_adventure.py's sequence picks
+    when (a pass-through prop: a plain hotspot at the roost takes the clicks)."""
+    hang = [pix(f, BAT_PIX) for f in BAT]
+    fly = [pix(f, BAT_FLY_PIX) for f in BAT_FLY]
+    flap = [fly[0], fly[1], fly[2], fly[1]]
+
+    def at(cell, x, y):
+        c = np.zeros((BAT_H, BAT_W, 4), np.uint8)
+        S.paste(c, cell, x, y)
+        return c
+
+    rx, ry = BAT_ROOST
+    frames = [at(h, rx, ry) for h in hang]
+    path = [(38, 7), (38, 12)]                                      # off the lip, wings opening
+    path += [(round(40 + 28 * np.sin(2 * np.pi * k / 24)), round(22 + 9 * np.sin(4 * np.pi * k / 24)))
+             for k in range(24)]                                    # the figure-eight
+    path += [(39, 13), (38, 6)]                                     # back up to the lip
+    for i, (cx, cy) in enumerate(path):
+        cell = fly[2] if i < 2 else flap[i % 4]
+        frames.append(at(cell, cx - 7, cy - 3))
+    return frames
+
+
+BAT_FRAMES = bat_loop()
+save(BAT_FRAMES, 'bat', frame_rate=10, anchor=anchor_of(*BAT_AT, BAT_W, BAT_H))
+print('bat loop at painting pixel', BAT_AT, 'canvas', BAT_W, 'x', BAT_H, len(BAT_FRAMES), 'frames')
+
+
+ANT, LEAF, LEAF_LIT, STEM = (34, 24, 20, 255), (112, 176, 52, 255), (168, 218, 84, 255), (58, 96, 30, 255)
+# a leaf scrap held up like a sail over an ant at (0, 0) (its left pixel): (dx, dy, colour), dy up from the ant
+SCRAP = [(1, 4, LEAF_LIT), (2, 4, LEAF_LIT), (0, 3, LEAF_LIT), (1, 3, LEAF), (2, 3, LEAF), (3, 3, LEAF),
+         (0, 2, LEAF), (1, 2, LEAF), (2, 2, LEAF), (1, 1, STEM)]
+
+
+def ant_file(painting, x0, x1, gap=7):
     """Leafcutter ants walking left along the top edge of a log in `painting` (480x270), from x1 to x0: the edge is
     the first log-brown pixel down each column, the ants walk four rows below it (on the lit side, so their leaves
-    are against wood, not the ferns behind), every `gap` pixels, one step a
-    frame. Every other ant carries a green scrap of leaf, so the loop is 2 * `gap` frames (each ant keeps its leaf).
-    Returns the frames and the canvas's top-left in painting pixels (build_adventure.py places it there)."""
+    are against wood, not the ferns behind), every `gap` pixels, one step a frame. Every other ant carries a scrap of
+    leaf 4 x 3 pixels with a lit top and a stalk (SCRAP: round 14, the scraps are what reads), so the loop is 2 * `gap`
+    frames (each ant keeps its leaf). Returns the frames and the canvas's top-left in painting pixels."""
     rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
     top = {}
     for x in range(x0, x1 + 1):
@@ -1514,35 +1587,55 @@ def ant_file(painting, x0, x1, gap=6):
         top[x] = 145 + next(y for y, (r, g, b) in enumerate(col) if r > g + 15 and r > 110)
     y0 = min(top.values())
     hgt = max(top.values()) + 5 - y0
-    ant, leaf = (34, 24, 20, 255), (120, 182, 60, 255)
     out = []
     for f in range(2 * gap):
-        c = np.zeros((hgt, x1 - x0 + 2, 4), np.uint8)
+        c = np.zeros((hgt, x1 - x0 + 4, 4), np.uint8)
         for k in range(0, (x1 - x0) // gap + 3):
             x = x0 + k * gap - f                             # ant k, one pixel left a frame
             if not x0 <= x < x1:
                 continue
             y = top[x] + 4 - y0                              # on the log's lit side, leaf and all against wood
-            c[y, x - x0] = c[y, x - x0 + 1] = ant
+            c[y, x - x0] = c[y, x - x0 + 1] = ANT
             if k % 2 == 0:
-                for dx, dy in ((1, 1), (0, 2), (1, 2), (2, 2), (1, 3), (2, 3)):   # a scrap held up like a sail
-                    c[y - dy, x - x0 + dx] = leaf
+                for dx, dy, col in SCRAP:
+                    if 0 <= y - dy:
+                        c[y - dy, x - x0 + dx] = col
         out.append(c)
     return out, (x0, y0)
 
 
-ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 322, 347)
-save(ANTS, 'ants', frame_rate=4)
+# round 14: the file runs 2.6 times as far (painting x 298-362, the log's whole lit top left of the trunk behind it)
+ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 298, 362)
+save(ANTS, 'ants', frame_rate=5, anchor=anchor_of(*ANTS_AT, ANTS[0].shape[1], ANTS[0].shape[0]))
 print('ants at painting pixel', ANTS_AT, 'canvas', ANTS[0].shape[1], 'x', ANTS[0].shape[0])
 
-ANOLE_PIX = {'k': (40, 56, 26), 'G': (118, 150, 64), 'g': (78, 104, 40), 'e': (16, 18, 12), 'r': (226, 84, 42)}
-ANOLE, = headroom([pix(['..........kk..', '......kkkkGek.', 'kkkkkkGGGGGGGk', '......kgkkgk..',
-                        '......k..k....'], ANOLE_PIX)])
-ANOLE_UP = nudge(ANOLE, (9, 0, 14, 4), dy=-1, keep=True)          # the push-up: chest and head lifted a row
+# the anole, 16 wide, lime green with a lit back (the old one was mostly its dark outline and read as a crack in the
+# stone), standing on the altar's rim so its body and dewlap are against the dark trees behind
+ANOLE_PIX = {'L': (182, 222, 98), 'G': (124, 182, 56), 'g': (66, 108, 34), 'e': (16, 18, 12), 'r': (232, 62, 40),
+             'o': (250, 160, 64)}
+ANOLE, = headroom([pix(['.............LG..',
+                        '..........LLGGGeG',
+                        'LLGGGGLLLGGGGGGG.',
+                        '...ggGGGGGGgg....',
+                        '....g...g..g.....'], ANOLE_PIX)])
+ANOLE_UP = nudge(ANOLE, (9, 0, 17, 5), dy=-1, keep=True)          # the push-up: chest and head lifted a row
 ANOLE_FAN = ANOLE_UP.copy()
-for x, y in ((11, 3), (12, 3), (11, 4)):                               # the dewlap out under its chin
-    ANOLE_FAN[y, x] = (*ANOLE_PIX['r'], 255)
-save([ANOLE, ANOLE_UP, ANOLE_FAN], 'anole', frame_rate=4)
+for x, y, c in ((12, 4, 'r'), (13, 4, 'r'), (14, 4, 'r'), (15, 4, 'r'), (12, 5, 'r'), (13, 5, 'r'), (14, 5, 'o'),
+                (13, 3, 'r'), (14, 3, 'r')):                         # the dewlap fanned out under its chin, red
+    ANOLE_FAN[y, x] = (*ANOLE_PIX[c], 255)
+
+
+def rim_top(painting, x, y_from=128, y_to=152):
+    """The altar rim's top row at column x: the first dark outline pixel down from y_from."""
+    rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
+    col = rgb[y_from:y_to, x]
+    return y_from + next(y for y, p in enumerate(col) if p.sum() < 90)
+
+
+ANOLE_X = 292                                                        # its tail at painting x 292, head at 308
+ANOLE_Y = rim_top('backgrounds/source/aguada_hill_low.png', ANOLE_X + 8) - ANOLE.shape[0] + 2   # feet on the rim's 2nd row
+save([ANOLE, ANOLE_UP, ANOLE_FAN], 'anole', frame_rate=4, anchor=anchor_of(ANOLE_X, ANOLE_Y, *ANOLE.shape[1::-1]))
+print('anole at painting pixel', (ANOLE_X, ANOLE_Y), 'canvas', ANOLE.shape[1], 'x', ANOLE.shape[0])
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

@@ -99,10 +99,31 @@ def S(name, **kw):
     return sheet(f'sprites/{name}.png', root=SCN, **kw)
 
 
+def AT(name):
+    """Where an art script drew a sprite: its sidecar's `anchor` (bottom-centre, 960x720), so a canvas laid over the
+    painting (the bat's loop, the ants' file, the anole on the rim) lands where it was drawn."""
+    x, y = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json'), encoding='utf-8'))['anchor']
+    return round(x), round(y)
+
+
+# the cave bat's loop at 10 fps (build_sprites.py bat_loop: frames 0-2 hang, 3-30 fly): off the lip a moment after
+# she comes in, then asleep about twelve seconds (a wing let out, its head turned) before the next flight
+BAT_SEQUENCE = [0] * 12 + list(range(3, 31)) + [0] * 40 + [1, 1, 1, 0, 0, 1, 1, 1] + [0] * 36 + [2] * 4 + [0] * 12
+
+
 NELL = json.load(open(os.path.join(SCN, 'sprites', 'nell.json'), encoding='utf-8'))
 STRIDE = NELL['stride_px'] * json.load(open(os.path.join(SCN, 'sprites', 'nell_walk.json')))['scale']   # sheet px x the set's scale
 PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.0)
 STEPS = [f'audio/steps/leaf_step_{i}.mp3' for i in range(1, 7)]
+# footsteps by floor (round 14, the Director and Polish Lead: leaf litter on the river's gravel, the pool's sand and
+# the ruin's paving): each of these views plays its own set (walk_area.footsteps; make_steps.py makes them), the
+# rest the leaf litter (character.footsteps)
+FLOOR_STEPS = {'river': 'gravel', 'pool': 'sand', 'ruin': 'stone', 'cave': 'stone', 'aguada_hill': 'stone'}
+
+
+def floor_steps(kind):
+    files = [f'audio/steps/{kind}_step_{i}.mp3' for i in range(1, 7)]
+    return {'sounds': files, 'volume': 0.35} if all(have(f) for f in files) else None
 HANDS = NELL['hands']          # her right hand on every idle, walk and talk frame (build_sprites.py): the torch's grip
 IDLE = S('nell_idle', talk='talk', anchors={'hand': HANDS['nell_idle']})
 # the deaths' own sets (owner, Dec 19 2026: "those little one-off animations are what give these games their charm"):
@@ -1205,7 +1226,7 @@ pool_objs = [
         I('look', SAY("An old tree with its feet in the pool, roots like the fingers of a hand holding on. If I "
                       "lived out here, I'd build my house right here and never leave.")),
         I('hand', SAY("The roots are worn smooth and cool, and slick with moss.")),
-    ], look_range=False),
+    ], look_range=False, walk_to=(600, 584, 'right')),   # round 14: on the sand short of the peccaries
     obj('pool_outflow', 'Outflow', 'The pool spilling over rocks into a little stream.', 60, 470, 200, 110, [
         I('look', SAY("The pool spills over the rocks and runs off downhill: the side stream I followed up here from "
                       "the creek. All water goes the same way in the end.")),
@@ -1676,15 +1697,21 @@ LIFE = {
     'cave': frog('cave', (690, 440),
                  "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
                  "It hops back into the ferns, away from the dark. Sensible frog.",
-                 "After you. No? Thought not.", dx=40) + creature(
-        # round 13: a second living thing in the room, a bat asleep under the arch's lip (painting pixel (234, 80),
-        # canvas 9x9), stateless: it answers from where it hangs and never leaves
-        'cave_bat', 'Bat', 'A little bat asleep under the arch.', 'bat', (477, 237),
-        "A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, "
-        "where the air moves.",
-        "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.",
-        "Goodnight. Or good morning, whichever it is for you.",
-        hit=22, size=(18, 18), fx=SFX('bat_squeak'), sequence=[0] * 24 + [1, 1, 1, 1, 0, 0, 1, 1] + [0] * 16 + [2, 2, 2]),
+                 "After you. No? Thought not.", dx=40) + [
+        # round 13: a second living thing in the room, a bat under the arch's lip. Round 14 (the Critic, Designer and
+        # Polish Lead: "a brown dot"): it drops off the lip a moment after she comes in and every dozen seconds after,
+        # flutters a figure-eight in the dark mouth and hangs itself up again, one loop on one pass-through sheet over
+        # the arch (build_sprites.py bat_loop, placed by its sidecar's anchor), and a plain hotspot at the roost takes
+        # the clicks (like the falls' kingfisher). Stateless: nothing is shown, hidden or moved, so no proof state.
+        prop('cave_bat_loop', 'Bat', *AT('bat'), S('bat', pass_through=True, sequence=BAT_SEQUENCE)),
+        obj('cave_bat', 'Bat', 'A little bat under the arch.', 456, 198, 44, 52, [
+            I('look', SAY("A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it "
+                          "drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air "
+                          "moves."), in_place=True),
+            I('hand', [SAY("I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep."),
+                       *SFX('bat_squeak')], in_place=True),
+            I('talk', SAY("Goodnight. Or good morning, whichever it is for you."), in_place=True),
+        ], look_range=False, walk_to=False)],
     'river': frog('river', (162, 440),
                   "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't "
                   "lick.",
@@ -1714,13 +1741,16 @@ hill_objs += butterfly('aguada_hill', SULPHUR, (312, 364),
                        "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
                        "It drifts off over the terrace's edge and down toward the water.",
                        "You can fly over the pond. Show-off.")
-# round 13: an anole doing push-ups on the altar's top (painting pixel (296, 146), canvas 14x6), stateless
-hill_objs += creature('aguada_hill_anole', 'Anole', 'A little green lizard on the altar stone.', 'anole', (606, 405),
-                      "An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever "
+# round 13: an anole doing push-ups on the altar. Round 14 ("lost on the stone"): lime green, on the altar's rim so it
+# and its big red dewlap stand against the dark trees behind, the dewlap out every few seconds (build_sprites.py; its
+# sidecar's anchor places it), stateless
+hill_objs += creature('aguada_hill_anole', 'Anole', 'A little green lizard on the altar stone.', 'anole', AT('anole'),
+                      "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever "
                       "this place was built for, he's taken it over.",
                       "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.",
                       "Yes, your majesty. I'm only passing through.",
-                      hit=22, size=(28, 12), fx=SFX('claw_scratch'), sequence=[0] * 20 + [1, 2, 2, 1, 2, 2, 1] + [0] * 12)
+                      hit=22, size=(34, 12), fx=SFX('claw_scratch'),
+                      sequence=[0] * 8 + [1, 2, 2, 2, 2, 1, 0, 1, 2, 2, 2, 1] + [0] * 6 + [1, 0, 1, 0])
 
 # the big ones: one creature with a job in each room that had none (the World Builder's list, round 12)
 # the canopy (a clue): a toucan on the branch beside her, looking west to the river
@@ -1777,18 +1807,22 @@ for cid, at, secs, _ in RUIN_COATIS:      # every visit they walk in from the ea
     ON_ENTER.setdefault('ruin', []).extend([HIDE(cid), SHOW(f'{cid}_run'), MOVE_OBJ(f'{cid}_run', [(1010, at[1] - 6)], 0, facing='left'),
                                            MOVE_OBJ(f'{cid}_run', [at], secs, facing='left', hide_at_end=True,
                                                     then=[SHOW(cid)])])
-# the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), on the sand bank right of
-# the water since round 13 (the Polish Lead: they stood on the moss rock), rooting (their idle frame: the snout down)
-POOL_PECCARIES = (('pool_peccary', (700, 540), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
-                  ('pool_peccary2', (750, 526), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
-pool_objs += [o for pid, at, fl, seq in POOL_PECCARIES
+# the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
+# the snout down). Round 13 moved them off the moss rock; round 14 (the Polish Lead: "on the waterline, without
+# shadows"): both stand on the dry white sand below the foam band, left of the rock and behind the tip of her floor
+# (painting pixels (345, 210) and (361, 203)), each with a contact shadow like hers, and they trot off up the sand strip
+# between the water and the rock to the roots
+POOL_PECCARIES = (('pool_peccary', (690, 560), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
+                  ('pool_peccary2', (722, 541), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
+PECCARY_SHADOW = {'width': 30, 'height': 5, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.6, 'offset_y': -1}
+pool_objs += [{**o, 'shadow': PECCARY_SHADOW} for pid, at, fl, seq in POOL_PECCARIES
               for o in creature(
     pid, 'Peccaries', 'Two collared peccaries at the far edge of the pool.', 'peccary', at,
     "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat "
     "from here.",
     "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
     "Leave me a jobo or two. They don't look up. That's a no.",
-    flee=([(785, 512), (880, 498), (1000, 490)], 1.6, 'right'), fly='peccary_trot', flip=fl,
+    flee=([(730, 530), (780, 514), (880, 498), (1000, 490)], 1.8, 'right'), fly='peccary_trot', flip=fl,
     size=(36, 26), sequence=seq)]
 # the river (a vista): two egrets fishing the shallows, gone when the fire catches (EGRETS_OFF, the driftwood)
 RIVER_EGRETS = [('river_egret', (500, 432)), ('river_egret2', (630, 420))]
@@ -1827,15 +1861,16 @@ swath_objs += creature('swath_vulture', 'Vulture', 'A black vulture on a snapped
                        flee=([(700, 180), (820, 90), (1020, 40)], 2.4, 'right'), fly='vulture_fly', size=(30, 40),
                        sequence=[0] * 18 + [1, 1, 1, 1, 1] + [0] * 12 + [2, 2, 2])   # round 13: a head turn, a hunch
 # round 13: leafcutter ants in file along the fallen log's top edge (build_sprites.py ant_file reads the edge off the
-# painting; canvas top-left painting pixel (322, 157), 27x14), stateless
+# painting). Round 14 ("two green pixels"): the file runs the log's whole lit top and every other ant holds up a leaf
+# scrap 4 x 3 pixels with a lit top; its sidecar's anchor places it. Stateless
 swath_objs += creature('swath_ants', 'Leafcutter ants', 'Leafcutter ants in file along the fallen log.', 'ants',
-                       (671, 456),
+                       AT('ants'),
                        "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf "
                        "over its head like a sail. They know exactly where they're going.",
                        "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave "
                        "them to it.",
                        "Carry on. Somebody round here knows the way home.",
-                       size=(54, 26), fx=SFX('leaf_ticks'))
+                       size=(136, 46), fx=SFX('leaf_ticks'))
 # the egrets lift off the bar as the fire catches (both ways of lighting it), and the agouti bolts when she stoops for
 # a zapote (it slides off on its resting frame if she reaches for the fruit first; already gone, nothing shows)
 for o in river_objs:
@@ -2312,6 +2347,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
         v['character'] = {'x': char_at[0], 'y': char_at[1], 'facing': char_at[2],
                           'sprite_set': char_at[3] if len(char_at) > 3 else 'idle', 'object_id': 'nell'}
         v['walk_area'] = area(id)
+        if id in FLOOR_STEPS and floor_steps(FLOOR_STEPS[id]):
+            v['walk_area']['footsteps'] = floor_steps(FLOOR_STEPS[id])
     if particles:
         v['particles'] = list(particles)
     hs = [h for h in hints.get(id, []) if h is not H_MACHETE]
@@ -2518,6 +2555,10 @@ adventure = {
         'ambient_text': 'A clearing torn in the rainforest canopy by a crashed plane, on a steamy morning.',
         'pixel_art': {'width': 480, 'height': 270},
         'subtitle_style': 'box',
+        # the talk box moves to the top while her boots would be under it (round 14, the Polish Lead: the Old Steps'
+        # four-line Look covered her shins on the game's best vista; its floor starts where a long box's top edge is,
+        # so no arrival spot clears it): Halfmoon's fix, the box's height counting the lines a long line wraps to
+        'subtitle_avoid': True,
         'exit_hints': True,
         # he is the old man until he says his name (owner, Dec 19 2026: how would she know it?)
         'speakers': {'tito': {'name': 'The old man', 'portrait': {'image': 'portraits/tito.png', 'name': 'The old man'},

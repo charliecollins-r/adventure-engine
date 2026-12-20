@@ -18,6 +18,24 @@ Round 15 (six reviewers) scored 9.28, green, all six ready (`reviews/halfmoon-le
 
 Checks: the validator `--showcase --strict` (0 errors, 0 warnings); `make.py check --strict` and `showcase --strict` passed; route-check wins (40 steps, 23 of 23); play.cjs wins (40 steps, 0 errors); the tour 43 stops, 0 errors (the climax shot: flame core 255/236/202, the brightest glass 247/217/155); intro.cjs (the game's and the shared one) all passed; `node --test tools/test/*.test.mjs` 245 of 245; check-docs passed; test-starts refreshed.
 
+## Dec 20 2026: Follow the Water, round 14's fixes
+
+Round 14 scored 9.37 (`reviews/follow-the-water/round-14.json`, dashboard rows ftw-r14-01..05). Every fix is drawn or made in code; nothing spent on Gemini or ElevenLabs.
+- **The second movers read at a glance (ftw-r14-01).** Round 13's bat, ants and anole moved, but nobody saw them move. `build_sprites.py` now draws three things. The bat hangs under the cave arch most of the time, then drops off, flies a figure-eight in the mouth in three wing frames, and hangs itself up again: a 31-frame sheet on an 80x40 canvas, played by a long `sprite.sequence`, a `pass_through` prop with a plain `cave_bat` hotspot under it. The leafcutter ants each carry a pale leaf scrap in a file along the swath's log. The anole is lime green on the altar's rim (there is no sky behind the altar) and fans a red-and-orange dewlap. All three are stateless; their Looks were reworded to match, and RUNBOOK.md was rebuilt.
+- **Footsteps by floor (ftw-r14-02).** Each floor has its own steps in `walk_area.footsteps`: gravel at the river, sand at the pool, stone at the ruin, the cave and the Old Steps (`FLOOR_STEPS` in `build_adventure.py`). The steps come from a new `scripts/make_steps.py`, which also took over the leaf steps from `make_audio.py`. Each clip is mastered at -24 LUFS, then measured again and re-mastered if it is more than 1 dB off. That brought `leaf_step_6` up from -30.6 to -24.2; the other five leaf steps are byte-identical. `make.py audio` runs it. `advkit/audio.py --check`: 0 off the table.
+- **The talk box off her boots (ftw-r14-03).** The Old Steps' floor starts at about y 558, where a four-line box's top edge sits, so no arrival clears it. `setting.subtitle_avoid` moves the box to the top while her feet would be under it (as in Halfmoon).
+- **The peccaries and the hummingbird (ftw-r14-04).** The pool's peccaries rest on dry sand behind the floor's tip, at (690, 560) and (722, 541), with contact shadows (also on their run). `pool_tree` got its own stand spot, so its approach no longer lands on them (the `stand-spot` lint). The hummingbird hovers over the red bracts of both heliconias, with a pale wing blur on alternate frames.
+- **Builder items (ftw-r14-05).** `audio/voice/standin/` was left alone; it belongs to another session. Making the unused-clip check skip untracked files was judged unprincipled: every file of a new, uncommitted adventure is untracked, so it would hide every warning until the first commit. Only git-ignored files would be a principled skip. No tool change. An object `enter`/`leave` key (a creature that walks in on entry and off on a Hand, presentation only) is proposed in the round's report, not built.
+
+Checks:
+- validator `--showcase --strict`: 0 errors. It still exits 1, on the 7 untracked stand-in clips only.
+- `make.py check --strict`, route-check (89 steps, wins) and play.cjs, plain and `--mouse`, all pass (89 steps, a win, 0 errors).
+- The tour: 61 stops, 0 errors.
+- intro.cjs passes (39.2 s; a first run under two proofs' load measured 40.6).
+- footsteps.cjs: 135 of 135 on a plant frame across six views.
+- The tool tests (245), advkit (272) and check-docs pass; test-starts are up to date.
+- The proof (`make.py prove`): 2,805,721 states, exhaustive, 0 soft-locked, the same count as round 13.
+
 ## Dec 20 2026: Follow the Water, round 13's fixes
 
 Round 13 scored 9.27 with all six reviewers ready, short of the 9.5 goal (`reviews/follow-the-water/round-13.json`, dashboard rows ftw-r13-01..09). Eight agent fixes; ftw-r13-06 (audio_facts) belongs with the audio_facts work in `tools/playthrough/`, and the owner's asks (music cues, the creature voices after the Dec 30 reset) wait. No Gemini or ElevenLabs spend: everything is drawn or made in code.

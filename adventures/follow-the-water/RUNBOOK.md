@@ -44,7 +44,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 31. [dry, warm, matter-of-fact] A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.
 32. [dry, warm, matter-of-fact] It hops back into the ferns, away from the dark. Sensible frog.
 33. [dry, warm, matter-of-fact] After you. No? Thought not.
-34. [dry, warm, matter-of-fact] A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, where the air moves.
+34. [dry, warm, matter-of-fact] A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves.
 35. [dry, warm, matter-of-fact] I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.
 36. [dry, warm, matter-of-fact] Goodnight. Or good morning, whichever it is for you.
 37. [dry, warm, matter-of-fact] Here! Over here!
@@ -87,7 +87,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 74. [dry, warm, matter-of-fact] A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.
 75. [dry, warm, matter-of-fact] It drifts off over the terrace's edge and down toward the water.
 76. [dry, warm, matter-of-fact] You can fly over the pond. Show-off.
-77. [dry, warm, matter-of-fact] An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.
+77. [dry, warm, matter-of-fact] An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.
 78. [dry, warm, matter-of-fact] My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.
 79. [dry, warm, matter-of-fact] Yes, your majesty. I'm only passing through.
 ```
@@ -264,7 +264,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
  {
   "take": "audio/voice/source/nell_rest/a_little_bat_hung.mp3",
   "clip": "a_little_bat_hung",
-  "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. It sleeps out here at the mouth, where the air moves."
+  "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves."
  },
  {
   "take": "audio/voice/source/nell_rest/i_reach_up_and.mp3",
@@ -479,7 +479,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
  {
   "take": "audio/voice/source/nell_rest/an_anole_on_the.mp3",
   "clip": "an_anole_on_the",
-  "text": "An anole on the altar stone, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over."
+  "text": "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over."
  },
  {
   "take": "audio/voice/source/nell_rest/my_hand_comes_near_2.mp3",

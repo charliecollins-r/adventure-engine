@@ -5,9 +5,10 @@ from anywhere:
     python3 adventures/follow-the-water/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects about -18..-21 LUFS,
-footsteps -24, room beds -30 (under the music), music -22, and a wordless murmur at -16 in audio/voice/standin/ for each
+room beds -30 (under the music), music -22, and a wordless murmur at -16 in audio/voice/standin/ for each
 of lines.py's payoff lines that has no recording yet. build_adventure.py wires each file in as soon as it exists; real
-recordings replace them (voices by exact text, audio/voice/voices.json). Needs NumPy and ffmpeg.
+recordings replace them (voices by exact text, audio/voice/voices.json). The footsteps are make_steps.py's.
+Needs NumPy and ffmpeg.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +30,7 @@ from advkit.voice import reading_seconds
 from lines import STANDIN, STANDIN_DIR
 
 A = os.path.join(SCN, 'audio')
-for sub in ('', 'steps', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
+for sub in ('', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
     os.makedirs(os.path.join(A, sub), exist_ok=True)
 SR = sfx.SR
 R = np.random.default_rng(7)
@@ -126,16 +127,6 @@ def smoke_hiss(secs=2.0):
     return sfx.norm(sfx.noise(secs, 2000, 9000) * np.clip(tt / 0.2, 0, 1) * np.exp(-tt / 1.2) + 0.3 * crackle(secs, 6, 3))
 
 
-def leaf_step(variant):
-    """A step on leaf litter and soft earth: a dull thud with a dry rustle."""
-    r = np.random.default_rng(100 + variant)
-    secs = 0.35
-    tt = sfx.t(secs)
-    thud = np.sin(2 * np.pi * np.cumsum(90 + 40 * np.exp(-tt / 0.02)) / SR) * env(secs, 0.003, 0.04)
-    rustle = sfx.noise(secs, 1500 + 400 * r.random(), 7000) * env(secs, 0.01, 0.07 + 0.03 * r.random())
-    return sfx.norm(0.7 * thud + 0.6 * rustle)
-
-
 def birds(secs, seed=0, rate=0.35):
     """Far birdsong: little whistled phrases at random."""
     r = np.random.default_rng(seed)
@@ -189,34 +180,7 @@ sfx.save(sfx.brass([587.3, 740.0, 880.0]), os.path.join(A, 'score.mp3'), lufs=-1
 sfx.save(sfx.brass([392.0, 493.9, 587.3, 784.0, 987.8], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
 sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.mp3'), lufs=-18)
 
-def recorded_steps(path, n=6):
-    """Footsteps cut from one recording (audio/steps/source/jungle_steps.mp3: boots on wet leaf litter, an ElevenLabs
-    sound effect, Dec 19 2026, the owner wanted a real jungle step): each step from its onset, 0.45 s, the n with the
-    most even loudness."""
-    import subprocess, tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        wav = os.path.join(tmp, 's.f32')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-ac', '1', '-ar', str(sfx.SR), '-f', 'f32le', wav], check=True)
-        x = np.fromfile(wav, '<f4').astype(np.float64)
-    win = int(sfx.SR * 0.01)
-    env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
-    thr, gap, on, i = env.max() * 0.18, int(sfx.SR * 0.3), [], 0
-    while i < len(env):
-        if env[i] > thr:
-            on.append(i); i += gap
-        else:
-            i += 1
-    cuts = [x[max(0, o - int(0.02 * sfx.SR)):o + int(0.45 * sfx.SR)] for o in on]
-    cuts = [c * np.linspace(1, 0, len(c)) ** 0.5 for c in cuts if len(c) > int(0.3 * sfx.SR)]
-    peaks = np.array([np.abs(c).max() for c in cuts])
-    keep = np.argsort(np.abs(peaks - np.median(peaks)))[:n]
-    return [cuts[k] for k in sorted(keep)]
-
-
-STEPS_SRC = os.path.join(A, 'steps', 'source', 'jungle_steps.mp3')
-steps = recorded_steps(STEPS_SRC) if os.path.exists(STEPS_SRC) else [leaf_step(i) for i in range(1, 7)]
-for i, st in enumerate(steps, 1):
-    sfx.save_short(st, os.path.join(A, 'steps', f'leaf_step_{i}.mp3'), lufs=-24)
+# the footsteps (the leaf litter and each floor's own) are make_steps.py's
 
 # room beds (40 s loops): insects and birds everywhere, water where there is water
 L = 40
@@ -506,5 +470,5 @@ for name, x in [('bat_squeak', bat_squeak()), ('leaf_ticks', leaf_ticks()), ('wi
                 ('claw_scratch', claw_scratch())]:
     sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
 
-print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
+print(f"wrote audio/: effects, chimes, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

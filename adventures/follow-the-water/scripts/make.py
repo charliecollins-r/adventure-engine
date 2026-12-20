@@ -2,7 +2,7 @@
 """Follow the Water: rebuild, check, prove and play it in one command .
 
     python3 adventures/follow-the-water/scripts/make.py art              # every picture the ART scripts make, in order
-    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
+    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py, make_steps.py
     python3 adventures/follow-the-water/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
     python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected), and the
                                                              # tour when the dev server is up (FTW_NO_TOUR=1 skips it)
@@ -63,6 +63,7 @@ def audio():
     # left alone), then the stand-in sounds, music and murmurs
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
+    run([sys.executable, os.path.join(SCRIPTS, 'make_steps.py')], SCN)       # her footsteps, by floor
     run([sys.executable, os.path.join(SCRIPTS, 'make_intro_audio.py')], SCN)
 
 def readme_lists_every_script():
