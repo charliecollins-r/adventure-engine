@@ -1503,7 +1503,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, bump, playPendingSounds, playSound, adventure, tutorialEvent],
   );
-  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
+  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
   /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
    *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
@@ -1547,6 +1547,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
+    /** A traverse's `route_facing`: the way he faces the whole route (backing down a bank), not the way it runs. */
+    routeFacing?: Facing;
     /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
      *  the host's moment on every screen; `done` once it has. */
     gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
@@ -1724,7 +1726,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (pointAlong(job.path, job.travelled).done) { finishWalk(job); return; }
     const { pt, leg } = pointAlong(job.path, shownAt);
     const a = job.path[Math.max(0, leg - 1)], b = job.path[Math.max(1, leg)] ?? a;
-    const facing = resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
+    const facing = job.routeFacing ?? resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
     setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1840,10 +1842,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const job: WalkJob = {
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
-      speed: route.seconds ? len / route.seconds : undefined,
+      speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
     };
     walkRef.current = job;
-    setPose({ x: route.path[0].x, y: route.path[0].y, facing: placed?.facing, sprite_set: walkSet, frame: 0 });
+    setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   };
 

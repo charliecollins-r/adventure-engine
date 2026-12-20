@@ -1064,6 +1064,10 @@ export interface Effect {
    *  walk speed; on the floor already, no move and `then` comes at once. A diver settling when her boots go back on,
    *  anywhere in the room (the Marguerite). */
   to_floor?: boolean;
+  /** traverse: the way he faces for the whole route, whatever way it runs (backing down a bank facing it, on a rope:
+   *  "left" while the route goes down to the right). Default: each leg faces the way it runs. His facing at the end is
+   *  still `facing` (or `at.facing`). */
+  route_facing?: Facing;
   /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view to another room
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
